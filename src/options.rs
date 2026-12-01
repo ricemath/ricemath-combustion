@@ -32,10 +32,29 @@ impl<T: Float> Default for Options<T> {
 impl<T: Float> Options<T> {
     /// Checks the options.
     ///
-    /// # Errors
+    /// # Usage
+    /// Call it to test your `tol` and `max_iter` early; [`crate::equilibrium_tp()`] also calls it.
+    /// `tol`: dimensionless step size, finite, `0 < tol < 1`. `max_iter`: at least 1 (default 200).
+    /// The default `tol` is the square root of the machine epsilon of the float type.
+    /// Common mistake: an `f64`-sized `tol` for `f32`, which may never be met.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`] with the name `"tol"` (not finite, not in `(0, 1)`) or
     /// `"max_iter"` (0).
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_combustion::Options;
+    /// let mut options = Options::<f64>::default();
+    /// assert!(options.validate().is_ok());
+    /// options.max_iter = 0;
+    /// assert!(options.validate().is_err());
+    /// ```
+    ///
+    /// # See also
+    /// - [`crate::equilibrium_tp()`]: takes these options.
+    /// - [`crate::equilibrium_hp`]: the fixed-enthalpy solve.
+    /// - [`crate::rocket_shifting()`]: the shifting-equilibrium rocket.
     pub fn validate(&self) -> Result<(), Error> {
         if !(self.tol.is_finite() && self.tol > T::ZERO && self.tol < T::ONE) {
             return Err(invalid(
