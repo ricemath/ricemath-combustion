@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-combustion"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Combustion thermochemistry for f32 and f64: NASA polynomial species data from the caller, mixture properties, gas-phase chemical equilibrium by Gibbs-energy minimization, adiabatic flame temperatures and ideal rocket performance; no_std, no allocation, bit-identical on every platform through libm."
