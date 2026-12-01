@@ -237,12 +237,12 @@ fn mu<T: Float>(lin: &Lin<'_, T>, j: usize) -> T {
 fn write_steps<T: Float>(lin: &Lin<'_, T>, pi: &[T], steps: &mut [T]) {
     let dln = pi.last().copied().unwrap_or(T::ZERO);
     for (j, slot) in steps.iter_mut().enumerate() {
-        let mut sum = dln;
+        let mut sum = T::ZERO;
         for i in 0..lin.elements {
             let ai = atom(lin, j, i);
             sum = sum + ai * pi.get(i).copied().unwrap_or(T::ZERO);
         }
-        *slot = -mu(lin, j) + sum;
+        *slot = -mu(lin, j) + sum + dln;
     }
 }
 
