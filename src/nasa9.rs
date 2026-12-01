@@ -1,10 +1,8 @@
 //! The NASA 9-term polynomial form of the thermodynamic functions of an ideal-gas species.
 //!
-//! Status: planned. Row `NASA9-POLYNOMIALS` writes this module and its test file
-//! `tests/nasa9.rs`, and sets `status: implemented` in `spec/nasa9.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented; validated by `tests/nasa9.rs` and `spec/nasa9.yaml`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
+//! Public API (the spec file holds the formula, the input
 //! rules, the citations and the routes):
 //!
 //! ```text
@@ -40,3 +38,143 @@
 //! `s = integral of cp/t dt`; route S of the fixtures checks that relation by quadrature.
 //! Fixture rows: `nasa9_cp_r`, `nasa9_h_rt`, `nasa9_s_r`, `nasa9_g_rt` (index `value`) and
 //! `nasa9_new` (error rows; the column `variant` names the change of the input).
+
+use crate::error::{Error, invalid};
+use crate::float::Float;
+use crate::thermo::{Thermo, check_temperature};
+
+/// NASA 9-term coefficients of one ideal-gas species in one to three intervals.
+///
+/// Bounds are in K; results are dimensionless `cp/R`, `h/(R t)`, `s/R`, and
+/// `g/(R t)`. The formulas are given in the module documentation. Coefficients
+/// are caller data; shared bounds use the lower interval.
+///
+/// # Errors
+///
+/// Construction rejects invalid bounds and nonfinite coefficients; evaluation
+/// rejects nonpositive, nonfinite, or out-of-range temperatures.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_combustion::{nasa9::Nasa9, Thermo};
+/// let a = [0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let sp = Nasa9::new(&[200.0_f64, 6000.0], &[a]).unwrap();
+/// assert_eq!(sp.cp_r(1000.0).unwrap(), 2.5);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Nasa9<T> {
+    count: usize,
+    bounds: [T; 4],
+    coefficients: [[T; 9]; 3],
+}
+
+impl<T: Float> Nasa9<T> {
+    /// Constructs one species from temperature bounds in K and rows
+    /// `[a1, a2, a3, a4, a5, a6, a7, b1, b2]` for the module formulas.
+    /// There must be one to three rows and one more bound than rows.
+    /// Bounds must be finite, strictly rising, and start above zero.
+    /// All coefficients must be finite.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] with `"t"` for an invalid interval count, bound
+    /// count, nonfinite bound, nonpositive first bound, or nonrising bounds
+    /// (checked in that order); then `"a"` for a nonfinite coefficient.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_combustion::{nasa9::Nasa9, Thermo};
+    /// let a = [0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    /// let sp = Nasa9::new(&[200.0_f64, 6000.0], &[a]).unwrap();
+    /// assert_eq!(sp.h_rt(1000.0).unwrap(), 2.5);
+    /// ```
+    pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error> {
+        let count = coefficients.len();
+        if !(1..=3).contains(&count) {
+            return Err(invalid("t", "must have 1 to 3 intervals"));
+        }
+        if bounds.len() != count + 1 {
+            return Err(invalid("t", "must have one more bound than intervals"));
+        }
+        if !bounds.iter().all(|v| v.is_finite()) {
+            return Err(invalid("t", "each bound must be finite"));
+        }
+        if !bounds.first().is_some_and(|&v| v > T::ZERO) {
+            return Err(invalid("t", "first bound must be greater than 0"));
+        }
+        if !bounds.iter().zip(bounds.iter().skip(1)).all(|(a, b)| a < b) {
+            return Err(invalid("t", "bounds must rise strictly"));
+        }
+        if !coefficients.iter().flatten().all(|v| v.is_finite()) {
+            return Err(invalid("a", "each coefficient must be finite"));
+        }
+        let mut result = Self {
+            count,
+            bounds: [T::ZERO; 4],
+            coefficients: [[T::ZERO; 9]; 3],
+        };
+        for (target, &value) in result.bounds.iter_mut().zip(bounds) {
+            *target = value;
+        }
+        for (target, &value) in result.coefficients.iter_mut().zip(coefficients) {
+            *target = value;
+        }
+        Ok(result)
+    }
+
+    /// Checks the temperature and selects the first interval ending at or above it.
+    fn coefficients(&self, t: T) -> Result<&[T; 9], Error> {
+        check_temperature("t", t, self.t_range())?;
+        self.bounds
+            .iter()
+            .skip(1)
+            .zip(self.coefficients.iter())
+            .take(self.count)
+            .find_map(|(&upper, a)| (t <= upper).then_some(a))
+            .ok_or(Error::OutOfRange { name: "t" })
+    }
+}
+
+impl<T: Float> Thermo<T> for Nasa9<T> {
+    fn t_range(&self) -> (T, T) {
+        let [low, _, _, _] = self.bounds;
+        (low, self.bounds.get(self.count).copied().unwrap_or(low))
+    }
+
+    fn cp_r(&self, t: T) -> Result<T, Error> {
+        let [a1, a2, a3, a4, a5, a6, a7, _, _] = *self.coefficients(t)?;
+        Ok(a1 / (t * t) + a2 / t + a3 + t * (a4 + t * (a5 + t * (a6 + t * a7))))
+    }
+
+    fn h_rt(&self, t: T) -> Result<T, Error> {
+        let [a1, a2, a3, a4, a5, a6, a7, b1, _] = *self.coefficients(t)?;
+        let c = |k: f64| T::from_f64(k);
+        Ok(-a1 / (t * t)
+            + a2 * t.ln() / t
+            + a3
+            + t * (a4 / c(2.0) + t * (a5 / c(3.0) + t * (a6 / c(4.0) + t * a7 / c(5.0))))
+            + b1 / t)
+    }
+
+    fn s_r(&self, t: T) -> Result<T, Error> {
+        let [a1, a2, a3, a4, a5, a6, a7, _, b2] = *self.coefficients(t)?;
+        let c = |k: f64| T::from_f64(k);
+        Ok(-a1 / (c(2.0) * (t * t)) - a2 / t
+            + a3 * t.ln()
+            + t * (a4 + t * (a5 / c(2.0) + t * (a6 / c(3.0) + t * a7 / c(4.0))))
+            + b2)
+    }
+
+    fn g_rt(&self, t: T) -> Result<T, Error> {
+        let [a1, a2, a3, a4, a5, a6, a7, b1, b2] = *self.coefficients(t)?;
+        let c = |k: f64| T::from_f64(k);
+        Ok(
+            -a1 / (c(2.0) * (t * t)) + a2 * (T::ONE + t.ln()) / t + a3 * (T::ONE - t.ln())
+                - t * (a4 / c(2.0) + t * (a5 / c(6.0) + t * (a6 / c(12.0) + t * a7 / c(20.0))))
+                + b1 / t
+                - b2,
+        )
+    }
+}
