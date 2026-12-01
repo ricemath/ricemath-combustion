@@ -111,7 +111,11 @@ fn continuity_and_gibbs_identity() {
             assert_eq!(sp.cp_r(bounds[i]), Ok(a));
         }
         for interval in bounds.windows(2) {
-            for t in [interval[0], (interval[0] + interval[1]) / 2.0, interval[1]] {
+            for t in [
+                interval[0],
+                interval[0] + (interval[1] - interval[0]) * 0.5,
+                interval[1],
+            ] {
                 let expected = sp.h_rt(t).unwrap() - sp.s_r(t).unwrap();
                 assert!((sp.g_rt(t).unwrap() - expected).abs() <= 1e-12 * expected.abs());
             }
