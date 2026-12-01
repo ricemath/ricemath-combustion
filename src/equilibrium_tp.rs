@@ -205,6 +205,13 @@ fn step<T: Float, S: Thermo<T>>(
     // Keep N equal to sum n_j. Otherwise M[e][e] = sum n_j - exp(ln N) is rounding noise
     // and the trace-species corrections do not settle.
     ln_total = log_sum_exp(ln_n);
+    if core::mem::size_of::<T>() == 4 {
+        eprint!("moles");
+        for v in ln_n.iter() {
+            eprint!(" {}", v.exp().to_f64());
+        }
+        eprintln!(" lnT={}", ln_total.to_f64());
+    }
     let lin = view(system, lnp, ln_total, gibbs, ln_n);
     assemble(&lin, matrix, rhs);
     crate::solve_dense(system.elements() + 1, matrix, rhs)?;
