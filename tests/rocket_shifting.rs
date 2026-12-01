@@ -16,15 +16,29 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let mut n = vec![T::ZERO; system.species()];
     let mut work = vec![T::ZERO; equilibrium_work_len(system.elements(), system.species())];
     let r = rocket_shifting(
-        &system, &c.list("molar_mass"), c.num("h_r"), c.num("pc_ratio"),
-        c.num("pc_pe"), &Options::default(), &mut n, &mut work,
+        &system,
+        &c.list("molar_mass"),
+        c.num("h_r"),
+        c.num("pc_ratio"),
+        c.num("pc_pe"),
+        &Options::default(),
+        &mut n,
+        &mut work,
     )?;
     Ok([
-        ("t_chamber", r.t_chamber), ("t_throat", r.t_throat),
-        ("pt_pc", r.pt_pc), ("t_exit", r.t_exit),
-        ("velocity_exit", r.velocity_exit), ("area_ratio", r.area_ratio),
-        ("cstar", r.cstar), ("cf", r.cf), ("isp_vacuum", r.isp_vacuum),
-    ].into_iter().map(|(k, v)| (k.into(), v)).collect())
+        ("t_chamber", r.t_chamber),
+        ("t_throat", r.t_throat),
+        ("pt_pc", r.pt_pc),
+        ("t_exit", r.t_exit),
+        ("velocity_exit", r.velocity_exit),
+        ("area_ratio", r.area_ratio),
+        ("cstar", r.cstar),
+        ("cf", r.cf),
+        ("isp_vacuum", r.isp_vacuum),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.into(), v))
+    .collect())
 }
 
 #[test]
@@ -43,13 +57,22 @@ fn replay_f32() {
 #[test]
 fn chamber_and_isentropic_exit() {
     let raw: Vec<_> = ["X2", "Y2", "X2Y", "XY", "X", "Y"]
-        .into_iter().map(common::raw).collect();
+        .into_iter()
+        .map(common::raw)
+        .collect();
     let thermo: Vec<_> = raw.iter().map(|r| common::nasa7::<f64>(r)).collect();
     let mass: Vec<_> = raw.iter().map(|r| r.molar_mass).collect();
-    let formula: Vec<_> = ["X", "Y"].into_iter().flat_map(|element| {
-        raw.iter().map(move |r| r.formula.iter()
-            .find(|(e, _)| e == element).map_or(0.0, |(_, k)| *k))
-    }).collect();
+    let formula: Vec<_> = ["X", "Y"]
+        .into_iter()
+        .flat_map(|element| {
+            raw.iter().map(move |r| {
+                r.formula
+                    .iter()
+                    .find(|(e, _)| e == element)
+                    .map_or(0.0, |(_, k)| *k)
+            })
+        })
+        .collect();
     let b = [2.0, 1.0];
     let system = System::new(&thermo, &formula, &b).unwrap();
     let h_r = mixture_h_r(&thermo, &[2.0, 1.0, 0.0, 0.0, 0.0, 0.0], 298.15).unwrap();
