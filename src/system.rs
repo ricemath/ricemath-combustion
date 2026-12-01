@@ -24,7 +24,7 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     ///
     /// # Usage
     ///
-    /// Use it to build the input of [`equilibrium_tp`](crate::equilibrium_tp) and the related
+    /// Use it to build the input of [`equilibrium_tp`](crate::equilibrium_tp()) and the related
     /// solvers; a mixture of a fixed composition needs no system.
     /// `thermo`: one entry for each species (temperatures in K).
     /// `formula`: atoms (at least 0) of element `i` in species `j` at `i * species + j`.
@@ -53,9 +53,9 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// # See also
     ///
     /// - [`element_totals`](crate::element_totals): computes `b` from species moles.
-    /// - [`equilibrium_tp`](crate::equilibrium_tp): solves the system at fixed `(T, p)`.
+    /// - [`equilibrium_tp`](crate::equilibrium_tp()): solves the system at fixed `(T, p)`.
     /// - [`equilibrium_hp`](crate::equilibrium_hp): solves it at fixed `(H, p)`.
-    /// - [`rocket_shifting`](crate::rocket_shifting): shifting-equilibrium rocket expansion.
+    /// - [`rocket_shifting`](crate::rocket_shifting()): shifting-equilibrium rocket expansion.
     pub fn new(thermo: &'a [S], formula: &'a [T], b: &'a [T]) -> Result<Self, Error> {
         if thermo.is_empty() {
             return Err(invalid("thermo", "must hold at least one species"));
