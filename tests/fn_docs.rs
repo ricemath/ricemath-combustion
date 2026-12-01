@@ -40,14 +40,21 @@ fn missing_sections_fail_with_location() {
 #[test]
 fn result_returns_require_errors_and_parameters_do_not() {
     // Given complete basic sections, when the return is Result, then Errors is also required.
-    let docs = "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Other.\n";
+    let docs =
+        "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Other.\n";
     let output = check(&format!(
         "{docs}#[must_use]\npub const fn value(\n x: Result<(), E>,\n) -> core::result::Result<(), E> {{ x }}\n"
     ));
     assert_eq!(output.status.code(), Some(1));
     let message = String::from_utf8_lossy(&output.stdout);
     assert!(message.contains("missing # Errors"), "{message}");
-    let output = check(&format!("{docs}pub fn value(x: Result<(), E>) -> bool {{ true }}"));
+    let output = check(&format!(
+        "{docs}pub fn value(x: Result<(), E>) -> bool {{ true }}"
+    ));
+    assert!(output.status.success(), "{output:?}");
+    let output = check(&format!(
+        "{docs}pub fn callback<F: Fn() -> Result<(), E>>(f: F, g: fn() -> Result<(), E>) -> bool {{ true }}"
+    ));
     assert!(output.status.success(), "{output:?}");
 }
 
