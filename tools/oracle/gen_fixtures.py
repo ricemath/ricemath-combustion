@@ -133,6 +133,103 @@ def names(sel: list[str]) -> str:
     return ",".join(sel)
 
 
+# Set by main. Density 1 is the historical grid: helpers return those points unchanged.
+_RUN = {"density": 1}
+
+
+def _integral(point: object) -> bool:
+    """Return true when every coordinate is an int (a count, not a float grid)."""
+    if isinstance(point, bool):
+        return False
+    if isinstance(point, int):
+        return True
+    if isinstance(point, tuple) and point:
+        return all(isinstance(x, int) and not isinstance(x, bool) for x in point)
+    return False
+
+
+def _lerp(left: object, right: object, step: float) -> object:
+    """Return the point that is `step` of the way from left to right."""
+    if isinstance(left, tuple) and isinstance(right, tuple):
+        return tuple(_lerp(a, b, step) for a, b in zip(left, right, strict=True))
+    if isinstance(left, bool) or isinstance(right, bool):
+        msg = "a sample grid coordinate is not a number"
+        raise TypeError(msg)
+    if isinstance(left, int) and isinstance(right, int):
+        return int(round(left + (right - left) * step))
+    if isinstance(left, int | float) and isinstance(right, int | float):
+        return left + (right - left) * step
+    msg = "a sample grid coordinate is not a number"
+    raise TypeError(msg)
+
+
+def _remember(out: list[object], seen: set[object] | None, point: object) -> None:
+    """Append point, skipping an integer point that was already emitted."""
+    if seen is not None and point in seen:
+        return
+    if seen is not None:
+        seen.add(point)
+    out.append(point)
+
+
+def densify(points: list | tuple, count: int) -> list:
+    """Return `count` times the points, originals kept and new points between them."""
+    pts = list(points)
+    if count <= 1 or len(pts) < 2:
+        return pts
+    gaps = len(pts) - 1
+    extra = count - 1
+    share, rest = divmod(extra, gaps)
+    # (count - 1) new points in each gap, plus (count - 1) more, so the total is count * n.
+    per_gap = [extra + share + (1 if i < rest else 0) for i in range(gaps)]
+    seen = set() if _integral(pts[0]) else None
+    out: list[object] = []
+    for i, samples in enumerate(per_gap):
+        _remember(out, seen, pts[i])
+        left, right = pts[i], pts[i + 1]
+        for j in range(1, samples + 1):
+            point = _lerp(left, right, j / (samples + 1))
+            if point != left and point != right:
+                _remember(out, seen, point)
+    _remember(out, seen, pts[-1])
+    return out
+
+
+def grid(points: list | tuple) -> list:
+    """Return the sample list: today's points, or `--density` times that many."""
+    return densify(points, int(_RUN["density"]))
+
+
+def _expand_run(block: list[tuple[object, ...]], count: int) -> list[tuple[object, ...]]:
+    """Return one same-key run, with points inserted when the run has two rows."""
+    if len(block) < 2:
+        return list(block)
+    key = block[0][0]
+    tails = [row[1:] for row in block]
+    if len(tails[0]) == 1:
+        return [(key, value) for value in densify([tail[0] for tail in tails], count)]
+    return [(key, *tail) for tail in densify(tails, count)]
+
+
+def grid_runs(pairs: list[tuple[object, ...]]) -> list[tuple[object, ...]]:
+    """Densify the numeric tail of consecutive pairs that share a key.
+
+    Density 1 returns the same pairs. A key that appears once cannot grow:
+    there is no neighbour to put a point between.
+    """
+    count = int(_RUN["density"])
+    if count <= 1 or len(pairs) < 2:
+        return list(pairs)
+    out: list[tuple[object, ...]] = []
+    start = 0
+    for end in range(1, len(pairs) + 1):
+        if end < len(pairs) and pairs[end][0] == pairs[start][0]:
+            continue
+        out.extend(_expand_run(pairs[start:end], count))
+        start = end
+    return out
+
+
 # ---- the seed functions: NASA 7-term species, the dense solve, mixtures ----
 
 THERMO_T = [200.0, 298.15, 500.0, 999.9, 1000.0, 1000.1, 1500.0, 3000.0, 6000.0]
