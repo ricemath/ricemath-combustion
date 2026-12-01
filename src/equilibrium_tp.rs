@@ -174,9 +174,9 @@ fn iterate<T: Float, S: Thermo<T>>(
     for it in 1..=options.max_iter {
         let (next, full, size) = step(system, lnp, ln_total, n, &mut parts)?;
         ln_total = next;
-        if it <= 30 || it % 20 == 0 {
-            let max_d = n.iter().copied().fold(T::ZERO, |m, d| if d.abs() > m { d.abs() } else { m });
-            eprintln!("it={it} full={full} size={} max|d|={} lnN={}", size.to_f64(), max_d.to_f64(), ln_total.to_f64());
+        if size.to_f64() < 0.01 && it <= 40 {
+            let ds: Vec<f64> = n.iter().map(|d| d.to_f64()).collect();
+            eprintln!("it={it} full={full} size={} d={ds:?} lnN={}", size.to_f64(), ln_total.to_f64());
         }
         if full && size <= options.tol {
             let total = write_moles(parts.ln_n, n);
