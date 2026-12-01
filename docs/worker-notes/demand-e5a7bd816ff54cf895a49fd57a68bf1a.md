@@ -9,3 +9,4 @@ All 31 doctests now pass. The gate passed fixture/spec checks, formatting, clipp
 Verified all 14 functions have the four requested sections in order, Usage sections at most eight lines, and crate-root imports. Default-feature tests passed; no_std tests are finishing before the gate checks rustdoc links with warnings denied.
 Both feature-mode test suites passed. The rustdoc gate found one ambiguous link because equilibrium_tp names both a module and a function; added function parentheses and will rerun the documentation check and gate.
 The corrected rustdoc build passes with warnings denied. The final gate rerun has passed formatting, clippy, lint checks, and is repeating tests; no implementation, signature, fixture, spec, or test-file edits were made.
+Complete: all 14 function docs are updated. Final tools/gate.sh ended GATE GREEN, including default/no_std tests, all 31 doctests, rustdoc with warnings denied, and the microcontroller build.
