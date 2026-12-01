@@ -156,7 +156,7 @@ def _lerp(left: object, right: object, step: float) -> object:
         msg = "a sample grid coordinate is not a number"
         raise TypeError(msg)
     if isinstance(left, int) and isinstance(right, int):
-        return int(round(left + (right - left) * step))
+        return round(left + (right - left) * step)
     if isinstance(left, int | float) and isinstance(right, int | float):
         return left + (right - left) * step
     msg = "a sample grid coordinate is not a number"
@@ -189,7 +189,7 @@ def densify(points: list | tuple, count: int) -> list:
         left, right = pts[i], pts[i + 1]
         for j in range(1, samples + 1):
             point = _lerp(left, right, j / (samples + 1))
-            if point != left and point != right:
+            if point not in (left, right):
                 _remember(out, seen, point)
     _remember(out, seen, pts[-1])
     return out
