@@ -107,3 +107,28 @@ fn metadata_search_fields_meet_limits() {
     );
     assert!((10..=20).contains(&strings(value(&metadata, "search_phrases")).len()));
 }
+
+// Given the first four guide pages, when read, then each has task sections and tested Rust.
+#[test]
+fn guide_pages_have_sections_and_matching_examples() {
+    let source = include_str!("doc_examples.rs");
+    let compact = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+    for page in [
+        "nasa-species-polynomials",
+        "mixture-properties-and-temperature",
+        "reaction-enthalpy-and-stoichiometry",
+        "gas-phase-chemical-equilibrium",
+    ] {
+        let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
+        assert!(guide.lines().count() <= 70, "page too long: {page}");
+        for section in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(section), "missing {section}: {page}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "expected one complete example: {page}");
+        for block in blocks {
+            let body = block.split("```").next().unwrap();
+            assert!(compact(source).contains(&compact(body)), "example drift: {page}");
+        }
+    }
+}
