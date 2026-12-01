@@ -13,7 +13,11 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
         let elements = c.names("elements");
         let mut b = vec![T::ZERO; elements.len()];
         element_totals(&c.formula(), &c.list("n"), &mut b)?;
-        return Ok(elements.iter().zip(b).map(|(e, v)| (format!("b:{e}"), v)).collect());
+        return Ok(elements
+            .iter()
+            .zip(b)
+            .map(|(e, v)| (format!("b:{e}"), v))
+            .collect());
     }
     let value = if c.function == "stoichiometric_ratio" || c.function == "equivalence_ratio" {
         let (v, f, o) = (c.list("valence"), c.list("fuel"), c.list("oxidizer"));
@@ -58,7 +62,10 @@ fn replay_f32() {
 }
 
 fn three() -> Vec<Nasa7<f64>> {
-    ["X2", "Y2", "X2Y"].iter().map(|n| common::nasa7(common::raw(n))).collect()
+    ["X2", "Y2", "X2Y"]
+        .iter()
+        .map(|n| common::nasa7(common::raw(n)))
+        .collect()
 }
 
 #[test]
@@ -74,7 +81,8 @@ fn reverse_reaction_and_van_t_hoff() {
     let t = 1500.0;
     let dt = 0.01;
     let slope = (reaction_ln_kp(&sp, &nu, t + dt).unwrap()
-        - reaction_ln_kp(&sp, &nu, t - dt).unwrap()) / (2.0 * dt);
+        - reaction_ln_kp(&sp, &nu, t - dt).unwrap())
+        / (2.0 * dt);
     let expected = reaction_h_r(&sp, &nu, t).unwrap() / (t * t);
     assert!((slope - expected).abs() <= 1e-6 * expected.abs());
 }
@@ -85,11 +93,18 @@ fn stoichiometric_equivalence_and_element_balance() {
     let ratio = stoichiometric_ratio(&v, &f, &o).unwrap();
     assert!((equivalence_ratio(&v, &f, &o, ratio).unwrap() - 1.0_f64).abs() <= 1e-15);
     let _sp = three();
-    let formula: Vec<f64> = ["X", "Y"].iter().flat_map(|e| {
-        ["X2", "Y2", "X2Y"].iter().map(|s| {
-            common::raw(s).formula.iter().find(|(name, _)| name == e).map_or(0.0, |(_, n)| *n)
+    let formula: Vec<f64> = ["X", "Y"]
+        .iter()
+        .flat_map(|e| {
+            ["X2", "Y2", "X2Y"].iter().map(move |s| {
+                common::raw(s)
+                    .formula
+                    .iter()
+                    .find(|(name, _)| name == e)
+                    .map_or(0.0, |(_, n)| *n)
+            })
         })
-    }).collect();
+        .collect();
     let (mut reactants, mut products) = ([0.0; 2], [0.0; 2]);
     element_totals(&formula, &[2.0, 1.0, 0.0], &mut reactants).unwrap();
     element_totals(&formula, &[0.0, 0.0, 2.0], &mut products).unwrap();
@@ -110,18 +125,36 @@ fn validation_order_and_empty_species() {
     assert_eq!(b, [0.0; 2]);
     invalid_name(stoichiometric_ratio(&[f64::NAN], &[], &[]), "fuel");
     invalid_name(stoichiometric_ratio(&[f64::NAN], &[0.0], &[]), "oxidizer");
-    invalid_name(stoichiometric_ratio(&[f64::NAN], &[f64::NAN], &[f64::NAN]), "valence");
-    invalid_name(stoichiometric_ratio(&[1.0], &[f64::NAN], &[f64::NAN]), "fuel");
-    invalid_name(stoichiometric_ratio(&[1.0], &[1.0], &[f64::NAN]), "oxidizer");
-    assert!(matches!(equivalence_ratio(&[1.0], &[0.0], &[0.0], f64::NAN), Err(Error::NoSolution { .. })));
+    invalid_name(
+        stoichiometric_ratio(&[f64::NAN], &[f64::NAN], &[f64::NAN]),
+        "valence",
+    );
+    invalid_name(
+        stoichiometric_ratio(&[1.0], &[f64::NAN], &[f64::NAN]),
+        "fuel",
+    );
+    invalid_name(
+        stoichiometric_ratio(&[1.0], &[1.0], &[f64::NAN]),
+        "oxidizer",
+    );
+    assert!(matches!(
+        equivalence_ratio(&[1.0], &[0.0], &[0.0], f64::NAN),
+        Err(Error::NoSolution { .. })
+    ));
     for bad in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
         invalid_name(equivalence_ratio(&[1.0], &[1.0], &[-1.0], bad), "ratio");
     }
     let sp = three();
-    for result in [reaction_h_r(&sp, &[f64::NAN; 3], 0.0), reaction_ln_kp(&sp, &[], 0.0)] {
+    for result in [
+        reaction_h_r(&sp, &[f64::NAN; 3], 0.0),
+        reaction_ln_kp(&sp, &[], 0.0),
+    ] {
         invalid_name(result, "nu");
     }
-    for result in [reaction_h_r(&sp, &[0.0; 3], 7000.0), reaction_ln_kp(&sp, &[0.0; 3], 7000.0)] {
+    for result in [
+        reaction_h_r(&sp, &[0.0; 3], 7000.0),
+        reaction_ln_kp(&sp, &[0.0; 3], 7000.0),
+    ] {
         assert!(matches!(result, Err(Error::OutOfRange { name: "t" })));
     }
 }
