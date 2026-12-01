@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: equilibrium_hs
 module: equilibrium_hs
-status: planned
+status: implemented
 row: EQUILIBRIUM-HP-SP
 items: [equilibrium_hp, equilibrium_sp]
 signatures: |
