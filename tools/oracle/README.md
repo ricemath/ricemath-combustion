@@ -15,5 +15,8 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+`--density K` is an integer (default 1) that gives every sample grid K times the points, keeping today's points and putting new points between them; K = 1 writes the same fixture bytes as before, except the generator sha256 line of MANIFEST.
+When K is greater than 1, `--out DIR` is required and the dense `species.tsv`, `cases.tsv`, `cases_f32.tsv` and `MANIFEST` are written to DIR, never over `tests/fixtures/`.
+
 A change of `formulas.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate fails
 until the generator is run again. Function rows do not run it and do not edit this directory.
