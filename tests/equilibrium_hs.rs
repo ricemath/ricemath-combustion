@@ -96,7 +96,9 @@ fn route_p() {
     let reactants = [2.0, 1.0, 0.0, 0.0, 0.0, 0.0];
     let h_r = mixture_h_r(&th, &reactants, 298.15).unwrap();
     let r = equilibrium_hp(&system, h_r, 1.0, &options, &mut n, &mut work).unwrap();
-    let scale = mixture_h_r(&th, &[0.0, 0.0, 2.0, 0.0, 0.0, 0.0], 3000.0).unwrap().abs();
+    let scale = mixture_h_r(&th, &[0.0, 0.0, 2.0, 0.0, 0.0, 0.0], 3000.0)
+        .unwrap()
+        .abs();
     assert!((mixture_h_r(&th, &n, r.t).unwrap() - h_r).abs() <= 1e-9 * scale);
     let full = [0.0, 0.0, 2.0, 0.0, 0.0, 0.0];
     let t_full = temperature_from_enthalpy(&th, &full, h_r).unwrap();
