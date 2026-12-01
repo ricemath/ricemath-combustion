@@ -1,34 +1,45 @@
-//! Chemical equilibrium of an ideal-gas mixture at a fixed temperature and pressure.
+//! Chemical equilibrium of an ideal-gas mixture at a fixed temperature and pressure: the
+//! minimum of the Gibbs energy by the Gordon-McBride iteration in `ln n`.
 //!
-//! Status: implemented. Validated by `tests/equilibrium_tp.rs` and `spec/equilibrium_tp.yaml`.
+//! Status: implemented. Validated by `tests/equilibrium_tp.rs`.
 //!
-//! The result is the minimum of the Gibbs energy under the element balance (design point
-//! D11). `equilibrium_work_len(e, s) = (e + 1) (e + 2) + 2 s`: the Newton matrix and right
-//! side (`(e + 1)^2 + (e + 1)`), then `ln n_j` and `g_j` (`2 s`). During the iteration the
-//! slice `n` holds the steps `d_j`; at the end it holds the moles.
+//! `equilibrium_work_len(e, s) = (e + 1) (e + 2) + 2 s`: the Newton matrix and right side
+//! (`(e + 1)^2 + (e + 1)`), then `ln n_j` and `g_j` (`2 s`). During the iteration the slice
+//! `n` holds the steps `d_j`; at the end it holds the moles.
 //!
-//! Checks, in this order: `t` on the common range of the species (`None` gives
-//! `NoSolution`); `"p_ratio"`; `options.validate()`; `"n"`; `"work"`.
+//! Checks, in this order: `t` with `crate::thermo::check_temperature("t", t, range)` on the
+//! common range of the species (`crate::thermo::common_range`; `None` gives
+//! `Error::NoSolution`); `"p_ratio"` (`crate::error::check_positive`); `options.validate()`;
+//! `"n"` when `n.len()` is not the number of species; `"work"` when `work.len()` is less
+//! than `equilibrium_work_len`. Gas phase only (no condensed species in 0.1).
+//!
+//! Notation: `a_ij = formula[i * s + j]`, `b_i` the element totals, `g_j = g_rt_j(t)`,
+//! `lnp = ln p_ratio`. The method (design point D11; keep this order):
 //!
 //! ```text
 //! start: every input n_j finite and > 0: ln n_j = ln n_j, ln N = ln(sum n_j)
 //!        else: ln n_j = ln(0.1 / s), ln N = ln 0.1
-//! for it = 1 ..= options.max_iter:
+//! for it = 1 .. options.max_iter:
 //!     n_j = exp(ln n_j);  N = exp(ln N);  mu_j = g_j + ln n_j - ln N + lnp
 //!     matrix (e + 1) x (e + 1), row k < e:  M[k][i] = sum_j a_kj a_ij n_j,  M[k][e] = sum_j a_kj n_j
 //!                               row e:      M[e][i] = sum_j a_ij n_j,       M[e][e] = sum_j n_j - N
 //!     right side: r[k] = b_k - sum_j a_kj n_j + sum_j a_kj n_j mu_j;  r[e] = N - sum_j n_j + sum_j n_j mu_j
-//!     solve_dense -> pi_i, dlnN   (Singular passes through)
+//!     crate::solve_dense(e + 1, M, r)  ->  pi_i = r[i], dlnN = r[e]   (Singular passes through)
 //!     d_j = -mu_j + sum_i a_ij pi_i + dlnN
-//!     step factor of the stub: lam = min(1, lam1, lam2)
+//!     step factor: big = 5 |dlnN|;  lam2 = 1
+//!         for each j: f = ln n_j - ln N
+//!             f > ln(1e-8):            big = max(big, |d_j|)
+//!             else if d_j - dlnN > 0:  lam2 = min(lam2, |(-f - 9.2103404) / (d_j - dlnN)|)
+//!         lam1 = 2 / big if big > 2 else 1;  lam = min(1, lam1, lam2)
 //!     ln n_j += lam d_j;  ln N += lam dlnN
-//!     size = max(|dlnN|, max_j exp(ln n_j - ln N) |d_j|)   (after the update)
+//!     size = max(|dlnN|, max_j exp(ln n_j - ln N) |d_j|)            (after the update)
 //!     after a previous iteration passed lam == 1 and size <= options.tol:
-//!         n_j = exp(ln n_j); return (count this extra iteration, with any lam)
+//!         n_j = exp(ln n_j); return Equilibrium::new(t, sum n_j, it)
 //!     otherwise remember whether lam == 1 and size <= options.tol
-//! NoConvergence
+//!     (the extra full iteration, with any lam, counts toward options.max_iter)
+//! Err(NoConvergence { iterations: options.max_iter })
 //! ```
-
+//!
 use crate::error::{Error, check_positive, invalid};
 use crate::float::Float;
 use crate::options::Options;
@@ -36,18 +47,13 @@ use crate::outcome::Equilibrium;
 use crate::system::System;
 use crate::thermo::{Thermo, check_temperature, common_range};
 
-/// The number of `T` values `equilibrium_tp` needs in `work` for `elements` and `species`.
-///
-/// The length is `(elements + 1) * (elements + 2) + 2 * species`: the Newton matrix and its
-/// right side, then one `ln n_j` and one `g_j/(R t)` for each species. It is a count of
-/// elements, not a physical unit. Any counts are accepted; the formula does not check them.
+/// Required workspace length: `(elements + 1) * (elements + 2) + 2 * species` values.
+/// Counts have no physical units; all counts are accepted.
 ///
 /// # Errors
-///
-/// This function does not fail.
+/// Does not return an error.
 ///
 /// # Example
-///
 /// ```
 /// assert_eq!(ricemath_combustion::equilibrium_tp::equilibrium_work_len(2, 6), 24);
 /// ```
@@ -56,24 +62,18 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
     (elements + 1) * (elements + 2) + 2 * species
 }
 
-/// The equilibrium moles of an ideal-gas mixture at temperature `t` (K) and pressure ratio
-/// `p_ratio` (pressure divided by the reference pressure of the species data).
-///
-/// Minimizes `G/(R t) = sum n_j (g_j/(R t) + ln(n_j/n) + ln p_ratio)` subject to
-/// `sum_j a_ij n_j = b_i`. The moles `n` are in the mole unit of `b` (one value for each
-/// species). A start with every `n_j` finite and greater than 0 is a warm start; any other
-/// `n` starts from `n_j = 0.1 / species`. The iteration stops when a full step is at most
-/// `options.tol` (see [`Options`]), then runs one more iteration before returning.
-/// That extra iteration counts toward `options.max_iter`.
+/// Equilibrium moles at `t` (K) and dimensionless `p_ratio` relative to the data pressure.
+/// Minimizes `G/(R t) = sum n_j (g_j/(R t) + ln(n_j/N) + ln p_ratio)` under `A n = b`.
+/// `n` uses the mole unit of `b`. Positive finite starts are warm; others use `0.1 / s`.
+/// A full step within `options.tol` triggers one extra iteration within `options.max_iter`.
 ///
 /// # Errors
-///
-/// In this order: [`Error::NoSolution`] when the species ranges do not overlap;
-/// [`Error::InvalidInput`] `"t"` (not finite, not greater than 0) or [`Error::OutOfRange`]
-/// `"t"`; [`Error::InvalidInput`] `"p_ratio"`, then the names from [`Options::validate`],
-/// then `"n"` (a length other than the number of species) and `"work"` (shorter than
-/// [`equilibrium_work_len`]); [`Error::Singular`] when an element is in no species;
-/// [`Error::NoConvergence`] after `options.max_iter` iterations.
+/// In order: [`Error::NoSolution`] for disjoint temperature ranges; invalid or out-of-range
+/// `t`; invalid `p_ratio`; [`Options::validate`] errors; invalid `n` length; short `work`.
+/// `t` and `p_ratio` must be finite and positive, and `t` within every species range.
+/// `n` needs one value per species; `work` needs [`equilibrium_work_len`] values.
+/// [`Error::Singular`] propagates from the Newton solve; [`Error::NoConvergence`] reports
+/// exhaustion of the iteration budget, including the extra iteration.
 ///
 /// # Example
 ///
@@ -214,28 +214,18 @@ fn assemble<T: Float>(lin: &Lin<'_, T>, matrix: &mut [T], rhs: &mut [T]) {
     let total = lin.ln_total.exp();
     for (k, row) in matrix.chunks_exact_mut(m).enumerate() {
         for (i, slot) in row.iter_mut().enumerate() {
-            *slot = matrix_entry(lin, k, i, total);
+            let sum = lin.ln_n.iter().enumerate().fold(T::ZERO, |sum, (j, ln_j)| {
+                sum + atom(lin, j, k) * atom(lin, j, i) * ln_j.exp()
+            });
+            *slot = if k == lin.elements && i == lin.elements {
+                sum - total
+            } else {
+                sum
+            };
         }
     }
     for (k, slot) in rhs.iter_mut().enumerate() {
         *slot = rhs_entry(lin, k);
-    }
-}
-
-/// One matrix entry, including `M[e][e] = sum n_j - N`.
-fn matrix_entry<T: Float>(lin: &Lin<'_, T>, k: usize, i: usize, total: T) -> T {
-    let species = lin.ln_n.len();
-    let mut sum = T::ZERO;
-    for j in 0..species {
-        let nj = lin.ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
-        let ak = atom(lin, j, k);
-        let ai = atom(lin, j, i);
-        sum = sum + ak * ai * nj;
-    }
-    if k == lin.elements && i == lin.elements {
-        sum - total
-    } else {
-        sum
     }
 }
 
