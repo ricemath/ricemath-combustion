@@ -41,10 +41,15 @@ fn release_version_is_010_and_readme_lists_root_functions() {
         "rocket_shifting",
     ];
 
-    let table = readme.split("## Functions").nth(1).expect("Functions section");
+    let table = readme
+        .split("## Functions")
+        .nth(1)
+        .expect("Functions section");
     for function in functions {
         assert!(
-            table.lines().any(|line| line.starts_with('|') && line.contains(function)),
+            table
+                .lines()
+                .any(|line| line.starts_with('|') && line.contains(function)),
             "README function table lacks {function}"
         );
     }
