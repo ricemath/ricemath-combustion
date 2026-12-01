@@ -146,7 +146,7 @@ fn equilibrate<T: Float, S: Thermo<T>>(
         };
         if matches!(result, Err(Error::NoConvergence { .. })) {
             n.fill(T::ZERO);
-            let restored = equilibrium_tp(system, previous, p_ratio, &relaxed, n, work)?;
+            let restored = equilibrium_tp(system, previous, p_ratio, &relaxed, n, work).map_err(|e| { std::eprintln!("restore t={previous:?}: {e:?}"); e })?;
             result = equilibrium_tp(system, t, p_ratio, &relaxed, n, work);
             if let Ok(r) = &mut result {
                 r.iterations = r.iterations.saturating_add(restored.iterations);
@@ -157,6 +157,8 @@ fn equilibrate<T: Float, S: Thermo<T>>(
             equilibrium_tp(system, previous, p_ratio, &relaxed, n, work)?;
         }
     }
+    #[cfg(feature = "std")]
+    if result.is_err() { std::eprintln!("point t={t:?} previous={previous:?} -> {result:?}"); }
     result
 }
 
