@@ -1,0 +1,28 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: equilibrium_tp
+module: equilibrium_tp
+status: planned
+row: EQUILIBRIUM-TP
+items: [equilibrium_work_len, equilibrium_tp]
+signatures: |
+  pub fn equilibrium_work_len(elements: usize, species: usize) -> usize
+  pub fn equilibrium_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+summary: "the chemical equilibrium of an ideal-gas mixture at fixed temperature and pressure: the minimum of the Gibbs energy under the element balance (Gordon-McBride iteration in ln n)"
+fixture: cases.tsv equilibrium_tp equilibrium_work_len
+formula: "minimize G/(R t) = sum n_j (g_j/(R t) + ln(n_j/n) + ln p_ratio) subject to sum_j a_ij n_j = b_i; Newton on the Lagrange conditions with the element potentials pi_i and d ln n; the step factor of the stub doc"
+range_note: "t in the common range (InvalidInput t, OutOfRange t); p_ratio finite > 0; Options::validate; n of the species length; work of equilibrium_work_len (InvalidInput n, work); System::new checks b and formula; Singular for an element in no species; NoConvergence at max_iter"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis, NASA Reference Publication 1311 (the iteration equations and the step control)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits: the element-potential equations (n_j = n exp(-g_j - ln p + sum_i a_ij lam_i)) solved by mpmath.findroot; route S: the Gordon-McBride iteration in mpmath (agreement 1e-20); bound 1e-9 |o| + 1e-12 n (f64), 2e-3 |o| + 1e-6 n (f32)"
+    test: tests/equilibrium_tp.rs
+  - route: X
+    what: "scipy.optimize.root (lm) of the element-potential equations in log form, float64, the x column"
+    test: tests/equilibrium_tp.rs
+  - route: P
+    what: "the element balance of the result; the moles do not depend on the start; a warm start from the result takes at most 2 iterations; the error rows"
+    test: tests/equilibrium_tp.rs
+types: [f32, f64]

@@ -1,0 +1,34 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | route X of the dense solve (`numpy.linalg.solve`) |
+| scipy | 1.18.1 | BSD-3-Clause | documentation | route X of the equilibrium at fixed `T` and `p` (`scipy.optimize.root`, method `lm`) |
+| Gordon, S. and McBride, B. J. (1994), NASA RP-1311 | as published | public report (cite, no text copied) | text | the equilibrium method and the rocket model; not read for the seed (`read: none`) |
+| McBride, Zehe and Gordon (2002), NASA TP-2002-211556 | as published | public report (cite, no text copied) | text | the 9-term polynomial form; not read for the seed (`read: none`) |
+| The books in `spec/*.yaml` (Turns; Sutton and Biblarz; Golub and Van Loan) | as published | books (cite, no text copied) | text | not read for the seed (`read: none`), not on the machine of the seed session |
+
+The oracle environment of the owner (`ricemath-oracles`, Python 3.14.4 with mpmath 1.4.1, numpy
+2.5.5 and scipy 1.18.1) was only called for values. The seed session did not read the source of
+mpmath, numpy or scipy, and no code of them is in this repository.
+
+The Rust code and the oracle are written new from the mathematics (ideal-gas thermodynamics, the
+Lagrange conditions of the Gibbs-energy minimum, isentropic flow). The step-factor rule of the
+equilibrium iteration in the stub doc of `src/equilibrium_tp.rs` is written from memory of the
+method, not read from the report (`PLAN.md`, "Not measured or not done in the seed").
+
+Not read and not to be read for this crate (plan row THERMO-8 names them as the existing tools):
+the code of NASA CEA (Fortran, Apache-2.0) and of Cantera (C++ and Python, BSD-3-Clause). Their
+data files (thermo.inp, the Cantera YAML data) were not read and are not in this repository; their
+terms are not checked.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and
+any other GPL or LGPL code. Their existence may be named; their text and code may not be read or
+copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL
+library or of Numerical Recipes, did not read the source of NASA CEA, Cantera, mpmath, numpy or
+scipy, while writing this repository. Nothing was downloaded.

@@ -1,0 +1,28 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: nasa9
+module: nasa9
+status: planned
+row: NASA9-POLYNOMIALS
+items: [Nasa9::new]
+signatures: |
+  pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error>
+  impl<T: Float> Thermo<T> for Nasa9<T> (t_range, cp_r, h_rt, s_r, g_rt)
+summary: "the NASA 9-term polynomial form of cp/R, h/(R t), s/R and g/(R t) of an ideal-gas species with 1 to 3 temperature intervals; the caller gives the coefficients"
+fixture: cases.tsv nasa9_cp_r nasa9_h_rt nasa9_s_r nasa9_g_rt nasa9_new
+formula: "cp/R = a1/t^2 + a2/t + a3 + a4 t + a5 t^2 + a6 t^3 + a7 t^4; h/(R t) = -a1/t^2 + a2 ln(t)/t + a3 + a4 t/2 + a5 t^2/3 + a6 t^3/4 + a7 t^4/5 + b1/t; s/R = -a1/(2 t^2) - a2/t + a3 ln t + a4 t + a5 t^2/2 + a6 t^3/3 + a7 t^4/4 + b2"
+range_note: "new: 1 to 3 intervals, bounds finite, first > 0, strictly rising (InvalidInput t); coefficients finite (InvalidInput a); functions: t finite > 0 (InvalidInput t), inside the bounds (OutOfRange t); a shared bound takes the lower interval"
+citations:
+  - source: "McBride, B. J., Zehe, M. J. and Gordon, S. (2002), NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species, NASA TP-2002-211556 (the 9-term form)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits of the closed forms with the coefficients of tests/fixtures/species.tsv (synthetic species N9A with 3 intervals, N9B with 2); route S: the value at the start of the interval plus mpmath.quad of cp and cp/t; bound 32 eps times the sum of the absolute terms"
+    test: tests/nasa9.rs
+  - route: X
+    what: "no independent library with these synthetic data is installed: the x column is empty; route S stands for it"
+    test: tests/nasa9.rs
+  - route: P
+    what: "a central difference of h is cp and of s is cp/t; the intervals meet at the bounds; g = h - s; the error rows of new"
+    test: tests/nasa9.rs
+types: [f32, f64]

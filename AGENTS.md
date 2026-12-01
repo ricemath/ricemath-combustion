@@ -1,0 +1,114 @@
+# AGENTS.md: rules for every agent and person working in this repository
+
+`CLAUDE.md` points here. Read `PLAN.md` first (scope, adjustments, design points D1 to D16, rows).
+
+## 1. Sources (provenance)
+
+1. Read only the sources in `PROVENANCE.md` (today: the documentation of mpmath, numpy and
+   scipy; no text source was read for the formulas). To add a source: check its licence, then add
+   a row to `PROVENANCE.md` first.
+2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book
+   code or text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the
+   stub doc. Do not read the code of NASA CEA (Apache-2.0), Cantera (BSD-3-Clause) or another
+   equilibrium or rocket program, and do not write their code from memory.
+4. No species data in the crate. The thermodynamic data files of NASA and others have terms that
+   are not checked (plan row THERMO-8: "check data terms"). The caller gives the coefficients. The
+   test species in `tests/fixtures/species.tsv` are synthetic (elements X, Y, Z); they are made by
+   the generator and are not the data of a real substance.
+5. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other
+   ricemath crate without the owner's approval. Tests may call `libm`.
+6. Code and comments name no build box, no person other than the copyright holder and the authors
+   of cited sources, and no development branch.
+
+## 2. Fixture rule
+
+1. Fixtures (`tests/fixtures/`) are made by `tools/oracle/gen_fixtures.py` from the definitions in
+   `tools/oracle/formulas.py`. Never type a fixture value.
+2. Rows may not change `tests/fixtures/`, `tools/` or `tests/common/`. If a fixture looks wrong, or
+   a tolerance cannot be met with the stated method, report it in the commit message as `PLAN.md`
+   ("Fixture rule for the rows") says. Do not "fix" the fixture to make a test pass.
+3. `tests/fixtures/MANIFEST` holds the sha256 of each fixture file and of the generator sources.
+   `tools/check_fixtures.py` (standard library, in the gate) finds a hand edit.
+4. A validation route must not call the code under test. Routes O and S (mpmath) and route X
+   (numpy, scipy in float64) share no code with the crate. Route P is in the test files.
+5. The fixture header names the generator, its version, the Python, mpmath, numpy and scipy
+   versions, the date and the precision. The tolerance of each row is in the row; the rules are in
+   the header and in the helper docs of `tests/common/`, not in a function test.
+6. The generator needs mpmath, numpy and scipy (the owner-approved oracle environment). The gate
+   does not run it and needs none of them.
+
+## 3. One file set per row
+
+1. A function row edits only its own module file (`src/<module>.rs`), creates its own test file
+   (`tests/<module>.rs`) and edits its own spec file (`spec/<module>.yaml`). It adds nothing to
+   `src/lib.rs`, `src/float.rs`, `src/error.rs`, `src/options.rs`, `src/outcome.rs`,
+   `src/system.rs`, `src/thermo.rs`, `src/solver.rs`, the seed modules (`src/nasa7.rs`,
+   `src/linalg.rs`, `src/mixture.rs`), `tests/common/`, `tools/`, `README.md`, `PLAN.md` or
+   `Cargo.toml`. It may call the crate-internal helpers of those files.
+2. The stub module doc gives the signatures, the input checks in their order and the method in its
+   operation order. Keep them exactly.
+3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py`
+   checks this.
+4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+   `todo!()`, no `unimplemented!()`, no allocation in `src/`.
+5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`). A new file in the
+   repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+6. A file that a test compares (for example `docs/validation-report.json`) is committed by the row
+   that makes it.
+7. Start with the failing test. A new test must fail without the code of its row.
+8. A test file that uses `tests/common/` (`mod common;`) must call `common::replay`: every item of
+   `tests/common/` is used by `replay`, so there is no dead code and no lint exception.
+9. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not
+   the float methods of `std`. Test files in `tests/` may use `std`.
+
+## 4. Lint standard v1
+
+This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no row weakens
+`tools/lint/` or the lint tables of `Cargo.toml`.
+
+1. The lint tables of the root `Cargo.toml` are fixed; each package has `[lints] workspace = true`.
+2. An exception is `#[expect(<lint>, reason = "...")]` only, never `#[allow(...)]`, and it adds its
+   line to `tools/lint/baseline.txt` in the same change. There is no noqa comment in a `.py` file.
+3. The baseline only shrinks. `tools/lint/check_lints.py` (in the gate) checks all of this.
+4. No slice indexing in `src/` (`indexing_slicing`): use iterators, `chunks_exact`,
+   `split_at_mut`, `get`.
+
+## 5. Citation rule
+
+1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read
+   it), `via` (taken from another source, named in `via`) or `none` (no source text was read).
+2. Never write an equation number, page, section, table, DOI or locator that you did not read. A
+   missing locator is written `missing`. In the seed every citation is `read: none`: the formulas
+   are written from the mathematics (ideal-gas thermodynamics, the Lagrange conditions of the Gibbs
+   minimum, isentropic flow), and no report or book was on the machine of the seed session.
+
+## 6. Quality rules
+
+1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
+2. The crate is `no_std` without the default feature `std`. It allocates nothing: the caller gives
+   the work memory as slices. All transcendental math goes through `libm` (through the `Float`
+   trait), so results are bit-identical on every platform.
+3. Every public function has a spec in `spec/` with the routes O, X and P, tested through
+   `tests/common/` and the test file of the spec.
+4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo
+   `--offline --locked` and needs only cargo and python3 (standard library); `ruff` is used when it
+   is installed.
+5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other
+   project's tests.
+6. Do not publish, push, or create remote repositories. The owner does the first publish.
+
+## 7. Where things are
+
+| Path | Content |
+|---|---|
+| `PLAN.md` | Scope, adjustments, design points, routes, rows, later work |
+| `src/float.rs`, `src/error.rs`, `src/options.rs`, `src/outcome.rs`, `src/thermo.rs`, `src/system.rs`, `src/solver.rs` | The shared API: the float trait, the error type and input checks, `Options`, `Equilibrium` and `Rocket`, the `Thermo` trait and `GAS_CONSTANT`, `System`, the private root solver (seed; rows do not edit) |
+| `src/nasa7.rs`, `src/linalg.rs`, `src/mixture.rs` | The seed parts: NASA 7-term species, the dense solve, mixture properties and temperature inversions |
+| `src/<module>.rs` | One module per row; the stub doc names its row, signatures, checks and method |
+| `tests/common/` | Fixture reader, species table and replay helper (seed; rows do not edit) |
+| `tests/fixtures/` | Generated reference values, the synthetic species and their MANIFEST |
+| `tools/oracle/` | The oracle formulas (mpmath) and the fixture generator |
+| `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
+| `spec/` | One spec per function module |
+| `docs/` | Generated reports (made by rows) |
