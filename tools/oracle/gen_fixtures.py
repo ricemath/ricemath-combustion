@@ -556,7 +556,7 @@ def route_x_tp(sps: list[dict], a: list[list[mpf]], b: list[float], t: float,
     am = np.array([[float(v) for v in row] for row in a])
     bv = np.array(b)
 
-    def eqs(v: np.ndarray) -> np.ndarray:
+    def eqs(v: Any) -> Any:
         n = np.exp(v[ne] - g - math.log(p) + am.T @ v[:ne])
         return np.append(np.log(am @ n) - np.log(bv), math.log(n.sum()) - v[ne])
 
