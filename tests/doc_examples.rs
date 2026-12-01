@@ -13,7 +13,7 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     let h_r = mixture_h_r(&species, &moles, target_temperature)?;
     let temperature = temperature_from_enthalpy(&species, &moles, h_r)?;
     assert!((temperature - target_temperature).abs() < 1e-9);
-    Ok(())
+    Ok::<(), Error>(())
 }
 
 // Given root re-exports, when the index is read, then every free function has a row.
@@ -99,7 +99,7 @@ fn metadata_search_fields_meet_limits() {
         }));
     }
     let categories = strings(value(cargo, "categories"));
-    assert!(!categories.is_empty());
+    assert_ne!(categories.len(), 0);
     assert!(
         categories
             .iter()

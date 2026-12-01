@@ -41,7 +41,7 @@ let target_temperature = 1800.0;
 let h_r = mixture_h_r(&species, &moles, target_temperature)?;
 let temperature = temperature_from_enthalpy(&species, &moles, h_r)?;
 assert!((temperature - target_temperature).abs() < 1e-9);
-Ok(())
+Ok::<(), Error>(())
 ```
 
 ## Find a function
