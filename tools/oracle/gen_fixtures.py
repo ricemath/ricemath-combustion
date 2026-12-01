@@ -18,13 +18,15 @@ import math
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any, SupportsFloat, TypeVar
 
-import mpmath as mp
-import numpy as np
-import scipy
-from mpmath import mpf
-from scipy import optimize
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+mpf = mp.mpf
+optimize = scipy.optimize
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -45,7 +47,7 @@ COLUMNS = ["function", "case", "variant", "inputs", "index", "error", "o", "o_de
            "scale", "k", "x"]
 
 
-def rnd(v: object, typ: str) -> float:
+def rnd(v: str | SupportsFloat, typ: str) -> float:
     """Round a number to the type of the file and return it as a float."""
     x = float(v)
     return float(np.float32(x)) if typ == "f32" else x
@@ -197,13 +199,16 @@ def densify(points: list | tuple, count: int) -> list:
 
 def grid(points: list | tuple) -> list:
     """Return the sample list: today's points, or `--density` times that many."""
-    return densify(points, int(_RUN["density"]))
+    return densify(points, _RUN["density"])
 
 
-def _expand_run(block: list[tuple[object, ...]], count: int) -> list[tuple[object, ...]]:
+Run = TypeVar("Run", bound=tuple[Any, ...])
+
+
+def _expand_run(block: list[Run], count: int) -> list[Run]:
     """Return one same-key run, with points inserted when the run has two rows."""
     if len(block) < 2:
-        return list(block)
+        return block.copy()
     key = block[0][0]
     tails = [row[1:] for row in block]
     if len(tails[0]) == 1:
@@ -211,16 +216,16 @@ def _expand_run(block: list[tuple[object, ...]], count: int) -> list[tuple[objec
     return [(key, *tail) for tail in densify(tails, count)]
 
 
-def grid_runs(pairs: list[tuple[object, ...]]) -> list[tuple[object, ...]]:
+def grid_runs(pairs: list[Run]) -> list[Run]:
     """Densify the numeric tail of consecutive pairs that share a key.
 
     Density 1 returns the same pairs. A key that appears once cannot grow:
     there is no neighbour to put a point between.
     """
-    count = int(_RUN["density"])
+    count = _RUN["density"]
     if count <= 1 or len(pairs) < 2:
-        return list(pairs)
-    out: list[tuple[object, ...]] = []
+        return pairs.copy()
+    out: list[Run] = []
     start = 0
     for end in range(1, len(pairs) + 1):
         if end < len(pairs) and pairs[end][0] == pairs[start][0]:
@@ -713,7 +718,7 @@ def row_flame(out: Out, sps: dict[str, dict]) -> None:
 
 # ---- constant-gamma rocket relations ----
 
-def cond(f: object, args: list[mpf]) -> mpf:
+def cond(f: Callable[..., mpf], args: list[mpf]) -> mpf:
     """Return |f| + sum |a_i df/da_i| (the condition scale of a closed form)."""
     o = f(*args)
     total = abs(o)
@@ -925,7 +930,7 @@ def header(typ: str, out: Out, date: str) -> list[str]:
     gen = (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
            f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
            f"scipy {scipy.__version__}; date {date}")
-    if int(_RUN["density"]) > 1:
+    if _RUN["density"] > 1:
         gen += f"; density {_RUN['density']}"
     file_ = (f"# file: {typ} values of every function of the plan; {len(out.rows)} rows; the "
              f"inputs and the species coefficients of tests/fixtures/species.tsv rounded to "
@@ -969,7 +974,7 @@ def write_species(path: pathlib.Path, date: str) -> int:
             "t = the interval bounds; coef = 9 coefficients (a1..a7, b1, b2) per interval, "
             "intervals separated by '|'")
     gen = f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}"
-    if int(_RUN["density"]) > 1:
+    if _RUN["density"] > 1:
         gen += f"; density {_RUN['density']}"
     lines = [gen, about, cols,
              "name\tkind\tformula\tmolar_mass\tt\tcoef"]
