@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: equilibrium_tp
 module: equilibrium_tp
-status: planned
+status: implemented
 row: EQUILIBRIUM-TP
 items: [equilibrium_work_len, equilibrium_tp]
 signatures: |
