@@ -24,11 +24,12 @@ from typing import TYPE_CHECKING, Any, SupportsFloat, TypeVar, cast
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 scipy = importlib.import_module("scipy")
+
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable, Sequence
 
 mpf = mp.mpf
-optimize = scipy.optimize
+optimize = importlib.import_module("scipy.optimize")
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -556,7 +557,7 @@ def route_x_tp(sps: list[dict], a: list[list[mpf]], b: list[float], t: float,
     am = np.array([[float(v) for v in row] for row in a])
     bv = np.array(b)
 
-    def eqs(v: Any) -> Any:
+    def eqs(v: Sequence[float]) -> Iterable[float]:
         n = np.exp(v[ne] - g - math.log(p) + am.T @ v[:ne])
         return np.append(np.log(am @ n) - np.log(bv), math.log(n.sum()) - v[ne])
 
