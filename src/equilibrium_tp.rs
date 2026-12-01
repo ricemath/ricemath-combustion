@@ -94,8 +94,7 @@ struct Lin<'a, T> {
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
 /// let (mut n, mut work) = ([1.0], [0.0; 8]);
 /// let result = ricemath_combustion::equilibrium_tp::equilibrium_tp(
-///     &system, 1500.0, 1.0, &Options::default(), &mut n, &mut work,
-/// ).unwrap();
+///     &system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert_eq!((n[0], result.n_total), (1.0, 1.0));
 /// ```
 pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
