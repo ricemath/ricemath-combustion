@@ -49,15 +49,23 @@ use crate::system::System;
 use crate::thermo::{Thermo, check_temperature, common_range};
 
 /// Required workspace length: `(elements + 1) * (elements + 2) + 2 * species` values.
-/// Counts have no physical units; all counts are accepted.
 ///
-/// # Errors
-/// Does not return an error.
+/// # Usage
+/// Call it to size `work` for [`crate::equilibrium_tp()`]; do not guess the length.
+/// `elements` and `species` are counts (no unit); use `system.elements()` and `system.species()`.
+/// The length counts values of the float type, not bytes, and is the same for `f32` and `f64`.
+/// Common mistake: swapping the two counts, which gives a different length.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_combustion::equilibrium_tp::equilibrium_work_len(2, 6), 24);
+/// use ricemath_combustion::equilibrium_work_len;
+/// assert_eq!(equilibrium_work_len(2, 6), 24);
 /// ```
+///
+/// # See also
+/// - [`crate::equilibrium_tp()`]: the solve that takes this workspace.
+/// - [`crate::equilibrium_hp`]: equilibrium at fixed enthalpy and pressure.
+/// - [`crate::equilibrium_sp`]: equilibrium at fixed entropy and pressure.
 #[must_use]
 pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
     (elements + 1) * (elements + 2) + 2 * species
@@ -75,29 +83,40 @@ struct Lin<'a, T> {
 
 /// Equilibrium moles at `t` (K) and dimensionless `p_ratio` relative to the data pressure.
 /// Minimizes `G/(R t) = sum n_j (g_j/(R t) + ln(n_j/N) + ln p_ratio)` under `A n = b`.
-/// `n` uses the mole unit of `b`. Positive finite starts are warm; others use `0.1 / s`.
 /// A full step within `options.tol` triggers one extra iteration within `options.max_iter`.
 ///
+/// # Usage
+/// For a known `t` and pressure; use [`crate::equilibrium_hp`] or [`crate::equilibrium_sp`] if `t` is unknown.
+/// `t`: K, finite, positive, within every species range. `p_ratio`: pressure / data pressure, > 0.
+/// `n`: one value per species, in the mole unit of `b`; positive finite starts are warm, else `0.1 / s`.
+/// `work`: at least [`equilibrium_work_len`] values. Gas phase only.
+/// The tested bound is looser in `f32` (`2e-3 |n_j| + 1e-6 n_total`; `f64`: `1e-9`, `1e-12`).
+/// Common mistakes: a pressure in Pa as `p_ratio`; an element that is in no species.
+///
 /// # Errors
-/// In order: [`Error::NoSolution`] for disjoint temperature ranges; invalid or out-of-range
-/// `t`; invalid `p_ratio`; [`Options::validate`] errors; invalid `n` length; short `work`.
-/// `t` and `p_ratio` must be finite and positive, and `t` within every species range.
-/// `n` needs one value per species; `work` needs [`equilibrium_work_len`] values.
+/// In order: [`Error::NoSolution`] for disjoint temperature ranges; [`Error::InvalidInput`] or
+/// [`Error::OutOfRange`] for `t`; [`Error::InvalidInput`] for `p_ratio`; [`Options::validate`]
+/// errors; [`Error::InvalidInput`] for a wrong `n` length, then a short `work`.
 /// [`Error::Singular`] propagates from the Newton solve; [`Error::NoConvergence`] reports
 /// exhaustion of the iteration budget, including the extra iteration.
 ///
-/// # Example
-///
+/// # Examples
 /// ```
+/// use ricemath_combustion::equilibrium_tp;
 /// use ricemath_combustion::{Nasa7, Options, System};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
 /// let (mut n, mut work) = ([1.0], [0.0; 8]);
-/// let result = ricemath_combustion::equilibrium_tp::equilibrium_tp(
-///     &system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
+/// let result = equilibrium_tp(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert_eq!((n[0], result.n_total), (1.0, 1.0));
 /// ```
+///
+/// # See also
+/// - [`crate::equilibrium_hp`]: fixed enthalpy and pressure; finds `t`.
+/// - [`crate::equilibrium_sp`]: fixed entropy and pressure; finds `t`.
+/// - [`equilibrium_work_len`]: the length of `work`.
+/// - [`crate::flame_temperature_hp`]: flame temperature with given products (no dissociation).
 pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     t: T,

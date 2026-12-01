@@ -42,21 +42,28 @@ use crate::solver::root;
 use crate::thermo::{Thermo, check_temperature, common_range};
 
 /// Internal energy divided by `R`: `U/R = H/R - (sum n_j) t`, in mol K.
-/// The moles have one finite, nonnegative entry per species and a positive finite sum;
-/// `t` is in K and must be within every species range.
+///
+/// # Usage
+/// For a constant-volume energy balance; use [`crate::mixture_h_r`] at constant pressure.
+/// `n`: one finite value >= 0 per species, positive finite sum. `t`: K, within every species range.
+/// The result is `U/R` in mol K (for moles in mol): multiply by [`crate::GAS_CONSTANT`] for energy.
+/// Common mistakes: `t` in degrees Celsius; moles in a different order from `thermo`.
 ///
 /// # Errors
+/// Those of [`crate::mixture_h_r`]: [`Error::InvalidInput`] for `"n"`, then for `"t"`;
+/// [`Error::OutOfRange`] for `t` outside a species range.
 ///
-/// Errors of [`crate::mixture_h_r`]: invalid `"n"`, then invalid or out-of-range `"t"`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_combustion::{Nasa7, flame::mixture_u_r};
+/// use ricemath_combustion::{Nasa7, mixture_u_r};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// assert_eq!(mixture_u_r(&sp, &[2.0], 400.0).unwrap(), 2000.0);
 /// ```
+///
+/// # See also
+/// - [`crate::mixture_h_r`]: enthalpy `H/R` of the same mixture.
+/// - [`flame_temperature_uv`]: the temperature from a `U` balance.
 pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error> {
     let h = mixture_h_r(thermo, n, t)?;
     let total = n.iter().fold(T::ZERO, |sum, &v| sum + v);
@@ -65,26 +72,33 @@ pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resul
 
 /// Constant-pressure flame temperature in K, with given products:
 /// `H_products(t) = H_reactants(t_reactants)`.
-/// Both mole slices have one finite, nonnegative entry per species and a positive finite
-/// sum. The caller keeps element balance. Temperatures stay in the common species range.
+///
+/// # Usage
+/// For a constant-pressure flame with known products; use [`flame_temperature_uv`] for constant volume.
+/// For dissociating products use [`crate::equilibrium_hp`]; this function keeps `products` fixed.
+/// `reactants`, `products`: moles of the species in `thermo`, each finite and >= 0, positive sum.
+/// `t_reactants`: K, within the common species range; the result is searched in that range.
+/// Common mistakes: unbalanced elements (not checked); `t_reactants` in degrees Celsius.
 ///
 /// # Errors
+/// In order: [`Error::InvalidInput`] for `"reactants"`; [`Error::NoSolution`] for disjoint species
+/// ranges; [`Error::InvalidInput`] or [`Error::OutOfRange`] for `"t_reactants"`;
+/// [`Error::InvalidInput`] for `"products"`. Then [`Error::NoSolution`] if the enthalpy target is not
+/// reached in the range, and [`Error::NoConvergence`] after 200 iterations.
 ///
-/// Checks `"reactants"`, then `"t_reactants"` (finite, positive, within the common range),
-/// then `"products"`. Invalid moles or temperatures give [`Error::InvalidInput`]; a
-/// temperature outside the range gives [`Error::OutOfRange`]. Disjoint ranges or an
-/// unbracketed target give [`Error::NoSolution`]; iteration exhaustion gives
-/// [`Error::NoConvergence`]. Species evaluation errors propagate.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_combustion::{Nasa7, flame::flame_temperature_hp};
+/// use ricemath_combustion::{Nasa7, flame_temperature_hp};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let t = flame_temperature_hp(&sp, &[1.0], 400.0, &[1.0]).unwrap();
 /// assert!((t - 400.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// - [`flame_temperature_uv`]: the same balance at constant volume.
+/// - [`crate::equilibrium_hp`]: finds the product composition too.
+/// - [`explosion_pressure_ratio`]: pressure rise in a closed vessel.
 pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(
     thermo: &[S],
     reactants: &[T],
@@ -103,23 +117,33 @@ pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(
 
 /// Constant-volume flame temperature in K, with given products:
 /// `U_products(t) = U_reactants(t_reactants)`, with `U/R = H/R - (sum n_j) t`.
-/// Both mole slices follow the input rules of [`flame_temperature_hp`], including caller
-/// element balance and temperatures within the common species range.
+///
+/// # Usage
+/// For a constant-volume flame with known products; use [`flame_temperature_hp`] for constant pressure.
+/// This function keeps `products` fixed: no dissociation is computed.
+/// `reactants`, `products`: moles of the species in `thermo`, each finite and >= 0, positive sum.
+/// `t_reactants`: K, within the common species range; the result is searched in that range.
+/// Common mistakes: unbalanced elements (not checked); `t_reactants` in degrees Celsius.
 ///
 /// # Errors
+/// In order: [`Error::InvalidInput`] for `"reactants"`; [`Error::NoSolution`] for disjoint species
+/// ranges; [`Error::InvalidInput`] or [`Error::OutOfRange`] for `"t_reactants"`;
+/// [`Error::InvalidInput`] for `"products"`. Then [`Error::NoSolution`] if the internal energy target is not
+/// reached in the range, and [`Error::NoConvergence`] after 200 iterations.
 ///
-/// As [`flame_temperature_hp`], in the same input order, using internal energy for the
-/// target and bracket instead of enthalpy.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_combustion::{Nasa7, flame::flame_temperature_uv};
+/// use ricemath_combustion::{Nasa7, flame_temperature_uv};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let t = flame_temperature_uv(&sp, &[1.0], 400.0, &[1.0]).unwrap();
 /// assert!((t - 400.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// - [`flame_temperature_hp`]: the same balance at constant pressure.
+/// - [`mixture_u_r`]: the internal energy that this function balances.
+/// - [`explosion_pressure_ratio`]: pressure rise in a closed vessel.
 pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(
     thermo: &[S],
     reactants: &[T],
@@ -138,20 +162,28 @@ pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(
 
 /// Dimensionless pressure ratio in a closed ideal-gas vessel:
 /// `p2/p1 = (sum products) t_products / ((sum reactants) t_reactants)`.
-/// Mole slices describe the same species list, with finite nonnegative entries and a
-/// positive finite sum. Temperatures are finite and positive, in K.
+///
+/// # Usage
+/// For the pressure rise at constant volume; get `t_products` from [`flame_temperature_uv`].
+/// `reactants`, `products`: moles, equal lengths, each finite and >= 0, positive finite sum.
+/// `t_reactants`, `t_products`: K, finite and > 0; no species data or range is used.
+/// The result is `p2/p1`, not a pressure: multiply by the initial pressure.
+/// Common mistakes: temperatures in degrees Celsius; a constant-pressure `t_products`.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for invalid `"reactants"`, `"t_reactants"`, `"products"` (also a length
+/// other than that of `reactants`), or `"t_products"`, checked in that order.
 ///
-/// [`Error::InvalidInput`] for invalid `"reactants"`, `"t_reactants"`, `"products"`, or
-/// `"t_products"`, checked in that order.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_combustion::flame::explosion_pressure_ratio;
-/// assert_eq!(explosion_pressure_ratio(&[2.0], 300.0_f64, &[1.0], 1800.0).unwrap(), 3.0);
+/// use ricemath_combustion::explosion_pressure_ratio;
+/// let ratio = explosion_pressure_ratio(&[2.0], 300.0_f64, &[1.0], 1800.0).unwrap();
+/// assert_eq!(ratio, 3.0);
 /// ```
+///
+/// # See also
+/// - [`flame_temperature_uv`]: the constant-volume product temperature.
+/// - [`flame_temperature_hp`]: the constant-pressure counterpart.
 pub fn explosion_pressure_ratio<T: Float>(
     reactants: &[T],
     t_reactants: T,

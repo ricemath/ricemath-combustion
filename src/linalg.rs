@@ -20,14 +20,18 @@ use crate::float::Float;
 /// (`a[i * n + j]`). The solution replaces `b`; `a` holds the eliminated matrix after the
 /// call.
 ///
-/// # Errors
+/// # Usage
+/// For small dense systems (Gaussian elimination, partial pivoting); the equilibrium solve uses it.
+/// `n` >= 1; `a`: `n * n` finite values, row by row; `b`: `n` finite values. No physical units.
+/// No condition estimate: only an exactly zero (or NaN) pivot is reported as singular.
+/// Common mistakes: a column-by-column `a`; reusing `a` or `b` after the call (both are overwritten).
 ///
+/// # Errors
 /// [`Error::InvalidInput`]: `"a"` when `n` is 0, `a.len()` is not `n * n` or an entry is not
 /// finite; `"b"` when `b.len()` is not `n` or an entry is not finite. [`Error::Singular`] when
 /// a pivot is 0.
 ///
-/// # Example
-///
+/// # Examples
 /// ```
 /// use ricemath_combustion::solve_dense;
 /// let mut a = [2.0_f64, 1.0, 1.0, 3.0];
@@ -35,6 +39,10 @@ use crate::float::Float;
 /// solve_dense(2, &mut a, &mut b).unwrap();
 /// assert!((b[0] - 0.8).abs() < 1e-15 && (b[1] - 1.4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// - [`crate::equilibrium_tp()`]: calls this solve for its Newton system.
+/// - [`crate::element_totals`]: builds element totals, a matrix-times-moles product.
 pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error> {
     if n == 0 || a.len() != n * n || !a.iter().all(|v| v.is_finite()) {
         return Err(invalid("a", "must hold n * n finite values, n at least 1"));
