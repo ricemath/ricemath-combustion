@@ -1,0 +1,28 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: equilibrium_hs
+module: equilibrium_hs
+status: planned
+row: EQUILIBRIUM-HP-SP
+items: [equilibrium_hp, equilibrium_sp]
+signatures: |
+  pub fn equilibrium_hp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, h_r: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+  pub fn equilibrium_sp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, s_r: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+summary: "the chemical equilibrium at fixed enthalpy and pressure (the adiabatic flame temperature with dissociation) and at fixed entropy and pressure"
+fixture: cases.tsv equilibrium_hp equilibrium_sp
+formula: "the root in t of H(n_eq(t), t) - h_r (or S - s_r) over the common temperature range, n_eq from equilibrium_tp with a warm start"
+range_note: "h_r, s_r finite; p_ratio finite > 0; Options::validate; n, work as equilibrium_tp; NoSolution for a target outside the range"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA Reference Publication 1311 (assigned enthalpy and entropy problems)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits: mpmath.findroot in t with the Gordon-McBride solve inside, then the element-potential solve; route S: bisection in t (agreement 1e-20); bound 1e-9 |o| + 1e-12 n (f64), 2e-3 |o| + 1e-6 n (f32)"
+    test: tests/equilibrium_hs.rs
+  - route: X
+    what: "no independent library is installed for these synthetic data: the x column is empty; route S stands for it"
+    test: tests/equilibrium_hs.rs
+  - route: P
+    what: "the enthalpy (entropy) of the result equals the target; the equilibrium temperature is below the frozen flame temperature of the same reactants; the error rows"
+    test: tests/equilibrium_hs.rs
+types: [f32, f64]

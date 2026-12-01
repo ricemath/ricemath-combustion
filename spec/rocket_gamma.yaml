@@ -1,0 +1,32 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: rocket_gamma
+module: rocket_gamma
+status: planned
+row: ROCKET-IDEAL-GAMMA
+items: [characteristic_velocity, thrust_coefficient, exhaust_velocity, area_ratio_from_mach, pressure_ratio_from_mach, mach_from_area_ratio]
+signatures: |
+  pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Result<T, Error>
+  pub fn thrust_coefficient<T: Float>(gamma: T, pe_pc: T, pa_pc: T, area_ratio: T) -> Result<T, Error>
+  pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> Result<T, Error>
+  pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn mach_from_area_ratio<T: Float>(gamma: T, area_ratio: T, supersonic: bool) -> Result<T, Error>
+summary: "ideal rocket and isentropic nozzle relations for a perfect gas with constant gamma: c*, Cf, exhaust velocity, area ratio, pressure ratio and Mach number"
+fixture: cases.tsv characteristic_velocity thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach mach_from_area_ratio
+formula: "c* = sqrt(R T_c) / (sqrt(g) (2/(g+1))^((g+1)/(2(g-1)))); u_e = sqrt(2g/(g-1) R T_c (1 - (pe/pc)^((g-1)/g))); Cf = sqrt(2g^2/(g-1) (2/(g+1))^((g+1)/(g-1)) (1 - (pe/pc)^((g-1)/g))) + (pe - pa)/pc eps; A/A* = (1/M) ((2/(g+1)) (1 + (g-1)/2 M^2))^((g+1)/(2(g-1))); p/p0 = (1 + (g-1)/2 M^2)^(-g/(g-1))"
+range_note: "gamma finite > 1; r_specific, t_c, mach finite > 0; 0 < pe_pc <= 1; pa_pc >= 0; area_ratio >= 1 (InvalidInput with the argument name)"
+citations:
+  - source: "Sutton, G. P. and Biblarz, O., Rocket Propulsion Elements (book; ideal rocket relations)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits of the closed forms; route S: c* from the sonic state, A/A* as a ratio of mass fluxes, u_e from the exit Mach number, Cf from u_e/c*, the Mach number by bisection (agreement 1e-20 to 1e-25); bound 32 eps times |o| + sum |a_i do/da_i|"
+    test: tests/rocket_gamma.rs
+  - route: X
+    what: "no independent library is used for these relations: the x column is empty; route S stands for it"
+    test: tests/rocket_gamma.rs
+  - route: P
+    what: "mach_from_area_ratio inverts area_ratio_from_mach on both branches; A/A* = 1 at M = 1; Cf = u_e / c* at pa = pe; the error rows"
+    test: tests/rocket_gamma.rs
+types: [f32, f64]

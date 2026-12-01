@@ -1,0 +1,28 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: nasa7
+module: nasa7
+status: implemented
+row: seed
+items: [Nasa7::new]
+signatures: |
+  pub fn new(t_low: T, t_mid: T, t_high: T, low: [T; 7], high: [T; 7]) -> Result<Self, Error>
+  impl<T: Float> Thermo<T> for Nasa7<T> (t_range, cp_r, h_rt, s_r, g_rt)
+summary: "the NASA 7-term polynomial form of cp/R, h/(R t), s/R and g/(R t) of an ideal-gas species with two temperature intervals; the caller gives the coefficients"
+fixture: cases.tsv nasa7_cp_r nasa7_h_rt nasa7_s_r nasa7_g_rt nasa7_new
+formula: "cp/R = a1 + a2 t + a3 t^2 + a4 t^3 + a5 t^4; h/(R t) = a1 + a2 t/2 + a3 t^2/3 + a4 t^3/4 + a5 t^4/5 + a6/t; s/R = a1 ln t + a2 t + a3 t^2/2 + a4 t^3/3 + a5 t^4/4 + a7; g/(R t) = h/(R t) - s/R in one combined form; t <= t_mid takes the low coefficients"
+range_note: "new: t_low > 0, t_mid > t_low, t_high > t_mid, all finite; coefficients finite (InvalidInput t_low, t_mid, t_high, low, high); functions: t finite and > 0 (InvalidInput t), t_low <= t <= t_high (OutOfRange t)"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis, NASA Reference Publication 1311 (the 7-term polynomial form)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits of the closed forms with the coefficients of tests/fixtures/species.tsv rounded to the type (synthetic species X2, Y2, X2Y, XY, X, Y, Z2, ZY); route S: the value at the start of the interval plus mpmath.quad of cp and cp/t (agreement 1e-25 of the rounding scale); bound 32 eps times the sum of the absolute terms"
+    test: tests/nasa7.rs
+  - route: X
+    what: "no independent library with these synthetic data is installed (Cantera and the NASA CEA program are not on the machine): the x column is empty; route S of the generator stands for it"
+    test: tests/nasa7.rs
+  - route: P
+    what: "a central difference of h is cp and of s is cp/t; the two intervals meet at t_mid; g = h - s; f32 agrees with f64; the error rows of new and of the range check"
+    test: tests/nasa7.rs
+types: [f32, f64]

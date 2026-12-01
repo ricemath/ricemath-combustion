@@ -1,0 +1,32 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: rocket_frozen
+module: rocket_frozen
+status: planned
+row: ROCKET-FROZEN
+items: [frozen_gamma, frozen_sound_speed, rocket_frozen]
+signatures: |
+  pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+  pub fn frozen_sound_speed<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], molar_mass: &[T], t: T) -> Result<T, Error>
+  pub fn rocket_frozen<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], molar_mass: &[T], t_c: T, pc_pe: T) -> Result<Rocket<T>, Error>
+summary: "rocket performance with frozen composition and variable heat capacity: the frozen gamma, the frozen speed of sound and the ideal expansion (c*, Cf, vacuum Isp, area ratio, throat and exit states)"
+fixture: cases.tsv frozen_gamma frozen_sound_speed rocket_frozen
+formula: "gamma = Cp/(Cp - n); a = sqrt(gamma n R T / m); isentropic expansion at fixed composition; throat = maximum of the mass flux; u = sqrt(2 R (H_c - H) / m)"
+range_note: "n as moles; molar_mass finite > 0 (InvalidInput molar_mass); t_c in the common range (OutOfRange t_c); pc_pe finite > 1 and the exit below the throat (InvalidInput pc_pe)"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA Reference Publication 1311 (rocket performance, frozen flow)"
+    locator: "missing"
+    read: none
+  - source: "Sutton, G. P. and Biblarz, O., Rocket Propulsion Elements (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits: the throat by mpmath.findroot of the slope of the mass flux, the states by findroot in t; route S: golden-section search for the throat (agreement 1e-9 throat, 1e-18 other fields); bound 1e-9 |o| (f64), 2e-3 |o| (f32), throat fields 1e-6 / 1e-2"
+    test: tests/rocket_frozen.rs
+  - route: X
+    what: "no independent library is installed for these synthetic data: the x column is empty; route S stands for it"
+    test: tests/rocket_frozen.rs
+  - route: P
+    what: "the flow is sonic at the throat (u_t equals the frozen speed of sound to 1e-6); Cf = u_e / c*; a higher pc_pe gives a higher exit velocity; the error rows"
+    test: tests/rocket_frozen.rs
+types: [f32, f64]

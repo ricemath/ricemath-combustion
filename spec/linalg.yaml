@@ -1,0 +1,27 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: linalg
+module: linalg
+status: implemented
+row: seed
+items: [solve_dense]
+signatures: |
+  pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error>
+summary: "the solution of a small dense linear system by Gaussian elimination with partial pivoting, in place"
+fixture: cases.tsv solve_dense
+formula: "row k: pivot = the first row with the largest |a[i][k]|, i >= k; eliminate below; back substitution"
+range_note: "n >= 1, a of n * n finite values (InvalidInput a), b of n finite values (InvalidInput b); a zero pivot gives Singular"
+citations:
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book; Gaussian elimination with partial pivoting)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.lu_solve at 40 digits; route S: Cramer's rule with mpmath.det (agreement 1e-30); bound 16 n eps (|A^-1| (|A| |x| + |b|))_i"
+    test: tests/linalg.rs
+  - route: X
+    what: "numpy.linalg.solve in float64, the x column (f64 file)"
+    test: tests/linalg.rs
+  - route: P
+    what: "the residual of a diagonally dominant system is at the rounding level; a row permutation gives the same solution; the error rows"
+    test: tests/linalg.rs
+types: [f32, f64]

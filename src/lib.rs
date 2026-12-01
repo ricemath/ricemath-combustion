@@ -1,0 +1,79 @@
+//! Combustion thermochemistry for `f32` and `f64`: ideal-gas species data in the NASA
+//! polynomial forms, mixture properties, chemical equilibrium by Gibbs-energy minimization
+//! (the Gordon-McBride iteration), adiabatic flame temperatures, and ideal rocket
+//! performance (constant gamma, frozen and shifting equilibrium).
+//!
+//! The crate holds no species data: the caller gives the coefficients of each species (for
+//! example from a thermodynamic data file whose terms the caller has checked), the formula
+//! matrix and the element totals. All functions are generic over the sealed trait
+//! [`Float`]. Temperatures are in K; enthalpies and entropies are divided by the gas constant
+//! `R` (so they are in K and dimensionless per mole); pressures are ratios to the reference
+//! pressure of the species data; velocities are in m/s with molar masses in kg/mol.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the species form [`Nasa7`], the [`Thermo`] trait, the [`System`] type, the dense
+//! solve [`solve_dense`] and the mixture functions of [`mixture`] are written. Each other
+//! module holds the description of the functions that a row writes; functions are called by
+//! their module path until the report row re-exports them.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing: the
+//! caller gives the work memory as slices. All transcendental math goes through `libm`, so
+//! results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
+//! // One species with cp/R = 3.5 + 0.0005 t on both intervals.
+//! let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+//! let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
+//! let h = mixture_h_r(&sp, &[1.0], 1800.0).unwrap();
+//! let t = temperature_from_enthalpy(&sp, &[1.0], h).unwrap();
+//! assert!((t - 1800.0).abs() < 1e-9);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod float;
+mod options;
+mod outcome;
+mod solver;
+mod system;
+mod thermo;
+
+pub mod equilibrium_hs;
+pub mod equilibrium_tp;
+pub mod flame;
+pub mod linalg;
+pub mod mixture;
+pub mod nasa7;
+pub mod nasa9;
+pub mod reaction;
+pub mod rocket_frozen;
+pub mod rocket_gamma;
+pub mod rocket_shifting;
+
+pub use error::Error;
+pub use float::Float;
+pub use options::Options;
+pub use outcome::{Equilibrium, Rocket};
+pub use system::System;
+pub use thermo::{GAS_CONSTANT, Thermo};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the items that the other rows wrote.
+pub use linalg::solve_dense;
+pub use mixture::{
+    mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy,
+};
+pub use nasa7::Nasa7;
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}

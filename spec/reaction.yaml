@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: reaction
+module: reaction
+status: planned
+row: REACTION-AND-STOICHIOMETRY
+items: [element_totals, stoichiometric_ratio, equivalence_ratio, reaction_h_r, reaction_ln_kp]
+signatures: |
+  pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(), Error>
+  pub fn stoichiometric_ratio<T: Float>(valence: &[T], fuel: &[T], oxidizer: &[T]) -> Result<T, Error>
+  pub fn equivalence_ratio<T: Float>(valence: &[T], fuel: &[T], oxidizer: &[T], ratio: T) -> Result<T, Error>
+  pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+  pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+summary: "element totals of a mixture, the stoichiometric oxidizer-to-fuel ratio and the equivalence ratio from element valences, and the enthalpy and ln Kp of a reaction"
+fixture: cases.tsv element_totals stoichiometric_ratio equivalence_ratio reaction_h_r reaction_ln_kp
+formula: "b_i = sum_j a_ij n_j; r_st = -(sum v_i fuel_i) / (sum v_i oxidizer_i); phi = r_st / ratio; dH/R = t sum nu_j h_j/(R t); ln Kp = -sum nu_j g_j/(R t)"
+range_note: "lengths and finite entries checked (InvalidInput b, n, formula, fuel, oxidizer, valence, ratio, nu); NoSolution when the fuel has no positive valence sum or the oxidizer no negative one; t as the species functions"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA Reference Publication 1311 (the equivalence ratio by element valences)"
+    locator: "missing"
+    read: none
+  - source: "Turns, S. R., An Introduction to Combustion (book; stoichiometry, equilibrium constants)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits; ln Kp also as -(dH/(R t) - sum nu_j s_j/R) (route S, agreement 1e-25); bound 16 or 32 eps times the rounding scale"
+    test: tests/reaction.rs
+  - route: X
+    what: "no independent library is installed for these synthetic data: the x column is empty; route S stands for it"
+    test: tests/reaction.rs
+  - route: P
+    what: "ln Kp of a reverse reaction is the negative; the equivalence ratio is 1 at the stoichiometric ratio; element totals of a balanced reaction are equal on both sides"
+    test: tests/reaction.rs
+types: [f32, f64]

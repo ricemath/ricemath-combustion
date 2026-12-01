@@ -1,0 +1,31 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: mixture
+module: mixture
+status: implemented
+row: seed
+items: [mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy]
+signatures: |
+  pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+  pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+  pub fn mixture_s_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T, p_ratio: T) -> Result<T, Error>
+  pub fn temperature_from_enthalpy<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], h_r: T) -> Result<T, Error>
+  pub fn temperature_from_entropy<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], s_r: T, p_ratio: T) -> Result<T, Error>
+summary: "the heat capacity, enthalpy and entropy of an ideal-gas mixture of fixed composition, and the temperature at a given enthalpy or entropy"
+fixture: cases.tsv mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy
+formula: "Cp/R = sum n_j cp_j/R; H/R = t sum n_j h_j/(R t); S/R = sum n_j (s_j/R - ln(n_j/n) - ln p_ratio) over n_j > 0; the inversions: the root in the common temperature range of the species"
+range_note: "n: one value per species, finite, >= 0, sum > 0 (InvalidInput n); t finite > 0 (InvalidInput t) and in each species range (OutOfRange t); p_ratio finite > 0; h_r, s_r finite; a target outside the range gives NoSolution"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA Reference Publication 1311 (ideal-gas mixture relations)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits (sums; the inversions by mpmath.findroot); route S: bisection at 40 digits (agreement 1e-30); bound 32 eps times the rounding scale (the inversions: t + the enthalpy or entropy scale divided by Cp)"
+    test: tests/mixture.rs
+  - route: X
+    what: "no independent library with these synthetic data is installed: the x column is empty; route S stands for it"
+    test: tests/mixture.rs
+  - route: P
+    what: "the sums scale with the moles; the inversions return the temperature of the forward call; S falls by n ln 10 for a tenfold pressure; a species with zero moles adds nothing"
+    test: tests/mixture.rs
+types: [f32, f64]

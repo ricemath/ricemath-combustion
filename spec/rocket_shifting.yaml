@@ -1,0 +1,27 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: rocket_shifting
+module: rocket_shifting
+status: planned
+row: ROCKET-SHIFTING-EQUILIBRIUM
+items: [rocket_shifting]
+signatures: |
+  pub fn rocket_shifting<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], h_r: T, pc_ratio: T, pc_pe: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Rocket<T>, Error>
+summary: "ideal rocket performance with shifting equilibrium: the chamber at equilibrium at fixed enthalpy and pressure, and the isentropic expansion at equilibrium"
+fixture: cases.tsv rocket_shifting
+formula: "chamber: equilibrium_hp; each pressure: equilibrium_sp at the chamber entropy; throat = maximum of the mass flux; u = sqrt(2 R (H_c - H) / m)"
+range_note: "molar_mass finite > 0; h_r finite; pc_ratio finite > 0; pc_pe finite > 1 and the exit below the throat (InvalidInput pc_pe); NoSolution when the chamber has no solution"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA Reference Publication 1311 (rocket performance, equilibrium flow)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 30 digits: the throat by mpmath.findroot of the slope of the mass flux, each state by a root in t with the Gordon-McBride solve inside; route S: golden-section search (agreement 1e-9 throat, 1e-18 other fields); bound 1e-9 |o| (f64), 2e-3 |o| (f32), throat fields 1e-6 / 1e-2"
+    test: tests/rocket_shifting.rs
+  - route: X
+    what: "no independent library is installed for these synthetic data: the x column is empty; route S stands for it"
+    test: tests/rocket_shifting.rs
+  - route: P
+    what: "the shifting exit velocity is above the frozen one from the same chamber; the chamber temperature equals equilibrium_hp; the error rows"
+    test: tests/rocket_shifting.rs
+types: [f32, f64]

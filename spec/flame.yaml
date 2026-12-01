@@ -1,0 +1,30 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: flame
+module: flame
+status: planned
+row: FLAME-TEMPERATURE
+items: [mixture_u_r, flame_temperature_hp, flame_temperature_uv, explosion_pressure_ratio]
+signatures: |
+  pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+  pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T]) -> Result<T, Error>
+  pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T]) -> Result<T, Error>
+  pub fn explosion_pressure_ratio<T: Float>(reactants: &[T], t_reactants: T, products: &[T], t_products: T) -> Result<T, Error>
+summary: "the adiabatic flame temperature at constant pressure and at constant volume with a given product composition, the internal energy of a mixture, and the pressure ratio of a closed vessel"
+fixture: cases.tsv mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio
+formula: "H_products(T) = H_reactants(t_reactants); U = H - n R t; p2/p1 = n2 T2 / (n1 T1)"
+range_note: "reactants, products as moles (InvalidInput reactants, products); t_reactants in the common range (OutOfRange t_reactants); NoSolution outside the range"
+citations:
+  - source: "Turns, S. R., An Introduction to Combustion (book; adiabatic flame temperature)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 1.4.1 at 40 digits, mpmath.findroot; route S: bisection (agreement 1e-30); bound 32 eps (t + the enthalpy rounding scale / Cp or Cv)"
+    test: tests/flame.rs
+  - route: X
+    what: "no independent library is installed for these synthetic data: the x column is empty; route S stands for it"
+    test: tests/flame.rs
+  - route: P
+    what: "the constant-volume temperature is above the constant-pressure one; a hotter reactant gives a hotter flame; the error rows"
+    test: tests/flame.rs
+types: [f32, f64]
