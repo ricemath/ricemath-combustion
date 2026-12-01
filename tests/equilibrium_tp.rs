@@ -48,35 +48,24 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     Ok(out)
 }
 
-/// One `equilibrium_work_len` row.
-fn len_row<T: Float>(c: &Case) -> Vec<(String, T)> {
-    let value = equilibrium_work_len(c.count("n_elements"), c.count("n_species"));
-    let bits = u32::try_from(value).expect("the work length fits in u32");
-    vec![("value".to_string(), T::from_f64(f64::from(bits)))]
-}
-
-#[test]
-fn replay_equilibrium_tp_f64() {
-    let r = common::replay::<f64, _>("equilibrium_tp", tp_row);
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (215, 10, 178));
-}
-
-#[test]
-fn replay_equilibrium_tp_f32() {
-    let r = common::replay::<f32, _>("equilibrium_tp", tp_row);
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (215, 10, 172));
-}
-
-#[test]
-fn replay_equilibrium_work_len_f64() {
-    let r = common::replay::<f64, _>("equilibrium_work_len", |c| Ok(len_row(c)));
+/// Replays both functions for one floating-point type.
+fn replay<T: Float>(x_rows: usize) {
+    let r = common::replay::<T, _>("equilibrium_tp", tp_row);
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (215, 10, x_rows));
+    let r = common::replay::<T, _>("equilibrium_work_len", |c| {
+        let len = equilibrium_work_len(c.count("n_elements"), c.count("n_species"));
+        let value = f64::from(u32::try_from(len).expect("work length fits u32"));
+        Ok(vec![("value".to_string(), T::from_f64(value))])
+    });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (4, 0, 0));
 }
-
 #[test]
-fn replay_equilibrium_work_len_f32() {
-    let r = common::replay::<f32, _>("equilibrium_work_len", |c| Ok(len_row(c)));
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (4, 0, 0));
+fn replay_f64() {
+    replay::<f64>(178);
+}
+#[test]
+fn replay_f32() {
+    replay::<f32>(172);
 }
 
 /// Species X2, Y2, X2Y, XY, X, Y and elements X, Y with `b = (2, 1)`.
@@ -121,62 +110,28 @@ fn assert_rel(a: f64, b: f64, rel: f64) {
     assert!((a - b).abs() <= rel * scale, "{a} vs {b}");
 }
 
-/// Route P: `sum_j a_ij n_j = b_i` at 1500, 3000 and 5000 K.
+/// Route P: element balance, warm/unit starts and reversed species at three temperatures.
 #[test]
-fn element_balance_at_three_temperatures() {
-    let thermo: Vec<_> = SPECIES
-        .iter()
-        .map(|n| common::nasa7(common::raw(n)))
-        .collect();
-    let formula = formula_of(&SPECIES);
-    let b = [2.0, 1.0];
-    let system = System::new(&thermo, &formula, &b).unwrap();
-    let mut n = vec![0.0; SPECIES.len()];
-    let mut work = vec![0.0; equilibrium_work_len(2, SPECIES.len())];
-    for t in TEMPERATURES {
-        equilibrium_tp(&system, t, 1.0, &Options::default(), &mut n, &mut work).unwrap();
-        for (i, row) in formula.chunks_exact(SPECIES.len()).enumerate() {
-            let sum: f64 = row.iter().zip(&n).map(|(a, nj)| a * nj).sum();
-            assert!((sum - b[i]).abs() <= 1e-10, "{t} element {i}: {sum}");
-        }
-    }
-}
-
-/// Route P: a warm start from the result matches to 1e-10 relative in at most 3 iterations.
-#[test]
-fn warm_start_matches_within_three_iterations() {
-    for t in TEMPERATURES {
-        let (moles, _) = solve(&SPECIES, t, &[0.0; 6]);
-        let (again, iterations) = solve(&SPECIES, t, &moles);
-        assert!(iterations <= 3, "{t}: {iterations}");
-        for (&a, &b) in moles.iter().zip(&again) {
-            assert_rel(a, b, 1e-10);
-        }
-    }
-}
-
-/// Route P: a start of `n_j = 1` matches the cold start to 1e-9 relative.
-#[test]
-fn unit_start_matches_cold_start() {
+fn balance_starts_and_species_order() {
+    let rev: Vec<_> = SPECIES.iter().rev().copied().collect();
     for t in TEMPERATURES {
         let (cold, _) = solve(&SPECIES, t, &[0.0; 6]);
-        let (ones, _) = solve(&SPECIES, t, &[1.0; 6]);
-        for (&a, &b) in cold.iter().zip(&ones) {
-            assert_rel(a, b, 1e-9);
+        for (row, b) in formula_of(&SPECIES).chunks_exact(6).zip([2.0, 1.0]) {
+            let sum: f64 = row.iter().zip(&cold).map(|(a, n)| a * n).sum();
+            assert!((sum - b).abs() <= 1e-10, "{t}: {sum} != {b}");
         }
-    }
-}
-
-/// Route P: reversing the species, and the formula columns, does not change the moles.
-#[test]
-fn reversed_species_order_matches() {
-    let rev: Vec<&str> = SPECIES.iter().rev().copied().collect();
-    for t in TEMPERATURES {
-        let (forward, _) = solve(&SPECIES, t, &[0.0; 6]);
+        let (warm, iterations) = solve(&SPECIES, t, &cold);
+        assert!(iterations <= 3, "{t}: {iterations}");
+        let (ones, _) = solve(&SPECIES, t, &[1.0; 6]);
         let (backward, _) = solve(&rev, t, &[0.0; 6]);
-        for (i, name) in SPECIES.iter().enumerate() {
-            let j = rev.iter().position(|n| n == name).expect("species");
-            assert_rel(forward[i], backward[j], 1e-10);
+        for ((&a, &b), (&c, &d)) in cold
+            .iter()
+            .zip(&warm)
+            .zip(ones.iter().zip(backward.iter().rev()))
+        {
+            assert_rel(a, b, 1e-10);
+            assert_rel(a, c, 1e-9);
+            assert_rel(a, d, 1e-10);
         }
     }
 }
@@ -196,30 +151,14 @@ fn finishing_limit<T: Float>() {
     let system = System::new(&thermo, &formula, &b).unwrap();
     let mut work = vec![T::ZERO; equilibrium_work_len(1, 1)];
     let mut n = [T::ONE];
+    let t = T::from_f64(1500.0);
     let mut options = Options::default();
     options.max_iter = 1;
-    assert_eq!(
-        equilibrium_tp(
-            &system,
-            T::from_f64(1500.0),
-            T::ONE,
-            &options,
-            &mut n,
-            &mut work
-        ),
-        Err(Error::NoConvergence { iterations: 1 })
-    );
+    let result = equilibrium_tp(&system, t, T::ONE, &options, &mut n, &mut work);
+    assert_eq!(result, Err(Error::NoConvergence { iterations: 1 }));
     n.fill(T::ONE);
     options.max_iter = 2;
-    let result = equilibrium_tp(
-        &system,
-        T::from_f64(1500.0),
-        T::ONE,
-        &options,
-        &mut n,
-        &mut work,
-    )
-    .unwrap();
+    let result = equilibrium_tp(&system, t, T::ONE, &options, &mut n, &mut work).unwrap();
     assert_eq!(result.iterations, 2);
     assert_eq!(result.n_total, T::ONE);
     assert_eq!(n, [T::ONE]);
