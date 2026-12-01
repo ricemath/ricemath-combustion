@@ -31,6 +31,9 @@
 //! failure, refine between the last good point and the failing point for at most 30
 //! halvings, or until their separation is below 1e-3 of the good temperature. Restore
 //! the last good state after a failed evaluation by solving there again from a cold start.
+//! If the cold retry gives `NoConvergence`, restore the last good moles and retry once
+//! with `max(options.tol, 64 * sqrt(EPSILON))` and twice the caller iteration limit.
+//! This retry also applies in the root search and after the final caller-options solve.
 //! A sign change gives the good pair to `crate::solver::root`; no sign change at the
 //! refined edge or endpoint gives `NoSolution`. Other errors propagate unchanged.
 //! After the root, call `equilibrium_tp` once more with the caller's options, so that
@@ -117,6 +120,46 @@ fn temperature_root<T: Float>(
     }
 }
 
+/// Solves a point, with cold restart and a relaxed retry from the last good state.
+fn equilibrate<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    t: T,
+    p_ratio: T,
+    options: &Options<T>,
+    previous: Option<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error> {
+    let mut result = equilibrium_tp(system, t, p_ratio, options, n, work);
+    if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
+        n.fill(T::ZERO);
+        result = equilibrium_tp(system, t, p_ratio, options, n, work);
+    }
+    if let Some(previous) = previous {
+        let relaxed = Options {
+            tol: if options.tol > T::from_f64(64.0) * T::EPSILON.sqrt() {
+                options.tol
+            } else {
+                T::from_f64(64.0) * T::EPSILON.sqrt()
+            },
+            max_iter: options.max_iter,
+        };
+        if matches!(result, Err(Error::NoConvergence { .. })) {
+            n.fill(T::ZERO);
+            let restored = equilibrium_tp(system, previous, p_ratio, &relaxed, n, work)?;
+            result = equilibrium_tp(system, t, p_ratio, &relaxed, n, work);
+            if let Ok(r) = &mut result {
+                r.iterations = r.iterations.saturating_add(restored.iterations);
+            }
+        }
+        if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
+            n.fill(T::ZERO);
+            equilibrium_tp(system, previous, p_ratio, &relaxed, n, work)?;
+        }
+    }
+    result
+}
+
 /// Checks, then the root in `t` of the state function minus the target.
 fn solve<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
@@ -155,22 +198,7 @@ fn solve<T: Float, S: Thermo<T>>(
     let mut last_good = None;
     let t = temperature_root(
         |t| {
-            let result = match equilibrium_tp(system, t, p_ratio, &internal_options, n, work) {
-                Err(Error::NoConvergence { .. } | Error::Singular) => {
-                    n.fill(T::ZERO);
-                    equilibrium_tp(system, t, p_ratio, &internal_options, n, work)
-                }
-                other => other,
-            };
-            if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
-                if let Some(previous) = last_good {
-                    n.fill(T::ZERO);
-                    let restored =
-                        equilibrium_tp(system, previous, p_ratio, &internal_options, n, work)?;
-                    iterations = iterations.saturating_add(restored.iterations);
-                }
-            }
-            let r = result?;
+            let r = equilibrate(system, t, p_ratio, &internal_options, last_good, n, work)?;
             iterations = iterations.saturating_add(r.iterations);
             last_good = Some(t);
             let f = match target {
@@ -182,7 +210,17 @@ fn solve<T: Float, S: Thermo<T>>(
         lo,
         hi,
     )?;
-    let last = equilibrium_tp(system, t, p_ratio, options, n, work)?;
+    let final_options = Options {
+        max_iter: options.max_iter.saturating_mul(2),
+        ..*options
+    };
+    let last =
+        equilibrate(system, t, p_ratio, options, last_good, n, work).or_else(|e| match e {
+            Error::NoConvergence { .. } => {
+                equilibrate(system, t, p_ratio, &final_options, last_good, n, work)
+            }
+            other => Err(other),
+        })?;
     Ok(Equilibrium::new(
         t,
         last.n_total,
