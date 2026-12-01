@@ -7,3 +7,8 @@ Removed redundant workspace views and iteration wrappers; preserve the Newton su
 Focused tests: f64 replay and all properties pass; f32 has eight failing mole outputs (16 route O/X findings), worst about 172 bounds. Preserve the prescribed method and report the failure as directed.
 Gate passes fixtures, specs, formatting and all lint checks, then fails only the retained f32 replay. Consolidated property setup and Newton assembly to meet the budget.
 Simplification now meets the 400-line budget; clippy passes without exceptions. Run the final gate and no_std checks, retaining all fixture bounds.
+Final gate exits 101 at equilibrium_tp replay_f32; formatting, fixtures, specs and all lint checks pass. The no-default-features run reproduces the same failure; route P and f64 pass in both modes.
+Fixture report: equilibrium_tp, cases_f32.tsv, variant "-": xy_stoich at 1500 K and p_ratio 1 fails n:X2, n:Y2, n:XY; at 1000 K and p_ratio 1 fails n:Y2.
+Fixture report continued: xyz_trace at 2500 K and p_ratio 1 fails n:Z2 and n:ZY; at 3500 K and p_ratio 10 fails n:Z2 and n:ZY. All eight outputs fail both routes O and X.
+Largest observed failing error: f32 172.00471727623554 fixture bounds (xyz_trace, 3500 K, p_ratio 10, n:ZY); f64 has no failing rows and every error is within one bound. Method: prescribed Gibbs Newton iteration, original step factor, default tolerance, exactly one extra iteration after the stop test.
+All remaining workspace tests and doctests pass; other modules' f32 replays also pass. Preserve the fixtures and method; owner decision on a generator run remains, as the packet directs.
