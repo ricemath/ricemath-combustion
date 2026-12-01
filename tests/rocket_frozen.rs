@@ -86,3 +86,48 @@ fn sonic_throat_and_expansion() {
         assert!(b.area_ratio > a.area_ratio);
     }
 }
+
+/// Given overlapping invalid inputs, the first failed check determines the error name.
+#[test]
+fn validation_order_and_domains() {
+    let (sp, mass) = mixture();
+    let n = [1.0; 6];
+    let bad = |name| Error::OutOfRange { name };
+    assert!(matches!(
+        rocket_frozen(&sp, &[], &[], f64::NAN, f64::NAN),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        rocket_frozen(&sp, &n, &[], f64::NAN, f64::NAN),
+        Err(Error::InvalidInput {
+            name: "molar_mass",
+            ..
+        })
+    ));
+    assert!(matches!(
+        rocket_frozen(&sp, &n, &mass, f64::NAN, f64::NAN),
+        Err(Error::InvalidInput { name: "t_c", .. })
+    ));
+    assert_eq!(
+        rocket_frozen(&sp, &n, &mass, 100.0, f64::NAN),
+        Err(bad("t_c"))
+    );
+    for ratio in [0.0, 1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            rocket_frozen(&sp, &n, &mass, 3000.0, ratio),
+            Err(Error::InvalidInput { name: "pc_pe", .. })
+        ));
+    }
+    assert_eq!(frozen_sound_speed(&sp, &n, &[], 100.0), Err(bad("t")));
+    for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut invalid_mass = mass.clone();
+        invalid_mass[0] = value;
+        assert!(matches!(
+            frozen_sound_speed(&sp, &n, &invalid_mass, 3000.0),
+            Err(Error::InvalidInput {
+                name: "molar_mass",
+                ..
+            })
+        ));
+    }
+}
