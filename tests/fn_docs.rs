@@ -49,6 +49,11 @@ fn result_returns_require_errors_and_parameters_do_not() {
     let message = String::from_utf8_lossy(&output.stdout);
     assert!(message.contains("missing # Errors"), "{message}");
     let output = check(&format!(
+        "{docs}pub fn array(x: [u8; 2]) -> Result<(), E> {{ Ok(()) }}"
+    ));
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("missing # Errors"));
+    let output = check(&format!(
         "{docs}pub fn value(x: Result<(), E>) -> bool {{ true }}"
     ));
     assert!(output.status.success(), "{output:?}");

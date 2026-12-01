@@ -104,8 +104,7 @@ def check_source(source: str, name: str) -> list[str]:
     code = code_only(source)
     faults = []
     for function in FUNCTION.finditer(code):
-        end = re.search(r"[;{]", code[function.end():])
-        signature = code[function.end():function.end() + end.start()] if end else ""
+        signature = code[function.end():]
         required = ["# Usage", "# Examples", "# See also"]
         if returns_result(signature):
             required.append("# Errors")
