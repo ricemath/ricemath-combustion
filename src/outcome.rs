@@ -19,6 +19,24 @@ pub struct Equilibrium<T> {
 
 impl<T> Equilibrium<T> {
     /// A result from its fields (the functions of this crate make it; a caller reads it).
+    ///
+    /// # Usage
+    /// Normally you get this from [`crate::equilibrium_tp()`]; call it only to build one, e.g. in a test.
+    /// `t`: temperature in K; `n_total`: total gas moles; `iterations`: solver iterations.
+    /// The values are stored as given: nothing is checked.
+    /// Common mistake: swapping `t` and `n_total`, which have the same type.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_combustion::Equilibrium;
+    /// let e = Equilibrium::new(3000.0_f64, 2.5, 7);
+    /// assert_eq!((e.t, e.n_total, e.iterations), (3000.0, 2.5, 7));
+    /// ```
+    ///
+    /// # See also
+    /// - [`crate::equilibrium_tp()`]: returns this type.
+    /// - [`crate::equilibrium_hp`]: returns it with the solved temperature.
+    /// - [`Rocket::from_array`]: the constructor of the rocket result.
     #[must_use]
     pub fn new(t: T, n_total: T, iterations: u32) -> Self {
         Self {
@@ -61,6 +79,25 @@ pub struct Rocket<T> {
 impl<T: Copy> Rocket<T> {
     /// A result from its fields in the order of the struct (the functions of this crate make
     /// it; a caller reads it).
+    ///
+    /// # Usage
+    /// Normally you get this from [`crate::rocket_frozen`] or [`crate::rocket_shifting`].
+    /// Order: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`,
+    /// `cf`, `isp_vacuum`. Temperatures in K, velocities in m/s, the others are ratios.
+    /// The values are stored as given: nothing is checked.
+    /// Common mistake: a wrong order; `isp_vacuum` is a velocity, not a time in seconds.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_combustion::Rocket;
+    /// let r = Rocket::from_array([1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]);
+    /// assert_eq!((r.t_chamber, r.pt_pc, r.isp_vacuum), (1.0, 3.0, 9.0));
+    /// ```
+    ///
+    /// # See also
+    /// - [`crate::rocket_frozen`]: performance at frozen composition.
+    /// - [`crate::rocket_shifting`]: performance at shifting equilibrium.
+    /// - [`Equilibrium::new`]: the constructor of the equilibrium result.
     #[must_use]
     pub fn from_array(v: [T; 9]) -> Self {
         let [

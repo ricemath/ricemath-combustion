@@ -72,24 +72,32 @@ pub struct Nasa9<T> {
 impl<T: Float> Nasa9<T> {
     /// Constructs one species from temperature bounds in K and rows
     /// `[a1, a2, a3, a4, a5, a6, a7, b1, b2]` for the module formulas.
-    /// There must be one to three rows and one more bound than rows.
-    /// Bounds must be finite, strictly rising, and start above zero.
-    /// All coefficients must be finite.
+    ///
+    /// # Usage
+    /// For 9-term data; use [`crate::Nasa7::new`] for two-interval 7-term data.
+    /// One to three rows, and one more bound than rows. Bounds in K: finite, first > 0, strictly rising.
+    /// All coefficients finite. A shared bound takes the lower interval; continuity is not checked.
+    /// Common mistakes: giving `[low, high]` per interval instead of one shared list of bounds;
+    /// putting `b1`, `b2` anywhere but last.
     ///
     /// # Errors
-    ///
     /// [`Error::InvalidInput`] with `"t"` for an invalid interval count, bound
     /// count, nonfinite bound, nonpositive first bound, or nonrising bounds
     /// (checked in that order); then `"a"` for a nonfinite coefficient.
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_combustion::{nasa9::Nasa9, Thermo};
+    /// use ricemath_combustion::Nasa9;
+    /// use ricemath_combustion::Thermo;
     /// let a = [0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     /// let sp = Nasa9::new(&[200.0_f64, 6000.0], &[a]).unwrap();
     /// assert_eq!(sp.h_rt(1000.0).unwrap(), 2.5);
     /// ```
+    ///
+    /// # See also
+    /// - [`crate::Nasa7::new`]: the 7-term form.
+    /// - [`crate::Thermo`]: the functions of the species made here.
+    /// - [`crate::System::new`]: groups species for an equilibrium solve.
     pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error> {
         let count = coefficients.len();
         if !(1..=3).contains(&count) {
