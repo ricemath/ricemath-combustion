@@ -45,17 +45,32 @@ use crate::thermo::Thermo;
 /// Writes `b_i = sum_j formula_ij n_j`, in moles of atoms when `n` is in moles.
 /// The formula is stored by element rows, with one column per species.
 ///
-/// # Errors
-/// Rejects empty `b`, then nonfinite or negative `n` or incompatible dimensions,
-/// then nonfinite formula entries, with those argument names.
+/// # Usage
 ///
-/// # Example
+/// Use this to turn species amounts into element totals before constructing an
+/// equilibrium system; use [`stoichiometric_ratio`] for the oxidizer demand instead.
+/// `formula` has one row per element and one column per species; `b` is nonempty.
+/// `n` contains finite, nonnegative moles; formula entries must be finite.
+/// Keep species columns in the same order as `n`; do not transpose the matrix.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: empty `b`; then nonfinite or negative `n`, or
+/// `formula.len() != n.len() * b.len()` (name `"n"`); then nonfinite `formula` entries.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_combustion::element_totals;
 /// let mut b = [0.0];
-/// ricemath_combustion::reaction::element_totals(&[2.0, 1.0], &[1.0, 3.0], &mut b)?;
+/// element_totals(&[2.0, 1.0], &[1.0, 3.0], &mut b)?;
 /// assert_eq!(b, [5.0]);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`stoichiometric_ratio`] computes oxidizer demand; [`crate::System::new`] accepts element totals.
 pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(), Error> {
     if b.is_empty() {
         return Err(invalid("b", "must not be empty"));
@@ -80,17 +95,34 @@ pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(
 /// Returns `-sum(valence * fuel) / sum(valence * oxidizer)` in oxidizer units
 /// per fuel unit. Element vectors use the same mole or mass basis; valences are signed.
 ///
-/// # Errors
-/// Checks fuel and oxidizer lengths, then finite valences, fuel and oxidizer entries.
-/// Returns [`Error::NoSolution`] unless the fuel sum is positive and oxidizer sum negative.
+/// # Usage
 ///
-/// # Example
+/// Use this to find the oxidizer units needed per fuel unit for complete combustion;
+/// use [`equivalence_ratio`] to compare a supplied mixture ratio with that value.
+/// Each finite element vector has `valence.len()` entries. Fuel and oxidizer contain
+/// moles of atoms per unit of fuel or oxidizer on the same mole or mass basis.
+/// Signed valence sums must be positive for fuel and negative for oxidizer.
+/// Do not mix mass and mole bases or reverse the oxidizer-to-fuel ratio.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: fuel or oxidizer length differs from `valence.len()`;
+/// then nonfinite entries in `valence`, `fuel`, or `oxidizer`, in that order.
+/// [`Error::NoSolution`]: fuel valence sum is not positive or oxidizer sum is not negative.
+///
+/// # Examples
+///
 /// ```
-/// let r = ricemath_combustion::reaction::stoichiometric_ratio(
+/// use ricemath_combustion::stoichiometric_ratio;
+/// let r = stoichiometric_ratio(
 ///     &[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0])?;
 /// assert_eq!(r, 0.5);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`equivalence_ratio`] compares a mixture with stoichiometry; [`element_totals`] builds element vectors.
 pub fn stoichiometric_ratio<T: Float>(
     valence: &[T],
     fuel: &[T],
@@ -121,17 +153,35 @@ pub fn stoichiometric_ratio<T: Float>(
 /// Returns the dimensionless equivalence ratio `stoichiometric_ratio / ratio`.
 /// `ratio` is oxidizer units per fuel unit, in the same basis as the element vectors.
 ///
-/// # Errors
-/// Applies all checks of [`stoichiometric_ratio`] first, then rejects a nonfinite
-/// or nonpositive `ratio` with [`Error::InvalidInput`].
+/// # Usage
 ///
-/// # Example
+/// Use this to classify a mixture relative to stoichiometry; use
+/// [`stoichiometric_ratio`] when you need the required oxidizer-to-fuel ratio itself.
+/// Finite element vectors match `valence.len()` and use one mole or mass basis;
+/// their signed valence sums are positive for fuel and negative for oxidizer.
+/// `ratio` is finite and positive, in oxidizer units per fuel unit on that basis.
+/// Do not supply fuel per oxidizer: that reverses the intended ratio.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: mismatched fuel or oxidizer lengths, then nonfinite
+/// `valence`, `fuel`, or `oxidizer` entries; [`Error::NoSolution`]: fuel sum is not
+/// positive or oxidizer sum is not negative. After those checks, a nonfinite or
+/// nonpositive `ratio` returns [`Error::InvalidInput`] with name `"ratio"`.
+///
+/// # Examples
+///
 /// ```
-/// let phi = ricemath_combustion::reaction::equivalence_ratio(
+/// use ricemath_combustion::equivalence_ratio;
+/// let phi = equivalence_ratio(
 ///     &[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0], 0.25)?;
 /// assert_eq!(phi, 2.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`stoichiometric_ratio`] gives the stoichiometric demand; [`element_totals`] computes element amounts.
 pub fn equivalence_ratio<T: Float>(
     valence: &[T],
     fuel: &[T],
@@ -146,18 +196,39 @@ pub fn equivalence_ratio<T: Float>(
 /// Returns the reaction enthalpy divided by `R`: `t * sum_j nu_j h_rt_j(t)`
 /// in K, with negative reactant and positive product coefficients and `t` in K.
 ///
-/// # Errors
-/// Rejects a `nu` length different from the species count or nonfinite coefficients.
-/// Then propagates each species temperature error, including for zero coefficients.
+/// # Usage
 ///
-/// # Example
+/// Use this for the enthalpy change of a specified reaction; use [`reaction_ln_kp`]
+/// for its equilibrium constant, or [`crate::mixture_h_r`] for a mixture total.
+/// `nu` has one finite coefficient per species, negative for reactants and positive
+/// for products. `t` is finite, positive and within every species range, in K.
+/// The result is enthalpy divided by the molar gas constant, in K for molar
+/// reaction coefficients. Do not treat it as J/mol; zero coefficients still check `t`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"nu"`: length differs from `thermo.len()` or a coefficient
+/// is nonfinite. Then species errors propagate in order, including for zero coefficients:
+/// [`Error::InvalidInput`] `"t"` for nonfinite or nonpositive temperature, and
+/// [`Error::OutOfRange`] `"t"` outside any species range. Custom [`Thermo`]
+/// implementations can propagate their own errors.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_combustion::reaction_h_r;
 /// use ricemath_combustion::Nasa7;
-/// let s = Nasa7::new(200.0, 1000.0, 6000.0, [1.0; 7], [1.0; 7])?;
-/// let h = ricemath_combustion::reaction::reaction_h_r(&[s, s], &[-1.0, 1.0], 500.0)?;
+/// // Synthetic species with constant cp/R, used for an identity reaction.
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let s = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?;
+/// let h = reaction_h_r(&[s, s], &[-1.0, 1.0], 500.0)?;
 /// assert_eq!(h, 0.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`reaction_ln_kp`] gives the equilibrium constant; [`crate::mixture_h_r`] sums mixture enthalpy.
 pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error> {
     check_nu(thermo.len(), nu)?;
     let mut sum = T::ZERO;
@@ -170,18 +241,39 @@ pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 /// Returns `ln Kp = -sum_j nu_j g_rt_j(t)`, dimensionless, at `t` in K.
 /// Pressures are relative to the reference pressure; reactant coefficients are negative.
 ///
-/// # Errors
-/// Rejects a `nu` length different from the species count or nonfinite coefficients.
-/// Then propagates each species temperature error, including for zero coefficients.
+/// # Usage
 ///
-/// # Example
+/// Use this for a specified reaction's pressure equilibrium constant; use
+/// [`reaction_h_r`] for its enthalpy or [`crate::equilibrium_tp`] for equilibrium moles.
+/// `nu` has one finite coefficient per species, negative for reactants and positive
+/// for products. `t` is finite, positive and within every species range, in K.
+/// The result is dimensionless `ln Kp`, not `Kp`; pressures in the reaction quotient
+/// must be divided by the species reference pressure. Zero coefficients still check `t`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"nu"`: length differs from `thermo.len()` or a coefficient
+/// is nonfinite. Then species errors propagate in order, including for zero coefficients:
+/// [`Error::InvalidInput`] `"t"` for nonfinite or nonpositive temperature, and
+/// [`Error::OutOfRange`] `"t"` outside any species range. Custom [`Thermo`]
+/// implementations can propagate their own errors.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_combustion::reaction_ln_kp;
 /// use ricemath_combustion::Nasa7;
-/// let s = Nasa7::new(200.0, 1000.0, 6000.0, [1.0; 7], [1.0; 7])?;
-/// let ln_kp = ricemath_combustion::reaction::reaction_ln_kp(&[s, s], &[-1.0, 1.0], 500.0)?;
+/// // Synthetic species with constant cp/R, used for an identity reaction.
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let s = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?;
+/// let ln_kp = reaction_ln_kp(&[s, s], &[-1.0, 1.0], 500.0)?;
 /// assert_eq!(ln_kp, 0.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`reaction_h_r`] gives reaction enthalpy; [`crate::equilibrium_tp()`] solves for equilibrium composition.
 pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error> {
     check_nu(thermo.len(), nu)?;
     let mut sum = T::ZERO;
