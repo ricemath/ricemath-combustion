@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: reaction
 module: reaction
-status: planned
+status: implemented
 row: REACTION-AND-STOICHIOMETRY
 items: [element_totals, stoichiometric_ratio, equivalence_ratio, reaction_h_r, reaction_ln_kp]
 signatures: |
