@@ -244,7 +244,7 @@ pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 /// # Usage
 ///
 /// Use this for a specified reaction's pressure equilibrium constant; use
-/// [`reaction_h_r`] for its enthalpy or [`crate::equilibrium_tp`] for equilibrium moles.
+/// [`reaction_h_r`] for its enthalpy or [`crate::equilibrium_tp()`] for equilibrium moles.
 /// `nu` has one finite coefficient per species, negative for reactants and positive
 /// for products. `t` is finite, positive and within every species range, in K.
 /// The result is dimensionless `ln Kp`, not `Kp`; pressures in the reaction quotient
