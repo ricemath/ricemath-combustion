@@ -1,0 +1,9 @@
+COMBUST-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: flame and rocket guide pages, guide index
+
+Add docs/guide/adiabatic-flame-temperature.md and ideal-rocket-performance.md, and
+docs/guide/index.md with a "Which function do I need?" map. Only two task groups lacked a
+page, so "Pages still to write" says none. README.md: fix the stale "not present yet" note.
+tests/doc_examples.rs: one test per new Rust block, a check that every README and guide
+link resolves, and that the index lists every page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
