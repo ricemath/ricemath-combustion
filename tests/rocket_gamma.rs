@@ -12,44 +12,68 @@ use ricemath_combustion::{Error, Float};
 /// Replays every relation, including its error rows, in one floating-point type.
 fn replay<T: Float>(mach_rows: usize) {
     let r = common::replay::<T, _>("characteristic_velocity", |c: &Case| {
-        Ok(vec![("value".into(), characteristic_velocity(
-            c.num("gamma"), c.num("r_specific"), c.num("t_c"),
-        )?)])
+        Ok(vec![(
+            "value".into(),
+            characteristic_velocity(c.num("gamma"), c.num("r_specific"), c.num("t_c"))?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (12, 2, 0));
     let r = common::replay::<T, _>("thrust_coefficient", |c: &Case| {
-        Ok(vec![("value".into(), thrust_coefficient(
-            c.num("gamma"), c.num("pe_pc"), c.num("pa_pc"), c.num("area_ratio"),
-        )?)])
+        Ok(vec![(
+            "value".into(),
+            thrust_coefficient(
+                c.num("gamma"),
+                c.num("pe_pc"),
+                c.num("pa_pc"),
+                c.num("area_ratio"),
+            )?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (47, 2, 0));
     let r = common::replay::<T, _>("exhaust_velocity", |c: &Case| {
-        Ok(vec![("value".into(), exhaust_velocity(
-            c.num("gamma"), c.num("r_specific"), c.num("t_c"), c.num("pe_pc"),
-        )?)])
+        Ok(vec![(
+            "value".into(),
+            exhaust_velocity(
+                c.num("gamma"),
+                c.num("r_specific"),
+                c.num("t_c"),
+                c.num("pe_pc"),
+            )?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (16, 1, 0));
     let r = common::replay::<T, _>("area_ratio_from_mach", |c: &Case| {
-        Ok(vec![("value".into(), area_ratio_from_mach(c.num("gamma"), c.num("mach"))?)])
+        Ok(vec![(
+            "value".into(),
+            area_ratio_from_mach(c.num("gamma"), c.num("mach"))?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (mach_rows, 1, 0));
     let r = common::replay::<T, _>("pressure_ratio_from_mach", |c: &Case| {
-        Ok(vec![("value".into(), pressure_ratio_from_mach(c.num("gamma"), c.num("mach"))?)])
+        Ok(vec![(
+            "value".into(),
+            pressure_ratio_from_mach(c.num("gamma"), c.num("mach"))?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (mach_rows, 1, 0));
     let r = common::replay::<T, _>("mach_from_area_ratio", |c: &Case| {
-        Ok(vec![("value".into(), mach_from_area_ratio(
-            c.num("gamma"), c.num("area_ratio"), c.flag("supersonic"),
-        )?)])
+        Ok(vec![(
+            "value".into(),
+            mach_from_area_ratio(c.num("gamma"), c.num("area_ratio"), c.flag("supersonic"))?,
+        )])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (56, 1, 0));
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(41); }
+fn replay_f64() {
+    replay::<f64>(41);
+}
 
 #[test]
-fn replay_f32() { replay::<f32>(40); }
+fn replay_f32() {
+    replay::<f32>(40);
+}
 
 #[test]
 fn area_round_trips_and_sonic_limit() {
@@ -81,7 +105,11 @@ fn matched_pressure_and_near_unity_gamma() {
             let area = area_ratio_from_mach(gamma, mach).unwrap();
             assert!(area.is_finite());
             assert!(pressure_ratio_from_mach(gamma, mach).unwrap().is_finite());
-            assert!(mach_from_area_ratio(gamma, area, mach > 1.0).unwrap().is_finite());
+            assert!(
+                mach_from_area_ratio(gamma, area, mach > 1.0)
+                    .unwrap()
+                    .is_finite()
+            );
         }
     }
 }

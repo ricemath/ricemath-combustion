@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: rocket_gamma
 module: rocket_gamma
-status: planned
+status: implemented
 row: ROCKET-IDEAL-GAMMA
 items: [characteristic_velocity, thrust_coefficient, exhaust_velocity, area_ratio_from_mach, pressure_ratio_from_mach, mach_from_area_ratio]
 signatures: |
