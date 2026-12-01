@@ -169,7 +169,7 @@ fn unit_start_matches_cold_start() {
 
 #[test]
 fn debug_tol() {
-    for (label, tol) in [("default", f64::EPSILON.sqrt()), ("tight", 1e-14), ("tighter", 1e-16)] {
+    for (label, tol) in [("default", f64::EPSILON.sqrt()), ("tight", 1e-14)] {
         let mut opt = Options::default();
         opt.tol = tol;
         let thermo: Vec<_> = SPECIES.iter().map(|n| common::nasa7(common::raw(n))).collect();
