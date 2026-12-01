@@ -58,30 +58,12 @@ enum Target {
     Entropy,
 }
 
-/// Keeps root evaluations warm by subdividing a temperature step that fails numerically.
-fn bracketed_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, a: T, b: T) -> Result<T, Error> {
-    let mut previous = b;
-    crate::solver::root(|t| {
-        let mut trial = t;
-        for _ in 0..30 {
-            match f(trial) {
-                Ok(value) => {
-                    previous = trial;
-                    if trial == t { return Ok(value); }
-                    trial = t;
-                }
-                Err(Error::NoConvergence { .. } | Error::Singular) => {
-                    trial = previous + (trial - previous) * T::HALF;
-                }
-                Err(e) => return Err(e),
-            }
-        }
-        f(t)
-    }, a, b)
-}
-
 /// Brackets from the inside, refining an edge where equilibrium cannot be solved.
-fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, hi: T) -> Result<T, Error> {
+fn temperature_root<T: Float>(
+    mut f: impl FnMut(T) -> Result<T, Error>,
+    lo: T,
+    hi: T,
+) -> Result<T, Error> {
     let mut good = (lo + hi) * T::HALF;
     let mut fg = f(good)?;
     let end = if fg > T::ZERO { lo } else { hi };
@@ -98,7 +80,7 @@ fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, h
         let refining = match f(trial) {
             Ok(ft) => {
                 if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
-                    return bracketed_root(f, trial, good);
+                    return crate::solver::root(f, trial, good);
                 }
                 good = trial;
                 fg = ft;
@@ -117,7 +99,7 @@ fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, h
                 match f(trial) {
                     Ok(ft) => {
                         if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
-                            return bracketed_root(f, trial, good);
+                            return crate::solver::root(f, trial, good);
                         }
                         good = trial;
                         fg = ft;
@@ -180,14 +162,11 @@ fn solve<T: Float, S: Thermo<T>>(
                 }
                 other => other,
             };
-            #[cfg(feature = "std")]
-            if matches!(target, Target::Entropy) && system.species() == 8 && T::EPSILON > T::from_f64(1e-10) {
-                std::eprintln!("eval {}: {:?}", t.to_f64(), result);
-            }
             if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
                 if let Some(previous) = last_good {
                     n.fill(T::ZERO);
-                    let restored = equilibrium_tp(system, previous, p_ratio, &internal_options, n, work)?;
+                    let restored =
+                        equilibrium_tp(system, previous, p_ratio, &internal_options, n, work)?;
                     iterations = iterations.saturating_add(restored.iterations);
                 }
             }
