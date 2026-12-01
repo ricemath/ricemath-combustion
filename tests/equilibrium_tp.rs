@@ -169,24 +169,11 @@ fn unit_start_matches_cold_start() {
 
 #[test]
 fn debug_tol() {
-    for (label, tol) in [("default", f64::EPSILON.sqrt()), ("tight", 1e-14)] {
-        let mut opt = Options::default();
-        opt.tol = tol;
-        let thermo: Vec<_> = SPECIES.iter().map(|n| common::nasa7(common::raw(n))).collect();
-        let formula = formula_of(&SPECIES);
-        let b = [2.0, 1.0];
-        let system = System::new(&thermo, &formula, &b).unwrap();
-        let mut n = vec![0.0; SPECIES.len()];
-        let mut work = vec![0.0; equilibrium_work_len(2, SPECIES.len())];
-        let r = equilibrium_tp(&system, 1000.0, 1.0, &opt, &mut n, &mut work).unwrap();
-        eprintln!("{label} it={} n={n:?} N={}", r.iterations, r.n_total);
-    }
-    // f32
     let thermo: Vec<_> = SPECIES.iter().map(|n| common::nasa7::<f32>(common::raw(n))).collect();
     let formula: Vec<f32> = formula_of(&SPECIES).iter().map(|v| *v as f32).collect();
     let b = [2.0_f32, 1.0];
     let system = System::new(&thermo, &formula, &b).unwrap();
-    for (label, tol) in [("f32def", f32::EPSILON.sqrt()), ("f32t", 1e-6_f32), ("f32tt", 1e-7)] {
+    for (label, tol) in [("f32tt", 1e-7_f32)] {
         let mut opt = Options::<f32>::default();
         opt.tol = tol;
         let mut n = vec![0.0; SPECIES.len()];
