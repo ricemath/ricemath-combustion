@@ -26,7 +26,7 @@ fn check(source: &str) -> Output {
 }
 
 #[test]
-fn missing_sections_fail_with_location() {
+fn missing_sections_fail_with_location_and_fenced_headings_do_not_count() {
     // Given an undocumented public function, when checked, then report every missing section.
     let output = check("pub fn missing() -> Result<(), Error> { Ok(()) }\n");
     assert_eq!(output.status.code(), Some(1));
@@ -35,10 +35,16 @@ fn missing_sections_fail_with_location() {
     for section in ["Usage", "Examples", "See also", "Errors"] {
         assert!(message.contains(section), "{message}");
     }
+
+    // Given headings inside a code fence, when checked, then they cannot satisfy sections.
+    let output = check(
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}",
+    );
+    assert_eq!(output.status.code(), Some(1));
 }
 
 #[test]
-fn result_returns_require_errors_and_parameters_do_not() {
+fn result_returns_and_documented_methods_require_the_correct_sections() {
     // Given complete basic sections, when the return is Result, then Errors is also required.
     let docs =
         "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Other.\n";
@@ -61,10 +67,7 @@ fn result_returns_require_errors_and_parameters_do_not() {
         "{docs}pub fn callback<F: Fn() -> Result<(), E>>(f: F, g: fn() -> Result<(), E>) -> bool {{ true }}"
     ));
     assert!(output.status.success(), "{output:?}");
-}
 
-#[test]
-fn documented_methods_pass_and_nonpublic_text_is_ignored() {
     // Given documented methods and misleading text, when checked, then only public items count.
     let output = check(
         r##"
@@ -99,15 +102,6 @@ impl Thing {
 "##,
     );
     assert!(output.status.success(), "{output:?}");
-}
-
-#[test]
-fn example_headings_do_not_count_as_sections() {
-    // Given headings inside a code fence, when checked, then they cannot satisfy sections.
-    let output = check(
-        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}",
-    );
-    assert_eq!(output.status.code(), Some(1));
 }
 
 #[test]
