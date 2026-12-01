@@ -5,3 +5,4 @@ Read the plan, specs, and implementations; confirmed input checks, pressure-rati
 - 2026-12-01T18:17:33Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e5a7bd816ff54cf895a49fd57a68bf1a.md.
 Added Usage, Errors, Examples, and See also for all 14 functions, preserving summaries and implementation. Started the doctest run; next I will check links and the full gate.
 The first doctest run passed 30 of 31 examples; characteristic_velocity needed an explicit f64 input for abs() type inference. Fixed it and checked the full spec tolerance text, including wider throat-field bounds.
+All 31 doctests now pass. The gate passed fixture/spec checks, formatting, clippy, and lint checks, and is running the full test suites. A source comparison was inconclusive because the base-file output was shortened; the edits themselves target rustdoc blocks only.
