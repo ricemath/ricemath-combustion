@@ -18,13 +18,15 @@ import math
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, SupportsFloat, TypeVar
+from typing import TYPE_CHECKING, Any, SupportsFloat, TypeVar, cast
 
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 scipy = importlib.import_module("scipy")
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 mpf = mp.mpf
 optimize = scipy.optimize
 
@@ -53,12 +55,12 @@ def rnd(v: str | SupportsFloat, typ: str) -> float:
     return float(np.float32(x)) if typ == "f32" else x
 
 
-def fmt(v: float) -> str:
+def fmt(v: SupportsFloat) -> str:
     """Format a float as its shortest round-trip text."""
-    if math.isnan(v):
+    if math.isnan(float(v)):
         return "nan"
-    if math.isinf(v):
-        return "inf" if v > 0 else "-inf"
+    if math.isinf(float(v)):
+        return "inf" if float(v) > 0 else "-inf"
     return repr(float(v))
 
 
@@ -212,8 +214,9 @@ def _expand_run(block: list[Run], count: int) -> list[Run]:
     key = block[0][0]
     tails = [row[1:] for row in block]
     if len(tails[0]) == 1:
-        return [(key, value) for value in densify([tail[0] for tail in tails], count)]
-    return [(key, *tail) for tail in densify(tails, count)]
+        return [cast("Run", (key, value))
+                for value in densify([tail[0] for tail in tails], count)]
+    return [cast("Run", (key, *tail)) for tail in densify(tails, count)]
 
 
 def grid_runs(pairs: list[Run]) -> list[Run]:
@@ -382,7 +385,7 @@ def seed_mixture(out: Out, sps: dict[str, dict]) -> None:
                 pm = mpf(p)
                 tot = mp.fsum(nm)
                 sc_s = mp.fsum(v * (fm.s_scale(sp, tm) + abs(mp.log(v / tot)) + abs(mp.log(pm)))
-                               for sp, v in zip(lst_sp, nm, strict=True) if v > 0)
+                               for sp, v in zip(lst_sp, nm, strict=True) if float(v) > 0)
                 out.value("mixture_s_r", case, mix_inputs(sel, n, t, f";p_ratio={fmt(p)}"),
                           "value", fm.mix_s(lst_sp, nm, tm, pm), sc_s, 32)
     sel, n = XY, [1.0, 0.0, 0.0, 0.0, 0.0, 0.5]
@@ -431,7 +434,7 @@ def seed_temperature(out: Out, sps: dict[str, dict]) -> None:
                       fm.bisect(fs, lo, hi, mpf("1e-35")), mpf("1e-30"))
             tot = mp.fsum(nm)
             ss = mp.fsum(v * (fm.s_scale(sp, to) + abs(mp.log(v / tot)) + abs(mp.log(pm)))
-                         for sp, v in zip(lst_sp, nm, strict=True) if v > 0)
+                         for sp, v in zip(lst_sp, nm, strict=True) if float(v) > 0)
             cp = fm.mix_cp(lst_sp, nm, to)
             out.value("temperature_from_entropy", case, f"species={names(sel)};n={lst(n)};"
                       f"s_r={fmt(s)};p_ratio={fmt(p)}", "t", to, to + to * ss / cp, 32)
@@ -727,7 +730,7 @@ def cond(f: Callable[..., mpf], args: list[mpf]) -> mpf:
             continue
 
         def part(v: mpf, i: int = i) -> mpf:
-            w = list(args)
+            w = args.copy()
             w[i] = v
             return f(*w)
 
