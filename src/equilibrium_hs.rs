@@ -58,6 +58,13 @@ enum Target {
     Entropy,
 }
 
+/// Reuses converged endpoint values instead of solving them again with a different start.
+fn bracketed_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, a: T, fa: T, b: T, fb: T) -> Result<T, Error> {
+    crate::solver::root(|t| {
+        if t == a { Ok(fa) } else if t == b { Ok(fb) } else { f(t) }
+    }, a, b)
+}
+
 /// Brackets from the inside, refining an edge where equilibrium cannot be solved.
 fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, hi: T) -> Result<T, Error> {
     let mut good = (lo + hi) * T::HALF;
@@ -76,7 +83,7 @@ fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, h
         let refining = match f(trial) {
             Ok(ft) => {
                 if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
-                    return crate::solver::root(f, good, trial);
+                    return bracketed_root(f, good, fg, trial, ft);
                 }
                 good = trial;
                 fg = ft;
@@ -95,7 +102,7 @@ fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, h
                 match f(trial) {
                     Ok(ft) => {
                         if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
-                            return crate::solver::root(f, good, trial);
+                            return bracketed_root(f, good, fg, trial, ft);
                         }
                         good = trial;
                         fg = ft;
@@ -158,14 +165,10 @@ fn solve<T: Float, S: Thermo<T>>(
                 }
                 other => other,
             };
-            #[cfg(feature = "std")]
-            if matches!(target, Target::Entropy) && system.species() == 8 && T::EPSILON > T::from_f64(1e-10) {
-                std::eprintln!("eval {}: {:?}", t.to_f64(), result);
-            }
             if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
                 if let Some(previous) = last_good {
                     n.fill(T::ZERO);
-                    let restored = equilibrium_tp(system, previous, p_ratio, &internal_options, n, work).map_err(|_| Error::NoSolution { reason: "restore failed" })?;
+                    let restored = equilibrium_tp(system, previous, p_ratio, &internal_options, n, work)?;
                     iterations = iterations.saturating_add(restored.iterations);
                 }
             }
