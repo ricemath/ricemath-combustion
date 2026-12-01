@@ -7,11 +7,17 @@ use ricemath_combustion::{Error, Float, Thermo};
 
 fn data<T: Float>(r: &common::Raw) -> (Vec<T>, Vec<[T; 9]>) {
     let bounds = r.t.iter().map(|&v| T::from_f64(v)).collect();
-    let coefficients = r.coef.iter().map(|row| {
-        let mut a = [T::ZERO; 9];
-        for (x, &y) in a.iter_mut().zip(row) { *x = T::from_f64(y); }
-        a
-    }).collect();
+    let coefficients = r
+        .coef
+        .iter()
+        .map(|row| {
+            let mut a = [T::ZERO; 9];
+            for (x, &y) in a.iter_mut().zip(row) {
+                *x = T::from_f64(y);
+            }
+            a
+        })
+        .collect();
     (bounds, coefficients)
 }
 
@@ -35,7 +41,10 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
 fn new_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let (mut bounds, mut coefficients) = data(common::raw(c.text("species")));
     match c.variant.as_str() {
-        "no_interval" => { coefficients.clear(); bounds.truncate(1); }
+        "no_interval" => {
+            coefficients.clear();
+            bounds.truncate(1);
+        }
         "four_intervals" => {
             coefficients.resize(4, [T::ZERO; 9]);
             bounds = [1.0, 2.0, 3.0, 4.0, 5.0].map(T::from_f64).to_vec();
@@ -58,10 +67,14 @@ fn replay<T: Float>() {
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(); }
+fn replay_f64() {
+    replay::<f64>();
+}
 
 #[test]
-fn replay_f32() { replay::<f32>(); }
+fn replay_f32() {
+    replay::<f32>();
+}
 
 #[test]
 fn derivatives() {
@@ -71,12 +84,15 @@ fn derivatives() {
         for fraction in [0.25, 0.5, 0.75] {
             let t = bounds[0] + fraction * (bounds[1] - bounds[0]);
             let d = 1e-3;
-            let dh = ((t + d) * sp.h_rt(t + d).unwrap()
-                - (t - d) * sp.h_rt(t - d).unwrap()) / (2.0 * d);
+            let dh =
+                ((t + d) * sp.h_rt(t + d).unwrap() - (t - d) * sp.h_rt(t - d).unwrap()) / (2.0 * d);
             let ds = (sp.s_r(t + d).unwrap() - sp.s_r(t - d).unwrap()) / (2.0 * d);
             let cp = sp.cp_r(t).unwrap();
             assert!((dh - cp).abs() <= 1e-6 * cp.abs(), "{t}: {dh} {cp}");
-            assert!((ds - cp / t).abs() <= 1e-6 * (cp / t).abs(), "{t}: {ds} {cp}");
+            assert!(
+                (ds - cp / t).abs() <= 1e-6 * (cp / t).abs(),
+                "{t}: {ds} {cp}"
+            );
         }
     }
 }
@@ -87,8 +103,8 @@ fn continuity_and_gibbs_identity() {
         let (bounds, coefficients) = data::<f64>(common::raw(name));
         let sp = Nasa9::new(&bounds, &coefficients).unwrap();
         for i in 1..coefficients.len() {
-            let lower = Nasa9::new(&bounds[i-1..=i], &coefficients[i-1..i]).unwrap();
-            let upper = Nasa9::new(&bounds[i..=i+1], &coefficients[i..=i]).unwrap();
+            let lower = Nasa9::new(&bounds[i - 1..=i], &coefficients[i - 1..i]).unwrap();
+            let upper = Nasa9::new(&bounds[i..=i + 1], &coefficients[i..=i]).unwrap();
             let a = lower.cp_r(bounds[i]).unwrap();
             let b = upper.cp_r(bounds[i]).unwrap();
             assert!((a - b).abs() <= 1e-6 * a.abs(), "{name} {}", bounds[i]);
@@ -108,12 +124,20 @@ fn constant_cp_and_interval_choice() {
     let mut a = [0.0_f64; 9];
     a[2] = 2.5;
     let sp = Nasa9::new(&[1.0, 10.0], &[a]).unwrap();
-    for t in [1.0, 2.0, 5.0, 10.0] { assert_eq!(sp.cp_r(t), Ok(2.5)); }
+    for t in [1.0, 2.0, 5.0, 10.0] {
+        assert_eq!(sp.cp_r(t), Ok(2.5));
+    }
     let mut b = a;
     b[2] = 4.0;
     let sp = Nasa9::new(&[1.0, 10.0, 20.0, 30.0], &[a, b, a]).unwrap();
     assert_eq!(sp.t_range(), (1.0, 30.0));
-    for (t, expected) in [(1.0, 2.5), (10.0, 2.5), (10.001, 4.0), (20.0, 4.0), (30.0, 2.5)] {
+    for (t, expected) in [
+        (1.0, 2.5),
+        (10.0, 2.5),
+        (10.001, 4.0),
+        (20.0, 4.0),
+        (30.0, 2.5),
+    ] {
         assert_eq!(sp.cp_r(t), Ok(expected));
     }
 }
@@ -123,10 +147,22 @@ fn constructor_validation() {
     let a = [0.0_f64; 9];
     let mut bad = a;
     bad[8] = f64::INFINITY;
-    for bounds in [vec![1.0], vec![1.0, f64::NAN], vec![1.0, f64::INFINITY], vec![-1.0, 2.0], vec![2.0, 1.0]] {
-        assert!(matches!(Nasa9::new(&bounds, &[bad]), Err(Error::InvalidInput { name: "t", .. })));
+    for bounds in [
+        vec![1.0],
+        vec![1.0, f64::NAN],
+        vec![1.0, f64::INFINITY],
+        vec![-1.0, 2.0],
+        vec![2.0, 1.0],
+    ] {
+        assert!(matches!(
+            Nasa9::new(&bounds, &[bad]),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
     }
-    assert!(matches!(Nasa9::new(&[1.0, 2.0], &[bad]), Err(Error::InvalidInput { name: "a", .. })));
+    assert!(matches!(
+        Nasa9::new(&[1.0, 2.0], &[bad]),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
     let first = Nasa9::new(&[1.0, 2.0], &[a]).unwrap();
     assert_eq!(first, Nasa9::new(&[1.0, 2.0], &[a]).unwrap());
 }
