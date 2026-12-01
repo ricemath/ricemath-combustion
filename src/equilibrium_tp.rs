@@ -202,6 +202,9 @@ fn step<T: Float, S: Thermo<T>>(
         ln_n,
         gibbs,
     } = &mut *parts;
+    // Keep N equal to sum n_j. Otherwise M[e][e] = sum n_j - exp(ln N) is rounding noise
+    // and the trace-species corrections do not settle.
+    ln_total = log_sum_exp(ln_n);
     let lin = view(system, lnp, ln_total, gibbs, ln_n);
     assemble(&lin, matrix, rhs);
     crate::solve_dense(system.elements() + 1, matrix, rhs)?;
@@ -256,6 +259,15 @@ fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
         }
         tenth.ln()
     }
+}
+
+/// `ln` of the sum of `exp(ln n_j)`.
+fn log_sum_exp<T: Float>(ln_n: &[T]) -> T {
+    let mut total = T::ZERO;
+    for &ln_j in ln_n {
+        total = total + ln_j.exp();
+    }
+    total.ln()
 }
 
 /// `count` as a float, by adding 1 (no cast).
