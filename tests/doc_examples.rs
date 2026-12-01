@@ -1,17 +1,13 @@
 //! Executable README examples and documentation acceptance checks.
-use ricemath_combustion::{Error, Nasa7, mixture_h_r, temperature_from_enthalpy};
+use ricemath_combustion::Error;
 
 // Given synthetic coefficients, when enthalpy is inverted, then temperature is recovered.
 #[test]
 fn readme_quick_start_block_1() -> Result<(), Error> {
-    let coefficients = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
-    let species = [Nasa7::new(
-        200.0_f64,
-        1000.0,
-        6000.0,
-        coefficients,
-        coefficients,
-    )?];
+    use ricemath_combustion::{Error, Nasa7, mixture_h_r, temperature_from_enthalpy};
+
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
     let moles = [1.0];
     let target_temperature = 1800.0;
     let h_r = mixture_h_r(&species, &moles, target_temperature)?;
@@ -62,9 +58,8 @@ fn readme_sections_and_rust_blocks_match() {
     assert_eq!(blocks.len(), 1);
     let block = blocks.first().unwrap().split("```").next().unwrap();
     let source = include_str!("doc_examples.rs");
-    for line in block.lines().filter(|line| !line.trim().is_empty()) {
-        assert!(source.contains(line.trim()), "example drift: {line}");
-    }
+    let compact = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+    assert!(compact(source).contains(&compact(block)), "example drift");
     assert_eq!(block.lines().count(), 10);
 }
 
