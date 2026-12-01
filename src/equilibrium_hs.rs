@@ -79,7 +79,13 @@ fn solve<T: Float, S: Thermo<T>>(
     let mut iterations = 0_u32;
     let t = crate::solver::root(
         |t| {
-            let r = equilibrium_tp(system, t, p_ratio, options, n, work)?;
+            let r = match equilibrium_tp(system, t, p_ratio, options, n, work) {
+                Err(Error::NoConvergence { .. } | Error::Singular) => {
+                    n.fill(T::ZERO);
+                    equilibrium_tp(system, t, p_ratio, options, n, work)?
+                }
+                other => other?,
+            };
             iterations = iterations.saturating_add(r.iterations);
             let f = match target {
                 Target::Enthalpy => mixture_h_r(system.thermo(), n, t)?,
