@@ -167,24 +167,6 @@ fn unit_start_matches_cold_start() {
     }
 }
 
-#[test]
-fn debug_tol() {
-    let thermo: Vec<_> = SPECIES.iter().map(|n| common::nasa7::<f32>(common::raw(n))).collect();
-    let formula: Vec<f32> = formula_of(&SPECIES).iter().map(|v| *v as f32).collect();
-    let b = [2.0_f32, 1.0];
-    let system = System::new(&thermo, &formula, &b).unwrap();
-    for (label, tol) in [("f32tt", 1e-7_f32)] {
-        let mut opt = Options::<f32>::default();
-        opt.tol = tol;
-        let mut n = vec![0.0; SPECIES.len()];
-        let mut work = vec![0.0; equilibrium_work_len(2, SPECIES.len())];
-        match equilibrium_tp(&system, 1000.0, 1.0, &opt, &mut n, &mut work) {
-            Ok(r) => eprintln!("{label} it={} n={n:?} N={}", r.iterations, r.n_total),
-            Err(e) => eprintln!("{label} err {e:?}"),
-        }
-    }
-}
-
 /// Route P: reversing the species, and the formula columns, does not change the moles.
 #[test]
 fn reversed_species_order_matches() {
