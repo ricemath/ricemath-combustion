@@ -112,7 +112,7 @@ fn stoichiometric_equivalence_and_element_balance() {
 }
 
 fn invalid_name<T: core::fmt::Debug>(result: Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+    assert!(matches!(result.unwrap_err(), Error::InvalidInput { name, .. } if name == expected));
 }
 
 #[test]
