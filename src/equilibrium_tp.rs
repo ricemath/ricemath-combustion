@@ -304,8 +304,9 @@ fn matrix_entry<T: Float>(lin: &Lin<'_, T>, k: usize, i: usize, total: T) -> T {
         sum = sum + ak * ai * nj;
     }
     if k == lin.elements && i == lin.elements {
-        sum - total
+        T::ZERO
     } else {
+        let _ = total;
         sum
     }
 }
@@ -321,7 +322,7 @@ fn rhs_entry<T: Float>(lin: &Lin<'_, T>, k: usize) -> T {
         sum_an_mu = sum_an_mu + ak * nj * mu(lin, j);
     }
     let base = if k == lin.elements {
-        lin.ln_total.exp()
+        sum_an
     } else {
         lin.b.get(k).copied().unwrap_or(T::ZERO)
     };
