@@ -214,6 +214,17 @@ fn step<T: Float, S: Thermo<T>>(
     }
     let lin = view(system, lnp, ln_total, gibbs, ln_n);
     assemble(&lin, matrix, rhs);
+    if T::MANTISSA_DIGITS == 24 {
+        eprint!("A");
+        for v in matrix.iter() {
+            eprint!(" {}", v.to_f64());
+        }
+        eprint!(" r");
+        for v in rhs.iter() {
+            eprint!(" {}", v.to_f64());
+        }
+        eprintln!();
+    }
     crate::solve_dense(system.elements() + 1, matrix, rhs)?;
     let dln = copied_last(rhs);
     write_steps(&lin, rhs, n);
