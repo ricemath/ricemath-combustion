@@ -240,7 +240,7 @@ def species_thermo(out: Out, sp: dict, prefix: str, temps: list[float]) -> None:
     funcs = {"cp_r": (fm.cp_r, None, fm.cp_scale),
              "h_rt": (fm.h_rt, fm.h_rt_quad, fm.h_scale),
              "s_r": (fm.s_r, fm.s_r_quad, fm.s_scale)}
-    for t0 in temps:
+    for t0 in grid(temps):
         t = rnd(t0, out.typ)
         tm = mpf(t)
         inputs = f"species={sp['name']};t={fmt(t)}"
@@ -364,7 +364,7 @@ def seed_mixture(out: Out, sps: dict[str, dict]) -> None:
         lst_sp = [sps[s] for s in sel]
         n = [rnd(v, out.typ) for v in n0]
         nm = [mpf(v) for v in n]
-        for t0 in MIX_T:
+        for t0 in grid(MIX_T):
             t = rnd(t0, out.typ)
             tm = mpf(t)
             inputs = mix_inputs(sel, n, t)
@@ -372,7 +372,7 @@ def seed_mixture(out: Out, sps: dict[str, dict]) -> None:
             out.value("mixture_cp_r", case, inputs, "value", fm.mix_cp(lst_sp, nm, tm), sc_cp, 32)
             sc_h = tm * mp.fsum(v * fm.h_scale(sp, tm) for sp, v in zip(lst_sp, nm, strict=True))
             out.value("mixture_h_r", case, inputs, "value", fm.mix_h(lst_sp, nm, tm), sc_h, 32)
-            for p0 in (1e-3, 1.0, 50.0):
+            for p0 in grid((1e-3, 1.0, 50.0)):
                 p = rnd(p0, out.typ)
                 pm = mpf(p)
                 tot = mp.fsum(nm)
@@ -400,7 +400,7 @@ def seed_temperature(out: Out, sps: dict[str, dict]) -> None:
         n = [rnd(v, out.typ) for v in n0]
         nm = [mpf(v) for v in n]
         lo, hi = fm.common_range(lst_sp)
-        for t0 in (250.0, 800.0, 1500.0, 2000.0, 4000.0, 5900.0):
+        for t0 in grid((250.0, 800.0, 1500.0, 2000.0, 4000.0, 5900.0)):
             h = rnd(fm.mix_h(lst_sp, nm, mpf(t0)), out.typ)
             hm = mpf(h)
             to = fm.secant_root(lambda t, nm=nm, lst_sp=lst_sp, hm=hm:
@@ -476,7 +476,7 @@ def row_reaction(out: Out, sps: dict[str, dict]) -> None:
             sc = rst * 2
             base = f"valence={lst(v)};fuel={lst(f)};oxidizer={lst(ox)}"
             out.value("stoichiometric_ratio", f"{fname}/{oname}", base, "value", rst, sc, 16)
-            for r0 in (0.25, 0.5, 2.0):
+            for r0 in grid((0.25, 0.5, 2.0)):
                 r = rnd(r0, out.typ)
                 phi = rst / mpf(r)
                 out.value("equivalence_ratio", f"{fname}/{oname}", f"{base};ratio={fmt(r)}",
@@ -497,7 +497,7 @@ def row_reaction(out: Out, sps: dict[str, dict]) -> None:
     for case, (sel, nu0) in reactions.items():
         lst_sp = [sps[s] for s in sel]
         nu = [rnd(v, out.typ) for v in nu0]
-        for t0 in (298.15, 1000.0, 2500.0, 4000.0):
+        for t0 in grid((298.15, 1000.0, 2500.0, 4000.0)):
             t = rnd(t0, out.typ)
             tm = mpf(t)
             inputs = f"species={names(sel)};nu={lst(nu)};t={fmt(t)}"
@@ -570,7 +570,7 @@ def row_equilibrium_tp(out: Out, sps: dict[str, dict]) -> None:
         points = TP_POINTS if case != "xyz_trace" else [(2500.0, 1.0), (3500.0, 10.0)]
         if case == "xy_stoich":
             points = [*points, (1000.0, 1.0)]
-        for t0, p0 in points:
+        for t0, p0 in grid(points):
             t, p = rnd(t0, out.typ), rnd(p0, out.typ)
             n_o, n_s = fm.eq_tp(lst_sp, a, [mpf(v) for v in b], mpf(t), mpf(p))
             inputs = (f"species={names(sel)};elements={','.join(els)};b={lst(b)};t={fmt(t)};"
@@ -593,7 +593,7 @@ def row_equilibrium_tp(out: Out, sps: dict[str, dict]) -> None:
             ("max_iter_1", f"{base};t=2500.0;p_ratio=1.0", "NoConvergence"),
             ("short_formula", f"{base};t=2500.0;p_ratio=1.0", "InvalidInput:formula")):
         out.error("equilibrium_tp", "errors", variant, inputs, err)
-    for e, s in ((1, 1), (2, 6), (3, 8), (5, 40)):
+    for e, s in grid(((1, 1), (2, 6), (3, 8), (5, 40))):
         v = mpf((e + 1) * (e + 2) + 2 * s)
         out.value("equilibrium_work_len", f"e{e}s{s}", f"n_elements={e};n_species={s}", "value",
                   v, v, 16)
@@ -611,7 +611,7 @@ def row_equilibrium_xp(out: Out, sps: dict[str, dict]) -> None:
     """Rows of equilibrium_hp and equilibrium_sp."""
     cases = [("xy_stoich", 1.0), ("xy_stoich", 20.0), ("xy_lean", 1.0), ("xy_rich", 5.0),
              ("xyz_air", 1.0)]
-    for case, p0 in cases:
+    for case, p0 in grid_runs(cases):
         sel, els, b0 = MIXTURES_B[case]
         lst_sp = [sps[s] for s in sel]
         b = [rnd(v, out.typ) for v in b0]
@@ -662,7 +662,7 @@ def row_flame(out: Out, sps: dict[str, dict]) -> None:
         pr = [rnd(v, out.typ) for v in p0]
         rm, pm = [mpf(v) for v in r], [mpf(v) for v in pr]
         lo, hi = fm.common_range(lst_sp)
-        for t0 in (298.15, 600.0):
+        for t0 in grid((298.15, 600.0)):
             t = rnd(t0, out.typ)
             tm = mpf(t)
             inputs = (f"species={names(sel)};reactants={lst(r)};t_reactants={fmt(t)};"
@@ -733,7 +733,7 @@ def cond(f: object, args: list[mpf]) -> mpf:
 def mach_rows(out: Out, g0: float, g: float) -> None:
     """Rows of mach_from_area_ratio for one ratio of heat capacities."""
     gm = mpf(g)
-    for e0 in (1.0, 1.0001, 1.5, 4.0, 50.0, 400.0):
+    for e0 in grid((1.0, 1.0001, 1.5, 4.0, 50.0, 400.0)):
         for sup in (True, False):
             if e0 == 1.0 and not sup:
                 continue
@@ -753,17 +753,17 @@ def mach_rows(out: Out, g0: float, g: float) -> None:
 def row_rocket_gamma(out: Out) -> None:
     """Rows of the constant-gamma rocket functions."""
     gammas = [1.0001, 1.15, 1.2, 1.4, 1.67]
-    for g0 in gammas:
+    for g0 in grid(gammas):
         g = rnd(g0, out.typ)
         gm = mpf(g)
-        for r0, t0 in ((461.5, 3000.0), (287.0, 1500.0)):
+        for r0, t0 in grid(((461.5, 3000.0), (287.0, 1500.0))):
             r, t = rnd(r0, out.typ), rnd(t0, out.typ)
             args = [gm, mpf(r), mpf(t)]
             o = fm.cstar_gamma(*args)
             out.agree(f"cstar {g}", o, fm.cstar_gamma_s(*args))
             out.value("characteristic_velocity", f"g{g0}", f"gamma={fmt(g)};r_specific={fmt(r)};"
                       f"t_c={fmt(t)}", "value", o, cond(fm.cstar_gamma, args), 32)
-        for m0 in (0.01, 0.5, 0.99, 1.0, 1.01, 2.0, 5.0, 20.0):
+        for m0 in grid((0.01, 0.5, 0.99, 1.0, 1.01, 2.0, 5.0, 20.0)):
             mach = rnd(m0, out.typ)
             args = [gm, mpf(mach)]
             o = fm.area_from_mach(*args)
@@ -775,7 +775,7 @@ def row_rocket_gamma(out: Out) -> None:
             out.value("pressure_ratio_from_mach", f"g{g0}", inputs, "value", o,
                       cond(fm.pressure_from_mach, args), 32)
         mach_rows(out, g0, g)
-        for pe0 in (0.5, 0.01, 1e-4):
+        for pe0 in grid((0.5, 0.01, 1e-4)):
             pe = rnd(pe0, out.typ)
             args = [gm, mpf(rnd(461.5, out.typ)), mpf(rnd(3000.0, out.typ)), mpf(pe)]
             o = fm.exhaust_velocity(*args)
@@ -784,7 +784,7 @@ def row_rocket_gamma(out: Out) -> None:
                       f"gamma={fmt(g)};r_specific={fmt(float(args[1]))};"
                       f"t_c={fmt(float(args[2]))};pe_pc={fmt(pe)}", "value", o,
                       cond(fm.exhaust_velocity, args), 32)
-            for pa0, e0 in ((0.0, 10.0), (pe0, 20.0), (0.001, 60.0)):
+            for pa0, e0 in grid(((0.0, 10.0), (pe0, 20.0), (0.001, 60.0))):
                 pa, eps = rnd(pa0, out.typ), rnd(e0, out.typ)
                 args = [gm, mpf(pe), mpf(pa), mpf(eps)]
                 o = fm.thrust_coefficient(*args)
@@ -838,7 +838,7 @@ def row_rocket_frozen(out: Out, sps: dict[str, dict]) -> None:
         n = [rnd(v, out.typ) for v in n0]
         nm = [mpf(v) for v in n]
         mm = [rnd(sps[s]["molar_mass"], out.typ) for s in sel]
-        for tt in (300.0, 1200.0, t0):
+        for tt in grid((300.0, 1200.0, t0)):
             t = rnd(tt, out.typ)
             g = fm.frozen_gamma(lst_sp, nm, mpf(t))
             out.value("frozen_gamma", case, f"species={names(sel)};n={lst(n)};t={fmt(t)}",
@@ -847,7 +847,7 @@ def row_rocket_frozen(out: Out, sps: dict[str, dict]) -> None:
             out.value("frozen_sound_speed", case, f"species={names(sel)};n={lst(n)};"
                       f"molar_mass={lst(mm)};t={fmt(t)}", "value", a, 64 * a, 32)
         t = rnd(t0, out.typ)
-        for pc0 in (10.0, 68.0, 1000.0):
+        for pc0 in grid((10.0, 68.0, 1000.0)):
             pc_pe = rnd(pc0, out.typ)
             o, s = fm.rocket_frozen(lst_sp, nm, mpf(t), mpf(pc_pe))
             rocket_rows(out, "rocket_frozen", f"{case}/{pc0}",
@@ -870,7 +870,7 @@ def row_rocket_shifting(out: Out, sps: dict[str, dict]) -> None:
     cases = [("xy_stoich", 20.0, 68.0), ("xy_rich", 50.0, 200.0)]
     if out.typ == "f64":
         cases.append(("xyz_air", 10.0, 10.0))
-    for case, pc0, pe0 in cases:
+    for case, pc0, pe0 in grid_runs(cases):
         sel, els, b0 = MIXTURES_B[case]
         lst_sp = [sps[s] for s in sel]
         b = [rnd(v, out.typ) for v in b0]
@@ -925,6 +925,8 @@ def header(typ: str, out: Out, date: str) -> list[str]:
     gen = (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
            f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
            f"scipy {scipy.__version__}; date {date}")
+    if int(_RUN["density"]) > 1:
+        gen += f"; density {_RUN['density']}"
     file_ = (f"# file: {typ} values of every function of the plan; {len(out.rows)} rows; the "
              f"inputs and the species coefficients of tests/fixtures/species.tsv rounded to "
              f"{typ}; the species are synthetic (elements X, Y, Z), not the data of a real "
@@ -966,7 +968,10 @@ def write_species(path: pathlib.Path, date: str) -> int:
             "t_high; coef = the 7 low coefficients | the 7 high coefficients. kind nasa9: "
             "t = the interval bounds; coef = 9 coefficients (a1..a7, b1, b2) per interval, "
             "intervals separated by '|'")
-    lines = [f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}", about, cols,
+    gen = f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}"
+    if int(_RUN["density"]) > 1:
+        gen += f"; density {_RUN['density']}"
+    lines = [gen, about, cols,
              "name\tkind\tformula\tmolar_mass\tt\tcoef"]
     for sp in sps:
         formula = ",".join(f"{e}:{k}" for e, k in sp["formula"].items())
@@ -982,28 +987,66 @@ def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _rel(path: pathlib.Path) -> str:
+    """Return the MANIFEST path of a written file."""
+    if path.parent.resolve() == FIX.resolve():
+        return f"tests/fixtures/{path.name}"
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _output_dir(parser: argparse.ArgumentParser, density: int,
+                out: pathlib.Path | None) -> pathlib.Path:
+    """Return the output folder. Density above 1 cannot write tests/fixtures."""
+    if density < 1:
+        parser.error("--density must be an integer >= 1")
+    if density > 1 and out is None:
+        parser.error("--out is required when --density is greater than 1")
+    dest = FIX if out is None else out
+    got = dest.resolve()
+    fix = FIX.resolve()
+    if got == ROOT:
+        parser.error("--out must be a folder, not the repository root")
+    if density > 1 and (got == fix or fix in got.parents):
+        parser.error("--out must not be tests/fixtures when --density is greater than 1")
+    if density == 1 and fix in got.parents:
+        parser.error("--out must not be inside tests/fixtures")
+    return dest
+
+
 def main() -> None:
     """Make every fixture file and the MANIFEST."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    FIX.mkdir(parents=True, exist_ok=True)
+    parser.add_argument("--density", type=int, default=1,
+                        help="multiply each sample grid by K (default 1)")
+    parser.add_argument("--out", type=pathlib.Path,
+                        help="output folder; required when --density is above 1")
+    args = parser.parse_args()
+    dest = _output_dir(parser, args.density, args.out)
+    _RUN["density"] = args.density
+    dest.mkdir(parents=True, exist_ok=True)
     first = ("# sha256 of each fixture file and of the generator sources; rows = data rows "
              "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
              "tools/check_fixtures.py.")
     manifest = [first]
-    n = write_species(FIX / "species.tsv", date)
-    manifest.append(f"{sha(FIX / 'species.tsv')}  {n}  tests/fixtures/species.tsv")
+    species = dest / "species.tsv"
+    n = write_species(species, args.date)
+    manifest.append(f"{sha(species)}  {n}  {_rel(species)}")
     for typ, name in (("f64", "cases.tsv"), ("f32", "cases_f32.tsv")):
         out = build(typ)
-        lines = [*header(typ, out, date), "\t".join(COLUMNS)]
+        lines = [*header(typ, out, args.date), "\t".join(COLUMNS)]
         lines += ["\t".join(r) for r in out.rows]
-        (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        manifest.append(f"{sha(FIX / name)}  {len(out.rows)}  tests/fixtures/{name}")
-        print(f"{name}: {len(out.rows)} rows; O-S {mp.nstr(out.worst_os, 3)}")
+        path = dest / name
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        manifest.append(f"{sha(path)}  {len(out.rows)}  {_rel(path)}")
+        shown = f" density {args.density}" if args.density > 1 else ""
+        print(f"{name}: {len(out.rows)} rows{shown}; O-S {mp.nstr(out.worst_os, 3)}")
     manifest += [f"{sha(ROOT / rel)}  0  {rel}"
                  for rel in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py")]
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    (dest / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
