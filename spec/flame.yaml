@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: flame
 module: flame
-status: planned
+status: implemented
 row: FLAME-TEMPERATURE
 items: [mixture_u_r, flame_temperature_hp, flame_temperature_uv, explosion_pressure_ratio]
 signatures: |

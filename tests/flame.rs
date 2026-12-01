@@ -108,7 +108,10 @@ fn internal_energy_operation_order() {
     for t in [350.0, 1800.0, 4200.0] {
         let total = n.iter().fold(0.0, |sum, &v| sum + v);
         let expected = mixture_h_r(&sp, &n, t).unwrap() - total * t;
-        assert_eq!(mixture_u_r(&sp, &n, t).unwrap().to_bits(), expected.to_bits());
+        assert_eq!(
+            mixture_u_r(&sp, &n, t).unwrap().to_bits(),
+            expected.to_bits()
+        );
     }
 }
 
@@ -116,23 +119,54 @@ fn internal_energy_operation_order() {
 fn validation_order_and_search_boundaries() {
     let sp = species();
     for solve in [flame_temperature_hp, flame_temperature_uv] {
-        assert!(matches!(solve(&sp, &[], f64::NAN, &[]),
-            Err(Error::InvalidInput { name: "reactants", .. })));
-        assert!(matches!(solve(&sp, &[2.0, 1.0, 0.0], 100.0, &[]),
-            Err(Error::OutOfRange { name: "t_reactants" })));
-        assert!(matches!(solve(&sp, &[2.0, 1.0, 0.0], 300.0, &[]),
-            Err(Error::InvalidInput { name: "products", .. })));
-        assert!(matches!(solve(&sp, &[0.0, 0.0, 2.0], 300.0, &[2.0, 1.0, 0.0]),
-            Err(Error::NoSolution { .. })));
-        for t in [200.0, 6000.0] {
+        assert!(matches!(
+            solve(&sp, &[], f64::NAN, &[]),
+            Err(Error::InvalidInput {
+                name: "reactants",
+                ..
+            })
+        ));
+        assert!(matches!(
+            solve(&sp, &[2.0, 1.0, 0.0], 100.0, &[]),
+            Err(Error::OutOfRange {
+                name: "t_reactants"
+            })
+        ));
+        assert!(matches!(
+            solve(&sp, &[2.0, 1.0, 0.0], 300.0, &[]),
+            Err(Error::InvalidInput {
+                name: "products",
+                ..
+            })
+        ));
+        assert!(matches!(
+            solve(&sp, &[0.0, 0.0, 2.0], 300.0, &[2.0, 1.0, 0.0]),
+            Err(Error::NoSolution { .. })
+        ));
+        for t in [200.0_f64, 6000.0] {
             let back = solve(&sp, &[2.0, 1.0, 0.0], t, &[2.0, 1.0, 0.0]).unwrap();
             assert_eq!(back.to_bits(), t.to_bits());
         }
     }
-    assert!(matches!(explosion_pressure_ratio(&[], 0.0, &[], 0.0),
-        Err(Error::InvalidInput { name: "reactants", .. })));
-    assert!(matches!(explosion_pressure_ratio(&[1.0], 300.0, &[-1.0], 0.0),
-        Err(Error::InvalidInput { name: "products", .. })));
-    assert!(matches!(explosion_pressure_ratio(&[1.0], 300.0, &[1.0], f64::NAN),
-        Err(Error::InvalidInput { name: "t_products", .. })));
+    assert!(matches!(
+        explosion_pressure_ratio(&[], 0.0, &[], 0.0),
+        Err(Error::InvalidInput {
+            name: "reactants",
+            ..
+        })
+    ));
+    assert!(matches!(
+        explosion_pressure_ratio(&[1.0], 300.0, &[-1.0], 0.0),
+        Err(Error::InvalidInput {
+            name: "products",
+            ..
+        })
+    ));
+    assert!(matches!(
+        explosion_pressure_ratio(&[1.0], 300.0, &[1.0], f64::NAN),
+        Err(Error::InvalidInput {
+            name: "t_products",
+            ..
+        })
+    ));
 }
