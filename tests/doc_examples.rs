@@ -121,14 +121,132 @@ fn guide_pages_have_sections_and_matching_examples() {
     ] {
         let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
         assert!(guide.lines().count() <= 70, "page too long: {page}");
-        for section in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for section in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(guide.contains(section), "missing {section}: {page}");
         }
         let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
         assert_eq!(blocks.len(), 1, "expected one complete example: {page}");
         for block in blocks {
             let body = block.split("```").next().unwrap();
-            assert!(compact(source).contains(&compact(body)), "example drift: {page}");
+            assert!(
+                compact(source).contains(&compact(body)),
+                "example drift: {page}"
+            );
         }
     }
+}
+
+// Given the synthetic nasa-species-polynomials inputs, when evaluated, then the example succeeds.
+#[test]
+fn nasa_species_polynomials_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{Error, GAS_CONSTANT, Nasa7, Nasa9, Thermo};
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    let seven = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?;
+    let a = [0.0, 0.0, 2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    let nine = Nasa9::new(&[200.0, 6000.0], &[a])?;
+    let t = 1000.0; // K
+    println!("cp = {} J/(mol K)", seven.cp_r(t)? * GAS_CONSTANT);
+    println!("h = {} J/mol", seven.h_rt(t)? * GAS_CONSTANT * t);
+    println!("s = {} J/(mol K)", seven.s_r(t)? * GAS_CONSTANT);
+    println!("g = {} J/mol", seven.g_rt(t)? * GAS_CONSTANT * t);
+    println!("NASA9 cp/R = {}", nine.cp_r(t)?);
+    assert_eq!(nine.cp_r(t)?, 2.5);
+    assert!(matches!(
+        seven.cp_r(0.0),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the synthetic mixture-properties-and-temperature inputs, when evaluated, then the example succeeds.
+#[test]
+fn mixture_properties_and_temperature_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{
+        Error, GAS_CONSTANT, Nasa7, mixture_cp_r, mixture_h_r, mixture_s_r,
+        temperature_from_enthalpy, temperature_from_entropy,
+    };
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+    let n = [1.0, 3.0]; // mol
+    let t = 1800.0; // K
+    let p_ratio = 1.0; // p / reference pressure
+    let h_r = mixture_h_r(&species, &n, t)?;
+    let s_r = mixture_s_r(&species, &n, t, p_ratio)?;
+    let from_h = temperature_from_enthalpy(&species, &n, h_r)?;
+    let from_s = temperature_from_entropy(&species, &n, s_r, p_ratio)?;
+    println!(
+        "Cp = {} J/K, H = {} J, S = {} J/K",
+        mixture_cp_r(&species, &n, t)? * GAS_CONSTANT,
+        h_r * GAS_CONSTANT,
+        s_r * GAS_CONSTANT
+    );
+    println!("T from H = {from_h} K; T from S = {from_s} K");
+    assert!((from_h - t).abs() < 1e-9 && (from_s - t).abs() < 1e-9);
+    Ok::<(), Error>(())
+}
+
+// Given the synthetic reaction-enthalpy-and-stoichiometry inputs, when evaluated, then the example succeeds.
+#[test]
+fn reaction_enthalpy_and_stoichiometry_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{
+        Error, GAS_CONSTANT, Nasa7, element_totals, equivalence_ratio, reaction_h_r,
+        reaction_ln_kp, stoichiometric_ratio,
+    };
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    let d = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+    let species = [
+        Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?,
+        Nasa7::new(200.0, 1000.0, 6000.0, d, d)?,
+    ];
+    let nu = [-1.0, 1.0]; // reactant negative, product positive
+    let t = 1000.0; // K
+    println!(
+        "reaction enthalpy = {} J/mol of reaction; ln Kp = {}",
+        reaction_h_r(&species, &nu, t)? * GAS_CONSTANT,
+        reaction_ln_kp(&species, &nu, t)?
+    );
+    let mut b = [0.0];
+    element_totals(&[2.0, 2.0], &[1.0, 3.0], &mut b)?;
+    println!("element totals = {b:?} mol of atoms");
+    let (v, fuel, oxidizer) = ([1.0, -2.0], [2.0, 0.0], [0.0, 2.0]);
+    let ratio = stoichiometric_ratio(&v, &fuel, &oxidizer)?;
+    let phi = equivalence_ratio(&v, &fuel, &oxidizer, ratio)?;
+    println!("stoichiometric oxidizer/fuel = {ratio}; equivalence ratio = {phi}");
+    assert_eq!(phi, 1.0);
+    Ok::<(), Error>(())
+}
+
+// Given the synthetic gas-phase-chemical-equilibrium inputs, when evaluated, then the example succeeds.
+#[test]
+fn gas_phase_chemical_equilibrium_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{
+        Error, Nasa7, Options, System, element_totals, equilibrium_tp, equilibrium_work_len,
+    };
+    let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+    let formula = [2.0, 1.0]; // one element row; molecule then atom
+    let b = [2.0]; // mol of atoms
+    let system = System::new(&species, &formula, &b)?;
+    let mut n = [0.0; 2]; // cold start; overwritten with mol of species
+    let mut work = [0.0; 10]; // (elements + 1)(elements + 2) + 2 * species
+    assert_eq!(
+        work.len(),
+        equilibrium_work_len(system.elements(), system.species())
+    );
+    let state = equilibrium_tp(&system, 1000.0, 1.0, &Options::default(), &mut n, &mut work)?;
+    println!(
+        "T = {} K, total = {} mol, species = {n:?} mol",
+        state.t, state.n_total
+    );
+    let mut balanced = [0.0];
+    element_totals(&formula, &n, &mut balanced)?;
+    assert!((balanced[0] - b[0]).abs() < 1e-9);
+    Ok::<(), Error>(())
 }
