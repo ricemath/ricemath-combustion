@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: rocket_frozen
 module: rocket_frozen
-status: planned
+status: implemented
 row: ROCKET-FROZEN
 items: [frozen_gamma, frozen_sound_speed, rocket_frozen]
 signatures: |

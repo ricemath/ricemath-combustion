@@ -77,8 +77,7 @@ fn sonic_throat_and_expansion() {
     for t in [2400.0, 3500.0] {
         let a = rocket_frozen(&sp, &n, &mass, t, 10.0).unwrap();
         let b = rocket_frozen(&sp, &n, &mass, t, 100.0).unwrap();
-        let dh = mixture_h_r(&sp, &n, t).unwrap()
-            - mixture_h_r(&sp, &n, a.t_throat).unwrap();
+        let dh = mixture_h_r(&sp, &n, t).unwrap() - mixture_h_r(&sp, &n, a.t_throat).unwrap();
         let u = (2.0 * GAS_CONSTANT * dh / m).sqrt();
         let sound = frozen_sound_speed(&sp, &n, &mass, a.t_throat).unwrap();
         assert!((u / sound - 1.0).abs() < 1e-5);
