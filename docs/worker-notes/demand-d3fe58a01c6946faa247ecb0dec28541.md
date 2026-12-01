@@ -4,3 +4,4 @@ I will preserve fixture files, dependency rules, and the existing task plan.
 I will verify an injected lint fault fails the gate, restore it, and run the complete gate.
 Added Rust regression tests first, then implemented recursive public-function section checking and split the lint gate commands; the existing rustdoc step already denies warnings.
 The initial Rust tests failed with the checker absent; four isolated cases then passed and exposed three undocumented crate functions. Added their missing sections; all focused cases now pass. Fixed Python lint findings directly without baseline exceptions.
+The first gate run caught two Rust test lint issues, now fixed. Added a failing callback-parameter regression and corrected return-type detection so Result in a parameter or generic bound does not demand Errors.

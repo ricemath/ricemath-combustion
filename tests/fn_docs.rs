@@ -1,9 +1,9 @@
 //! Regression checks for the public-function documentation gate.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -62,7 +62,7 @@ fn result_returns_require_errors_and_parameters_do_not() {
 fn documented_methods_pass_and_nonpublic_text_is_ignored() {
     // Given documented methods and misleading text, when checked, then only public items count.
     let output = check(
-        r###"
+        r##"
 /* pub fn comment() -> Result<(), E> {} */
 const TEXT: &str = r#"
 pub fn in_string() {}
@@ -91,7 +91,7 @@ impl Thing {
         Ok(x)
     }
 }
-"###,
+"##,
     );
     assert!(output.status.success(), "{output:?}");
 }
