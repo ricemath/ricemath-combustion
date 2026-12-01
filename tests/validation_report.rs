@@ -12,28 +12,28 @@ use ricemath_combustion::{
     thrust_coefficient,
 };
 use std::{fs, path::PathBuf, sync::OnceLock};
-fn nasa7_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    let sp: Nasa7<T> = common::nasa7(common::raw(c.text("species")));
-    let t = c.num::<T>("t");
+fn array<T: Float, const N: usize>(v: &[f64]) -> [T; N] {
+    let mut a = [T::ZERO; N];
+    for (x, &y) in a.iter_mut().zip(v) {
+        *x = T::from_f64(y);
+    }
+    a
+}
+fn thermo_row<T: Float>(sp: &impl Thermo<T>, c: &Case) -> Result<Vec<(String, T)>, Error> {
+    let t = c.num("t");
     let v = match c.function.as_str() {
-        "nasa7_cp_r" => sp.cp_r(t)?,
-        "nasa7_h_rt" => sp.h_rt(t)?,
-        "nasa7_s_r" => sp.s_r(t)?,
+        "nasa7_cp_r" | "nasa9_cp_r" => sp.cp_r(t)?,
+        "nasa7_h_rt" | "nasa9_h_rt" => sp.h_rt(t)?,
+        "nasa7_s_r" | "nasa9_s_r" => sp.s_r(t)?,
         _ => sp.g_rt(t)?,
     };
-    Ok(vec![("value".to_string(), v)])
+    Ok(vec![("value".into(), v)])
 }
 fn nasa7_new_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let r = common::raw(c.text("species"));
     let mut t: Vec<T> = r.t.iter().map(|&v| T::from_f64(v)).collect();
-    let mut low = [T::ZERO; 7];
-    let mut high = [T::ZERO; 7];
-    for (x, &y) in low.iter_mut().zip(&r.coef[0]) {
-        *x = T::from_f64(y);
-    }
-    for (x, &y) in high.iter_mut().zip(&r.coef[1]) {
-        *x = T::from_f64(y);
-    }
+    let mut low = array(&r.coef[0]);
+    let mut high = array(&r.coef[1]);
     let inf = T::MAX + T::MAX;
     match c.variant.as_str() {
         "t_low_zero" => t[0] = T::ZERO,
@@ -48,33 +48,12 @@ fn nasa7_new_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
 }
 fn data<T: Float>(r: &common::Raw) -> (Vec<T>, Vec<[T; 9]>) {
     let bounds = r.t.iter().map(|&v| T::from_f64(v)).collect();
-    let coefficients = r
-        .coef
-        .iter()
-        .map(|row| {
-            let mut a = [T::ZERO; 9];
-            for (x, &y) in a.iter_mut().zip(row) {
-                *x = T::from_f64(y);
-            }
-            a
-        })
-        .collect();
+    let coefficients = r.coef.iter().map(|r| array(r)).collect();
     (bounds, coefficients)
 }
 fn nasa9<T: Float>(r: &common::Raw) -> Result<Nasa9<T>, Error> {
     let (bounds, coefficients) = data(r);
     Nasa9::new(&bounds, &coefficients)
-}
-fn nasa9_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    let sp: Nasa9<T> = nasa9(common::raw(c.text("species")))?;
-    let t = c.num::<T>("t");
-    let v = match c.function.as_str() {
-        "nasa9_cp_r" => sp.cp_r(t)?,
-        "nasa9_h_rt" => sp.h_rt(t)?,
-        "nasa9_s_r" => sp.s_r(t)?,
-        _ => sp.g_rt(t)?,
-    };
-    Ok(vec![("value".to_string(), v)])
 }
 fn nasa9_new_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let (mut bounds, mut coefficients) = data(common::raw(c.text("species")));
@@ -104,49 +83,7 @@ fn dense_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
         .map(|(i, &v)| (format!("x:{i}"), v))
         .collect())
 }
-fn mixture_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    let sp: Vec<Nasa7<T>> = c.thermo();
-    let n = c.list::<T>("n");
-    let (key, v) = match c.function.as_str() {
-        "mixture_cp_r" => ("value", mixture_cp_r(&sp, &n, c.num("t"))?),
-        "mixture_h_r" => ("value", mixture_h_r(&sp, &n, c.num("t"))?),
-        "mixture_s_r" => ("value", mixture_s_r(&sp, &n, c.num("t"), c.num("p_ratio"))?),
-        "temperature_from_enthalpy" => ("t", temperature_from_enthalpy(&sp, &n, c.num("h_r"))?),
-        _ => (
-            "t",
-            temperature_from_entropy(&sp, &n, c.num("s_r"), c.num("p_ratio"))?,
-        ),
-    };
-    Ok(vec![(key.to_string(), v)])
-}
-fn reaction_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    if c.function == "element_totals" {
-        let elements = c.names("elements");
-        let mut b = vec![T::ZERO; elements.len()];
-        element_totals(&c.formula(), &c.list("n"), &mut b)?;
-        return Ok(elements
-            .iter()
-            .zip(b)
-            .map(|(e, v)| (format!("b:{e}"), v))
-            .collect());
-    }
-    let value = if c.function == "stoichiometric_ratio" || c.function == "equivalence_ratio" {
-        let (v, f, o) = (c.list("valence"), c.list("fuel"), c.list("oxidizer"));
-        if c.function == "stoichiometric_ratio" {
-            stoichiometric_ratio(&v, &f, &o)?
-        } else {
-            equivalence_ratio(&v, &f, &o, c.num("ratio"))?
-        }
-    } else {
-        let sp: Vec<Nasa7<T>> = c.thermo();
-        if c.function == "reaction_h_r" {
-            reaction_h_r(&sp, &c.list("nu"), c.num("t"))?
-        } else {
-            reaction_ln_kp(&sp, &c.list("nu"), c.num("t"))?
-        }
-    };
-    Ok(vec![("value".to_string(), value)])
-}
+
 fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let thermo = c.thermo();
     let mut formula = c.formula();
@@ -167,102 +104,37 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     if c.variant == "max_iter_1" {
         options.max_iter = 1;
     }
-    let (t, p) = (c.num("t"), c.num("p_ratio"));
-    let result = equilibrium_tp(&system, t, p, &options, &mut n, &mut work)?;
+    if c.function == "rocket_shifting" {
+        let r = rocket_shifting(
+            &system,
+            &c.list("molar_mass"),
+            c.num("h_r"),
+            c.num("pc_ratio"),
+            c.num("pc_pe"),
+            &Options::default(),
+            &mut n,
+            &mut work,
+        )?;
+        return Ok(rocket_outputs(r));
+    }
+    let p = c.num("p_ratio");
+    let result = match c.function.as_str() {
+        "equilibrium_tp" => equilibrium_tp(&system, c.num("t"), p, &options, &mut n, &mut work)?,
+        "equilibrium_hp" => equilibrium_hp(&system, c.num("h_r"), p, &options, &mut n, &mut work)?,
+        _ => equilibrium_sp(&system, c.num("s_r"), p, &options, &mut n, &mut work)?,
+    };
     let mut out: Vec<(String, T)> = names
         .iter()
         .zip(&n)
         .map(|(name, &nj)| (format!("n:{name}"), nj))
         .collect();
     out.push(("n_total".to_string(), result.n_total));
-    let _ = c.index;
+    out.push(("t".into(), result.t));
     Ok(out)
 }
-fn hs_row<T: Float>(c: &Case, entropy: bool) -> Result<Vec<(String, T)>, Error> {
-    let thermo = c.thermo();
-    let mut formula = c.formula();
-    if c.variant == "short_formula" {
-        formula.pop();
-    }
-    let b = c.list("b");
-    let system = System::new(&thermo, &formula, &b)?;
-    let names = c.names("species");
-    let mut n = vec![T::ZERO; names.len()];
-    if c.variant == "short_n" {
-        n.pop();
-    }
-    let len = equilibrium_work_len(system.elements(), system.species())
-        - usize::from(c.variant == "short_work");
-    let mut work = vec![T::ZERO; len];
-    let options = Options::default();
-    let p = c.num("p_ratio");
-    let r = if entropy {
-        equilibrium_sp(&system, c.num("s_r"), p, &options, &mut n, &mut work)?
-    } else {
-        equilibrium_hp(&system, c.num("h_r"), p, &options, &mut n, &mut work)?
-    };
-    let mut out = vec![("t".to_string(), r.t)];
-    out.extend(
-        names
-            .iter()
-            .zip(&n)
-            .map(|(name, &nj)| (format!("n:{name}"), nj)),
-    );
-    out.push(("n_total".to_string(), r.n_total));
-    let _ = c.index;
-    Ok(out)
-}
-fn flame_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    if c.function == "explosion_pressure_ratio" {
-        return Ok(vec![(
-            "value".to_string(),
-            explosion_pressure_ratio(
-                &c.list::<T>("reactants"),
-                c.num("t_reactants"),
-                &c.list("products"),
-                c.num("t_products"),
-            )?,
-        )]);
-    }
-    let sp: Vec<Nasa7<T>> = c.thermo();
-    let (key, value) = match c.function.as_str() {
-        "mixture_u_r" => ("value", mixture_u_r(&sp, &c.list("n"), c.num("t"))?),
-        "flame_temperature_hp" => (
-            "t",
-            flame_temperature_hp(
-                &sp,
-                &c.list("reactants"),
-                c.num("t_reactants"),
-                &c.list("products"),
-            )?,
-        ),
-        _ => (
-            "t",
-            flame_temperature_uv(
-                &sp,
-                &c.list("reactants"),
-                c.num("t_reactants"),
-                &c.list("products"),
-            )?,
-        ),
-    };
-    Ok(vec![(key.to_string(), value)])
-}
-fn frozen_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    let sp = c.thermo::<T>();
-    let n = c.list("n");
-    if c.function == "frozen_gamma" {
-        return Ok(vec![("value".into(), frozen_gamma(&sp, &n, c.num("t"))?)]);
-    }
-    let mass = c.list("molar_mass");
-    if c.function == "frozen_sound_speed" {
-        return Ok(vec![(
-            "value".into(),
-            frozen_sound_speed(&sp, &n, &mass, c.num("t"))?,
-        )]);
-    }
-    let r = rocket_frozen(&sp, &n, &mass, c.num("t_c"), c.num("pc_pe"))?;
-    Ok([
+
+fn rocket_outputs<T>(r: ricemath_combustion::Rocket<T>) -> Vec<(String, T)> {
+    [
         ("t_chamber", r.t_chamber),
         ("t_throat", r.t_throat),
         ("pt_pc", r.pt_pc),
@@ -275,100 +147,76 @@ fn frozen_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     ]
     .into_iter()
     .map(|(k, v)| (k.into(), v))
-    .collect())
+    .collect()
 }
-fn shifting_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
-    let thermo = c.thermo::<T>();
-    let formula = c.formula();
-    let b = c.list("b");
-    let system = System::new(&thermo, &formula, &b)?;
-    let mut n = vec![T::ZERO; system.species()];
-    let mut work = vec![T::ZERO; equilibrium_work_len(system.elements(), system.species())];
-    let r = rocket_shifting(
-        &system,
-        &c.list("molar_mass"),
-        c.num("h_r"),
-        c.num("pc_ratio"),
-        c.num("pc_pe"),
-        &Options::default(),
-        &mut n,
-        &mut work,
-    )?;
-    Ok([
-        ("t_chamber", r.t_chamber),
-        ("t_throat", r.t_throat),
-        ("pt_pc", r.pt_pc),
-        ("t_exit", r.t_exit),
-        ("velocity_exit", r.velocity_exit),
-        ("area_ratio", r.area_ratio),
-        ("cstar", r.cstar),
-        ("cf", r.cf),
-        ("isp_vacuum", r.isp_vacuum),
-    ]
-    .into_iter()
-    .map(|(k, v)| (k.into(), v))
-    .collect())
+
+macro_rules! scalar_rows {
+    ($c:ident; $($name:ident => $key:literal, $value:expr;)*) => {
+        fn scalar_row<T: Float>($c: &Case) -> Result<Vec<(String, T)>, Error> {
+            let (key, value) = match $c.function.as_str() {
+                $(stringify!($name) => ($key, $value?),)*
+                other => panic!("unknown function {other}"),
+            };
+            Ok(vec![(key.into(), value)])
+        }
+    };
+}
+scalar_rows! { c;
+    mixture_cp_r => "value", mixture_cp_r(&c.thermo::<T>(), &c.list("n"), c.num("t"));
+    mixture_h_r => "value", mixture_h_r(&c.thermo::<T>(), &c.list("n"), c.num("t"));
+    mixture_s_r => "value", mixture_s_r(&c.thermo::<T>(), &c.list("n"), c.num("t"), c.num("p_ratio"));
+    mixture_u_r => "value", mixture_u_r(&c.thermo::<T>(), &c.list("n"), c.num("t"));
+    temperature_from_enthalpy => "t", temperature_from_enthalpy(&c.thermo::<T>(), &c.list("n"), c.num("h_r"));
+    temperature_from_entropy => "t", temperature_from_entropy(&c.thermo::<T>(), &c.list("n"), c.num("s_r"), c.num("p_ratio"));
+    reaction_h_r => "value", reaction_h_r(&c.thermo::<T>(), &c.list("nu"), c.num("t"));
+    reaction_ln_kp => "value", reaction_ln_kp(&c.thermo::<T>(), &c.list("nu"), c.num("t"));
+    stoichiometric_ratio => "value", stoichiometric_ratio(&c.list::<T>("valence"), &c.list("fuel"), &c.list("oxidizer"));
+    equivalence_ratio => "value", equivalence_ratio(&c.list::<T>("valence"), &c.list("fuel"), &c.list("oxidizer"), c.num("ratio"));
+    explosion_pressure_ratio => "value", explosion_pressure_ratio(&c.list::<T>("reactants"), c.num("t_reactants"), &c.list("products"), c.num("t_products"));
+    flame_temperature_hp => "t", flame_temperature_hp(&c.thermo::<T>(), &c.list("reactants"), c.num("t_reactants"), &c.list("products"));
+    flame_temperature_uv => "t", flame_temperature_uv(&c.thermo::<T>(), &c.list("reactants"), c.num("t_reactants"), &c.list("products"));
+    frozen_gamma => "value", frozen_gamma(&c.thermo::<T>(), &c.list("n"), c.num("t"));
+    frozen_sound_speed => "value", frozen_sound_speed(&c.thermo::<T>(), &c.list("n"), &c.list("molar_mass"), c.num("t"));
+    characteristic_velocity => "value", characteristic_velocity(c.num::<T>("gamma"), c.num("r_specific"), c.num("t_c"));
+    area_ratio_from_mach => "value", area_ratio_from_mach(c.num::<T>("gamma"), c.num("mach"));
+    pressure_ratio_from_mach => "value", pressure_ratio_from_mach(c.num::<T>("gamma"), c.num("mach"));
+    mach_from_area_ratio => "value", mach_from_area_ratio(c.num::<T>("gamma"), c.num("area_ratio"), c.flag("supersonic"));
+    exhaust_velocity => "value", exhaust_velocity(c.num::<T>("gamma"), c.num("r_specific"), c.num("t_c"), c.num("pe_pc"));
+    thrust_coefficient => "value", thrust_coefficient(c.num::<T>("gamma"), c.num("pe_pc"), c.num("pa_pc"), c.num("area_ratio"));
 }
 fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     match c.function.as_str() {
         "nasa7_new" => nasa7_new_row(c),
         "nasa9_new" => nasa9_new_row(c),
-        f if f.starts_with("nasa7_") => nasa7_row(c),
-        f if f.starts_with("nasa9_") => nasa9_row(c),
-        "solve_dense" => dense_row(c),
-        "mixture_cp_r"
-        | "mixture_h_r"
-        | "mixture_s_r"
-        | "temperature_from_enthalpy"
-        | "temperature_from_entropy" => mixture_row(c),
-        "element_totals"
-        | "stoichiometric_ratio"
-        | "equivalence_ratio"
-        | "reaction_h_r"
-        | "reaction_ln_kp" => reaction_row(c),
-        "equilibrium_tp" => tp_row(c),
-        "equilibrium_hp" | "equilibrium_sp" => hs_row(c, c.function == "equilibrium_sp"),
-        "mixture_u_r"
-        | "flame_temperature_hp"
-        | "flame_temperature_uv"
-        | "explosion_pressure_ratio" => flame_row(c),
-        "frozen_gamma" | "frozen_sound_speed" | "rocket_frozen" => frozen_row(c),
-        "rocket_shifting" => shifting_row(c),
-        f => {
-            let value = match f {
-                "equilibrium_work_len" => T::from_f64(f64::from(
-                    u32::try_from(equilibrium_work_len(
-                        c.count("n_elements"),
-                        c.count("n_species"),
-                    ))
-                    .expect("work length fits u32"),
-                )),
-                "characteristic_velocity" => {
-                    characteristic_velocity(c.num("gamma"), c.num("r_specific"), c.num("t_c"))?
-                }
-                "area_ratio_from_mach" => area_ratio_from_mach(c.num("gamma"), c.num("mach"))?,
-                "pressure_ratio_from_mach" => {
-                    pressure_ratio_from_mach(c.num("gamma"), c.num("mach"))?
-                }
-                "mach_from_area_ratio" => {
-                    mach_from_area_ratio(c.num("gamma"), c.num("area_ratio"), c.flag("supersonic"))?
-                }
-                "exhaust_velocity" => exhaust_velocity(
-                    c.num("gamma"),
-                    c.num("r_specific"),
-                    c.num("t_c"),
-                    c.num("pe_pc"),
-                )?,
-                "thrust_coefficient" => thrust_coefficient(
-                    c.num("gamma"),
-                    c.num("pe_pc"),
-                    c.num("pa_pc"),
-                    c.num("area_ratio"),
-                )?,
-                other => panic!("unknown function {other}"),
-            };
-            Ok(vec![("value".into(), value)])
+        f if f.starts_with("nasa7_") => {
+            thermo_row(&common::nasa7::<T>(common::raw(c.text("species"))), c)
         }
+        f if f.starts_with("nasa9_") => thermo_row(&nasa9::<T>(common::raw(c.text("species")))?, c),
+        "solve_dense" => dense_row(c),
+        "equilibrium_tp" | "equilibrium_hp" | "equilibrium_sp" | "rocket_shifting" => tp_row(c),
+        "equilibrium_work_len" => {
+            let len = equilibrium_work_len(c.count("n_elements"), c.count("n_species"));
+            let value = f64::from(u32::try_from(len).expect("work length fits u32"));
+            Ok(vec![("value".into(), T::from_f64(value))])
+        }
+        "element_totals" => {
+            let elements = c.names("elements");
+            let mut b = vec![T::ZERO; elements.len()];
+            element_totals(&c.formula(), &c.list("n"), &mut b)?;
+            Ok(elements
+                .iter()
+                .zip(b)
+                .map(|(e, v)| (format!("b:{e}"), v))
+                .collect())
+        }
+        "rocket_frozen" => Ok(rocket_outputs(rocket_frozen(
+            &c.thermo::<T>(),
+            &c.list("n"),
+            &c.list("molar_mass"),
+            c.num("t_c"),
+            c.num("pc_pe"),
+        )?)),
+        _ => scalar_row(c),
     }
 }
 fn reports() -> &'static [(&'static str, &'static str, Report)] {
