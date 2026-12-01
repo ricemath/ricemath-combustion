@@ -102,3 +102,88 @@ fn chamber_and_isentropic_exit() {
         assert!((a - b).abs() < 1e-10);
     }
 }
+
+/// Given overlapping invalid inputs, checks return the first prescribed error.
+#[test]
+fn validation_order_and_domains() {
+    let thermo = [common::nasa7::<f64>(common::raw("X2"))];
+    let system = System::new(&thermo, &[2.0], &[2.0]).unwrap();
+    let len = equilibrium_work_len(1, 1);
+    let mut work = vec![0.0; len];
+    let options = Options::default();
+    let mut bad = options;
+    bad.tol = 0.0;
+    let mut check = |m: &[f64], h, pc, ratio, opts: &Options<f64>, n: &mut [f64], w| {
+        let result = rocket_shifting(&system, m, h, pc, ratio, opts, n, &mut work[..w]);
+        match result {
+            Err(Error::InvalidInput { name, .. }) => name,
+            other => panic!("expected invalid input, got {other:?}"),
+        }
+    };
+    for m in [
+        &[][..],
+        &[0.0],
+        &[-1.0],
+        &[f64::NAN],
+        &[f64::INFINITY],
+        &[1.0, 1.0],
+    ] {
+        assert_eq!(
+            check(m, f64::NAN, f64::NAN, f64::NAN, &bad, &mut [], 0),
+            "molar_mass"
+        );
+    }
+    assert_eq!(
+        check(&[0.028], f64::NAN, f64::NAN, f64::NAN, &bad, &mut [], 0),
+        "h_r"
+    );
+    for pc in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert_eq!(
+            check(&[0.028], 0.0, pc, f64::NAN, &bad, &mut [], 0),
+            "pc_ratio"
+        );
+    }
+    for ratio in [0.0, 1.0, f64::NAN, f64::INFINITY] {
+        assert_eq!(check(&[0.028], 0.0, 1.0, ratio, &bad, &mut [], 0), "pc_pe");
+    }
+    assert_eq!(check(&[0.028], 0.0, 1.0, 10.0, &bad, &mut [], 0), "tol");
+    bad = options;
+    bad.max_iter = 0;
+    assert_eq!(
+        check(&[0.028], 0.0, 1.0, 10.0, &bad, &mut [], 0),
+        "max_iter"
+    );
+    assert_eq!(check(&[0.028], 0.0, 1.0, 10.0, &options, &mut [], 0), "n");
+    assert_eq!(
+        check(&[0.028], 0.0, 1.0, 10.0, &options, &mut [0.0], len - 1),
+        "work"
+    );
+}
+
+/// Given a valid chamber, an exit above the throat is rejected; unreachable enthalpy propagates.
+#[test]
+fn throat_constraint_and_unsolvable_chamber() {
+    let thermo = [common::nasa7::<f64>(common::raw("X2"))];
+    let system = System::new(&thermo, &[2.0], &[2.0]).unwrap();
+    let mut n = [0.0];
+    let mut work = vec![0.0; equilibrium_work_len(1, 1)];
+    let options = Options::default();
+    let h = mixture_h_r(&thermo, &[1.0], 3000.0).unwrap();
+    assert!(matches!(
+        rocket_shifting(&system, &[0.028], h, 1.0, 1.01, &options, &mut n, &mut work),
+        Err(Error::InvalidInput { name: "pc_pe", .. })
+    ));
+    assert!(matches!(
+        rocket_shifting(
+            &system,
+            &[0.028],
+            -1e20,
+            1.0,
+            10.0,
+            &options,
+            &mut n,
+            &mut work
+        ),
+        Err(Error::NoSolution { .. })
+    ));
+}
