@@ -65,11 +65,18 @@ pub use nasa7::Nasa7;
 
 pub use equilibrium_hs::{equilibrium_hp, equilibrium_sp};
 pub use equilibrium_tp::{equilibrium_tp, equilibrium_work_len};
-pub use flame::{explosion_pressure_ratio, flame_temperature_hp, flame_temperature_uv, mixture_u_r};
+pub use flame::{
+    explosion_pressure_ratio, flame_temperature_hp, flame_temperature_uv, mixture_u_r,
+};
 pub use nasa9::Nasa9;
-pub use reaction::{element_totals, equivalence_ratio, reaction_h_r, reaction_ln_kp, stoichiometric_ratio};
+pub use reaction::{
+    element_totals, equivalence_ratio, reaction_h_r, reaction_ln_kp, stoichiometric_ratio,
+};
 pub use rocket_frozen::{frozen_gamma, frozen_sound_speed, rocket_frozen};
-pub use rocket_gamma::{area_ratio_from_mach, characteristic_velocity, exhaust_velocity, mach_from_area_ratio, pressure_ratio_from_mach, thrust_coefficient};
+pub use rocket_gamma::{
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity, mach_from_area_ratio,
+    pressure_ratio_from_mach, thrust_coefficient,
+};
 pub use rocket_shifting::rocket_shifting;
 
 /// The crate version, from `Cargo.toml`.
