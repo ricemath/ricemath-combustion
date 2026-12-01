@@ -69,15 +69,34 @@ fn check_pressure<T: Float>(pe_pc: T) -> Result<(), Error> {
 /// Returns `c* = sqrt(R T_c) / [sqrt(gamma) (2/(gamma+1))^((gamma+1)/(2(gamma-1)))]`, in m/s.
 /// Inputs are finite: `gamma > 1`, `r_specific > 0` in J/(kg K), `t_c > 0` in K.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument.
+/// # Usage
 ///
-/// # Example
+/// Use this for chamber characteristic velocity with constant `gamma`; use
+/// [`crate::rocket_frozen()`] when heat capacity varies with temperature.
+/// All inputs are finite: dimensionless `gamma > 1`, `r_specific > 0` in J/(kg K),
+/// and `t_c > 0` in K. The result is in m/s.
+/// Supply the specific gas constant, not the molar gas constant; `gamma = 1` is invalid.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid input, checked in order:
+/// `"gamma"` nonfinite or at most 1; `"r_specific"` nonfinite or nonpositive;
+/// `"t_c"` nonfinite or nonpositive.
+///
+/// # Examples
+///
 /// ```
-/// let c = ricemath_combustion::rocket_gamma::characteristic_velocity(1.4, 287.0, 3000.0)?;
-/// assert!(c > 1000.0 && c < 2000.0);
+/// use ricemath_combustion::characteristic_velocity;
+/// let c = characteristic_velocity(1.4_f64, 287.0, 3000.0)?;
+/// let cooler = characteristic_velocity(1.4, 287.0, 750.0)?;
+/// assert!((c - 2.0 * cooler).abs() <= 32.0 * f64::EPSILON * c);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`exhaust_velocity`] gives exit speed; [`thrust_coefficient`] includes ambient pressure;
+/// [`crate::rocket_frozen()`] allows variable heat capacity.
 pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
     check_positive("r_specific", r_specific)?;
@@ -92,15 +111,35 @@ pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Res
 /// (1-pe_pc^((gamma-1)/gamma))) + (pe_pc-pa_pc) area_ratio`.
 /// Inputs are finite: `gamma > 1`, `0 < pe_pc <= 1`, `pa_pc >= 0`, `area_ratio >= 1`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument.
+/// # Usage
 ///
-/// # Example
+/// Use this for constant-gamma thrust including the ambient-pressure correction;
+/// use [`exhaust_velocity`] when only the exit speed is needed.
+/// All inputs are finite: `gamma > 1`, `0 < pe_pc <= 1`, `ambient_pc >= 0`,
+/// and `area_ratio = A_exit/A_throat >= 1`; all are dimensionless.
+/// `ambient_pc` is ambient/chamber pressure (called `pa_pc` in errors).
+/// Use exit/chamber pressure, not its reciprocal; `pe_pc = 1` gives zero momentum thrust.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid input, checked in order:
+/// `"gamma"` nonfinite or at most 1; `"pe_pc"` nonfinite or outside `(0, 1]`;
+/// `"pa_pc"` for nonfinite or negative `ambient_pc`;
+/// `"area_ratio"` nonfinite or less than 1.
+///
+/// # Examples
+///
 /// ```
-/// let cf = ricemath_combustion::rocket_gamma::thrust_coefficient(1.4, 1.0, 1.0, 1.0)?;
+/// use ricemath_combustion::thrust_coefficient;
+/// let cf = thrust_coefficient(1.4, 1.0, 1.0, 1.0)?;
 /// assert_eq!(cf, 0.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`exhaust_velocity`] gives momentum speed; [`characteristic_velocity`] gives `c*`;
+/// [`pressure_ratio_from_mach`] supplies exit/chamber pressure.
 pub fn thrust_coefficient<T: Float>(
     gamma: T,
     pe_pc: T,
@@ -127,15 +166,34 @@ pub fn thrust_coefficient<T: Float>(
 /// Inputs are finite: `gamma > 1`, `r_specific > 0` in J/(kg K), `t_c > 0` in K,
 /// and dimensionless `0 < pe_pc <= 1`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument.
+/// # Usage
 ///
-/// # Example
+/// Use this for exit speed with constant `gamma`; use [`crate::rocket_frozen()`]
+/// for a fixed composition with temperature-dependent heat capacity.
+/// All inputs are finite: `gamma > 1`, `r_specific > 0` in J/(kg K), `t_c > 0` in K,
+/// and dimensionless `0 < pe_pc <= 1`. The result is in m/s.
+/// Use the specific gas constant, not the molar one; `pe_pc` is exit/chamber pressure.
+/// At `pe_pc = 1` there is no expansion and the speed is zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first invalid input, checked in order:
+/// `"gamma"` nonfinite or at most 1; `"r_specific"` or `"t_c"` nonfinite or nonpositive;
+/// `"pe_pc"` nonfinite, nonpositive, or greater than 1.
+///
+/// # Examples
+///
 /// ```
-/// let u = ricemath_combustion::rocket_gamma::exhaust_velocity(1.4, 287.0, 3000.0, 1.0)?;
+/// use ricemath_combustion::exhaust_velocity;
+/// let u = exhaust_velocity(1.4, 287.0, 3000.0, 1.0)?;
 /// assert_eq!(u, 0.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`characteristic_velocity`] gives chamber performance; [`thrust_coefficient`] includes pressure thrust;
+/// [`crate::rocket_frozen()`] allows variable heat capacity.
 pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
     check_positive("r_specific", r_specific)?;
@@ -148,15 +206,31 @@ pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> 
 /// Returns A/A* = ((2/(gamma+1))(1+(gamma-1) M²/2))^((gamma+1)/(2(gamma-1))) / M.
 /// Both inputs are dimensionless and finite: `gamma > 1`, `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument.
+/// # Usage
 ///
-/// # Example
+/// Use this to size a constant-gamma nozzle from its Mach number; use
+/// [`mach_from_area_ratio`] to invert the relation on a chosen branch.
+/// Inputs are finite and dimensionless: `gamma > 1`, `mach > 0`.
+/// The result is local area/throat area; Mach 1 gives area ratio 1.
+/// Mach zero is invalid, and area ratios above 1 have two Mach branches.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"mach"`
+/// nonfinite or nonpositive.
+///
+/// # Examples
+///
 /// ```
-/// let a = ricemath_combustion::rocket_gamma::area_ratio_from_mach(1.4, 1.0)?;
+/// use ricemath_combustion::area_ratio_from_mach;
+/// let a = area_ratio_from_mach(1.4, 1.0)?;
 /// assert!((a - 1.0_f64).abs() <= 4.0 * f64::EPSILON);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`mach_from_area_ratio`] inverts either branch; [`pressure_ratio_from_mach`] gives pressure.
 pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
     check_positive("mach", mach)?;
@@ -169,15 +243,32 @@ pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// Returns `p/p_c = (1+(gamma-1) M²/2)^(-gamma/(gamma-1))`.
 /// Both inputs and the result are dimensionless; inputs are finite: `gamma > 1`, `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument.
+/// # Usage
 ///
-/// # Example
+/// Use this to convert Mach number to static/chamber pressure for a constant-gamma
+/// isentrope; use [`area_ratio_from_mach`] for the corresponding nozzle area.
+/// Inputs are finite and dimensionless: `gamma > 1`, `mach > 0`.
+/// The result is local pressure divided by chamber pressure, not its reciprocal.
+/// Mach zero is invalid even though the limiting pressure ratio is 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"mach"`
+/// nonfinite or nonpositive.
+///
+/// # Examples
+///
 /// ```
-/// let p = ricemath_combustion::rocket_gamma::pressure_ratio_from_mach(1.4, 1.0)?;
-/// assert!(p > 0.5 && p < 0.6);
+/// use ricemath_combustion::pressure_ratio_from_mach;
+/// let p = pressure_ratio_from_mach(1.4, 1.0)?;
+/// let sonic = (2.0_f64 / (1.4 + 1.0)).powf(1.4 / (1.4 - 1.0));
+/// assert!((p - sonic).abs() <= 32.0 * f64::EPSILON * sonic);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`area_ratio_from_mach`] gives nozzle geometry; [`exhaust_velocity`] uses exit/chamber pressure.
 pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
     check_positive("mach", mach)?;
@@ -189,15 +280,33 @@ pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// Inputs and result are dimensionless: finite `gamma > 1`, finite `area_ratio >= 1`.
 /// `supersonic` selects M > 1; otherwise M < 1. An area ratio of 1 returns M = 1.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument, [`Error::NoSolution`]
-/// if no bracket is found, or [`Error::NoConvergence`] if the root iteration limit is reached.
+/// # Usage
 ///
-/// # Example
+/// Use this to infer Mach number from local area/throat area for constant `gamma`;
+/// use [`area_ratio_from_mach`] for the forward calculation.
+/// Inputs are finite and dimensionless: `gamma > 1`, `area_ratio >= 1`.
+/// `supersonic = true` chooses Mach > 1; false chooses Mach < 1.
+/// At area ratio 1 both branches return Mach 1. Near 1 the inverse is ill-conditioned;
+/// prefer `f64` when resolving small departures from the throat in `f32`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"area_ratio"`
+/// nonfinite or less than 1. [`Error::NoSolution`] if the selected branch has no
+/// bracket in the search range; [`Error::NoConvergence`] if the root search exceeds
+/// 200 iterations.
+///
+/// # Examples
+///
 /// ```
-/// assert_eq!(ricemath_combustion::rocket_gamma::mach_from_area_ratio(1.4, 1.0, true)?, 1.0);
+/// use ricemath_combustion::mach_from_area_ratio;
+/// assert_eq!(mach_from_area_ratio(1.4, 1.0, true)?, 1.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`area_ratio_from_mach`] is the forward relation; [`pressure_ratio_from_mach`] converts the result to pressure.
 pub fn mach_from_area_ratio<T: Float>(
     gamma: T,
     area_ratio: T,

@@ -37,23 +37,33 @@ impl<T: Float> Nasa7<T> {
     /// Makes the data of one species from the interval bounds in K and the 7 coefficients of
     /// each interval (`low` on `[t_low, t_mid]`, `high` on `(t_mid, t_high]`).
     ///
-    /// # Errors
+    /// # Usage
+    /// For two-interval, 7-coefficient data; use [`crate::Nasa9`] for 9-term data.
+    /// Bounds in K with `0 < t_low < t_mid < t_high`; every coefficient finite, in order `a1 .. a7`.
+    /// `t = t_mid` takes `low`. The crate holds no species data, and continuity is not checked.
+    /// Common mistakes: giving the high-temperature row as `low`; passing 9-term coefficients.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`], checked in this order: `"t_low"` (not finite or not greater
     /// than 0), `"t_mid"` (not finite or not greater than `t_low`), `"t_high"` (not finite
     /// or not greater than `t_mid`), `"low"` and `"high"` (a coefficient that is not
     /// finite).
     ///
-    /// # Example
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_combustion::{Nasa7, Thermo};
+    /// use ricemath_combustion::Nasa7;
+    /// use ricemath_combustion::Thermo;
     /// // A species with cp/R = 3.5 at every temperature and h = 0 at 0 K.
     /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
     /// let sp = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap();
     /// assert_eq!(sp.cp_r(1500.0).unwrap(), 3.5);
     /// assert_eq!(sp.h_rt(1500.0).unwrap(), 3.5);
     /// ```
+    ///
+    /// # See also
+    /// - [`crate::Nasa9::new`]: the 9-term form with 1 to 3 intervals.
+    /// - [`crate::Thermo`]: the functions of the species made here.
+    /// - [`crate::System::new`]: groups species for an equilibrium solve.
     pub fn new(t_low: T, t_mid: T, t_high: T, low: [T; 7], high: [T; 7]) -> Result<Self, Error> {
         if !(t_low.is_finite() && t_low > T::ZERO) {
             return Err(invalid("t_low", "must be finite and greater than 0"));
