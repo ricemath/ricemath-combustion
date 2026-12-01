@@ -62,6 +62,17 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
     (elements + 1) * (elements + 2) + 2 * species
 }
 
+/// The element constraints and current log state used by the Newton sums.
+struct Lin<'a, T> {
+    formula: &'a [T],
+    b: &'a [T],
+    elements: usize,
+    gibbs: &'a [T],
+    ln_n: &'a [T],
+    ln_total: T,
+    lnp: T,
+}
+
 /// Equilibrium moles at `t` (K) and dimensionless `p_ratio` relative to the data pressure.
 /// Minimizes `G/(R t) = sum n_j (g_j/(R t) + ln(n_j/N) + ln p_ratio)` under `A n = b`.
 /// `n` uses the mole unit of `b`. Positive finite starts are warm; others use `0.1 / s`.
@@ -81,10 +92,8 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
 /// use ricemath_combustion::{Nasa7, Options, System};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
-/// // One species A2 and 2 moles of atoms: the only state is 1 mole.
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
-/// let mut n = [1.0];
-/// let mut work = [0.0; 8];
+/// let (mut n, mut work) = ([1.0], [0.0; 8]);
 /// let result = ricemath_combustion::equilibrium_tp::equilibrium_tp(
 ///     &system, 1500.0, 1.0, &Options::default(), &mut n, &mut work,
 /// ).unwrap();
@@ -108,35 +117,9 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
         return Err(invalid("n", "must have one value for each species"));
     }
     if work.len() < equilibrium_work_len(system.elements(), system.species()) {
-        return Err(invalid(
-            "work",
-            "must hold at least equilibrium_work_len values",
-        ));
+        return Err(invalid("work", "shorter than equilibrium_work_len"));
     }
     let lnp = p_ratio.ln();
-    iterate(system, t, lnp, options, n, work)
-}
-
-/// The element constraints and current log state used by the Newton sums.
-struct Lin<'a, T> {
-    formula: &'a [T],
-    b: &'a [T],
-    elements: usize,
-    gibbs: &'a [T],
-    ln_n: &'a [T],
-    ln_total: T,
-    lnp: T,
-}
-
-/// Runs the iteration using the validated work slice.
-fn iterate<T: Float, S: Thermo<T>>(
-    system: &System<'_, T, S>,
-    t: T,
-    lnp: T,
-    options: &Options<T>,
-    n: &mut [T],
-    work: &mut [T],
-) -> Result<Equilibrium<T>, Error> {
     let m = system.elements() + 1;
     let (matrix, rest) = work.split_at_mut(m * m);
     let (rhs, rest) = rest.split_at_mut(m);
@@ -190,7 +173,7 @@ fn iterate<T: Float, S: Thermo<T>>(
 
 /// Writes `ln n_j` from a warm start, or from `0.1 / s`, and returns `ln N`.
 fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
-    if n.len() == ln_n.len() && n.iter().all(|v| v.is_finite() && *v > T::ZERO) {
+    if n.iter().all(|v| v.is_finite() && *v > T::ZERO) {
         let mut total = T::ZERO;
         for (slot, &nj) in ln_n.iter_mut().zip(n.iter()) {
             total = total + nj;
@@ -201,9 +184,7 @@ fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
         let tenth = T::from_f64(0.1);
         let count = ln_n.iter().fold(T::ZERO, |sum, _| sum + T::ONE);
         let each = (tenth / count).ln();
-        for slot in ln_n.iter_mut() {
-            *slot = each;
-        }
+        ln_n.fill(each);
         tenth.ln()
     }
 }
@@ -212,7 +193,7 @@ fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
 fn assemble<T: Float>(lin: &Lin<'_, T>, matrix: &mut [T], rhs: &mut [T]) {
     let m = lin.elements + 1;
     let total = lin.ln_total.exp();
-    for (k, row) in matrix.chunks_exact_mut(m).enumerate() {
+    for (k, (row, rhs_slot)) in matrix.chunks_exact_mut(m).zip(rhs.iter_mut()).enumerate() {
         for (i, slot) in row.iter_mut().enumerate() {
             let sum = lin.ln_n.iter().enumerate().fold(T::ZERO, |sum, (j, ln_j)| {
                 sum + atom(lin, j, k) * atom(lin, j, i) * ln_j.exp()
@@ -223,28 +204,21 @@ fn assemble<T: Float>(lin: &Lin<'_, T>, matrix: &mut [T], rhs: &mut [T]) {
                 sum
             };
         }
+        let mut sum_an = T::ZERO;
+        let mut sum_an_mu = T::ZERO;
+        for j in 0..lin.ln_n.len() {
+            let nj = lin.ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
+            let ak = atom(lin, j, k);
+            sum_an = sum_an + ak * nj;
+            sum_an_mu = sum_an_mu + ak * nj * mu(lin, j);
+        }
+        let base = if k == lin.elements {
+            lin.ln_total.exp()
+        } else {
+            lin.b.get(k).copied().unwrap_or(T::ZERO)
+        };
+        *rhs_slot = base - sum_an + sum_an_mu;
     }
-    for (k, slot) in rhs.iter_mut().enumerate() {
-        *slot = rhs_entry(lin, k);
-    }
-}
-
-/// One right-side entry: `b_k - sum a n + sum a n mu`, or the total-mole row.
-fn rhs_entry<T: Float>(lin: &Lin<'_, T>, k: usize) -> T {
-    let mut sum_an = T::ZERO;
-    let mut sum_an_mu = T::ZERO;
-    for j in 0..lin.ln_n.len() {
-        let nj = lin.ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
-        let ak = atom(lin, j, k);
-        sum_an = sum_an + ak * nj;
-        sum_an_mu = sum_an_mu + ak * nj * mu(lin, j);
-    }
-    let base = if k == lin.elements {
-        lin.ln_total.exp()
-    } else {
-        lin.b.get(k).copied().unwrap_or(T::ZERO)
-    };
-    base - sum_an + sum_an_mu
 }
 
 /// Atoms of element `k` in species `j`. The closing column (`k == elements`) is 1.
@@ -253,9 +227,8 @@ fn atom<T: Float>(lin: &Lin<'_, T>, j: usize, k: usize) -> T {
         T::ONE
     } else {
         lin.formula
-            .chunks_exact(lin.ln_n.len())
-            .nth(k)
-            .and_then(|row| row.get(j).copied())
+            .get(k * lin.ln_n.len() + j)
+            .copied()
             .unwrap_or(T::ZERO)
     }
 }

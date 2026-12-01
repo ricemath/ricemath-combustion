@@ -21,23 +21,15 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     if c.variant == "short_n" {
         n.pop();
     }
-    let mut len = equilibrium_work_len(system.elements(), system.species());
-    if c.variant == "short_work" {
-        len -= 1;
-    }
+    let len = equilibrium_work_len(system.elements(), system.species())
+        - usize::from(c.variant == "short_work");
     let mut work = vec![T::ZERO; len];
     let mut options = Options::default();
     if c.variant == "max_iter_1" {
         options.max_iter = 1;
     }
-    let result = equilibrium_tp(
-        &system,
-        c.num("t"),
-        c.num("p_ratio"),
-        &options,
-        &mut n,
-        &mut work,
-    )?;
+    let (t, p) = (c.num("t"), c.num("p_ratio"));
+    let result = equilibrium_tp(&system, t, p, &options, &mut n, &mut work)?;
     let mut out: Vec<(String, T)> = names
         .iter()
         .zip(&n)
@@ -70,9 +62,6 @@ fn replay_f32() {
 
 /// Species X2, Y2, X2Y, XY, X, Y and elements X, Y with `b = (2, 1)`.
 const SPECIES: [&str; 6] = ["X2", "Y2", "X2Y", "XY", "X", "Y"];
-/// The route P temperatures.
-const TEMPERATURES: [f64; 3] = [1500.0, 3000.0, 5000.0];
-
 /// The formula matrix of `names` for elements X, Y, row by row.
 fn formula_of(names: &[&str]) -> Vec<f64> {
     let mut out = Vec::new();
@@ -114,7 +103,7 @@ fn assert_rel(a: f64, b: f64, rel: f64) {
 #[test]
 fn balance_starts_and_species_order() {
     let rev: Vec<_> = SPECIES.iter().rev().copied().collect();
-    for t in TEMPERATURES {
+    for t in [1500.0, 3000.0, 5000.0] {
         let (cold, _) = solve(&SPECIES, t, &[0.0; 6]);
         for (row, b) in formula_of(&SPECIES).chunks_exact(6).zip([2.0, 1.0]) {
             let sum: f64 = row.iter().zip(&cold).map(|(a, n)| a * n).sum();
@@ -146,9 +135,7 @@ fn finishing_iteration_counts_toward_limit() {
 /// One species already at its only balanced state converges on the first step.
 fn finishing_limit<T: Float>() {
     let thermo = [common::nasa7::<T>(common::raw("X2"))];
-    let formula = [T::TWO];
-    let b = [T::TWO];
-    let system = System::new(&thermo, &formula, &b).unwrap();
+    let system = System::new(&thermo, &[T::TWO], &[T::TWO]).unwrap();
     let mut work = vec![T::ZERO; equilibrium_work_len(1, 1)];
     let mut n = [T::ONE];
     let t = T::from_f64(1500.0);
