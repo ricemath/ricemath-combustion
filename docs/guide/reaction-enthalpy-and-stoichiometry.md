@@ -1,11 +1,11 @@
 # Compute reaction enthalpy and stoichiometry
 
-Compute reaction enthalpy divided by R in K, the natural logarithm of the pressure equilibrium constant Kp, and stoichiometric oxidizer-to-fuel and equivalence ratios from element valences.
-These ideal-gas relations are cited to Gordon and McBride (NASA RP-1311) and Turns in the [reaction spec](../../spec/reaction.yaml), with `read: none`.
+Compute reaction enthalpy divided by R in K, the natural logarithm of the pressure equilibrium constant Kp, and stoichiometric oxidizer-to-fuel and equivalence ratios from element valences. These ideal-gas relations are cited to Gordon and McBride (NASA RP-1311) and Turns in the [reaction spec](../../spec/reaction.yaml), with `read: none`.
 
 ## Compute reaction and mixture ratios
 
 This synthetic example converts between two species with the same elemental formula; it describes no real reaction.
+
 ```rust
 use ricemath_combustion::{
     Error, GAS_CONSTANT, Nasa7, element_totals, equivalence_ratio, reaction_h_r,
@@ -47,23 +47,16 @@ Ok::<(), Error>(())
 
 ## Handle errors
 
-Propagate errors with `?`, or match `Error` with a fallback arm. Correct lengths and named nonfinite inputs for `InvalidInput`.
-For `NoSolution`, check the element valences and fuel/oxidizer signs. For `OutOfRange`, supply coefficients covering the temperature.
+Propagate errors with `?`, or match `Error` with a fallback arm. Correct lengths and named nonfinite inputs for `InvalidInput`. For `NoSolution`, check the element valences and fuel/oxidizer signs. For `OutOfRange`, supply coefficients covering the temperature.
 
 ## Accuracy
 
-The [report](../validation-report.json) gives `worst` for element totals/stoichiometric ratio/equivalence ratio of 0.549/0.488/0.325 (`f64`) and 0.281/0.252/0.168 (`f32`).
-Reaction enthalpy/ln Kp values are 0.439/0.368 (`f64`) and 0.592/0.425 (`f32`).
-`worst` is error divided by the fixture's `u * scale`, compared with its bound `k`; it is not relative error. These are synthetic-data checks, not real-substance accuracy claims.
+The [report](../validation-report.json) gives `worst` for element totals/stoichiometric ratio/equivalence ratio of 0.549/0.488/0.325 (`f64`) and 0.281/0.252/0.168 (`f32`). Reaction enthalpy/ln Kp values are 0.439/0.368 (`f64`) and 0.592/0.425 (`f32`). `worst` is error divided by the fixture's `u * scale`, compared with its bound `k`; it is not relative error. These are synthetic-data checks, not real-substance accuracy claims.
 
 ## Pitfalls
 
-Keep the fuel and oxidizer element vectors on the same mole or mass basis. The ratio is oxidizer/fuel; equivalence ratio is stoichiometric ratio divided by supplied ratio.
-`formula` is stored by element rows, not species rows. `nu` must describe the intended balanced reaction; the reaction functions do not check balance.
-Kp uses pressures relative to the species reference pressure. Keep ln Kp in logarithmic form to avoid overflow, especially with `f32`.
-Even species with zero `nu` must cover `t`; avoid Celsius and do not confuse `reaction_h_r` with J/mol.
+Keep the fuel and oxidizer element vectors on the same mole or mass basis. The ratio is oxidizer/fuel; equivalence ratio is stoichiometric ratio divided by supplied ratio. `formula` is stored by element rows, not species rows. `nu` must describe the intended balanced reaction; the reaction functions do not check balance. Kp uses pressures relative to the species reference pressure. Keep ln Kp in logarithmic form to avoid overflow, especially with `f32`. Even species with zero `nu` must cover `t`; avoid Celsius and do not confuse `reaction_h_r` with J/mol.
 
 ## Related
 
-[Evaluate species polynomials](nasa-species-polynomials.md); [solve chemical equilibrium](gas-phase-chemical-equilibrium.md).
-Use `element_totals` to build `System::new`; see the [function index](../../README.md#find-a-function).
+[Evaluate species polynomials](nasa-species-polynomials.md); [solve chemical equilibrium](gas-phase-chemical-equilibrium.md). Use `element_totals` to build `System::new`; see the [function index](../../README.md#find-a-function).
