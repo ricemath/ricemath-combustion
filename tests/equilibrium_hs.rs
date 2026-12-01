@@ -75,8 +75,14 @@ fn xyz_air_sp_f32() {
 
 #[test]
 fn cold_frozen_products_hp_f32() {
-    let th: Vec<_> = SPECIES.iter().map(|s| common::nasa7::<f32>(common::raw(s))).collect();
-    let f: Vec<_> = formula().into_iter().map(<f32 as Float>::from_f64).collect();
+    let th: Vec<_> = SPECIES
+        .iter()
+        .map(|s| common::nasa7::<f32>(common::raw(s)))
+        .collect();
+    let f: Vec<_> = formula()
+        .into_iter()
+        .map(<f32 as Float>::from_f64)
+        .collect();
     let system = System::new(&th, &f, &[2.0, 1.0]).unwrap();
     let h = mixture_h_r(&th, &[0.0, 0.0, 1.0, 0.0, 0.0, 0.0], 200.0).unwrap();
     let mut n = [0.0; 6];
