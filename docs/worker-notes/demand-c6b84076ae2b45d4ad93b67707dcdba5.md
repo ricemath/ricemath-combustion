@@ -3,3 +3,4 @@ I will read the plan, provenance, root exports, and validation report before dra
 README examples will be exercised through public API integration tests.
 I will run the focused example tests and the declared gate, without changing fixtures or shared code.
 Read root exports and validation units; added acceptance checks before rewriting docs, including the executable ten-line example and index completeness.
+- 2026-12-01T18:06:37Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-c6b84076ae2b45d4ad93b67707dcdba5.md, tests/doc_examples.rs.
