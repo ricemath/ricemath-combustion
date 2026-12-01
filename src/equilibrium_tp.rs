@@ -62,7 +62,6 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
     (elements + 1) * (elements + 2) + 2 * species
 }
 
-/// The element constraints and current log state used by the Newton sums.
 struct Lin<'a, T> {
     formula: &'a [T],
     b: &'a [T],
@@ -171,22 +170,19 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
     })
 }
 
-/// Writes `ln n_j` from a warm start, or from `0.1 / s`, and returns `ln N`.
 fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
-    if n.iter().all(|v| v.is_finite() && *v > T::ZERO) {
-        let mut total = T::ZERO;
-        for (slot, &nj) in ln_n.iter_mut().zip(n.iter()) {
-            total = total + nj;
-            *slot = nj.ln();
-        }
-        total.ln()
+    let warm = n.iter().all(|v| v.is_finite() && *v > T::ZERO);
+    let total = if warm {
+        n.iter().fold(T::ZERO, |sum, &nj| sum + nj)
     } else {
-        let tenth = T::from_f64(0.1);
-        let count = ln_n.iter().fold(T::ZERO, |sum, _| sum + T::ONE);
-        let each = (tenth / count).ln();
-        ln_n.fill(each);
-        tenth.ln()
+        T::from_f64(0.1)
+    };
+    let count = n.iter().fold(T::ZERO, |sum, _| sum + T::ONE);
+    let cold = (total / count).ln();
+    for (slot, &nj) in ln_n.iter_mut().zip(n.iter()) {
+        *slot = if warm { nj.ln() } else { cold };
     }
+    total.ln()
 }
 
 /// Fills the Newton matrix and the right side. Sums run in species order.
@@ -233,14 +229,12 @@ fn atom<T: Float>(lin: &Lin<'_, T>, j: usize, k: usize) -> T {
     }
 }
 
-/// `mu_j = g_j + ln n_j - ln N + ln p`.
 fn mu<T: Float>(lin: &Lin<'_, T>, j: usize) -> T {
     let ln_j = lin.ln_n.get(j).copied().unwrap_or(T::ZERO);
     let g = lin.gibbs.get(j).copied().unwrap_or(T::ZERO);
     g + ln_j - lin.ln_total + lin.lnp
 }
 
-/// Writes `d_j = -mu_j + sum_i a_ij pi_i + dlnN` into `n`.
 fn write_steps<T: Float>(lin: &Lin<'_, T>, pi: &[T], steps: &mut [T]) {
     let dln = pi.last().copied().unwrap_or(T::ZERO);
     for (j, slot) in steps.iter_mut().enumerate() {
