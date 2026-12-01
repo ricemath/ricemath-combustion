@@ -35,4 +35,4 @@ Plan adjustments for 0.1:
 
 ## Gate result
 
-Pending. Record the gate result and source head after the final gate run.
+`tools/gate.sh` passed on 2026-12-01. It ended with `GATE GREEN`.
