@@ -66,7 +66,7 @@ fn check_pressure<T: Float>(pe_pc: T) -> Result<(), Error> {
     Ok(())
 }
 
-/// Returns c* = sqrt(R T_c) / [sqrt(gamma) (2/(gamma+1))^((gamma+1)/(2(gamma-1)))], in m/s.
+/// Returns `c* = sqrt(R T_c) / [sqrt(gamma) (2/(gamma+1))^((gamma+1)/(2(gamma-1)))]`, in m/s.
 /// Inputs are finite: `gamma > 1`, `r_specific > 0` in J/(kg K), `t_c > 0` in K.
 ///
 /// # Errors
@@ -88,8 +88,8 @@ pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Res
     Ok((r_specific * t_c).sqrt() / (gamma.sqrt() * (gp / (T::TWO * gm) * l).exp()))
 }
 
-/// Returns dimensionless Cf = sqrt(2 gamma²/(gamma-1) (2/(gamma+1))^((gamma+1)/(gamma-1))
-/// (1-pe_pc^((gamma-1)/gamma))) + (pe_pc-pa_pc) area_ratio.
+/// Returns dimensionless `Cf = sqrt(2 gamma²/(gamma-1) (2/(gamma+1))^((gamma+1)/(gamma-1))
+/// (1-pe_pc^((gamma-1)/gamma))) + (pe_pc-pa_pc) area_ratio`.
 /// Inputs are finite: `gamma > 1`, `0 < pe_pc <= 1`, `pa_pc >= 0`, `area_ratio >= 1`.
 ///
 /// # Errors
@@ -104,12 +104,12 @@ pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Res
 pub fn thrust_coefficient<T: Float>(
     gamma: T,
     pe_pc: T,
-    pa_pc: T,
+    ambient_pc: T,
     area_ratio: T,
 ) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
     check_pressure(pe_pc)?;
-    if !(pa_pc.is_finite() && pa_pc >= T::ZERO) {
+    if !(ambient_pc.is_finite() && ambient_pc >= T::ZERO) {
         return Err(invalid("pa_pc", "must be finite and at least 0"));
     }
     check_lower("area_ratio", area_ratio, false)?;
@@ -119,11 +119,11 @@ pub fn thrust_coefficient<T: Float>(
     Ok(
         (T::TWO * gamma * gamma / gm * (gp / gm * l).exp() * -(gm / gamma * pe_pc.ln()).exp_m1())
             .sqrt()
-            + (pe_pc - pa_pc) * area_ratio,
+            + (pe_pc - ambient_pc) * area_ratio,
     )
 }
 
-/// Returns u_e = sqrt(2 gamma/(gamma-1) R T_c (1-pe_pc^((gamma-1)/gamma))), in m/s.
+/// Returns `u_e = sqrt(2 gamma/(gamma-1) R T_c (1-pe_pc^((gamma-1)/gamma)))`, in m/s.
 /// Inputs are finite: `gamma > 1`, `r_specific > 0` in J/(kg K), `t_c > 0` in K,
 /// and dimensionless `0 < pe_pc <= 1`.
 ///
@@ -166,7 +166,7 @@ pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     Ok((gp / (T::TWO * gm) * ((gm / T::TWO * mach * mach).ln_1p() + l)).exp() / mach)
 }
 
-/// Returns p/p_c = (1+(gamma-1) M²/2)^(-gamma/(gamma-1)).
+/// Returns `p/p_c = (1+(gamma-1) M²/2)^(-gamma/(gamma-1))`.
 /// Both inputs and the result are dimensionless; inputs are finite: `gamma > 1`, `mach > 0`.
 ///
 /// # Errors
@@ -185,7 +185,7 @@ pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
     Ok((-gamma / gm * (gm / T::TWO * mach * mach).ln_1p()).exp())
 }
 
-/// Inverts A/A*(M) on the selected branch by solving ln(A/A*(M)) - ln(area_ratio) = 0.
+/// Inverts A/A*(M) on the selected branch by solving `ln(A/A*(M)) - ln(area_ratio) = 0`.
 /// Inputs and result are dimensionless: finite `gamma > 1`, finite `area_ratio >= 1`.
 /// `supersonic` selects M > 1; otherwise M < 1. An area ratio of 1 returns M = 1.
 ///
