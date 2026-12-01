@@ -23,9 +23,17 @@
 //! (`crate::thermo::common_range`, `None` gives `NoSolution`) is the search range. The
 //! function of `t` is `F(t) = mixture_h_r(thermo, n, t) - h_r` (or `mixture_s_r(thermo, n,
 //! t, p_ratio) - s_r`) where `n` is first set by `equilibrium_tp(system, t, p_ratio,
-//! options, n, work)`; each call starts from the `n` of the call before (warm start). The
-//! root comes from the private solver `crate::solver::root(F, lo, hi)` (target outside the
-//! range: `NoSolution`). After the root, call `equilibrium_tp` once more at the root, so that
+//! internal_options, n, work)`; each call starts from the last converged `n` (warm start).
+//! Internal options use `max(options.tol, 64 * EPSILON)` and twice the iteration limit
+//! (saturating on overflow). Retry numerical failures once from zero moles (cold start).
+//! Start at the midpoint; a failure there propagates. Walk toward the end selected by
+//! the sign of F, halving the remaining distance, with the endpoint last. On a numerical
+//! failure, refine between the last good point and the failing point for at most 30
+//! halvings, or until their separation is below 1e-3 of the good temperature. Restore
+//! the last good state after a failed evaluation by solving there again from a cold start.
+//! A sign change gives the good pair to `crate::solver::root`; no sign change at the
+//! refined edge or endpoint gives `NoSolution`. Other errors propagate unchanged.
+//! After the root, call `equilibrium_tp` once more with the caller's options, so that
 //! `n` belongs to the returned `t`. `iterations` is the sum of the iterations of all
 //! `equilibrium_tp` calls.
 //!
@@ -48,6 +56,70 @@ enum Target {
     Enthalpy,
     /// `S/R` equals the value.
     Entropy,
+}
+
+/// Brackets from the inside, refining an edge where equilibrium cannot be solved.
+fn temperature_root<T: Float>(mut f: impl FnMut(T) -> Result<T, Error>, lo: T, hi: T) -> Result<T, Error> {
+    let mut good = (lo + hi) * T::HALF;
+    let mut fg = f(good)?;
+    let end = if fg > T::ZERO { lo } else { hi };
+    let relative = T::from_f64(1e-3);
+    loop {
+        if fg == T::ZERO {
+            return Ok(good);
+        }
+        let mut trial = if (end - good).abs() <= relative * good.abs() {
+            end
+        } else {
+            good + (end - good) * T::HALF
+        };
+        let mut refining = false;
+        for _ in 0..30 {
+            match f(trial) {
+                Ok(ft) => {
+                    if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
+                        return crate::solver::root(f, good, trial);
+                    }
+                    good = trial;
+                    fg = ft;
+                    if !refining {
+                        break;
+                    }
+                }
+                Err(Error::NoConvergence { .. } | Error::Singular) => refining = true,
+                Err(e) => return Err(e),
+            }
+            // During refinement, `trial` is the bad edge; keep it separately below.
+            if refining {
+                break;
+            }
+        }
+        if refining {
+            let mut bad = trial;
+            for _ in 0..30 {
+                if (bad - good).abs() < relative * good.abs() {
+                    break;
+                }
+                trial = good + (bad - good) * T::HALF;
+                match f(trial) {
+                    Ok(ft) => {
+                        if ft == T::ZERO || (ft > T::ZERO) != (fg > T::ZERO) {
+                            return crate::solver::root(f, good, trial);
+                        }
+                        good = trial;
+                        fg = ft;
+                    }
+                    Err(Error::NoConvergence { .. } | Error::Singular) => bad = trial,
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+        if refining || good == end {
+            return Err(Error::NoSolution {
+                reason: "the target is outside the solvable temperature range",
+            });
+        }
+    }
 }
 
 /// Checks, then the root in `t` of the state function minus the target.
@@ -77,16 +149,34 @@ fn solve<T: Float, S: Thermo<T>>(
         reason: "the temperature ranges of the species do not overlap",
     })?;
     let mut iterations = 0_u32;
-    let t = crate::solver::root(
+    let internal_options = Options {
+        tol: if options.tol > T::from_f64(64.0) * T::EPSILON {
+            options.tol
+        } else {
+            T::from_f64(64.0) * T::EPSILON
+        },
+        max_iter: options.max_iter.saturating_mul(2),
+    };
+    let mut last_good = None;
+    let t = temperature_root(
         |t| {
-            let r = match equilibrium_tp(system, t, p_ratio, options, n, work) {
+            let result = match equilibrium_tp(system, t, p_ratio, &internal_options, n, work) {
                 Err(Error::NoConvergence { .. } | Error::Singular) => {
                     n.fill(T::ZERO);
-                    equilibrium_tp(system, t, p_ratio, options, n, work)?
+                    equilibrium_tp(system, t, p_ratio, &internal_options, n, work)
                 }
-                other => other?,
+                other => other,
             };
+            if matches!(result, Err(Error::NoConvergence { .. } | Error::Singular)) {
+                if let Some(previous) = last_good {
+                    n.fill(T::ZERO);
+                    let restored = equilibrium_tp(system, previous, p_ratio, &internal_options, n, work)?;
+                    iterations = iterations.saturating_add(restored.iterations);
+                }
+            }
+            let r = result?;
             iterations = iterations.saturating_add(r.iterations);
+            last_good = Some(t);
             let f = match target {
                 Target::Enthalpy => mixture_h_r(system.thermo(), n, t)?,
                 Target::Entropy => mixture_s_r(system.thermo(), n, t, p_ratio)?,
