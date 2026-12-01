@@ -7,7 +7,6 @@ use common::Case;
 use ricemath_combustion::equilibrium_tp::{equilibrium_tp, equilibrium_work_len};
 use ricemath_combustion::{Error, Float, Options, System};
 
-/// One `equilibrium_tp` row: the system, the start and the options of the variant.
 fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let thermo = c.thermo();
     let mut formula = c.formula();
@@ -40,16 +39,15 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     Ok(out)
 }
 
-/// Replays both functions for one floating-point type.
 fn replay<T: Float>(x_rows: usize) {
-    let r = common::replay::<T, _>("equilibrium_tp", tp_row);
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (215, 10, x_rows));
     let r = common::replay::<T, _>("equilibrium_work_len", |c| {
         let len = equilibrium_work_len(c.count("n_elements"), c.count("n_species"));
         let value = f64::from(u32::try_from(len).expect("work length fits u32"));
         Ok(vec![("value".to_string(), T::from_f64(value))])
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (4, 0, 0));
+    let r = common::replay::<T, _>("equilibrium_tp", tp_row);
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (215, 10, x_rows));
 }
 #[test]
 fn replay_f64() {
@@ -62,7 +60,6 @@ fn replay_f32() {
 
 /// Species X2, Y2, X2Y, XY, X, Y and elements X, Y with `b = (2, 1)`.
 const SPECIES: [&str; 6] = ["X2", "Y2", "X2Y", "XY", "X", "Y"];
-/// The formula matrix of `names` for elements X, Y, row by row.
 fn formula_of(names: &[&str]) -> Vec<f64> {
     let mut out = Vec::new();
     for element in ["X", "Y"] {
@@ -78,7 +75,6 @@ fn formula_of(names: &[&str]) -> Vec<f64> {
     out
 }
 
-/// Solves the route P system from `start` at `t` and `p_ratio = 1`.
 fn solve(names: &[&str], t: f64, start: &[f64]) -> (Vec<f64>, u32) {
     let thermo: Vec<_> = names
         .iter()
@@ -93,7 +89,6 @@ fn solve(names: &[&str], t: f64, start: &[f64]) -> (Vec<f64>, u32) {
     (n, result.iterations)
 }
 
-/// `|a - b| <= rel * max(|a|, |b|)`.
 fn assert_rel(a: f64, b: f64, rel: f64) {
     let scale = a.abs().max(b.abs());
     assert!((a - b).abs() <= rel * scale, "{a} vs {b}");
@@ -132,10 +127,10 @@ fn finishing_iteration_counts_toward_limit() {
     finishing_limit::<f32>();
 }
 
-/// One species already at its only balanced state converges on the first step.
 fn finishing_limit<T: Float>() {
     let thermo = [common::nasa7::<T>(common::raw("X2"))];
-    let system = System::new(&thermo, &[T::TWO], &[T::TWO]).unwrap();
+    let atoms = [T::TWO];
+    let system = System::new(&thermo, &atoms, &atoms).unwrap();
     let mut work = vec![T::ZERO; equilibrium_work_len(1, 1)];
     let mut n = [T::ONE];
     let t = T::from_f64(1500.0);
