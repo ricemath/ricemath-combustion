@@ -7,7 +7,6 @@ The forms are cited to Gordon and McBride (NASA RP-1311) and McBride, Zehe and G
 ## Compute species properties
 
 These synthetic coefficients illustrate the API; they describe no real substance.
-
 ```rust
 use ricemath_combustion::{Error, GAS_CONSTANT, Nasa7, Nasa9, Thermo};
 let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
@@ -21,7 +20,10 @@ println!("s = {} J/(mol K)", seven.s_r(t)? * GAS_CONSTANT);
 println!("g = {} J/mol", seven.g_rt(t)? * GAS_CONSTANT * t);
 println!("NASA9 cp/R = {}", nine.cp_r(t)?);
 assert_eq!(nine.cp_r(t)?, 2.5);
-assert!(matches!(seven.cp_r(0.0), Err(Error::InvalidInput { name: "t", .. })));
+assert!(matches!(
+    seven.cp_r(0.0),
+    Err(Error::InvalidInput { name: "t", .. })
+));
 Ok::<(), Error>(())
 ```
 

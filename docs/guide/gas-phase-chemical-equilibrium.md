@@ -6,10 +6,10 @@ The method is cited to Gordon and McBride, NASA RP-1311, with `read: none` in th
 ## Compute equilibrium composition
 
 These synthetic species represent a diatomic molecule and its atom. No real-substance data are included.
-
 ```rust
-use ricemath_combustion::{Error, Nasa7, Options, System, element_totals,
-    equilibrium_tp, equilibrium_work_len};
+use ricemath_combustion::{
+    Error, Nasa7, Options, System, element_totals, equilibrium_tp, equilibrium_work_len,
+};
 let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
 let formula = [2.0, 1.0]; // one element row; molecule then atom
@@ -17,9 +17,15 @@ let b = [2.0]; // mol of atoms
 let system = System::new(&species, &formula, &b)?;
 let mut n = [0.0; 2]; // cold start; overwritten with mol of species
 let mut work = [0.0; 10]; // (elements + 1)(elements + 2) + 2 * species
-assert_eq!(work.len(), equilibrium_work_len(system.elements(), system.species()));
+assert_eq!(
+    work.len(),
+    equilibrium_work_len(system.elements(), system.species())
+);
 let state = equilibrium_tp(&system, 1000.0, 1.0, &Options::default(), &mut n, &mut work)?;
-println!("T = {} K, total = {} mol, species = {n:?} mol", state.t, state.n_total);
+println!(
+    "T = {} K, total = {} mol, species = {n:?} mol",
+    state.t, state.n_total
+);
 let mut balanced = [0.0];
 element_totals(&formula, &n, &mut balanced)?;
 assert!((balanced[0] - b[0]).abs() < 1e-9);
