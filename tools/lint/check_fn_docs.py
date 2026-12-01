@@ -81,6 +81,24 @@ def headings(lines: Iterable[str]) -> set[str]:
     return sections
 
 
+def returns_result(signature: str) -> bool:
+    """Distinguish the function return from Result in bounds or callback arguments."""
+    angles = 0
+    parens = 0
+    for index, char in enumerate(signature):
+        if char == "<":
+            angles += 1
+        elif char == ">" and index and signature[index - 1] != "-":
+            angles -= 1
+        elif not angles and char == "(":
+            parens += 1
+        elif not angles and char == ")":
+            parens -= 1
+            if parens == 0:
+                return RESULT.match(signature[index + 1:].lstrip()) is not None
+    return False
+
+
 def check_source(source: str, name: str) -> list[str]:
     """Return location and missing-section diagnostics for public functions."""
     code = code_only(source)
@@ -89,7 +107,7 @@ def check_source(source: str, name: str) -> list[str]:
         end = re.search(r"[;{]", code[function.end():])
         signature = code[function.end():function.end() + end.start()] if end else ""
         required = ["# Usage", "# Examples", "# See also"]
-        if RESULT.search(signature):
+        if returns_result(signature):
             required.append("# Errors")
         sections = doc_sections(source, code, function.start())
         missing = [section for section in required if section not in sections]
