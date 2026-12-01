@@ -9,6 +9,10 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 TOKENS = re.compile(
     r'(?://[^\n]*|/\*|(?:br|r)(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)'
@@ -56,13 +60,16 @@ def doc_sections(source: str, code: str, start: int) -> set[str]:
             brackets += clean.count("]") - clean.count("[")
         elif text.startswith("///") and not text.startswith("////"):
             docs.append(text[3:].strip())
-        elif text and clean.strip():
+        elif text and (clean.strip() or not text.startswith("#[")):
             break
-        elif text and not text.startswith("#["):
-            break
+    return headings(reversed(docs))
+
+
+def headings(lines: Iterable[str]) -> set[str]:
+    """Return required section headings outside fenced code examples."""
     sections = set()
     fence = ""
-    for text in reversed(docs):
+    for text in lines:
         if text.startswith(("```", "~~~")):
             marker = text[:3]
             if not fence:
@@ -94,14 +101,18 @@ def check_source(source: str, name: str) -> list[str]:
 
 def main() -> None:
     """Check src/**/*.rs and exit 1 when any public function lacks a section."""
-    root = pathlib.Path(sys.argv[1]) if len(sys.argv) == 2 else pathlib.Path(__file__).resolve().parents[2]
+    root = (
+        pathlib.Path(sys.argv[1]) if len(sys.argv) == 2
+        else pathlib.Path(__file__).resolve().parents[2]
+    )
     paths = sorted((root / "src").rglob("*.rs"))
     if not paths:
         print(f"check_fn_docs: {root / 'src'}: no Rust source files")
         sys.exit(1)
     faults = []
     for path in paths:
-        faults.extend(check_source(path.read_text(encoding="utf-8"), path.relative_to(root).as_posix()))
+        source = path.read_text(encoding="utf-8")
+        faults.extend(check_source(source, path.relative_to(root).as_posix()))
     for fault in faults:
         print(fault)
     if faults:

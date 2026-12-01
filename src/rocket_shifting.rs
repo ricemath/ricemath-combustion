@@ -54,6 +54,13 @@ use crate::{Float, GAS_CONSTANT, Options, Rocket, System, Thermo, mixture_h_r, m
 /// velocities (including vacuum specific impulse) in m/s. On success `n` holds the exit
 /// moles. All equilibrium calls warm start from the preceding composition.
 ///
+/// # Usage
+///
+/// Use this when the composition can re-equilibrate during nozzle expansion.
+/// Supply one mole slot per species in `n` and at least [`equilibrium_work_len`]
+/// entries in `work`. Set `pc_pe` so that the exit pressure lies below the throat.
+/// Use [`crate::rocket_frozen()`] when the composition stays fixed instead.
+///
 /// # Errors
 ///
 /// Checks in order: `"molar_mass"` must match the species count and contain finite positive
@@ -64,7 +71,7 @@ use crate::{Float, GAS_CONSTANT, Options, Rocket, System, Thermo, mixture_h_r, m
 /// Equilibrium and mixture errors propagate, including [`Error::NoSolution`] when the
 /// chamber or an expansion state cannot be found in the common species temperature range.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::{Nasa7, Options, System};
@@ -80,6 +87,11 @@ use crate::{Float, GAS_CONSTANT, Options, Rocket, System, Thermo, mixture_h_r, m
 /// assert!((r.t_chamber - 3000.0).abs() < 1e-8);
 /// assert!(r.velocity_exit > 1700.0 && r.velocity_exit < 1800.0);
 /// ```
+///
+/// # See also
+///
+/// [`equilibrium_hp`] supplies the chamber state; [`equilibrium_sp`] supplies expansion
+/// states; [`crate::rocket_frozen()`] expands a fixed composition.
 pub fn rocket_shifting<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     molar_mass: &[T],
