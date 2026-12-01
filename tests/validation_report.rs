@@ -1,7 +1,16 @@
 //! Crate-root API coverage and reproducible replay reports.
 mod common;
 use common::{Case, Report};
-use ricemath_combustion::*;
+use ricemath_combustion::{
+    Error, Float, Nasa7, Nasa9, Options, System, Thermo, area_ratio_from_mach,
+    characteristic_velocity, element_totals, equilibrium_hp, equilibrium_sp, equilibrium_tp,
+    equilibrium_work_len, equivalence_ratio, exhaust_velocity, explosion_pressure_ratio,
+    flame_temperature_hp, flame_temperature_uv, frozen_gamma, frozen_sound_speed,
+    mach_from_area_ratio, mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r,
+    pressure_ratio_from_mach, reaction_h_r, reaction_ln_kp, rocket_frozen, rocket_shifting,
+    solve_dense, stoichiometric_ratio, temperature_from_enthalpy, temperature_from_entropy,
+    thrust_coefficient,
+};
 use std::{fs, path::PathBuf, sync::OnceLock};
 fn nasa7_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let sp: Nasa7<T> = common::nasa7(common::raw(c.text("species")));
