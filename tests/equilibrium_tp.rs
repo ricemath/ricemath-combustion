@@ -30,7 +30,14 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     if c.variant == "max_iter_1" {
         options.max_iter = 1;
     }
-    let result = equilibrium_tp(&system, c.num("t"), c.num("p_ratio"), &options, &mut n, &mut work)?;
+    let result = equilibrium_tp(
+        &system,
+        c.num("t"),
+        c.num("p_ratio"),
+        &options,
+        &mut n,
+        &mut work,
+    )?;
     let mut out: Vec<(String, T)> = names
         .iter()
         .zip(&n)
@@ -95,7 +102,10 @@ fn formula_of(names: &[&str]) -> Vec<f64> {
 
 /// Solves the route P system from `start` at `t` and `p_ratio = 1`.
 fn solve(names: &[&str], t: f64, start: &[f64]) -> (Vec<f64>, u32) {
-    let thermo: Vec<_> = names.iter().map(|n| common::nasa7(common::raw(n))).collect();
+    let thermo: Vec<_> = names
+        .iter()
+        .map(|n| common::nasa7(common::raw(n)))
+        .collect();
     let formula = formula_of(names);
     let b = [2.0, 1.0];
     let system = System::new(&thermo, &formula, &b).unwrap();
@@ -114,7 +124,10 @@ fn assert_rel(a: f64, b: f64, rel: f64) {
 /// Route P: `sum_j a_ij n_j = b_i` at 1500, 3000 and 5000 K.
 #[test]
 fn element_balance_at_three_temperatures() {
-    let thermo: Vec<_> = SPECIES.iter().map(|n| common::nasa7(common::raw(n))).collect();
+    let thermo: Vec<_> = SPECIES
+        .iter()
+        .map(|n| common::nasa7(common::raw(n)))
+        .collect();
     let formula = formula_of(&SPECIES);
     let b = [2.0, 1.0];
     let system = System::new(&thermo, &formula, &b).unwrap();
