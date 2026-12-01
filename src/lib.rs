@@ -10,11 +10,8 @@
 //! `R` (so they are in K and dimensionless per mole); pressures are ratios to the reference
 //! pressure of the species data; velocities are in m/s with molar masses in kg/mol.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the species form [`Nasa7`], the [`Thermo`] trait, the [`System`] type, the dense
-//! solve [`solve_dense`] and the mixture functions of [`mixture`] are written. Each other
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path until the report row re-exports them.
+//! All modules are implemented, and their public functions and types are available at the
+//! crate root and through their module paths. `PLAN.md` describes the release scope.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the
 //! caller gives the work memory as slices. All transcendental math goes through `libm`, so
@@ -59,13 +56,28 @@ pub use outcome::{Equilibrium, Rocket};
 pub use system::System;
 pub use thermo::{GAS_CONSTANT, Thermo};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of all implemented function modules.
 pub use linalg::solve_dense;
 pub use mixture::{
     mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy,
 };
 pub use nasa7::Nasa7;
+
+pub use equilibrium_hs::{equilibrium_hp, equilibrium_sp};
+pub use equilibrium_tp::{equilibrium_tp, equilibrium_work_len};
+pub use flame::{
+    explosion_pressure_ratio, flame_temperature_hp, flame_temperature_uv, mixture_u_r,
+};
+pub use nasa9::Nasa9;
+pub use reaction::{
+    element_totals, equivalence_ratio, reaction_h_r, reaction_ln_kp, stoichiometric_ratio,
+};
+pub use rocket_frozen::{frozen_gamma, frozen_sound_speed, rocket_frozen};
+pub use rocket_gamma::{
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity, mach_from_area_ratio,
+    pressure_ratio_from_mach, thrust_coefficient,
+};
+pub use rocket_shifting::rocket_shifting;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
