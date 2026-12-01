@@ -81,7 +81,7 @@ impl<T: Copy> Rocket<T> {
     /// it; a caller reads it).
     ///
     /// # Usage
-    /// Normally you get this from [`crate::rocket_frozen`] or [`crate::rocket_shifting`].
+    /// Normally you get this from [`crate::rocket_frozen()`] or [`crate::rocket_shifting()`].
     /// Order: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`,
     /// `cf`, `isp_vacuum`. Temperatures in K, velocities in m/s, the others are ratios.
     /// The values are stored as given: nothing is checked.
@@ -95,8 +95,8 @@ impl<T: Copy> Rocket<T> {
     /// ```
     ///
     /// # See also
-    /// - [`crate::rocket_frozen`]: performance at frozen composition.
-    /// - [`crate::rocket_shifting`]: performance at shifting equilibrium.
+    /// - [`crate::rocket_frozen()`]: performance at frozen composition.
+    /// - [`crate::rocket_shifting()`]: performance at shifting equilibrium.
     /// - [`Equilibrium::new`]: the constructor of the equilibrium result.
     #[must_use]
     pub fn from_array(v: [T; 9]) -> Self {
