@@ -23,6 +23,6 @@ validation:
     what: "scipy.optimize.root (lm) of the element-potential equations in log form, float64, the x column"
     test: tests/equilibrium_tp.rs
   - route: P
-    what: "the element balance of the result; the moles do not depend on the start; a warm start from the result takes at most 2 iterations; the error rows"
+    what: "the element balance of the result; the moles do not depend on the start; a warm start from the result takes at most 3 iterations (including the extra iteration after the stop test passes); the error rows"
     test: tests/equilibrium_tp.rs
 types: [f32, f64]

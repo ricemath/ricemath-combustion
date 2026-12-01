@@ -49,10 +49,10 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
 }
 
 /// One `equilibrium_work_len` row.
-fn len_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
+fn len_row<T: Float>(c: &Case) -> Vec<(String, T)> {
     let value = equilibrium_work_len(c.count("n_elements"), c.count("n_species"));
     let bits = u32::try_from(value).expect("the work length fits in u32");
-    Ok(vec![("value".to_string(), T::from_f64(f64::from(bits)))])
+    vec![("value".to_string(), T::from_f64(f64::from(bits)))]
 }
 
 #[test]
@@ -69,13 +69,13 @@ fn replay_equilibrium_tp_f32() {
 
 #[test]
 fn replay_equilibrium_work_len_f64() {
-    let r = common::replay::<f64, _>("equilibrium_work_len", len_row);
+    let r = common::replay::<f64, _>("equilibrium_work_len", |c| Ok(len_row(c)));
     assert_eq!((r.rows, r.error_rows, r.x_rows), (4, 0, 0));
 }
 
 #[test]
 fn replay_equilibrium_work_len_f32() {
-    let r = common::replay::<f32, _>("equilibrium_work_len", len_row);
+    let r = common::replay::<f32, _>("equilibrium_work_len", |c| Ok(len_row(c)));
     assert_eq!((r.rows, r.error_rows, r.x_rows), (4, 0, 0));
 }
 
@@ -179,4 +179,48 @@ fn reversed_species_order_matches() {
             assert_rel(forward[i], backward[j], 1e-10);
         }
     }
+}
+
+/// A converged state still needs the extra iteration, within the caller's budget.
+#[test]
+fn finishing_iteration_counts_toward_limit() {
+    finishing_limit::<f64>();
+    finishing_limit::<f32>();
+}
+
+/// One species already at its only balanced state converges on the first step.
+fn finishing_limit<T: Float>() {
+    let thermo = [common::nasa7::<T>(common::raw("X2"))];
+    let formula = [T::TWO];
+    let b = [T::TWO];
+    let system = System::new(&thermo, &formula, &b).unwrap();
+    let mut work = vec![T::ZERO; equilibrium_work_len(1, 1)];
+    let mut n = [T::ONE];
+    let mut options = Options::default();
+    options.max_iter = 1;
+    assert_eq!(
+        equilibrium_tp(
+            &system,
+            T::from_f64(1500.0),
+            T::ONE,
+            &options,
+            &mut n,
+            &mut work
+        ),
+        Err(Error::NoConvergence { iterations: 1 })
+    );
+    n.fill(T::ONE);
+    options.max_iter = 2;
+    let result = equilibrium_tp(
+        &system,
+        T::from_f64(1500.0),
+        T::ONE,
+        &options,
+        &mut n,
+        &mut work,
+    )
+    .unwrap();
+    assert_eq!(result.iterations, 2);
+    assert_eq!(result.n_total, T::ONE);
+    assert_eq!(n, [T::ONE]);
 }
