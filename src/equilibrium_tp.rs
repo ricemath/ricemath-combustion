@@ -32,7 +32,8 @@
 //!             else if d_j - dlnN > 0:  lam2 = min(lam2, |(-f - 9.2103404) / (d_j - dlnN)|)
 //!         lam1 = 2 / big if big > 2 else 1;  lam = min(1, lam1, lam2)
 //!     ln n_j += lam d_j;  ln N += lam dlnN
-//!     size = max(|dlnN|, max_j exp(ln n_j - ln N) |d_j|)            (after the update)
+//!     size = max(|dlnN|, max_j t_j)                              (after the update)
+//!         t_j = |d_j| if ln n_j - ln N > ln(1e-8), else exp(ln n_j - ln N) |d_j|
 //!     after a previous iteration passed lam == 1 and size <= options.tol:
 //!         n_j = exp(ln n_j); return Equilibrium::new(t, sum n_j, it)
 //!     otherwise remember whether lam == 1 and size <= options.tol
@@ -155,11 +156,17 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
             }
             return Ok(Equilibrium::new(t, total, it));
         }
+        let trace = T::from_f64(1e-8).ln();
         let size = ln_n
             .iter()
             .zip(n.iter())
             .fold(dln.abs(), |size, (&ln_j, &dj)| {
-                let term = (ln_j - ln_total).exp() * dj.abs();
+                let frac = ln_j - ln_total;
+                let term = if frac > trace {
+                    dj.abs()
+                } else {
+                    frac.exp() * dj.abs()
+                };
                 if term > size { term } else { size }
             });
         finishing = full && size <= options.tol;
