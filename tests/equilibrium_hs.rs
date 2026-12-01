@@ -59,6 +59,35 @@ fn replay_f32() {
     replay::<f32>();
 }
 
+#[test]
+fn xyz_air_sp_f32() {
+    let mut checked = 0;
+    common::replay::<f32, _>("equilibrium_sp", |c| {
+        let result = row::<f32>(c, true);
+        if c.label == "xyz_air" {
+            assert!(result.is_ok(), "{result:?}");
+            checked += 1;
+        }
+        result
+    });
+    assert_eq!(checked, 10);
+}
+
+#[test]
+fn cold_frozen_products_hp_f32() {
+    let th: Vec<_> = SPECIES.iter().map(|s| common::nasa7::<f32>(common::raw(s))).collect();
+    let f: Vec<_> = formula().into_iter().map(<f32 as Float>::from_f64).collect();
+    let system = System::new(&th, &f, &[2.0, 1.0]).unwrap();
+    let h = mixture_h_r(&th, &[0.0, 0.0, 1.0, 0.0, 0.0, 0.0], 200.0).unwrap();
+    let mut n = [0.0; 6];
+    let mut work = vec![0.0; equilibrium_work_len(2, 6)];
+    match equilibrium_hp(&system, h, 1.0, &Options::default(), &mut n, &mut work) {
+        Ok(r) => assert!((200.0..=6000.0).contains(&r.t)),
+        Err(Error::NoSolution { .. }) => (),
+        other => panic!("{other:?}"),
+    }
+}
+
 const SPECIES: [&str; 6] = ["X2", "Y2", "X2Y", "XY", "X", "Y"];
 
 fn formula() -> Vec<f64> {
