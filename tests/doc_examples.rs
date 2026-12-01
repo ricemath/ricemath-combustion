@@ -118,6 +118,8 @@ fn guide_pages_have_sections_and_matching_examples() {
         "mixture-properties-and-temperature",
         "reaction-enthalpy-and-stoichiometry",
         "gas-phase-chemical-equilibrium",
+        "adiabatic-flame-temperature",
+        "ideal-rocket-performance",
     ] {
         let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
         assert!(guide.lines().count() <= 70, "page too long: {page}");
@@ -249,4 +251,78 @@ fn gas_phase_chemical_equilibrium_block_1() -> Result<(), Error> {
     element_totals(&formula, &n, &mut balanced)?;
     assert!((balanced[0] - b[0]).abs() < 1e-9);
     Ok::<(), Error>(())
+}
+
+// Given the synthetic adiabatic-flame-temperature inputs, when evaluated, then the example succeeds.
+#[test]
+fn adiabatic_flame_temperature_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{
+        Error, Nasa7, explosion_pressure_ratio, flame_temperature_hp, flame_temperature_uv,
+    };
+    let a = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+    let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3500.0, 10.0];
+    let species = [
+        Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+        Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+    ];
+    let (reactants, products) = ([1.0, 0.0], [0.0, 1.0]); // mol
+    let t_reactants = 300.0; // K
+    let t_hp = flame_temperature_hp(&species, &reactants, t_reactants, &products)?;
+    let t_uv = flame_temperature_uv(&species, &reactants, t_reactants, &products)?;
+    let ratio = explosion_pressure_ratio(&reactants, t_reactants, &products, t_uv)?;
+    println!("T(HP) = {t_hp} K, T(UV) = {t_uv} K, p2/p1 = {ratio}");
+    assert!((t_hp - 1300.0).abs() < 1e-6 && (t_uv - 1700.0).abs() < 1e-6);
+    assert!((ratio - t_uv / t_reactants).abs() < 1e-9);
+    Ok::<(), Error>(())
+}
+
+// Given the synthetic ideal-rocket-performance inputs, when evaluated, then frozen equals constant gamma.
+#[test]
+fn ideal_rocket_performance_block_1() -> Result<(), Error> {
+    use ricemath_combustion::{
+        Error, GAS_CONSTANT, Nasa7, characteristic_velocity, exhaust_velocity, frozen_gamma,
+        rocket_frozen, thrust_coefficient,
+    };
+    let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+    let (n, molar_mass) = ([1.0], [0.028]); // mol; kg/mol
+    let (t_c, pc_pe) = (3000.0, 20.0); // K; chamber / exit pressure
+    let gamma = frozen_gamma(&species, &n, t_c)?;
+    let r_specific = GAS_CONSTANT / molar_mass[0]; // J/(kg K)
+    let cstar = characteristic_velocity(gamma, r_specific, t_c)?;
+    let u_e = exhaust_velocity(gamma, r_specific, t_c, 1.0 / pc_pe)?;
+    let rocket = rocket_frozen(&species, &n, &molar_mass, t_c, pc_pe)?;
+    println!("c* = {cstar} m/s, exit velocity = {u_e} m/s, Cf = {}", rocket.cf);
+    let area_ratio = rocket.area_ratio;
+    let cf = thrust_coefficient(gamma, 1.0 / pc_pe, 1.0 / pc_pe, area_ratio)?;
+    assert!((rocket.velocity_exit - u_e).abs() < 1e-6 * u_e);
+    assert!((rocket.cstar - cstar).abs() < 1e-6 * cstar);
+    assert!((cf - rocket.cf).abs() < 1e-6 * cf);
+    Ok::<(), Error>(())
+}
+
+// Given README and guide pages, when links are followed, then each local target exists and the index lists every page.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let mut files = vec![std::path::PathBuf::from("README.md")];
+    for entry in std::fs::read_dir("docs/guide").unwrap() {
+        files.push(entry.unwrap().path());
+    }
+    let index = std::fs::read_to_string("docs/guide/index.md").unwrap();
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let base = file.parent().unwrap().to_path_buf();
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap();
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let path = target.split('#').next().unwrap();
+            assert!(base.join(path).exists(), "broken link {target} in {file:?}");
+        }
+        let name = file.file_name().unwrap().to_str().unwrap();
+        if name != "index.md" && file.starts_with("docs/guide") {
+            assert!(index.contains(&format!("]({name})")), "not in index: {name}");
+        }
+    }
 }
