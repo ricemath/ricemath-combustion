@@ -23,7 +23,9 @@
 //!     step factor of the stub: lam = min(1, lam1, lam2)
 //!     ln n_j += lam d_j;  ln N += lam dlnN
 //!     size = max(|dlnN|, max_j exp(ln n_j - ln N) |d_j|)   (after the update)
-//!     lam == 1 and size <= options.tol: n_j = exp(ln n_j); return
+//!     after a previous iteration passed lam == 1 and size <= options.tol:
+//!         n_j = exp(ln n_j); return (count this extra iteration, with any lam)
+//!     otherwise remember whether lam == 1 and size <= options.tol
 //! NoConvergence
 //! ```
 
@@ -61,7 +63,8 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
 /// `sum_j a_ij n_j = b_i`. The moles `n` are in the mole unit of `b` (one value for each
 /// species). A start with every `n_j` finite and greater than 0 is a warm start; any other
 /// `n` starts from `n_j = 0.1 / species`. The iteration stops when a full step is at most
-/// `options.tol` (see [`Options`]).
+/// `options.tol` (see [`Options`]), then runs one more iteration before returning.
+/// That extra iteration counts toward `options.max_iter`.
 ///
 /// # Errors
 ///
@@ -171,17 +174,15 @@ fn iterate<T: Float, S: Thermo<T>>(
     };
     store_gibbs(system.thermo(), t, parts.gibbs)?;
     let mut ln_total = init_logs(n, parts.ln_n);
+    let mut finishing = false;
     for it in 1..=options.max_iter {
         let (next, full, size) = step(system, lnp, ln_total, n, &mut parts)?;
         ln_total = next;
-        if size.to_f64() < 0.01 && it <= 40 {
-            let ds: Vec<f64> = n.iter().map(|d| d.to_f64()).collect();
-            eprintln!("it={it} full={full} size={} d={ds:?} lnN={}", size.to_f64(), ln_total.to_f64());
-        }
-        if full && size <= options.tol {
+        if finishing {
             let total = write_moles(parts.ln_n, n);
             return Ok(Equilibrium::new(t, total, it));
         }
+        finishing = full && size <= options.tol;
     }
     Err(Error::NoConvergence {
         iterations: options.max_iter,
@@ -202,29 +203,8 @@ fn step<T: Float, S: Thermo<T>>(
         ln_n,
         gibbs,
     } = &mut *parts;
-    // Keep N equal to sum n_j. Otherwise M[e][e] = sum n_j - exp(ln N) is rounding noise
-    // and the trace-species corrections do not settle.
-    ln_total = log_sum_exp(ln_n);
-    if T::MANTISSA_DIGITS == 24 {
-        eprint!("moles");
-        for v in ln_n.iter() {
-            eprint!(" {}", v.exp().to_f64());
-        }
-        eprintln!(" lnT={}", ln_total.to_f64());
-    }
     let lin = view(system, lnp, ln_total, gibbs, ln_n);
     assemble(&lin, matrix, rhs);
-    if T::MANTISSA_DIGITS == 24 {
-        eprint!("A");
-        for v in matrix.iter() {
-            eprint!(" {}", v.to_f64());
-        }
-        eprint!(" r");
-        for v in rhs.iter() {
-            eprint!(" {}", v.to_f64());
-        }
-        eprintln!();
-    }
     crate::solve_dense(system.elements() + 1, matrix, rhs)?;
     let dln = copied_last(rhs);
     write_steps(&lin, rhs, n);
@@ -279,15 +259,6 @@ fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
     }
 }
 
-/// `ln` of the sum of `exp(ln n_j)`.
-fn log_sum_exp<T: Float>(ln_n: &[T]) -> T {
-    let mut total = T::ZERO;
-    for &ln_j in ln_n {
-        total = total + ln_j.exp();
-    }
-    total.ln()
-}
-
 /// `count` as a float, by adding 1 (no cast).
 fn count_as_float<T: Float>(count: usize) -> T {
     let mut value = T::ZERO;
@@ -322,9 +293,8 @@ fn matrix_entry<T: Float>(lin: &Lin<'_, T>, k: usize, i: usize, total: T) -> T {
         sum = sum + ak * ai * nj;
     }
     if k == lin.elements && i == lin.elements {
-        T::ZERO
+        sum - total
     } else {
-        let _ = total;
         sum
     }
 }
@@ -340,7 +310,7 @@ fn rhs_entry<T: Float>(lin: &Lin<'_, T>, k: usize) -> T {
         sum_an_mu = sum_an_mu + ak * nj * mu(lin, j);
     }
     let base = if k == lin.elements {
-        sum_an
+        lin.ln_total.exp()
     } else {
         lin.b.get(k).copied().unwrap_or(T::ZERO)
     };
