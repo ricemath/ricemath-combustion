@@ -241,13 +241,20 @@ fn solve<T: Float, S: Thermo<T>>(
 /// range, with `n_eq` from `equilibrium_tp` and a warm start. `n` holds the moles at the
 /// returned temperature; `work` is as for `equilibrium_tp`.
 ///
+/// # Usage
+///
+/// Use this to find temperature and composition at fixed enthalpy and pressure.
+/// Supply one mole slot per species in `n` and at least
+/// [`crate::equilibrium_work_len`] entries in `work`; positive initial moles give a warm start.
+/// The target enthalpy uses the element totals of `system`, rather than a per-mole basis.
+///
 /// Input rules: `h_r` finite, `p_ratio` finite and greater than 0, valid `options`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `"h_r"`, `"p_ratio"`, the options, `"n"` or `"work"`;
 /// [`Error::NoSolution`] when `h_r` is outside the range; errors of `equilibrium_tp`.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_combustion::{Nasa7, Options, System};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
@@ -259,6 +266,11 @@ fn solve<T: Float, S: Thermo<T>>(
 ///     &system, h, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 2500.0).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// [`equilibrium_sp`] fixes entropy; [`crate::equilibrium_tp()`] fixes temperature;
+/// [`crate::mixture_h_r`] computes the target enthalpy for a given composition.
 pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     h_r: T,
@@ -274,13 +286,20 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 /// the pressure ratio `p_ratio`: the root in `t` of `S(n_eq(t), t) - s_r` over the common
 /// temperature range, with a warm start. `n` holds the moles at the returned temperature.
 ///
+/// # Usage
+///
+/// Use this for an isentropic equilibrium state at a specified pressure.
+/// Supply one mole slot per species in `n` and at least
+/// [`crate::equilibrium_work_len`] entries in `work`; positive initial moles give a warm start.
+/// Include the mixing term in the target entropy, using the element totals of `system`.
+///
 /// Input rules: `s_r` finite, `p_ratio` finite and greater than 0, valid `options`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `"s_r"`, `"p_ratio"`, the options, `"n"` or `"work"`;
 /// [`Error::NoSolution`] when `s_r` is outside the range; errors of `equilibrium_tp`.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_combustion::{Nasa7, Options, System};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
@@ -292,6 +311,11 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 ///     &system, s, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 2500.0).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// [`equilibrium_hp`] fixes enthalpy; [`crate::equilibrium_tp()`] fixes temperature;
+/// [`crate::mixture_s_r`] computes the target entropy including mixing.
 pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     s_r: T,
