@@ -1,12 +1,9 @@
 //! Chemical equilibrium at a fixed enthalpy and pressure (the adiabatic flame temperature
 //! with dissociation) and at a fixed entropy and pressure (an isentropic state).
 //!
-//! Status: planned. Row `EQUILIBRIUM-HP-SP` writes this module and its test file
-//! `tests/equilibrium_hs.rs`, and sets `status: implemented` in `spec/equilibrium_hs.yaml`.
-//! Nothing else is in this file yet. The row needs `crate::equilibrium_tp` (row
-//! `EQUILIBRIUM-TP`).
+//! Status: implemented. Validated by `tests/equilibrium_hs.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Functions (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -34,3 +31,136 @@
 //!
 //! Fixture rows: `equilibrium_hp` and `equilibrium_sp` (index `t`, `n:<species>` and
 //! `n_total`; error rows with `NoSolution` and `InvalidInput`).
+
+use crate::equilibrium_tp::{equilibrium_tp, equilibrium_work_len};
+use crate::error::{Error, check_finite, check_positive, invalid};
+use crate::float::Float;
+use crate::options::Options;
+use crate::outcome::Equilibrium;
+use crate::system::System;
+use crate::thermo::{Thermo, common_range};
+use crate::{mixture_h_r, mixture_s_r};
+
+/// Which state function the root search matches.
+#[derive(Clone, Copy)]
+enum Target {
+    /// `H/R` equals the value.
+    Enthalpy,
+    /// `S/R` equals the value.
+    Entropy,
+}
+
+/// Checks, then the root in `t` of the state function minus the target.
+fn solve<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    target: Target,
+    value: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error> {
+    let name = match target {
+        Target::Enthalpy => "h_r",
+        Target::Entropy => "s_r",
+    };
+    check_finite(name, value)?;
+    check_positive("p_ratio", p_ratio)?;
+    options.validate()?;
+    if n.len() != system.species() {
+        return Err(invalid("n", "must have one value for each species"));
+    }
+    if work.len() < equilibrium_work_len(system.elements(), system.species()) {
+        return Err(invalid("work", "shorter than equilibrium_work_len"));
+    }
+    let (lo, hi) = common_range(system.thermo()).ok_or(Error::NoSolution {
+        reason: "the temperature ranges of the species do not overlap",
+    })?;
+    let mut iterations = 0_u32;
+    let t = crate::solver::root(
+        |t| {
+            let r = equilibrium_tp(system, t, p_ratio, options, n, work)?;
+            iterations = iterations.saturating_add(r.iterations);
+            let f = match target {
+                Target::Enthalpy => mixture_h_r(system.thermo(), n, t)?,
+                Target::Entropy => mixture_s_r(system.thermo(), n, t, p_ratio)?,
+            };
+            Ok(f - value)
+        },
+        lo,
+        hi,
+    )?;
+    let last = equilibrium_tp(system, t, p_ratio, options, n, work)?;
+    Ok(Equilibrium::new(
+        t,
+        last.n_total,
+        iterations.saturating_add(last.iterations),
+    ))
+}
+
+/// Equilibrium at the enthalpy `h_r` (`H/R`, mol K, in the moles of `b`) and the pressure
+/// ratio `p_ratio`: the root in `t` of `H(n_eq(t), t) - h_r` over the common temperature
+/// range, with `n_eq` from `equilibrium_tp` and a warm start. `n` holds the moles at the
+/// returned temperature; `work` is as for `equilibrium_tp`.
+///
+/// Input rules: `h_r` finite, `p_ratio` finite and greater than 0, valid `options`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `"h_r"`, `"p_ratio"`, the options, `"n"` or `"work"`;
+/// [`Error::NoSolution`] when `h_r` is outside the range; errors of `equilibrium_tp`.
+///
+/// # Example
+/// ```
+/// use ricemath_combustion::{Nasa7, Options, System};
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+/// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
+/// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
+/// let h = ricemath_combustion::mixture_h_r(&sp, &[1.0], 2500.0).unwrap();
+/// let (mut n, mut work) = ([1.0], [0.0; 8]);
+/// let r = ricemath_combustion::equilibrium_hs::equilibrium_hp(
+///     &system, h, 1.0, &Options::default(), &mut n, &mut work).unwrap();
+/// assert!((r.t - 2500.0).abs() < 1e-6);
+/// ```
+pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    h_r: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error> {
+    solve(system, Target::Enthalpy, h_r, p_ratio, options, n, work)
+}
+
+/// Equilibrium at the entropy `s_r` (`S/R`, mol, with the mixing term of `mixture_s_r`) and
+/// the pressure ratio `p_ratio`: the root in `t` of `S(n_eq(t), t) - s_r` over the common
+/// temperature range, with a warm start. `n` holds the moles at the returned temperature.
+///
+/// Input rules: `s_r` finite, `p_ratio` finite and greater than 0, valid `options`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `"s_r"`, `"p_ratio"`, the options, `"n"` or `"work"`;
+/// [`Error::NoSolution`] when `s_r` is outside the range; errors of `equilibrium_tp`.
+///
+/// # Example
+/// ```
+/// use ricemath_combustion::{Nasa7, Options, System};
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+/// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
+/// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
+/// let s = ricemath_combustion::mixture_s_r(&sp, &[1.0], 2500.0, 1.0).unwrap();
+/// let (mut n, mut work) = ([1.0], [0.0; 8]);
+/// let r = ricemath_combustion::equilibrium_hs::equilibrium_sp(
+///     &system, s, 1.0, &Options::default(), &mut n, &mut work).unwrap();
+/// assert!((r.t - 2500.0).abs() < 1e-6);
+/// ```
+pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    s_r: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error> {
+    solve(system, Target::Entropy, s_r, p_ratio, options, n, work)
+}
