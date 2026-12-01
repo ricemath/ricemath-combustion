@@ -54,7 +54,7 @@ impl<T: Float> Options<T> {
     /// # See also
     /// - [`crate::equilibrium_tp()`]: takes these options.
     /// - [`crate::equilibrium_hp`]: the fixed-enthalpy solve.
-    /// - [`crate::rocket_shifting`]: the shifting-equilibrium rocket.
+    /// - [`crate::rocket_shifting()`]: the shifting-equilibrium rocket.
     pub fn validate(&self) -> Result<(), Error> {
         if !(self.tol.is_finite() && self.tol > T::ZERO && self.tol < T::ONE) {
             return Err(invalid(
