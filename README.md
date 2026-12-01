@@ -13,7 +13,7 @@ It excludes condensed phases, ions, transport properties, and chemical kinetics.
 
 ## What you can compute
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Each task has a page; the [guide index](docs/guide/index.md) maps questions to functions.
 
 - [Evaluate NASA species polynomials](docs/guide/nasa-species-polynomials.md): heat capacity, enthalpy, entropy, and Gibbs energy.
 - [Compute mixture properties and temperature](docs/guide/mixture-properties-and-temperature.md): fixed-composition sums and enthalpy or entropy inversions.
