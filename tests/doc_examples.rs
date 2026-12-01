@@ -292,7 +292,10 @@ fn ideal_rocket_performance_block_1() -> Result<(), Error> {
     let cstar = characteristic_velocity(gamma, r_specific, t_c)?;
     let u_e = exhaust_velocity(gamma, r_specific, t_c, 1.0 / pc_pe)?;
     let rocket = rocket_frozen(&species, &n, &molar_mass, t_c, pc_pe)?;
-    println!("c* = {cstar} m/s, exit velocity = {u_e} m/s, Cf = {}", rocket.cf);
+    println!(
+        "c* = {cstar} m/s, exit velocity = {u_e} m/s, Cf = {}",
+        rocket.cf
+    );
     let area_ratio = rocket.area_ratio;
     let cf = thrust_coefficient(gamma, 1.0 / pc_pe, 1.0 / pc_pe, area_ratio)?;
     assert!((rocket.velocity_exit - u_e).abs() < 1e-6 * u_e);
@@ -322,7 +325,10 @@ fn readme_and_guide_links_resolve() {
         }
         let name = file.file_name().unwrap().to_str().unwrap();
         if name != "index.md" && file.starts_with("docs/guide") {
-            assert!(index.contains(&format!("]({name})")), "not in index: {name}");
+            assert!(
+                index.contains(&format!("]({name})")),
+                "not in index: {name}"
+            );
         }
     }
 }
