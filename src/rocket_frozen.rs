@@ -57,19 +57,34 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 /// The dimensionless frozen heat-capacity ratio `Cp / (Cp - N)`, where `Cp` is divided
 /// by `R` and `N` is the total moles. The temperature `t` is in K.
 ///
+/// # Usage
+///
+/// Use this for the local heat-capacity ratio of a mixture whose composition stays
+/// fixed; use [`frozen_sound_speed`] for its acoustic speed or [`rocket_frozen()`]
+/// for an expansion with changing temperature.
+/// `n` has one finite, nonnegative mole amount per species and a positive finite sum.
+/// `t` is finite, positive and inside every species range, in K; the result is dimensionless.
+/// A local gamma is not generally constant along the nozzle; all-zero moles are invalid.
+///
 /// # Errors
 ///
-/// As [`crate::mixture_cp_r`]: invalid moles `"n"`, then invalid or out-of-range `"t"`.
-/// Moles must match the species, be finite and nonnegative, and have a positive finite sum.
+/// [`Error::InvalidInput`] `"n"` for a species-count mismatch, nonfinite or negative
+/// amounts, or a nonpositive or nonfinite total; then `"t"` for nonfinite or
+/// nonpositive temperature. [`Error::OutOfRange`] `"t"` outside any species range,
+/// including a species with zero moles. Custom [`Thermo`] errors propagate.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_combustion::{Nasa7, rocket_frozen::frozen_gamma};
+/// use ricemath_combustion::{Nasa7, frozen_gamma};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// assert_eq!(frozen_gamma(&sp, &[1.0], 1200.0).unwrap(), 1.4);
 /// ```
+///
+/// # See also
+///
+/// [`frozen_sound_speed`] includes molar mass; [`crate::mixture_cp_r`] gives heat capacity.
 pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error> {
     let cp = crate::mixture_cp_r(thermo, n, t)?;
     let total = n.iter().copied().fold(T::ZERO, |a, b| a + b);
@@ -79,20 +94,36 @@ pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resu
 /// The frozen speed of sound `sqrt(gamma N R t / m)` in m/s, with `t` in K and
 /// each species' `molar_mass` in kg/mol; `m = sum n_j M_j`.
 ///
+/// # Usage
+///
+/// Use this for local acoustic speed at fixed composition; use [`frozen_gamma`]
+/// for just the heat-capacity ratio or [`rocket_frozen()`] for nozzle exit speed.
+/// `n` has one finite, nonnegative mole amount per species and a positive finite sum.
+/// `molar_mass` has one finite, positive value per species in kg/mol.
+/// `t` is finite, positive and within every species range, in K; speed is in m/s.
+/// Do not supply g/mol or confuse acoustic speed with the nozzle flow velocity.
+///
 /// # Errors
 ///
-/// As [`frozen_gamma`], then [`Error::InvalidInput`] `"molar_mass"` for a length other
-/// than the species count, or a value not finite or not greater than zero.
+/// As [`frozen_gamma`]: [`Error::InvalidInput`] for invalid `"n"` or `"t"`,
+/// [`Error::OutOfRange`] for `"t"` outside species data, and custom [`Thermo`] errors.
+/// Then [`Error::InvalidInput`] `"molar_mass"` for a species-count mismatch or a
+/// nonfinite or nonpositive value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_combustion::{Nasa7, rocket_frozen::frozen_sound_speed};
+/// use ricemath_combustion::{Nasa7, frozen_sound_speed};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let a = frozen_sound_speed(&sp, &[1.0], &[0.028], 1200.0).unwrap();
-/// assert!(a > 700.0 && a < 710.0);
+/// let expected = (1.4 * ricemath_combustion::GAS_CONSTANT * 1200.0 / 0.028).sqrt();
+/// assert!((a - expected).abs() <= 1e-9 * expected);
 /// ```
+///
+/// # See also
+///
+/// [`frozen_gamma`] gives the local heat-capacity ratio; [`rocket_frozen()`] computes nozzle flow.
 pub fn frozen_sound_speed<T: Float, S: Thermo<T>>(
     thermo: &[S],
     n: &[T],
@@ -126,23 +157,43 @@ fn mixture_mass<T: Float>(n: &[T], molar_mass: &[T]) -> Result<T, Error> {
 /// See the module equations for `cstar`, area ratio and thrust. Temperatures are in K,
 /// molar masses in kg/mol, velocities (including vacuum specific impulse) in m/s.
 ///
+/// # Usage
+///
+/// Use this for nozzle performance with fixed composition and variable heat capacity;
+/// use [`crate::rocket_shifting()`] when composition changes through equilibrium.
+/// `n` has one finite, nonnegative mole amount per species and a positive finite sum;
+/// `molar_mass` has one finite, positive kg/mol value per species.
+/// `t_c` is finite, positive and in the common species range, in K. Finite `pc_pe > 1`
+/// is chamber/exit pressure, with exit pressure below the throat; do not invert it.
+/// Velocities and vacuum specific impulse are in m/s, not seconds. Prefer `f64` for
+/// tighter accuracy: relative bounds (`f64`/`f32`) are `1e-9`/`2e-3`, or `1e-6`/`1e-2` for throat fields.
+///
 /// # Errors
 ///
-/// Checks in order: `"n"` as [`frozen_gamma`]; `"molar_mass"` as [`frozen_sound_speed`];
-/// `"t_c"` finite, positive and in the common species range; `"pc_pe"` finite and
-/// greater than one. The exit must be below the throat pressure (`InvalidInput "pc_pe"`).
-/// Entropy inversions propagate [`Error::NoSolution`] or [`Error::NoConvergence`] when
-/// an expansion state cannot be found within the species temperature range.
+/// [`Error::InvalidInput`], checked in order: invalid `"n"` as in [`frozen_gamma`];
+/// `"molar_mass"` with wrong length or nonfinite/nonpositive values; nonfinite or
+/// nonpositive `"t_c"`; nonfinite `"pc_pe"` or a value at most 1.
+/// [`Error::OutOfRange`] `"t_c"` if species ranges have no common interval or exclude it.
+/// [`Error::InvalidInput`] `"pc_pe"` also occurs if exit pressure is at or above the throat.
+/// Entropy inversions return [`Error::NoSolution`] for states outside the temperature
+/// range or [`Error::NoConvergence`] after 200 root iterations. Species errors propagate;
+/// nonfinite computed entropy returns [`Error::InvalidInput`] `"s_r"`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_combustion::{Nasa7, rocket_frozen::rocket_frozen};
+/// use ricemath_combustion::{Nasa7, rocket_frozen};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let r = rocket_frozen(&sp, &[1.0], &[0.028], 3000.0, 10.0).unwrap();
-/// assert!(r.velocity_exit > 1700.0 && r.velocity_exit < 1800.0);
+/// assert_eq!(r.cf, r.velocity_exit / r.cstar);
+/// assert!(r.t_exit < r.t_throat && r.t_throat < r.t_chamber);
 /// ```
+///
+/// # See also
+///
+/// [`crate::rocket_shifting()`] allows equilibrium composition changes; [`frozen_sound_speed`] gives local sound speed;
+/// [`crate::exhaust_velocity`] assumes constant gamma.
 pub fn rocket_frozen<T: Float, S: Thermo<T>>(
     thermo: &[S],
     n: &[T],
