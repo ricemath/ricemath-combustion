@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not published)
 
 - Repository seeded (gate, rules, licences, lint standard v1).
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, `Options`,
@@ -10,6 +10,16 @@
   and the mixture functions `mixture_cp_r`, `mixture_h_r`, `mixture_s_r`,
   `temperature_from_enthalpy` and `temperature_from_entropy`, with unit tests and the replay of
   every fixture row (f64 and f32).
-- Stub modules and specs for the other 28 functions; fixtures for all 39 functions with an mpmath
-  oracle, a second mpmath route and numpy and scipy values; fixture, spec and lint checks in the
-  gate.
+- NASA9 polynomials (`Nasa9`).
+- Reaction and stoichiometry (`element_totals`, `stoichiometric_ratio`, `equivalence_ratio`,
+  `reaction_h_r`, `reaction_ln_kp`).
+- Equilibrium at fixed temperature and pressure (`equilibrium_tp`, `equilibrium_work_len`), and
+  at fixed enthalpy and pressure or entropy and pressure (`equilibrium_hp`, `equilibrium_sp`).
+- Flame calculations (`mixture_u_r`, `flame_temperature_hp`, `flame_temperature_uv`,
+  `explosion_pressure_ratio`).
+- Ideal rocket relations (`characteristic_velocity`, `thrust_coefficient`, `exhaust_velocity`,
+  `area_ratio_from_mach`, `pressure_ratio_from_mach`, `mach_from_area_ratio`).
+- Frozen rocket performance (`frozen_gamma`, `frozen_sound_speed`, `rocket_frozen`) and
+  shifting-equilibrium rocket performance (`rocket_shifting`).
+- Root re-exports and validation report for all function rows.
+- Release 0.1 prepared. Nothing published.
