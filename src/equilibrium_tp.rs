@@ -86,14 +86,8 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
 /// let mut n = [1.0];
 /// let mut work = [0.0; 8];
 /// let result = ricemath_combustion::equilibrium_tp::equilibrium_tp(
-///     &system,
-///     1500.0,
-///     1.0,
-///     &Options::default(),
-///     &mut n,
-///     &mut work,
-/// )
-/// .unwrap();
+///     &system, 1500.0, 1.0, &Options::default(), &mut n, &mut work,
+/// ).unwrap();
 /// assert_eq!((n[0], result.n_total), (1.0, 1.0));
 /// ```
 pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
@@ -123,30 +117,7 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
     iterate(system, t, lnp, options, n, work)
 }
 
-/// The views of `work`: matrix, right side, `ln n_j`, `g_j`.
-struct Parts<'a, T> {
-    matrix: &'a mut [T],
-    rhs: &'a mut [T],
-    ln_n: &'a mut [T],
-    gibbs: &'a mut [T],
-}
-
-/// Splits `work` into the four regions. `None` when the slice is short.
-fn parts<T>(elements: usize, species: usize, work: &mut [T]) -> Option<Parts<'_, T>> {
-    let m = elements + 1;
-    let (matrix, rest) = work.split_at_mut_checked(m * m)?;
-    let (rhs, rest) = rest.split_at_mut_checked(m)?;
-    let (ln_n, rest) = rest.split_at_mut_checked(species)?;
-    let (gibbs, _) = rest.split_at_mut_checked(species)?;
-    Some(Parts {
-        matrix,
-        rhs,
-        ln_n,
-        gibbs,
-    })
-}
-
-/// The formula column, the element totals and the current log state.
+/// The element constraints and current log state used by the Newton sums.
 struct Lin<'a, T> {
     formula: &'a [T],
     b: &'a [T],
@@ -157,7 +128,7 @@ struct Lin<'a, T> {
     lnp: T,
 }
 
-/// Runs the Gordon-McBride iteration. `work` is long enough.
+/// Runs the iteration using the validated work slice.
 fn iterate<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     t: T,
@@ -166,78 +137,55 @@ fn iterate<T: Float, S: Thermo<T>>(
     n: &mut [T],
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
-    let Some(mut parts) = parts(system.elements(), system.species(), work) else {
-        return Err(invalid(
-            "work",
-            "must hold at least equilibrium_work_len values",
-        ));
-    };
-    store_gibbs(system.thermo(), t, parts.gibbs)?;
-    let mut ln_total = init_logs(n, parts.ln_n);
+    let m = system.elements() + 1;
+    let (matrix, rest) = work.split_at_mut(m * m);
+    let (rhs, rest) = rest.split_at_mut(m);
+    let (ln_n, rest) = rest.split_at_mut(n.len());
+    let (gibbs, _) = rest.split_at_mut(n.len());
+    for (species, slot) in system.thermo().iter().zip(gibbs.iter_mut()) {
+        *slot = species.g_rt(t)?;
+    }
+    let mut ln_total = init_logs(n, ln_n);
     let mut finishing = false;
     for it in 1..=options.max_iter {
-        let (next, full, size) = step(system, lnp, ln_total, n, &mut parts)?;
-        ln_total = next;
+        let lin = Lin {
+            formula: system.formula(),
+            b: system.b(),
+            elements: system.elements(),
+            gibbs,
+            ln_n,
+            ln_total,
+            lnp,
+        };
+        assemble(&lin, matrix, rhs);
+        crate::solve_dense(m, matrix, rhs)?;
+        let dln = rhs.last().copied().unwrap_or(T::ZERO);
+        write_steps(&lin, rhs, n);
+        let (lam, full) = step_factor(ln_n, ln_total, n, dln);
+        for (slot, &dj) in ln_n.iter_mut().zip(n.iter()) {
+            *slot = *slot + lam * dj;
+        }
+        ln_total = ln_total + lam * dln;
         if finishing {
-            let total = write_moles(parts.ln_n, n);
+            let mut total = T::ZERO;
+            for (slot, &ln_j) in n.iter_mut().zip(ln_n.iter()) {
+                *slot = ln_j.exp();
+                total = total + *slot;
+            }
             return Ok(Equilibrium::new(t, total, it));
         }
+        let size = ln_n
+            .iter()
+            .zip(n.iter())
+            .fold(dln.abs(), |size, (&ln_j, &dj)| {
+                let term = (ln_j - ln_total).exp() * dj.abs();
+                if term > size { term } else { size }
+            });
         finishing = full && size <= options.tol;
     }
     Err(Error::NoConvergence {
         iterations: options.max_iter,
     })
-}
-
-/// One iteration: the linear solve, the damped update and the step size.
-fn step<T: Float, S: Thermo<T>>(
-    system: &System<'_, T, S>,
-    lnp: T,
-    mut ln_total: T,
-    n: &mut [T],
-    parts: &mut Parts<'_, T>,
-) -> Result<(T, bool, T), Error> {
-    let Parts {
-        matrix,
-        rhs,
-        ln_n,
-        gibbs,
-    } = &mut *parts;
-    let lin = view(system, lnp, ln_total, gibbs, ln_n);
-    assemble(&lin, matrix, rhs);
-    crate::solve_dense(system.elements() + 1, matrix, rhs)?;
-    let dln = copied_last(rhs);
-    write_steps(&lin, rhs, n);
-    let (lam, full) = step_factor(ln_n, ln_total, n, dln);
-    apply_step(ln_n, &mut ln_total, n, dln, lam);
-    Ok((ln_total, full, step_size(ln_n, ln_total, n, dln)))
-}
-
-/// Borrows the system and the log state for the sums.
-fn view<'a, T: Float, S: Thermo<T>>(
-    system: &'a System<'_, T, S>,
-    lnp: T,
-    ln_total: T,
-    gibbs: &'a [T],
-    ln_n: &'a [T],
-) -> Lin<'a, T> {
-    Lin {
-        formula: system.formula(),
-        b: system.b(),
-        elements: system.elements(),
-        gibbs,
-        ln_n,
-        ln_total,
-        lnp,
-    }
-}
-
-/// Stores `g_j/(R t)` for each species.
-fn store_gibbs<T: Float, S: Thermo<T>>(thermo: &[S], t: T, gibbs: &mut [T]) -> Result<(), Error> {
-    for (species, slot) in thermo.iter().zip(gibbs.iter_mut()) {
-        *slot = species.g_rt(t)?;
-    }
-    Ok(())
 }
 
 /// Writes `ln n_j` from a warm start, or from `0.1 / s`, and returns `ln N`.
@@ -251,21 +199,13 @@ fn init_logs<T: Float>(n: &[T], ln_n: &mut [T]) -> T {
         total.ln()
     } else {
         let tenth = T::from_f64(0.1);
-        let each = (tenth / count_as_float(ln_n.len())).ln();
+        let count = ln_n.iter().fold(T::ZERO, |sum, _| sum + T::ONE);
+        let each = (tenth / count).ln();
         for slot in ln_n.iter_mut() {
             *slot = each;
         }
         tenth.ln()
     }
-}
-
-/// `count` as a float, by adding 1 (no cast).
-fn count_as_float<T: Float>(count: usize) -> T {
-    let mut value = T::ZERO;
-    for _ in 0..count {
-        value = value + T::ONE;
-    }
-    value
 }
 
 /// Fills the Newton matrix and the right side. Sums run in species order.
@@ -287,7 +227,7 @@ fn matrix_entry<T: Float>(lin: &Lin<'_, T>, k: usize, i: usize, total: T) -> T {
     let species = lin.ln_n.len();
     let mut sum = T::ZERO;
     for j in 0..species {
-        let nj = mole(lin.ln_n, j);
+        let nj = lin.ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
         let ak = atom(lin, j, k);
         let ai = atom(lin, j, i);
         sum = sum + ak * ai * nj;
@@ -304,7 +244,7 @@ fn rhs_entry<T: Float>(lin: &Lin<'_, T>, k: usize) -> T {
     let mut sum_an = T::ZERO;
     let mut sum_an_mu = T::ZERO;
     for j in 0..lin.ln_n.len() {
-        let nj = mole(lin.ln_n, j);
+        let nj = lin.ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
         let ak = atom(lin, j, k);
         sum_an = sum_an + ak * nj;
         sum_an_mu = sum_an_mu + ak * nj * mu(lin, j);
@@ -330,11 +270,6 @@ fn atom<T: Float>(lin: &Lin<'_, T>, j: usize, k: usize) -> T {
     }
 }
 
-/// `exp(ln n_j)`.
-fn mole<T: Float>(ln_n: &[T], j: usize) -> T {
-    ln_n.get(j).copied().unwrap_or(T::ZERO).exp()
-}
-
 /// `mu_j = g_j + ln n_j - ln N + ln p`.
 fn mu<T: Float>(lin: &Lin<'_, T>, j: usize) -> T {
     let ln_j = lin.ln_n.get(j).copied().unwrap_or(T::ZERO);
@@ -344,7 +279,7 @@ fn mu<T: Float>(lin: &Lin<'_, T>, j: usize) -> T {
 
 /// Writes `d_j = -mu_j + sum_i a_ij pi_i + dlnN` into `n`.
 fn write_steps<T: Float>(lin: &Lin<'_, T>, pi: &[T], steps: &mut [T]) {
-    let dln = copied_last(pi);
+    let dln = pi.last().copied().unwrap_or(T::ZERO);
     for (j, slot) in steps.iter_mut().enumerate() {
         let mut sum = dln;
         for i in 0..lin.elements {
@@ -353,11 +288,6 @@ fn write_steps<T: Float>(lin: &Lin<'_, T>, pi: &[T], steps: &mut [T]) {
         }
         *slot = -mu(lin, j) + sum;
     }
-}
-
-/// The last value, or 0 when the slice is empty.
-fn copied_last<T: Float>(values: &[T]) -> T {
-    values.last().copied().unwrap_or(T::ZERO)
 }
 
 /// The step factor `(lam, full)`. `full` is true when `lam` is exactly 1.
@@ -389,35 +319,4 @@ fn step_factor<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T) -> (T, bo
     } else {
         (lam1, !limited)
     }
-}
-
-/// `ln n_j += lam d_j` and `ln N += lam dlnN`.
-fn apply_step<T: Float>(ln_n: &mut [T], ln_total: &mut T, steps: &[T], dln: T, lam: T) {
-    for (slot, &dj) in ln_n.iter_mut().zip(steps.iter()) {
-        *slot = *slot + lam * dj;
-    }
-    *ln_total = *ln_total + lam * dln;
-}
-
-/// `max(|dlnN|, max_j exp(ln n_j - ln N) |d_j|)` after the update.
-fn step_size<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T) -> T {
-    let mut size = dln.abs();
-    for (&ln_j, &dj) in ln_n.iter().zip(steps.iter()) {
-        let term = (ln_j - ln_total).exp() * dj.abs();
-        if term > size {
-            size = term;
-        }
-    }
-    size
-}
-
-/// Writes `n_j = exp(ln n_j)` and returns the sum.
-fn write_moles<T: Float>(ln_n: &[T], n: &mut [T]) -> T {
-    let mut total = T::ZERO;
-    for (slot, &ln_j) in n.iter_mut().zip(ln_n.iter()) {
-        let nj = ln_j.exp();
-        *slot = nj;
-        total = total + nj;
-    }
-    total
 }
