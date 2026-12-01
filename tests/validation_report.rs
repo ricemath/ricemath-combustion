@@ -316,22 +316,55 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
         f if f.starts_with("nasa7_") => nasa7_row(c),
         f if f.starts_with("nasa9_") => nasa9_row(c),
         "solve_dense" => dense_row(c),
-        "mixture_cp_r" | "mixture_h_r" | "mixture_s_r" | "temperature_from_enthalpy" | "temperature_from_entropy" => mixture_row(c),
-        "element_totals" | "stoichiometric_ratio" | "equivalence_ratio" | "reaction_h_r" | "reaction_ln_kp" => reaction_row(c),
+        "mixture_cp_r"
+        | "mixture_h_r"
+        | "mixture_s_r"
+        | "temperature_from_enthalpy"
+        | "temperature_from_entropy" => mixture_row(c),
+        "element_totals"
+        | "stoichiometric_ratio"
+        | "equivalence_ratio"
+        | "reaction_h_r"
+        | "reaction_ln_kp" => reaction_row(c),
         "equilibrium_tp" => tp_row(c),
         "equilibrium_hp" | "equilibrium_sp" => hs_row(c, c.function == "equilibrium_sp"),
-        "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv" | "explosion_pressure_ratio" => flame_row(c),
+        "mixture_u_r"
+        | "flame_temperature_hp"
+        | "flame_temperature_uv"
+        | "explosion_pressure_ratio" => flame_row(c),
         "frozen_gamma" | "frozen_sound_speed" | "rocket_frozen" => frozen_row(c),
         "rocket_shifting" => shifting_row(c),
         f => {
             let value = match f {
-                "equilibrium_work_len" => T::from_f64(f64::from(u32::try_from(equilibrium_work_len(c.count("n_elements"), c.count("n_species"))).expect("work length fits u32"))),
-                "characteristic_velocity" => characteristic_velocity(c.num("gamma"), c.num("r_specific"), c.num("t_c"))?,
+                "equilibrium_work_len" => T::from_f64(f64::from(
+                    u32::try_from(equilibrium_work_len(
+                        c.count("n_elements"),
+                        c.count("n_species"),
+                    ))
+                    .expect("work length fits u32"),
+                )),
+                "characteristic_velocity" => {
+                    characteristic_velocity(c.num("gamma"), c.num("r_specific"), c.num("t_c"))?
+                }
                 "area_ratio_from_mach" => area_ratio_from_mach(c.num("gamma"), c.num("mach"))?,
-                "pressure_ratio_from_mach" => pressure_ratio_from_mach(c.num("gamma"), c.num("mach"))?,
-                "mach_from_area_ratio" => mach_from_area_ratio(c.num("gamma"), c.num("area_ratio"), c.flag("supersonic"))?,
-                "exhaust_velocity" => exhaust_velocity(c.num("gamma"), c.num("r_specific"), c.num("t_c"), c.num("pe_pc"))?,
-                "thrust_coefficient" => thrust_coefficient(c.num("gamma"), c.num("pe_pc"), c.num("pa_pc"), c.num("area_ratio"))?,
+                "pressure_ratio_from_mach" => {
+                    pressure_ratio_from_mach(c.num("gamma"), c.num("mach"))?
+                }
+                "mach_from_area_ratio" => {
+                    mach_from_area_ratio(c.num("gamma"), c.num("area_ratio"), c.flag("supersonic"))?
+                }
+                "exhaust_velocity" => exhaust_velocity(
+                    c.num("gamma"),
+                    c.num("r_specific"),
+                    c.num("t_c"),
+                    c.num("pe_pc"),
+                )?,
+                "thrust_coefficient" => thrust_coefficient(
+                    c.num("gamma"),
+                    c.num("pe_pc"),
+                    c.num("pa_pc"),
+                    c.num("area_ratio"),
+                )?,
                 other => panic!("unknown function {other}"),
             };
             Ok(vec![("value".into(), value)])
@@ -342,8 +375,12 @@ fn reports() -> &'static [(&'static str, &'static str, Report)] {
     static REPORTS: OnceLock<Vec<(&str, &str, Report)>> = OnceLock::new();
     REPORTS.get_or_init(|| {
         let mut out = Vec::new();
-        for f in common::PLAN { out.push((f, "f64", common::replay::<f64, _>(f, row))); }
-        for f in common::PLAN { out.push((f, "f32", common::replay::<f32, _>(f, row))); }
+        for f in common::PLAN {
+            out.push((f, "f64", common::replay::<f64, _>(f, row)));
+        }
+        for f in common::PLAN {
+            out.push((f, "f32", common::replay::<f32, _>(f, row)));
+        }
         out
     })
 }
@@ -361,26 +398,47 @@ fn validation_report_matches() {
     if std::env::var("COMBUSTION_WRITE_REPORT").as_deref() == Ok("1") {
         fs::write(path, text).expect("write validation report");
     } else {
-        assert_eq!(text, fs::read_to_string(path).expect("read validation report"));
+        assert_eq!(
+            text,
+            fs::read_to_string(path).expect("read validation report")
+        );
     }
 }
 #[test]
 fn counts_and_worst_errors_match_fixtures() {
     assert_eq!(reports().len(), 78);
     for (kind, fixture, total) in [("f64", "cases.tsv", 1258), ("f32", "cases_f32.tsv", 1245)] {
-        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(fixture);
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(fixture);
         let text = fs::read_to_string(path).expect("read fixture");
-        let rows: Vec<Vec<&str>> = text.lines().filter(|l| !l.starts_with('#')).skip(1)
-            .map(|l| l.split('\t').collect()).collect();
+        let rows: Vec<Vec<&str>> = text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').collect())
+            .collect();
         let mut sum = 0;
         for (function, _, r) in reports().iter().filter(|(_, t, _)| *t == kind) {
             let selected: Vec<_> = rows.iter().filter(|row| row[0] == *function).collect();
             assert_eq!(r.rows, selected.len(), "{function} {kind}");
-            assert_eq!(r.error_rows, selected.iter().filter(|row| row[5] != "-").count());
-            assert_eq!(r.x_rows, selected.iter().filter(|row| row[11] != "-").count());
-            let max_k = selected.iter().filter(|row| row[5] == "-")
-                .map(|row| row[10].parse::<f64>().expect("fixture k")).fold(0.0, f64::max);
-            assert!(r.worst.is_finite() && r.worst <= max_k, "{function} {kind}: {r:?}");
+            assert_eq!(
+                r.error_rows,
+                selected.iter().filter(|row| row[5] != "-").count()
+            );
+            assert_eq!(
+                r.x_rows,
+                selected.iter().filter(|row| row[11] != "-").count()
+            );
+            let max_k = selected
+                .iter()
+                .filter(|row| row[5] == "-")
+                .map(|row| row[10].parse::<f64>().expect("fixture k"))
+                .fold(0.0, f64::max);
+            assert!(
+                r.worst.is_finite() && r.worst <= max_k,
+                "{function} {kind}: {r:?}"
+            );
             sum += r.rows;
         }
         assert_eq!(sum, total);
