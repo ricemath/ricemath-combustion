@@ -6,18 +6,24 @@ These ideal-gas relations are cited to Gordon and McBride (NASA RP-1311) and Tur
 ## Compute reaction and mixture ratios
 
 This synthetic example converts between two species with the same elemental formula; it describes no real reaction.
-
 ```rust
-use ricemath_combustion::{Error, GAS_CONSTANT, Nasa7, element_totals,
-    stoichiometric_ratio, equivalence_ratio, reaction_h_r, reaction_ln_kp};
+use ricemath_combustion::{
+    Error, GAS_CONSTANT, Nasa7, element_totals, equivalence_ratio, reaction_h_r,
+    reaction_ln_kp, stoichiometric_ratio,
+};
 let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
 let d = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
-let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?,
-    Nasa7::new(200.0, 1000.0, 6000.0, d, d)?];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, d, d)?,
+];
 let nu = [-1.0, 1.0]; // reactant negative, product positive
 let t = 1000.0; // K
-println!("reaction enthalpy = {} J/mol of reaction; ln Kp = {}",
-    reaction_h_r(&species, &nu, t)? * GAS_CONSTANT, reaction_ln_kp(&species, &nu, t)?);
+println!(
+    "reaction enthalpy = {} J/mol of reaction; ln Kp = {}",
+    reaction_h_r(&species, &nu, t)? * GAS_CONSTANT,
+    reaction_ln_kp(&species, &nu, t)?
+);
 let mut b = [0.0];
 element_totals(&[2.0, 2.0], &[1.0, 3.0], &mut b)?;
 println!("element totals = {b:?} mol of atoms");

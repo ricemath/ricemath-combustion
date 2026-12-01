@@ -6,10 +6,11 @@ The [mixture spec](../../spec/mixture.yaml) defines the extensive sums and entro
 ## Compute properties and invert temperature
 
 The species below are synthetic. Moles are in mol; pressure is relative to the species reference pressure.
-
 ```rust
-use ricemath_combustion::{Error, GAS_CONSTANT, Nasa7, mixture_cp_r, mixture_h_r,
-    mixture_s_r, temperature_from_enthalpy, temperature_from_entropy};
+use ricemath_combustion::{
+    Error, GAS_CONSTANT, Nasa7, mixture_cp_r, mixture_h_r, mixture_s_r,
+    temperature_from_enthalpy, temperature_from_entropy,
+};
 let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
 let n = [1.0, 3.0]; // mol
@@ -19,8 +20,12 @@ let h_r = mixture_h_r(&species, &n, t)?;
 let s_r = mixture_s_r(&species, &n, t, p_ratio)?;
 let from_h = temperature_from_enthalpy(&species, &n, h_r)?;
 let from_s = temperature_from_entropy(&species, &n, s_r, p_ratio)?;
-println!("Cp = {} J/K, H = {} J, S = {} J/K",
-    mixture_cp_r(&species, &n, t)? * GAS_CONSTANT, h_r * GAS_CONSTANT, s_r * GAS_CONSTANT);
+println!(
+    "Cp = {} J/K, H = {} J, S = {} J/K",
+    mixture_cp_r(&species, &n, t)? * GAS_CONSTANT,
+    h_r * GAS_CONSTANT,
+    s_r * GAS_CONSTANT
+);
 println!("T from H = {from_h} K; T from S = {from_s} K");
 assert!((from_h - t).abs() < 1e-9 && (from_s - t).abs() < 1e-9);
 Ok::<(), Error>(())
