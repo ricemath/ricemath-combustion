@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: nasa9
 module: nasa9
-status: planned
+status: implemented
 row: NASA9-POLYNOMIALS
 items: [Nasa9::new]
 signatures: |
