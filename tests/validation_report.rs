@@ -2,7 +2,7 @@
 mod common;
 use common::{Case, Report};
 use ricemath_combustion::{
-    Error, Float, Nasa7, Nasa9, Options, System, Thermo, area_ratio_from_mach,
+    Error, Float, Nasa7, Nasa9, Options, Rocket, System, Thermo, area_ratio_from_mach,
     characteristic_velocity, element_totals, equilibrium_hp, equilibrium_sp, equilibrium_tp,
     equilibrium_work_len, equivalence_ratio, exhaust_velocity, explosion_pressure_ratio,
     flame_temperature_hp, flame_temperature_uv, frozen_gamma, frozen_sound_speed,
@@ -78,12 +78,11 @@ fn dense_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let mut a = c.list::<T>("a");
     let mut b = c.list::<T>("b");
     solve_dense(n, &mut a, &mut b)?;
-    Ok(b.iter()
+    Ok(b.into_iter()
         .enumerate()
-        .map(|(i, &v)| (format!("x:{i}"), v))
+        .map(|(i, v)| (format!("x:{i}"), v))
         .collect())
 }
-
 fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let thermo = c.thermo();
     let mut formula = c.formula();
@@ -123,17 +122,16 @@ fn tp_row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
         "equilibrium_hp" => equilibrium_hp(&system, c.num("h_r"), p, &options, &mut n, &mut work)?,
         _ => equilibrium_sp(&system, c.num("s_r"), p, &options, &mut n, &mut work)?,
     };
-    let mut out: Vec<(String, T)> = names
+    let mut out: Vec<_> = names
         .iter()
-        .zip(&n)
-        .map(|(name, &nj)| (format!("n:{name}"), nj))
+        .zip(n)
+        .map(|(name, nj)| (format!("n:{name}"), nj))
         .collect();
     out.push(("n_total".to_string(), result.n_total));
     out.push(("t".into(), result.t));
     Ok(out)
 }
-
-fn rocket_outputs<T>(r: ricemath_combustion::Rocket<T>) -> Vec<(String, T)> {
+fn rocket_outputs<T>(r: Rocket<T>) -> Vec<(String, T)> {
     [
         ("t_chamber", r.t_chamber),
         ("t_throat", r.t_throat),
@@ -149,7 +147,6 @@ fn rocket_outputs<T>(r: ricemath_combustion::Rocket<T>) -> Vec<(String, T)> {
     .map(|(k, v)| (k.into(), v))
     .collect()
 }
-
 macro_rules! scalar_rows {
     ($c:ident; $($name:ident => $key:literal, $value:expr;)*) => {
         fn scalar_row<T: Float>($c: &Case) -> Result<Vec<(String, T)>, Error> {
@@ -246,10 +243,8 @@ fn validation_report_matches() {
     if std::env::var("COMBUSTION_WRITE_REPORT").as_deref() == Ok("1") {
         fs::write(path, text).expect("write validation report");
     } else {
-        assert_eq!(
-            text,
-            fs::read_to_string(path).expect("read validation report")
-        );
+        let saved = fs::read_to_string(path).expect("read validation report");
+        assert_eq!(text, saved);
     }
 }
 #[test]
@@ -270,14 +265,9 @@ fn counts_and_worst_errors_match_fixtures() {
         for (function, _, r) in reports().iter().filter(|(_, t, _)| *t == kind) {
             let selected: Vec<_> = rows.iter().filter(|row| row[0] == *function).collect();
             assert_eq!(r.rows, selected.len(), "{function} {kind}");
-            assert_eq!(
-                r.error_rows,
-                selected.iter().filter(|row| row[5] != "-").count()
-            );
-            assert_eq!(
-                r.x_rows,
-                selected.iter().filter(|row| row[11] != "-").count()
-            );
+            let errors = selected.iter().filter(|row| row[5] != "-").count();
+            let xs = selected.iter().filter(|row| row[11] != "-").count();
+            assert_eq!((r.error_rows, r.x_rows), (errors, xs));
             let max_k = selected
                 .iter()
                 .filter(|row| row[5] == "-")
