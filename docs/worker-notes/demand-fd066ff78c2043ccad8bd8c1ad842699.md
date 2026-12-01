@@ -1,31 +1,4 @@
-# Worker notes: demand-fd066ff78c2043ccad8bd8c1ad842699
-
-- 2026-12-01T08:31:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T08:32:16Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:33:16Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:34:16Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:35:16Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:36:16Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:37:16Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:38:16Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:39:16Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:40:17Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:41:17Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:42:17Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:43:17Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:44:17Z launcher: no commit for 60 s; 871 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:45:17Z launcher: no commit for 60 s; 931 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:46:17Z launcher: no commit for 60 s; 992 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:47:18Z launcher: no commit for 60 s; 1052 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:48:18Z launcher: no commit for 60 s; 1112 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:49:18Z launcher: no commit for 60 s; 1172 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:50:18Z launcher: no commit for 60 s; 1233 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:51:19Z launcher: no commit for 60 s; 1293 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:52:19Z launcher: no commit for 60 s; 1354 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:53:20Z launcher: no commit for 60 s; 1414 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:54:20Z launcher: no commit for 60 s; 1474 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:55:20Z launcher: no commit for 60 s; 1534 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:56:20Z launcher: no commit for 60 s; 1594 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:57:20Z launcher: no commit for 60 s; 1654 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:58:20Z launcher: no commit for 60 s; 1714 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
-- 2026-12-01T08:59:20Z launcher: no commit for 60 s; 1775 s elapsed. Files changed so far: docs/worker-notes/demand-fd066ff78c2043ccad8bd8c1ad842699.md.
+Implement the frozen-composition rocket row using the module contract and existing helpers.
+Write fixture replay and physical property tests first, and verify they fail before implementation.
+Keep the row changes limited to its module, test, and spec, plus this required worker record.
+Run focused tests and the declared gate; record any fixture discrepancy without changing fixtures.
