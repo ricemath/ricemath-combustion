@@ -9,10 +9,6 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Iterable
 
 TOKENS = re.compile(
     r'(?://[^\n]*|/\*|(?:br|r)(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)'
@@ -62,14 +58,9 @@ def doc_sections(source: str, code: str, start: int) -> set[str]:
             docs.append(text[3:].strip())
         elif text and (clean.strip() or not text.startswith("#[")):
             break
-    return headings(reversed(docs))
-
-
-def headings(lines: Iterable[str]) -> set[str]:
-    """Return required section headings outside fenced code examples."""
     sections = set()
     fence = ""
-    for text in lines:
+    for text in reversed(docs):
         if text.startswith(("```", "~~~")):
             marker = text[:3]
             if not fence:
@@ -99,23 +90,6 @@ def returns_result(signature: str) -> bool:
     return False
 
 
-def check_source(source: str, name: str) -> list[str]:
-    """Return location and missing-section diagnostics for public functions."""
-    code = code_only(source)
-    faults = []
-    for function in FUNCTION.finditer(code):
-        signature = code[function.end():]
-        required = ["# Usage", "# Examples", "# See also"]
-        if returns_result(signature):
-            required.append("# Errors")
-        sections = doc_sections(source, code, function.start())
-        missing = [section for section in required if section not in sections]
-        if missing:
-            line = source.count("\n", 0, function.start()) + 1
-            faults.append(f"{name}:{line}: {function.group(1)}: missing {', '.join(missing)}")
-    return faults
-
-
 def main() -> None:
     """Check src/**/*.rs and exit 1 when any public function lacks a section."""
     root = (
@@ -129,7 +103,18 @@ def main() -> None:
     faults = []
     for path in paths:
         source = path.read_text(encoding="utf-8")
-        faults.extend(check_source(source, path.relative_to(root).as_posix()))
+        name = path.relative_to(root).as_posix()
+        code = code_only(source)
+        for function in FUNCTION.finditer(code):
+            signature = code[function.end():]
+            required = ["# Usage", "# Examples", "# See also"]
+            if returns_result(signature):
+                required.append("# Errors")
+            sections = doc_sections(source, code, function.start())
+            missing = [section for section in required if section not in sections]
+            if missing:
+                line = source.count("\n", 0, function.start()) + 1
+                faults.append(f"{name}:{line}: {function.group(1)}: missing {', '.join(missing)}")
     for fault in faults:
         print(fault)
     if faults:
