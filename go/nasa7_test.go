@@ -36,6 +36,7 @@ func portNasaReplay[T Float](t *testing.T, kind string, rows, constructors int) 
 		failPart2(t, r.Rows != choose(suffix == "new", constructors, rows) || r.ErrorRows != choose(suffix == "new", constructors, 4), suffix, r)
 	}
 }
+
 func TestNasa7Replay(t *testing.T) {
 	portNasaReplay[float64](t, "nasa7", 76, 6)
 	portNasaReplay[float32](t, "nasa7", 76, 6)
@@ -45,6 +46,7 @@ func TestNasa7Replay(t *testing.T) {
 		portSpecies[float32](r[0])
 	}
 }
+
 func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 	r := raw(c.text("species"))
 	b := replayList[T](r[4])
@@ -71,6 +73,13 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 		_, err := NewNasa7(b[0], b[1], b[2], low, high)
 		return 0, err
 	}
+	return portNasa9New[T](c)
+}
+
+func portNasa9New[T Float](c replayCase) (T, error) {
+	r := raw(c.text("species"))
+	b, parts := replayList[T](r[4]), strings.Split(r[5], "|")
+	nan := T(math.NaN())
 	a := make([][9]T, len(parts))
 	for i, p := range parts {
 		a[i] = [9]T(replayList[T](p))
@@ -108,6 +117,7 @@ func nasaProperties(t *testing.T, s Thermo[float64], temps []float64) {
 		failPart2(t, math.Abs(dh-cp) > 1e-6*math.Abs(cp) || math.Abs(ds*v-cp) > 1e-6*math.Abs(cp) || math.Abs(g-(h-entropy)) > 1e-12*(math.Abs(h)+math.Abs(entropy)), v, cp, dh, ds, g)
 	}
 }
+
 func TestNasa7DerivativesAndContinuityF32AgreesWithF64(t *testing.T) {
 	for _, name := range []string{"X2", "Y2", "X2Y", "XY", "X", "Y", "Z2", "ZY"} {
 		s := portSpecies[float64](name)[0]
@@ -120,6 +130,7 @@ func TestNasa7DerivativesAndContinuityF32AgreesWithF64(t *testing.T) {
 		failPart2(t, math.Abs(a-b) >= 1e-5*math.Abs(b), v, a, b)
 	}
 }
+
 func TestNasa7IntervalChoiceAndChecksGIsHMinusSNewChecksInOrder(t *testing.T) {
 	low, high := [7]float64{1}, [7]float64{2}
 	s := replayMust(NewNasa7(200., 1000., 6000., low, high))
@@ -146,8 +157,11 @@ func TestNasa7IntervalChoiceAndChecksGIsHMinusSNewChecksInOrder(t *testing.T) {
 		l, h [7]float64
 		name string
 	}{
-		{[3]float64{0, 0, 0}, bad, bad, "t_low"}, {[3]float64{1, 1, 1}, bad, bad, "t_mid"}, {[3]float64{1, 2, 2}, bad, bad, "t_high"},
-		{[3]float64{1, 2, 3}, bad, bad, "low"}, {[3]float64{1, 2, 3}, low, bad, "high"},
+		{[3]float64{0, 0, 0}, bad, bad, "t_low"},
+		{[3]float64{1, 1, 1}, bad, bad, "t_mid"},
+		{[3]float64{1, 2, 2}, bad, bad, "t_high"},
+		{[3]float64{1, 2, 3}, bad, bad, "low"},
+		{[3]float64{1, 2, 3}, low, bad, "high"},
 	} {
 		_, e := NewNasa7(tc.b[0], tc.b[1], tc.b[2], tc.l, tc.h)
 		failPart2(t, !replayError("InvalidInput:"+tc.name, e), tc, e)

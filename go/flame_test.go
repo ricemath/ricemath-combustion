@@ -33,6 +33,7 @@ func flameRow[T Float](c replayCase) (T, error) {
 		return PreheatTemperatureHp(s, r, p, num("t_flame"))
 	}
 }
+
 func flameReplay[T Float](t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -72,10 +73,12 @@ func flameReplay[T Float](t *testing.T) {
 		t.Logf("%s: rows=%d errors=%d", file, rows, errs)
 	}
 }
+
 func TestCjDetonationFlameTemperatureHpFlameTemperatureUvExplosionPressureRatioMixtureURReplay(t *testing.T) {
 	flameReplay[float64](t)
 	flameReplay[float32](t)
 }
+
 func flameLossProperty[T Float](t *testing.T, c replayCase, y T) {
 	s := portSpecies[T](c.text("species"))
 	r, p := replayList[T](c.text("reactants")), replayList[T](c.text("products"))
@@ -88,7 +91,7 @@ func flameLossProperty[T Float](t *testing.T, c replayCase, y T) {
 		zero := replayMust(FlameTemperatureHpLoss(s, r, tr, p, T(0)))
 		ad := replayMust(FlameTemperatureHp(s, r, tr, p))
 		more := replayMust(FlameTemperatureHpLoss(s, r, tr, p, loss*T(1.1)))
-		failPart2(t, zero != ad || !(more < y && y < zero), c, zero, ad, more)
+		failPart2(t, zero != ad || more >= y || y >= zero, c, zero, ad, more)
 	}
 }
 
@@ -106,13 +109,18 @@ func TestCjDetonationZeroHeatAndMonotoneInHeatInputChecksInOrder(t *testing.T) {
 		g, q float64
 		want string
 	}{
-		{math.NaN(), math.NaN(), "InvalidInput:gamma"}, {1, 1, "InvalidInput:gamma"}, {math.Inf(1), 1, "InvalidInput:gamma"},
-		{1.4, -1e-300, "InvalidInput:q_rt"}, {1.4, math.NaN(), "InvalidInput:q_rt"}, {1.4, math.MaxFloat64, "NoSolution"},
+		{math.NaN(), math.NaN(), "InvalidInput:gamma"},
+		{1, 1, "InvalidInput:gamma"},
+		{math.Inf(1), 1, "InvalidInput:gamma"},
+		{1.4, -1e-300, "InvalidInput:q_rt"},
+		{1.4, math.NaN(), "InvalidInput:q_rt"},
+		{1.4, math.MaxFloat64, "NoSolution"},
 	} {
 		_, e := CjDetonation(tc.g, tc.q)
 		failPart2(t, !replayError(tc.want, e), tc, e)
 	}
 }
+
 func TestMixtureURInternalEnergyOperationOrderFlameTemperatureHpEnergyConservation(t *testing.T) {
 	s := portSpecies[float64]("X2,Y2,X2Y")
 	for _, v := range []float64{350, 1800, 4200} {
@@ -134,6 +142,7 @@ func TestMixtureURInternalEnergyOperationOrderFlameTemperatureHpEnergyConservati
 		}
 	}
 }
+
 func TestFlameTemperatureHpFlameTemperatureUvValidationOrderAndSearchBoundaries(t *testing.T) {
 	s := portSpecies[float64]("X2,Y2,X2Y")
 	r, p := []float64{2, 1, 0}, []float64{0, 0, 2}
@@ -167,6 +176,7 @@ func TestFlameTemperatureHpFlameTemperatureUvValidationOrderAndSearchBoundaries(
 		failPart2(t, !replayError(choose(len(n) == 3 && n[0] == 2, "InvalidInput:t", "InvalidInput:n"), e), n, e)
 	}
 }
+
 func TestFlameTemperatureHpLossValidationAndBoundaries(t *testing.T) {
 	s := portSpecies[float64]("X2,Y2,X2Y")
 	r, p := []float64{2, 1, 0}, []float64{0, 0, 2}
@@ -176,8 +186,13 @@ func TestFlameTemperatureHpLossValidationAndBoundaries(t *testing.T) {
 		v, loss float64
 		want    string
 	}{
-		{nil, nil, nan, nan, "InvalidInput:reactants"}, {r, nil, nan, nan, "InvalidInput:t_reactants"}, {r, nil, 300, nan, "InvalidInput:products"},
-		{r, p, 300, nan, "InvalidInput:heat_loss_r"}, {r, p, 300, math.Inf(1), "InvalidInput:heat_loss_r"}, {r, p, 300, math.Inf(-1), "InvalidInput:heat_loss_r"}, {r, p, 300, 1e9, "NoSolution"},
+		{nil, nil, nan, nan, "InvalidInput:reactants"},
+		{r, nil, nan, nan, "InvalidInput:t_reactants"},
+		{r, nil, 300, nan, "InvalidInput:products"},
+		{r, p, 300, nan, "InvalidInput:heat_loss_r"},
+		{r, p, 300, math.Inf(1), "InvalidInput:heat_loss_r"},
+		{r, p, 300, math.Inf(-1), "InvalidInput:heat_loss_r"},
+		{r, p, 300, 1e9, "NoSolution"},
 	} {
 		_, e := FlameTemperatureHpLoss(s, tc.r, tc.v, tc.p, tc.loss)
 		failPart2(t, !replayError(tc.want, e), tc, e)
