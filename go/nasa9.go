@@ -1,5 +1,7 @@
 package combustion
 
+import "cmp"
+
 // Nasa9 holds caller-supplied cp/R = a1/t^2+a2/t+a3+...+a7*t^4
 // in one to three K intervals. Construction returns InvalidInputError;
 // dimensionless property evaluation may also return OutOfRangeError.
@@ -15,11 +17,8 @@ type Nasa9[T Float] struct {
 func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 	var s Nasa9[T]
 	count := len(coefficients)
-	if count < 1 || count > 3 {
-		return s, &InvalidInputError{"t", "must have 1 to 3 intervals"}
-	}
-	if len(bounds) != count+1 {
-		return s, &InvalidInputError{"t", "must have one more bound than intervals"}
+	if e := cmp.Or(inputUnless(count >= 1 && count <= 3, "t", "must have 1 to 3 intervals"), inputUnless(len(bounds) == count+1, "t", "must have one more bound than intervals")); e != nil {
+		return s, e
 	}
 	for _, v := range bounds {
 		if !isFinite(v) {
@@ -49,51 +48,36 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 func (s Nasa9[T]) TRange() (T, T) { return s.bounds[0], s.bounds[s.count] }
 
 func (s Nasa9[T]) coefficients(t T) ([9]T, error) {
-	lo, hi := s.TRange()
-	if e := checkTemperature("t", t, lo, hi); e != nil {
-		return [9]T{}, e
+	i := 0
+	for i < s.count-1 && t > s.bounds[i+1] {
+		i++
 	}
-	for i := 0; i < s.count; i++ {
-		if t <= s.bounds[i+1] {
-			return s.a[i], nil
-		}
-	}
-	return [9]T{}, &OutOfRangeError{"t"}
+	return s.a[i], checkTemperature("t", t, s.bounds[0], s.bounds[s.count])
 }
 
-// CpR returns cp/R = a1/t^2+a2/t+a3+t*(a4+t*(a5+t*(a6+t*a7))), dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// CpR returns cp/R = a1/t^2+a2/t+a3+t*(a4+t*(a5+t*(a6+t*a7))), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) CpR(t T) (T, error) {
 	a, e := s.coefficients(t)
 	return a[0]/(t*t) + a[1]/t + a[2] + T(t*(a[3]+T(t*(a[4]+T(t*(a[5]+T(t*a[6]))))))), e
 }
 
-// HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[5]/4 + T(t*a[6])/5
-	p = a[4]/3 + T(t*p)
-	p = a[3]/2 + T(t*p)
+	p := a[3]/2 + T(t*(a[4]/3+T(t*(a[5]/4+T(t*a[6])/5))))
 	return -a[0]/(t*t) + T(a[1]*ln(t))/t + a[2] + T(t*p) + a[7]/t, e
 }
 
-// SR returns s/R = integral(cp/(R*t) dt), dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) SR(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[5]/3 + T(t*a[6])/4
-	p = a[4]/2 + T(t*p)
-	p = a[3] + T(t*p)
+	p := a[3] + T(t*(a[4]/2+T(t*(a[5]/3+T(t*a[6])/4))))
 	return -a[0]/(2*(t*t)) - a[1]/t + T(a[2]*ln(t)) + T(t*p) + a[8], e
 }
 
-// GRt returns g/(R*t) = HRt-SR in its combined nine-term form, dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// GRt returns g/(R*t) = HRt-SR in its combined nine-term form, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) GRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[5]/12 + T(t*a[6])/20
-	p = a[4]/6 + T(t*p)
-	p = a[3]/2 + T(t*p)
+	p := a[3]/2 + T(t*(a[4]/6+T(t*(a[5]/12+T(t*a[6])/20))))
 	return -a[0]/(2*(t*t)) + T(a[1]*(1+ln(t)))/t + T(a[2]*(1-ln(t))) - T(t*p) + a[7]/t - a[8], e
 }

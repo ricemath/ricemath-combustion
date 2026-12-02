@@ -39,40 +39,30 @@ func (s Nasa7[T]) coefficients(t T) ([7]T, error) {
 	return choose(t <= s.tMid, s.low, s.high), checkTemperature("t", t, s.tLow, s.tHigh)
 }
 
-// CpR returns cp/R = a1+t*(a2+t*(a3+t*(a4+t*a5))), dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// CpR returns cp/R = a1+t*(a2+t*(a3+t*(a4+t*a5))), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) CpR(t T) (T, error) {
 	a, e := s.coefficients(t)
 	return a[0] + T(t*(a[1]+T(t*(a[2]+T(t*(a[3]+T(t*a[4]))))))), e
 }
 
-// HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3]/4 + T(t*(a[4]/5))
-	p = a[2]/3 + T(t*p)
-	p = a[1]/2 + T(t*p)
+	p := a[1]/2 + T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5))))))
 	p = a[0] + T(t*p)
 	return p + a[5]/t, e
 }
 
-// SR returns s/R = integral(cp/(R*t) dt), dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) SR(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3]/3 + T(t*(a[4]/4))
-	p = a[2]/2 + T(t*p)
-	p = a[1] + T(t*p)
+	p := a[1] + T(t*(a[2]/2+T(t*(a[3]/3+T(t*(a[4]/4))))))
 	return T(a[0]*ln(t)) + T(t*p) + a[6], e
 }
 
-// GRt returns g/(R*t) = h/(R*t)-s/R using a combined polynomial, dimensionless.
-// Errors: InvalidInputError then OutOfRangeError, both naming t.
+// GRt returns g/(R*t) = h/(R*t)-s/R using a combined polynomial, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) GRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3]/12 + T(t*(a[4]/20))
-	p = a[2]/6 + T(t*p)
-	p = a[1]/2 + T(t*p)
+	p := a[1]/2 + T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20))))))
 	return T(a[0]*(1-ln(t))) - T(t*p) + a[5]/t - a[6], e
 }
