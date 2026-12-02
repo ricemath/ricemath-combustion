@@ -4,3 +4,4 @@ Generate independent reference data, implement the functions, and run the focuse
 Keep fixture and shared code unchanged; record progress and any blockers here.
 Generated O/S/X reference data successfully; added both-type replay, round-trip, validation, and boundary tests. Focused test fails because the two requested functions do not yet exist; implement them next.
 Implemented both balances with the prescribed checks and root solver. All three focused tests pass, including f32/f64 fixture bounds and properties; formatting and full gate are next.
+Gate found missing See-also documentation, now added. Removed duplicate heat-loss reference rows and fixed generator lint findings without weakening lint rules; rerun the focused tests and gate.
