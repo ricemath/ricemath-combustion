@@ -49,20 +49,17 @@ func (s Nasa7[T]) CpR(t T) (T, error) {
 func (s Nasa7[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
 	p := a[1]/2 + T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5))))))
-	p = a[0] + T(t*p)
-	return p + a[5]/t, e
+	return a[0] + T(t*p) + a[5]/t, e
 }
 
 // SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) SR(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[1] + T(t*(a[2]/2+T(t*(a[3]/3+T(t*(a[4]/4))))))
-	return T(a[0]*ln(t)) + T(t*p) + a[6], e
+	return T(a[0]*ln(t)) + T(t*(a[1]+T(t*(a[2]/2+T(t*(a[3]/3+T(t*(a[4]/4)))))))) + a[6], e
 }
 
 // GRt returns g/(R*t) = h/(R*t)-s/R using a combined polynomial, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) GRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[1]/2 + T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20))))))
-	return T(a[0]*(1-ln(t))) - T(t*p) + a[5]/t - a[6], e
+	return T(a[0]*(1-ln(t))) - T(t*(a[1]/2+T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20)))))))) + a[5]/t - a[6], e
 }
