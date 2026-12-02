@@ -196,3 +196,84 @@ pub fn explosion_pressure_ratio<T: Float>(
     check_positive("t_products", t_products)?;
     Ok(n_products * t_products / (n_reactants * t_reactants))
 }
+
+/// Constant-pressure flame temperature in K with heat loss:
+/// `H_products(t)/R = H_reactants(t_reactants)/R - heat_loss_r`.
+///
+/// # Usage
+/// `reactants`, `products`: moles in species order, finite and >= 0 with positive finite sums.
+/// `t_reactants`: K in the common species range. `heat_loss_r`: finite heat removed divided
+/// by `R`, in mol K; a negative value adds heat. Products stay fixed; balance elements externally.
+/// Uses the common-range root solver; zero loss agrees with [`flame_temperature_hp`] bit for bit.
+///
+/// # Errors
+/// Checks in order: `"reactants"`, common range, `"t_reactants"`, `"products"`, `"heat_loss_r"`.
+/// Invalid inputs give [`Error::InvalidInput`], out-of-range temperature [`Error::OutOfRange`].
+/// Disjoint ranges/unreachable targets: [`Error::NoSolution`]; 200 iterations: [`Error::NoConvergence`].
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::{Nasa7, flame::flame_temperature_hp_loss};
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
+/// assert!(flame_temperature_hp_loss(&sp, &[1.0], 400.0, &[1.0], 350.0).unwrap() < 400.0);
+/// ```
+///
+/// # See also
+/// - [`preheat_temperature_hp`]: solve for the reactant temperature instead.
+pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    t_reactants: T,
+    products: &[T],
+    heat_loss_r: T,
+) -> Result<T, Error> {
+    check_moles("reactants", thermo.len(), reactants)?;
+    let (lo, hi) = common_range(thermo).ok_or(Error::NoSolution {
+        reason: "the temperature ranges of the species do not overlap",
+    })?;
+    check_temperature("t_reactants", t_reactants, (lo, hi))?;
+    check_moles("products", thermo.len(), products)?;
+    crate::error::check_finite("heat_loss_r", heat_loss_r)?;
+    let target = mixture_h_r(thermo, reactants, t_reactants)? - heat_loss_r;
+    root(|t| Ok(mixture_h_r(thermo, products, t)? - target), lo, hi)
+}
+
+/// Reactant preheat temperature in K for a wanted constant-pressure flame temperature:
+/// `H_reactants(t) = H_products(t_flame)`.
+///
+/// # Usage
+/// `reactants`, `products`: moles in species order, finite and >= 0 with positive finite sums.
+/// `t_flame`: K in every species range. Compositions stay fixed; balance elements externally.
+/// Computes product enthalpy, then searches the common range for the reactant temperature.
+///
+/// # Errors
+/// Checks in order: `"reactants"`, `"products"`, common range, `"t_flame"`.
+/// Invalid inputs give [`Error::InvalidInput`], out-of-range temperature [`Error::OutOfRange`].
+/// Disjoint ranges/unreachable targets: [`Error::NoSolution`]; 200 iterations: [`Error::NoConvergence`].
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::{Nasa7, flame::preheat_temperature_hp};
+/// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
+/// assert!((preheat_temperature_hp(&sp, &[1.0], &[1.0], 400.0).unwrap() - 400.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+/// - [`flame_temperature_hp_loss`]: include heat removal.
+pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    products: &[T],
+    t_flame: T,
+) -> Result<T, Error> {
+    check_moles("reactants", thermo.len(), reactants)?;
+    check_moles("products", thermo.len(), products)?;
+    let (lo, hi) = common_range(thermo).ok_or(Error::NoSolution {
+        reason: "the temperature ranges of the species do not overlap",
+    })?;
+    check_temperature("t_flame", t_flame, (lo, hi))?;
+    let target = mixture_h_r(thermo, products, t_flame)?;
+    root(|t| Ok(mixture_h_r(thermo, reactants, t)? - target), lo, hi)
+}

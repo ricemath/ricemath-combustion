@@ -1,0 +1,28 @@
+# Spec of the fixed-composition heat-loss and preheat balances.
+name: flameloss
+module: flame
+status: implemented
+row: FLAME-HEAT-LOSS-AND-PREHEAT
+items: [flame_temperature_hp_loss, preheat_temperature_hp]
+signatures: |
+  pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T], heat_loss_r: T) -> Result<T, Error>
+  pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], products: &[T], t_flame: T) -> Result<T, Error>
+summary: "constant-pressure flame temperature with heat loss and preheat for a wanted flame temperature"
+fixture: ../data/flameloss.tsv flame_temperature_hp_loss preheat_temperature_hp
+formula: "H_products(T)/R = H_reactants(t_reactants)/R - heat_loss_r; H_reactants(T) = H_products(t_flame)"
+range_note: "loss checks reactants, common range, t_reactants, products, finite heat_loss_r; preheat checks reactants, products, common range, t_flame; roots on the common range; NoSolution for unreachable targets"
+citations:
+  - source: "Turns, S. R., An Introduction to Combustion (book; flame energy balance)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits; secant roots checked by bisection to 1e-30 relative; bound 32 eps (t + enthalpy rounding scale / Cp)"
+    test: tests/flameloss.rs
+  - route: X
+    what: "scipy brentq with an independent float64 polynomial enthalpy"
+    test: tests/flameloss.rs
+  - route: P
+    what: "zero loss agrees bit for bit; preheat round trips; more loss lowers temperature; validation order, endpoint roots, heat addition, and error rows"
+    test: tests/flameloss.rs
+types: [f32, f64]
