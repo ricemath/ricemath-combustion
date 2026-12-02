@@ -14,3 +14,4 @@ Gate passed no_std tests, warning-free docs and microcontroller build; Go build/
 Gate reached Go staticcheck but its default cache was read-only; rerunning the unchanged gate with XDG cache in /tmp and preserving the existing Go build cache.
 Rerun continues with writable tool caches; focused race tests and all requested replay/property coverage remain green. No code changes after validation extraction.
 Gate Go formatting, build, vet and linters passed with zero issues; full race suite passed. Cross builds are the remaining gate stage.
+Complete: all 14 APIs and every requested Rust test port are present; focused race tests and full tools/gate.sh passed, ending GATE GREEN. Only four Go files and these required notes changed; no git writes were run.
