@@ -27,7 +27,7 @@ func gammaReplay[T Float](t *testing.T) {
 		{"area_ratio_from_mach", choose(is32[T](), 40, 41), 1, func(c replayCase) (T, error) { return AreaRatioFromMach(num(c, "gamma"), num(c, "mach")) }},
 		{"pressure_ratio_from_mach", choose(is32[T](), 40, 41), 1, func(c replayCase) (T, error) { return PressureRatioFromMach(num(c, "gamma"), num(c, "mach")) }},
 		{"mach_from_area_ratio", 56, 1, func(c replayCase) (T, error) {
-			return MachFromAreaRatio(num(c, "gamma"), num(c, "area_ratio"), c.text("supersonic") == "true")
+			return MachFromAreaRatio(num(c, "gamma"), num(c, "area_ratio"), c.text("supersonic") == "1")
 		}},
 	}
 	for _, tc := range cases {
