@@ -6,15 +6,16 @@ import argparse
 import importlib
 import pathlib
 import platform
-from typing import Any
 
 import numpy as np
+
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 fsolve = importlib.import_module("scipy.optimize").fsolve
+mpf = mp.mpf
 
 
-def shock(g: Any, m: Any) -> tuple[Any, ...]:
+def shock(g: mpf, m: mpf) -> tuple[mpf, ...]:
     """Route O: perfect-gas jump relations at 40 decimal digits."""
     gm, gp, d = g - 1, g + 1, (m - 1) * (m + 1)
     p, r = 1 + 2 * g / gp * d, 1 + 2 * d / (gp + gm * d)
