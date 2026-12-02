@@ -1,0 +1,68 @@
+package combustion
+
+import (
+	"math"
+	"slices"
+	"testing"
+
+	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+)
+
+func flameRow[T Float](c replayCase) (T, error) {
+	num := func(k string) T { return T(replayNum(c.text(k))) }
+	if c[0] == "cj_detonation" {
+		v, e := CjDetonation(num("gamma"), num("q_rt"))
+		return replayValue(e, func() T { return v[slices.Index([]string{"m", "p", "rho", "t"}, c[4])] })
+	}
+	if c[0] == "mixture_u_r" {
+		return MixtureUR(portSpecies[T](c.text("species")), replayList[T](c.text("n")), num("t"))
+	}
+	r, p := replayList[T](c.text("reactants")), replayList[T](c.text("products"))
+	if c[0] == "explosion_pressure_ratio" {
+		return ExplosionPressureRatio(r, num("t_reactants"), p, num("t_products"))
+	}
+	s := portSpecies[T](c.text("species"))
+	switch c[0] {
+	case "flame_temperature_hp":
+		return FlameTemperatureHp(s, r, num("t_reactants"), p)
+	case "flame_temperature_uv":
+		return FlameTemperatureUv(s, r, num("t_reactants"), p)
+	case "flame_temperature_hp_loss":
+		return FlameTemperatureHpLoss(s, r, num("t_reactants"), p, num("heat_loss_r"))
+	default:
+		return PreheatTemperatureHp(s, r, p, num("t_flame"))
+	}
+}
+
+func flameReplay[T Float](t *testing.T) {
+	for name, rows := range map[string]int{"mixture_u_r": 9, "flame_temperature_hp": 10, "flame_temperature_uv": 9, "explosion_pressure_ratio": 9} {
+		r := replay[T](t, name, flameRow[T])
+		failPart2(t, r.Rows != rows, name, r)
+	}
+	for _, name := range []string{"cjdetonation", "flameloss"} {
+		file := name + choose(is32[T](), "_f32", "") + ".tsv"
+		rows, errs := 0, 0
+		for _, r := range replayMust(fixture.Read("../tests/data/" + file)).Rows {
+			rows++
+			y, e := flameRow[T](replayCase(r))
+			if r[5] != "-" {
+				errs++
+				failPart2(t, !replayError(r[5], e), r, e)
+				continue
+			}
+			o := replayNum(r[6])
+			bound := replayNum(r[10]) * float64(epsilon[T]()) * replayNum(r[9])
+			failPart2(t, e != nil || isNan(y) || math.Abs(float64(y)-o) > bound, r, y, e)
+			if r[11] != "-" {
+				failPart2(t, math.Abs(replayNum(r[11])-o) > choose(name == "cjdetonation", 1e-8, 1e-6)*math.Abs(o), r)
+			}
+		}
+		failPart2(t, rows != choose(name == "cjdetonation", 76, 11) || errs != choose(name == "cjdetonation", 4, 3), file, rows, errs)
+		t.Logf("%s: rows=%d errors=%d", file, rows, errs)
+	}
+}
+
+func TestCjDetonationFlameTemperatureHpFlameTemperatureUvExplosionPressureRatioMixtureURReplay(t *testing.T) {
+	flameReplay[float64](t)
+	flameReplay[float32](t)
+}
