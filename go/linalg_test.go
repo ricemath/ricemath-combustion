@@ -3,6 +3,7 @@ package combustion
 import (
 	"errors"
 	"math"
+	"slices"
 	"testing"
 )
 
@@ -29,9 +30,7 @@ func TestSolveDenseResidualAndRowOrder(t *testing.T) {
 	p := []float64{.5, 1, 6, 4, 1, .5, 1, 5, 1}
 	y := []float64{3, 1, 2}
 	failPart2(t, SolveDense(3, p, y) != nil, "permutation")
-	for i := range x {
-		failPart2(t, math.Abs(x[i]-y[i]) >= 1e-15, x, y)
-	}
+	failPart2(t, !slices.EqualFunc(x, y, func(a, b float64) bool { return abs(a-b) < 1e-15 }), x, y)
 }
 
 func TestSolveDensePivotingAndErrors(t *testing.T) {

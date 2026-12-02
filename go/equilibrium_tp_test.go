@@ -1,8 +1,9 @@
 package combustion
 
 import (
-	"errors"
 	"fmt"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -42,16 +43,10 @@ func TestEquilibriumTpBalanceStartsAndSpeciesOrder(t *testing.T) {
 		failPart2(t, it > 3, it)
 		ones, _ := tpSolve(t, tpNames, temp, []float64{1, 1, 1, 1, 1, 1})
 		back, _ := tpSolve(t, rev, temp, make([]float64, 6))
+		slices.Reverse(back)
 		for k, values := range [][]float64{warm, ones, back} {
-			rel := []float64{1e-10, 1e-9, 1e-10}[k]
-			for j, a := range cold {
-				index := j
-				if k == 2 {
-					index = 5 - j
-				}
-				b := values[index]
-				failPart2(t, abs(a-b) > rel*max(abs(a), abs(b)), a, b)
-			}
+			rel := choose(k == 1, 1e-9, 1e-10)
+			failPart2(t, !slices.EqualFunc(cold, values, func(a, b float64) bool { return abs(a-b) <= rel*max(abs(a), abs(b)) }), cold, values)
 		}
 	}
 }
@@ -67,16 +62,12 @@ func finishingLimit[T Float](t *testing.T) {
 	failPart2(t, err != nil, err)
 	n, work := []T{1}, make([]T, EquilibriumWorkLen(1, 1))
 	o := DefaultOptions[T]()
-	for limit := uint32(1); limit <= 2; limit++ {
-		n[0], o.MaxIter = 1, limit
-		r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
-		if limit == 1 {
-			var nc *NoConvergenceError
-			failPart2(t, !errors.As(err, &nc) || nc.Iterations != 1, err)
-		} else {
-			failPart2(t, err != nil || r.Iterations != 2 || r.NTotal != 1 || n[0] != 1, r, err, n)
-		}
-	}
+	o.MaxIter = 1
+	_, err = EquilibriumTp(s, T(1500), T(1), o, n, work)
+	failPart2(t, !reflect.DeepEqual(err, &NoConvergenceError{1}), err)
+	n[0], o.MaxIter = 1, 2
+	r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
+	failPart2(t, err != nil || r != NewEquilibrium(T(1500), T(1), 2) || n[0] != 1, r, err, n)
 }
 
 type replayCapture struct{ messages []string }
@@ -90,15 +81,11 @@ func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
 	capture := &replayCapture{}
 	replayTP[float64](capture, func(s System[float64], temp, p float64, o Options[float64], n, work []float64) (Equilibrium[float64], error) {
 		r, err := EquilibriumTp(s, temp, p, o, n, work)
-		for j := range n {
-			n[j] *= 1 + 1e-6
-		}
+		writeValues(n, func(j int) float64 { return n[j] * (1 + 1e-6) })
 		r.NTotal *= 1 + 1e-6
 		return r, err
 	})
 	replay[float64](capture, "absent", func(replayCase) (float64, error) { return 0, nil })
 	failPart2(t, len(capture.messages) != 2, capture.messages)
-	for _, msg := range capture.messages {
-		failPart2(t, !strings.HasPrefix(msg, "failed rows"), msg)
-	}
+	failPart2(t, slices.ContainsFunc(capture.messages, func(msg string) bool { return !strings.HasPrefix(msg, "failed rows") }), capture.messages)
 }
