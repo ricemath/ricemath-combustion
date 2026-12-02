@@ -1,11 +1,12 @@
+// Absolute value is exact and sqrt is correctly rounded, also after conversion to float32,
+// matching the corresponding libm results. The other math wrappers use algorithms
+// different from Rust libm; float32 inputs are evaluated in float64 then rounded.
+// They agree within fixture tolerances, without a bit-for-bit libm guarantee.
+
 package combustion
 
 import "math"
 
-// Abs is exact and sqrt is correctly rounded, also after conversion to float32,
-// matching the corresponding libm results. The other math wrappers use algorithms
-// different from Rust libm; float32 inputs are evaluated in float64 then rounded.
-// They agree within fixture tolerances, without a bit-for-bit libm guarantee.
 func is32[T Float]() bool { return T(1+0x1p-30) == 1 }
 
 func epsilon[T Float]() T {
