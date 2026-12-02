@@ -2,3 +2,4 @@ Port reaction and frozen rocket APIs into four Go files, preserving Rust validat
 Write failing Go tests first, then fixture replays and identity checks for both float types.
 Run focused race tests and the declared gate; keep fixtures and existing Go files unchanged.
 - 2026-12-02T20:31:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-eb73b11c24b24da79f6e5b7e9d0ffb64.md.
+Read Rust methods, validation tests, replay helper and gate; wrote table-driven replay and property tests before implementation.
