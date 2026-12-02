@@ -11,6 +11,13 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
+func failPart2(t *testing.T, failed bool, detail ...any) {
+	t.Helper()
+	if failed {
+		t.Fatal(detail...)
+	}
+}
+
 func invalidPart2(t *testing.T, err error, name, reason string) {
 	t.Helper()
 	var input *InvalidInputError
@@ -24,9 +31,7 @@ func TestOptionsDefaultsAndChecks(t *testing.T) { optionsPart2[float64](t); opti
 func optionsPart2[T Float](t *testing.T) {
 	t.Helper()
 	o := DefaultOptions[T]()
-	if o.Tol != sqrt(epsilon[T]()) || o.MaxIter != 200 || o.Validate() != nil {
-		t.Fatal(o)
-	}
+	failPart2(t, o.Tol != sqrt(epsilon[T]()) || o.MaxIter != 200 || o.Validate() != nil, o)
 	for _, bad := range []T{0, -1, 1, T(math.NaN()), T(math.Inf(1))} {
 		invalidPart2(t, (Options[T]{Tol: bad}).Validate(), "tol", "must be finite, greater than 0 and less than 1")
 	}
@@ -36,16 +41,10 @@ func optionsPart2[T Float](t *testing.T) {
 
 func TestEquilibriumRocketConstructors(t *testing.T) {
 	e := NewEquilibrium(3000.0, 2.5, 7)
-	if e.T != 3000 || e.NTotal != 2.5 || e.Iterations != 7 {
-		t.Fatal(e)
-	}
+	failPart2(t, e.T != 3000 || e.NTotal != 2.5 || e.Iterations != 7, e)
 	r := RocketFromArray([9]float32{1, 2, 3, 4, 5, 6, 7, 8, 9})
-	if r != (Rocket[float32]{1, 2, 3, 4, 5, 6, 7, 8, 9}) {
-		t.Fatal(r)
-	}
-	if !math.IsNaN(NewEquilibrium(math.NaN(), -1.0, 0).T) {
-		t.Fatal("constructor checked fields")
-	}
+	failPart2(t, r != (Rocket[float32]{1, 2, 3, 4, 5, 6, 7, 8, 9}), r)
+	failPart2(t, !math.IsNaN(NewEquilibrium(math.NaN(), -1.0, 0).T), "constructor checked fields")
 }
 
 type rangePart2[T Float] struct{ lo, hi T }
@@ -93,17 +92,11 @@ func TestThermoRangesAndFloatHelpers(t *testing.T) {
 
 func floatPart2[T Float](t *testing.T) {
 	t.Helper()
-	if epsilon[T]() != T(math.Nextafter32(1, 2)-1) && epsilon[T]() != T(math.Nextafter(1, 2)-1) {
-		t.Fatal("precision")
-	}
+	failPart2(t, epsilon[T]() != T(math.Nextafter32(1, 2)-1) && epsilon[T]() != T(math.Nextafter(1, 2)-1), "precision")
 	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {exp_m1(T(0)), 0}, {ln(T(1)), 0}, {ln_1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
-		if tc.got != tc.want {
-			t.Fatal(tc)
-		}
+		failPart2(t, tc.got != tc.want, tc)
 	}
-	if !isNan(T(math.NaN())) || isFinite(T(math.Inf(1))) || math.Signbit(float64(abs(T(math.Copysign(0, -1))))) {
-		t.Fatal("flags")
-	}
+	failPart2(t, !isNan(T(math.NaN())) || isFinite(T(math.Inf(1))) || math.Signbit(float64(abs(T(math.Copysign(0, -1))))), "flags")
 	if err := checkFinite("h_r", T(-3)); err != nil {
 		t.Fatal(err)
 	}
@@ -120,27 +113,21 @@ func temperaturePart2[T Float](t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if !errors.Is(checkTemperature("t", T(199), T(200), T(6000)), ErrOutOfRange) {
-		t.Fatal("range")
-	}
+	failPart2(t, !errors.Is(checkTemperature("t", T(199), T(200), T(6000)), ErrOutOfRange), "range")
 	sp := []Thermo[T]{rangePart2[T]{200, 6000}, rangePart2[T]{300, 5000}}
 	lo, hi, ok := commonRange(sp)
-	if !ok || lo != 300 || hi != 5000 {
-		t.Fatal("intersection")
-	}
+	failPart2(t, !ok || lo != 300 || hi != 5000, "intersection")
 	for _, sp := range [][]Thermo[T]{nil, {rangePart2[T]{200, 300}, rangePart2[T]{300, 500}}} {
 		if _, _, ok := commonRange(sp); ok {
 			t.Fatal("empty intersection")
 		}
 	}
 	total, err := checkMoles("n", 3, []T{0, 1, 0.5})
-	if err != nil || total != 1.5 {
-		t.Fatal(total, err)
-	}
+	failPart2(t, err != nil || total != 1.5, total, err)
 	for _, tc := range []struct {
 		n      []T
 		reason string
-	}{{[]T{1}, "must have one value for each species"}, {[]T{1, -0.5}, "each value must be finite and at least 0"}, {[]T{0, 0}, "the sum must be finite and greater than 0"}, {[]T{T(math.MaxFloat32), T(math.Inf(1))}, "each value must be finite and at least 0"}} {
+	}{{[]T{1}, "must have one value for each species"}, {[]T{1, -0.5}, "each value must be finite and at least 0"}, {[]T{0, 0}, "the sum must be finite and greater than 0"}, {[]T{T(math.NaN()), 1}, "each value must be finite and at least 0"}} {
 		_, err := checkMoles("n", 2, tc.n)
 		invalidPart2(t, err, "n", tc.reason)
 	}
@@ -154,9 +141,7 @@ func TestEquilibriumRocketFixtureReplay(t *testing.T) {
 func replayPart2[T Float](t *testing.T, file string) {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	failPart2(t, err != nil, err)
 	fields := []string{"t_chamber", "t_throat", "pt_pc", "t_exit", "velocity_exit", "area_ratio", "cstar", "cf", "isp_vacuum"}
 	count := 0
 	for _, row := range table.Rows {
@@ -165,15 +150,11 @@ func replayPart2[T Float](t *testing.T, file string) {
 			continue
 		}
 		v, ok, err := fixture.Float(row[table.Col("o")])
-		if err != nil || !ok {
-			t.Fatal(row, err)
-		}
+		failPart2(t, err != nil || !ok, row, err)
 		want := T(v)
 		if strings.HasPrefix(fn, "equilibrium_") && (index == "t" || index == "n_total") {
 			e := NewEquilibrium(want, want, 7)
-			if e.T != want || e.NTotal != want || e.Iterations != 7 {
-				t.Fatal(row, e)
-			}
+			failPart2(t, e.T != want || e.NTotal != want || e.Iterations != 7, row, e)
 			count++
 		}
 		i := slices.Index(fields, index)
@@ -184,13 +165,9 @@ func replayPart2[T Float](t *testing.T, file string) {
 		values[i] = want
 		r := RocketFromArray(values)
 		got := [9]T{r.TChamber, r.TThroat, r.PtPc, r.TExit, r.VelocityExit, r.AreaRatio, r.Cstar, r.Cf, r.IspVacuum}
-		if got != values {
-			t.Fatal(row, r)
-		}
+		failPart2(t, got != values, row, r)
 		count++
 	}
-	if count == 0 {
-		t.Fatal("no fixture outputs replayed")
-	}
+	failPart2(t, count == 0, "no fixture outputs replayed")
 	t.Logf("%s: %d equilibrium and rocket result fields replayed", file, count)
 }
