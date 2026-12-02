@@ -50,9 +50,7 @@ func RocketShifting[T Float](system System[T], molarMass []T, hR, pcRatio, pcPe 
 	}
 	cstar := nt * gas * tt / (pt * mass * ut)
 	areaRatio := (pt * ut / (nt * tt)) / (pe * ue / (ne * te))
-	cf := ue / cstar
-	ispVacuum := ue + T(ne*gas*te/(mass*ue))
-	return RocketFromArray([9]T{chamber.T, tt, pt, te, ue, areaRatio, cstar, cf, ispVacuum}), nil
+	return RocketFromArray([9]T{chamber.T, tt, pt, te, ue, areaRatio, cstar, ue / cstar, ue + T(ne*gas*te/(mass*ue))}), nil
 }
 
 func shiftingCheck[T Float](system System[T], molarMass []T, hR, pcRatio, pcPe T, options Options[T], n, work []T) error {
