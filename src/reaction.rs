@@ -366,3 +366,38 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
     let dn = nu.iter().fold(T::ZERO, |sum, &v| sum + v);
     Ok(kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln())
 }
+
+/// Computes an Arrhenius rate constant in logarithmic form.
+pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error> {
+    crate::error::check_positive("a", a)?;
+    crate::error::check_finite("b", b)?;
+    crate::error::check_finite("ea_r", ea_r)?;
+    crate::error::check_positive("t", t)?;
+    let value = (a.ln() + b * t.ln() - ea_r / t).exp();
+    if value.is_finite() { Ok(value) } else { Err(invalid("result", "must be finite")) }
+}
+
+/// Computes the reverse rate constant `kf / Kc` from `ln Kc`.
+pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error> {
+    if !kf.is_finite() || kf < T::ZERO { return Err(invalid("kf", "must be finite and nonnegative")); }
+    crate::error::check_finite("ln_kc", ln_kc)?;
+    let value = kf * (-ln_kc).exp();
+    if value.is_finite() { Ok(value) } else { Err(invalid("result", "must be finite")) }
+}
+
+/// Computes forward minus reverse mass-action rate of progress.
+pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error> {
+    if !kf.is_finite() || kf < T::ZERO { return Err(invalid("kf", "must be finite and nonnegative")); }
+    if !kr.is_finite() || kr < T::ZERO { return Err(invalid("kr", "must be finite and nonnegative")); }
+    if conc.len() != nu.len() { return Err(invalid("conc", "must match nu length")); }
+    for &c in conc { if !c.is_finite() || c < T::ZERO { return Err(invalid("conc", "must be finite and nonnegative")); } }
+    check_nu(nu.len(), nu)?;
+    let mut forward = kf;
+    let mut reverse = kr;
+    for (&c, &v) in conc.iter().zip(nu) {
+        if v < T::ZERO { forward = forward * c.powf(-v); }
+        if v > T::ZERO { reverse = reverse * c.powf(v); }
+    }
+    let value = forward - reverse;
+    if value.is_finite() { Ok(value) } else { Err(invalid("result", "must be finite")) }
+}
