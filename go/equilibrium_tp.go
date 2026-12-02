@@ -80,29 +80,37 @@ func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 	for j, v := range logs {
 		frac, dj := v-total, steps[j]
 		if frac > trace {
-			big = max(big, abs(dj))
+			if mag := abs(dj); mag > big {
+				big = mag
+			}
 		} else if dj-dln > 0 {
-			lam2 = min(lam2, abs((-frac-T(9.2103404))/(dj-dln)))
+			if next := abs((-frac - T(9.2103404)) / (dj - dln)); next < lam2 {
+				lam2 = next
+			}
 		}
 	}
-	lam1 := T(1)
-	if big > 2 {
+	lam1, limited := T(1), big > 2
+	if limited {
 		lam1 = 2 / big
 	}
 	if lam2 < lam1 {
 		return lam2, false
 	}
-	return lam1, !(big > 2)
+	return lam1, !limited
 }
 
 func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 	size, trace := abs(dln), ln(T(1e-8))
 	for j, v := range logs {
 		frac, term := v-total, abs(steps[j])
-		if frac <= trace {
+		if frac > trace {
+			term = abs(steps[j])
+		} else {
 			term = T(exp(frac) * term)
 		}
-		size = max(size, term)
+		if term > size {
+			size = term
+		}
 	}
 	return size
 }
