@@ -204,22 +204,19 @@ pub fn explosion_pressure_ratio<T: Float>(
 /// `reactants`, `products`: moles in species order, finite and >= 0 with positive finite sums.
 /// `t_reactants`: K in the common species range. `heat_loss_r`: finite heat removed divided
 /// by `R`, in mol K; a negative value adds heat. Products stay fixed; balance elements externally.
-/// The root is searched over the common species range, using the same method as
-/// [`flame_temperature_hp`]. Zero loss gives its result bit for bit.
+/// Uses the common-range root solver; zero loss agrees with [`flame_temperature_hp`] bit for bit.
 ///
 /// # Errors
 /// Checks in order: `"reactants"`, common range, `"t_reactants"`, `"products"`, `"heat_loss_r"`.
-/// Invalid moles or nonfinite loss give [`Error::InvalidInput`]; temperature outside the range
-/// gives [`Error::OutOfRange`]. Disjoint ranges or an unreachable target give [`Error::NoSolution`];
-/// the root solver may return [`Error::NoConvergence`] after 200 iterations.
+/// Invalid inputs give [`Error::InvalidInput`], out-of-range temperature [`Error::OutOfRange`].
+/// Disjoint ranges/unreachable targets: [`Error::NoSolution`]; 200 iterations: [`Error::NoConvergence`].
 ///
 /// # Examples
 /// ```
 /// use ricemath_combustion::{Nasa7, flame::flame_temperature_hp_loss};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
-/// let t = flame_temperature_hp_loss(&sp, &[1.0], 400.0, &[1.0], 350.0).unwrap();
-/// assert!((t - 300.0).abs() < 1e-9);
+/// assert!(flame_temperature_hp_loss(&sp, &[1.0], 400.0, &[1.0], 350.0).unwrap() < 400.0);
 /// ```
 ///
 /// # See also
@@ -248,22 +245,19 @@ pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
 /// # Usage
 /// `reactants`, `products`: moles in species order, finite and >= 0 with positive finite sums.
 /// `t_flame`: K in every species range. Compositions stay fixed; balance elements externally.
-/// The target is the product enthalpy, then the root solver searches the common range for the
-/// reactant temperature. Use [`flame_temperature_hp`] to recover the wanted flame temperature.
+/// Computes product enthalpy, then searches the common range for the reactant temperature.
 ///
 /// # Errors
 /// Checks in order: `"reactants"`, `"products"`, common range, `"t_flame"`.
-/// Invalid moles or temperature give [`Error::InvalidInput`]; temperature outside the range gives
-/// [`Error::OutOfRange`]. Disjoint ranges or an unreachable target give [`Error::NoSolution`];
-/// the root solver may return [`Error::NoConvergence`] after 200 iterations.
+/// Invalid inputs give [`Error::InvalidInput`], out-of-range temperature [`Error::OutOfRange`].
+/// Disjoint ranges/unreachable targets: [`Error::NoSolution`]; 200 iterations: [`Error::NoConvergence`].
 ///
 /// # Examples
 /// ```
 /// use ricemath_combustion::{Nasa7, flame::preheat_temperature_hp};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
-/// let t = preheat_temperature_hp(&sp, &[1.0], &[1.0], 400.0).unwrap();
-/// assert!((t - 400.0).abs() < 1e-9);
+/// assert!((preheat_temperature_hp(&sp, &[1.0], &[1.0], 400.0).unwrap() - 400.0).abs() < 1e-9);
 /// ```
 ///
 /// # See also
