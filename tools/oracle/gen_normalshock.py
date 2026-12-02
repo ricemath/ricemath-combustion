@@ -11,6 +11,7 @@ import numpy as np
 import scipy
 from scipy.optimize import fsolve
 
+
 def shock(g: object, m: object) -> tuple:
     """Route O: perfect-gas jump relations at 40 decimal digits."""
     gm, gp, d = g - 1, g + 1, (m - 1) * (m + 1)
@@ -82,7 +83,7 @@ def main() -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                   f"date {date}; precision 40 decimal digits; type {typ.__name__}"),
                   "# Bound: 32 eps scale; scale = |o| + |gamma do/dgamma| + |input do/dinput|.",
-                  "# O: jumps; X: conservation fsolve, drop beyond 1e-9 relative; omit nonnormal O.",
+                  "# O: jumps; X: conservation fsolve, drop beyond 1e-9; omit nonnormal O.",
                   "function\tgamma\tinput\terror\toracle\tscale\tx"]
         (folder / f"normalshock{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
