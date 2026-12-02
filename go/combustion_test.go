@@ -46,14 +46,14 @@ func TestErrors(t *testing.T) {
 		{&NoConvergenceError{Iterations: 3}, ErrNoConvergence, "no convergence after 3 iterations"},
 		{&SingularError{}, ErrSingular, "the linear system is singular"},
 	}
-	for _, tc := range cases {
+	for i, tc := range cases {
 		t.Run(tc.text, func(t *testing.T) {
 			if tc.err.Error() != tc.text {
 				t.Fatalf("text: %q", tc.err.Error())
 			}
 			wrapped := fmt.Errorf("wrapped: %w", tc.err)
-			for _, other := range cases {
-				if errors.Is(wrapped, other.sentinel) != (tc.sentinel == other.sentinel) {
+			for j, other := range cases {
+				if errors.Is(wrapped, other.sentinel) != (i == j) {
 					t.Fatalf("sentinel %v", other.sentinel)
 				}
 			}
