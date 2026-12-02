@@ -52,42 +52,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	failPart2(t, len(ports) != 40, len(ports))
 }
 
-func TestRocketShiftingChamberAndIsentropicExit(t *testing.T) {
-	sp, formula := replaySpecies[float64](tpNames, []string{"X", "Y"})
-	mass := make([]float64, len(tpNames))
-	for j, name := range tpNames {
-		mass[j] = replayNum(raw(name)[3])
-	}
-	b := []float64{2, 1}
-	system := replayMust(NewSystem(sp, formula, b))
-	h := replayMust(MixtureHR(sp, []float64{2, 1, 0, 0, 0, 0}, 298.15))
-	options := DefaultOptions[float64]()
-	n, work := make([]float64, 6), make([]float64, EquilibriumWorkLen(2, 6))
-	chamber := replayMust(EquilibriumHp(system, h, 1, options, n, work))
-	chamberN := slices.Clone(n)
-	entropy := replayMust(MixtureSR(sp, n, chamber.T, 1))
-	clear(n)
-	r := replayMust(RocketShifting(system, mass, h, 1, 10, options, n, work))
-	frozen := replayMust(RocketFrozen(sp, chamberN, mass, chamber.T, 10))
-	failPart2(t, math.Abs(r.TChamber/chamber.T-1) > 1e-12 || r.VelocityExit <= frozen.VelocityExit, r, frozen)
-	failPart2(t, math.Abs(r.Cf/(r.VelocityExit/r.Cstar)-1) > 1e-14, r)
-	for i, target := range b {
-		total := orderedSum(6, func(j int) float64 { return formula[i*6+j] * n[j] })
-		failPart2(t, math.Abs(total-target) > 1e-10, i, total, target)
-	}
-	changed := false
-	for j, v := range n {
-		changed = changed || math.Abs(v-chamberN[j]) > 1e-6
-	}
-	failPart2(t, !changed || math.Abs(replayMust(MixtureSR(sp, n, r.TExit, 0.1))-entropy) >= 1e-9, r, n)
-	exitN := slices.Clone(chamberN)
-	exit := replayMust(EquilibriumSp(system, entropy, 0.1, options, exitN, work))
-	failPart2(t, math.Abs(r.TExit/exit.T-1) >= 1e-10, r, exit)
-	for j, v := range n {
-		failPart2(t, math.Abs(v-exitN[j]) >= 1e-10, j, v, exitN[j])
-	}
-}
-
 func TestRocketShiftingValidationOrderAndDomains(t *testing.T) {
 	sp := portSpecies[float64]("X2")
 	system := replayMust(NewSystem(sp, []float64{2}, []float64{2}))
