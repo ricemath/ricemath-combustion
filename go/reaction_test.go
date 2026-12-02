@@ -216,3 +216,43 @@ func reactionValidation(t *testing.T) {
 	_, err := ReactionLnKc(sp, []float64{math.NaN()}, 0, 0)
 	reactionInvalid(t, err, "nu")
 }
+
+func TestArrheniusRateRateOfProgressValidationAndLimits(t *testing.T) {
+	nan, inf := math.NaN(), math.Inf(1)
+	for _, c := range []struct {
+		a, b, e, temp float64
+		name          string
+	}{
+		{0, nan, nan, 0, "a"}, {1, nan, nan, 0, "b"}, {1, 0, nan, 0, "ea_r"}, {1, 0, 0, 0, "t"}, {1, 0, -1e308, 1, "result"},
+	} {
+		_, err := ArrheniusRate(c.a, c.b, c.e, c.temp)
+		reactionInvalid(t, err, c.name)
+	}
+	for _, c := range []struct {
+		kf, lk float64
+		name   string
+	}{{-1, nan, "kf"}, {1, nan, "ln_kc"}, {1, -1000, "result"}, {0, -1000, "result"}} {
+		_, err := ReverseRateConstant(c.kf, c.lk)
+		reactionInvalid(t, err, c.name)
+	}
+	for _, c := range []struct {
+		kf, kr   float64
+		conc, nu []float64
+		name     string
+	}{
+		{-1, -1, nil, nil, "kf"},
+		{1, -1, nil, nil, "kr"},
+		{1, 1, nil, []float64{nan}, "conc"},
+		{1, 1, []float64{-1}, []float64{nan}, "conc"},
+		{1, 1, []float64{1}, []float64{nan}, "nu"},
+		{1, 1, []float64{1}, []float64{inf}, "nu"},
+		{1, 1, []float64{1e308}, []float64{-2}, "result"},
+	} {
+		_, err := RateOfProgress(c.kf, c.kr, c.conc, c.nu)
+		reactionInvalid(t, err, c.name)
+	}
+	failPart2(t, replayMust(ArrheniusRate(1.0, 0.0, 1e308, 1.0)) != 0, "underflow")
+	failPart2(t, replayMust(ReverseRateConstant(0.0, 0.0)) != 0, "zero forward")
+	failPart2(t, replayMust(RateOfProgress(3.0, 1.0, []float64{4, 9}, []float64{-0.5, 0.5})) != 3, "fractional orders")
+	failPart2(t, replayMust(RateOfProgress(3.0, 1.0, []float64{0}, []float64{0})) != 2, "zero coefficient")
+}
