@@ -15,10 +15,8 @@ import (
 
 // Fixture parsing is strict; malformed inputs are test setup failures.
 func replayMust[V any](v V, err error) V {
-	if err != nil {
-		panic(err)
-	}
-	return v
+ if err != nil { panic(err) }
+ return v
 }
 func replayNum(s string) float64 { v, _, err := fixture.Float(s); return replayMust(v, err) }
 
