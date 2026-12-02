@@ -8,51 +8,37 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
-func gammaReplay[T Float](t *testing.T) {
-	num := func(c replayCase, k string) T { return T(replayNum(c.text(k))) }
-	cases := []struct {
-		name         string
-		rows, errors int
-		f            func(replayCase) (T, error)
-	}{
-		{"characteristic_velocity", 12, 2, func(c replayCase) (T, error) {
-			return CharacteristicVelocity(num(c, "gamma"), num(c, "r_specific"), num(c, "t_c"))
-		}},
-		{"thrust_coefficient", 47, 2, func(c replayCase) (T, error) {
-			return ThrustCoefficient(num(c, "gamma"), num(c, "pe_pc"), num(c, "pa_pc"), num(c, "area_ratio"))
-		}},
-		{"exhaust_velocity", 16, 1, func(c replayCase) (T, error) {
-			return ExhaustVelocity(num(c, "gamma"), num(c, "r_specific"), num(c, "t_c"), num(c, "pe_pc"))
-		}},
-		{"area_ratio_from_mach", choose(is32[T](), 40, 41), 1, func(c replayCase) (T, error) { return AreaRatioFromMach(num(c, "gamma"), num(c, "mach")) }},
-		{"pressure_ratio_from_mach", choose(is32[T](), 40, 41), 1, func(c replayCase) (T, error) { return PressureRatioFromMach(num(c, "gamma"), num(c, "mach")) }},
-		{"mach_from_area_ratio", 56, 1, func(c replayCase) (T, error) {
-			return MachFromAreaRatio(num(c, "gamma"), num(c, "area_ratio"), c.text("supersonic") == "1")
-		}},
+func gammaRow[T Float](c replayCase) (T, error) {
+	num := func(k string) T { return T(replayNum(c.text(k))) }
+	g := num("gamma")
+	switch c[0] {
+	case "characteristic_velocity":
+		return CharacteristicVelocity(g, num("r_specific"), num("t_c"))
+	case "thrust_coefficient":
+		return ThrustCoefficient(g, num("pe_pc"), num("pa_pc"), num("area_ratio"))
+	case "exhaust_velocity":
+		return ExhaustVelocity(g, num("r_specific"), num("t_c"), num("pe_pc"))
+	case "mach_from_area_ratio":
+		return MachFromAreaRatio(g, num("area_ratio"), c.text("supersonic") == "1")
+	case "area_ratio_from_mach":
+		return AreaRatioFromMach(g, num("mach"))
+	default:
+		return PressureRatioFromMach(g, num("mach"))
 	}
-	for _, tc := range cases {
-		r := replay[T](t, tc.name, tc.f)
-		failPart2(t, r.Rows != tc.rows || r.ErrorRows != tc.errors || r.XRows != 0, tc.name, r)
+}
+func gammaReplay[T Float](t *testing.T) {
+	for name, counts := range map[string][2]int{
+		"characteristic_velocity": {12, 2}, "thrust_coefficient": {47, 2}, "exhaust_velocity": {16, 1},
+		"area_ratio_from_mach": {choose(is32[T](), 40, 41), 1}, "pressure_ratio_from_mach": {choose(is32[T](), 40, 41), 1}, "mach_from_area_ratio": {56, 1},
+	} {
+		r := replay[T](t, name, gammaRow[T])
+		failPart2(t, r.Rows != counts[0] || r.ErrorRows != counts[1] || r.XRows != 0, name, r)
 	}
 }
 
 func TestCharacteristicVelocityThrustCoefficientExhaustVelocityAreaRatioFromMachPressureRatioFromMachMachFromAreaRatioReplay(t *testing.T) {
 	gammaReplay[float64](t)
 	gammaReplay[float32](t)
-}
-
-func TestAreaRatioFromMachRoundTripsAndSonicLimit(t *testing.T) {
-	for _, g := range []float64{1.2, 1.4} {
-		for _, m := range []float64{0.3, 2, 5} {
-			a := replayMust(AreaRatioFromMach(g, m))
-			actual := replayMust(MachFromAreaRatio(g, a, m > 1))
-			failPart2(t, math.Abs(actual-m) > 1e-12*m, g, m, actual)
-		}
-		failPart2(t, math.Abs(replayMust(AreaRatioFromMach(g, 1))-1) > 4*epsilon[float64](), g)
-		for _, sup := range []bool{false, true} {
-			failPart2(t, replayMust(MachFromAreaRatio(g, 1, sup)) != 1, g, sup)
-		}
-	}
 }
 
 func TestCharacteristicVelocityMatchedPressureAndNearUnityGamma(t *testing.T) {
@@ -68,41 +54,44 @@ func TestCharacteristicVelocityMatchedPressureAndNearUnityGamma(t *testing.T) {
 			a := replayMust(AreaRatioFromMach(g, m))
 			p := replayMust(PressureRatioFromMach(g, m))
 			inverse := replayMust(MachFromAreaRatio(g, a, m > 1))
-			failPart2(t, !isFinite(a) || !isFinite(p) || !isFinite(inverse), g, m)
+			failPart2(t, !isFinite(a) || !isFinite(p) || math.Abs(inverse-m) > 1e-12*m, g, m)
+			if m == 1 {
+				failPart2(t, math.Abs(a-1) > 4*epsilon[float64](), g)
+				for _, sup := range []bool{false, true} {
+					failPart2(t, replayMust(MachFromAreaRatio(g, 1, sup)) != 1, g, sup)
+				}
+			}
 		}
 	}
 }
 
-func gammaInvalid(t *testing.T, name string, _ float64, err error) {
-	t.Helper()
-	failPart2(t, !replayError("InvalidInput:"+name, err), name, err)
-}
-
 func TestCharacteristicVelocityInvalidDomainsAndArgumentOrder(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0, -1} {
-		v, e := CharacteristicVelocity(bad, bad, bad)
-		gammaInvalid(t, "gamma", v, e)
-		v, e = CharacteristicVelocity(1.4, bad, bad)
-		gammaInvalid(t, "r_specific", v, e)
-		v, e = CharacteristicVelocity(1.4, 287, bad)
-		gammaInvalid(t, "t_c", v, e)
-		v, e = ExhaustVelocity(1.4, 287, 3000, bad)
-		gammaInvalid(t, "pe_pc", v, e)
-		v, e = AreaRatioFromMach(1.4, bad)
-		gammaInvalid(t, "mach", v, e)
-		v, e = PressureRatioFromMach(1.4, bad)
-		gammaInvalid(t, "mach", v, e)
-		v, e = MachFromAreaRatio(1.4, bad, true)
-		gammaInvalid(t, "area_ratio", v, e)
+		for _, tc := range []struct {
+			name string
+			call func() (float64, error)
+		}{
+			{"gamma", func() (float64, error) { return CharacteristicVelocity(bad, bad, bad) }},
+			{"r_specific", func() (float64, error) { return CharacteristicVelocity(1.4, bad, bad) }},
+			{"t_c", func() (float64, error) { return CharacteristicVelocity(1.4, 287, bad) }},
+			{"pe_pc", func() (float64, error) { return ExhaustVelocity(1.4, 287, 3000, bad) }},
+			{"mach", func() (float64, error) { return AreaRatioFromMach(1.4, bad) }},
+			{"mach", func() (float64, error) { return PressureRatioFromMach(1.4, bad) }},
+			{"area_ratio", func() (float64, error) { return MachFromAreaRatio(1.4, bad, true) }},
+		} {
+			_, err := tc.call()
+			failPart2(t, !replayError("InvalidInput:"+tc.name, err), tc.name, err)
+		}
 	}
-	for _, bad := range []float64{math.NaN(), math.Inf(1), -1} {
-		v, e := ThrustCoefficient(1.4, 0.1, bad, 0.5)
-		gammaInvalid(t, "pa_pc", v, e)
+	for _, tc := range []struct {
+		g, p, a float64
+		name    string
+	}{
+		{1, 2, -1, "gamma"}, {1.4, 2, -1, "pe_pc"}, {1.4, 0.1, math.NaN(), "pa_pc"}, {1.4, 0.1, math.Inf(1), "pa_pc"}, {1.4, 0.1, -1, "pa_pc"},
+	} {
+		_, err := ThrustCoefficient(tc.g, tc.p, tc.a, 0.5)
+		failPart2(t, !replayError("InvalidInput:"+tc.name, err), tc, err)
 	}
-	v, e := ThrustCoefficient(1.0, 2.0, -1.0, 0.5)
-	gammaInvalid(t, "gamma", v, e)
-	v, e = ThrustCoefficient(1.4, 2.0, -1.0, 0.5)
-	gammaInvalid(t, "pe_pc", v, e)
 }
 
 func shockReplay[T Float](t *testing.T) {
