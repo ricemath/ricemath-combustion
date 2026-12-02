@@ -1,5 +1,7 @@
 package combustion
 
+import "cmp"
+
 // MixtureCpR returns Cp/R = sum(n_j*cp_j/R), in mol.
 // Errors: InvalidInputError for n then t; species OutOfRangeError for t.
 func MixtureCpR[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
@@ -84,13 +86,8 @@ func mixtureInverse[T Float](thermo []Thermo[T], n []T, value, p T, entropy bool
 	if _, err := checkMoles("n", len(thermo), n); err != nil {
 		return 0, err
 	}
-	if err := checkFinite(choose(entropy, "s_r", "h_r"), value); err != nil {
+	if err := cmp.Or(checkFinite(choose(entropy, "s_r", "h_r"), value), checkPositive("p_ratio", p)); err != nil {
 		return 0, err
-	}
-	if entropy {
-		if err := checkPositive("p_ratio", p); err != nil {
-			return 0, err
-		}
 	}
 	lo, hi, err := searchRange(thermo)
 	if err != nil {
