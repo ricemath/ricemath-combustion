@@ -32,10 +32,7 @@ func (c replayCase) text(k string) string {
 }
 func (c replayCase) count(k string) int { return replayMust(strconv.Atoi(c.text(k))) }
 func replayList[T Float](s string) []T {
-	if s == "" {
-		return nil
-	}
-	values := replayMust(fixture.Floats(s, ","))
+	values := replayMust(fixture.Floats(choose(s == "", "-", s), ","))
 	out := make([]T, len(values))
 	writeValues(out, func(i int) T { return T(values[i]) })
 	return out
@@ -95,13 +92,8 @@ func replaySpecies[T Float](names, elements []string) ([]Thermo[T], []T) {
 func replayError(want string, err error) bool {
 	var invalid *InvalidInputError
 	var outside *OutOfRangeError
-	if strings.HasPrefix(want, "InvalidInput:") {
-		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
-	}
-	if strings.HasPrefix(want, "OutOfRange:") {
-		return errors.As(err, &outside) && outside.Name == strings.TrimPrefix(want, "OutOfRange:")
-	}
-	return errors.Is(err, map[string]error{"Singular": ErrSingular, "NoSolution": ErrNoSolution, "NoConvergence": ErrNoConvergence}[want]) && err != nil
+	kind, name, _ := strings.Cut(want, ":")
+	return (errors.As(err, &invalid) && kind == "InvalidInput" && invalid.Name == name) || (errors.As(err, &outside) && kind == "OutOfRange" && outside.Name == name) || (err != nil && errors.Is(err, map[string]error{"Singular": ErrSingular, "NoSolution": ErrNoSolution, "NoConvergence": ErrNoConvergence}[kind]))
 }
 
 type replayReport struct {
@@ -154,41 +146,40 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (T, er
 	return
 }
 
+func replayValue[T Float](err error, value func() T) (T, error) {
+	if err != nil {
+		return 0, err
+	}
+	return value(), nil
+}
+
 func replayDense[T Float](t *testing.T, f func(int, []T, []T) error) replayReport {
 	return replay[T](t, "solve_dense", func(c replayCase) (T, error) {
 		a, b := replayList[T](c.text("a")), replayList[T](c.text("b"))
-		err := f(c.count("size"), a, b)
-		if err != nil {
-			return 0, err
-		}
-		return b[int(replayNum(strings.TrimPrefix(c[4], "x:")))], nil
+		return replayValue(f(c.count("size"), a, b), func() T { return b[c.countIndex("x:")] })
 	})
+}
+
+func (c replayCase) countIndex(prefix string) int {
+	return replayMust(strconv.Atoi(strings.TrimPrefix(c[4], prefix)))
 }
 
 func replayTP[T Float](t replayTesting, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) replayReport {
 	return replay[T](t, "equilibrium_tp", func(c replayCase) (T, error) {
 		names := strings.Split(c.text("species"), ",")
 		sp, formula := replaySpecies[T](names, strings.Split(c.text("elements"), ","))
-		if c[2] == "short_formula" {
-			formula = formula[:len(formula)-1]
-		}
+		formula = formula[:len(formula)-choose(c[2] == "short_formula", 1, 0)]
 		s, err := NewSystem(sp, formula, replayList[T](c.text("b")))
 		if err != nil {
 			return 0, err
 		}
-		n, length, o := make([]T, len(names)), EquilibriumWorkLen(s.Elements(), s.Species()), DefaultOptions[T]()
-		switch c[2] {
-		case "short_n":
-			n = n[:len(n)-1]
-		case "short_work":
-			length--
-		case "max_iter_1":
-			o.MaxIter = 1
-		}
-		r, err := f(s, T(replayNum(c.text("t"))), T(replayNum(c.text("p_ratio"))), o, n, make([]T, length))
-		if err != nil || c[4] == "n_total" {
-			return r.NTotal, err
-		}
-		return n[slices.Index(names, strings.TrimPrefix(c[4], "n:"))], nil
+		n := make([]T, len(names)-choose(c[2] == "short_n", 1, 0))
+		work := make([]T, EquilibriumWorkLen(s.Elements(), s.Species())-choose(c[2] == "short_work", 1, 0))
+		o := DefaultOptions[T]()
+		o.MaxIter = choose(c[2] == "max_iter_1", uint32(1), o.MaxIter)
+		r, err := f(s, T(replayNum(c.text("t"))), T(replayNum(c.text("p_ratio"))), o, n, work)
+		return replayValue(err, func() T {
+			return append(n, r.NTotal)[slices.Index(append(names, "n_total"), strings.TrimPrefix(c[4], "n:"))]
+		})
 	})
 }

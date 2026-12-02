@@ -35,9 +35,9 @@ func orderedSum[T Float](count int, term func(int) T) (sum T) {
 func (l tpLinear[T]) assemble(a, r []T) {
 	m := l.e + 1
 	for k := range m {
-		for i := range m {
-			a[k*m+i] = orderedSum(len(l.logs), func(j int) T { return T(l.atom(j, k)*l.atom(j, i)) * exp(l.logs[j]) })
-		}
+		writeValues(a[k*m:(k+1)*m], func(i int) T {
+			return orderedSum(len(l.logs), func(j int) T { return T(l.atom(j, k)*l.atom(j, i)) * exp(l.logs[j]) })
+		})
 		base := exp(l.total)
 		if k < l.e {
 			base = l.b[k]
