@@ -2,6 +2,8 @@ package combustion
 
 const rootMaxIter uint32 = 200
 
+func sign[T Float](v T) int { return choose(v > 0, 1, choose(v < 0, -1, 0)) }
+
 // root uses the Illinois form of regula falsi, preserving endpoint evaluation order.
 func root[T Float](f func(T) (T, error), a, b T) (T, error) {
 	fa, err := f(a)
@@ -12,19 +14,19 @@ func root[T Float](f func(T) (T, error), a, b T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if fa == 0 {
+	if sign(fa) == 0 {
 		return a, nil
 	}
-	if fb == 0 {
+	if sign(fb) == 0 {
 		return b, nil
 	}
-	if (fa > 0) == (fb > 0) || !isFinite(fa) || !isFinite(fb) {
+	if sign(fa) == sign(fb) || !isFinite(fa) || !isFinite(fb) {
 		return 0, &NoSolutionError{"the target is outside the range of the search"}
 	}
 	last := 0
 	fourEps := T(4) * epsilon[T]()
 	for range rootMaxIter {
-		lo, hi := min(a, b), max(a, b)
+		lo, hi := choose(a > b, b, a), choose(a > b, a, b)
 		c := (T(a*fb) - T(b*fa)) / (fb - fa)
 		inside := c > lo && c < hi
 		if !inside {
@@ -34,10 +36,10 @@ func root[T Float](f func(T) (T, error), a, b T) (T, error) {
 		if e != nil {
 			return 0, e
 		}
-		if fc == 0 {
+		if sign(fc) == 0 {
 			return c, nil
 		}
-		if (fc > 0) == (fb > 0) {
+		if sign(fc) == sign(fb) {
 			b, fb = c, fc
 			if last == 2 {
 				fa = T(fa * T(.5))
