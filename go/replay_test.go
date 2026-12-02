@@ -11,67 +11,57 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
+// Fixture parsing is strict; malformed inputs are test setup failures.
+func replayMust[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+func replayNum(s string) float64 { v, _, err := fixture.Float(s); return replayMust(v, err) }
+
 type replayCase []string
 
 func (c replayCase) text(k string) string {
-	for _, pair := range strings.Split(c[3], ";") {
-		key, value, _ := strings.Cut(pair, "=")
+	for _, p := range strings.Split(c[3], ";") {
+		key, v, _ := strings.Cut(p, "=")
 		if key == k {
-			return value
+			return v
 		}
 	}
 	panic("missing input " + k)
 }
 func (c replayCase) count(k string) int { return int(replayNum(c.text(k))) }
-
-func replayNum(s string) float64 {
-	v, _, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
-	}
-	return v
-}
-
 func replayList[T Float](s string) []T {
 	if s == "" {
 		return nil
 	}
-	parts := strings.Split(s, ",")
-	v := make([]T, len(parts))
-	for i, p := range parts {
-		v[i] = T(replayNum(p))
+	values := replayMust(fixture.Floats(s, ","))
+	out := make([]T, len(values))
+	for i, v := range values {
+		out[i] = T(v)
 	}
-	return v
+	return out
 }
 
-// Raw species retain formula counts, mass and every interval, including NASA9 rows.
-var speciesTable = sync.OnceValue(func() [][]string {
-	table, err := fixture.Read("../tests/fixtures/species.tsv")
-	if err != nil {
-		panic(err)
-	}
-	return table.Rows
-})
+// Raw rows retain formula, mass, intervals and coefficients, including NASA9.
+var speciesTable = sync.OnceValue(func() [][]string { return replayMust(fixture.Read("../tests/fixtures/species.tsv")).Rows })
 
-func raw(t *testing.T, name string) []string {
-	t.Helper()
+func raw(name string) []string {
 	for _, r := range speciesTable() {
 		if r[0] == name {
 			return r
 		}
 	}
-	t.Fatalf("no species %s", name)
-	return nil
+	panic("no species " + name)
 }
 
-type replayNasa7[T Float] struct {
-	bounds    []T
-	low, high []T
-}
+type replayNasa7[T Float] struct{ bounds, low, high []T }
 
-func nasa7[T Float](t *testing.T, r []string) replayNasa7[T] {
-	t.Helper()
-	failPart2(t, r[1] != "nasa7", "not nasa7", r[0])
+func nasa7[T Float](r []string) replayNasa7[T] {
+	if r[1] != "nasa7" {
+		panic("not nasa7: " + r[0])
+	}
 	c := strings.Split(r[5], "|")
 	return replayNasa7[T]{replayList[T](r[4]), replayList[T](c[0]), replayList[T](c[1])}
 }
@@ -92,19 +82,18 @@ func (s replayNasa7[T]) value(t T, kind int) (T, error) {
 	case 2:
 		return T(a[0]*ln(t)) + T(t*(a[1]+T(t*(a[2]/2+T(t*(a[3]/3+T(t*(a[4]/4)))))))) + a[6], nil
 	default:
-		poly := T(t * (a[1]/2 + T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20))))))))
-		return T(a[0]*(1-ln(t))) - poly + a[5]/t - a[6], nil
+		return T(a[0]*(1-ln(t))) - T(t*(a[1]/2+T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20)))))))) + a[5]/t - a[6], nil
 	}
 }
 func (s replayNasa7[T]) CpR(t T) (T, error) { return s.value(t, 0) }
 func (s replayNasa7[T]) HRt(t T) (T, error) { return s.value(t, 1) }
 func (s replayNasa7[T]) SR(t T) (T, error)  { return s.value(t, 2) }
 func (s replayNasa7[T]) GRt(t T) (T, error) { return s.value(t, 3) }
-func replaySpecies[T Float](t *testing.T, names, elements []string) ([]Thermo[T], []T) {
+func replaySpecies[T Float](names, elements []string) ([]Thermo[T], []T) {
 	sp, f := make([]Thermo[T], len(names)), make([]T, len(names)*len(elements))
 	for j, name := range names {
-		r := raw(t, name)
-		sp[j] = nasa7[T](t, r)
+		r := raw(name)
+		sp[j] = nasa7[T](r)
 		for i, e := range elements {
 			for _, p := range strings.Split(r[2], ",") {
 				key, v, _ := strings.Cut(p, ":")
@@ -126,129 +115,114 @@ func replayError(want string, err error) bool {
 	if strings.HasPrefix(want, "OutOfRange:") {
 		return errors.As(err, &outside) && outside.Name == strings.TrimPrefix(want, "OutOfRange:")
 	}
-	return (want == "Singular" && errors.Is(err, ErrSingular)) || (want == "NoSolution" && errors.Is(err, ErrNoSolution)) || (want == "NoConvergence" && errors.Is(err, ErrNoConvergence))
+	return errors.Is(err, map[string]error{"Singular": ErrSingular, "NoSolution": ErrNoSolution, "NoConvergence": ErrNoConvergence}[want]) && err != nil
 }
 
-type replayReport struct {
-	Rows, ErrorRows, XRows int
-	Worst                  float64
-}
-type replayTesting interface {
-	Helper()
-	Errorf(string, ...any)
-	Logf(string, ...any)
-}
+type (
+	replayReport struct {
+		Rows, ErrorRows, XRows int
+		Worst                  float64
+	}
+	replayTesting interface {
+		Helper()
+		Errorf(string, ...any)
+		Logf(string, ...any)
+	}
+)
 
-// replay checks O and X with the fixture's unmodified k, unit and scale, collecting failures.
-func replay[T Float](t replayTesting, function string, f func(replayCase) (map[string]T, error)) replayReport {
+// replay checks O: |y-o| <= k*u*scale; X: |y-x| <= k*u*scale+|x-o|.
+// u is epsilon(T) for eps, otherwise 1. Every failure is collected in one report.
+func replay[T Float](t replayTesting, function string, f func(replayCase) (T, error)) (r replayReport) {
 	t.Helper()
 	name := "cases.tsv"
 	if is32[T]() {
 		name = "cases_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
-	if err != nil {
-		t.Errorf("failed rows: %v", err)
-		return replayReport{}
-	}
-	r := replayReport{}
+	table := replayMust(fixture.Read("../tests/fixtures/" + name))
 	failures := []string{}
+	check := func(bad bool, row []string, why string) {
+		if bad {
+			failures = append(failures, fmt.Sprintf("%s %v: %s", name, row, why))
+		}
+	}
 	for _, row := range table.Rows {
 		if row[0] != function {
 			continue
 		}
 		r.Rows++
-		c := replayCase(row)
-		out, err := f(c)
-		at := fmt.Sprintf("%s %s %s %s inputs=%s index=%s", name, function, row[1], row[2], row[3], row[4])
+		y, err := f(replayCase(row))
 		if row[5] != "-" {
 			r.ErrorRows++
-			if !replayError(row[5], err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, row[5], err))
-			}
+			check(!replayError(row[5], err), row, fmt.Sprintf("expected %s, got %v", row[5], err))
 			continue
 		}
-		y, ok := out[row[4]]
-		if err != nil || !ok {
-			failures = append(failures, fmt.Sprintf("%s: missing output or error %v", at, err))
+		if err != nil {
+			check(true, row, err.Error())
 			continue
 		}
-		checkReplayValue[T](row, y, at, &r, &failures)
+		o, u, scale, k := replayNum(row[6]), 1.0, replayNum(row[9]), replayNum(row[10])
+		if row[8] == "eps" {
+			u = float64(epsilon[T]())
+		}
+		delta, bound := math.Abs(float64(y)-o), k*u*scale
+		r.Worst = math.Max(r.Worst, delta/(u*scale))
+		check(delta > bound || isNan(y), row, fmt.Sprintf("route O got %g oracle %g bound %g", y, o, bound))
+		if row[11] != "-" {
+			r.XRows++
+			x := replayNum(row[11])
+			check(math.Abs(float64(y)-x) > bound+math.Abs(x-o), row, "route X")
+		}
 	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+function)
-	}
+	check(r.Rows == 0, nil, "no rows of "+function)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
 	}
 	t.Logf("%s %s: %+v", name, function, r)
-	return r
+	return
 }
 
 func replayDense[T Float](t *testing.T, f func(int, []T, []T) error) replayReport {
-	t.Helper()
-	return replay[T](t, "solve_dense", func(c replayCase) (map[string]T, error) {
+	return replay[T](t, "solve_dense", func(c replayCase) (T, error) {
 		a, b := replayList[T](c.text("a")), replayList[T](c.text("b"))
 		err := f(c.count("size"), a, b)
-		out := map[string]T{}
-		for i, v := range b {
-			out[fmt.Sprintf("x:%d", i)] = v
+		if err != nil {
+			return 0, err
 		}
-		return out, err
+		return b[int(replayNum(strings.TrimPrefix(c[4], "x:")))], nil
 	})
 }
 
 func replayTP[T Float](t *testing.T, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) replayReport {
-	t.Helper()
-	return replay[T](t, "equilibrium_tp", func(c replayCase) (map[string]T, error) { return tpRow(t, c, f) })
+	return replay[T](t, "equilibrium_tp", func(c replayCase) (T, error) { return tpRow(c, f) })
 }
 
-func tpRow[T Float](t *testing.T, c replayCase, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) (map[string]T, error) {
+func tpRow[T Float](c replayCase, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) (T, error) {
 	names := strings.Split(c.text("species"), ",")
-	sp, formula := replaySpecies[T](t, names, strings.Split(c.text("elements"), ","))
-	variant := c[2]
-	if variant == "short_formula" {
+	sp, formula := replaySpecies[T](names, strings.Split(c.text("elements"), ","))
+	if c[2] == "short_formula" {
 		formula = formula[:len(formula)-1]
 	}
 	s, err := NewSystem(sp, formula, replayList[T](c.text("b")))
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-	n := make([]T, len(names))
-	if variant == "short_n" {
+	n, length, o := make([]T, len(names)), EquilibriumWorkLen(s.Elements(), s.Species()), DefaultOptions[T]()
+	switch c[2] {
+	case "short_n":
 		n = n[:len(n)-1]
-	}
-	length := EquilibriumWorkLen(s.Elements(), s.Species())
-	if variant == "short_work" {
+	case "short_work":
 		length--
-	}
-	o := DefaultOptions[T]()
-	if variant == "max_iter_1" {
+	case "max_iter_1":
 		o.MaxIter = 1
 	}
 	r, err := f(s, T(replayNum(c.text("t"))), T(replayNum(c.text("p_ratio"))), o, n, make([]T, length))
-	out := map[string]T{"n_total": r.NTotal}
-	for j, v := range n {
-		out["n:"+names[j]] = v
+	if err != nil || c[4] == "n_total" {
+		return r.NTotal, err
 	}
-	return out, err
-}
-
-func checkReplayValue[T Float](row []string, y T, at string, r *replayReport, failures *[]string) {
-	o, u, scale, k := replayNum(row[6]), 1.0, replayNum(row[9]), replayNum(row[10])
-	if row[8] == "eps" {
-		u = float64(epsilon[T]())
-	}
-	delta, bound := math.Abs(float64(y)-o), k*u*scale
-	r.Worst = math.Max(r.Worst, delta/(u*scale))
-	if delta > bound || isNan(y) {
-		*failures = append(*failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
-	}
-	if row[11] != "-" {
-		r.XRows++
-		x := replayNum(row[11])
-		if math.Abs(float64(y)-x) > bound+math.Abs(x-o) {
-			*failures = append(*failures, at+": route X")
+	for j, name := range names {
+		if c[4] == "n:"+name {
+			return n[j], nil
 		}
 	}
+	panic("missing output " + c[4])
 }
