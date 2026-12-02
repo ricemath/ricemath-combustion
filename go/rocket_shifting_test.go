@@ -3,7 +3,6 @@ package combustion
 import (
 	"math"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -36,20 +35,17 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"characteristic_velocity": CharacteristicVelocity[float64], "thrust_coefficient": ThrustCoefficient[float64], "exhaust_velocity": ExhaustVelocity[float64], "area_ratio_from_mach": AreaRatioFromMach[float64], "pressure_ratio_from_mach": PressureRatioFromMach[float64], "mach_from_area_ratio": MachFromAreaRatio[float64], "normal_shock": NormalShock[float64], "mach_from_shock_pressure_ratio": MachFromShockPressureRatio[float64], "rocket_shifting": RocketShifting[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
-	found := map[string]bool{}
+	failPart2(t, len(ports) != 40, len(ports))
 	for _, module := range []string{"equilibrium_hs", "equilibrium_tp", "flame", "linalg", "mixture", "reaction", "rocket_frozen", "rocket_gamma", "rocket_shifting"} {
-		source := string(replayMust(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
+		source := string(replayMust(os.ReadFile("../src/" + module + ".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			found[name] = true
 			failPart2(t, ports[name] == nil, "missing Go function", name)
+			delete(ports, name)
 		}
 	}
-	for name := range ports {
-		failPart2(t, !found[name], "missing Rust function", name)
-	}
-	failPart2(t, len(ports) != 40, len(ports))
+	failPart2(t, len(ports) != 0, "missing Rust functions", ports)
 }
 
 func TestRocketShiftingValidationOrderAndDomains(t *testing.T) {

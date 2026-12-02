@@ -97,8 +97,7 @@ func MachFromAreaRatio[T Float](gamma, areaRatio T, supersonic bool) (T, error) 
 }
 
 // NormalShock returns dimensionless [M2,p2/p1,rho2/rho1,T2/T1,p02/p01] from mass, momentum and energy jump relations.
-// With d=(mach-1)*(mach+1), dp=2*gamma/(gamma+1)*d, dr=2*d/(gamma+1+(gamma-1)*d), M2=sqrt((1+(gamma-1)/(gamma+1)*d)/(1+dp)).
-// Pressure and density ratios are 1+dp and 1+dr; temperature is their quotient, and stagnation pressure is exp((gamma*ln1p(dr)-ln1p(dp))/(gamma-1)).
+// With d=(mach-1)*(mach+1), dp=2*gamma/(gamma+1)*d and dr=2*d/(gamma+1+(gamma-1)*d), M2=sqrt((1+(gamma-1)/(gamma+1)*d)/(1+dp)); p=1+dp, rho=1+dr, T=p/rho, p0=exp((gamma*ln1p(dr)-ln1p(dp))/(gamma-1)).
 // InvalidInputError checks finite gamma>1 then mach>=1.
 func NormalShock[T Float](gamma, mach T) ([5]T, error) {
 	if err := cmp.Or(gammaLower("gamma", gamma, true), gammaLower("mach", mach, false)); err != nil {
