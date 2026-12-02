@@ -16,25 +16,19 @@ REACTIONS = {"form_x2y": (gen.XY, [-1, -0.5, 1, 0, 0, 0]),
              "dissoc_x2": (gen.XY, [-1, 0, 0, 0, 2, 0]),
              "xy_shift": (gen.XY, [0.5, 0, -1, 1, 0, 0]),
              "zy_form": (gen.XYZ, [0, -0.5, 0, 0, 0, 0, -0.5, 1])}
-
-
 def independent(sp: dict, t: float) -> tuple[float, float, float]:
     """Route X: power-loop cp and interval-start h and s plus quadrature."""
     i = fm.interval(sp, mp.mpf(t))
     a, start = sp["coef"][i], sp["t"][i]
-
     def cp(x: float) -> float:
         value, power = 0.0, 1.0
         for coefficient in a[:5]:
             value += coefficient * power
             power *= x
         return value
-
     h0 = a[5] + sum(a[k] * start ** (k + 1) / (k + 1) for k in range(5))
     s0 = a[6] + a[0] * math.log(start) + sum(a[k] * start**k / k for k in range(1, 5))
     return cp(t), h0 + quad(cp, start, t)[0], s0 + quad(lambda x: cp(x) / x, start, t)[0]
-
-
 def generate(typ: str) -> gen.Out:
     """Build both value and error rows using coefficients rounded to the input type."""
     out, sps = gen.Out(typ), gen.species_of(typ)
@@ -53,8 +47,10 @@ def generate(typ: str) -> gen.Out:
             sch = mp.fsum(abs(v) * fm.h_scale(sp, t) for sp, v in pairs)
             xcp, xh, xs = [sum(float(v) * independent(sp, temp)[k] for sp, v in pairs)
                             for k in range(3)]
-            out.value("reaction_s_r", case, inputs, "value", ds, scs, 32, xs if typ == "f64" else None)
-            out.value("reaction_cp_r", case, inputs, "value", cp, scc, 32, xcp if typ == "f64" else None)
+            out.value("reaction_s_r", case, inputs, "value", ds, scs,
+                      32, xs if typ == "f64" else None)
+            out.value("reaction_cp_r", case, inputs, "value", cp, scc,
+                      32, xcp if typ == "f64" else None)
             for p in (1e5, 101325.0):
                 factor = mp.log(gas * t / p)
                 value = -mp.fsum(v * fm.g_rt(sp, t) for sp, v in pairs) - dn * factor
@@ -67,10 +63,9 @@ def generate(typ: str) -> gen.Out:
         base = "species=X2;nu=1.0;t=7000.0;p_ref=100000.0"
         out.error(function, "range", "-", base, "OutOfRange:t")
         out.error(function, "short", "-", base.replace("nu=1.0", "nu=1.0,2.0"), "InvalidInput:nu")
-    out.error("reaction_ln_kc", "pressure", "-", "species=X2;nu=1.0;t=1000.0;p_ref=0.0", "InvalidInput:p_ref")
+    out.error("reaction_ln_kc", "pressure", "-",
+              "species=X2;nu=1.0;t=1000.0;p_ref=0.0", "InvalidInput:p_ref")
     return out
-
-
 def main() -> None:
     """Write reproducible TSV data with version, precision, and tolerance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -82,11 +77,12 @@ def main() -> None:
     for typ, suffix in (("f64", ""), ("f32", "_f32")):
         out = generate(typ)
         header = (f"# generator: tools/oracle/gen_rxthermo.py 1.0; date {args.date}; type {typ}\n"
-                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {gen.np.__version__}; scipy {gen.scipy.__version__}; precision {gen.DPS} digits\n"
-                  "# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute polynomial terms; ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature\n")
+                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {gen.np.__version__}; scipy {gen.scipy.__version__}; "
+                  f"precision {gen.DPS} digits\n"
+                  "# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute terms; "
+                  "ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature\n")
         (folder / f"rxthermo{suffix}.tsv").write_text(header + "\t".join(gen.COLUMNS) + "\n"
             + "\n".join("\t".join(row) for row in out.rows) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()
