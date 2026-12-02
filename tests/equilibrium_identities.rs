@@ -71,8 +71,7 @@ fn tp_row<T: ricemath_combustion::Float>(c: &Case) -> Result<Vec<(String, T)>, E
 fn value(out: &[(String, f64)], key: &str) -> f64 {
     out.iter()
         .find(|(k, _)| k == key)
-        .map(|(_, v)| *v)
-        .unwrap_or_else(|| panic!("no output {key}"))
+        .map_or_else(|| panic!("no output {key}"), |(_, v)| *v)
 }
 
 fn thermo_of(names: &[&str]) -> Vec<Nasa7<f64>> {
