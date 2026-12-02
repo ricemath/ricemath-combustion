@@ -22,8 +22,7 @@ func RocketShifting[T Float](system System[T], molarMass []T, hR, pcRatio, pcPe 
 	if err != nil {
 		return zero, err
 	}
-	mass := orderedSum(len(n), func(j int) T { return T(n[j] * molarMass[j]) })
-	gas := T(GasConstant)
+	mass, gas := orderedSum(len(n), func(j int) T { return T(n[j] * molarMass[j]) }), T(GasConstant)
 	state := func(p T) (T, T, T, error) {
 		r, e := EquilibriumSp(system, sc, pcRatio*p, options, n, work)
 		if e != nil {
