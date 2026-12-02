@@ -14,6 +14,51 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLS = "function\tcase\tinputs\terror\to\tunit\tscale\tk\tx"
 
 
+def write_tables(date: str, rows: list[tuple]) -> None:
+    """Write type-specific fixture tables."""
+    for suffix, typ in (("", "f64"), ("_f32", "f32")):
+        _write_table(date, rows, suffix, typ)
+
+
+def _write_table(date: str, rows: list[tuple], suffix: str, typ: str) -> None:
+    """Write one fixture table."""
+    head = (
+        f"# generator: tools/oracle/gen_kinetics.py 1.0; date {date}; type {typ}\n"
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; precision 40 digits; "
+        "bound 32 eps times condition scale\n" + COLS + "\n"
+    )
+    lines = []
+    for fn, case, inputs, err, oracle, unit, condition, factor, independent in rows:
+        if typ == "f32" and err == "-":
+            oracle_out = float(np.float32(oracle))
+            condition_out = float(np.float32(condition))
+            independent_out = float(np.float32(independent))
+        else:
+            oracle_out, condition_out, independent_out = oracle, condition, independent
+        lines.append(
+            "\t".join(
+                map(
+                    str,
+                    (
+                        fn,
+                        case,
+                        inputs,
+                        err,
+                        oracle_out,
+                        unit,
+                        condition_out,
+                        factor,
+                        independent_out,
+                    ),
+                )
+            )
+        )
+    (ROOT / "tests" / "data" / f"kinetics{suffix}.tsv").write_text(
+        head + "\n".join(lines) + "\n", encoding="utf-8"
+    )
+
+
 def main() -> None:
     """Write f64 and f32 independent fixture tables."""
     parser = argparse.ArgumentParser()
@@ -145,41 +190,7 @@ def main() -> None:
                 ),
             ]
         )
-    for suffix, typ in (("", "f64"), ("_f32", "f32")):
-        head = (
-            f"# generator: tools/oracle/gen_kinetics.py 1.0; date {date}; type {typ}\n# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; precision 40 digits; bound 32 eps times condition scale\n"
-            + COLS
-            + "\n"
-        )
-        lines = []
-        for fn, case, inputs, err, oracle, unit, condition, factor, independent in rows:
-            if typ == "f32" and err == "-":
-                oracle32 = float(np.float32(oracle))
-                condition32 = float(np.float32(condition))
-                independent32 = float(np.float32(independent))
-            else:
-                oracle32, condition32, independent32 = oracle, condition, independent
-            lines.append(
-                "\t".join(
-                    map(
-                        str,
-                        (
-                            fn,
-                            case,
-                            inputs,
-                            err,
-                            oracle32,
-                            unit,
-                            condition32,
-                            factor,
-                            independent32,
-                        ),
-                    )
-                )
-            )
-        (ROOT / "tests" / "data" / f"kinetics{suffix}.tsv").write_text(
-            head + "\n".join(lines) + "\n", encoding="utf-8"
-        )
+    write_tables(date, rows)
 
 
 if __name__ == "__main__":
