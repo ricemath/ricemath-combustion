@@ -8,3 +8,5 @@ Gate found missing See-also documentation, now added. Removed duplicate heat-los
 The gate now passes spec checks, documentation checks, Clippy, lint self-tests, and Python lint. All focused tests pass after removing duplicates; shortened local test aliases to keep the row within its line budget.
 Tightened the f32 preheat round-trip assertion to the requested absolute 1e-3 K bound; f64 retains its relative 1e-9 bound. Waiting for Cargo compilation and final gate results.
 All standard-mode tests and 44 doctests pass, including the tightened f32 round trip. The gate is checking no_std mode; final formatting and focused Clippy checks are queued after the build lock.
+Focused Clippy and formatting checks pass on the final code. Both generated data files reproduce byte for byte; cumulative changes remain below 400 lines and within the task files plus this required note.
+Complete: tools/gate.sh ended GATE GREEN, including standard/no_std tests, docs, lints, and the microcontroller build. Both requested functions, generated references, specification, and focused tests are finished.
