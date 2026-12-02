@@ -3,61 +3,165 @@ package combustion
 // EquilibriumWorkLen returns (elements+1)*(elements+2)+2*species float values,
 // not bytes, for the Newton matrix, right side, log moles and Gibbs energies.
 // Counts are dimensionless and nonnegative; no errors are returned.
-func EquilibriumWorkLen(elements, species int) int {return (elements+1)*(elements+2)+2*species}
+func EquilibriumWorkLen(elements, species int) int { return (elements+1)*(elements+2) + 2*species }
 
-type tpLinear[T Float] struct {formula,b,g,logs []T; total,p T; e int}
-func (l tpLinear[T]) atom(j,k int) T {if k==l.e {return 1}; return l.formula[k*len(l.logs)+j]}
-func (l tpLinear[T]) mu(j int) T {return l.g[j]+l.logs[j]-l.total+l.p}
-func (l tpLinear[T]) assemble(a,r []T) {
- m:=l.e+1
- for k:=range m {
- for i:=range m {var sum T; for j,v:=range l.logs {sum=T(l.atom(j,k)*l.atom(j,i)*exp(v))+sum}; if k==l.e && i==l.e {sum-=exp(l.total)}; a[k*m+i]=sum}
- var an,amu T
- for j,v:=range l.logs {nj,ak:=exp(v),l.atom(j,k); an=T(ak*nj)+an; amu=T(ak*nj*l.mu(j))+amu}
- base:=exp(l.total); if k<l.e {base=l.b[k]}; r[k]=base-an+amu
- }
+type tpLinear[T Float] struct {
+	formula, b, g, logs []T
+	total, p            T
+	e                   int
 }
-func (l tpLinear[T]) steps(r,n []T) {for j:=range n {var sum T; for i:=range l.e {sum=T(l.atom(j,i)*r[i])+sum}; n[j]=-l.mu(j)+sum+r[l.e]}}
-func tpInit[T Float](n,logs []T) T {
- warm,total,count:=true,T(0),T(0)
- for _,v:=range n {warm=warm && isFinite(v) && v>0; total+=v; count++}
- if !warm {total=T(0.1)}
- cold:=ln(total/count)
- for j,v:=range n {logs[j]=cold; if warm {logs[j]=ln(v)}}
- return ln(total)
+
+func (l tpLinear[T]) atom(j, k int) T {
+	if k == l.e {
+		return 1
+	}
+	return l.formula[k*len(l.logs)+j]
 }
-func tpFactor[T Float](logs []T,total T,steps []T,dln T)(T,bool) {
- big,lam2,trace:=T(5)*abs(dln),T(1),ln(T(1e-8))
- for j,v:=range logs {frac,dj:=v-total,steps[j]; if frac>trace {big=max(big,abs(dj))} else if dj-dln>0 {lam2=min(lam2,abs((-frac-T(9.2103404))/(dj-dln)))}}
- lam1:=T(1); if big>2 {lam1=2/big}; if lam2<lam1 {return lam2,false}; return lam1,big<=2
+func (l tpLinear[T]) mu(j int) T { return l.g[j] + l.logs[j] - l.total + l.p }
+func (l tpLinear[T]) assemble(a, r []T) {
+	m := l.e + 1
+	for k := range m {
+		for i := range m {
+			var sum T
+			for j, v := range l.logs {
+				sum = T(l.atom(j, k)*l.atom(j, i)*exp(v)) + sum
+			}
+			if k == l.e && i == l.e {
+				sum -= exp(l.total)
+			}
+			a[k*m+i] = sum
+		}
+		var an, amu T
+		for j, v := range l.logs {
+			nj, ak := exp(v), l.atom(j, k)
+			an = T(ak*nj) + an
+			amu = T(ak*nj*l.mu(j)) + amu
+		}
+		base := exp(l.total)
+		if k < l.e {
+			base = l.b[k]
+		}
+		r[k] = base - an + amu
+	}
 }
-func tpSize[T Float](logs []T,total T,steps []T,dln T) T {
- size,trace:=abs(dln),ln(T(1e-8))
- for j,v:=range logs {frac,term:=v-total,abs(steps[j]); if frac<=trace {term=T(exp(frac)*term)}; size=max(size,term)}
- return size
+func (l tpLinear[T]) steps(r, n []T) {
+	for j := range n {
+		var sum T
+		for i := range l.e {
+			sum = T(l.atom(j, i)*r[i]) + sum
+		}
+		n[j] = -l.mu(j) + sum + r[l.e]
+	}
 }
+func tpInit[T Float](n, logs []T) T {
+	warm, total, count := true, T(0), T(0)
+	for _, v := range n {
+		warm = warm && isFinite(v) && v > 0
+		total += v
+		count++
+	}
+	if !warm {
+		total = T(0.1)
+	}
+	cold := ln(total / count)
+	for j, v := range n {
+		logs[j] = cold
+		if warm {
+			logs[j] = ln(v)
+		}
+	}
+	return ln(total)
+}
+func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
+	big, lam2, trace := T(5)*abs(dln), T(1), ln(T(1e-8))
+	for j, v := range logs {
+		frac, dj := v-total, steps[j]
+		if frac > trace {
+			big = max(big, abs(dj))
+		} else if dj-dln > 0 {
+			lam2 = min(lam2, abs((-frac-T(9.2103404))/(dj-dln)))
+		}
+	}
+	lam1 := T(1)
+	if big > 2 {
+		lam1 = 2 / big
+	}
+	if lam2 < lam1 {
+		return lam2, false
+	}
+	return lam1, big <= 2
+}
+func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
+	size, trace := abs(dln), ln(T(1e-8))
+	for j, v := range logs {
+		frac, term := v-total, abs(steps[j])
+		if frac <= trace {
+			term = T(exp(frac) * term)
+		}
+		size = max(size, term)
+	}
+	return size
+}
+
 // EquilibriumTp minimizes G/(R t) = sum n_j*(g_j/(R t)+ln(n_j/N)+ln pRatio)
 // under A n=b. Temperature t is in K; pRatio is dimensionless, n in mol.
 // Checks in order: NoSolutionError for disjoint species ranges; temperature
 // InvalidInputError/OutOfRangeError; positive p_ratio; options; n length; work length.
 // SingularError propagates from SolveDense; NoConvergenceError includes the final
 // extra iteration required after a full step within options.Tol. Workspace is borrowed.
-func EquilibriumTp[T Float](system System[T],t,pRatio T,options Options[T],n,work []T)(Equilibrium[T],error) {
- var zero Equilibrium[T]
- lo,hi,ok:=commonRange(system.thermo); if !ok {return zero,&NoSolutionError{"the temperature ranges of the species do not overlap"}}
- if err:=checkTemperature("t",t,lo,hi);err!=nil {return zero,err}
- if err:=checkPositive("p_ratio",pRatio);err!=nil {return zero,err}
- if err:=options.Validate();err!=nil {return zero,err}
- if len(n)!=system.Species() {return zero,&InvalidInputError{"n","must have one value for each species"}}
- if len(work)<EquilibriumWorkLen(system.Elements(),system.Species()) {return zero,&InvalidInputError{"work","shorter than equilibrium_work_len"}}
- m,s:=system.Elements()+1,len(n); a,r,logs,g:=work[:m*m],work[m*m:m*m+m],work[m*m+m:m*m+m+s],work[m*m+m+s:m*m+m+2*s]
- for j,sp:=range system.thermo {v,err:=sp.GRt(t); if err!=nil {return zero,err}; g[j]=v}
- l:=tpLinear[T]{system.formula,system.b,g,logs,tpInit(n,logs),ln(pRatio),system.Elements()}; finishing:=false
- for it:=uint32(0);it<options.MaxIter;it++ {
- l.assemble(a,r); if err:=SolveDense(m,a,r);err!=nil {return zero,err}; dln:=r[m-1]; l.steps(r,n); lam,full:=tpFactor(logs,l.total,n,dln)
- for j,dj:=range n {logs[j]=T(lam*dj)+logs[j]}; l.total=T(lam*dln)+l.total
- if finishing {var total T; for j,v:=range logs {n[j]=exp(v); total+=n[j]}; return NewEquilibrium(t,total,it+1),nil}
- finishing=full && tpSize(logs,l.total,n,dln)<=options.Tol
- }
- return zero,&NoConvergenceError{options.MaxIter}
+func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n, work []T) (Equilibrium[T], error) {
+	var zero Equilibrium[T]
+	lo, hi, ok := commonRange(system.thermo)
+	if !ok {
+		return zero, &NoSolutionError{"the temperature ranges of the species do not overlap"}
+	}
+	if err := checkTemperature("t", t, lo, hi); err != nil {
+		return zero, err
+	}
+	if err := checkPositive("p_ratio", pRatio); err != nil {
+		return zero, err
+	}
+	if err := options.Validate(); err != nil {
+		return zero, err
+	}
+	if len(n) != system.Species() {
+		return zero, &InvalidInputError{"n", "must have one value for each species"}
+	}
+	if len(work) < EquilibriumWorkLen(system.Elements(), system.Species()) {
+		return zero, &InvalidInputError{"work", "shorter than equilibrium_work_len"}
+	}
+	m, s := system.Elements()+1, len(n)
+	a, r, logs, g := work[:m*m], work[m*m:m*m+m], work[m*m+m:m*m+m+s], work[m*m+m+s:m*m+m+2*s]
+	for j, sp := range system.thermo {
+		v, err := sp.GRt(t)
+		if err != nil {
+			return zero, err
+		}
+		g[j] = v
+	}
+	l := tpLinear[T]{system.formula, system.b, g, logs, tpInit(n, logs), ln(pRatio), system.Elements()}
+	finishing := false
+	for it := uint32(0); it < options.MaxIter; it++ {
+		l.assemble(a, r)
+		if err := SolveDense(m, a, r); err != nil {
+			return zero, err
+		}
+		dln := r[m-1]
+		l.steps(r, n)
+		lam, full := tpFactor(logs, l.total, n, dln)
+		for j, dj := range n {
+			logs[j] = T(lam*dj) + logs[j]
+		}
+		l.total = T(lam*dln) + l.total
+		if finishing {
+			var total T
+			for j, v := range logs {
+				n[j] = exp(v)
+				total += n[j]
+			}
+			return NewEquilibrium(t, total, it+1), nil
+		}
+		finishing = full && tpSize(logs, l.total, n, dln) <= options.Tol
+	}
+	return zero, &NoConvergenceError{options.MaxIter}
 }
