@@ -77,7 +77,7 @@ def main() -> None:
         header = (f"# generator: tools/oracle/gen_rxthermo.py 1.0; date {args.date}; type {typ}\n"
                   f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {gen.np.__version__}; scipy {gen.scipy.__version__}; "
-                  f"precision {gen.DPS} digits\n"
+                  f"precision {gen.DPS} digits; "
                   "# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute terms; "
                   "ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature\n")
         (folder / f"rxthermo{suffix}.tsv").write_text(header + "\t".join(gen.COLUMNS) + "\n"

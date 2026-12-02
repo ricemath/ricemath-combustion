@@ -301,8 +301,7 @@ fn check_nu<T: Float>(species: usize, nu: &[T]) -> Result<(), Error> {
 
 /// Returns reaction entropy divided by `R`: `sum_j nu_j s_r_j(t)`.
 /// # Usage
-/// Finite signed coefficients match species; reactants are negative. Standard entropy has no mixing term.
-/// Every species checks `t` in K, even for zero coefficients.
+/// Signed coefficients match species; reactants are negative. Every species checks `t` in K.
 /// # Errors
 /// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order at `t`.
 /// # Examples
@@ -322,8 +321,7 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 }
 /// Returns reaction heat capacity divided by `R`: `sum_j nu_j cp_r_j(t)`.
 /// # Usage
-/// Finite signed coefficients match species; reactants are negative. `t` is in K.
-/// Every species checks `t`, even for zero coefficients. This is `d(reaction_h_r)/dt`.
+/// Signed coefficients match species; reactants are negative. Every species checks `t` in K.
 /// # Errors
 /// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order at `t`.
 /// # Examples
@@ -343,9 +341,8 @@ pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Re
 }
 /// Returns `ln Kc = ln Kp - dn ln(R t / p_ref)`, where `dn = sum_j nu_j`.
 /// # Usage
-/// Use finite signed coefficients, negative for reactants, with one per species.
-/// `t` is in K within every species range; finite positive `p_ref` is the species
-/// reference pressure in Pa. Concentrations use mol/m³: `Kc` has units `(mol/m³)^dn`.
+/// Finite signed coefficients match species; reactants are negative. `t` is in K.
+/// Finite positive `p_ref` is the species reference pressure in Pa; `Kc` units are `(mol/m³)^dn`.
 /// The result is the natural logarithm of its numerical value in those units.
 /// # Errors
 /// Checks `InvalidInput` `"nu"` for length and finite entries, then `"p_ref"` for
