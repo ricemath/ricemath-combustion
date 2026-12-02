@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import pathlib
 import platform
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import fsolve
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+fsolve = importlib.import_module("scipy.optimize").fsolve
 
 
-def shock(g: object, m: object) -> tuple:
+def shock(g: Any, m: Any) -> tuple[Any, ...]:
     """Route O: perfect-gas jump relations at 40 decimal digits."""
     gm, gp, d = g - 1, g + 1, (m - 1) * (m + 1)
     p, r = 1 + 2 * g / gp * d, 1 + 2 * d / (gp + gm * d)
@@ -43,7 +45,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 40
     folder = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for typ, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
@@ -60,13 +61,12 @@ def main() -> None:
                 x = independent(float(g), float(m))
                 kept = [str(v) if abs(mp.mpf(v) - o) <= abs(o) * mp.mpf("1e-9")
                         else "-" for v, o in zip(x, oracle, strict=True)]
-                rows.append(["normal_shock", str(g), str(m), "-", pack(oracle),
-                             pack(scales), ",".join(kept)])
+                rows.append(["normal_shock", str(g), str(m), "-", ",".join(map(str, oracle)),
+                             ",".join(map(str, scales)), ",".join(kept)])
             p = mp.mpf(float(typ(shock(g, mp.mpf(2))[1])))
-            def inverse(v: object, g: object = g) -> object:
-                return mp.sqrt(1 + (v - 1) * (g + 1) / (2 * g))
-            o = inverse(p)
-            scale = abs(o) + abs(p * mp.diff(inverse, p)) + abs(g * mp.diff(
+            o = mp.sqrt(1 + (p - 1) * (g + 1) / (2 * g))
+            scale = abs(o) + abs(p * mp.diff(
+                lambda v, g=g: mp.sqrt(1 + (v - 1) * (g + 1) / (2 * g)), p)) + abs(g * mp.diff(
                 lambda v, p=p: mp.sqrt(1 + (p - 1) * (v + 1) / (2 * v)), g))
             x = fsolve(lambda v, g=g, p=p: independent(float(g), v[0])[1] - float(p),
                        [2.0], xtol=1e-11, full_output=True)[0][0]
@@ -88,9 +88,6 @@ def main() -> None:
         (folder / f"normalshock{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
 
-def pack(values: object) -> str:
-    """Serialize vector columns without rounding reference precision."""
-    return ",".join(str(v) for v in values)
-
 if __name__ == "__main__":
-    main()
+    with mp.workdps(40):
+        main()
