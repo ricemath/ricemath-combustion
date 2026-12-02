@@ -1,5 +1,7 @@
 package combustion
 
+import "cmp"
+
 // FrozenGamma returns Cp/(Cp-N), dimensionless, for fixed moles n at t in K.
 // Errors: MixtureCpR errors for n then t, including species errors for zero moles.
 func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
@@ -7,10 +9,7 @@ func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	var total T
-	for _, v := range n {
-		total += v
-	}
+	total := orderedSum(len(n), func(i int) T { return n[i] })
 	return cp / (cp - total), nil
 }
 
@@ -25,16 +24,13 @@ func FrozenSoundSpeed[T Float](thermo []Thermo[T], n, molarMass []T, t T) (T, er
 	if err != nil {
 		return 0, err
 	}
-	var total T
-	for _, v := range n {
-		total += v
-	}
+	total := orderedSum(len(n), func(i int) T { return n[i] })
 	return sqrt(gamma * total * T(GasConstant) * t / mass), nil
 }
 
 func mixtureMass[T Float](n, molarMass []T) (T, error) {
-	if len(molarMass) != len(n) {
-		return 0, &InvalidInputError{"molar_mass", "must have one value for each species"}
+	if err := inputUnless(len(molarMass) == len(n), "molar_mass", "must have one value for each species"); err != nil {
+		return 0, err
 	}
 	var mass T
 	for j, m := range molarMass {
@@ -59,11 +55,8 @@ func frozenInputs[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (T,
 	if !ok {
 		return 0, 0, &OutOfRangeError{"t_c"}
 	}
-	if err := checkTemperature("t_c", tC, lo, hi); err != nil {
+	if err := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); err != nil {
 		return 0, 0, err
-	}
-	if !isFinite(pcPe) || pcPe <= 1 {
-		return 0, 0, &InvalidInputError{"pc_pe", "must be finite and greater than 1"}
 	}
 	return total, mass, nil
 }
@@ -93,10 +86,7 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 			return 0, 0, err
 		}
 		h, err := MixtureHR(thermo, n, t)
-		if err != nil {
-			return 0, 0, err
-		}
-		return t, sqrt(2 * gas * (hc - h) / mass), nil
+		return t, sqrt(2 * gas * (hc - h) / mass), err
 	}
 	pt, err := maxFlux(func(p T) (T, error) {
 		t, u, err := state(p)
@@ -132,10 +122,7 @@ func maxFlux[T Float](flux func(T) (T, error)) (T, error) {
 		return 0, err
 	}
 	f2, err := flux(x2)
-	if err != nil {
-		return 0, err
-	}
-	for hi-lo > T(sqrt(epsilon[T]())*hi) {
+	for err == nil && hi-lo > T(sqrt(epsilon[T]())*hi) {
 		if f1 >= f2 {
 			hi, x2, f2 = x2, x1, f1
 			x1 = lo + T(g*(hi-lo))
@@ -145,9 +132,6 @@ func maxFlux[T Float](flux func(T) (T, error)) (T, error) {
 			x2 = hi - T(g*(hi-lo))
 			f2, err = flux(x2)
 		}
-		if err != nil {
-			return 0, err
-		}
 	}
-	return (lo + hi) / 2, nil
+	return (lo + hi) / 2, err
 }
