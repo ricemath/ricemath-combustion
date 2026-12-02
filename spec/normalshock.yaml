@@ -1,0 +1,27 @@
+name: normalshock
+module: rocket_gamma
+status: implemented
+row: NORMAL-SHOCK-IDEAL-GAMMA
+items: [normal_shock, mach_from_shock_pressure_ratio]
+signatures: |
+  pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+  pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
+summary: "normal shock of a perfect gas with constant gamma and inverse pressure jump"
+fixture: ../data/normalshock.tsv normal_shock mach_from_shock_pressure_ratio
+formula: "module doc operation order; mass, momentum and energy conservation with isentropic stagnation pressures"
+range_note: "finite gamma > 1 checked first; then finite mach >= 1 or p2_p1 >= 1; sonic state gives five ones"
+citations:
+  - source: "Sutton and Biblarz, Rocket Propulsion Elements (book; perfect-gas relations)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 40 digits; 32 eps times |o| + |gamma do/dgamma| + |input do/dinput|"
+    test: tests/normalshock.rs
+  - route: X
+    what: "float64 scipy fsolve of mass, momentum and energy; isentropic stagnation relation; drop beyond 1e-9 relative"
+    test: tests/normalshock.rs
+  - route: P
+    what: "both float types: sonic identity, stagnation pressure at most one and decreasing, subsonic downstream, temperature ratio, inverse round trips, validation order"
+    test: tests/normalshock.rs
+types: [f32, f64]
