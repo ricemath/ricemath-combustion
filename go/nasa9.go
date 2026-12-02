@@ -35,10 +35,8 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 		}
 	}
 	for _, a := range coefficients {
-		for _, v := range a {
-			if !isFinite(v) {
-				return s, &InvalidInputError{"a", "each coefficient must be finite"}
-			}
+		if e := finiteCoefficients("a", a[:]); e != nil {
+			return s, e
 		}
 	}
 	s.count = count

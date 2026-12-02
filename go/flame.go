@@ -1,5 +1,7 @@
 package combustion
 
+import "cmp"
+
 // MixtureUR returns U/R = H/R-(sum n_j)*t, in mol K.
 // Errors match MixtureHR: InvalidInputError for n then t, OutOfRangeError for t.
 func MixtureUR[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
@@ -44,13 +46,8 @@ func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, uv bool) (T,
 	if e != nil {
 		return 0, e
 	}
-	if e = checkTemperature("t_reactants", tr, lo, hi); e != nil {
-		return 0, e
-	}
-	if _, e = checkMoles("products", len(s), p); e != nil {
-		return 0, e
-	}
-	if e = checkFinite("heat_loss_r", loss); e != nil {
+	_, pe := checkMoles("products", len(s), p)
+	if e = cmp.Or(checkTemperature("t_reactants", tr, lo, hi), pe, checkFinite("heat_loss_r", loss)); e != nil {
 		return 0, e
 	}
 	f := MixtureHR[T]
@@ -79,10 +76,9 @@ func PreheatTemperatureHp[T Float](thermo []Thermo[T], reactants, products []T, 
 	if e != nil {
 		return 0, e
 	}
-	if e = checkTemperature("t_flame", tFlame, lo, hi); e != nil {
-		return 0, e
-	}
-	target, e := MixtureHR(thermo, products, tFlame)
+	e = cmp.Or(e, checkTemperature("t_flame", tFlame, lo, hi))
+	target, te := MixtureHR(thermo, products, tFlame)
+	e = cmp.Or(e, te)
 	if e != nil {
 		return 0, e
 	}
@@ -93,18 +89,9 @@ func PreheatTemperatureHp[T Float](thermo []Thermo[T], reactants, products []T, 
 // Temperatures are in K; the result is dimensionless. InvalidInputError checks
 // reactants, t_reactants, products, t_products in order.
 func ExplosionPressureRatio[T Float](reactants []T, tReactants T, products []T, tProducts T) (T, error) {
-	nr, e := checkMoles("reactants", len(reactants), reactants)
-	if e != nil {
-		return 0, e
-	}
-	if e = checkPositive("t_reactants", tReactants); e != nil {
-		return 0, e
-	}
-	np, e := checkMoles("products", len(reactants), products)
-	if e != nil {
-		return 0, e
-	}
-	if e = checkPositive("t_products", tProducts); e != nil {
+	nr, re := checkMoles("reactants", len(reactants), reactants)
+	np, pe := checkMoles("products", len(reactants), products)
+	if e := cmp.Or(re, checkPositive("t_reactants", tReactants), pe, checkPositive("t_products", tProducts)); e != nil {
 		return 0, e
 	}
 	return np * tProducts / (nr * tReactants), nil
@@ -115,11 +102,8 @@ func ExplosionPressureRatio[T Float](reactants []T, tReactants T, products []T, 
 // InvalidInputError checks gamma>1 then q_rt>=0, both finite;
 // NoSolutionError reports a nonfinite result.
 func CjDetonation[T Float](gamma, qRt T) ([4]T, error) {
-	if !isFinite(gamma) || gamma <= 1 {
-		return [4]T{}, &InvalidInputError{"gamma", "must be finite and > 1"}
-	}
-	if !isFinite(qRt) || qRt < 0 {
-		return [4]T{}, &InvalidInputError{"q_rt", "must be finite and >= 0"}
+	if e := cmp.Or(inputUnless(isFinite(gamma) && gamma > 1, "gamma", "must be finite and > 1"), inputUnless(isFinite(qRt) && qRt >= 0, "q_rt", "must be finite and >= 0")); e != nil {
+		return [4]T{}, e
 	}
 	h := (T(gamma*gamma) - 1) * qRt / (2 * gamma)
 	mach := sqrt(1+h) + sqrt(h)
