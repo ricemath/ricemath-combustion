@@ -3,3 +3,4 @@ Start with failing Rust tests, then generate independent oracle data and impleme
 Preserve existing validation order and allocation-free generic arithmetic.
 Run focused tests and the project gate; record results here.
 CodeGraph status matched this checkout but its index was empty; inspected the named source files directly.
+Initial focused build failed on the three missing APIs as expected; added the independent mpmath/scipy data generator.
