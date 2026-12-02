@@ -71,7 +71,7 @@ func speciesRow(name string) []string {
 
 // species builds the Nasa7 data of the named fixture species.
 func species(list []string) []combustion.Thermo[float64] {
-	var out []combustion.Thermo[float64]
+	out := make([]combustion.Thermo[float64], 0, len(list))
 	for _, name := range list {
 		r := speciesRow(name)
 		b, _ := fixture.Floats(r[4], ",")
