@@ -25,7 +25,7 @@ func portNasaReplay[T Float](t *testing.T, kind string, rows, constructors int) 
 	for i, suffix := range []string{"cp_r", "h_rt", "s_r", "g_rt", "new"} {
 		r := replay[T](t, kind+"_"+suffix, func(c replayCase) (T, error) {
 			if suffix == "new" {
-				return portNasaNew[T](c, kind)
+				return 0, portNasaNew[T](c, kind)
 			}
 			s := portSpecies[T](c.text("species"))[0]
 			return []func(T) (T, error){s.CpR, s.HRt, s.SR, s.GRt}[i](T(replayNum(c.text("t"))))
@@ -44,7 +44,7 @@ func TestNasa7Replay(t *testing.T) {
 	}
 }
 
-func portNasaNew[T Float](c replayCase, kind string) (T, error) {
+func portNasaNew[T Float](c replayCase, kind string) error {
 	r := raw(c.text("species"))
 	b, parts := replayList[T](r[4]), strings.Split(r[5], "|")
 	nan, inf := T(math.NaN()), T(math.Inf(1))
@@ -57,7 +57,7 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 		}
 		mutate[c[2]]()
 		_, e := NewNasa7(b[0], b[1], b[2], low, high)
-		return 0, e
+		return e
 	}
 	a := nasa9Rows[T](parts)
 	mutate := map[string]func(){
@@ -67,7 +67,7 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 	}
 	mutate[c[2]]()
 	_, e := NewNasa9(b, a)
-	return 0, e
+	return e
 }
 
 func nasa9Rows[T Float](parts []string) [][9]T {

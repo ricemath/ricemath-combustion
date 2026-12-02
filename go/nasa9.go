@@ -64,20 +64,17 @@ func (s Nasa9[T]) CpR(t T) (T, error) {
 // HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3]/2 + T(t*(a[4]/3+T(t*(a[5]/4+T(t*a[6])/5))))
-	return -a[0]/(t*t) + T(a[1]*ln(t))/t + a[2] + T(t*p) + a[7]/t, e
+	return -a[0]/(t*t) + T(a[1]*ln(t))/t + a[2] + T(t*(a[3]/2+T(t*(a[4]/3+T(t*(a[5]/4+T(t*a[6])/5)))))) + a[7]/t, e
 }
 
 // SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) SR(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3] + T(t*(a[4]/2+T(t*(a[5]/3+T(t*a[6])/4))))
-	return -a[0]/(2*(t*t)) - a[1]/t + T(a[2]*ln(t)) + T(t*p) + a[8], e
+	return -a[0]/(2*(t*t)) - a[1]/t + T(a[2]*ln(t)) + T(t*(a[3]+T(t*(a[4]/2+T(t*(a[5]/3+T(t*a[6])/4)))))) + a[8], e
 }
 
 // GRt returns g/(R*t) = HRt-SR in its combined nine-term form, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa9[T]) GRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[3]/2 + T(t*(a[4]/6+T(t*(a[5]/12+T(t*a[6])/20))))
-	return -a[0]/(2*(t*t)) + T(a[1]*(1+ln(t)))/t + T(a[2]*(1-ln(t))) - T(t*p) + a[7]/t - a[8], e
+	return -a[0]/(2*(t*t)) + T(a[1]*(1+ln(t)))/t + T(a[2]*(1-ln(t))) - T(t*(a[3]/2+T(t*(a[4]/6+T(t*(a[5]/12+T(t*a[6])/20)))))) + a[7]/t - a[8], e
 }
