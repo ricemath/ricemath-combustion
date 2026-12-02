@@ -62,7 +62,7 @@ def main() -> None:
                         else "-" for v, o in zip(x, oracle, strict=True)]
                 rows.append(["normal_shock", str(g), str(m), "-", pack(oracle),
                              pack(scales), ",".join(kept)])
-            p = mp.mpf(float(typ(shock(g, mp.mpf(2))[1]))))
+            p = mp.mpf(float(typ(shock(g, mp.mpf(2))[1])))
             inverse = lambda v: mp.sqrt(1 + (v - 1) * (g + 1) / (2 * g))
             o = inverse(p)
             scale = abs(o) + abs(p * mp.diff(inverse, p)) + abs(g * mp.diff(
