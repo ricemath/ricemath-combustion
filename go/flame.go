@@ -20,14 +20,14 @@ func MixtureUR[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
 // Errors check reactants, common range, t_reactants, products in order;
 // InvalidInputError, OutOfRangeError, NoSolutionError or NoConvergenceError.
 func FlameTemperatureHp[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T) (T, error) {
-	return flameSolve(thermo, reactants, tReactants, products, T(0), false)
+	return flameSolve(thermo, reactants, tReactants, products, T(0), 0)
 }
 
 // FlameTemperatureUv solves U_products(t)=U_reactants(tReactants), returning K.
 // Errors check reactants, common range, t_reactants, products in order;
 // InvalidInputError, OutOfRangeError, NoSolutionError or NoConvergenceError.
 func FlameTemperatureUv[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T) (T, error) {
-	return flameSolve(thermo, reactants, tReactants, products, T(0), true)
+	return flameSolve(thermo, reactants, tReactants, products, T(0), 1)
 }
 
 // FlameTemperatureHpLoss solves H_products/R=H_reactants/R-heatLossR, returning K.
@@ -35,25 +35,23 @@ func FlameTemperatureUv[T Float](thermo []Thermo[T], reactants []T, tReactants T
 // common range, t_reactants, products, heat_loss_r in order: InvalidInputError,
 // OutOfRangeError, NoSolutionError or NoConvergenceError.
 func FlameTemperatureHpLoss[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T, heatLossR T) (T, error) {
-	return flameSolve(thermo, reactants, tReactants, products, heatLossR, false)
+	return flameSolve(thermo, reactants, tReactants, products, heatLossR, 0)
 }
 
-func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, uv bool) (T, error) {
+func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, mode int) (T, error) {
 	if _, e := checkMoles("reactants", len(s), r); e != nil {
 		return 0, e
 	}
-	lo, hi, e := searchRange(s)
-	if e != nil {
-		return 0, e
-	}
 	_, pe := checkMoles("products", len(s), p)
-	if e = cmp.Or(checkTemperature("t_reactants", tr, lo, hi), pe, checkFinite("heat_loss_r", loss)); e != nil {
+	lo, hi, e := searchRange(s)
+	if mode == 2 {
+		e = cmp.Or(pe, e)
+		r, p = p, r
+	}
+	if e = cmp.Or(e, checkTemperature(choose(mode == 2, "t_flame", "t_reactants"), tr, lo, hi), pe, checkFinite("heat_loss_r", loss)); e != nil {
 		return 0, e
 	}
-	f := MixtureHR[T]
-	if uv {
-		f = MixtureUR[T]
-	}
+	f := choose(mode == 1, MixtureUR[T], MixtureHR[T])
 	target, e := f(s, r, tr)
 	if e != nil {
 		return 0, e
@@ -66,23 +64,7 @@ func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, uv bool) (T,
 // Errors check reactants, products, common range, t_flame in order:
 // InvalidInputError, OutOfRangeError, NoSolutionError or NoConvergenceError.
 func PreheatTemperatureHp[T Float](thermo []Thermo[T], reactants, products []T, tFlame T) (T, error) {
-	if _, e := checkMoles("reactants", len(thermo), reactants); e != nil {
-		return 0, e
-	}
-	if _, e := checkMoles("products", len(thermo), products); e != nil {
-		return 0, e
-	}
-	lo, hi, e := searchRange(thermo)
-	if e != nil {
-		return 0, e
-	}
-	e = cmp.Or(e, checkTemperature("t_flame", tFlame, lo, hi))
-	target, te := MixtureHR(thermo, products, tFlame)
-	e = cmp.Or(e, te)
-	if e != nil {
-		return 0, e
-	}
-	return root(func(t T) (T, error) { v, err := MixtureHR(thermo, reactants, t); return v - target, err }, lo, hi)
+	return flameSolve(thermo, reactants, tFlame, products, T(0), 2)
 }
 
 // ExplosionPressureRatio returns p2/p1=N_products*tProducts/(N_reactants*tReactants).
