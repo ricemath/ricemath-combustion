@@ -25,7 +25,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatalf("want 2 marked parts, got %d", len(parts))
 	}
 	for _, p := range parts {
-		lines := strings.Split(strings.TrimRight(p[1], "\n"), "\n")
+		lines := strings.Split(strings.TrimRight(p[1], "\n\t"), "\n")
 		for i, l := range lines {
 			lines[i] = strings.TrimPrefix(l, "\t")
 		}
