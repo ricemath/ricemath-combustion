@@ -12,24 +12,38 @@ fn numbers<T: Float>(text: &str) -> Vec<T> {
 }
 
 fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
-    names.split(',').map(|name| {
-        let line = include_str!("fixtures/species.tsv").lines()
-            .find(|line| line.starts_with(&format!("{name}\t"))).unwrap();
-        let fields: Vec<_> = line.split('\t').collect();
-        let range = numbers::<T>(fields[4]);
-        let mut coefficients = fields[5].split('|').map(|s| {
-            <[T; 7]>::try_from(numbers::<T>(s)).unwrap()
-        });
-        Nasa7::new(range[0], range[1], range[2], coefficients.next().unwrap(),
-                   coefficients.next().unwrap()).unwrap()
-    }).collect()
+    names
+        .split(',')
+        .map(|name| {
+            let line = include_str!("fixtures/species.tsv")
+                .lines()
+                .find(|line| line.starts_with(&format!("{name}\t")))
+                .unwrap();
+            let fields: Vec<_> = line.split('\t').collect();
+            let range = numbers::<T>(fields[4]);
+            let mut coefficients = fields[5]
+                .split('|')
+                .map(|s| <[T; 7]>::try_from(numbers::<T>(s)).unwrap());
+            Nasa7::new(
+                range[0],
+                range[1],
+                range[2],
+                coefficients.next().unwrap(),
+                coefficients.next().unwrap(),
+            )
+            .unwrap()
+        })
+        .collect()
 }
 
 fn replay<T: Float>(text: &str, tolerance: f64) {
     let mut counts = (0, 0, 0);
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let columns: Vec<_> = line.split('\t').collect();
-        let fields: Vec<_> = columns[3].split(';').map(|s| s.split_once('=').unwrap()).collect();
+        let fields: Vec<_> = columns[3]
+            .split(';')
+            .map(|s| s.split_once('=').unwrap())
+            .collect();
         let input = |key| fields.iter().find(|(k, _)| *k == key).unwrap().1;
         let num = |key| T::from_f64(input(key).parse::<f64>().unwrap());
         let sp = species::<T>(input("species"));
@@ -55,9 +69,13 @@ fn replay<T: Float>(text: &str, tolerance: f64) {
         }
         let y = actual.unwrap();
         let oracle = columns[6].parse::<f64>().unwrap();
-        let bound = columns[10].parse::<f64>().unwrap() * T::EPSILON.to_f64()
+        let bound = columns[10].parse::<f64>().unwrap()
+            * T::EPSILON.to_f64()
             * columns[9].parse::<f64>().unwrap();
-        assert!((y.to_f64() - oracle).abs() <= bound, "{line}: {y:?}, bound {bound}");
+        assert!(
+            (y.to_f64() - oracle).abs() <= bound,
+            "{line}: {y:?}, bound {bound}"
+        );
         let x = columns[11].parse::<f64>().unwrap();
         assert!((x - oracle).abs() <= 1e-6 * oracle.abs());
         counts.2 += 1;
@@ -70,8 +88,9 @@ fn replay<T: Float>(text: &str, tolerance: f64) {
             let adiabatic = flame_temperature_hp(&sp, &r, t, &p).unwrap();
             let zero = flame_temperature_hp_loss(&sp, &r, t, &p, T::ZERO).unwrap();
             assert_eq!(zero.to_f64().to_bits(), adiabatic.to_f64().to_bits());
-            let more = flame_temperature_hp_loss(&sp, &r, t, &p,
-                num("heat_loss_r") * T::from_f64(1.1)).unwrap();
+            let more =
+                flame_temperature_hp_loss(&sp, &r, t, &p, num("heat_loss_r") * T::from_f64(1.1))
+                    .unwrap();
             assert!(more < y && y < zero);
         }
     }
@@ -96,19 +115,36 @@ fn validation_and_boundaries() {
     let invalid = |result, expected| {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     };
-    invalid(flame_temperature_hp_loss(&sp, &[], f64::NAN, &[], f64::NAN), "reactants");
-    invalid(flame_temperature_hp_loss(&sp, &r, f64::NAN, &[], f64::NAN), "t_reactants");
-    invalid(flame_temperature_hp_loss(&sp, &r, 300.0, &[], f64::NAN), "products");
+    invalid(
+        flame_temperature_hp_loss(&sp, &[], f64::NAN, &[], f64::NAN),
+        "reactants",
+    );
+    invalid(
+        flame_temperature_hp_loss(&sp, &r, f64::NAN, &[], f64::NAN),
+        "t_reactants",
+    );
+    invalid(
+        flame_temperature_hp_loss(&sp, &r, 300.0, &[], f64::NAN),
+        "products",
+    );
     invalid(preheat_temperature_hp(&sp, &[], &[], f64::NAN), "reactants");
     invalid(preheat_temperature_hp(&sp, &r, &[], f64::NAN), "products");
     invalid(preheat_temperature_hp(&sp, &r, &p, f64::NAN), "t_flame");
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        invalid(flame_temperature_hp_loss(&sp, &r, 300.0, &p, bad), "heat_loss_r");
+        invalid(
+            flame_temperature_hp_loss(&sp, &r, 300.0, &p, bad),
+            "heat_loss_r",
+        );
     }
-    assert!(matches!(flame_temperature_hp_loss(&sp, &r, 300.0, &p, 1e9),
-                    Err(Error::NoSolution { .. })));
+    assert!(matches!(
+        flame_temperature_hp_loss(&sp, &r, 300.0, &p, 1e9),
+        Err(Error::NoSolution { .. })
+    ));
     for t in [200.0, 6000.0] {
-        assert_eq!(preheat_temperature_hp(&sp, &r, &r, t).unwrap().to_bits(), t.to_bits());
+        assert_eq!(
+            preheat_temperature_hp(&sp, &r, &r, t).unwrap().to_bits(),
+            t.to_bits()
+        );
     }
     let heated = flame_temperature_hp_loss(&sp, &r, 300.0, &p, -100.0).unwrap();
     assert!(heated > flame_temperature_hp(&sp, &r, 300.0, &p).unwrap());
