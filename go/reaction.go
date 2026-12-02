@@ -115,7 +115,9 @@ func reactionNonnegative[T Float](name string, v T) error {
 	return inputUnless(isFinite(v) && v >= 0, name, "must be finite and nonnegative")
 }
 
-func reactionResult[T Float](value T) (T, error) { return value, checkFinite("result", value) }
+func reactionResult[T Float](value T) (T, error) {
+	return choose(isFinite(value), value, T(0)), checkFinite("result", value)
+}
 
 // RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0). With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s). Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
 func RateOfProgress[T Float](kf, kr T, conc, nu []T) (T, error) {
