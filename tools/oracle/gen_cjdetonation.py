@@ -7,10 +7,11 @@ import importlib
 import math
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from gen_fixtures import Out
+    from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 g = importlib.import_module("gen_fixtures")
@@ -21,7 +22,7 @@ GAMMAS = (1.1, 1.2, 1.4)
 HEATS = (0.0, 1e-8, 1.0, 10.0, 30.0, 100.0)
 
 
-def oracle(gamma: Any, q: Any) -> list:
+def oracle(gamma: mpf, q: mpf) -> list[mpf]:
     """Return the closed form in mpmath: M = sqrt(1 + h) + sqrt(h), h = (g^2-1) q / (2 g)."""
     h = (gamma * gamma - 1) * q / (2 * gamma)
     m2 = (mp.sqrt(1 + h) + mp.sqrt(h)) ** 2
