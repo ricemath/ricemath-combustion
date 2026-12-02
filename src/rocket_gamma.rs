@@ -353,27 +353,19 @@ pub fn mach_from_area_ratio<T: Float>(
 }
 
 /// Returns `[M2, p2/p1, rho2/rho1, T2/T1, p02/p01]` across a normal shock.
-///
 /// # Usage
-///
 /// For a perfect gas: dimensionless finite `gamma > 1`, upstream `mach >= 1`.
 /// Mach 1 gives five ones; stagnation pressure decreases across a shock.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"mach"`
 /// nonfinite or less than 1.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_combustion::rocket_gamma::normal_shock;
 /// assert_eq!(normal_shock(1.4_f64, 1.0)?, [1.0; 5]);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
-///
 /// # See also
-///
 /// [`mach_from_shock_pressure_ratio`] inverts the static pressure jump.
 pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
     check_lower("gamma", gamma, true)?;
@@ -397,27 +389,19 @@ pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
 }
 
 /// Returns the upstream Mach number from the normal-shock static pressure ratio.
-///
 /// # Usage
-///
 /// Inputs and result are dimensionless: finite `gamma > 1`, finite `p2_p1 >= 1`.
 /// Use downstream/upstream static pressure; a ratio of 1 gives Mach 1.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"p2_p1"`
 /// nonfinite or less than 1.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio;
 /// assert_eq!(mach_from_shock_pressure_ratio(1.4_f64, 1.0)?, 1.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
-///
 /// # See also
-///
 /// [`normal_shock`] returns all five shock quantities.
 pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error> {
     check_lower("gamma", gamma, true)?;
