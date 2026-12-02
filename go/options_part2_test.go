@@ -11,13 +11,6 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
-func boolIntPart2(v bool) int {
-	if v {
-		return 1
-	}
-	return 0
-}
-
 func failPart2(t *testing.T, failed bool, detail ...any) {
 	t.Helper()
 	if failed {
@@ -33,7 +26,13 @@ func invalidPart2(t *testing.T, err error, name, reason string) {
 	}
 }
 
-func TestOptionsDefaultsAndChecks(t *testing.T) { optionsPart2[float64](t); optionsPart2[float32](t) }
+type namedPart2 float32
+
+func TestOptionsDefaultsAndChecks(t *testing.T) {
+	optionsPart2[float64](t)
+	optionsPart2[float32](t)
+	optionsPart2[namedPart2](t)
+}
 
 func optionsPart2[T Float](t *testing.T) {
 	t.Helper()
@@ -70,6 +69,8 @@ func systemPart2[T Float](t *testing.T) {
 	if is32[T]() {
 		maxValue = math.MaxFloat32
 	}
+	_, overflow := checkMoles("n", 2, []T{T(maxValue), T(maxValue)})
+	invalidPart2(t, overflow, "n", "the sum must be finite and greater than 0")
 	for _, tc := range []struct {
 		sp           []Thermo[T]
 		f, b         []T
@@ -96,6 +97,8 @@ func systemPart2[T Float](t *testing.T) {
 }
 
 func TestThermoRangesAndFloatHelpers(t *testing.T) {
+	failPart2(t, float64(epsilon[float32]()) != float64(math.Nextafter32(1, 2)-1), "float32 epsilon")
+	failPart2(t, epsilon[float64]() != math.Nextafter(1, 2)-1, "float64 epsilon")
 	floatPart2[float32](t)
 	floatPart2[float64](t)
 	temperaturePart2[float32](t)
@@ -104,7 +107,7 @@ func TestThermoRangesAndFloatHelpers(t *testing.T) {
 
 func floatPart2[T Float](t *testing.T) {
 	t.Helper()
-	failPart2(t, is32[T]() != (reflect.TypeFor[T]().Bits() == 32) || epsilon[T]() != T(math.Ldexp(1, -52+29*int(boolIntPart2(is32[T]())))), "precision")
+	failPart2(t, is32[T]() != (reflect.TypeFor[T]().Bits() == 32), "precision")
 	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {expM1(T(0)), 0}, {ln(T(1)), 0}, {ln1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
 		failPart2(t, tc.got != tc.want, tc)
 	}
