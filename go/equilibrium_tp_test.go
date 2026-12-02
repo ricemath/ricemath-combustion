@@ -23,8 +23,7 @@ var tpNames = []string{"X2", "Y2", "X2Y", "XY", "X", "Y"}
 func tpSolve(t *testing.T, names []string, temp float64, n []float64) ([]float64, uint32) {
 	t.Helper()
 	sp, f := replaySpecies[float64](names, []string{"X", "Y"})
-	s, err := NewSystem(sp, f, []float64{2, 1})
-	failPart2(t, err != nil, err)
+	s := replayMust(NewSystem(sp, f, []float64{2, 1}))
 	r, err := EquilibriumTp(s, temp, 1, DefaultOptions[float64](), n, make([]float64, EquilibriumWorkLen(2, len(names))))
 	failPart2(t, err != nil, err)
 	return n, r.Iterations
@@ -58,12 +57,11 @@ func TestEquilibriumTpFinishingIterationCountsTowardLimit(t *testing.T) {
 
 func finishingLimit[T Float](t *testing.T) {
 	sp, _ := replaySpecies[T]([]string{"X2"}, nil)
-	s, err := NewSystem(sp, []T{2}, []T{2})
-	failPart2(t, err != nil, err)
+	s := replayMust(NewSystem(sp, []T{2}, []T{2}))
 	n, work := []T{1}, make([]T, EquilibriumWorkLen(1, 1))
 	o := DefaultOptions[T]()
 	o.MaxIter = 1
-	_, err = EquilibriumTp(s, T(1500), T(1), o, n, work)
+	_, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
 	failPart2(t, !reflect.DeepEqual(err, &NoConvergenceError{1}), err)
 	n[0], o.MaxIter = 1, 2
 	r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
@@ -79,13 +77,10 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 func (*replayCapture) Logf(string, ...any) {}
 func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
 	capture := &replayCapture{}
-	replayTP[float64](capture, func(s System[float64], temp, p float64, o Options[float64], n, work []float64) (Equilibrium[float64], error) {
-		r, err := EquilibriumTp(s, temp, p, o, n, work)
-		writeValues(n, func(j int) float64 { return n[j] * (1 + 1e-6) })
-		r.NTotal *= 1 + 1e-6
-		return r, err
-	})
-	replay[float64](capture, "absent", func(replayCase) (float64, error) { return 0, nil })
-	failPart2(t, len(capture.messages) != 2, capture.messages)
-	failPart2(t, slices.ContainsFunc(capture.messages, func(msg string) bool { return !strings.HasPrefix(msg, "failed rows") }), capture.messages)
+	for _, name := range []string{"equilibrium_work_len", "absent"} {
+		replay[float64](capture, name, func(c replayCase) (float64, error) {
+			return float64(EquilibriumWorkLen(c.count("n_elements"), c.count("n_species"))) * (1 + 1e-6), nil
+		})
+	}
+	failPart2(t, len(capture.messages) != 2 || slices.ContainsFunc(capture.messages, func(msg string) bool { return !strings.HasPrefix(msg, "failed rows") }), capture.messages)
 }
