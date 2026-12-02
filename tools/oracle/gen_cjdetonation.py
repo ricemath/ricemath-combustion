@@ -22,7 +22,7 @@ HEATS = (0.0, 1e-8, 1.0, 10.0, 30.0, 100.0)
 
 
 def oracle(gamma: object, q: object) -> list:
-    """The stated closed form in mpmath: M = sqrt(1 + h) + sqrt(h), h = (g^2 - 1) q / (2 g)."""
+    """Return the stated closed form in mpmath: M = sqrt(1 + h) + sqrt(h), h = (g^2 - 1) q / (2 g)."""
     h = (gamma * gamma - 1) * q / (2 * gamma)
     m2 = (mp.sqrt(1 + h) + mp.sqrt(h)) ** 2
     d = 1 + gamma * m2
@@ -100,10 +100,10 @@ def main() -> None:
                    f"python {g.platform.python_version()}; mpmath {mp.__version__}; "
                    f"numpy {g.np.__version__}; scipy {g.scipy.__version__}; "
                    f"date {args.date}; precision 40 decimal digits; type {typ}"),
-                  "# Inputs rounded to the file type; index m, p, rho, t = M_cj, p2/p1, rho2/rho1, T2/T1.",
+                  "# Inputs rounded to the file type; index m, p, rho, t = M, p2/p1, rho2/rho1, T2/T1.",
                   "# Bound: |y-o| <= k * eps * scale; scale = |o|.",
-                  "# O: mpmath closed form; X: float64 fsolve of the conservation laws with M2 = 1,"
-                  " dropped when farther than 1e-8; Rayleigh line touch checked by minimum wave speed.",
+                  ("# O: mpmath closed form; X: float64 fsolve (M2 = 1), dropped beyond 1e-8; "
+                   "minimum wave speed on the Hugoniot checked."),
                   "\t".join(g.COLUMNS)]
         (folder / f"cjdetonation{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in out.rows]) + "\n", encoding="utf-8")
