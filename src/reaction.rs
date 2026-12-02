@@ -301,17 +301,16 @@ fn check_nu<T: Float>(species: usize, nu: &[T]) -> Result<(), Error> {
 
 /// Returns reaction entropy divided by `R`: `sum_j nu_j s_r_j(t)`.
 /// # Usage
-/// Use finite signed coefficients, negative for reactants, with one per species.
-/// Temperature is in K and must lie in every species range, even for zero coefficients.
+/// Finite signed coefficients match species; reactants are negative. `t` is in K,
+/// within every species range, including zero coefficients.
 /// This is standard reaction entropy, without a mixture entropy term.
 /// # Errors
-/// Checks `InvalidInput` `"nu"` for length and finite values first, then propagates
-/// each species error at `t` in order, including `InvalidInput` or `OutOfRange` `"t"`.
+/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
+/// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
 /// # Examples
 /// ```
 /// use ricemath_combustion::{reaction::reaction_s_r, Nasa7};
-/// assert_eq!(reaction_s_r::<f64, Nasa7<f64>>(&[], &[], 1000.0)?, 0.0);
-/// # Ok::<(), ricemath_combustion::Error>(())
+/// assert_eq!(reaction_s_r::<f64, Nasa7<f64>>(&[], &[], 1000.0).unwrap(), 0.0);
 /// ```
 /// # See also
 /// [`reaction_h_r`], [`reaction_cp_r`], and [`reaction_ln_kp`].
@@ -323,20 +322,18 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
     }
     Ok(sum)
 }
-
 /// Returns reaction heat capacity divided by `R`: `sum_j nu_j cp_r_j(t)`.
 /// # Usage
-/// Use finite signed coefficients, negative for reactants, with one per species.
-/// Temperature is in K and must lie in every species range, even for zero coefficients.
+/// Finite signed coefficients match species; reactants are negative. `t` is in K,
+/// within every species range, including zero coefficients.
 /// This is the temperature derivative of [`reaction_h_r`], at fixed coefficients.
 /// # Errors
-/// Checks `InvalidInput` `"nu"` for length and finite values first, then propagates
-/// each species error at `t` in order, including `InvalidInput` or `OutOfRange` `"t"`.
+/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
+/// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
 /// # Examples
 /// ```
 /// use ricemath_combustion::{reaction::reaction_cp_r, Nasa7};
-/// assert_eq!(reaction_cp_r::<f64, Nasa7<f64>>(&[], &[], 1000.0)?, 0.0);
-/// # Ok::<(), ricemath_combustion::Error>(())
+/// assert_eq!(reaction_cp_r::<f64, Nasa7<f64>>(&[], &[], 1000.0).unwrap(), 0.0);
 /// ```
 /// # See also
 /// [`reaction_h_r`] and [`reaction_s_r`].
@@ -348,7 +345,6 @@ pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Re
     }
     Ok(sum)
 }
-
 /// Returns `ln Kc = ln Kp - dn ln(R t / p_ref)`, where `dn = sum_j nu_j`.
 /// # Usage
 /// Use finite signed coefficients, negative for reactants, with one per species.
@@ -361,8 +357,7 @@ pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Re
 /// # Examples
 /// ```
 /// use ricemath_combustion::{reaction::reaction_ln_kc, Nasa7};
-/// assert_eq!(reaction_ln_kc::<f64, Nasa7<f64>>(&[], &[], 1000.0, 1e5)?, 0.0);
-/// # Ok::<(), ricemath_combustion::Error>(())
+/// assert_eq!(reaction_ln_kc::<f64, Nasa7<f64>>(&[], &[], 1000.0, 1e5).unwrap(), 0.0);
 /// ```
 /// # See also
 /// [`reaction_ln_kp`] and [`reaction_s_r`].
