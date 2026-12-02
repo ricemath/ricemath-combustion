@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -31,7 +32,7 @@ func (c replayCase) text(k string) string {
 	}
 	panic("missing input " + k)
 }
-func (c replayCase) count(k string) int { return int(replayNum(c.text(k))) }
+func (c replayCase) count(k string) int { return replayMust(strconv.Atoi(c.text(k))) }
 func replayList[T Float](s string) []T {
 	if s == "" {
 		return nil
@@ -224,5 +225,5 @@ func tpRow[T Float](c replayCase, f func(System[T], T, T, Options[T], []T, []T) 
 			return n[j], nil
 		}
 	}
-	panic("missing output " + c[4])
+	return 0, fmt.Errorf("missing output %s", c[4])
 }
