@@ -16,25 +16,15 @@ func FrozenSoundSpeed[T Float](thermo []Thermo[T], n, molarMass []T, t T) (T, er
 		return 0, err
 	}
 	mass, err := mixtureMass(n, molarMass)
-	if err != nil {
-		return 0, err
-	}
 	total := orderedSum(len(n), func(i int) T { return n[i] })
-	return sqrt(gamma * total * T(GasConstant) * t / mass), nil
+	return choose(err == nil, sqrt(gamma*total*T(GasConstant)*t/mass), T(0)), err
 }
 
 func mixtureMass[T Float](n, molarMass []T) (T, error) {
-	if err := inputUnless(len(molarMass) == len(n), "molar_mass", "must have one value for each species"); err != nil {
+	if err := cmp.Or(inputUnless(len(molarMass) == len(n), "molar_mass", "must have one value for each species"), reactionValues("molar_mass", molarMass, checkPositive[T])); err != nil {
 		return 0, err
 	}
-	var mass T
-	for j, m := range molarMass {
-		if err := checkPositive("molar_mass", m); err != nil {
-			return 0, err
-		}
-		mass = T(n[j]*m) + mass
-	}
-	return mass, nil
+	return orderedSum(len(n), func(j int) T { return T(n[j] * molarMass[j]) }), nil
 }
 
 // RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux. Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure. Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat); OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.

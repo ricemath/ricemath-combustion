@@ -7,16 +7,16 @@ func ElementTotals[T Float](formula, n, b []T) error {
 	if len(b) == 0 {
 		return &InvalidInputError{"b", "must not be empty"}
 	}
-	if err := cmp.Or(inputUnless(len(formula)%len(b) == 0 && len(formula)/len(b) == len(n), "n", "invalid formula dimensions"), reactionValues("n", n, true), reactionValues("formula", formula, false)); err != nil {
+	if err := cmp.Or(inputUnless(len(formula)%len(b) == 0 && len(formula)/len(b) == len(n), "n", "invalid formula dimensions"), reactionValues("n", n, reactionNonnegative[T]), reactionValues("formula", formula, checkFinite[T])); err != nil {
 		return err
 	}
 	writeValues(b, func(i int) T { return orderedSum(len(n), func(j int) T { return T(formula[i*len(n)+j] * n[j]) }) })
 	return nil
 }
 
-func reactionValues[T Float](name string, values []T, nonnegative bool) error {
+func reactionValues[T Float](name string, values []T, check func(string, T) error) error {
 	for _, v := range values {
-		if err := inputUnless(isFinite(v) && (!nonnegative || v >= 0), name, "invalid value"); err != nil {
+		if err := check(name, v); err != nil {
 			return err
 		}
 	}
@@ -25,7 +25,7 @@ func reactionValues[T Float](name string, values []T, nonnegative bool) error {
 
 // StoichiometricRatio returns -sum(valence*fuel)/sum(valence*oxidizer), oxidizer units per fuel unit. Errors: InvalidInputError for fuel/oxidizer lengths, then nonfinite valence/fuel/oxidizer; NoSolutionError unless the fuel sum is positive and oxidizer sum negative.
 func StoichiometricRatio[T Float](valence, fuel, oxidizer []T) (T, error) {
-	if err := cmp.Or(inputUnless(len(fuel) == len(valence), "fuel", "must have one value per element"), inputUnless(len(oxidizer) == len(valence), "oxidizer", "must have one value per element"), reactionValues("valence", valence, false), reactionValues("fuel", fuel, false), reactionValues("oxidizer", oxidizer, false)); err != nil {
+	if err := cmp.Or(inputUnless(len(fuel) == len(valence), "fuel", "must have one value per element"), inputUnless(len(oxidizer) == len(valence), "oxidizer", "must have one value per element"), reactionValues("valence", valence, checkFinite[T]), reactionValues("fuel", fuel, checkFinite[T]), reactionValues("oxidizer", oxidizer, checkFinite[T])); err != nil {
 		return 0, err
 	}
 	vf := orderedSum(len(valence), func(i int) T { return T(valence[i] * fuel[i]) })
@@ -46,7 +46,7 @@ func EquivalenceRatio[T Float](valence, fuel, oxidizer []T, ratio T) (T, error) 
 }
 
 func checkNu[T Float](species int, nu []T) error {
-	return cmp.Or(inputUnless(len(nu) == species, "nu", "must have one value per species"), reactionValues("nu", nu, false))
+	return cmp.Or(inputUnless(len(nu) == species, "nu", "must have one value per species"), reactionValues("nu", nu, checkFinite[T]))
 }
 
 func reactionSum[T Float](thermo []Thermo[T], nu []T, t T, kind int) (T, error) {
@@ -119,7 +119,7 @@ func reactionResult[T Float](value T) (T, error) { return value, checkFinite("re
 
 // RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0). With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s). Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
 func RateOfProgress[T Float](kf, kr T, conc, nu []T) (T, error) {
-	if err := cmp.Or(reactionNonnegative("kf", kf), reactionNonnegative("kr", kr), inputUnless(len(conc) == len(nu), "conc", "must match nu length"), reactionValues("conc", conc, true), checkNu(len(nu), nu)); err != nil {
+	if err := cmp.Or(reactionNonnegative("kf", kf), reactionNonnegative("kr", kr), inputUnless(len(conc) == len(nu), "conc", "must match nu length"), reactionValues("conc", conc, reactionNonnegative[T]), checkNu(len(nu), nu)); err != nil {
 		return 0, err
 	}
 	forward, reverse := kf, kr

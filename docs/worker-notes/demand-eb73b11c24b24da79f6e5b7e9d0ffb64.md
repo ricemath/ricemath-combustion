@@ -14,3 +14,4 @@ Lint passed; remaining reductions use shared ordered sums and compact forwarding
 Unified case replays across reaction and frozen functions; all expected row counts and error-kind/name checks remain.
 All Go race tests pass after the reductions (394 Go lines); the full project gate is running.
 Inlined one-use dimension and rocket input helpers to reduce overhead while keeping error precedence.
+The first gate passed Rust checks but staticcheck could not write its cache; retrying with temporary cache paths.
