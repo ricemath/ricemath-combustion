@@ -4,18 +4,14 @@ import "cmp"
 
 // ElementTotals writes b_i = sum_j formula_ij*n_j in moles of atoms, by element rows. Errors: InvalidInputError for empty b, invalid n or dimensions, then nonfinite formula.
 func ElementTotals[T Float](formula, n, b []T) error {
-	if err := cmp.Or(inputUnless(len(b) > 0, "b", "must not be empty"), elementMoles(formula, n, b), reactionValues("formula", formula, false)); err != nil {
+	if len(b) == 0 {
+		return &InvalidInputError{"b", "must not be empty"}
+	}
+	if err := cmp.Or(inputUnless(len(formula)%len(b) == 0 && len(formula)/len(b) == len(n), "n", "invalid formula dimensions"), reactionValues("n", n, true), reactionValues("formula", formula, false)); err != nil {
 		return err
 	}
 	writeValues(b, func(i int) T { return orderedSum(len(n), func(j int) T { return T(formula[i*len(n)+j] * n[j]) }) })
 	return nil
-}
-
-func elementMoles[T Float](formula, n, b []T) error {
-	if len(b) == 0 || len(formula)%len(b) != 0 || len(formula)/len(b) != len(n) {
-		return &InvalidInputError{"n", "invalid moles or formula dimensions"}
-	}
-	return reactionValues("n", n, true)
 }
 
 func reactionValues[T Float](name string, values []T, nonnegative bool) error {
