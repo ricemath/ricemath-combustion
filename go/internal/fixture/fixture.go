@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,7 +20,7 @@ type Table struct {
 
 // Read skips comment lines and rejects rows with the wrong field count.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path) //nolint:gosec // Callers select local reference tables.
+	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
