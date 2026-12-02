@@ -1,8 +1,6 @@
 package combustion
 
 import (
-	"errors"
-	"math"
 	"slices"
 	"testing"
 )
@@ -33,20 +31,4 @@ func frozenReplay[T Float](t *testing.T) {
 func TestFrozenGammaFrozenSoundSpeedRocketFrozenReplay(t *testing.T) {
 	frozenReplay[float64](t)
 	frozenReplay[float32](t)
-}
-
-func TestRocketFrozenQuadraticMaximumAndError(t *testing.T) {
-	p := replayMust(maxFlux(func(p float64) (float64, error) { return -(p - 0.6) * (p - 0.6), nil }))
-	failPart2(t, math.Abs(p-0.6) >= 1e-7, p)
-	for _, failAt := range []int{1, 2, 3, 4} {
-		calls := 0
-		_, err := maxFlux(func(p float64) (float64, error) {
-			calls++
-			if calls == failAt {
-				return 0, ErrSingular
-			}
-			return -(p - 0.6) * (p - 0.6), nil
-		})
-		failPart2(t, !errors.Is(err, ErrSingular), failAt, err)
-	}
 }

@@ -7,12 +7,7 @@ func ElementTotals[T Float](formula, n, b []T) error {
 	if err := cmp.Or(inputUnless(len(b) > 0, "b", "must not be empty"), elementMoles(formula, n, b), reactionValues("formula", formula, false)); err != nil {
 		return err
 	}
-	clear(b)
-	for i := range b {
-		for j, v := range n {
-			b[i] = T(formula[i*len(n)+j]*v) + b[i]
-		}
-	}
+	writeValues(b, func(i int) T { return orderedSum(len(n), func(j int) T { return T(formula[i*len(n)+j] * n[j]) }) })
 	return nil
 }
 
@@ -37,11 +32,8 @@ func StoichiometricRatio[T Float](valence, fuel, oxidizer []T) (T, error) {
 	if err := cmp.Or(inputUnless(len(fuel) == len(valence), "fuel", "must have one value per element"), inputUnless(len(oxidizer) == len(valence), "oxidizer", "must have one value per element"), reactionValues("valence", valence, false), reactionValues("fuel", fuel, false), reactionValues("oxidizer", oxidizer, false)); err != nil {
 		return 0, err
 	}
-	var vf, vo T
-	for i, v := range valence {
-		vf = T(v*fuel[i]) + vf
-		vo = T(v*oxidizer[i]) + vo
-	}
+	vf := orderedSum(len(valence), func(i int) T { return T(valence[i] * fuel[i]) })
+	vo := orderedSum(len(valence), func(i int) T { return T(valence[i] * oxidizer[i]) })
 	if vf <= 0 || vo >= 0 {
 		return 0, &NoSolutionError{"fuel sum must be positive and oxidizer sum negative"}
 	}
@@ -130,9 +122,7 @@ func reactionNonnegative[T Float](name string, v T) error {
 	return inputUnless(isFinite(v) && v >= 0, name, "must be finite and nonnegative")
 }
 
-func reactionResult[T Float](value T) (T, error) {
-	return value, checkFinite("result", value)
-}
+func reactionResult[T Float](value T) (T, error) { return value, checkFinite("result", value) }
 
 // RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0). With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s). Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
 func RateOfProgress[T Float](kf, kr T, conc, nu []T) (T, error) {
