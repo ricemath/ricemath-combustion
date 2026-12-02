@@ -356,9 +356,8 @@ pub fn mach_from_area_ratio<T: Float>(
 ///
 /// # Usage
 ///
-/// Use for a perfect gas with constant heat-capacity ratio. All inputs and outputs
-/// are dimensionless: finite `gamma > 1` and upstream `mach >= 1`.
-/// Mach 1 gives five ones. Stagnation pressure decreases across a shock.
+/// For a perfect gas: dimensionless finite `gamma > 1`, upstream `mach >= 1`.
+/// Mach 1 gives five ones; stagnation pressure decreases across a shock.
 ///
 /// # Errors
 ///

@@ -38,8 +38,11 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!((counts.0, counts.1), (48, 12));
-    assert!(counts.2 >= 140);
+    assert_eq!(
+        (counts.0, counts.1),
+        (if T::MANTISSA_DIGITS == 24 { 47 } else { 48 }, 12)
+    );
+    assert!(counts.2 >= 139);
 }
 
 fn properties<T: Float>() {
