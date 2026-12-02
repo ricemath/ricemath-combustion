@@ -47,7 +47,7 @@ func (s Nasa7[T]) CpR(t T) (T, error) {
 // HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	return a[0] + T(t*(a[1]/2+T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5))))))))) + a[5]/t, e
+	return a[0] + T(t*(a[1]/2+T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5)))))))) + a[5]/t, e
 }
 
 // SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
