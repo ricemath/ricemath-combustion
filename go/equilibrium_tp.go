@@ -1,6 +1,9 @@
 package combustion
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // EquilibriumWorkLen returns (elements+1)*(elements+2)+2*species float values,
 // not bytes, for the Newton matrix, right side, log moles and Gibbs energies.
@@ -48,24 +51,16 @@ func (l tpLinear[T]) assemble(a, r []T) {
 }
 
 func (l tpLinear[T]) steps(r, n []T) {
-	for j := range n {
-		n[j] = -l.mu(j) + orderedSum(l.e, func(i int) T { return l.atom(j, i) * r[i] }) + r[l.e]
-	}
+	writeValues(n, func(j int) T {
+		return -l.mu(j) + orderedSum(l.e, func(i int) T { return l.atom(j, i) * r[i] }) + r[l.e]
+	})
 }
 
 func tpInit[T Float](n, logs []T) T {
 	warm := !slices.ContainsFunc(n, func(v T) bool { return !isFinite(v) || v <= 0 })
-	total := T(0.1)
-	if warm {
-		total = orderedSum(len(n), func(j int) T { return n[j] })
-	}
+	total := choose(warm, orderedSum(len(n), func(j int) T { return n[j] }), T(0.1))
 	count := orderedSum(len(n), func(int) T { return 1 })
-	for j, v := range n {
-		logs[j] = ln(total / count)
-		if warm {
-			logs[j] = ln(v)
-		}
-	}
+	writeValues(logs, func(j int) T { return ln(choose(warm, n[j], total/count)) })
 	return ln(total)
 }
 
@@ -74,23 +69,14 @@ func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 	for j, v := range logs {
 		frac, dj := v-total, steps[j]
 		if frac > trace {
-			if mag := abs(dj); mag > big {
-				big = mag
-			}
+			big = choose(abs(dj) > big, abs(dj), big)
 		} else if dj-dln > 0 {
-			if next := abs((-frac - T(9.2103404)) / (dj - dln)); next < lam2 {
-				lam2 = next
-			}
+			next := abs((-frac - T(9.2103404)) / (dj - dln))
+			lam2 = choose(next < lam2, next, lam2)
 		}
 	}
-	lam1, limited := T(1), big > 2
-	if limited {
-		lam1 = 2 / big
-	}
-	if lam2 < lam1 {
-		return lam2, false
-	}
-	return lam1, !limited
+	lam1, limited := choose(big > 2, 2/big, T(1)), big > 2
+	return choose(lam2 < lam1, lam2, lam1), lam2 >= lam1 && !limited
 }
 
 func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
@@ -100,9 +86,7 @@ func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 		if frac <= trace {
 			term = T(exp(frac) * term)
 		}
-		if term > size {
-			size = term
-		}
+		size = choose(term > size, term, size)
 	}
 	return size
 }
@@ -138,16 +122,11 @@ func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n
 		dln := r[m-1]
 		l.steps(r, n)
 		lam, full := tpFactor(logs, l.total, n, dln)
-		for j, dj := range n {
-			logs[j] = T(lam*dj) + logs[j]
-		}
+		writeValues(logs, func(j int) T { return T(lam*n[j]) + logs[j] })
 		l.total = T(lam*dln) + l.total
 		if finishing {
-			var total T
-			for j, v := range logs {
-				n[j] = exp(v)
-				total += n[j]
-			}
+			writeValues(n, func(j int) T { return exp(logs[j]) })
+			total := orderedSum(len(n), func(j int) T { return n[j] })
 			return NewEquilibrium(t, total, it+1), nil
 		}
 		finishing = full && tpSize(logs, l.total, n, dln) <= options.Tol
@@ -160,20 +139,27 @@ func tpCheck[T Float](system System[T], t, pRatio T, options Options[T], n, work
 	if !ok {
 		return &NoSolutionError{"the temperature ranges of the species do not overlap"}
 	}
-	if err := checkTemperature("t", t, lo, hi); err != nil {
-		return err
+	return cmp.Or(checkTemperature("t", t, lo, hi), checkPositive("p_ratio", pRatio), options.Validate(),
+		inputUnless(len(n) == system.Species(), "n", "must have one value for each species"),
+		inputUnless(len(work) >= EquilibriumWorkLen(system.Elements(), system.Species()), "work", "shorter than equilibrium_work_len"))
+}
+
+func writeValues[T Float](out []T, value func(int) T) {
+	for j := range out {
+		out[j] = value(j)
 	}
-	if err := checkPositive("p_ratio", pRatio); err != nil {
-		return err
+}
+
+func choose[V any](yes bool, a, b V) V {
+	if yes {
+		return a
 	}
-	if err := options.Validate(); err != nil {
-		return err
-	}
-	if len(n) != system.Species() {
-		return &InvalidInputError{"n", "must have one value for each species"}
-	}
-	if len(work) < EquilibriumWorkLen(system.Elements(), system.Species()) {
-		return &InvalidInputError{"work", "shorter than equilibrium_work_len"}
+	return b
+}
+
+func inputUnless(ok bool, name, reason string) error {
+	if !ok {
+		return &InvalidInputError{name, reason}
 	}
 	return nil
 }

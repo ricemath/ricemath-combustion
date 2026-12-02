@@ -25,13 +25,10 @@ func replayNum(s string) float64 { v, _, err := fixture.Float(s); return replayM
 type replayCase []string
 
 func (c replayCase) text(k string) string {
-	for _, p := range strings.Split(c[3], ";") {
-		key, v, _ := strings.Cut(p, "=")
-		if key == k {
-			return v
-		}
-	}
-	panic("missing input " + k)
+	_, v, ok := strings.Cut(";"+c[3], ";"+k+"=")
+	replayMust(0, inputUnless(ok, k, "missing fixture input"))
+	v, _, _ = strings.Cut(v, ";")
+	return v
 }
 func (c replayCase) count(k string) int { return replayMust(strconv.Atoi(c.text(k))) }
 func replayList[T Float](s string) []T {
@@ -40,9 +37,7 @@ func replayList[T Float](s string) []T {
 	}
 	values := replayMust(fixture.Floats(s, ","))
 	out := make([]T, len(values))
-	for i, v := range values {
-		out[i] = T(v)
-	}
+	writeValues(out, func(i int) T { return T(values[i]) })
 	return out
 }
 
@@ -50,20 +45,14 @@ func replayList[T Float](s string) []T {
 var speciesTable = sync.OnceValue(func() [][]string { return replayMust(fixture.Read("../tests/fixtures/species.tsv")).Rows })
 
 func raw(name string) []string {
-	for _, r := range speciesTable() {
-		if r[0] == name {
-			return r
-		}
-	}
-	panic("no species " + name)
+	rows := speciesTable()
+	return rows[slices.IndexFunc(rows, func(r []string) bool { return r[0] == name })]
 }
 
 type replayNasa7[T Float] struct{ bounds, low, high []T }
 
 func nasa7[T Float](r []string) replayNasa7[T] {
-	if r[1] != "nasa7" {
-		panic("not nasa7: " + r[0])
-	}
+	replayMust(0, inputUnless(r[1] == "nasa7", r[0], "not nasa7"))
 	c := strings.Split(r[5], "|")
 	return replayNasa7[T]{replayList[T](r[4]), replayList[T](c[0]), replayList[T](c[1])}
 }
@@ -72,10 +61,7 @@ func (s replayNasa7[T]) value(t T, kind int) (T, error) {
 	if err := checkTemperature("t", t, s.bounds[0], s.bounds[2]); err != nil {
 		return 0, err
 	}
-	a := s.low
-	if t > s.bounds[1] {
-		a = s.high
-	}
+	a := choose(t > s.bounds[1], s.high, s.low)
 	switch kind {
 	case 0:
 		return a[0] + T(t*(a[1]+T(t*(a[2]+T(t*(a[3]+T(t*a[4]))))))), nil
@@ -96,12 +82,10 @@ func replaySpecies[T Float](names, elements []string) ([]Thermo[T], []T) {
 	for j, name := range names {
 		r := raw(name)
 		sp[j] = nasa7[T](r)
-		for i, e := range elements {
-			for _, p := range strings.Split(r[2], ",") {
-				key, v, _ := strings.Cut(p, ":")
-				if key == e {
-					f[i*len(names)+j] = T(replayNum(v))
-				}
+		for _, p := range strings.Split(r[2], ",") {
+			e, v, _ := strings.Cut(p, ":")
+			if i := slices.Index(elements, e); i >= 0 {
+				f[i*len(names)+j] = T(replayNum(v))
 			}
 		}
 	}
@@ -134,10 +118,7 @@ type replayTesting interface {
 // u is epsilon(T) for eps, otherwise 1. Failures are collected in one report.
 func replay[T Float](t replayTesting, function string, f func(replayCase) (T, error)) (r replayReport) {
 	t.Helper()
-	name := "cases.tsv"
-	if is32[T]() {
-		name = "cases_f32.tsv"
-	}
+	name := choose(is32[T](), "cases_f32.tsv", "cases.tsv")
 	failures := []string{}
 	for _, row := range replayMust(fixture.Read("../tests/fixtures/" + name)).Rows {
 		if row[0] != function {
@@ -149,10 +130,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (T, er
 		if row[5] != "-" {
 			r.ErrorRows++
 		} else if err == nil {
-			o, u, scale := replayNum(row[6]), 1.0, replayNum(row[9])
-			if row[8] == "eps" {
-				u = float64(epsilon[T]())
-			}
+			o, u, scale := replayNum(row[6]), choose(row[8] == "eps", float64(epsilon[T]()), 1.0), replayNum(row[9])
 			delta, bound := math.Abs(float64(y)-o), replayNum(row[10])*u*scale
 			r.Worst = math.Max(r.Worst, delta/(u*scale))
 			bad = delta > bound || isNan(y)
