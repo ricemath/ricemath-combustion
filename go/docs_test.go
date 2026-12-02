@@ -2,14 +2,16 @@ package combustion
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +43,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	block, _, _ := strings.Cut(after, "\n```")
 	got := strings.Split(block, "\n")
 	// The document lists the output of the two marked examples only.
-	marked := append(out[:1:1], out[len(out)-2:]...)
+	marked := slices.Concat(out[:1], out[len(out)-2:])
 	for i, l := range marked {
 		if i >= len(got) || got[i] != l {
 			t.Errorf("output line %d differs: want %q in docs/go.md", i+1, l)
