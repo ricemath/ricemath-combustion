@@ -1,0 +1,95 @@
+package combustion
+
+import "cmp"
+
+// MixtureUR returns U/R = H/R-(sum n_j)*t, in mol K.
+// Errors match MixtureHR: InvalidInputError for n then t, OutOfRangeError for t.
+func MixtureUR[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
+	h, e := MixtureHR(thermo, n, t)
+	if e != nil {
+		return 0, e
+	}
+	var total T
+	for _, v := range n {
+		total += v
+	}
+	return h - T(total*t), nil
+}
+
+// FlameTemperatureHp solves H_products(t)=H_reactants(tReactants), returning K.
+// Checks reactants, range, t_reactants, products: InvalidInputError, OutOfRangeError, NoSolutionError, NoConvergenceError.
+func FlameTemperatureHp[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T) (T, error) {
+	return flameSolve(thermo, reactants, tReactants, products, T(0), 0)
+}
+
+// FlameTemperatureUv solves U_products(t)=U_reactants(tReactants), returning K.
+// Checks reactants, range, t_reactants, products: InvalidInputError, OutOfRangeError, NoSolutionError, NoConvergenceError.
+func FlameTemperatureUv[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T) (T, error) {
+	return flameSolve(thermo, reactants, tReactants, products, T(0), 1)
+}
+
+// FlameTemperatureHpLoss solves H_products/R=H_reactants/R-heatLossR (K, loss in mol K; negative adds heat). Checks reactants, range, t_reactants, products, heat_loss_r:
+// InvalidInputError, OutOfRangeError, NoSolutionError or NoConvergenceError.
+func FlameTemperatureHpLoss[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T, heatLossR T) (T, error) {
+	return flameSolve(thermo, reactants, tReactants, products, heatLossR, 0)
+}
+
+func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, mode int) (T, error) {
+	if _, e := checkMoles("reactants", len(s), r); e != nil {
+		return 0, e
+	}
+	_, pe := checkMoles("products", len(s), p)
+	lo, hi, e := searchRange(s)
+	if mode == 2 {
+		e = cmp.Or(pe, e)
+		r, p = p, r
+	}
+	if e = cmp.Or(e, checkTemperature(choose(mode == 2, "t_flame", "t_reactants"), tr, lo, hi), pe, checkFinite("heat_loss_r", loss)); e != nil {
+		return 0, e
+	}
+	f := choose(mode == 1, MixtureUR[T], MixtureHR[T])
+	target, e := f(s, r, tr)
+	if e != nil {
+		return 0, e
+	}
+	target -= loss
+	return root(func(t T) (T, error) { v, err := f(s, p, t); return v - target, err }, lo, hi)
+}
+
+// PreheatTemperatureHp solves H_reactants(t)=H_products(tFlame), returning K.
+// Checks reactants, products, range, t_flame: InvalidInputError, OutOfRangeError, NoSolutionError, NoConvergenceError.
+func PreheatTemperatureHp[T Float](thermo []Thermo[T], reactants, products []T, tFlame T) (T, error) {
+	return flameSolve(thermo, reactants, tFlame, products, T(0), 2)
+}
+
+// ExplosionPressureRatio returns p2/p1=N_products*tProducts/(N_reactants*tReactants).
+// Temperatures are K. InvalidInputError checks reactants, t_reactants, products, t_products in order.
+func ExplosionPressureRatio[T Float](reactants []T, tReactants T, products []T, tProducts T) (T, error) {
+	nr, re := checkMoles("reactants", len(reactants), reactants)
+	np, pe := checkMoles("products", len(reactants), products)
+	if e := cmp.Or(re, checkPositive("t_reactants", tReactants), pe, checkPositive("t_products", tProducts)); e != nil {
+		return 0, e
+	}
+	return np * tProducts / (nr * tReactants), nil
+}
+
+// CjDetonation returns dimensionless [Mach,p2/p1,rho2/rho1,T2/T1]; h=(gamma^2-1)*qRt/(2*gamma), Mach=sqrt(1+h)+sqrt(h), qRt=q/(R_specific*T1).
+// InvalidInputError checks finite gamma>1 then finite q_rt>=0; NoSolutionError for nonfinite results.
+func CjDetonation[T Float](gamma, qRt T) ([4]T, error) {
+	if e := cmp.Or(inputUnless(isFinite(gamma) && gamma > 1, "gamma", "must be finite and > 1"), inputUnless(isFinite(qRt) && qRt >= 0, "q_rt", "must be finite and >= 0")); e != nil {
+		return [4]T{}, e
+	}
+	h := (T(gamma*gamma) - 1) * qRt / (2 * gamma)
+	mach := sqrt(1+h) + sqrt(h)
+	m2 := mach * mach
+	d := 1 + T(gamma*m2)
+	p := d / (gamma + 1)
+	rho := (gamma + 1) * m2 / d
+	out := [4]T{mach, p, rho, p * d / ((gamma + 1) * m2)}
+	for _, v := range out {
+		if !isFinite(v) {
+			return [4]T{}, &NoSolutionError{"the detonation state is not finite"}
+		}
+	}
+	return out, nil
+}
