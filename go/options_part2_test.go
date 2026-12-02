@@ -11,6 +11,13 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
+func boolIntPart2(v bool) int {
+	if v {
+		return 1
+	}
+	return 0
+}
+
 func failPart2(t *testing.T, failed bool, detail ...any) {
 	t.Helper()
 	if failed {
@@ -59,6 +66,10 @@ func TestSystemChecksInOrder(t *testing.T) { systemPart2[float32](t); systemPart
 func systemPart2[T Float](t *testing.T) {
 	t.Helper()
 	sp := []Thermo[T]{rangePart2[T]{200, 6000}, rangePart2[T]{300, 5000}}
+	maxValue := math.MaxFloat64
+	if is32[T]() {
+		maxValue = math.MaxFloat32
+	}
 	for _, tc := range []struct {
 		sp           []Thermo[T]
 		f, b         []T
@@ -68,6 +79,7 @@ func systemPart2[T Float](t *testing.T) {
 		{sp, nil, nil, "b", "must not be empty; the sum must be greater than 0"},
 		{sp, nil, []T{-1}, "b", "each value must be finite and at least 0"},
 		{sp, nil, []T{T(math.NaN())}, "b", "each value must be finite and at least 0"},
+		{sp, nil, []T{T(maxValue), T(maxValue)}, "b", "must not be empty; the sum must be greater than 0"},
 		{sp, nil, []T{0}, "b", "must not be empty; the sum must be greater than 0"},
 		{sp, []T{1}, []T{1}, "formula", "must hold elements * species finite values of at least 0"},
 		{sp, []T{1, -2}, []T{1}, "formula", "must hold elements * species finite values of at least 0"},
@@ -92,14 +104,12 @@ func TestThermoRangesAndFloatHelpers(t *testing.T) {
 
 func floatPart2[T Float](t *testing.T) {
 	t.Helper()
-	failPart2(t, epsilon[T]() != T(math.Nextafter32(1, 2)-1) && epsilon[T]() != T(math.Nextafter(1, 2)-1), "precision")
-	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {exp_m1(T(0)), 0}, {ln(T(1)), 0}, {ln_1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
+	failPart2(t, is32[T]() != (reflect.TypeFor[T]().Bits() == 32) || epsilon[T]() != T(math.Ldexp(1, -52+29*int(boolIntPart2(is32[T]())))), "precision")
+	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {expM1(T(0)), 0}, {ln(T(1)), 0}, {ln1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
 		failPart2(t, tc.got != tc.want, tc)
 	}
 	failPart2(t, !isNan(T(math.NaN())) || isFinite(T(math.Inf(1))) || math.Signbit(float64(abs(T(math.Copysign(0, -1))))), "flags")
-	if err := checkFinite("h_r", T(-3)); err != nil {
-		t.Fatal(err)
-	}
+	failPart2(t, checkFinite("h_r", T(-3)) != nil, "finite negative input")
 	invalidPart2(t, checkFinite("h_r", T(math.NaN())), "h_r", "must be finite")
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		invalidPart2(t, checkTemperature("t", bad, T(200), T(6000)), "t", "must be finite and greater than 0")
@@ -109,18 +119,15 @@ func floatPart2[T Float](t *testing.T) {
 func temperaturePart2[T Float](t *testing.T) {
 	t.Helper()
 	for _, v := range []T{200, 6000} {
-		if err := checkTemperature("t", v, T(200), T(6000)); err != nil {
-			t.Fatal(err)
-		}
+		failPart2(t, checkTemperature("t", v, T(200), T(6000)) != nil, "range boundary")
 	}
 	failPart2(t, !errors.Is(checkTemperature("t", T(199), T(200), T(6000)), ErrOutOfRange), "range")
 	sp := []Thermo[T]{rangePart2[T]{200, 6000}, rangePart2[T]{300, 5000}}
 	lo, hi, ok := commonRange(sp)
 	failPart2(t, !ok || lo != 300 || hi != 5000, "intersection")
 	for _, sp := range [][]Thermo[T]{nil, {rangePart2[T]{200, 300}, rangePart2[T]{300, 500}}} {
-		if _, _, ok := commonRange(sp); ok {
-			t.Fatal("empty intersection")
-		}
+		_, _, ok := commonRange(sp)
+		failPart2(t, ok, "empty intersection")
 	}
 	total, err := checkMoles("n", 3, []T{0, 1, 0.5})
 	failPart2(t, err != nil || total != 1.5, total, err)
