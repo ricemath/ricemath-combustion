@@ -30,18 +30,10 @@ func reactionRow[T Float](c replayCase) (T, error) {
 		return RateOfProgress(num("kf"), num("kr"), list("conc"), list("nu"))
 	}
 	sp, nu, temp := portSpecies[T](c.text("species")), list("nu"), num("t")
-	switch c[0] {
-	case "reaction_h_r":
-		return ReactionHR(sp, nu, temp)
-	case "reaction_ln_kp":
-		return ReactionLnKp(sp, nu, temp)
-	case "reaction_s_r":
-		return ReactionSR(sp, nu, temp)
-	case "reaction_cp_r":
-		return ReactionCpR(sp, nu, temp)
-	default:
+	if c[0] == "reaction_ln_kc" {
 		return ReactionLnKc(sp, nu, temp, num("p_ref"))
 	}
+	return map[string]func([]Thermo[T], []T, T) (T, error){"reaction_h_r": ReactionHR[T], "reaction_ln_kp": ReactionLnKp[T], "reaction_s_r": ReactionSR[T], "reaction_cp_r": ReactionCpR[T]}[c[0]](sp, nu, temp)
 }
 
 func reactionReplay[T Float](t *testing.T) {
@@ -85,9 +77,7 @@ func reactionData[T Float](t *testing.T, name string) {
 		}
 	}
 	failPart2(t, report.Rows != choose(name == "kinetics", 72, 39) || report.ErrorRows != choose(name == "kinetics", 3, 7), file, report)
-	if name == "rxthermo" {
-		failPart2(t, report.XRows != choose(is32[T](), 0, 32), file, report)
-	}
+	failPart2(t, report.XRows != choose(name == "kinetics", 69, choose(is32[T](), 0, 32)), file, report)
 	t.Logf("%s: %+v", file, report)
 }
 
