@@ -97,3 +97,59 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 	return 0, err
 }
 func tpanic(s string) { panic("unknown variant: " + s) }
+
+func nasaProperties(t *testing.T, s Thermo[float64], temps []float64) {
+	for _, v := range temps {
+		d := 1e-3
+		cp := replayMust(s.CpR(v))
+		dh := ((v+d)*replayMust(s.HRt(v+d)) - (v-d)*replayMust(s.HRt(v-d))) / (2 * d)
+		ds := (replayMust(s.SR(v+d)) - replayMust(s.SR(v-d))) / (2 * d)
+		g, h, entropy := replayMust(s.GRt(v)), replayMust(s.HRt(v)), replayMust(s.SR(v))
+		failPart2(t, math.Abs(dh-cp) > 1e-6*math.Abs(cp) || math.Abs(ds*v-cp) > 1e-6*math.Abs(cp) || math.Abs(g-(h-entropy)) > 1e-12*(math.Abs(h)+math.Abs(entropy)), v, cp, dh, ds, g)
+	}
+}
+func TestNasa7DerivativesAndContinuityF32AgreesWithF64(t *testing.T) {
+	for _, name := range []string{"X2", "Y2", "X2Y", "XY", "X", "Y", "Z2", "ZY"} {
+		s := portSpecies[float64](name)[0]
+		nasaProperties(t, s, []float64{400, 1500, 4500})
+		failPart2(t, math.Abs(replayMust(s.CpR(1000))-replayMust(s.CpR(1000+1e-9))) >= 1e-9, name)
+	}
+	s32, s64 := portSpecies[float32]("X2Y")[0], portSpecies[float64]("X2Y")[0]
+	for _, v := range []float32{300, 1200, 5000} {
+		a, b := float64(replayMust(s32.GRt(v))), replayMust(s64.GRt(float64(v)))
+		failPart2(t, math.Abs(a-b) >= 1e-5*math.Abs(b), v, a, b)
+	}
+}
+func TestNasa7IntervalChoiceAndChecksGIsHMinusSNewChecksInOrder(t *testing.T) {
+	low, high := [7]float64{1}, [7]float64{2}
+	s := replayMust(NewNasa7(200., 1000., 6000., low, high))
+	for _, v := range []float64{200, 1000, math.Nextafter(1000, math.Inf(1)), 6000} {
+		failPart2(t, replayMust(s.CpR(v)) != choose(v <= 1000, 1., 2.), v)
+	}
+	for _, tc := range []struct {
+		v    float64
+		want string
+	}{{199, "OutOfRange:t"}, {6000.5, "OutOfRange:t"}, {math.NaN(), "InvalidInput:t"}, {0, "InvalidInput:t"}} {
+		for _, f := range []func(float64) (float64, error){s.CpR, s.HRt, s.SR, s.GRt} {
+			_, e := f(tc.v)
+			failPart2(t, !replayError(tc.want, e), tc, e)
+		}
+	}
+	lo, hi := s.TRange()
+	failPart2(t, lo != 200 || hi != 6000, lo, hi)
+	c := [7]float64{3.1, 1e-3, -2e-7, 3e-11, -1e-15, -900, 4.2}
+	nasaProperties(t, replayMust(NewNasa7(200., 1000., 6000., c, c)), []float64{300, 999, 2500})
+	bad := low
+	bad[6] = math.NaN()
+	for _, tc := range []struct {
+		b    [3]float64
+		l, h [7]float64
+		name string
+	}{
+		{[3]float64{0, 0, 0}, bad, bad, "t_low"}, {[3]float64{1, 1, 1}, bad, bad, "t_mid"}, {[3]float64{1, 2, 2}, bad, bad, "t_high"},
+		{[3]float64{1, 2, 3}, bad, bad, "low"}, {[3]float64{1, 2, 3}, low, bad, "high"},
+	} {
+		_, e := NewNasa7(tc.b[0], tc.b[1], tc.b[2], tc.l, tc.h)
+		failPart2(t, !replayError("InvalidInput:"+tc.name, e), tc, e)
+	}
+}
