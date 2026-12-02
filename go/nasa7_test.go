@@ -14,10 +14,7 @@ func portSpecies[T Float](names string) []Thermo[T] {
 		if r[1] == "nasa7" {
 			out = append(out, replayMust(NewNasa7(b[0], b[1], b[2], [7]T(replayList[T](c[0])), [7]T(replayList[T](c[1])))))
 		} else {
-			a := make([][9]T, len(c))
-			for i, v := range c {
-				a[i] = [9]T(replayList[T](v))
-			}
+			a := nasa9Rows[T](c)
 			out = append(out, replayMust(NewNasa9(b, a)))
 		}
 	}
@@ -62,10 +59,7 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 		_, e := NewNasa7(b[0], b[1], b[2], low, high)
 		return 0, e
 	}
-	a := make([][9]T, len(parts))
-	for i, p := range parts {
-		a[i] = [9]T(replayList[T](p))
-	}
+	a := nasa9Rows[T](parts)
 	mutate := map[string]func(){
 		"no_interval": func() { a = nil; b = b[:1] }, "four_intervals": func() { a = make([][9]T, 4); b = []T{1, 2, 3, 4, 5} },
 		"bounds_length": func() { b = b[:len(b)-1] }, "t_low_zero": func() { b[0] = 0 },
@@ -74,4 +68,12 @@ func portNasaNew[T Float](c replayCase, kind string) (T, error) {
 	mutate[c[2]]()
 	_, e := NewNasa9(b, a)
 	return 0, e
+}
+
+func nasa9Rows[T Float](parts []string) [][9]T {
+	a := make([][9]T, len(parts))
+	for i, p := range parts {
+		a[i] = [9]T(replayList[T](p))
+	}
+	return a
 }

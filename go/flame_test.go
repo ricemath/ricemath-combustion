@@ -17,6 +17,9 @@ func flameRow[T Float](c replayCase) (T, error) {
 		}
 		return v[slices.Index([]string{"m", "p", "rho", "t"}, c[4])], e
 	}
+	if c[0] == "mixture_u_r" {
+		return MixtureUR(portSpecies[T](c.text("species")), replayList[T](c.text("n")), num("t"))
+	}
 	r, p := replayList[T](c.text("reactants")), replayList[T](c.text("products"))
 	if c[0] == "explosion_pressure_ratio" {
 		return ExplosionPressureRatio(r, num("t_reactants"), p, num("t_products"))
@@ -35,17 +38,9 @@ func flameRow[T Float](c replayCase) (T, error) {
 }
 
 func flameReplay[T Float](t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		rows int
-	}{{"mixture_u_r", 9}, {"flame_temperature_hp", 10}, {"flame_temperature_uv", 9}, {"explosion_pressure_ratio", 9}} {
-		r := replay[T](t, tc.name, func(c replayCase) (T, error) {
-			if tc.name == "mixture_u_r" {
-				return MixtureUR(portSpecies[T](c.text("species")), replayList[T](c.text("n")), T(replayNum(c.text("t"))))
-			}
-			return flameRow[T](c)
-		})
-		failPart2(t, r.Rows != tc.rows, tc.name, r)
+	for name, rows := range map[string]int{"mixture_u_r": 9, "flame_temperature_hp": 10, "flame_temperature_uv": 9, "explosion_pressure_ratio": 9} {
+		r := replay[T](t, name, flameRow[T])
+		failPart2(t, r.Rows != rows, name, r)
 	}
 	for _, name := range []string{"cjdetonation", "flameloss"} {
 		file := name + choose(is32[T](), "_f32", "") + ".tsv"
