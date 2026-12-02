@@ -1,0 +1,4 @@
+Implement reaction entropy, heat capacity, and concentration equilibrium constants in the assigned file set.
+Start with failing Rust tests, then generate independent oracle data and implement the functions.
+Preserve existing validation order and allocation-free generic arithmetic.
+Run focused tests and the project gate; record results here.
