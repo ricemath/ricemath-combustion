@@ -1,0 +1,28 @@
+name: rxthermo
+module: reaction
+status: implemented
+row: REACTION-ENTROPY-CP-AND-LN-KC
+items: [reaction_s_r, reaction_cp_r, reaction_ln_kc]
+signatures: |
+  pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+  pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+  pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T, p_ref: T) -> Result<T, Error>
+summary: "standard reaction entropy and heat capacity divided by R, and ln Kc for mol/m^3 concentrations"
+fixture: ../data/rxthermo.tsv reaction_s_r reaction_cp_r reaction_ln_kc
+formula: "dS/R = sum nu_j s_r_j; dCp/R = sum nu_j cp_r_j; ln Kc = ln Kp - (sum nu_j) ln(R t / p_ref); Kc units (mol/m^3)^(sum nu_j)"
+range_note: "Check nu length and finiteness, then p_ref positive and finite for ln Kc, then every species at t in order, including zero coefficients. Empty sums follow reaction_h_r. Temperature in K, reference pressure in Pa."
+citations:
+  - source: "Turns, S. R., An Introduction to Combustion (book; reaction thermodynamics and equilibrium constants)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits, rounded input coefficients; k=32 eps times absolute polynomial term scales; ln Kc adds |dn| (|ln(R t/p_ref)|+2); both type data files replayed"
+    test: tests/rxthermo.rs
+  - route: X
+    what: "float64 power-loop cp; interval-start entropy plus scipy quad(cp/t); ln Kc from separately integrated enthalpy and entropy"
+    test: tests/rxthermo.rs
+  - route: P
+    what: "ln Kp = -dH/(R t)+dS/R; dn=0 preserves ln Kp bits; central derivative of dH/R equals dCp/R at 1500 K; validation precedence and zero coefficients"
+    test: tests/rxthermo.rs
+types: [f32, f64]
