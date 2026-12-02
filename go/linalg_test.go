@@ -10,10 +10,12 @@ func TestSolveDenseReplay(t *testing.T) {
 	denseReplay[float64](t, 26, 20)
 	denseReplay[float32](t, 24, 18)
 }
+
 func denseReplay[T Float](t *testing.T, rows, x int) {
 	r := replayDense(t, SolveDense[T])
 	failPart2(t, r.Rows != rows || r.ErrorRows != 6 || r.XRows != x, r)
 }
+
 func TestSolveDenseResidualAndRowOrder(t *testing.T) {
 	a0 := []float64{4, 1, .5, 1, 5, 1, .5, 1, 6}
 	b0 := []float64{1, 2, 3}
@@ -34,6 +36,7 @@ func TestSolveDenseResidualAndRowOrder(t *testing.T) {
 		failPart2(t, math.Abs(x[i]-y[i]) >= 1e-15, x, y)
 	}
 }
+
 func TestSolveDensePivotingAndErrors(t *testing.T) {
 	a, b := []float64{0, 1, 1, 0}, []float64{2, 3}
 	failPart2(t, SolveDense(2, a, b) != nil || b[0] != 3 || b[1] != 2, b)

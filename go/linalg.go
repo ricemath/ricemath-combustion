@@ -38,6 +38,7 @@ func SolveDense[T Float](n int, a, b []T) error {
 	}
 	return nil
 }
+
 func denseFinite[T Float](a []T) bool {
 	for _, v := range a {
 		if !isFinite(v) {
@@ -46,6 +47,7 @@ func denseFinite[T Float](a []T) bool {
 	}
 	return true
 }
+
 func denseEliminate[T Float](n int, a, b []T, k int) {
 	for i := k + 1; i < n; i++ {
 		f := a[i*n+k] / a[k*n+k]

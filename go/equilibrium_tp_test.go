@@ -2,8 +2,8 @@ package combustion
 
 import (
 	"errors"
-"fmt"
-"strings"
+	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -28,6 +28,7 @@ func tpSolve(t *testing.T, names []string, temp float64, n []float64) ([]float64
 	failPart2(t, err != nil, err)
 	return n, r.Iterations
 }
+
 func TestEquilibriumTpBalanceStartsAndSpeciesOrder(t *testing.T) {
 	rev := []string{"Y", "X", "XY", "X2Y", "Y2", "X2"}
 	for _, temp := range []float64{1500, 3000, 5000} {
@@ -55,10 +56,12 @@ func TestEquilibriumTpBalanceStartsAndSpeciesOrder(t *testing.T) {
 		}
 	}
 }
+
 func TestEquilibriumTpFinishingIterationCountsTowardLimit(t *testing.T) {
 	finishingLimit[float64](t)
 	finishingLimit[float32](t)
 }
+
 func finishingLimit[T Float](t *testing.T) {
 	sp, _ := replaySpecies[T](t, []string{"X2"}, nil)
 	s, err := NewSystem(sp, []T{2}, []T{2})
@@ -76,13 +79,22 @@ func finishingLimit[T Float](t *testing.T) {
 }
 
 type replayCapture struct{ messages []string }
+
 func (*replayCapture) Helper() {}
-func (c *replayCapture) Errorf(format string,args ...any) {c.messages=append(c.messages,fmt.Sprintf(format,args...))}
-func (*replayCapture) Logf(string,...any) {}
+func (c *replayCapture) Errorf(format string, args ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(format, args...))
+}
+func (*replayCapture) Logf(string, ...any) {}
 func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
- for _,fn:=range []string{"equilibrium_tp","absent"} {
- capture:=&replayCapture{}
- replay[float64](capture,fn,func(c replayCase)(map[string]float64,error){out,err:=tpRow(t,c,EquilibriumTp[float64]); for k,v:=range out {out[k]=v*(1+1e-6)}; return out,err})
- failPart2(t,len(capture.messages)!=1 || !strings.HasPrefix(capture.messages[0],"failed rows"),capture.messages)
- }
+	for _, fn := range []string{"equilibrium_tp", "absent"} {
+		capture := &replayCapture{}
+		replay[float64](capture, fn, func(c replayCase) (map[string]float64, error) {
+			out, err := tpRow(t, c, EquilibriumTp[float64])
+			for k, v := range out {
+				out[k] = v * (1 + 1e-6)
+			}
+			return out, err
+		})
+		failPart2(t, len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows"), capture.messages)
+	}
 }
