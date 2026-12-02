@@ -12,7 +12,7 @@ func flameRow[T Float](c replayCase) (T, error) {
 	num := func(k string) T { return T(replayNum(c.text(k))) }
 	if c[0] == "cj_detonation" {
 		v, e := CjDetonation(num("gamma"), num("q_rt"))
-		return v[slices.Index([]string{"m", "p", "rho", "t"}, c[4])], e
+		if e != nil { return 0,e }; return v[slices.Index([]string{"m", "p", "rho", "t"}, c[4])], e
 	}
 	r, p := replayList[T](c.text("reactants")), replayList[T](c.text("products"))
 	if c[0] == "explosion_pressure_ratio" {
