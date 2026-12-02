@@ -173,7 +173,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (map[s
 			c.inputs[key] = v
 		}
 		out, err := f(c)
-		at := fmt.Sprintf("%s %s %s %s index=%s", name, function, row[1], row[2], row[4])
+		at := fmt.Sprintf("%s %s %s %s inputs=%s index=%s", name, function, row[1], row[2], row[3], row[4])
 		if row[5] != "-" {
 			r.ErrorRows++
 			if !replayError(row[5], err) {
