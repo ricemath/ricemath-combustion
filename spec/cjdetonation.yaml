@@ -1,0 +1,27 @@
+# Spec of the one-gamma Chapman-Jouguet detonation.
+name: cjdetonation
+module: flame
+status: implemented
+row: CJ-DETONATION-ONE-GAMMA
+items: [cj_detonation]
+signatures: |
+  pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>
+summary: "Chapman-Jouguet Mach number and jump ratios [M, p2/p1, rho2/rho1, T2/T1] for a perfect gas with one gamma and heat release q_rt = q / (R T1)"
+fixture: ../data/cjdetonation.tsv cj_detonation
+formula: "h = (gamma^2 - 1) q_rt / (2 gamma); M = sqrt(1 + h) + sqrt(h); p2/p1 = (1 + gamma M^2)/(gamma + 1); rho2/rho1 = (gamma + 1) M^2/(1 + gamma M^2); T2/T1 = (p2/p1)/(rho2/rho1)"
+range_note: "gamma finite and > 1 (InvalidInput gamma); q_rt finite and >= 0 (InvalidInput q_rt); NoSolution for a nonfinite result; q_rt = 0 gives [1, 1, 1, 1]"
+citations:
+  - source: "Chapman-Jouguet theory of detonation (conservation laws with M2 = 1)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits, the stated closed form; bound 32 eps |o|"
+    test: tests/cjdetonation.rs
+  - route: X
+    what: "scipy fsolve (float64) of the conservation equations with M2 = 1; the minimum wave speed over the Hugoniot (minimize_scalar) equals M_cj"
+    test: tests/cjdetonation.rs
+  - route: P
+    what: "q_rt = 0 gives ones; M and p2/p1 increase with q_rt; T2/T1 = (p2/p1)/(rho2/rho1) within 8 eps; rho2/rho1 > 1 and p2/p1 > 1 for q_rt > 0; error rows"
+    test: tests/cjdetonation.rs
+types: [f32, f64]
