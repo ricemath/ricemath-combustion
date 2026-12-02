@@ -1,3 +1,4 @@
+//! Validation of elementary reaction kinetic functions.
 use ricemath_combustion::reaction::{arrhenius_rate, rate_of_progress, reverse_rate_constant};
 use ricemath_combustion::{Error, Float};
 
@@ -41,6 +42,6 @@ fn route_p_identities() {
     let equilibrium = [1.0, 1.0 / ln_kc.exp()];
     let q = rate_of_progress(kf, kr, &equilibrium, &nu).unwrap();
     assert!(q.abs() <= 64.0 * f64::EPSILON * (kf + kr));
-    assert_eq!(rate_of_progress(kf, kr, &c, &nu).unwrap(), -rate_of_progress(kr, kf, &c, &[-v for v in nu]).unwrap());
+    assert_eq!(rate_of_progress(kf, kr, &c, &nu).unwrap(), -rate_of_progress(kr, kf, &c, &[1.0, -1.0]).unwrap());
     assert!(arrhenius_rate(1.0, 1.0, 1000.0, 1200.0).unwrap() > arrhenius_rate(1.0, 1.0, 1000.0, 1000.0).unwrap());
 }
