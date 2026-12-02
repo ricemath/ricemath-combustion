@@ -65,6 +65,9 @@ func flameReplay[T Float](t *testing.T) {
 			if r[11] != "-" {
 				failPart2(t, math.Abs(replayNum(r[11])-o) > choose(name == "cjdetonation", 1e-8, 1e-6)*math.Abs(o), r)
 			}
+			if name == "cjdetonation" {
+				cjReplayProperty[T](t, c)
+			}
 			if name == "flameloss" {
 				flameLossProperty(t, c, y)
 			}
@@ -208,4 +211,14 @@ func TestFlameTemperatureHpLossValidationAndBoundaries(t *testing.T) {
 		failPart2(t, replayMust(PreheatTemperatureHp(s, r, r, v)) != v, v)
 	}
 	failPart2(t, replayMust(FlameTemperatureHpLoss(s, r, 300., p, -100.)) <= replayMust(FlameTemperatureHp(s, r, 300., p)), "negative loss")
+}
+
+func cjReplayProperty[T Float](t *testing.T, c replayCase) {
+	v := replayMust(CjDetonation(T(replayNum(c.text("gamma"))), T(replayNum(c.text("q_rt")))))
+	failPart2(t, abs(v[3]-v[1]/v[2]) > 8*epsilon[T]()*v[3], c, v)
+	if replayNum(c.text("q_rt")) > 0 {
+		failPart2(t, v[1] <= 1 || v[2] <= 1, c, v)
+	} else {
+		failPart2(t, v != [4]T{1, 1, 1, 1}, c, v)
+	}
 }
