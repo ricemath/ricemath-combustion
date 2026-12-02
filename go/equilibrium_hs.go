@@ -47,16 +47,10 @@ func temperatureRoot[T Float](f func(T) (T, error), lo, hi T) (T, error) {
 	}
 }
 
-func saturatingAdd(a, b uint32) uint32 {
-	if b > ^uint32(0)-a {
-		return ^uint32(0)
-	}
-	return a + b
-}
+func saturatingAdd(a, b uint32) uint32 { return uint32(min(uint64(a)+uint64(b), uint64(^uint32(0)))) }
 
 func recoverMoles[T Float](elements int, n, work []T) {
-	offset := (elements + 1) * (elements + 2)
-	writeValues(n, func(j int) T { return exp(work[offset+j]) })
+	writeValues(n, func(j int) T { return exp(work[(elements+1)*(elements+2)+j]) })
 }
 
 func equilibrate[T Float](system System[T], t, p T, primary, relaxed Options[T], previous *T, n, work []T) (Equilibrium[T], error) {
@@ -87,15 +81,11 @@ func equilibrate[T Float](system System[T], t, p T, primary, relaxed Options[T],
 	return result, err
 }
 
-func hsCheck[T Float](system System[T], name string, value, p T, options Options[T], n, work []T) error {
-	return cmp.Or(checkFinite(name, value), checkPositive("p_ratio", p), options.Validate(),
-		inputUnless(len(n) == system.Species(), "n", "must have one value for each species"),
-		inputUnless(len(work) >= EquilibriumWorkLen(system.Elements(), system.Species()), "work", "shorter than equilibrium_work_len"))
-}
-
 func solveHS[T Float](system System[T], entropy bool, value, p T, options Options[T], n, work []T) (Equilibrium[T], error) {
 	var zero Equilibrium[T]
-	if err := hsCheck(system, choose(entropy, "s_r", "h_r"), value, p, options, n, work); err != nil {
+	if err := cmp.Or(checkFinite(choose(entropy, "s_r", "h_r"), value), checkPositive("p_ratio", p), options.Validate(),
+		inputUnless(len(n) == system.Species(), "n", "must have one value for each species"),
+		inputUnless(len(work) >= EquilibriumWorkLen(system.Elements(), system.Species()), "work", "shorter than equilibrium_work_len")); err != nil {
 		return zero, err
 	}
 	lo, hi, err := searchRange(system.thermo)
