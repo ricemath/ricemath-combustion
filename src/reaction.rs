@@ -366,3 +366,118 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
     let dn = nu.iter().fold(T::ZERO, |sum, &v| sum + v);
     Ok(kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln())
 }
+
+/// Computes an Arrhenius rate constant in logarithmic form.
+///
+/// # Usage
+/// `a` is positive, `b` is the temperature exponent, `ea_r` is activation energy divided by
+/// the gas constant in K, and `t` is temperature in K.
+///
+/// # Errors
+/// Checks `a`, `b`, `ea_r`, and `t` in that order. A nonfinite result returns `InvalidInput`.
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::reaction::arrhenius_rate;
+/// assert_eq!(arrhenius_rate(2.0_f64, 0.0, 0.0, 300.0)?, 2.0);
+/// # Ok::<(), ricemath_combustion::Error>(())
+/// ```
+///
+/// # See also
+/// [`reverse_rate_constant`] and [`rate_of_progress`].
+pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error> {
+    crate::error::check_positive("a", a)?;
+    crate::error::check_finite("b", b)?;
+    crate::error::check_finite("ea_r", ea_r)?;
+    crate::error::check_positive("t", t)?;
+    let value = (a.ln() + b * t.ln() - ea_r / t).exp();
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(invalid("result", "must be finite"))
+    }
+}
+
+/// Computes the reverse rate constant `kf / Kc` from `ln Kc`.
+///
+/// # Usage
+/// `kf` is a nonnegative forward rate constant and `ln_kc` is the natural logarithm of the
+/// concentration equilibrium constant.
+///
+/// # Errors
+/// Checks nonnegative finite `kf`, then finite `ln_kc`; a nonfinite result returns `InvalidInput`.
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::reaction::reverse_rate_constant;
+/// assert_eq!(reverse_rate_constant(2.0_f64, 0.0)?, 2.0);
+/// # Ok::<(), ricemath_combustion::Error>(())
+/// ```
+///
+/// # See also
+/// [`arrhenius_rate`] and [`rate_of_progress`].
+pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error> {
+    if !kf.is_finite() || kf < T::ZERO {
+        return Err(invalid("kf", "must be finite and nonnegative"));
+    }
+    crate::error::check_finite("ln_kc", ln_kc)?;
+    let value = kf * (-ln_kc).exp();
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(invalid("result", "must be finite"))
+    }
+}
+
+/// Computes forward minus reverse mass-action rate of progress.
+///
+/// # Usage
+/// `conc` contains nonnegative concentrations, and `nu` has one signed coefficient per
+/// concentration, negative for reactants and positive for products.
+///
+/// # Errors
+/// Checks `kf`, `kr`, concentration length and values, then `nu` length and finiteness. A
+/// nonfinite result returns `InvalidInput`.
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::reaction::rate_of_progress;
+/// assert_eq!(rate_of_progress(2.0_f64, 1.0, &[3.0, 2.0], &[-1.0, 1.0])?, 4.0);
+/// # Ok::<(), ricemath_combustion::Error>(())
+/// ```
+///
+/// # See also
+/// [`arrhenius_rate`] and [`reverse_rate_constant`].
+pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error> {
+    if !kf.is_finite() || kf < T::ZERO {
+        return Err(invalid("kf", "must be finite and nonnegative"));
+    }
+    if !kr.is_finite() || kr < T::ZERO {
+        return Err(invalid("kr", "must be finite and nonnegative"));
+    }
+    if conc.len() != nu.len() {
+        return Err(invalid("conc", "must match nu length"));
+    }
+    for &c in conc {
+        if !c.is_finite() || c < T::ZERO {
+            return Err(invalid("conc", "must be finite and nonnegative"));
+        }
+    }
+    check_nu(nu.len(), nu)?;
+    let mut forward = kf;
+    let mut reverse = kr;
+    for (&c, &v) in conc.iter().zip(nu) {
+        if v < T::ZERO {
+            forward = forward * c.powf(-v);
+        }
+        if v > T::ZERO {
+            reverse = reverse * c.powf(v);
+        }
+    }
+    let value = forward - reverse;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(invalid("result", "must be finite"))
+    }
+}
