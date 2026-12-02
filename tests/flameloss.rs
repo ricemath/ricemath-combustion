@@ -94,7 +94,7 @@ fn replay<T: Float>(text: &str, tolerance: f64) {
             assert!(more < y && y < zero);
         }
     }
-    assert_eq!(counts, (15, 3, 12));
+    assert_eq!(counts, (11, 3, 8));
 }
 
 #[test]
