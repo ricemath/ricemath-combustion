@@ -1,0 +1,4 @@
+Repair the reported post-check findings in the flame-loss oracle generator.
+Read the repository plan and provenance rules before making the focused change.
+Reuse existing oracle types and precision setup; preserve generated numeric data.
+Run the focused Rust tests, relevant available Python checks, and tools/gate.sh.
