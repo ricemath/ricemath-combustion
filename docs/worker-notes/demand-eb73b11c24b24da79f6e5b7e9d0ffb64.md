@@ -10,3 +10,4 @@ Focused tests passed all fixture rows and property ports. Added kinetic validati
 Lint found RocketFrozen exceeded the default 40-statement limit; extracted ordered input validation without changing arithmetic. Redirecting lint cache to writable /tmp.
 Focused race command passed, including 152 main rows per float type, 72 kinetics rows and 39 reaction-thermodynamics rows per type. Only four Go files plus required worker notes differ from dependency head.
 Full gate passed fixture integrity, specifications, Rust lint, standard-mode Rust tests and doctests; no_std and Go stages are running.
+Gate passed no_std tests, warning-free docs and microcontroller build; Go build/vet/lint/race/cross-build stages remain.
