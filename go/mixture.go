@@ -23,28 +23,13 @@ func MixtureSR[T Float](thermo []Thermo[T], n []T, t, pRatio T) (T, error) {
 
 func mixtureValue[T Float](thermo []Thermo[T], n []T, t, p T, kind int) (T, error) {
 	total, err := checkMoles("n", len(thermo), n)
-	if err != nil {
+	if err = cmp.Or(err, checkPositive("t", t), checkPositive("p_ratio", choose(kind == 2, p, T(1)))); err != nil {
 		return 0, err
 	}
-	if err = checkPositive("t", t); err != nil {
-		return 0, err
-	}
-	var lnP T
-	if kind == 2 {
-		if err = checkPositive("p_ratio", p); err != nil {
-			return 0, err
-		}
-		lnP = ln(p)
-	}
+	lnP := ln(choose(kind == 2, p, T(1)))
 	var acc T
 	for j, s := range thermo {
-		f := s.CpR
-		switch kind {
-		case 1:
-			f = s.HRt
-		case 2:
-			f = s.SR
-		}
+		f := [3]func(T) (T, error){s.CpR, s.HRt, s.SR}[kind]
 		v, e := f(t)
 		if e != nil {
 			return 0, e

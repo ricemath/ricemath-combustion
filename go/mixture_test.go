@@ -9,31 +9,23 @@ import (
 
 func mixtureReplay[T Float](t *testing.T) {
 	for _, tc := range []struct {
-		name         string
+		name, key    string
+		f            func([]Thermo[T], []T, T, T) (T, error)
 		rows, errors int
 	}{
-		{"mixture_cp_r", 17, 5},
-		{"mixture_h_r", 17, 5},
-		{"mixture_s_r", 42, 6},
-		{"temperature_from_enthalpy", 22, 4},
-		{"temperature_from_entropy", 21, 3},
+		{"mixture_cp_r", "t", func(s []Thermo[T], n []T, v, _ T) (T, error) { return MixtureCpR(s, n, v) }, 17, 5},
+		{"mixture_h_r", "t", func(s []Thermo[T], n []T, v, _ T) (T, error) { return MixtureHR(s, n, v) }, 17, 5},
+		{"mixture_s_r", "t", MixtureSR[T], 42, 6},
+		{"temperature_from_enthalpy", "h_r", func(s []Thermo[T], n []T, v, _ T) (T, error) { return TemperatureFromEnthalpy(s, n, v) }, 22, 4},
+		{"temperature_from_entropy", "s_r", TemperatureFromEntropy[T], 21, 3},
 	} {
 		r := replay[T](t, tc.name, func(c replayCase) (T, error) {
 			sp, _ := replaySpecies[T](strings.Split(c.text("species"), ","), nil)
-			n := replayList[T](c.text("n"))
-			num := func(k string) T { return T(replayNum(c.text(k))) }
-			switch tc.name {
-			case "mixture_cp_r":
-				return MixtureCpR(sp, n, num("t"))
-			case "mixture_h_r":
-				return MixtureHR(sp, n, num("t"))
-			case "mixture_s_r":
-				return MixtureSR(sp, n, num("t"), num("p_ratio"))
-			case "temperature_from_enthalpy":
-				return TemperatureFromEnthalpy(sp, n, num("h_r"))
-			default:
-				return TemperatureFromEntropy(sp, n, num("s_r"), num("p_ratio"))
+			p := T(1)
+			if tc.name == "mixture_s_r" || tc.name == "temperature_from_entropy" {
+				p = T(replayNum(c.text("p_ratio")))
 			}
+			return tc.f(sp, replayList[T](c.text("n")), T(replayNum(c.text(tc.key))), p)
 		})
 		failPart2(t, r.Rows != tc.rows || r.ErrorRows != tc.errors, tc.name, r)
 	}
@@ -46,19 +38,9 @@ func TestMixtureCpRMixtureHRMixtureSRTemperatureFromEnthalpyTemperatureFromEntro
 
 func TestMixtureCpRInvalidInputs(t *testing.T) {
 	sp, _ := replaySpecies[float64]([]string{"X2"}, nil)
-	for _, tc := range []struct {
-		n    []float64
-		temp float64
-		name string
-	}{
-		{nil, math.NaN(), "n"},
-		{[]float64{-1}, 0, "n"},
-		{[]float64{0}, 1, "n"},
-		{[]float64{math.Inf(1)}, 1, "n"},
-		{[]float64{1}, math.NaN(), "t"},
-	} {
-		_, err := MixtureCpR(sp, tc.n, tc.temp)
+	for i, n := range [][]float64{nil, {-1}, {0}, {math.Inf(1)}, {1}} {
+		_, err := MixtureCpR(sp, n, math.NaN())
 		var invalid *InvalidInputError
-		failPart2(t, !errors.As(err, &invalid) || invalid.Name != tc.name, tc, err)
+		failPart2(t, !errors.As(err, &invalid) || invalid.Name != choose(i == 4, "t", "n"), n, err)
 	}
 }
