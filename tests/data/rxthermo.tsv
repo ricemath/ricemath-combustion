@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_rxthermo.py 1.0; date 2026-12-01; type f64
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 40 digits
-# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute polynomial terms; ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature
+# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute terms; ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature
 function	case	variant	inputs	index	error	o	o_dec	unit	scale	k	x
 reaction_s_r	form_x2y	-	species=X2,Y2,X2Y,XY,X,Y;nu=-1.0,-0.5,1.0,0.0,0.0,0.0;t=1000.0	value	-	-6.253345227691357	-6.25334522769135672880005946292	eps	70.31162038231574	32.0	-6.253345227691355
 reaction_cp_r	form_x2y	-	species=X2,Y2,X2Y,XY,X,Y;nu=-1.0,-0.5,1.0,0.0,0.0,0.0;t=1000.0	value	-	-0.3274999999999998	-0.327499999999999786703369893597	eps	11.4125	32.0	-0.3274999999999988
@@ -34,10 +34,10 @@ reaction_s_r	zy_form	-	species=X2,Y2,X2Y,XY,X,Y,Z2,ZY;nu=0.0,-0.5,0.0,0.0,0.0,0.
 reaction_cp_r	zy_form	-	species=X2,Y2,X2Y,XY,X,Y,Z2,ZY;nu=0.0,-0.5,0.0,0.0,0.0,0.0,-0.5,1.0;t=2500.0	value	-	-0.12152812500000029	-0.121528125000000287883961268439	eps	9.235128125000001	32.0	-0.12152812500000021
 reaction_ln_kc	zy_form	-	species=X2,Y2,X2Y,XY,X,Y,Z2,ZY;nu=0.0,-0.5,0.0,0.0,0.0,0.0,-0.5,1.0;t=2500.0;p_ref=100000.0	value	-	-2.966779862868165	-2.96677986286816523392643245468	eps	77.72473760144322	32.0	-2.9667798628681687
 reaction_ln_kc	zy_form	-	species=X2,Y2,X2Y,XY,X,Y,Z2,ZY;nu=0.0,-0.5,0.0,0.0,0.0,0.0,-0.5,1.0;t=2500.0;p_ref=101325.0	value	-	-2.966779862868165	-2.96677986286816523392643245468	eps	77.72473760144322	32.0	-2.9667798628681687
-reaction_s_r	range	-	species=X2;nu=1.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
-reaction_s_r	short	-	species=X2;nu=1.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
-reaction_cp_r	range	-	species=X2;nu=1.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
-reaction_cp_r	short	-	species=X2;nu=1.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
-reaction_ln_kc	range	-	species=X2;nu=1.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
-reaction_ln_kc	short	-	species=X2;nu=1.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
+reaction_s_r	range	-	species=X2;nu=0.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
+reaction_s_r	short	-	species=X2;nu=0.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
+reaction_cp_r	range	-	species=X2;nu=0.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
+reaction_cp_r	short	-	species=X2;nu=0.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
+reaction_ln_kc	range	-	species=X2;nu=0.0;t=7000.0;p_ref=100000.0	-	OutOfRange:t	nan	-	-	nan	nan	-
+reaction_ln_kc	short	-	species=X2;nu=0.0,2.0;t=7000.0;p_ref=100000.0	-	InvalidInput:nu	nan	-	-	nan	nan	-
 reaction_ln_kc	pressure	-	species=X2;nu=1.0;t=1000.0;p_ref=0.0	-	InvalidInput:p_ref	nan	-	-	nan	nan	-

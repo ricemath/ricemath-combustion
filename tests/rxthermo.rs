@@ -49,18 +49,14 @@ fn replay<T: Float>(text: &str) {
         };
         if f[5] == "-" {
             let actual = result.unwrap().to_f64();
-            let oracle = f[6].parse::<f64>().unwrap();
-            let bound =
-                f[10].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[9].parse::<f64>().unwrap();
-            assert!(
-                (actual - oracle).abs() <= bound,
-                "{line}: {actual}, bound {bound}"
-            );
-            if f[11] != "-" {
-                let x = f[11].parse::<f64>().unwrap();
-                assert!((actual - x).abs() <= bound, "route X: {line}");
-                counts[2] += 1;
+            let bound = number::<f64>(f[10]) * T::EPSILON.to_f64() * number::<f64>(f[9]);
+            for reference in [f[6], f[11]].into_iter().filter(|v| *v != "-") {
+                assert!(
+                    (actual - number::<f64>(reference)).abs() <= bound,
+                    "{line}: {actual}"
+                );
             }
+            counts[2] += usize::from(f[11] != "-");
             counts[0] += 1;
         } else {
             let error = match result.unwrap_err() {
@@ -72,10 +68,8 @@ fn replay<T: Float>(text: &str) {
             counts[1] += 1;
         }
     }
-    assert_eq!(
-        counts,
-        [32, 7, if T::MANTISSA_DIGITS == 53 { 32 } else { 0 }]
-    );
+    let x_rows = if T::MANTISSA_DIGITS == 53 { 32 } else { 0 };
+    assert_eq!(counts, [32, 7, x_rows]);
 }
 #[test]
 fn replay_both_types() {

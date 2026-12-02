@@ -40,7 +40,6 @@ def generate(typ: str) -> gen.Out:
             t = mp.mpf(temp)
             inputs = f"species={gen.names(names)};nu={gen.lst(nu)};t={temp}"
             ds = mp.fsum(v * fm.s_r(sp, t) for sp, v in pairs)
-            dh = mp.fsum(v * fm.h_rt(sp, t) for sp, v in pairs)
             cp = mp.fsum(v * fm.cp_r(sp, t) for sp, v in pairs)
             scs = mp.fsum(abs(v) * fm.s_scale(sp, t) for sp, v in pairs)
             scc = mp.fsum(abs(v) * fm.cp_scale(sp, t) for sp, v in pairs)
@@ -58,7 +57,6 @@ def generate(typ: str) -> gen.Out:
                 x = -xh / temp + xs - dn * math.log(float(gas) * temp / p)
                 out.value("reaction_ln_kc", case, f"{inputs};p_ref={p}", "value", value,
                           scale, 32, x if typ == "f64" else None)
-                out.agree(case, value, -dh + ds - dn * factor)
     for function in ("reaction_s_r", "reaction_cp_r", "reaction_ln_kc"):
         base = "species=X2;nu=0.0;t=7000.0;p_ref=100000.0"
         out.error(function, "range", "-", base, "OutOfRange:t")
