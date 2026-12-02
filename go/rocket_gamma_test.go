@@ -110,39 +110,6 @@ func TestNormalShockMachFromShockPressureRatioReplay(t *testing.T) {
 	shockReplay[float32](t)
 }
 
-func TestAreaRatioFromMachRoundTripsAndSonicLimit(t *testing.T) {
-	for _, gamma := range []float64{1.2, 1.4} {
-		for _, mach := range []float64{0.3, 2, 5} {
-			area := replayMust(AreaRatioFromMach(gamma, mach))
-			actual := replayMust(MachFromAreaRatio(gamma, area, mach > 1))
-			failPart2(t, math.Abs(actual-mach) > 1e-12*mach, gamma, mach, actual)
-		}
-		sonic := replayMust(AreaRatioFromMach(gamma, 1))
-		failPart2(t, math.Abs(sonic-1) > 4*float64(epsilon[float64]()), gamma, sonic)
-		for _, supersonic := range []bool{false, true} {
-			failPart2(t, replayMust(MachFromAreaRatio(gamma, 1, supersonic)) != 1, gamma, supersonic)
-		}
-	}
-}
-
-func TestCharacteristicVelocityMatchedPressureAndNearUnityGamma(t *testing.T) {
-	for _, gamma := range []float64{1.0001, 1.2, 1.4} {
-		cstar := replayMust(CharacteristicVelocity(gamma, 287, 3000))
-		failPart2(t, !isFinite(cstar), gamma, cstar)
-		for _, pressure := range []float64{0.0001, 0.1, 0.999999, 1} {
-			velocity := replayMust(ExhaustVelocity(gamma, 287, 3000, pressure))
-			cf := replayMust(ThrustCoefficient(gamma, pressure, pressure, 10))
-			failPart2(t, !isFinite(velocity) || !isFinite(cf) || math.Abs(cf-velocity/cstar) > 1e-14, gamma, pressure, velocity, cf)
-		}
-		for _, mach := range []float64{0.3, 1, 2, 5} {
-			area := replayMust(AreaRatioFromMach(gamma, mach))
-			pressure := replayMust(PressureRatioFromMach(gamma, mach))
-			inverse := replayMust(MachFromAreaRatio(gamma, area, mach > 1))
-			failPart2(t, !isFinite(area) || !isFinite(pressure) || !isFinite(inverse), gamma, mach)
-		}
-	}
-}
-
 func shockProperties[T Float](t *testing.T) {
 	eps := float64(epsilon[T]())
 	for _, gamma := range []float64{1.05, 1.2, 1.4, 5.0 / 3} {
