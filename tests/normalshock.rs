@@ -52,16 +52,8 @@ fn properties<T: Float>() {
         assert_eq!(normal_shock(g, T::ONE).unwrap(), [T::ONE; 5]);
         assert_eq!(inverse(g, T::ONE).unwrap(), T::ONE);
         let mut previous = T::ONE;
-        for mach in [
-            1.0 + eps,
-            1.0 + 2.0_f64.powi(-20),
-            1.01,
-            1.1,
-            2.0,
-            5.0,
-            20.0,
-            1000.0,
-        ] {
+        let weak = 1.0 + 2.0_f64.powi(-20);
+        for mach in [1.0 + eps, weak, 1.01, 1.1, 2.0, 5.0, 20.0, 1000.0] {
             let m = T::from_f64(mach);
             let [downstream, p, rho, temperature, stagnation] = normal_shock(g, m).unwrap();
             assert!(downstream < T::ONE && stagnation <= previous);
