@@ -8,3 +8,4 @@ Confirmed new tests fail on missing APIs. Implemented all 14 functions with shar
 Implementation and tests total 701 Go lines, below the 800-line task waiver; all Rust property-test ports fit.
 Focused tests passed all fixture rows and property ports. Added kinetic validation precedence, overflow, underflow, zero and fractional-order cases.
 Lint found RocketFrozen exceeded the default 40-statement limit; extracted ordered input validation without changing arithmetic. Redirecting lint cache to writable /tmp.
+Focused race command passed, including 152 main rows per float type, 72 kinetics rows and 39 reaction-thermodynamics rows per type. Only four Go files plus required worker notes differ from dependency head.
