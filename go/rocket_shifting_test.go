@@ -92,3 +92,44 @@ func TestRocketShiftingThroatConstraintAndUnsolvableChamber(t *testing.T) {
 	_, err = RocketShifting(system, []float64{0.028}, -1e20, 1, 10, DefaultOptions[float64](), n, work)
 	failPart2(t, !replayError("NoSolution", err), err)
 }
+
+func TestRocketShiftingChamberAndIsentropicExit(t *testing.T) {
+	sp, formula := replaySpecies[float64]([]string{"X2", "Y2", "X2Y", "XY", "X", "Y"}, []string{"X", "Y"})
+	mass := make([]float64, len(sp))
+	for j, name := range []string{"X2", "Y2", "X2Y", "XY", "X", "Y"} {
+		mass[j] = replayNum(raw(name)[3])
+	}
+	b := []float64{2, 1}
+	system := replayMust(NewSystem(sp, formula, b))
+	h := replayMust(MixtureHR(sp, []float64{2, 1, 0, 0, 0, 0}, 298.15))
+	options := DefaultOptions[float64]()
+	n, work := make([]float64, len(sp)), make([]float64, EquilibriumWorkLen(2, len(sp)))
+	chamber := replayMust(EquilibriumHp(system, h, 1, options, n, work))
+	chamberN := slices.Clone(n)
+	entropy := replayMust(MixtureSR(sp, n, chamber.T, 1))
+	clear(n)
+	r := replayMust(RocketShifting(system, mass, h, 1, 10, options, n, work))
+	failPart2(t, math.Abs(r.TChamber/chamber.T-1) > 1e-12, r, chamber)
+	frozen := replayMust(RocketFrozen(sp, chamberN, mass, chamber.T, 10))
+	failPart2(t, r.VelocityExit <= frozen.VelocityExit || math.Abs(r.Cf/(r.VelocityExit/r.Cstar)-1) > 1e-14, r, frozen)
+	changed := false
+	for j, value := range n {
+		changed = changed || math.Abs(value-chamberN[j]) > 1e-6
+	}
+	failPart2(t, !changed, n, chamberN)
+	for i, target := range b {
+		total := 0.0
+		for j, value := range n {
+			total += formula[i*len(sp)+j] * value
+		}
+		failPart2(t, math.Abs(total-target) > 1e-10, i, total, target)
+	}
+	exitEntropy := replayMust(MixtureSR(sp, n, r.TExit, 0.1))
+	failPart2(t, math.Abs(exitEntropy-entropy) >= 1e-9, exitEntropy, entropy)
+	exitN := slices.Clone(chamberN)
+	exit := replayMust(EquilibriumSp(system, entropy, 0.1, options, exitN, work))
+	failPart2(t, math.Abs(r.TExit/exit.T-1) >= 1e-10, r.TExit, exit.T)
+	for j, value := range n {
+		failPart2(t, math.Abs(value-exitN[j]) >= 1e-10, j, value, exitN[j])
+	}
+}

@@ -109,3 +109,69 @@ func TestNormalShockMachFromShockPressureRatioReplay(t *testing.T) {
 	shockReplay[float64](t)
 	shockReplay[float32](t)
 }
+
+func TestAreaRatioFromMachRoundTripsAndSonicLimit(t *testing.T) {
+	for _, gamma := range []float64{1.2, 1.4} {
+		for _, mach := range []float64{0.3, 2, 5} {
+			area := replayMust(AreaRatioFromMach(gamma, mach))
+			actual := replayMust(MachFromAreaRatio(gamma, area, mach > 1))
+			failPart2(t, math.Abs(actual-mach) > 1e-12*mach, gamma, mach, actual)
+		}
+		sonic := replayMust(AreaRatioFromMach(gamma, 1))
+		failPart2(t, math.Abs(sonic-1) > 4*float64(epsilon[float64]()), gamma, sonic)
+		for _, supersonic := range []bool{false, true} {
+			failPart2(t, replayMust(MachFromAreaRatio(gamma, 1, supersonic)) != 1, gamma, supersonic)
+		}
+	}
+}
+
+func TestCharacteristicVelocityMatchedPressureAndNearUnityGamma(t *testing.T) {
+	for _, gamma := range []float64{1.0001, 1.2, 1.4} {
+		cstar := replayMust(CharacteristicVelocity(gamma, 287, 3000))
+		failPart2(t, !isFinite(cstar), gamma, cstar)
+		for _, pressure := range []float64{0.0001, 0.1, 0.999999, 1} {
+			velocity := replayMust(ExhaustVelocity(gamma, 287, 3000, pressure))
+			cf := replayMust(ThrustCoefficient(gamma, pressure, pressure, 10))
+			failPart2(t, !isFinite(velocity) || !isFinite(cf) || math.Abs(cf-velocity/cstar) > 1e-14, gamma, pressure, velocity, cf)
+		}
+		for _, mach := range []float64{0.3, 1, 2, 5} {
+			area := replayMust(AreaRatioFromMach(gamma, mach))
+			pressure := replayMust(PressureRatioFromMach(gamma, mach))
+			inverse := replayMust(MachFromAreaRatio(gamma, area, mach > 1))
+			failPart2(t, !isFinite(area) || !isFinite(pressure) || !isFinite(inverse), gamma, mach)
+		}
+	}
+}
+
+func shockProperties[T Float](t *testing.T) {
+	eps := float64(epsilon[T]())
+	for _, gamma := range []float64{1.05, 1.2, 1.4, 5.0 / 3} {
+		g := T(gamma)
+		sonic := replayMust(NormalShock(g, 1))
+		failPart2(t, sonic != [5]T{1, 1, 1, 1, 1} || replayMust(MachFromShockPressureRatio(g, 1)) != 1, gamma, sonic)
+		previous := T(1)
+		for _, mach := range []float64{1 + eps, 1 + math.Ldexp(1, -20), 1.01, 1.1, 2, 5, 20, 1000} {
+			r := replayMust(NormalShock(g, T(mach)))
+			failPart2(t, r[0] >= 1 || r[4] > previous, gamma, mach, r)
+			previous = r[4]
+			failPart2(t, math.Abs(float64(r[3])-float64(r[1]/r[2])) > 8*eps*float64(r[3]), gamma, mach, r)
+			inverse := replayMust(MachFromShockPressureRatio(g, r[1]))
+			failPart2(t, math.Abs(float64(inverse)-mach) > 64*eps*mach, gamma, mach, inverse)
+		}
+	}
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0, 1} {
+		_, shockErr := NormalShock(T(bad), T(math.NaN()))
+		_, inverseErr := MachFromShockPressureRatio(T(bad), T(math.NaN()))
+		failPart2(t, !replayError("InvalidInput:gamma", shockErr) || !replayError("InvalidInput:gamma", inverseErr), bad, shockErr, inverseErr)
+	}
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1, 0, 0.5} {
+		_, shockErr := NormalShock(T(1.4), T(bad))
+		_, inverseErr := MachFromShockPressureRatio(T(1.4), T(bad))
+		failPart2(t, !replayError("InvalidInput:mach", shockErr) || !replayError("InvalidInput:p2_p1", inverseErr), bad, shockErr, inverseErr)
+	}
+}
+
+func TestNormalShockMachFromShockPressureRatioProperties(t *testing.T) {
+	shockProperties[float64](t)
+	shockProperties[float32](t)
+}
