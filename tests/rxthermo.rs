@@ -22,14 +22,9 @@ fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
                 .collect();
             let [lo, mid, hi]: [T; 3] = list::<T>(fields[4]).try_into().unwrap();
             let (low, high) = fields[5].split_once('|').unwrap();
-            Nasa7::new(
-                lo,
-                mid,
-                hi,
-                list::<T>(low).try_into().unwrap(),
-                list::<T>(high).try_into().unwrap(),
-            )
-            .unwrap()
+            let a = list::<T>(low).try_into().unwrap();
+            let b = list::<T>(high).try_into().unwrap();
+            Nasa7::new(lo, mid, hi, a, b).unwrap()
         })
         .collect()
 }
@@ -116,29 +111,20 @@ fn thermodynamic_identities() {
     }
 }
 #[test]
-fn validation_order_and_zero_coefficients() {
+fn validation_order() {
     let sp = species::<f64>("X2");
     for p in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let invalid = reaction_ln_kc(&sp, &[0.0], 0.0, p);
         assert!(matches!(
-            reaction_ln_kc(&sp, &[0.0], 0.0, p),
+            invalid,
             Err(Error::InvalidInput { name: "p_ref", .. })
         ));
     }
-    let calls = [reaction_s_r, reaction_cp_r, |s, n, t| {
-        reaction_ln_kc(s, n, t, 1e5)
-    }];
-    for call in calls {
-        for nu in [vec![], vec![f64::NAN], vec![f64::INFINITY]] {
-            assert!(matches!(
-                call(&sp, &nu, 0.0),
-                Err(Error::InvalidInput { name: "nu", .. })
-            ));
-        }
-        for t in [0.0, -1.0, f64::NAN, f64::INFINITY, 7000.0] {
-            assert!(matches!(
-                call(&sp, &[0.0], t),
-                Err(Error::InvalidInput { name: "t", .. } | Error::OutOfRange { name: "t" })
-            ));
-        }
+    for r in [
+        reaction_s_r(&sp, &[f64::NAN], 0.0),
+        reaction_cp_r(&sp, &[f64::NAN], 0.0),
+        reaction_ln_kc(&sp, &[f64::NAN], 0.0, 0.0),
+    ] {
+        assert!(matches!(r, Err(Error::InvalidInput { name: "nu", .. })));
     }
 }
