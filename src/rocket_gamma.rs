@@ -1,6 +1,6 @@
 //! Ideal rocket relations for a perfect gas with a constant ratio of heat capacities `gamma`:
 //! the characteristic velocity, the thrust coefficient, the exhaust velocity and the
-//! isentropic area, pressure and Mach number relations.
+//! isentropic area, pressure and Mach number relations, plus normal shocks.
 //!
 //! Implemented by row `ROCKET-IDEAL-GAMMA`; validated in `tests/rocket_gamma.rs`.
 //!
@@ -14,6 +14,8 @@
 //! pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 //! pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 //! pub fn mach_from_area_ratio<T: Float>(gamma: T, area_ratio: T, supersonic: bool) -> Result<T, Error>
+//! pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+//! pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
 //! ```
 //!
 //! Units: `r_specific` in J/(kg K), `t_c` in K, velocities in m/s; the other values are
