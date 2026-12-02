@@ -2,3 +2,4 @@ Implement reaction entropy, heat capacity, and concentration equilibrium constan
 Start with failing Rust tests, then generate independent oracle data and implement the functions.
 Preserve existing validation order and allocation-free generic arithmetic.
 Run focused tests and the project gate; record results here.
+CodeGraph status matched this checkout but its index was empty; inspected the named source files directly.
