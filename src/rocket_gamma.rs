@@ -1,6 +1,6 @@
 //! Ideal rocket relations for a perfect gas with a constant ratio of heat capacities `gamma`:
 //! the characteristic velocity, the thrust coefficient, the exhaust velocity and the
-//! isentropic area, pressure and Mach number relations.
+//! isentropic area, pressure and Mach number relations, plus normal shocks.
 //!
 //! Implemented by row `ROCKET-IDEAL-GAMMA`; validated in `tests/rocket_gamma.rs`.
 //!
@@ -14,6 +14,8 @@
 //! pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 //! pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 //! pub fn mach_from_area_ratio<T: Float>(gamma: T, area_ratio: T, supersonic: bool) -> Result<T, Error>
+//! pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+//! pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
 //! ```
 //!
 //! Units: `r_specific` in J/(kg K), `t_c` in K, velocities in m/s; the other values are
@@ -43,6 +45,17 @@
 //! Fixture rows: the functions of the same names (index `value`); the tolerance of each row
 //! is `32 eps` times the condition scale of the formula (`|o| + sum |a_i do/da_i|`), so the
 //! naive forms (`pow` of `2 / gp` at `gamma` near 1, `1 - pow(pe_pc, ..)`) can fail rows.
+
+//! Normal shocks (`NORMAL-SHOCK-IDEAL-GAMMA`, `tests/normalshock.rs`): check
+//! finite `gamma > 1`, then finite `mach >= 1` or finite `p2_p1 >= 1`.
+//! In operation order: `gm = gamma - 1`, `gp = gamma + 1`,
+//! `m2m1 = (mach - 1)(mach + 1)`, `dp = 2(gamma/gp)m2m1`,
+//! `dr = 2 m2m1/(gp + gm m2m1)`, `p = 1 + dp`, `rho = 1 + dr`,
+//! `M2 = sqrt((1 + gm/gp m2m1)/p)`, `T2/T1 = p/rho`,
+//! `p02/p01 = exp((gamma ln_1p(dr) - ln_1p(dp))/gm)`.
+//! These are the mass, momentum and energy jump relations; the inverse is
+//! `sqrt(1 + (p2_p1 - 1)((gamma + 1)/gamma/2))`.
+//! Bounds: 32 eps times `|o| + |gamma do/dgamma| + |input do/dinput|`.
 
 use crate::error::{Error, check_positive, invalid};
 use crate::float::Float;
@@ -339,4 +352,61 @@ pub fn mach_from_area_ratio<T: Float>(
     Err(Error::NoSolution {
         reason: "no Mach number bracket in the search range",
     })
+}
+
+/// Returns `[M2, p2/p1, rho2/rho1, T2/T1, p02/p01]` across a normal shock.
+/// # Usage
+/// For a perfect gas: dimensionless finite `gamma > 1`, upstream `mach >= 1`.
+/// Mach 1 gives five ones; stagnation pressure decreases across a shock.
+/// # Errors
+/// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"mach"`
+/// nonfinite or less than 1.
+/// # Examples
+/// ```
+/// use ricemath_combustion::rocket_gamma::normal_shock;
+/// assert_eq!(normal_shock(1.4_f64, 1.0)?, [1.0; 5]);
+/// # Ok::<(), ricemath_combustion::Error>(())
+/// ```
+/// # See also
+/// [`mach_from_shock_pressure_ratio`] inverts the static pressure jump.
+pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
+    check_lower("gamma", gamma, true)?;
+    check_lower("mach", mach, false)?;
+    let gm = gamma - T::ONE;
+    let gp = gamma + T::ONE;
+    let m2m1 = (mach - T::ONE) * (mach + T::ONE);
+    let dp = T::TWO * (gamma / gp) * m2m1;
+    let dr = T::TWO * m2m1 / (gp + gm * m2m1);
+    let pressure = T::ONE + dp;
+    let density = T::ONE + dr;
+    let downstream = ((T::ONE + gm / gp * m2m1) / pressure).sqrt();
+    let stagnation = ((gamma * dr.ln_1p() - dp.ln_1p()) / gm).exp();
+    Ok([
+        downstream,
+        pressure,
+        density,
+        pressure / density,
+        stagnation,
+    ])
+}
+
+/// Returns the upstream Mach number from the normal-shock static pressure ratio.
+/// # Usage
+/// Inputs and result are dimensionless: finite `gamma > 1`, finite `p2_p1 >= 1`.
+/// Use downstream/upstream static pressure; a ratio of 1 gives Mach 1.
+/// # Errors
+/// [`Error::InvalidInput`] for `"gamma"` nonfinite or at most 1, then `"p2_p1"`
+/// nonfinite or less than 1.
+/// # Examples
+/// ```
+/// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio;
+/// assert_eq!(mach_from_shock_pressure_ratio(1.4_f64, 1.0)?, 1.0);
+/// # Ok::<(), ricemath_combustion::Error>(())
+/// ```
+/// # See also
+/// [`normal_shock`] returns all five shock quantities.
+pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error> {
+    check_lower("gamma", gamma, true)?;
+    check_lower("p2_p1", p2_p1, false)?;
+    Ok((T::ONE + (p2_p1 - T::ONE) * ((gamma + T::ONE) / gamma / T::TWO)).sqrt())
 }
