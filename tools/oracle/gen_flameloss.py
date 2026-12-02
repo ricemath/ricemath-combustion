@@ -1,10 +1,17 @@
 """Generate synthetic heat-loss and preheat references; never calls the Rust crate."""
 
+from __future__ import annotations
+
 import argparse
 import importlib
 import pathlib
 import sys
 from functools import partial
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from gen_fixtures import Out
+    from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 g = importlib.import_module("gen_fixtures")
@@ -21,12 +28,12 @@ def float_h(species: list[dict], moles: list[float], temperature: float) -> floa
     return total
 
 
-def residual(t: g.mpf, sps: list[dict], n: list[g.mpf], target: g.mpf) -> g.mpf:
+def residual(t: mpf, sps: list[dict], n: list[mpf], target: mpf) -> mpf:
     """High-precision enthalpy residual for roots."""
     return fm.mix_h(sps, n, t) - target
 
 
-def rows(typ: str) -> g.Out:
+def rows(typ: str) -> Out:
     """Compute O roots, S bisections, X roots and the condition bounds."""
     out, species = g.Out(typ), g.species_of(typ)
     for case in ("xy_stoich", "xyz_air"):
@@ -68,7 +75,7 @@ def rows(typ: str) -> g.Out:
                           oracle + scale / fm.mix_cp(sps, dest, oracle), 32, x=x)
     out.error("flame_temperature_hp_loss", "nan_loss", "-",
               base + ";t_reactants=298.15;heat_loss_r=nan", "InvalidInput:heat_loss_r")
-    for t, error in [(7000, "OutOfRange:t_flame"), (1000, "NoSolution")]:
+    for t, error in ((7000, "OutOfRange:t_flame"), (1000, "NoSolution")):
         out.error("preheat_temperature_hp", f"flame_{t}", "-", base + f";t_flame={t}", error)
     return out
 
@@ -78,11 +85,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 40
     folder = g.ROOT / "tests" / "data"
     folder.mkdir(exist_ok=True)
-    for typ, suffix in [("f64", ""), ("f32", "_f32")]:
-        out = rows(typ)
+    for typ, suffix in (("f64", ""), ("f32", "_f32")):
+        with mp.workdps(g.DPS):
+            out = rows(typ)
         header = [(f"# generator: tools/oracle/gen_flameloss.py 1.0; "
                    f"python {g.platform.python_version()}; mpmath {mp.__version__}; "
                    f"numpy {g.np.__version__}; scipy {g.scipy.__version__}; "
