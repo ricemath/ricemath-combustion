@@ -37,8 +37,8 @@ func reactionRow[T Float](c replayCase) (T, error) {
 }
 
 func reactionReplay[T Float](t *testing.T) {
-	for name, counts := range map[string][2]int{"element_totals": {9, 2}, "stoichiometric_ratio": {12, 3}, "equivalence_ratio": {28, 1}, "reaction_h_r": {17, 1}, "reaction_ln_kp": {17, 1}} {
-		r := replay[T](t, name, reactionRow[T])
+	for name, counts := range map[string][2]int{"element_totals": {9, 2}, "stoichiometric_ratio": {12, 3}, "equivalence_ratio": {28, 1}, "reaction_h_r": {17, 1}, "reaction_ln_kp": {17, 1}, "frozen_gamma": {6, 0}, "frozen_sound_speed": {7, 1}, "rocket_frozen": {56, 2}} {
+		r := replay[T](t, name, choose(strings.HasPrefix(name, "frozen_") || name == "rocket_frozen", frozenRow[T], reactionRow[T]))
 		failPart2(t, r.Rows != counts[0] || r.ErrorRows != counts[1] || r.XRows != 0, name, r)
 	}
 	for _, name := range []string{"kinetics", "rxthermo"} {
@@ -81,7 +81,7 @@ func reactionData[T Float](t *testing.T, name string) {
 	t.Logf("%s: %+v", file, report)
 }
 
-func TestArrheniusRateElementTotalsEquivalenceRatioRateOfProgressReactionCpRReactionHRReplay(t *testing.T) {
+func TestArrheniusRateElementTotalsEquivalenceRatioRateOfProgressReactionCpRReactionHRFrozenGammaFrozenSoundSpeedReplay(t *testing.T) {
 	reactionReplay[float64](t)
 	reactionReplay[float32](t)
 }

@@ -5,11 +5,8 @@ import "cmp"
 // FrozenGamma returns Cp/(Cp-N), dimensionless, for fixed moles n at t in K. Errors: MixtureCpR errors for n then t, including species errors for zero moles.
 func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
 	cp, err := MixtureCpR(thermo, n, t)
-	if err != nil {
-		return 0, err
-	}
 	total := orderedSum(len(n), func(i int) T { return n[i] })
-	return cp / (cp - total), nil
+	return choose(err == nil, cp/(cp-total), T(0)), err
 }
 
 // FrozenSoundSpeed returns sqrt(gamma*N*R*t/m), in m/s, with t in K and molarMass in kg/mol. Errors: FrozenGamma errors first; then InvalidInputError for molar_mass length or nonpositive/nonfinite entries.
@@ -53,10 +50,7 @@ func frozenInputs[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (T,
 	if !ok {
 		return 0, 0, &OutOfRangeError{"t_c"}
 	}
-	if err := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); err != nil {
-		return 0, 0, err
-	}
-	return total, mass, nil
+	return total, mass, cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1"))
 }
 
 // RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux. Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure. Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat); OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.

@@ -94,11 +94,8 @@ func ReactionLnKc[T Float](thermo []Thermo[T], nu []T, t, pRef T) (T, error) {
 		return 0, err
 	}
 	kp, err := ReactionLnKp(thermo, nu, t)
-	if err != nil {
-		return 0, err
-	}
 	dn := orderedSum(len(nu), func(i int) T { return nu[i] })
-	return kp - T(dn*ln(T(T(GasConstant)*t)/pRef)), nil
+	return choose(err == nil, kp-T(dn*ln(T(T(GasConstant)*t)/pRef)), T(0)), err
 }
 
 // ArrheniusRate returns exp(ln(a)+b*ln(t)-eaR/t), in the rate units of a*K^b.
@@ -126,10 +123,7 @@ func reactionResult[T Float](value T) (T, error) { return value, checkFinite("re
 
 // RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0). With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s). Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
 func RateOfProgress[T Float](kf, kr T, conc, nu []T) (T, error) {
-	if err := cmp.Or(reactionNonnegative("kf", kf), reactionNonnegative("kr", kr), inputUnless(len(conc) == len(nu), "conc", "must match nu length")); err != nil {
-		return 0, err
-	}
-	if err := cmp.Or(reactionValues("conc", conc, true), checkNu(len(nu), nu)); err != nil {
+	if err := cmp.Or(reactionNonnegative("kf", kf), reactionNonnegative("kr", kr), inputUnless(len(conc) == len(nu), "conc", "must match nu length"), reactionValues("conc", conc, true), checkNu(len(nu), nu)); err != nil {
 		return 0, err
 	}
 	forward, reverse := kf, kr
