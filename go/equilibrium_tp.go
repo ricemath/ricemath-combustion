@@ -18,56 +18,51 @@ func (l tpLinear[T]) atom(j, k int) T {
 	return l.formula[k*len(l.logs)+j]
 }
 func (l tpLinear[T]) mu(j int) T { return l.g[j] + l.logs[j] - l.total + l.p }
+
+// orderedSum accumulates in index order, preserving rounding in T.
+func orderedSum[T Float](count int, term func(int) T) (sum T) {
+	for j := range count {
+		sum += term(j)
+	}
+	return
+}
+
 func (l tpLinear[T]) assemble(a, r []T) {
 	m := l.e + 1
 	for k := range m {
 		for i := range m {
-			var sum T
-			for j, v := range l.logs {
-				sum = T(l.atom(j, k)*l.atom(j, i)*exp(v)) + sum
-			}
-			if k == l.e && i == l.e {
-				sum -= exp(l.total)
-			}
-			a[k*m+i] = sum
-		}
-		var an, amu T
-		for j, v := range l.logs {
-			nj, ak := exp(v), l.atom(j, k)
-			an = T(ak*nj) + an
-			amu = T(ak*nj*l.mu(j)) + amu
+			a[k*m+i] = orderedSum(len(l.logs), func(j int) T { return T(l.atom(j, k)*l.atom(j, i)) * exp(l.logs[j]) })
 		}
 		base := exp(l.total)
 		if k < l.e {
 			base = l.b[k]
+		} else {
+			a[k*m+k] -= base
 		}
+		an := orderedSum(len(l.logs), func(j int) T { return l.atom(j, k) * exp(l.logs[j]) })
+		amu := orderedSum(len(l.logs), func(j int) T { return T(l.atom(j, k)*exp(l.logs[j])) * l.mu(j) })
 		r[k] = base - an + amu
 	}
 }
 
 func (l tpLinear[T]) steps(r, n []T) {
 	for j := range n {
-		var sum T
-		for i := range l.e {
-			sum = T(l.atom(j, i)*r[i]) + sum
-		}
-		n[j] = -l.mu(j) + sum + r[l.e]
+		n[j] = -l.mu(j) + orderedSum(l.e, func(i int) T { return l.atom(j, i) * r[i] }) + r[l.e]
 	}
 }
 
 func tpInit[T Float](n, logs []T) T {
-	warm, total, count := true, T(0), T(0)
+	warm := denseFinite(n)
 	for _, v := range n {
-		warm = warm && isFinite(v) && v > 0
-		total += v
-		count++
+		warm = warm && v > 0
 	}
-	if !warm {
-		total = T(0.1)
+	total := T(0.1)
+	if warm {
+		total = orderedSum(len(n), func(j int) T { return n[j] })
 	}
-	cold := ln(total / count)
+	count := orderedSum(len(n), func(int) T { return 1 })
 	for j, v := range n {
-		logs[j] = cold
+		logs[j] = ln(total / count)
 		if warm {
 			logs[j] = ln(v)
 		}
@@ -80,13 +75,9 @@ func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 	for j, v := range logs {
 		frac, dj := v-total, steps[j]
 		if frac > trace {
-			if mag := abs(dj); mag > big {
-				big = mag
-			}
+			big = max(big, abs(dj))
 		} else if dj-dln > 0 {
-			if next := abs((-frac - T(9.2103404)) / (dj - dln)); next < lam2 {
-				lam2 = next
-			}
+			lam2 = min(lam2, abs((-frac-T(9.2103404))/(dj-dln)))
 		}
 	}
 	lam1, limited := T(1), big > 2
@@ -103,14 +94,10 @@ func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 	size, trace := abs(dln), ln(T(1e-8))
 	for j, v := range logs {
 		frac, term := v-total, abs(steps[j])
-		if frac > trace {
-			term = abs(steps[j])
-		} else {
+		if frac <= trace {
 			term = T(exp(frac) * term)
 		}
-		if term > size {
-			size = term
-		}
+		size = max(size, term)
 	}
 	return size
 }
