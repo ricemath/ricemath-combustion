@@ -12,3 +12,4 @@ Focused race command passed, including 152 main rows per float type, 72 kinetics
 Full gate passed fixture integrity, specifications, Rust lint, standard-mode Rust tests and doctests; no_std and Go stages are running.
 Gate passed no_std tests, warning-free docs and microcontroller build; Go build/vet/lint/race/cross-build stages remain.
 Gate reached Go staticcheck but its default cache was read-only; rerunning the unchanged gate with XDG cache in /tmp and preserving the existing Go build cache.
+Rerun continues with writable tool caches; focused race tests and all requested replay/property coverage remain green. No code changes after validation extraction.
