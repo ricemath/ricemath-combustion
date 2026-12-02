@@ -39,7 +39,8 @@ func root[T Float](f func(T) (T, error), a, b T) (T, error) {
 			lo, hi = b, a
 		}
 		c := (T(a*fb) - T(b*fa)) / (fb - fa)
-		if !(c > lo && c < hi) {
+		inside := c > lo && c < hi
+		if !inside {
 			c = a + T((b-a)*T(.5))
 		}
 		fc, e := f(c)

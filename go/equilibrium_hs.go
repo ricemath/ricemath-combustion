@@ -41,14 +41,15 @@ func temperatureRoot[T Float](f func(T) (T, error), lo, hi T) (T, error) {
 				}
 				trial = good + T((bad-good)*T(.5))
 				ft, e = f(trial)
-				if e == nil {
+				switch {
+				case e == nil:
 					if ft == 0 || (ft > 0) != (fg > 0) {
 						return root(f, trial, good)
 					}
 					good, fg = trial, ft
-				} else if numericalFailure(e) {
+				case numericalFailure(e):
 					bad = trial
-				} else {
+				default:
 					return 0, e
 				}
 			}
