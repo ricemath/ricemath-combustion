@@ -11,14 +11,12 @@ import numpy as np
 import scipy
 from scipy.optimize import fsolve
 
-
 def shock(g: object, m: object) -> tuple:
     """Route O: perfect-gas jump relations at 40 decimal digits."""
     gm, gp, d = g - 1, g + 1, (m - 1) * (m + 1)
     p, r = 1 + 2 * g / gp * d, 1 + 2 * d / (gp + gm * d)
     return (mp.sqrt((1 + gm / gp * d) / p), p, r, p / r,
             mp.exp((g * mp.log(r) - mp.log(p)) / gm))
-
 
 def independent(g: float, m: float) -> list[float]:
     """Route X: solve conservation for velocity, pressure and density."""
@@ -38,7 +36,6 @@ def independent(g: float, m: float) -> list[float]:
     stagnation = p * np.exp(g / (g - 1) * (
         np.log1p((g - 1) * downstream**2 / 2) - np.log1p((g - 1) * m**2 / 2)))
     return [downstream, p, rho, p / rho, stagnation]
-
 
 def main() -> None:
     """Write rounded-input O, condition scales, X and invalid-input rows."""
@@ -71,7 +68,7 @@ def main() -> None:
             scale = abs(o) + abs(p * mp.diff(inverse, p)) + abs(g * mp.diff(
                 lambda v, p=p: mp.sqrt(1 + (p - 1) * (v + 1) / (2 * v)), g))
             x = fsolve(lambda v, g=g, p=p: independent(float(g), v[0])[1] - float(p),
-                       [2.0], xtol=1e-11)[0]
+                       [2.0], xtol=1e-11, full_output=True)[0][0]
             rows.append(["mach_from_shock_pressure_ratio", str(g), str(p), "-",
                          str(o), str(scale), str(x) if abs(x - float(o)) <= 1e-9 * o else "-"])
         for function, name in (("normal_shock", "mach"),
@@ -85,16 +82,14 @@ def main() -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
                   f"date {date}; precision 40 decimal digits; type {typ.__name__}"),
                   "# Bound: 32 eps scale; scale = |o| + |gamma do/dgamma| + |input do/dinput|.",
-                  "# O: jump relations; X: conservation fsolve, dropped beyond 1e-9 relative; omit nonnormal O.",
+                  "# O: jumps; X: conservation fsolve, drop beyond 1e-9 relative; omit nonnormal O.",
                   "function\tgamma\tinput\terror\toracle\tscale\tx"]
         (folder / f"normalshock{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
 
-
 def pack(values: object) -> str:
     """Serialize vector columns without rounding reference precision."""
     return ",".join(str(v) for v in values)
-
 
 if __name__ == "__main__":
     main()
