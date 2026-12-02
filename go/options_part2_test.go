@@ -107,6 +107,8 @@ func TestThermoRangesAndFloatHelpers(t *testing.T) {
 
 func floatPart2[T Float](t *testing.T) {
 	t.Helper()
+	tiny := T(0x1p-60)
+	failPart2(t, expM1(tiny) != tiny || ln1p(tiny) != tiny, "small-argument cancellation")
 	failPart2(t, is32[T]() != (reflect.TypeFor[T]().Bits() == 32), "precision")
 	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {expM1(T(0)), 0}, {ln(T(1)), 0}, {ln1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
 		failPart2(t, tc.got != tc.want, tc)
