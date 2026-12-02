@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -12,26 +11,18 @@ import (
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
 )
 
-type replayCase struct {
-	fields []string
-	inputs map[string]string
-}
+type replayCase []string
 
 func (c replayCase) text(k string) string {
-	v, ok := c.inputs[k]
-	if !ok {
-		panic("missing input " + k)
+	for _, pair := range strings.Split(c[3], ";") {
+		key, value, _ := strings.Cut(pair, "=")
+		if key == k {
+			return value
+		}
 	}
-	return v
+	panic("missing input " + k)
 }
-
-func (c replayCase) count(k string) int {
-	v, err := strconv.Atoi(c.text(k))
-	if err != nil {
-		panic(err)
-	}
-	return v
-}
+func (c replayCase) count(k string) int { return int(replayNum(c.text(k))) }
 
 func replayNum(s string) float64 {
 	v, _, err := fixture.Float(s)
@@ -167,11 +158,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (map[s
 			continue
 		}
 		r.Rows++
-		c := replayCase{row, map[string]string{}}
-		for _, p := range strings.Split(row[3], ";") {
-			key, v, _ := strings.Cut(p, "=")
-			c.inputs[key] = v
-		}
+		c := replayCase(row)
 		out, err := f(c)
 		at := fmt.Sprintf("%s %s %s %s inputs=%s index=%s", name, function, row[1], row[2], row[3], row[4])
 		if row[5] != "-" {
@@ -219,7 +206,7 @@ func replayTP[T Float](t *testing.T, f func(System[T], T, T, Options[T], []T, []
 func tpRow[T Float](t *testing.T, c replayCase, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) (map[string]T, error) {
 	names := strings.Split(c.text("species"), ",")
 	sp, formula := replaySpecies[T](t, names, strings.Split(c.text("elements"), ","))
-	variant := c.fields[2]
+	variant := c[2]
 	if variant == "short_formula" {
 		formula = formula[:len(formula)-1]
 	}
