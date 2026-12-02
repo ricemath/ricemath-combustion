@@ -3,8 +3,7 @@ package combustion
 import "cmp"
 
 // Nasa9 holds caller-supplied cp/R = a1/t^2+a2/t+a3+...+a7*t^4
-// in one to three K intervals. Construction returns InvalidInputError;
-// dimensionless property evaluation may also return OutOfRangeError.
+// in one to three K intervals. Errors: InvalidInputError, OutOfRangeError.
 type Nasa9[T Float] struct {
 	count  int
 	bounds [4]T
@@ -20,10 +19,8 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 	if e := cmp.Or(inputUnless(count >= 1 && count <= 3, "t", "must have 1 to 3 intervals"), inputUnless(len(bounds) == count+1, "t", "must have one more bound than intervals")); e != nil {
 		return s, e
 	}
-	for _, v := range bounds {
-		if !isFinite(v) {
-			return s, &InvalidInputError{"t", "each bound must be finite"}
-		}
+	if e := finiteCoefficients("t", "each bound must be finite", bounds); e != nil {
+		return s, e
 	}
 	if bounds[0] <= 0 {
 		return s, &InvalidInputError{"t", "first bound must be greater than 0"}
@@ -34,7 +31,7 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 		}
 	}
 	for _, a := range coefficients {
-		if e := finiteCoefficients("a", a[:]); e != nil {
+		if e := finiteCoefficients("a", "each coefficient must be finite", a[:]); e != nil {
 			return s, e
 		}
 	}

@@ -3,8 +3,7 @@ package combustion
 import "cmp"
 
 // Nasa7 holds caller-supplied cp/R polynomial coefficients in two K intervals.
-// Construction returns InvalidInputError; dimensionless property evaluation
-// may also return OutOfRangeError. Shared bounds select the lower interval.
+// Errors: InvalidInputError, OutOfRangeError. Shared bounds select the lower interval.
 type Nasa7[T Float] struct {
 	tLow, tMid, tHigh T
 	low, high         [7]T
@@ -16,17 +15,17 @@ func NewNasa7[T Float](tLow, tMid, tHigh T, low, high [7]T) (Nasa7[T], error) {
 	e := cmp.Or(inputUnless(isFinite(tLow) && tLow > 0, "t_low", "must be finite and greater than 0"),
 		inputUnless(isFinite(tMid) && tMid > tLow, "t_mid", "must be finite and greater than t_low"),
 		inputUnless(isFinite(tHigh) && tHigh > tMid, "t_high", "must be finite and greater than t_mid"),
-		finiteCoefficients("low", low[:]), finiteCoefficients("high", high[:]))
+		finiteCoefficients("low", "each coefficient must be finite", low[:]), finiteCoefficients("high", "each coefficient must be finite", high[:]))
 	if e != nil {
 		return Nasa7[T]{}, e
 	}
 	return Nasa7[T]{tLow, tMid, tHigh, low, high}, nil
 }
 
-func finiteCoefficients[T Float](name string, a []T) error {
+func finiteCoefficients[T Float](name, reason string, a []T) error {
 	for _, v := range a {
 		if !isFinite(v) {
-			return &InvalidInputError{name, "each coefficient must be finite"}
+			return &InvalidInputError{name, reason}
 		}
 	}
 	return nil
@@ -48,8 +47,7 @@ func (s Nasa7[T]) CpR(t T) (T, error) {
 // HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
 func (s Nasa7[T]) HRt(t T) (T, error) {
 	a, e := s.coefficients(t)
-	p := a[1]/2 + T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5))))))
-	return a[0] + T(t*p) + a[5]/t, e
+	return a[0] + T(t*(a[1]/2+T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5))))))))) + a[5]/t, e
 }
 
 // SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
