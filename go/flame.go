@@ -35,6 +35,7 @@ func FlameTemperatureUv[T Float](thermo []Thermo[T], reactants []T, tReactants T
 func FlameTemperatureHpLoss[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T, heatLossR T) (T, error) {
 	return flameSolve(thermo, reactants, tReactants, products, heatLossR, false)
 }
+
 func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, uv bool) (T, error) {
 	if _, e := checkMoles("reactants", len(s), r); e != nil {
 		return 0, e

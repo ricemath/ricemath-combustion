@@ -38,6 +38,7 @@ func TestNasa9DerivativesContinuityAndGibbsIdentity(t *testing.T) {
 		}
 	}
 }
+
 func TestNasa9ConstantCpAndIntervalChoiceConstructorValidation(t *testing.T) {
 	a := [9]float64{0, 0, 2.5}
 	b := a
