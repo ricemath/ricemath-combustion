@@ -1,0 +1,61 @@
+package combustion
+
+import "cmp"
+
+// Nasa7 holds caller cp/R coefficients in two K intervals (lower at shared bound); errors: InvalidInputError, OutOfRangeError.
+type Nasa7[T Float] struct {
+	tLow, tMid, tHigh T
+	low, high         [7]T
+}
+
+// NewNasa7 constructs cp/R = a1+a2*t+...+a5*t^4 (K bounds); InvalidInputError checks t_low, t_mid, t_high, low, high.
+func NewNasa7[T Float](tLow, tMid, tHigh T, low, high [7]T) (Nasa7[T], error) {
+	e := cmp.Or(inputUnless(isFinite(tLow) && tLow > 0, "t_low", "must be finite and greater than 0"),
+		inputUnless(isFinite(tMid) && tMid > tLow, "t_mid", "must be finite and greater than t_low"),
+		inputUnless(isFinite(tHigh) && tHigh > tMid, "t_high", "must be finite and greater than t_mid"),
+		finiteCoefficients("low", "each coefficient must be finite", low[:]), finiteCoefficients("high", "each coefficient must be finite", high[:]))
+	if e != nil {
+		return Nasa7[T]{}, e
+	}
+	return Nasa7[T]{tLow, tMid, tHigh, low, high}, nil
+}
+
+func finiteCoefficients[T Float](name, reason string, a []T) error {
+	for _, v := range a {
+		if !isFinite(v) {
+			return &InvalidInputError{name, reason}
+		}
+	}
+	return nil
+}
+
+// TRange returns the inclusive temperature bounds in K; it returns no error.
+func (s Nasa7[T]) TRange() (T, T) { return s.tLow, s.tHigh }
+
+func (s Nasa7[T]) coefficients(t T) ([7]T, error) {
+	return choose(t <= s.tMid, s.low, s.high), checkTemperature("t", t, s.tLow, s.tHigh)
+}
+
+// CpR returns cp/R = a1+t*(a2+t*(a3+t*(a4+t*a5))), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
+func (s Nasa7[T]) CpR(t T) (T, error) {
+	a, e := s.coefficients(t)
+	return a[0] + T(t*(a[1]+T(t*(a[2]+T(t*(a[3]+T(t*a[4]))))))), e
+}
+
+// HRt returns h/(R*t) = integral(cp/R dt)/t, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
+func (s Nasa7[T]) HRt(t T) (T, error) {
+	a, e := s.coefficients(t)
+	return a[0] + T(t*(a[1]/2+T(t*(a[2]/3+T(t*(a[3]/4+T(t*(a[4]/5)))))))) + a[5]/t, e
+}
+
+// SR returns s/R = integral(cp/(R*t) dt), dimensionless; errors: InvalidInputError then OutOfRangeError for t.
+func (s Nasa7[T]) SR(t T) (T, error) {
+	a, e := s.coefficients(t)
+	return T(a[0]*ln(t)) + T(t*(a[1]+T(t*(a[2]/2+T(t*(a[3]/3+T(t*(a[4]/4)))))))) + a[6], e
+}
+
+// GRt returns g/(R*t) = h/(R*t)-s/R using a combined polynomial, dimensionless; errors: InvalidInputError then OutOfRangeError for t.
+func (s Nasa7[T]) GRt(t T) (T, error) {
+	a, e := s.coefficients(t)
+	return T(a[0]*(1-ln(t))) - T(t*(a[1]/2+T(t*(a[2]/6+T(t*(a[3]/12+T(t*(a[4]/20)))))))) + a[5]/t - a[6], e
+}
