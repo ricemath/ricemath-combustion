@@ -98,7 +98,9 @@ func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 	size, trace := abs(dln), ln(T(1e-8))
 	for j, v := range logs {
 		frac, term := v-total, abs(steps[j])
-		if !(frac > trace) {
+		if frac > trace {
+			term = abs(steps[j])
+		} else {
 			term = T(exp(frac) * term)
 		}
 		if term > size {
