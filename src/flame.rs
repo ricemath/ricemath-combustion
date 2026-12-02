@@ -32,10 +32,20 @@
 //! (`check_moles` with the length of `reactants`), `"t_reactants"` (`check_positive`),
 //! `"products"`, `"t_products"`.
 //!
+//! `cj_detonation` (row COMBUST-CJ-DETONATION-ONE-GAMMA, spec `spec/cjdetonation.yaml`):
+//! `pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>` gives
+//! `[M_cj, p2/p1, rho2/rho1, T2/T1]` of a Chapman-Jouguet detonation of a perfect gas with one
+//! constant `gamma` and the heat release `q_rt = q / (R_specific T1)`. Checks: `"gamma"` finite
+//! and > 1, `"q_rt"` finite and >= 0; a nonfinite result is `NoSolution`. Operation order:
+//! `h = (gamma^2 - 1) q_rt / (2 gamma)`, `M = sqrt(1 + h) + sqrt(h)` (the root > 1 of the
+//! quadratic `M^4 - 2 (1 + 2h) M^2 + 1 = 0` from the conservation laws with `M2 = 1`, written
+//! without cancellation), `m2 = M M`, `p = (1 + gamma m2) / (gamma + 1)`,
+//! `rho = (gamma + 1) m2 / (1 + gamma m2)`, `T = p (1 + gamma m2) / ((gamma + 1) m2)`.
+//!
 //! Fixture rows: `mixture_u_r`, `flame_temperature_hp`, `flame_temperature_uv` (index `t`)
 //! and `explosion_pressure_ratio` (index `value`).
 
-use crate::error::{Error, check_moles, check_positive};
+use crate::error::{Error, check_moles, check_positive, invalid};
 use crate::float::Float;
 use crate::mixture_h_r;
 use crate::solver::root;
@@ -276,4 +286,51 @@ pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
     check_temperature("t_flame", t_flame, (lo, hi))?;
     let target = mixture_h_r(thermo, products, t_flame)?;
     root(|t| Ok(mixture_h_r(thermo, reactants, t)? - target), lo, hi)
+}
+
+/// Chapman-Jouguet detonation of a perfect gas with one constant `gamma` and a heat release:
+/// `[M_cj, p2/p1, rho2/rho1, T2/T1]`.
+///
+/// # Usage
+/// For the closed-form detonation speed and jump ratios with the same `gamma` on both sides.
+/// `gamma`: finite, > 1. `q_rt = q / (R_specific T1)`: heat release per unit mass over `R T1`,
+/// finite, >= 0 (no unit). `q_rt = 0` gives `[1, 1, 1, 1]`. `M_cj` is the wave Mach number
+/// relative to the unburned gas; the burned gas leaves at its sound speed.
+/// Common mistakes: `q` in J/kmol with a specific `R`; `gamma` of the products used for `T1`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `"gamma"`, then `"q_rt"`; [`Error::NoSolution`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_combustion::flame::cj_detonation;
+/// assert_eq!(cj_detonation(1.4_f64, 0.0).unwrap(), [1.0, 1.0, 1.0, 1.0]);
+/// ```
+///
+/// # See also
+/// - [`explosion_pressure_ratio`]: the closed-vessel pressure rise.
+pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error> {
+    let one = T::ONE;
+    let two = one + one;
+    if !(gamma.is_finite() && gamma > one) {
+        return Err(invalid("gamma", "must be finite and > 1"));
+    }
+    if !(q_rt.is_finite() && q_rt >= T::ZERO) {
+        return Err(invalid("q_rt", "must be finite and >= 0"));
+    }
+    let h = (gamma * gamma - one) * q_rt / (two * gamma);
+    let mach = (one + h).sqrt() + h.sqrt();
+    let m2 = mach * mach;
+    let d = one + gamma * m2;
+    let p = d / (gamma + one);
+    let rho = (gamma + one) * m2 / d;
+    let t = p * d / ((gamma + one) * m2);
+    let out = [mach, p, rho, t];
+    if out.iter().all(|v| v.is_finite()) {
+        Ok(out)
+    } else {
+        Err(Error::NoSolution {
+            reason: "the detonation state is not finite",
+        })
+    }
 }
