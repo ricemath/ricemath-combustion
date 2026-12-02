@@ -6,6 +6,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
@@ -52,19 +53,18 @@ func replayList[T Float](s string) []T {
 	return v
 }
 
-func replayTable(t *testing.T, name string) *fixture.Table {
-	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
-	failPart2(t, err != nil, err)
-	return table
-}
-
 // Raw species retain formula counts, mass and every interval, including NASA9 rows.
-func speciesTable(t *testing.T) [][]string { return replayTable(t, "species.tsv").Rows }
+var speciesTable = sync.OnceValue(func() [][]string {
+	table, err := fixture.Read("../tests/fixtures/species.tsv")
+	if err != nil {
+		panic(err)
+	}
+	return table.Rows
+})
 
 func raw(t *testing.T, name string) []string {
 	t.Helper()
-	for _, r := range speciesTable(t) {
+	for _, r := range speciesTable() {
 		if r[0] == name {
 			return r
 		}
