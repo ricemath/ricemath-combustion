@@ -1,5 +1,7 @@
 package combustion
 
+import "cmp"
+
 // Nasa7 holds caller-supplied cp/R polynomial coefficients in two K intervals.
 // Construction returns InvalidInputError; dimensionless property evaluation
 // may also return OutOfRangeError. Shared bounds select the lower interval.
@@ -11,27 +13,23 @@ type Nasa7[T Float] struct {
 // NewNasa7 constructs cp/R = a1+a2*t+...+a5*t^4, with bounds in K.
 // InvalidInputError checks t_low, t_mid, t_high, low, high in order.
 func NewNasa7[T Float](tLow, tMid, tHigh T, low, high [7]T) (Nasa7[T], error) {
-	var zero Nasa7[T]
-	for _, v := range []struct {
-		name, reason string
-		ok           bool
-	}{
-		{"t_low", "must be finite and greater than 0", isFinite(tLow) && tLow > 0},
-		{"t_mid", "must be finite and greater than t_low", isFinite(tMid) && tMid > tLow},
-		{"t_high", "must be finite and greater than t_mid", isFinite(tHigh) && tHigh > tMid},
-	} {
-		if !v.ok {
-			return zero, &InvalidInputError{v.name, v.reason}
-		}
-	}
-	for i, a := range [2][7]T{low, high} {
-		for _, v := range a {
-			if !isFinite(v) {
-				return zero, &InvalidInputError{choose(i == 0, "low", "high"), "each coefficient must be finite"}
-			}
-		}
+	e := cmp.Or(inputUnless(isFinite(tLow) && tLow > 0, "t_low", "must be finite and greater than 0"),
+		inputUnless(isFinite(tMid) && tMid > tLow, "t_mid", "must be finite and greater than t_low"),
+		inputUnless(isFinite(tHigh) && tHigh > tMid, "t_high", "must be finite and greater than t_mid"),
+		finiteCoefficients("low", low[:]), finiteCoefficients("high", high[:]))
+	if e != nil {
+		return Nasa7[T]{}, e
 	}
 	return Nasa7[T]{tLow, tMid, tHigh, low, high}, nil
+}
+
+func finiteCoefficients[T Float](name string, a []T) error {
+	for _, v := range a {
+		if !isFinite(v) {
+			return &InvalidInputError{name, "each coefficient must be finite"}
+		}
+	}
+	return nil
 }
 
 // TRange returns the inclusive temperature bounds in K; it returns no error.
