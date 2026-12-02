@@ -46,29 +46,37 @@ func mixtureMass[T Float](n, molarMass []T) (T, error) {
 	return mass, nil
 }
 
+func frozenInputs[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (T, T, error) {
+	total, err := checkMoles("n", len(thermo), n)
+	if err != nil {
+		return 0, 0, err
+	}
+	mass, err := mixtureMass(n, molarMass)
+	if err != nil {
+		return 0, 0, err
+	}
+	lo, hi, ok := commonRange(thermo)
+	if !ok {
+		return 0, 0, &OutOfRangeError{"t_c"}
+	}
+	if err := checkTemperature("t_c", tC, lo, hi); err != nil {
+		return 0, 0, err
+	}
+	if !isFinite(pcPe) || pcPe <= 1 {
+		return 0, 0, &InvalidInputError{"pc_pe", "must be finite and greater than 1"}
+	}
+	return total, mass, nil
+}
+
 // RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux.
 // Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure.
 // Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat);
 // OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.
 func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Rocket[T], error) {
 	var result Rocket[T]
-	total, err := checkMoles("n", len(thermo), n)
+	total, mass, err := frozenInputs(thermo, n, molarMass, tC, pcPe)
 	if err != nil {
 		return result, err
-	}
-	mass, err := mixtureMass(n, molarMass)
-	if err != nil {
-		return result, err
-	}
-	lo, hi, ok := commonRange(thermo)
-	if !ok {
-		return result, &OutOfRangeError{"t_c"}
-	}
-	if err := checkTemperature("t_c", tC, lo, hi); err != nil {
-		return result, err
-	}
-	if !isFinite(pcPe) || pcPe <= 1 {
-		return result, &InvalidInputError{"pc_pe", "must be finite and greater than 1"}
 	}
 	gas := T(GasConstant)
 	hc, err := MixtureHR(thermo, n, tC)
