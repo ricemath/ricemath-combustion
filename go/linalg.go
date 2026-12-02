@@ -50,5 +50,4 @@ func denseEliminate[T Float](n int, a, b []T, k int) {
 		b[i] -= T(f * b[k])
 	}
 }
-
 func nonfinite[T Float](v T) bool { return !isFinite(v) }
