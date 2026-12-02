@@ -16,3 +16,4 @@ All Go race tests pass after the reductions (394 Go lines); the full project gat
 Inlined one-use dimension and rocket input helpers to reduce overhead while keeping error precedence.
 The first gate passed Rust checks but staticcheck could not write its cache; retrying with temporary cache paths.
 Preserved zero scalar results on errors. Omitted optional property ports: kinetics route_p_identities; reaction reverse_reaction_and_van_t_hoff, stoichiometric_equivalence_and_element_balance and non-element validation; rxthermo thermodynamic_identities and validation_order; rocket sonic_throat_and_expansion, validation_order_and_domains, quadratic_maximum_and_error.
+The second gate found a function-statement limit after helper inlining; removed two single-use result locals and restarted the gate.
