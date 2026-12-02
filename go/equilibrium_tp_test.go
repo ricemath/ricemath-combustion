@@ -2,6 +2,8 @@ package combustion
 
 import (
 	"errors"
+"fmt"
+"strings"
 	"testing"
 )
 
@@ -71,4 +73,16 @@ func finishingLimit[T Float](t *testing.T) {
 	o.MaxIter = 2
 	r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
 	failPart2(t, err != nil || r.Iterations != 2 || r.NTotal != 1 || n[0] != 1, r, err, n)
+}
+
+type replayCapture struct{ messages []string }
+func (*replayCapture) Helper() {}
+func (c *replayCapture) Errorf(format string,args ...any) {c.messages=append(c.messages,fmt.Sprintf(format,args...))}
+func (*replayCapture) Logf(string,...any) {}
+func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
+ for _,fn:=range []string{"equilibrium_tp","absent"} {
+ capture:=&replayCapture{}
+ replay[float64](capture,fn,func(c replayCase)(map[string]float64,error){out,err:=tpRow(t,c,EquilibriumTp[float64]); for k,v:=range out {out[k]=v*(1+1e-6)}; return out,err})
+ failPart2(t,len(capture.messages)!=1 || !strings.HasPrefix(capture.messages[0],"failed rows"),capture.messages)
+ }
 }
