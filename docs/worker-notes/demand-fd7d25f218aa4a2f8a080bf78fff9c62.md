@@ -3,3 +3,4 @@ Read the plan, existing module, and oracle conventions before writing failing Ru
 Generate independent reference data, implement the functions, and run the focused tests and project gate.
 Keep fixture and shared code unchanged; record progress and any blockers here.
 Generated O/S/X reference data successfully; added both-type replay, round-trip, validation, and boundary tests. Focused test fails because the two requested functions do not yet exist; implement them next.
+Implemented both balances with the prescribed checks and root solver. All three focused tests pass, including f32/f64 fixture bounds and properties; formatting and full gate are next.

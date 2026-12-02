@@ -221,6 +221,9 @@ pub fn explosion_pressure_ratio<T: Float>(
 /// let t = flame_temperature_hp_loss(&sp, &[1.0], 400.0, &[1.0], 350.0).unwrap();
 /// assert!((t - 300.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// - [`preheat_temperature_hp`]: solve for the reactant temperature instead.
 pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
     thermo: &[S],
     reactants: &[T],
@@ -262,6 +265,9 @@ pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
 /// let t = preheat_temperature_hp(&sp, &[1.0], &[1.0], 400.0).unwrap();
 /// assert!((t - 400.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// - [`flame_temperature_hp_loss`]: include heat removal.
 pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
     thermo: &[S],
     reactants: &[T],
