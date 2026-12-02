@@ -7,7 +7,7 @@ import importlib
 import math
 import pathlib
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from gen_fixtures import Out
@@ -21,7 +21,7 @@ GAMMAS = (1.1, 1.2, 1.4)
 HEATS = (0.0, 1e-8, 1.0, 10.0, 30.0, 100.0)
 
 
-def oracle(gamma: object, q: object) -> list:
+def oracle(gamma: Any, q: Any) -> list:
     """Return the closed form in mpmath: M = sqrt(1 + h) + sqrt(h), h = (g^2-1) q / (2 g)."""
     h = (gamma * gamma - 1) * q / (2 * gamma)
     m2 = (mp.sqrt(1 + h) + mp.sqrt(h)) ** 2
@@ -33,12 +33,11 @@ def oracle(gamma: object, q: object) -> list:
 def solve_x(gamma: float, q: float, guess: list[float]) -> list[float] | None:
     """Route X: fsolve of the conservation equations with M2 = 1 (p1 = rho1 = 1, a1^2 = gamma)."""
     def eqs(v: list[float]) -> list[float]:
-        mach, p, rho = v
-        u1 = mach * math.sqrt(gamma)
-        u2 = u1 / rho
-        return [p - 1 - u1 * u1 * (1 - 1 / rho),
-                gamma / (gamma - 1) + u1 * u1 / 2 + q - gamma / (gamma - 1) * p / rho - u2 * u2 / 2,
-                u2 * u2 - gamma * p / rho]
+        u1 = v[0] * math.sqrt(gamma)
+        u2 = u1 / v[2]
+        return [v[1] - 1 - u1 * u1 * (1 - 1 / v[2]),
+                gamma / (gamma - 1) * (1 - v[1] / v[2]) + (u1 * u1 - u2 * u2) / 2 + q,
+                u2 * u2 - gamma * v[1] / v[2]]
     sol, _, ier, _ = optimize.fsolve(eqs, [guess[0] * 1.01, guess[1] * 1.01, guess[2] * 0.99],
                                      full_output=True, xtol=1e-12)
     if ier != 1 and max(abs(v) for v in eqs(list(sol))) > 1e-10:
@@ -86,8 +85,7 @@ def rows(typ: str) -> Out:
     return out
 
 
-def main() -> None:
-    """Write both files with version, precision and bound metadata."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -107,7 +105,3 @@ def main() -> None:
                   "\t".join(g.COLUMNS)]
         (folder / f"cjdetonation{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in out.rows]) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
