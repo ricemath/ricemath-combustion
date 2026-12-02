@@ -1,0 +1,109 @@
+package combustion
+
+import "cmp"
+
+// FrozenGamma returns Cp/(Cp-N), dimensionless, for fixed moles n at t in K. Errors: MixtureCpR errors for n then t, including species errors for zero moles.
+func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
+	cp, err := MixtureCpR(thermo, n, t)
+	total := orderedSum(len(n), func(i int) T { return n[i] })
+	return choose(err == nil, cp/(cp-total), T(0)), err
+}
+
+// FrozenSoundSpeed returns sqrt(gamma*N*R*t/m), in m/s, with t in K and molarMass in kg/mol. Errors: FrozenGamma errors first; then InvalidInputError for molar_mass length or nonpositive/nonfinite entries.
+func FrozenSoundSpeed[T Float](thermo []Thermo[T], n, molarMass []T, t T) (T, error) {
+	gamma, err := FrozenGamma(thermo, n, t)
+	if err != nil {
+		return 0, err
+	}
+	mass, err := mixtureMass(n, molarMass)
+	total := orderedSum(len(n), func(i int) T { return n[i] })
+	return choose(err == nil, sqrt(gamma*total*T(GasConstant)*t/mass), T(0)), err
+}
+
+func mixtureMass[T Float](n, molarMass []T) (T, error) {
+	if err := cmp.Or(inputUnless(len(molarMass) == len(n), "molar_mass", "must have one value for each species"), reactionValues("molar_mass", molarMass, checkPositive[T])); err != nil {
+		return 0, err
+	}
+	return orderedSum(len(n), func(j int) T { return T(n[j] * molarMass[j]) }), nil
+}
+
+// RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux. Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure. Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat); OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.
+func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Rocket[T], error) {
+	var result Rocket[T]
+	total, err := checkMoles("n", len(thermo), n)
+	if err != nil {
+		return result, err
+	}
+	mass, err := mixtureMass(n, molarMass)
+	if err != nil {
+		return result, err
+	}
+	lo, hi, ok := commonRange(thermo)
+	if !ok {
+		return result, &OutOfRangeError{"t_c"}
+	}
+	if err := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); err != nil {
+		return result, err
+	}
+	gas := T(GasConstant)
+	hc, err := MixtureHR(thermo, n, tC)
+	if err != nil {
+		return result, err
+	}
+	sc, err := MixtureSR(thermo, n, tC, 1)
+	if err != nil {
+		return result, err
+	}
+	state := func(p T) (T, T, error) {
+		t, err := TemperatureFromEntropy(thermo, n, sc, p)
+		if err != nil {
+			return 0, 0, err
+		}
+		h, err := MixtureHR(thermo, n, t)
+		return t, sqrt(2 * gas * (hc - h) / mass), err
+	}
+	pt, err := maxFlux(func(p T) (T, error) {
+		t, u, err := state(p)
+		return T(p/(total*t)) * u, err
+	})
+	if err != nil {
+		return result, err
+	}
+	pe := 1 / pcPe
+	if pe >= pt {
+		return result, &InvalidInputError{"pc_pe", "the exit pressure must be below the throat"}
+	}
+	tt, ut, err := state(pt)
+	if err != nil {
+		return result, err
+	}
+	te, ue, err := state(pe)
+	if err != nil {
+		return result, err
+	}
+	cstar := total * gas * tt / (pt * mass * ut)
+	areaRatio := (pt * ut / tt) / (pe * ue / te)
+	return RocketFromArray([9]T{tC, tt, pt, te, ue, areaRatio, cstar, ue / cstar, ue + T(total*gas*te/(mass*ue))}), nil
+}
+
+func maxFlux[T Float](flux func(T) (T, error)) (T, error) {
+	lo, hi, g := T(0.25), T(0.95), T(0.3819660112501051)
+	x1, x2 := lo+T(g*(hi-lo)), hi-T(g*(hi-lo))
+	f1, err := flux(x1)
+	if err != nil {
+		return 0, err
+	}
+	f2, err := flux(x2)
+	for err == nil && hi-lo > T(sqrt(epsilon[T]())*hi) {
+		if f1 >= f2 {
+			hi, x2, f2 = x2, x1, f1
+			x1 = lo + T(g*(hi-lo))
+			f1, err = flux(x1)
+		} else {
+			lo, x1, f1 = x1, x2, f2
+			x2 = hi - T(g*(hi-lo))
+			f2, err = flux(x2)
+		}
+	}
+	return choose(err == nil, (lo+hi)/2, T(0)), err
+}
