@@ -2,6 +2,8 @@
 
 Compute ideal-gas combustion thermochemistry and rocket performance in Rust for engineering and science with NASA 7-term and 9-term polynomials, Gordon-McBride Gibbs-energy minimization, and isentropic nozzle relations.
 
+A pure Go port of every function is in `go/` (package `combustion`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Status: release 0.1 prepared, nothing published
 
 All planned 0.1 rows are complete. Nothing is published; the crate has `publish = false`.
