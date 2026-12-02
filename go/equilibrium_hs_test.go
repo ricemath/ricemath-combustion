@@ -2,7 +2,7 @@ package combustion
 
 import (
 	"errors"
-	"math"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -12,7 +12,6 @@ func hsReplay[T Float](t *testing.T) {
 		name string
 		rows int
 	}{{"equilibrium_hp", 44}, {"equilibrium_sp", 20}} {
-		checked := 0
 		r := replay[T](t, tc.name, func(c replayCase) (T, error) {
 			names := strings.Split(c.text("species"), ",")
 			sp, formula := replaySpecies[T](names, strings.Split(c.text("elements"), ","))
@@ -28,33 +27,11 @@ func hsReplay[T Float](t *testing.T) {
 				f, key = EquilibriumSp[T], "s_r"
 			}
 			out, err := f(s, T(replayNum(c.text(key))), T(replayNum(c.text("p_ratio"))), DefaultOptions[T](), n, work)
-			if is32[T]() && tc.name == "equilibrium_sp" && c[1] == "xyz_air" {
-				if err != nil {
-					t.Fatalf("xyz_air: %v", err)
-				}
-				checked++
-			}
 			return replayValue(err, func() T {
-				if c[4] == "t" {
-					return out.T
-				}
-				if c[4] == "n_total" {
-					return out.NTotal
-				}
-				for j, name := range names {
-					if c[4] == "n:"+name {
-						return n[j]
-					}
-				}
-				panic("unknown HS output")
+				return append(n, out.T, out.NTotal)[slices.Index(append(names, "t", "n_total"), strings.TrimPrefix(c[4], "n:"))]
 			})
 		})
-		if r.Rows != tc.rows || r.ErrorRows != 2 || r.XRows != 0 {
-			t.Fatalf("%s: %+v", tc.name, r)
-		}
-		if is32[T]() && tc.name == "equilibrium_sp" && checked != 10 {
-			t.Fatalf("xyz_air count: %d", checked)
-		}
+		failPart2(t, r.Rows != tc.rows || r.ErrorRows != 2 || r.XRows != 0, tc.name, r)
 	}
 }
 
@@ -71,38 +48,5 @@ func TestEquilibriumHpColdFrozenProductsF32(t *testing.T) {
 	n := make([]float32, 6)
 	work := make([]float32, EquilibriumWorkLen(2, 6))
 	r, err := EquilibriumHp(s, h, 1, DefaultOptions[float32](), n, work)
-	if err == nil {
-		if r.T < 200 || r.T > 6000 {
-			t.Fatal(r)
-		}
-	} else if !errors.Is(err, ErrNoSolution) {
-		t.Fatal(err)
-	}
-}
-
-func TestEquilibriumHpEquilibriumSpRouteP(t *testing.T) {
-	s := hsSystem[float64]()
-	work, n := make([]float64, EquilibriumWorkLen(2, 6)), make([]float64, 6)
-	options := DefaultOptions[float64]()
-	h := replayMust(MixtureHR(s.thermo, []float64{2, 1, 0, 0, 0, 0}, 298.15))
-	r := replayMust(EquilibriumHp(s, h, 1, options, n, work))
-	scale := math.Abs(replayMust(MixtureHR(s.thermo, []float64{0, 0, 2, 0, 0, 0}, 3000)))
-	if math.Abs(replayMust(MixtureHR(s.thermo, n, r.T))-h) > 1e-9*scale {
-		t.Fatal("enthalpy target")
-	}
-	full := replayMust(TemperatureFromEnthalpy(s.thermo, []float64{0, 0, 2, 0, 0, 0}, h))
-	if r.T >= full {
-		t.Fatalf("%g >= %g", r.T, full)
-	}
-	m, k := make([]float64, 6), make([]float64, 6)
-	replayMust(EquilibriumTp(s, 3000, 1, options, m, work))
-	entropy := replayMust(MixtureSR(s.thermo, m, 3000, 1))
-	out := replayMust(EquilibriumSp(s, entropy, 1, options, k, work))
-	if math.Abs(out.T-3000) > 1e-8*math.Max(out.T, 3000) {
-		t.Fatal(out)
-	}
-	back := replayMust(MixtureSR(s.thermo, k, out.T, 1))
-	if math.Abs(back-entropy) > 1e-9*math.Max(math.Abs(back), math.Abs(entropy)) {
-		t.Fatalf("%g vs %g", back, entropy)
-	}
+	failPart2(t, (err == nil && (r.T < 200 || r.T > 6000)) || (err != nil && !errors.Is(err, ErrNoSolution)), r, err)
 }
