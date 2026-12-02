@@ -83,9 +83,7 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 	}
 	cstar := total * gas * tt / (pt * mass * ut)
 	areaRatio := (pt * ut / tt) / (pe * ue / te)
-	cf := ue / cstar
-	ispVacuum := ue + T(total*gas*te/(mass*ue))
-	return RocketFromArray([9]T{tC, tt, pt, te, ue, areaRatio, cstar, cf, ispVacuum}), nil
+	return RocketFromArray([9]T{tC, tt, pt, te, ue, areaRatio, cstar, ue / cstar, ue + T(total*gas*te/(mass*ue))}), nil
 }
 
 func maxFlux[T Float](flux func(T) (T, error)) (T, error) {
