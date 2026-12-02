@@ -1,0 +1,122 @@
+//! Reaction entropy, heat capacity, and concentration equilibrium validation.
+use ricemath_combustion::reaction::{
+    reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r,
+};
+use ricemath_combustion::{Error, Float, Nasa7};
+
+fn number<T: Float>(s: &str) -> T {
+    T::from_f64(s.parse::<f64>().unwrap())
+}
+fn list<T: Float>(s: &str) -> Vec<T> {
+    s.split(',').map(number).collect()
+}
+fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
+    names
+        .split(',')
+        .map(|name| {
+            let fields: Vec<_> = include_str!("fixtures/species.tsv")
+                .lines()
+                .find(|l| l.starts_with(&format!("{name}\t")))
+                .unwrap()
+                .split('\t')
+                .collect();
+            let [lo, mid, hi]: [T; 3] = list::<T>(fields[4]).try_into().unwrap();
+            let (low, high) = fields[5].split_once('|').unwrap();
+            let a = list::<T>(low).try_into().unwrap();
+            let b = list::<T>(high).try_into().unwrap();
+            Nasa7::new(lo, mid, hi, a, b).unwrap()
+        })
+        .collect()
+}
+fn replay<T: Float>(text: &str) {
+    let mut counts = [0; 3];
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 12);
+        let inputs: Vec<_> = f[3]
+            .split(';')
+            .map(|s| s.split_once('=').unwrap())
+            .collect();
+        let get = |name| inputs.iter().find(|(k, _)| *k == name).unwrap().1;
+        let sp = species::<T>(get("species"));
+        let nu = list::<T>(get("nu"));
+        let t = number::<T>(get("t"));
+        let result = match f[0] {
+            "reaction_s_r" => reaction_s_r(&sp, &nu, t),
+            "reaction_cp_r" => reaction_cp_r(&sp, &nu, t),
+            "reaction_ln_kc" => reaction_ln_kc(&sp, &nu, t, number(get("p_ref"))),
+            other => panic!("unknown function {other}"),
+        };
+        if f[5] == "-" {
+            let actual = result.unwrap().to_f64();
+            let bound = number::<f64>(f[10]) * T::EPSILON.to_f64() * number::<f64>(f[9]);
+            for reference in [f[6], f[11]].into_iter().filter(|v| *v != "-") {
+                assert!(
+                    (actual - number::<f64>(reference)).abs() <= bound,
+                    "{line}: {actual}"
+                );
+            }
+            counts[2] += usize::from(f[11] != "-");
+            counts[0] += 1;
+        } else {
+            let error = match result.unwrap_err() {
+                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                Error::OutOfRange { name } => format!("OutOfRange:{name}"),
+                other => panic!("unexpected error {other:?}"),
+            };
+            assert_eq!(error, f[5], "{line}");
+            counts[1] += 1;
+        }
+    }
+    let x_rows = if T::MANTISSA_DIGITS == 53 { 32 } else { 0 };
+    assert_eq!(counts, [32, 7, x_rows]);
+}
+#[test]
+fn replay_both_types() {
+    replay::<f64>(include_str!("data/rxthermo.tsv"));
+    replay::<f32>(include_str!("data/rxthermo_f32.tsv"));
+}
+#[test]
+fn thermodynamic_identities() {
+    for (names, nu) in [
+        ("X2,Y2,X2Y", vec![-1.0, -0.5, 1.0]),
+        ("Y2,Z2,ZY", vec![-0.5, -0.5, 1.0]),
+    ] {
+        let sp = species::<f64>(names);
+        for t in [1000.0, 2500.0] {
+            let h = reaction_h_r(&sp, &nu, t).unwrap() / t;
+            let s = reaction_s_r(&sp, &nu, t).unwrap();
+            let kp = reaction_ln_kp(&sp, &nu, t).unwrap();
+            assert!((kp + h - s).abs() <= 1e-10 * (h.abs() + s.abs() + 1.0));
+            if names == "Y2,Z2,ZY" {
+                for p in [1e5, 101_325.0] {
+                    let kc = reaction_ln_kc(&sp, &nu, t, p).unwrap();
+                    assert_eq!(kc.to_bits(), kp.to_bits());
+                }
+            }
+        }
+        let cp = reaction_cp_r(&sp, &nu, 1500.0).unwrap();
+        let slope = (reaction_h_r(&sp, &nu, 1500.01).unwrap()
+            - reaction_h_r(&sp, &nu, 1499.99).unwrap())
+            / 0.02;
+        assert!((slope - cp).abs() <= 1e-6 * (cp.abs() + 1.0));
+    }
+}
+#[test]
+fn validation_order() {
+    let sp = species::<f64>("X2");
+    for p in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let invalid = reaction_ln_kc(&sp, &[0.0], 0.0, p);
+        assert!(matches!(
+            invalid,
+            Err(Error::InvalidInput { name: "p_ref", .. })
+        ));
+    }
+    for r in [
+        reaction_s_r(&sp, &[f64::NAN], 0.0),
+        reaction_cp_r(&sp, &[f64::NAN], 0.0),
+        reaction_ln_kc(&sp, &[f64::NAN], 0.0, 0.0),
+    ] {
+        assert!(matches!(r, Err(Error::InvalidInput { name: "nu", .. })));
+    }
+}
