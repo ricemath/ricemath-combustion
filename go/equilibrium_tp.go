@@ -95,7 +95,7 @@ func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 		}
 	}
 	lam1 := choose(big > 2, 2/big, T(1))
-	return choose(lam2 < lam1, lam2, lam1), !(lam2 < lam1) && !(big > 2)
+	return choose(lam2 < lam1, lam2, lam1), !(lam2 < lam1 || big > 2)
 }
 
 func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
