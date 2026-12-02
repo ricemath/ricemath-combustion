@@ -44,6 +44,7 @@ func (l tpLinear[T]) assemble(a, r []T) {
 		r[k] = base - an + amu
 	}
 }
+
 func (l tpLinear[T]) steps(r, n []T) {
 	for j := range n {
 		var sum T
@@ -53,6 +54,7 @@ func (l tpLinear[T]) steps(r, n []T) {
 		n[j] = -l.mu(j) + sum + r[l.e]
 	}
 }
+
 func tpInit[T Float](n, logs []T) T {
 	warm, total, count := true, T(0), T(0)
 	for _, v := range n {
@@ -72,6 +74,7 @@ func tpInit[T Float](n, logs []T) T {
 	}
 	return ln(total)
 }
+
 func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 	big, lam2, trace := T(5)*abs(dln), T(1), ln(T(1e-8))
 	for j, v := range logs {
@@ -89,8 +92,9 @@ func tpFactor[T Float](logs []T, total T, steps []T, dln T) (T, bool) {
 	if lam2 < lam1 {
 		return lam2, false
 	}
-	return lam1, big <= 2
+	return lam1, !(big > 2)
 }
+
 func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 	size, trace := abs(dln), ln(T(1e-8))
 	for j, v := range logs {
@@ -111,24 +115,8 @@ func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 // extra iteration required after a full step within options.Tol. Workspace is borrowed.
 func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n, work []T) (Equilibrium[T], error) {
 	var zero Equilibrium[T]
-	lo, hi, ok := commonRange(system.thermo)
-	if !ok {
-		return zero, &NoSolutionError{"the temperature ranges of the species do not overlap"}
-	}
-	if err := checkTemperature("t", t, lo, hi); err != nil {
+	if err := tpCheck(system, t, pRatio, options, n, work); err != nil {
 		return zero, err
-	}
-	if err := checkPositive("p_ratio", pRatio); err != nil {
-		return zero, err
-	}
-	if err := options.Validate(); err != nil {
-		return zero, err
-	}
-	if len(n) != system.Species() {
-		return zero, &InvalidInputError{"n", "must have one value for each species"}
-	}
-	if len(work) < EquilibriumWorkLen(system.Elements(), system.Species()) {
-		return zero, &InvalidInputError{"work", "shorter than equilibrium_work_len"}
 	}
 	m, s := system.Elements()+1, len(n)
 	a, r, logs, g := work[:m*m], work[m*m:m*m+m], work[m*m+m:m*m+m+s], work[m*m+m+s:m*m+m+2*s]
@@ -164,4 +152,27 @@ func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n
 		finishing = full && tpSize(logs, l.total, n, dln) <= options.Tol
 	}
 	return zero, &NoConvergenceError{options.MaxIter}
+}
+
+func tpCheck[T Float](system System[T], t, pRatio T, options Options[T], n, work []T) error {
+	lo, hi, ok := commonRange(system.thermo)
+	if !ok {
+		return &NoSolutionError{"the temperature ranges of the species do not overlap"}
+	}
+	if err := checkTemperature("t", t, lo, hi); err != nil {
+		return err
+	}
+	if err := checkPositive("p_ratio", pRatio); err != nil {
+		return err
+	}
+	if err := options.Validate(); err != nil {
+		return err
+	}
+	if len(n) != system.Species() {
+		return &InvalidInputError{"n", "must have one value for each species"}
+	}
+	if len(work) < EquilibriumWorkLen(system.Elements(), system.Species()) {
+		return &InvalidInputError{"work", "shorter than equilibrium_work_len"}
+	}
+	return nil
 }

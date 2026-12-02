@@ -23,6 +23,7 @@ func (c replayCase) text(k string) string {
 	}
 	return v
 }
+
 func (c replayCase) count(k string) int {
 	v, err := strconv.Atoi(c.text(k))
 	if err != nil {
@@ -30,6 +31,7 @@ func (c replayCase) count(k string) int {
 	}
 	return v
 }
+
 func replayNum(s string) float64 {
 	v, _, err := fixture.Float(s)
 	if err != nil {
@@ -37,6 +39,7 @@ func replayNum(s string) float64 {
 	}
 	return v
 }
+
 func replayList[T Float](s string) []T {
 	if s == "" {
 		return nil
@@ -48,6 +51,7 @@ func replayList[T Float](s string) []T {
 	}
 	return v
 }
+
 func replayTable(t *testing.T, name string) *fixture.Table {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + name)
@@ -57,6 +61,7 @@ func replayTable(t *testing.T, name string) *fixture.Table {
 
 // Raw species retain formula counts, mass and every interval, including NASA9 rows.
 func speciesTable(t *testing.T) [][]string { return replayTable(t, "species.tsv").Rows }
+
 func raw(t *testing.T, name string) []string {
 	t.Helper()
 	for _, r := range speciesTable(t) {
@@ -120,6 +125,7 @@ func replaySpecies[T Float](t *testing.T, names, elements []string) ([]Thermo[T]
 	}
 	return sp, f
 }
+
 func replayError(want string, err error) bool {
 	var invalid *InvalidInputError
 	var outside *OutOfRangeError
@@ -180,22 +186,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (map[s
 			failures = append(failures, fmt.Sprintf("%s: missing output or error %v", at, err))
 			continue
 		}
-		o, u, scale, k := replayNum(row[6]), 1.0, replayNum(row[9]), replayNum(row[10])
-		if row[8] == "eps" {
-			u = float64(epsilon[T]())
-		}
-		delta, bound := math.Abs(float64(y)-o), k*u*scale
-		r.Worst = math.Max(r.Worst, delta/(u*scale))
-		if delta > bound || isNan(y) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
-		}
-		if row[11] != "-" {
-			r.XRows++
-			x := replayNum(row[11])
-			if math.Abs(float64(y)-x) > bound+math.Abs(x-o) {
-				failures = append(failures, at+": route X")
-			}
-		}
+		checkReplayValue[T](row, y, at, &r, &failures)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, "no rows of "+function)
@@ -206,6 +197,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (map[s
 	t.Logf("%s %s: %+v", name, function, r)
 	return r
 }
+
 func replayDense[T Float](t *testing.T, f func(int, []T, []T) error) replayReport {
 	t.Helper()
 	return replay[T](t, "solve_dense", func(c replayCase) (map[string]T, error) {
@@ -218,10 +210,12 @@ func replayDense[T Float](t *testing.T, f func(int, []T, []T) error) replayRepor
 		return out, err
 	})
 }
+
 func replayTP[T Float](t *testing.T, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) replayReport {
 	t.Helper()
 	return replay[T](t, "equilibrium_tp", func(c replayCase) (map[string]T, error) { return tpRow(t, c, f) })
 }
+
 func tpRow[T Float](t *testing.T, c replayCase, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) (map[string]T, error) {
 	names := strings.Split(c.text("species"), ",")
 	sp, formula := replaySpecies[T](t, names, strings.Split(c.text("elements"), ","))
@@ -251,4 +245,23 @@ func tpRow[T Float](t *testing.T, c replayCase, f func(System[T], T, T, Options[
 		out["n:"+names[j]] = v
 	}
 	return out, err
+}
+
+func checkReplayValue[T Float](row []string, y T, at string, r *replayReport, failures *[]string) {
+	o, u, scale, k := replayNum(row[6]), 1.0, replayNum(row[9]), replayNum(row[10])
+	if row[8] == "eps" {
+		u = float64(epsilon[T]())
+	}
+	delta, bound := math.Abs(float64(y)-o), k*u*scale
+	r.Worst = math.Max(r.Worst, delta/(u*scale))
+	if delta > bound || isNan(y) {
+		*failures = append(*failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
+	}
+	if row[11] != "-" {
+		r.XRows++
+		x := replayNum(row[11])
+		if math.Abs(float64(y)-x) > bound+math.Abs(x-o) {
+			*failures = append(*failures, at+": route X")
+		}
+	}
 }
