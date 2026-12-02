@@ -1,0 +1,28 @@
+name: kinetics
+module: reaction
+status: implemented
+row: COMBUST-ARRHENIUS-AND-RATE-OF-PROGRESS
+items: [arrhenius_rate, reverse_rate_constant, rate_of_progress]
+signatures: |
+  pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error>
+  pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error>
+  pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error>
+summary: "Arrhenius, reverse equilibrium rate constant, and one-reaction mass-action rate"
+fixture: ../data/kinetics.tsv arrhenius_rate reverse_rate_constant rate_of_progress
+formula: "kf=A t^b exp(-ea_r/t); kr=kf exp(-ln Kc); q=kf product(c_j^-nu_j for nu_j<0)-kr product(c_j^nu_j for nu_j>0)"
+range_note: "Validate scalar inputs in argument order; concentrations and signed stoichiometry have matching lengths. Products accumulate by species index."
+citations:
+  - source: "Ideal-gas chemical kinetics"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits; 32 eps times condition scale"
+    test: tests/kinetics.rs
+  - route: X
+    what: "numpy float64 explicit power and product loops"
+    test: tests/kinetics.rs
+  - route: P
+    what: "zero activation and exponent identity; equilibrium mass-action cancellation; nu sign reversal; temperature monotonicity"
+    test: tests/kinetics.rs
+types: [f32, f64]
