@@ -2,15 +2,7 @@ package combustion
 
 const rootMaxIter uint32 = 200
 
-func sign[T Float](v T) int {
-	if v > 0 {
-		return 1
-	}
-	if v < 0 {
-		return -1
-	}
-	return 0
-}
+func sign[T Float](v T) int { return choose(v > 0, 1, choose(v < 0, -1, 0)) }
 
 // root uses the Illinois form of regula falsi, preserving endpoint evaluation order.
 func root[T Float](f func(T) (T, error), a, b T) (T, error) {
@@ -34,10 +26,7 @@ func root[T Float](f func(T) (T, error), a, b T) (T, error) {
 	last := 0
 	fourEps := T(4) * epsilon[T]()
 	for range rootMaxIter {
-		lo, hi := a, b
-		if a > b {
-			lo, hi = b, a
-		}
+		lo, hi := min(a, b), max(a, b)
 		c := (T(a*fb) - T(b*fa)) / (fb - fa)
 		inside := c > lo && c < hi
 		if !inside {
