@@ -1,7 +1,6 @@
 package combustion
 
 import (
-	"errors"
 	"math"
 	"slices"
 	"strings"
@@ -97,14 +96,6 @@ func TestArrheniusRateElementTotalsEquivalenceRatioRateOfProgressReactionCpRReac
 	reactionReplay[float32](t)
 }
 
-func reactionInvalid(t *testing.T, err error, name string) {
-	t.Helper()
-	var invalid *InvalidInputError
-	if !errors.As(err, &invalid) || invalid.Name != name {
-		t.Errorf("got %v, want InvalidInput:%s", err, name)
-	}
-}
-
 func TestElementTotalsValidationOrderAndEmptySpecies(t *testing.T) {
 	nan := math.NaN()
 	for _, c := range []struct {
@@ -118,7 +109,7 @@ func TestElementTotalsValidationOrderAndEmptySpecies(t *testing.T) {
 		{[]float64{1}, []float64{math.Inf(1)}, []float64{9}, "n"},
 	} {
 		before := slices.Clone(c.b)
-		reactionInvalid(t, ElementTotals(c.f, c.n, c.b), c.name)
+		failPart2(t, !replayError("InvalidInput:"+c.name, ElementTotals(c.f, c.n, c.b)), c.name)
 		failPart2(t, !slices.Equal(c.b, before), "error mutated output")
 	}
 	b := []float64{1, 1}

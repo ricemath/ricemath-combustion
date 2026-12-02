@@ -2,8 +2,7 @@ package combustion
 
 import "cmp"
 
-// FrozenGamma returns Cp/(Cp-N), dimensionless, for fixed moles n at t in K.
-// Errors: MixtureCpR errors for n then t, including species errors for zero moles.
+// FrozenGamma returns Cp/(Cp-N), dimensionless, for fixed moles n at t in K. Errors: MixtureCpR errors for n then t, including species errors for zero moles.
 func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
 	cp, err := MixtureCpR(thermo, n, t)
 	if err != nil {
@@ -13,8 +12,7 @@ func FrozenGamma[T Float](thermo []Thermo[T], n []T, t T) (T, error) {
 	return cp / (cp - total), nil
 }
 
-// FrozenSoundSpeed returns sqrt(gamma*N*R*t/m), in m/s, with t in K and molarMass in kg/mol.
-// Errors: FrozenGamma errors first; then InvalidInputError for molar_mass length or nonpositive/nonfinite entries.
+// FrozenSoundSpeed returns sqrt(gamma*N*R*t/m), in m/s, with t in K and molarMass in kg/mol. Errors: FrozenGamma errors first; then InvalidInputError for molar_mass length or nonpositive/nonfinite entries.
 func FrozenSoundSpeed[T Float](thermo []Thermo[T], n, molarMass []T, t T) (T, error) {
 	gamma, err := FrozenGamma(thermo, n, t)
 	if err != nil {
@@ -61,10 +59,7 @@ func frozenInputs[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (T,
 	return total, mass, nil
 }
 
-// RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux.
-// Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure.
-// Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat);
-// OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.
+// RocketFrozen expands at fixed composition: u=sqrt(2*R*(Hc-H)/m); the throat maximizes mass flux. Temperatures are in K, molarMass in kg/mol, velocities and vacuum impulse in m/s; pcPe is chamber/exit pressure. Errors in order: InvalidInputError for n, molar_mass, t_c, pc_pe (>1 and exit below throat); OutOfRangeError for t_c outside the common range; species and entropy-inversion errors propagate.
 func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Rocket[T], error) {
 	var result Rocket[T]
 	total, mass, err := frozenInputs(thermo, n, molarMass, tC, pcPe)

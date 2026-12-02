@@ -2,10 +2,9 @@ package combustion
 
 import "cmp"
 
-// ElementTotals writes b_i = sum_j formula_ij*n_j in moles of atoms, by element rows.
-// Errors: InvalidInputError for empty b, invalid n or dimensions, then nonfinite formula.
+// ElementTotals writes b_i = sum_j formula_ij*n_j in moles of atoms, by element rows. Errors: InvalidInputError for empty b, invalid n or dimensions, then nonfinite formula.
 func ElementTotals[T Float](formula, n, b []T) error {
-	if err := cmp.Or(inputUnless(len(b) > 0, "b", "must not be empty"), elementMoles(formula, n, b), reactionFinite("formula", formula)); err != nil {
+	if err := cmp.Or(inputUnless(len(b) > 0, "b", "must not be empty"), elementMoles(formula, n, b), reactionValues("formula", formula, false)); err != nil {
 		return err
 	}
 	clear(b)
@@ -21,28 +20,21 @@ func elementMoles[T Float](formula, n, b []T) error {
 	if len(b) == 0 || len(formula)%len(b) != 0 || len(formula)/len(b) != len(n) {
 		return &InvalidInputError{"n", "invalid moles or formula dimensions"}
 	}
-	for _, v := range n {
-		if err := reactionNonnegative("n", v); err != nil {
+	return reactionValues("n", n, true)
+}
+
+func reactionValues[T Float](name string, values []T, nonnegative bool) error {
+	for _, v := range values {
+		if err := inputUnless(isFinite(v) && (!nonnegative || v >= 0), name, "invalid value"); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func reactionFinite[T Float](name string, values []T) error {
-	for _, v := range values {
-		if !isFinite(v) {
-			return &InvalidInputError{name, "each value must be finite"}
-		}
-	}
-	return nil
-}
-
-// StoichiometricRatio returns -sum(valence*fuel)/sum(valence*oxidizer), oxidizer units per fuel unit.
-// Errors: InvalidInputError for fuel/oxidizer lengths, then nonfinite valence/fuel/oxidizer;
-// NoSolutionError unless the fuel sum is positive and oxidizer sum negative.
+// StoichiometricRatio returns -sum(valence*fuel)/sum(valence*oxidizer), oxidizer units per fuel unit. Errors: InvalidInputError for fuel/oxidizer lengths, then nonfinite valence/fuel/oxidizer; NoSolutionError unless the fuel sum is positive and oxidizer sum negative.
 func StoichiometricRatio[T Float](valence, fuel, oxidizer []T) (T, error) {
-	if err := cmp.Or(inputUnless(len(fuel) == len(valence), "fuel", "must have one value per element"), inputUnless(len(oxidizer) == len(valence), "oxidizer", "must have one value per element"), reactionFinite("valence", valence), reactionFinite("fuel", fuel), reactionFinite("oxidizer", oxidizer)); err != nil {
+	if err := cmp.Or(inputUnless(len(fuel) == len(valence), "fuel", "must have one value per element"), inputUnless(len(oxidizer) == len(valence), "oxidizer", "must have one value per element"), reactionValues("valence", valence, false), reactionValues("fuel", fuel, false), reactionValues("oxidizer", oxidizer, false)); err != nil {
 		return 0, err
 	}
 	var vf, vo T
@@ -56,8 +48,7 @@ func StoichiometricRatio[T Float](valence, fuel, oxidizer []T) (T, error) {
 	return -vf / vo, nil
 }
 
-// EquivalenceRatio returns stoichiometric oxidizer/fuel divided by ratio, dimensionless.
-// Errors: StoichiometricRatio errors first, then InvalidInputError for nonpositive or nonfinite ratio.
+// EquivalenceRatio returns stoichiometric oxidizer/fuel divided by ratio, dimensionless. Errors: StoichiometricRatio errors first, then InvalidInputError for nonpositive or nonfinite ratio.
 func EquivalenceRatio[T Float](valence, fuel, oxidizer []T, ratio T) (T, error) {
 	stoich, err := StoichiometricRatio(valence, fuel, oxidizer)
 	if err = cmp.Or(err, checkPositive("ratio", ratio)); err != nil {
@@ -67,7 +58,7 @@ func EquivalenceRatio[T Float](valence, fuel, oxidizer []T, ratio T) (T, error) 
 }
 
 func checkNu[T Float](species int, nu []T) error {
-	return cmp.Or(inputUnless(len(nu) == species, "nu", "must have one value per species"), reactionFinite("nu", nu))
+	return cmp.Or(inputUnless(len(nu) == species, "nu", "must have one value per species"), reactionValues("nu", nu, false))
 }
 
 func reactionSum[T Float](thermo []Thermo[T], nu []T, t T, kind int) (T, error) {
@@ -85,32 +76,27 @@ func reactionSum[T Float](thermo []Thermo[T], nu []T, t T, kind int) (T, error) 
 	return choose(kind == 0, t, choose(kind == 1, T(-1), T(1))) * sum, nil
 }
 
-// ReactionHR returns t*sum(nu_j*h_j/(R*t)), in K for molar coefficients.
-// Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
+// ReactionHR returns t*sum(nu_j*h_j/(R*t)), in K for molar coefficients. Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
 func ReactionHR[T Float](thermo []Thermo[T], nu []T, t T) (T, error) {
 	return reactionSum(thermo, nu, t, 0)
 }
 
-// ReactionLnKp returns -sum(nu_j*g_j/(R*t)), dimensionless with pressures relative to reference pressure.
-// Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
+// ReactionLnKp returns -sum(nu_j*g_j/(R*t)), dimensionless with pressures relative to reference pressure. Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
 func ReactionLnKp[T Float](thermo []Thermo[T], nu []T, t T) (T, error) {
 	return reactionSum(thermo, nu, t, 1)
 }
 
-// ReactionSR returns sum(nu_j*s_j/R), dimensionless for molar reaction coefficients.
-// Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
+// ReactionSR returns sum(nu_j*s_j/R), dimensionless for molar reaction coefficients. Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
 func ReactionSR[T Float](thermo []Thermo[T], nu []T, t T) (T, error) {
 	return reactionSum(thermo, nu, t, 2)
 }
 
-// ReactionCpR returns sum(nu_j*cp_j/R), dimensionless for molar reaction coefficients.
-// Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
+// ReactionCpR returns sum(nu_j*cp_j/R), dimensionless for molar reaction coefficients. Errors: InvalidInputError for nu length/finiteness, then species errors at t in order, even for zero nu.
 func ReactionCpR[T Float](thermo []Thermo[T], nu []T, t T) (T, error) {
 	return reactionSum(thermo, nu, t, 3)
 }
 
-// ReactionLnKc returns ln(Kp)-sum(nu)*ln(R*t/pRef), the logarithm of Kc in (mol/m³)^sum(nu).
-// t is in K and pRef in Pa. Errors: InvalidInputError for nu, then p_ref; then species errors at t.
+// ReactionLnKc returns ln(Kp)-sum(nu)*ln(R*t/pRef), the logarithm of Kc in (mol/m³)^sum(nu). t is in K and pRef in Pa. Errors: InvalidInputError for nu, then p_ref; then species errors at t.
 func ReactionLnKc[T Float](thermo []Thermo[T], nu []T, t, pRef T) (T, error) {
 	if err := cmp.Or(checkNu(len(thermo), nu), checkPositive("p_ref", pRef)); err != nil {
 		return 0, err
@@ -119,10 +105,7 @@ func ReactionLnKc[T Float](thermo []Thermo[T], nu []T, t, pRef T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	var dn T
-	for _, v := range nu {
-		dn += v
-	}
+	dn := orderedSum(len(nu), func(i int) T { return nu[i] })
 	return kp - T(dn*ln(T(T(GasConstant)*t)/pRef)), nil
 }
 
@@ -135,8 +118,7 @@ func ArrheniusRate[T Float](a, b, eaR, t T) (T, error) {
 	return reactionResult(exp(ln(a) + T(b*ln(t)) - eaR/t))
 }
 
-// ReverseRateConstant returns kf*exp(-lnKc), in reverse rate-constant units for Kc in concentration units.
-// Errors: InvalidInputError for nonnegative finite kf, finite ln_kc, then nonfinite result.
+// ReverseRateConstant returns kf*exp(-lnKc), in reverse rate-constant units for Kc in concentration units. Errors: InvalidInputError for nonnegative finite kf, finite ln_kc, then nonfinite result.
 func ReverseRateConstant[T Float](kf, lnKc T) (T, error) {
 	if err := cmp.Or(reactionNonnegative("kf", kf), checkFinite("ln_kc", lnKc)); err != nil {
 		return 0, err
@@ -152,19 +134,12 @@ func reactionResult[T Float](value T) (T, error) {
 	return value, checkFinite("result", value)
 }
 
-// RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0).
-// With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s).
-// Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
+// RateOfProgress returns kf*product(conc^-nu for nu<0)-kr*product(conc^nu for nu>0). With concentration in mol/m³ and compatible rate constants, the result is mol/(m³ s). Errors: InvalidInputError for kf, kr, conc length/values, nu finiteness, then nonfinite result.
 func RateOfProgress[T Float](kf, kr T, conc, nu []T) (T, error) {
 	if err := cmp.Or(reactionNonnegative("kf", kf), reactionNonnegative("kr", kr), inputUnless(len(conc) == len(nu), "conc", "must match nu length")); err != nil {
 		return 0, err
 	}
-	for _, c := range conc {
-		if err := reactionNonnegative("conc", c); err != nil {
-			return 0, err
-		}
-	}
-	if err := checkNu(len(nu), nu); err != nil {
+	if err := cmp.Or(reactionValues("conc", conc, true), checkNu(len(nu), nu)); err != nil {
 		return 0, err
 	}
 	forward, reverse := kf, kr
