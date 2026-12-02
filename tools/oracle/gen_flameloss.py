@@ -7,11 +7,10 @@ import importlib
 import pathlib
 import sys
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from gen_fixtures import Out
-    from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 g = importlib.import_module("gen_fixtures")
@@ -28,7 +27,7 @@ def float_h(species: list[dict], moles: list[float], temperature: float) -> floa
     return total
 
 
-def residual(t: mpf, sps: list[dict], n: list[mpf], target: mpf) -> mpf:
+def residual(t: Any, sps: list[dict], n: list[Any], target: Any) -> Any:
     """High-precision enthalpy residual for roots."""
     return fm.mix_h(sps, n, t) - target
 
