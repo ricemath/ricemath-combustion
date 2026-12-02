@@ -8,24 +8,21 @@ fn number<T: Float>(s: &str) -> T {
     T::from_f64(s.parse::<f64>().unwrap())
 }
 fn list<T: Float>(s: &str) -> Vec<T> {
-    s.split(",").map(number).collect()
+    s.split(',').map(number).collect()
 }
 fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
-    names
-        .split(",")
+    names.split(',')
         .map(|name| {
             let fields: Vec<_> = include_str!("fixtures/species.tsv")
                 .lines()
                 .find(|l| l.starts_with(&format!("{name}\t")))
                 .unwrap()
-                .split("\t")
+                .split('\\t')
                 .collect();
-            let t = list::<T>(fields[4]);
-            let (low, high) = fields[5].split_once("|").unwrap();
+            let [lo, mid, hi]: [T; 3] = list::<T>(fields[4]).try_into().unwrap();
+            let (low, high) = fields[5].split_once('|').unwrap();
             Nasa7::new(
-                t[0],
-                t[1],
-                t[2],
+                lo, mid, hi,
                 list::<T>(low).try_into().unwrap(),
                 list::<T>(high).try_into().unwrap(),
             )
@@ -35,12 +32,12 @@ fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
 }
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
-    for line in text.lines().filter(|l| !l.starts_with("#")).skip(1) {
-        let f: Vec<_> = line.split("\t").collect();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\\t').collect();
         assert_eq!(f.len(), 12);
         let inputs: Vec<_> = f[3]
-            .split(";")
-            .map(|s| s.split_once("=").unwrap())
+            .split(';')
+            .map(|s| s.split_once('=').unwrap())
             .collect();
         let get = |name| inputs.iter().find(|(k, _)| *k == name).unwrap().1;
         let sp = species::<T>(get("species"));
@@ -52,15 +49,7 @@ fn replay<T: Float>(text: &str) {
             "reaction_ln_kc" => reaction_ln_kc(&sp, &nu, t, number(get("p_ref"))),
             other => panic!("unknown function {other}"),
         };
-        if f[5] != "-" {
-            let error = match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                Error::OutOfRange { name } => format!("OutOfRange:{name}"),
-                other => panic!("unexpected error {other:?}"),
-            };
-            assert_eq!(error, f[5], "{line}");
-            counts[1] += 1;
-        } else {
+        if f[5] == "-" {
             let actual = result.unwrap().to_f64();
             let oracle = f[6].parse::<f64>().unwrap();
             let bound =
@@ -75,6 +64,14 @@ fn replay<T: Float>(text: &str) {
                 counts[2] += 1;
             }
             counts[0] += 1;
+        } else {
+            let error = match result.unwrap_err() {
+                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                Error::OutOfRange { name } => format!("OutOfRange:{name}"),
+                other => panic!("unexpected error {other:?}"),
+            };
+            assert_eq!(error, f[5], "{line}");
+            counts[1] += 1;
         }
     }
     assert_eq!(
@@ -83,11 +80,8 @@ fn replay<T: Float>(text: &str) {
     );
 }
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     replay::<f64>(include_str!("data/rxthermo.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/rxthermo_f32.tsv"));
 }
 #[test]
@@ -105,7 +99,7 @@ fn thermodynamic_identities() {
             let kp = reaction_ln_kp(&sp, &nu, t).unwrap();
             assert!((kp + h - s).abs() <= 1e-10 * (h.abs() + s.abs() + 1.0));
             if names == "Y2,Z2,ZY" {
-                for p in [1e5, 101325.0] {
+                for p in [1e5, 101_325.0] {
                     assert_eq!(
                         reaction_ln_kc(&sp, &nu, t, p).unwrap().to_bits(),
                         kp.to_bits()
