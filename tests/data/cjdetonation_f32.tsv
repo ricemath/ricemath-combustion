@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_cjdetonation.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; precision 40 decimal digits; type f32
-# Inputs rounded to the file type; index m, p, rho, t = M_cj, p2/p1, rho2/rho1, T2/T1.
+# Inputs rounded to file type; index m, p, rho, t = M, p2/p1, rho2/rho1, T2/T1
 # Bound: |y-o| <= k * eps * scale; scale = |o|.
-# O: mpmath closed form; X: float64 fsolve of the conservation laws with M2 = 1, dropped when farther than 1e-8; Rayleigh line touch checked by minimum wave speed.
+# O: mpmath closed form; X: float64 fsolve (M2 = 1), dropped beyond 1e-8; minimum wave speed on the Hugoniot checked.
 function	case	variant	inputs	index	error	o	o_dec	unit	scale	k	x
 cj_detonation	g1.1_q0.0	-	gamma=1.100000023841858;q_rt=0.0	m	-	1.0	1.0	eps	1.0	32.0	0.999999993861295
 cj_detonation	g1.1_q0.0	-	gamma=1.100000023841858;q_rt=0.0	p	-	1.0	1.0	eps	1.0	32.0	0.9999999935689756
