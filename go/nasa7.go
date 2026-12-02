@@ -2,15 +2,13 @@ package combustion
 
 import "cmp"
 
-// Nasa7 holds caller-supplied cp/R polynomial coefficients in two K intervals.
-// Errors: InvalidInputError, OutOfRangeError. Shared bounds select the lower interval.
+// Nasa7 holds caller cp/R coefficients in two K intervals (lower at shared bound); errors: InvalidInputError, OutOfRangeError.
 type Nasa7[T Float] struct {
 	tLow, tMid, tHigh T
 	low, high         [7]T
 }
 
-// NewNasa7 constructs cp/R = a1+a2*t+...+a5*t^4, with bounds in K.
-// InvalidInputError checks t_low, t_mid, t_high, low, high in order.
+// NewNasa7 constructs cp/R = a1+a2*t+...+a5*t^4 (K bounds); InvalidInputError checks t_low, t_mid, t_high, low, high.
 func NewNasa7[T Float](tLow, tMid, tHigh T, low, high [7]T) (Nasa7[T], error) {
 	e := cmp.Or(inputUnless(isFinite(tLow) && tLow > 0, "t_low", "must be finite and greater than 0"),
 		inputUnless(isFinite(tMid) && tMid > tLow, "t_mid", "must be finite and greater than t_low"),

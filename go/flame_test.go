@@ -44,8 +44,7 @@ func flameReplay[T Float](t *testing.T) {
 		rows, errs := 0, 0
 		for _, r := range replayMust(fixture.Read("../tests/data/" + file)).Rows {
 			rows++
-			c := replayCase(r)
-			y, e := flameRow[T](c)
+			y, e := flameRow[T](replayCase(r))
 			if r[5] != "-" {
 				errs++
 				failPart2(t, !replayError(r[5], e), r, e)
