@@ -1,6 +1,7 @@
 package combustion
 
 import (
+	"math"
 	"os"
 	"regexp"
 	"slices"
@@ -48,4 +49,84 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		failPart2(t, !found[name], "missing Rust function", name)
 	}
 	failPart2(t, len(ports) != 40, len(ports))
+}
+
+func TestRocketShiftingChamberAndIsentropicExit(t *testing.T) {
+	sp, formula := replaySpecies[float64](tpNames, []string{"X", "Y"})
+	mass := make([]float64, len(tpNames))
+	for j, name := range tpNames {
+		mass[j] = replayNum(raw(name)[3])
+	}
+	b := []float64{2, 1}
+	system := replayMust(NewSystem(sp, formula, b))
+	h := replayMust(MixtureHR(sp, []float64{2, 1, 0, 0, 0, 0}, 298.15))
+	options := DefaultOptions[float64]()
+	n, work := make([]float64, 6), make([]float64, EquilibriumWorkLen(2, 6))
+	chamber := replayMust(EquilibriumHp(system, h, 1, options, n, work))
+	chamberN := slices.Clone(n)
+	entropy := replayMust(MixtureSR(sp, n, chamber.T, 1))
+	clear(n)
+	r := replayMust(RocketShifting(system, mass, h, 1, 10, options, n, work))
+	frozen := replayMust(RocketFrozen(sp, chamberN, mass, chamber.T, 10))
+	failPart2(t, math.Abs(r.TChamber/chamber.T-1) > 1e-12 || r.VelocityExit <= frozen.VelocityExit, r, frozen)
+	failPart2(t, math.Abs(r.Cf/(r.VelocityExit/r.Cstar)-1) > 1e-14, r)
+	for i, target := range b {
+		total := orderedSum(6, func(j int) float64 { return formula[i*6+j] * n[j] })
+		failPart2(t, math.Abs(total-target) > 1e-10, i, total, target)
+	}
+	changed := false
+	for j, v := range n {
+		changed = changed || math.Abs(v-chamberN[j]) > 1e-6
+	}
+	failPart2(t, !changed || math.Abs(replayMust(MixtureSR(sp, n, r.TExit, 0.1))-entropy) >= 1e-9, r, n)
+	exitN := slices.Clone(chamberN)
+	exit := replayMust(EquilibriumSp(system, entropy, 0.1, options, exitN, work))
+	failPart2(t, math.Abs(r.TExit/exit.T-1) >= 1e-10, r, exit)
+	for j, v := range n {
+		failPart2(t, math.Abs(v-exitN[j]) >= 1e-10, j, v, exitN[j])
+	}
+}
+
+func TestRocketShiftingValidationOrderAndDomains(t *testing.T) {
+	sp := portSpecies[float64]("X2")
+	system := replayMust(NewSystem(sp, []float64{2}, []float64{2}))
+	length := EquilibriumWorkLen(1, 1)
+	work := make([]float64, length)
+	options := DefaultOptions[float64]()
+	bad := options
+	bad.Tol = 0
+	nan := math.NaN()
+	check := func(name string, m []float64, h, pc, ratio float64, o Options[float64], n []float64, w int) {
+		t.Helper()
+		_, err := RocketShifting(system, m, h, pc, ratio, o, n, work[:w])
+		failPart2(t, !replayError("InvalidInput:"+name, err), name, err)
+	}
+	for _, m := range [][]float64{nil, {0}, {-1}, {nan}, {math.Inf(1)}, {1, 1}} {
+		check("molar_mass", m, nan, nan, nan, bad, nil, 0)
+	}
+	mass := []float64{0.028}
+	check("h_r", mass, nan, nan, nan, bad, nil, 0)
+	for _, pc := range []float64{0, -1, nan, math.Inf(1)} {
+		check("pc_ratio", mass, 0, pc, nan, bad, nil, 0)
+	}
+	for _, ratio := range []float64{0, 1, nan, math.Inf(1)} {
+		check("pc_pe", mass, 0, 1, ratio, bad, nil, 0)
+	}
+	check("tol", mass, 0, 1, 10, bad, nil, 0)
+	bad = options
+	bad.MaxIter = 0
+	check("max_iter", mass, 0, 1, 10, bad, nil, 0)
+	check("n", mass, 0, 1, 10, options, nil, 0)
+	check("work", mass, 0, 1, 10, options, []float64{0}, length-1)
+}
+
+func TestRocketShiftingThroatConstraintAndUnsolvableChamber(t *testing.T) {
+	sp := portSpecies[float64]("X2")
+	system := replayMust(NewSystem(sp, []float64{2}, []float64{2}))
+	n, work := make([]float64, 1), make([]float64, EquilibriumWorkLen(1, 1))
+	h := replayMust(MixtureHR(sp, []float64{1}, 3000))
+	_, err := RocketShifting(system, []float64{0.028}, h, 1, 1.01, DefaultOptions[float64](), n, work)
+	failPart2(t, !replayError("InvalidInput:pc_pe", err), err)
+	_, err = RocketShifting(system, []float64{0.028}, -1e20, 1, 10, DefaultOptions[float64](), n, work)
+	failPart2(t, !replayError("NoSolution", err), err)
 }
