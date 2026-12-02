@@ -301,9 +301,8 @@ fn check_nu<T: Float>(species: usize, nu: &[T]) -> Result<(), Error> {
 
 /// Returns reaction entropy divided by `R`: `sum_j nu_j s_r_j(t)`.
 /// # Usage
-/// Finite signed coefficients match species; reactants are negative. `t` is in K,
-/// within every species range, including zero coefficients.
-/// This is standard reaction entropy, without a mixture entropy term.
+/// Finite signed coefficients match species; reactants are negative. `t` is in K.
+/// Standard entropy has no mixture term. Every species checks `t`, even for zero coefficients.
 /// # Errors
 /// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
 /// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
@@ -324,9 +323,8 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 }
 /// Returns reaction heat capacity divided by `R`: `sum_j nu_j cp_r_j(t)`.
 /// # Usage
-/// Finite signed coefficients match species; reactants are negative. `t` is in K,
-/// within every species range, including zero coefficients.
-/// This is the temperature derivative of [`reaction_h_r`], at fixed coefficients.
+/// Finite signed coefficients match species; reactants are negative. `t` is in K.
+/// Every species checks `t`, even for zero coefficients. This is `d(reaction_h_r)/dt`.
 /// # Errors
 /// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
 /// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
