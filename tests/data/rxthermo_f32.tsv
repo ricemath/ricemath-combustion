@@ -1,6 +1,5 @@
 # generator: tools/oracle/gen_rxthermo.py 1.0; date 2026-12-01; type f32
-# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 40 digits
-# bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute terms; ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature
+# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 40 digits; # bound: |actual-o| <= k eps scale; k=32; scale=sum |nu| absolute terms; ln Kc adds |dn| (|ln(R t/p_ref)|+2); X: float64 quadrature
 function	case	variant	inputs	index	error	o	o_dec	unit	scale	k	x
 reaction_s_r	form_x2y	-	species=X2,Y2,X2Y,XY,X,Y;nu=-1.0,-0.5,1.0,0.0,0.0,0.0;t=1000.0	value	-	-6.253345251718365	-6.25334525171836494860274436774	eps	70.31162029315661	32.0	-
 reaction_cp_r	form_x2y	-	species=X2,Y2,X2Y,XY,X,Y;nu=-1.0,-0.5,1.0,0.0,0.0,0.0;t=1000.0	value	-	-0.32750004095051305	-0.327500040950513025134194222687	eps	11.412500022562313	32.0	-

@@ -90,10 +90,8 @@ fn thermodynamic_identities() {
             assert!((kp + h - s).abs() <= 1e-10 * (h.abs() + s.abs() + 1.0));
             if names == "Y2,Z2,ZY" {
                 for p in [1e5, 101_325.0] {
-                    assert_eq!(
-                        reaction_ln_kc(&sp, &nu, t, p).unwrap().to_bits(),
-                        kp.to_bits()
-                    );
+                    let kc = reaction_ln_kc(&sp, &nu, t, p).unwrap();
+                    assert_eq!(kc.to_bits(), kp.to_bits());
                 }
             }
         }
