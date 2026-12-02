@@ -28,8 +28,7 @@ func FlameTemperatureUv[T Float](thermo []Thermo[T], reactants []T, tReactants T
 	return flameSolve(thermo, reactants, tReactants, products, T(0), 1)
 }
 
-// FlameTemperatureHpLoss solves H_products/R=H_reactants/R-heatLossR, returning K.
-// Loss is mol K (negative adds heat). Checks reactants, range, t_reactants, products, heat_loss_r:
+// FlameTemperatureHpLoss solves H_products/R=H_reactants/R-heatLossR (K, loss in mol K; negative adds heat). Checks reactants, range, t_reactants, products, heat_loss_r:
 // InvalidInputError, OutOfRangeError, NoSolutionError or NoConvergenceError.
 func FlameTemperatureHpLoss[T Float](thermo []Thermo[T], reactants []T, tReactants T, products []T, heatLossR T) (T, error) {
 	return flameSolve(thermo, reactants, tReactants, products, heatLossR, 0)
@@ -74,8 +73,7 @@ func ExplosionPressureRatio[T Float](reactants []T, tReactants T, products []T, 
 	return np * tProducts / (nr * tReactants), nil
 }
 
-// CjDetonation returns dimensionless [Mach,p2/p1,rho2/rho1,T2/T1].
-// h=(gamma^2-1)*qRt/(2*gamma), Mach=sqrt(1+h)+sqrt(h); qRt=q/(R_specific*T1).
+// CjDetonation returns dimensionless [Mach,p2/p1,rho2/rho1,T2/T1]; h=(gamma^2-1)*qRt/(2*gamma), Mach=sqrt(1+h)+sqrt(h), qRt=q/(R_specific*T1).
 // InvalidInputError checks finite gamma>1 then finite q_rt>=0; NoSolutionError for nonfinite results.
 func CjDetonation[T Float](gamma, qRt T) ([4]T, error) {
 	if e := cmp.Or(inputUnless(isFinite(gamma) && gamma > 1, "gamma", "must be finite and > 1"), inputUnless(isFinite(qRt) && qRt >= 0, "q_rt", "must be finite and >= 0")); e != nil {

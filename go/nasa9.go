@@ -2,21 +2,17 @@ package combustion
 
 import "cmp"
 
-// Nasa9 holds caller-supplied cp/R = a1/t^2+a2/t+a3+...+a7*t^4
-// in one to three K intervals. Errors: InvalidInputError, OutOfRangeError.
+// Nasa9 holds caller-supplied cp/R = a1/t^2+a2/t+a3+...+a7*t^4 in 1-3 K intervals; errors: InvalidInputError, OutOfRangeError.
 type Nasa9[T Float] struct {
 	count  int
 	bounds [4]T
 	a      [3][9]T
 }
 
-// NewNasa9 constructs the nine-term form with K bounds and rows a1..a7,b1,b2.
-// InvalidInputError checks interval count, bound count, finite bounds, first
-// bound > 0, rising bounds (all named t), then finite coefficients (named a).
+// NewNasa9 constructs the nine-term form (K bounds, a1..a7,b1,b2); InvalidInputError checks interval count, bound count, finite bounds, first > 0, rising bounds (t), then coefficients (a).
 func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
-	var s Nasa9[T]
-	count := len(coefficients)
-	if e := cmp.Or(inputUnless(count >= 1 && count <= 3, "t", "must have 1 to 3 intervals"), inputUnless(len(bounds) == count+1, "t", "must have one more bound than intervals")); e != nil {
+	s := Nasa9[T]{count: len(coefficients)}
+	if e := cmp.Or(inputUnless(s.count >= 1 && s.count <= 3, "t", "must have 1 to 3 intervals"), inputUnless(len(bounds) == s.count+1, "t", "must have one more bound than intervals")); e != nil {
 		return s, e
 	}
 	if e := finiteCoefficients("t", "each bound must be finite", bounds); e != nil {
@@ -35,7 +31,6 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 			return s, e
 		}
 	}
-	s.count = count
 	copy(s.bounds[:], bounds)
 	copy(s.a[:], coefficients)
 	return s, nil
