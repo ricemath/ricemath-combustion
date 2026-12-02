@@ -82,7 +82,12 @@ fn replay<T: Float>(text: &str, tolerance: f64) {
         if inverse {
             let back = flame_temperature_hp(&sp, &r, y, &p).unwrap();
             let target = num("t_flame").to_f64();
-            assert!((back.to_f64() - target).abs() <= tolerance * target);
+            let bound = if T::EPSILON.to_f64() > 1e-10 {
+                tolerance
+            } else {
+                tolerance * target
+            };
+            assert!((back.to_f64() - target).abs() <= bound);
         } else {
             let t = num("t_reactants");
             let adiabatic = flame_temperature_hp(&sp, &r, t, &p).unwrap();
