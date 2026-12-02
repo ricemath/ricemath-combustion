@@ -76,13 +76,19 @@ fn value(out: &[(String, f64)], key: &str) -> f64 {
 }
 
 fn thermo_of(names: &[&str]) -> Vec<Nasa7<f64>> {
-    names.iter().map(|n| common::nasa7(common::raw(n))).collect()
+    names
+        .iter()
+        .map(|n| common::nasa7(common::raw(n)))
+        .collect()
 }
 
 /// Checks the law of mass action and the Gibbs minimum on one solved case.
 fn check_case(c: &Case, out: &[(String, f64)], counts: &mut Counts, failures: &mut Vec<String>) {
     let names = c.names("species");
-    let n: Vec<f64> = names.iter().map(|x| value(out, &format!("n:{x}"))).collect();
+    let n: Vec<f64> = names
+        .iter()
+        .map(|x| value(out, &format!("n:{x}")))
+        .collect();
     let total = value(out, "n_total");
     let (t, p) = (c.num::<f64>("t"), c.num::<f64>("p_ratio"));
     let at = format!("{} {} t={t} p={p}", c.label, c.variant);
@@ -138,7 +144,10 @@ fn check_case(c: &Case, out: &[(String, f64)], counts: &mut Counts, failures: &m
                 })
                 .fold(f64::INFINITY, f64::min);
             let shift = |sign: f64| -> Vec<f64> {
-                n.iter().zip(&nu_full).map(|(&x, &v)| x + sign * d * v).collect()
+                n.iter()
+                    .zip(&nu_full)
+                    .map(|(&x, &v)| x + sign * d * v)
+                    .collect()
             };
             match (g(&n), g(&shift(1.0)), g(&shift(-1.0))) {
                 (Ok(g0), Ok(gp), Ok(gm)) => {
@@ -195,7 +204,11 @@ fn formula_of(names: &[&str], elements: &[&str]) -> Vec<f64> {
 fn flame_temperature_matches_equilibrium_at_reactant_enthalpy() {
     let cases: [(&[&str], &[&str], &[f64]); 2] = [
         (&XY, &["X", "Y"], &[2.0, 1.0, 0.0, 0.0, 0.0, 0.0]),
-        (&XYZ, &["X", "Y", "Z"], &[2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 3.76, 0.0]),
+        (
+            &XYZ,
+            &["X", "Y", "Z"],
+            &[2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 3.76, 0.0],
+        ),
     ];
     for (names, elements, reactants) in cases {
         let thermo = thermo_of(names);
@@ -207,8 +220,7 @@ fn flame_temperature_matches_equilibrium_at_reactant_enthalpy() {
         let h_r = mixture_h_r(&thermo, reactants, t_r).unwrap();
         let mut n = vec![1.0; names.len()];
         let mut work = vec![0.0; equilibrium_work_len(system.elements(), system.species())];
-        let eq = equilibrium_hp(&system, h_r, 1.0, &Options::default(), &mut n, &mut work)
-            .unwrap();
+        let eq = equilibrium_hp(&system, h_r, 1.0, &Options::default(), &mut n, &mut work).unwrap();
         let flame = flame_temperature_hp(&thermo, reactants, t_r, &n).unwrap();
         assert!(
             (flame - eq.t).abs() <= 1e-6 * eq.t,
