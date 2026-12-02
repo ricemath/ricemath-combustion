@@ -39,7 +39,7 @@ fn route_p_identities() {
     let kf = 2.0; let ln_kc = 0.7;
     let kr = reverse_rate_constant(kf, ln_kc).unwrap();
     let c = [1.0, 0.4]; let nu = [-1.0, 1.0];
-    let equilibrium = [1.0, 1.0 / ln_kc.exp()];
+    let equilibrium = [1.0, ln_kc.exp()];
     let q = rate_of_progress(kf, kr, &equilibrium, &nu).unwrap();
     assert!(q.abs() <= 64.0 * f64::EPSILON * (kf + kr));
     assert_eq!(rate_of_progress(kf, kr, &c, &nu).unwrap(), -rate_of_progress(kr, kf, &c, &[1.0, -1.0]).unwrap());

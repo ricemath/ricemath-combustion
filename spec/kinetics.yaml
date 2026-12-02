@@ -10,6 +10,7 @@ signatures: |
 summary: "Arrhenius, reverse equilibrium rate constant, and one-reaction mass-action rate"
 fixture: ../data/kinetics.tsv arrhenius_rate reverse_rate_constant rate_of_progress
 formula: "kf=A t^b exp(-ea_r/t); kr=kf exp(-ln Kc); q=kf product(c_j^-nu_j for nu_j<0)-kr product(c_j^nu_j for nu_j>0)"
+range_note: "Validate scalar inputs in argument order; concentrations and signed stoichiometry have matching lengths. Products accumulate by species index."
 citations:
   - source: "Ideal-gas chemical kinetics"
     locator: "missing"
