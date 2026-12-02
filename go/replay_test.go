@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -119,62 +120,55 @@ func replayError(want string, err error) bool {
 	return errors.Is(err, map[string]error{"Singular": ErrSingular, "NoSolution": ErrNoSolution, "NoConvergence": ErrNoConvergence}[want]) && err != nil
 }
 
-type (
-	replayReport struct {
-		Rows, ErrorRows, XRows int
-		Worst                  float64
-	}
-	replayTesting interface {
-		Helper()
-		Errorf(string, ...any)
-		Logf(string, ...any)
-	}
-)
+type replayReport struct {
+	Rows, ErrorRows, XRows int
+	Worst                  float64
+}
+type replayTesting interface {
+	Helper()
+	Errorf(string, ...any)
+	Logf(string, ...any)
+}
 
 // replay checks O: |y-o| <= k*u*scale; X: |y-x| <= k*u*scale+|x-o|.
-// u is epsilon(T) for eps, otherwise 1. Every failure is collected in one report.
+// u is epsilon(T) for eps, otherwise 1. Failures are collected in one report.
 func replay[T Float](t replayTesting, function string, f func(replayCase) (T, error)) (r replayReport) {
 	t.Helper()
 	name := "cases.tsv"
 	if is32[T]() {
 		name = "cases_f32.tsv"
 	}
-	table := replayMust(fixture.Read("../tests/fixtures/" + name))
 	failures := []string{}
-	check := func(bad bool, row []string, why string) {
-		if bad {
-			failures = append(failures, fmt.Sprintf("%s %v: %s", name, row, why))
-		}
-	}
-	for _, row := range table.Rows {
+	for _, row := range replayMust(fixture.Read("../tests/fixtures/" + name)).Rows {
 		if row[0] != function {
 			continue
 		}
 		r.Rows++
 		y, err := f(replayCase(row))
+		bad := !replayError(row[5], err)
 		if row[5] != "-" {
 			r.ErrorRows++
-			check(!replayError(row[5], err), row, fmt.Sprintf("expected %s, got %v", row[5], err))
-			continue
+		} else if err == nil {
+			o, u, scale := replayNum(row[6]), 1.0, replayNum(row[9])
+			if row[8] == "eps" {
+				u = float64(epsilon[T]())
+			}
+			delta, bound := math.Abs(float64(y)-o), replayNum(row[10])*u*scale
+			r.Worst = math.Max(r.Worst, delta/(u*scale))
+			bad = delta > bound || isNan(y)
+			if row[11] != "-" {
+				r.XRows++
+				x := replayNum(row[11])
+				bad = bad || math.Abs(float64(y)-x) > bound+math.Abs(x-o)
+			}
 		}
-		if err != nil {
-			check(true, row, err.Error())
-			continue
-		}
-		o, u, scale, k := replayNum(row[6]), 1.0, replayNum(row[9]), replayNum(row[10])
-		if row[8] == "eps" {
-			u = float64(epsilon[T]())
-		}
-		delta, bound := math.Abs(float64(y)-o), k*u*scale
-		r.Worst = math.Max(r.Worst, delta/(u*scale))
-		check(delta > bound || isNan(y), row, fmt.Sprintf("route O got %g oracle %g bound %g", y, o, bound))
-		if row[11] != "-" {
-			r.XRows++
-			x := replayNum(row[11])
-			check(math.Abs(float64(y)-x) > bound+math.Abs(x-o), row, "route X")
+		if bad {
+			failures = append(failures, fmt.Sprintf("%s %v: got %g, error %v", name, row, y, err))
 		}
 	}
-	check(r.Rows == 0, nil, "no rows of "+function)
+	if r.Rows == 0 {
+		failures = append(failures, "no rows of "+function)
+	}
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
 	}
@@ -193,37 +187,30 @@ func replayDense[T Float](t *testing.T, f func(int, []T, []T) error) replayRepor
 	})
 }
 
-func replayTP[T Float](t *testing.T, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) replayReport {
-	return replay[T](t, "equilibrium_tp", func(c replayCase) (T, error) { return tpRow(c, f) })
-}
-
-func tpRow[T Float](c replayCase, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) (T, error) {
-	names := strings.Split(c.text("species"), ",")
-	sp, formula := replaySpecies[T](names, strings.Split(c.text("elements"), ","))
-	if c[2] == "short_formula" {
-		formula = formula[:len(formula)-1]
-	}
-	s, err := NewSystem(sp, formula, replayList[T](c.text("b")))
-	if err != nil {
-		return 0, err
-	}
-	n, length, o := make([]T, len(names)), EquilibriumWorkLen(s.Elements(), s.Species()), DefaultOptions[T]()
-	switch c[2] {
-	case "short_n":
-		n = n[:len(n)-1]
-	case "short_work":
-		length--
-	case "max_iter_1":
-		o.MaxIter = 1
-	}
-	r, err := f(s, T(replayNum(c.text("t"))), T(replayNum(c.text("p_ratio"))), o, n, make([]T, length))
-	if err != nil || c[4] == "n_total" {
-		return r.NTotal, err
-	}
-	for j, name := range names {
-		if c[4] == "n:"+name {
-			return n[j], nil
+func replayTP[T Float](t replayTesting, f func(System[T], T, T, Options[T], []T, []T) (Equilibrium[T], error)) replayReport {
+	return replay[T](t, "equilibrium_tp", func(c replayCase) (T, error) {
+		names := strings.Split(c.text("species"), ",")
+		sp, formula := replaySpecies[T](names, strings.Split(c.text("elements"), ","))
+		if c[2] == "short_formula" {
+			formula = formula[:len(formula)-1]
 		}
-	}
-	return 0, fmt.Errorf("missing output %s", c[4])
+		s, err := NewSystem(sp, formula, replayList[T](c.text("b")))
+		if err != nil {
+			return 0, err
+		}
+		n, length, o := make([]T, len(names)), EquilibriumWorkLen(s.Elements(), s.Species()), DefaultOptions[T]()
+		switch c[2] {
+		case "short_n":
+			n = n[:len(n)-1]
+		case "short_work":
+			length--
+		case "max_iter_1":
+			o.MaxIter = 1
+		}
+		r, err := f(s, T(replayNum(c.text("t"))), T(replayNum(c.text("p_ratio"))), o, n, make([]T, length))
+		if err != nil || c[4] == "n_total" {
+			return r.NTotal, err
+		}
+		return n[slices.Index(names, strings.TrimPrefix(c[4], "n:"))], nil
+	})
 }

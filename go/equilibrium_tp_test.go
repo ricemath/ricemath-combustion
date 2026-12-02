@@ -86,12 +86,18 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 }
 func (*replayCapture) Logf(string, ...any) {}
 func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
-	for _, fn := range []string{"equilibrium_tp", "absent"} {
-		capture := &replayCapture{}
-		replay[float64](capture, fn, func(c replayCase) (float64, error) {
-			out, err := tpRow(c, EquilibriumTp[float64])
-			return out * (1 + 1e-6), err
-		})
-		failPart2(t, len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows"), capture.messages)
+	capture := &replayCapture{}
+	replayTP[float64](capture, func(s System[float64], temp, p float64, o Options[float64], n, work []float64) (Equilibrium[float64], error) {
+		r, err := EquilibriumTp(s, temp, p, o, n, work)
+		for j := range n {
+			n[j] *= 1 + 1e-6
+		}
+		r.NTotal *= 1 + 1e-6
+		return r, err
+	})
+	replay[float64](capture, "absent", func(replayCase) (float64, error) { return 0, nil })
+	failPart2(t, len(capture.messages) != 2, capture.messages)
+	for _, msg := range capture.messages {
+		failPart2(t, !strings.HasPrefix(msg, "failed rows"), msg)
 	}
 }
