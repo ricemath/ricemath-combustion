@@ -1,10 +1,11 @@
 """Generate independent Arrhenius and mass-action fixtures (mpmath O, numpy X)."""
 from __future__ import annotations
+
 import argparse
 import math
 import pathlib
 import platform
-import sys
+
 import mpmath as mp
 import numpy as np
 
