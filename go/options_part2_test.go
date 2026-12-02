@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,10 +19,7 @@ func invalidPart2(t *testing.T, err error, name, reason string) {
 	}
 }
 
-func TestOptionsDefaultsAndChecks(t *testing.T) {
-	optionsPart2[float64](t)
-	optionsPart2[float32](t)
-}
+func TestOptionsDefaultsAndChecks(t *testing.T) { optionsPart2[float64](t); optionsPart2[float32](t) }
 
 func optionsPart2[T Float](t *testing.T) {
 	t.Helper()
@@ -86,11 +84,16 @@ func systemPart2[T Float](t *testing.T) {
 	}
 }
 
-func TestThermoRangesAndFloatHelpers(t *testing.T) { floatPart2[float32](t); floatPart2[float64](t) }
+func TestThermoRangesAndFloatHelpers(t *testing.T) {
+	floatPart2[float32](t)
+	floatPart2[float64](t)
+	temperaturePart2[float32](t)
+	temperaturePart2[float64](t)
+}
 
 func floatPart2[T Float](t *testing.T) {
 	t.Helper()
-	if is32[T]() != (T(1+0x1p-30) == 1) || float64(epsilon[T]()) != math.Nextafter(1, 2)-1 && !is32[T]() {
+	if epsilon[T]() != T(math.Nextafter32(1, 2)-1) && epsilon[T]() != T(math.Nextafter(1, 2)-1) {
 		t.Fatal("precision")
 	}
 	for _, tc := range []struct{ got, want T }{{abs(T(-2.5)), T(2.5)}, {sqrt(T(9)), 3}, {cbrt(T(-8)), -2}, {powf(T(2), T(10)), 1024}, {exp(T(0)), 1}, {exp_m1(T(0)), 0}, {ln(T(1)), 0}, {ln_1p(T(0)), 0}, {fromF64[T](0.1), T(0.1)}} {
@@ -108,6 +111,10 @@ func floatPart2[T Float](t *testing.T) {
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		invalidPart2(t, checkTemperature("t", bad, T(200), T(6000)), "t", "must be finite and greater than 0")
 	}
+}
+
+func temperaturePart2[T Float](t *testing.T) {
+	t.Helper()
 	for _, v := range []T{200, 6000} {
 		if err := checkTemperature("t", v, T(200), T(6000)); err != nil {
 			t.Fatal(err)
@@ -169,22 +176,18 @@ func replayPart2[T Float](t *testing.T, file string) {
 			}
 			count++
 		}
-		if !strings.HasPrefix(fn, "rocket_") {
+		i := slices.Index(fields, index)
+		if !strings.HasPrefix(fn, "rocket_") || i < 0 {
 			continue
 		}
-		for i, field := range fields {
-			if index != field {
-				continue
-			}
-			values := [9]T{}
-			values[i] = want
-			r := RocketFromArray(values)
-			got := [9]T{r.TChamber, r.TThroat, r.PtPc, r.TExit, r.VelocityExit, r.AreaRatio, r.Cstar, r.Cf, r.IspVacuum}
-			if got != values {
-				t.Fatal(row, r)
-			}
-			count++
+		values := [9]T{}
+		values[i] = want
+		r := RocketFromArray(values)
+		got := [9]T{r.TChamber, r.TThroat, r.PtPc, r.TExit, r.VelocityExit, r.AreaRatio, r.Cstar, r.Cf, r.IspVacuum}
+		if got != values {
+			t.Fatal(row, r)
 		}
+		count++
 	}
 	if count == 0 {
 		t.Fatal("no fixture outputs replayed")
