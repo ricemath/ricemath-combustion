@@ -10,8 +10,7 @@ import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from gen_fixtures import Out
-    from mpmath import mpf
+    from gen_fixtures import Out, mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 g = importlib.import_module("gen_fixtures")
