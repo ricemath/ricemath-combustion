@@ -22,9 +22,14 @@ func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func cbrt[T Float](x T) T          { return T(math.Cbrt(float64(x))) }
 func powf[T Float](x, p T) T       { return T(math.Pow(float64(x), float64(p))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
-func exp_m1[T Float](x T) T        { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-func ln_1p[T Float](x T) T         { return T(math.Log1p(float64(x))) }
+
+//nolint:revive // Preserve the Rust helper name required by this port.
+func exp_m1[T Float](x T) T { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T     { return T(math.Log(float64(x))) }
+
+//nolint:revive // Preserve the Rust helper name required by this port.
+func ln_1p[T Float](x T) T { return T(math.Log1p(float64(x))) }
+
 func checkPositive[T Float](name string, v T) error {
 	if !isFinite(v) || v <= 0 {
 		return &InvalidInputError{name, "must be finite and greater than 0"}
