@@ -7,7 +7,7 @@ import importlib
 import pathlib
 import sys
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from gen_fixtures import Out
@@ -27,7 +27,7 @@ def float_h(species: list[dict], moles: list[float], temperature: float) -> floa
     return total
 
 
-def residual(t: Any, sps: list[dict], n: list[Any], target: Any) -> Any:
+def residual(t: object, sps: list[dict], n: list, target: object) -> object:
     """High-precision enthalpy residual for roots."""
     return fm.mix_h(sps, n, t) - target
 
