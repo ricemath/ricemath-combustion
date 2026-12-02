@@ -1,14 +1,16 @@
 package combustion
 
+import "slices"
+
 // SolveDense solves A x = b in place by first-largest partial pivoting.
 // A is row-major, b becomes x; all values are dimensionless. InvalidInputError
 // checks a (n >= 1, n*n finite entries), then b (n finite entries).
 // SingularError reports an exactly zero or NaN pivot; no condition estimate is made.
 func SolveDense[T Float](n int, a, b []T) error {
-	if n < 1 || len(a)/n != n || len(a)%n != 0 || !denseFinite(a) {
+	if n < 1 || len(a)/n != n || len(a)%n != 0 || slices.ContainsFunc(a, nonfinite[T]) {
 		return &InvalidInputError{"a", "must hold n * n finite values, n at least 1"}
 	}
-	if len(b) != n || !denseFinite(b) {
+	if len(b) != n || slices.ContainsFunc(b, nonfinite[T]) {
 		return &InvalidInputError{"b", "must hold n finite values"}
 	}
 	for k := range n {
@@ -39,15 +41,6 @@ func SolveDense[T Float](n int, a, b []T) error {
 	return nil
 }
 
-func denseFinite[T Float](a []T) bool {
-	for _, v := range a {
-		if !isFinite(v) {
-			return false
-		}
-	}
-	return true
-}
-
 func denseEliminate[T Float](n int, a, b []T, k int) {
 	for i := k + 1; i < n; i++ {
 		f := a[i*n+k] / a[k*n+k]
@@ -57,3 +50,5 @@ func denseEliminate[T Float](n int, a, b []T, k int) {
 		b[i] -= T(f * b[k])
 	}
 }
+
+func nonfinite[T Float](v T) bool { return !isFinite(v) }

@@ -35,22 +35,21 @@ func TestEquilibriumTpBalanceStartsAndSpeciesOrder(t *testing.T) {
 		cold, _ := tpSolve(t, tpNames, temp, make([]float64, 6))
 		_, f := replaySpecies[float64](tpNames, []string{"X", "Y"})
 		for i, b := range []float64{2, 1} {
-			sum := 0.0
-			for j, n := range cold {
-				sum += f[i*6+j] * n
-			}
+			sum := orderedSum(6, func(j int) float64 { return f[i*6+j] * cold[j] })
 			failPart2(t, abs(sum-b) > 1e-10, sum)
 		}
 		warm, it := tpSolve(t, tpNames, temp, append([]float64(nil), cold...))
 		failPart2(t, it > 3, it)
 		ones, _ := tpSolve(t, tpNames, temp, []float64{1, 1, 1, 1, 1, 1})
 		back, _ := tpSolve(t, rev, temp, make([]float64, 6))
-		for j, a := range cold {
-			for k, b := range []float64{warm[j], ones[j], back[5-j]} {
-				rel := 1e-10
-				if k == 1 {
-					rel = 1e-9
+		for k, values := range [][]float64{warm, ones, back} {
+			rel := []float64{1e-10, 1e-9, 1e-10}[k]
+			for j, a := range cold {
+				index := j
+				if k == 2 {
+					index = 5 - j
 				}
+				b := values[index]
 				failPart2(t, abs(a-b) > rel*max(abs(a), abs(b)), a, b)
 			}
 		}
@@ -68,14 +67,16 @@ func finishingLimit[T Float](t *testing.T) {
 	failPart2(t, err != nil, err)
 	n, work := []T{1}, make([]T, EquilibriumWorkLen(1, 1))
 	o := DefaultOptions[T]()
-	o.MaxIter = 1
-	_, err = EquilibriumTp(s, T(1500), T(1), o, n, work)
-	var nc *NoConvergenceError
-	failPart2(t, !errors.As(err, &nc) || nc.Iterations != 1, err)
-	n[0] = 1
-	o.MaxIter = 2
-	r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
-	failPart2(t, err != nil || r.Iterations != 2 || r.NTotal != 1 || n[0] != 1, r, err, n)
+	for limit := uint32(1); limit <= 2; limit++ {
+		n[0], o.MaxIter = 1, limit
+		r, err := EquilibriumTp(s, T(1500), T(1), o, n, work)
+		if limit == 1 {
+			var nc *NoConvergenceError
+			failPart2(t, !errors.As(err, &nc) || nc.Iterations != 1, err)
+		} else {
+			failPart2(t, err != nil || r.Iterations != 2 || r.NTotal != 1 || n[0] != 1, r, err, n)
+		}
+	}
 }
 
 type replayCapture struct{ messages []string }

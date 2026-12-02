@@ -23,10 +23,7 @@ func TestSolveDenseResidualAndRowOrder(t *testing.T) {
 	x := append([]float64(nil), b0...)
 	failPart2(t, SolveDense(3, a, x) != nil, "solve")
 	for i := range 3 {
-		r := -b0[i]
-		for j := range 3 {
-			r += a0[i*3+j] * x[j]
-		}
+		r := orderedSum(3, func(j int) float64 { return a0[i*3+j] * x[j] }) - b0[i]
 		failPart2(t, math.Abs(r) >= 1e-14, r)
 	}
 	p := []float64{.5, 1, 6, 4, 1, .5, 1, 5, 1}

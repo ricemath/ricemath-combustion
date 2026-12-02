@@ -1,5 +1,7 @@
 package combustion
 
+import "slices"
+
 // EquilibriumWorkLen returns (elements+1)*(elements+2)+2*species float values,
 // not bytes, for the Newton matrix, right side, log moles and Gibbs energies.
 // Counts are dimensionless and nonnegative; no errors are returned.
@@ -52,10 +54,7 @@ func (l tpLinear[T]) steps(r, n []T) {
 }
 
 func tpInit[T Float](n, logs []T) T {
-	warm := denseFinite(n)
-	for _, v := range n {
-		warm = warm && v > 0
-	}
+	warm := !slices.ContainsFunc(n, func(v T) bool { return !isFinite(v) || v <= 0 })
 	total := T(0.1)
 	if warm {
 		total = orderedSum(len(n), func(j int) T { return n[j] })
@@ -98,9 +97,7 @@ func tpSize[T Float](logs []T, total T, steps []T, dln T) T {
 	size, trace := abs(dln), ln(T(1e-8))
 	for j, v := range logs {
 		frac, term := v-total, abs(steps[j])
-		if frac > trace {
-			term = abs(steps[j])
-		} else {
+		if frac <= trace {
 			term = T(exp(frac) * term)
 		}
 		if term > size {
