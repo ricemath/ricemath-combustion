@@ -54,8 +54,10 @@ def main() -> None:
             for mach in (1, 1 + 2**-20, 1.01, 1.1, 2, 5, 20, 1000):
                 m = mp.mpf(float(typ(mach)))
                 oracle = shock(g, m)
-                scales = [abs(o) + abs(g * mp.diff(lambda v: shock(v, m)[i], g))
-                          + abs(m * mp.diff(lambda v: shock(g, v)[i], m))
+                if any(0 < abs(o) < np.finfo(typ).tiny for o in oracle):
+                    continue
+                scales = [abs(o) + abs(g * mp.diff(lambda v, m=m, i=i: shock(v, m)[i], g))
+                          + abs(m * mp.diff(lambda v, g=g, i=i: shock(g, v)[i], m))
                           for i, o in enumerate(oracle)]
                 x = independent(float(g), float(m))
                 kept = [str(v) if abs(mp.mpf(v) - o) <= abs(o) * mp.mpf("1e-9")
@@ -63,24 +65,27 @@ def main() -> None:
                 rows.append(["normal_shock", str(g), str(m), "-", pack(oracle),
                              pack(scales), ",".join(kept)])
             p = mp.mpf(float(typ(shock(g, mp.mpf(2))[1])))
-            inverse = lambda v: mp.sqrt(1 + (v - 1) * (g + 1) / (2 * g))
+            def inverse(v: object, g: object = g) -> object:
+                return mp.sqrt(1 + (v - 1) * (g + 1) / (2 * g))
             o = inverse(p)
             scale = abs(o) + abs(p * mp.diff(inverse, p)) + abs(g * mp.diff(
-                lambda v: mp.sqrt(1 + (p - 1) * (v + 1) / (2 * v)), g))
-            x = independent(float(g), float(o))[1]
+                lambda v, p=p: mp.sqrt(1 + (p - 1) * (v + 1) / (2 * v)), g))
+            x = fsolve(lambda v, g=g, p=p: independent(float(g), v[0])[1] - float(p),
+                       [2.0], xtol=1e-11)[0]
             rows.append(["mach_from_shock_pressure_ratio", str(g), str(p), "-",
-                         str(o), str(scale), str(o) if abs(x - float(p)) <= 1e-9 * p else "-"])
+                         str(o), str(scale), str(x) if abs(x - float(o)) <= 1e-9 * o else "-"])
         for function, name in (("normal_shock", "mach"),
                                ("mach_from_shock_pressure_ratio", "p2_p1")):
             rows.extend([[function, bad, "nan", "gamma", "-", "-", "-"]
                          for bad in ("nan", "1")])
             rows.extend([[function, "1.4", bad, name, "-", "-", "-"]
                          for bad in ("nan", "inf", "-inf", "0.5")])
-        header = [f"# generator: tools/oracle/gen_normalshock.py 1.0; python {platform.python_version()}; "
+        header = [("# generator: tools/oracle/gen_normalshock.py 1.0; "
+                   f"python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-                  f"date {date}; precision 40 decimal digits; type {typ.__name__}",
+                  f"date {date}; precision 40 decimal digits; type {typ.__name__}"),
                   "# Bound: 32 eps scale; scale = |o| + |gamma do/dgamma| + |input do/dinput|.",
-                  "# O: jump relations; X: conservation fsolve, dropped beyond 1e-9 relative.",
+                  "# O: jump relations; X: conservation fsolve, dropped beyond 1e-9 relative; omit nonnormal O.",
                   "function\tgamma\tinput\terror\toracle\tscale\tx"]
         (folder / f"normalshock{suffix}.tsv").write_text(
             "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
