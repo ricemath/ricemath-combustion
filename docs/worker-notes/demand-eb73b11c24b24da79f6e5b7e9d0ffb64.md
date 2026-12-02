@@ -3,3 +3,4 @@ Write failing Go tests first, then fixture replays and identity checks for both 
 Run focused race tests and the declared gate; keep fixtures and existing Go files unchanged.
 - 2026-12-02T20:31:12Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-eb73b11c24b24da79f6e5b7e9d0ffb64.md.
 Read Rust methods, validation tests, replay helper and gate; wrote table-driven replay and property tests before implementation.
+- 2026-12-02T20:33:12Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-eb73b11c24b24da79f6e5b7e9d0ffb64.md, go/reaction_test.go, go/rocket_frozen_test.go.
