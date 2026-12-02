@@ -38,7 +38,7 @@ def main() -> None:
                     scs = mp.fsum(abs(v) * fm.s_scale(sp, t) for sp, v in pairs)
                     scc = mp.fsum(abs(v) * fm.cp_scale(sp, t) for sp, v in pairs)
                     sch = mp.fsum(abs(v) * fm.h_scale(sp, t) for sp, v in pairs)
-                    xcp, xh, xs = 0.0, 0.0, 0.0
+                    x_values = []
                     for sp, v in pairs:
                         i = fm.interval(sp, t)
                         a, start = sp["coef"][i], sp["t"][i]
@@ -51,9 +51,10 @@ def main() -> None:
                         h0 = a[5] + fm.poly_h7(a, start)
                         s0 = a[6] + a[0] * math.log(start) + sum(
                             a[k] * start**k / k for k in range(1, 5))
-                        xcp += float(v) * cp_x(temp)
-                        xh += float(v) * (h0 + quad(cp_x, start, temp)[0])
-                        xs += float(v) * (s0 + quad(lambda x: cp_x(x) / x, start, temp)[0])
+                        x_values.append((float(v) * cp_x(temp),
+                            float(v) * (h0 + quad(cp_x, start, temp)[0]),
+                            float(v) * (s0 + quad(lambda x: cp_x(x) / x, start, temp)[0])))
+                    xcp, xh, xs = [sum(values[k] for values in x_values) for k in range(3)]
                     out.value("reaction_s_r", case, inputs, "value", ds, scs,
                               32, xs if typ == "f64" else None)
                     out.value("reaction_cp_r", case, inputs, "value", cp, scc,
