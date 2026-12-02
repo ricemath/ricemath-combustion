@@ -126,6 +126,7 @@ func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n
 	if err := tpCheck(system, t, pRatio, options, n, work); err != nil {
 		return zero, err
 	}
+	lnp := ln(pRatio)
 	m, s := system.Elements()+1, len(n)
 	a, r, logs, g := work[:m*m], work[m*m:m*m+m], work[m*m+m:m*m+m+s], work[m*m+m+s:m*m+m+2*s]
 	for j, sp := range system.thermo {
@@ -135,7 +136,7 @@ func EquilibriumTp[T Float](system System[T], t, pRatio T, options Options[T], n
 		}
 		g[j] = v
 	}
-	l := tpLinear[T]{system.formula, system.b, g, logs, tpInit(n, logs), ln(pRatio), system.Elements()}
+	l := tpLinear[T]{system.formula, system.b, g, logs, tpInit(n, logs), lnp, system.Elements()}
 	finishing := false
 	for it := uint32(0); it < options.MaxIter; it++ {
 		l.assemble(a, r)
