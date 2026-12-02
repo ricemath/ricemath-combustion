@@ -301,11 +301,10 @@ fn check_nu<T: Float>(species: usize, nu: &[T]) -> Result<(), Error> {
 
 /// Returns reaction entropy divided by `R`: `sum_j nu_j s_r_j(t)`.
 /// # Usage
-/// Finite signed coefficients match species; reactants are negative. `t` is in K.
-/// Standard entropy has no mixture term. Every species checks `t`, even for zero coefficients.
+/// Finite signed coefficients match species; reactants are negative. Standard entropy has no mixing term.
+/// Every species checks `t` in K, even for zero coefficients.
 /// # Errors
-/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
-/// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
+/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order at `t`.
 /// # Examples
 /// ```
 /// use ricemath_combustion::{reaction::reaction_s_r, Nasa7};
@@ -326,8 +325,7 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 /// Finite signed coefficients match species; reactants are negative. `t` is in K.
 /// Every species checks `t`, even for zero coefficients. This is `d(reaction_h_r)/dt`.
 /// # Errors
-/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order:
-/// `InvalidInput` / `OutOfRange` `"t"`, or errors from a custom [`Thermo`].
+/// Checks `InvalidInput` `"nu"` (length, finiteness), then species errors in order at `t`.
 /// # Examples
 /// ```
 /// use ricemath_combustion::{reaction::reaction_cp_r, Nasa7};
