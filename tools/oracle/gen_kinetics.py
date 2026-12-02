@@ -96,7 +96,10 @@ def main() -> None:
                 (
                     "rate_of_progress",
                     f"q{i}",
-                    f"kf={kf};kr={kr};conc={','.join(map(str, conc))};nu={','.join(map(str, nu))}",
+                    (
+                        f"kf={kf};kr={kr};conc={','.join(map(str, conc))};"
+                        f"nu={','.join(map(str, nu))}"
+                    ),
                     "-",
                     float(o),
                     "eps",
@@ -151,9 +154,11 @@ def main() -> None:
         lines = []
         for fn, case, inputs, err, oracle, unit, condition, factor, independent in rows:
             if typ == "f32" and err == "-":
-                oracle = float(np.float32(oracle))
-                condition = float(np.float32(condition))
-                independent = float(np.float32(independent))
+                oracle32 = float(np.float32(oracle))
+                condition32 = float(np.float32(condition))
+                independent32 = float(np.float32(independent))
+            else:
+                oracle32, condition32, independent32 = oracle, condition, independent
             lines.append(
                 "\t".join(
                     map(
@@ -163,11 +168,11 @@ def main() -> None:
                             case,
                             inputs,
                             err,
-                            oracle,
+                            oracle32,
                             unit,
-                            condition,
+                            condition32,
                             factor,
-                            independent,
+                            independent32,
                         ),
                     )
                 )
