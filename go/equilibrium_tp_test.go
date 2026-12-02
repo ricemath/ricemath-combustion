@@ -90,7 +90,7 @@ func TestReplayRejectsPerturbationAndMissingRows(t *testing.T) {
 		capture := &replayCapture{}
 		replay[float64](capture, fn, func(c replayCase) (float64, error) {
 			out, err := tpRow(c, EquilibriumTp[float64])
-			return out * (1 + 1e-6), err
+			return out * (1 + 0x1p-40), err
 		})
 		failPart2(t, len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows"), capture.messages)
 	}
