@@ -107,5 +107,5 @@ func maxFlux[T Float](flux func(T) (T, error)) (T, error) {
 			f2, err = flux(x2)
 		}
 	}
-	return (lo + hi) / 2, err
+	return choose(err == nil, (lo+hi)/2, T(0)), err
 }
