@@ -13,3 +13,4 @@ Full gate stopped at Go staticcheck: its default cache is on a read-only filesys
 Gate rerun uses writable local tool caches and has passed lint checks again; existing Rust test suites remain green.
 The rerun completed std tests and is finishing no_std validation; all requested changes and the negative comparison test are complete.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Gate is running Go race checks before cross-builds, C checks and WebAssembly replay/example comparison.
+- 2026-12-03T16:45:33Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-c741fa446dab4695a5a64ff6a6a49dbd.md, tools/gate.sh, wasm/js/example.mjs.
