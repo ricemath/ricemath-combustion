@@ -2,10 +2,62 @@
 ## Status
 | Part | Scope | Status |
 |---|---|---|
-| 1 | Numbered module ABI and native tests | Implemented |
+| 1 | Numbered module ABI and native tests | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Types check and fixture replay in the gate | Planned |
-| 4 | Wrapper guide and calculator example | Planned |
+| 3 | Types check and fixture replay in the gate | done |
+| 4 | Wrapper guide and calculator example | done |
+## Build
+
+From the repository root, build the private module without wasm-bindgen or npm
+packages. Installing the Rust target is an owner step, performed once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Then build with the installed target:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm`.
+The gate also copies it to `target/wasm/combustion.wasm`.
+
+## Use from Node
+
+Use the ES module wrapper directly from a local checkout. `load` accepts bytes
+or a compiled `WebAssembly.Module`; the caller reads the file:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/combustion.js';
+
+const m = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm'));
+console.log(m.f64.areaRatioFromMach(1.4, 2));
+```
+
+Run this code as an `.mjs` file from the repository root, or pass it to
+`node --input-type=module`. Choose `m.f64` or `m.f32` for the computation.
+Named members use the arguments in the wrapper table below. Scalar calls return
+a Number; structured results and updated slices are returned as frozen copies,
+so input arrays are not changed. Catch `CombustionError` for a core or wrapper
+failure and inspect `status`, `code`, `input` and `reason`.
+
+## Rules
+
+- Use one module instance per thread, and call each instance sequentially.
+- The import list is empty (`[]`); no host callbacks or wasm-bindgen are needed.
+- `f32` calls round floating inputs, including coefficients and options, to
+  `f32` before evaluation. Results widen to JavaScript Numbers; integer and
+  boolean slots keep their meaning.
+- An argument record is limited to 16,777,216 values, including length slots.
+  Oversized records fail with `bad_call` (status 100).
+- A panic traps as a `WebAssembly.RuntimeError`.
+- The JavaScript package is private (`private: true`) and is not published.
+  The caller supplies species coefficients; no species database is included.
+
 ## Module ABI
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm`. The module has no imports and exports its linear `memory`. No wasm-bindgen or host callbacks are required. Call `rm_combustion_wasm_args(count: u32) -> u32`, refresh the memory view, and write `count` f64 slots at its returned byte address. Then call `rm_combustion_wasm_call(function: u32) -> i32` or `rm_combustion_wasm_call_f32(function: u32) -> i32`. The latter rounds each floating input, including coefficients and options, to f32 before calling the core; outputs widen to f64. Integer and boolean slots retain their meaning. Read `rm_combustion_wasm_result_ptr() -> u32` and `rm_combustion_wasm_result_len() -> u32` after success. Each result slot is f64. Read `rm_combustion_wasm_error_ptr() -> u32` for the C error detail on either outcome. Refresh JavaScript views after any allocating call; addresses belong to module state and are invalidated by the next allocation. Calls on one instance are sequential; state is per thread. `rm_combustion_wasm_function_count() -> u32` returns 40. `rm_combustion_wasm_function_name(function: u32) -> u32`, `rm_combustion_wasm_status_name(status: i32) -> u32`, and `rm_combustion_wasm_version() -> u32` return addresses of static nul-terminated UTF-8 strings; an unknown function name returns zero.
 ### Record layout
@@ -112,7 +164,7 @@ try { m.f64.areaRatioFromMach(1, 2); }
 catch (error) { if (error instanceof CombustionError) console.log(error.code, error.input); }
 ```
 ### Wrapper validation
-After the build command above, run from the repository root. These Node scenarios prove core results, C diagnostics, unknown names, declaration parity, and memory refresh without adding a test dependency. Part 3 will add fixture replay to the gate.
+After the build command above, run from the repository root. These Node scenarios prove core results, C diagnostics, unknown names, declaration parity, and memory refresh without adding a test dependency. The gate also runs fixture replay.
 ```sh
 node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load} from './wasm/js/combustion.js'; const m=await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm')); console.log(m.f64.areaRatioFromMach(1.4,2),m.f64.normalShock(1.4,2).p_ratio);"
 node --input-type=module <<'JS'
@@ -153,3 +205,27 @@ function and are skipped. Node checks that the module has no imports, replays
 the records through `call`, and compares all result bits, error kinds and input
 fields. It also checks row counts, function coverage, and three named members
 against `call`. No fixture values or tolerances change.
+
+## Example
+
+Run [`wasm/js/example.mjs`](../wasm/js/example.mjs) from the repository root,
+passing the module path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm
+```
+
+The example prints five computations from different modules and one deliberate
+invalid-gamma error. Every printed number comes from the module, including the
+`f32` rate. The gate compares the output byte for byte with this block whenever
+Node and the WebAssembly target are installed; otherwise it prints `SKIPPED:`.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+solveDense = 3, 2
+equilibriumWorkLen = 10
+explosionPressureRatio = 5.333333333333333
+characteristicVelocity = 1385.482278074008
+arrheniusRate_f32 = 5370693.5
+error: status=257 code=invalid_input input=gamma reason=must be finite and above the lower bound
+```

@@ -2,3 +2,4 @@ I will complete the WebAssembly documentation and add a small Node example using
 I will compare the example output with the documented block in the project gate.
 I will verify that an altered documented number fails, restore it, and run the full gate.
 Only the six task paths and this required progress note will be edited; the launcher handles commits.
+The new gate step failed with the missing example as expected; added the example and guide sections, and started the offline module build.
