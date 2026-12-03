@@ -7,6 +7,7 @@ import ctypes as ct
 import inspect
 import json
 import os
+import shlex
 import struct
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from pathlib import Path
 import pytest
 import ricemath_combustion as api
 from ricemath_combustion import _native as native
+from ricemath_combustion._errors import ERRORS
 
 REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,29 +27,21 @@ ROOT = Path(__file__).resolve().parents[2]
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
     build = subprocess.run(
-        [
-            "/usr/bin/env",
-            "cargo",
-            "build",
-            "--offline",
-            "--locked",
-            "-j",
-            "2",
-            "--message-format=json",
-        ],
+        shlex.split(
+            "/usr/bin/env nice -n 10 cargo build --offline --locked -j 2 --message-format=json"
+        ),
         capture_output=True,
         text=True,
         check=True,
     )
-    artifacts = [json.loads(line) for line in build.stdout.splitlines()]
-    library = next(
-        path
-        for item in artifacts
+    libraries = {
+        item["target"]["name"]: path
+        for item in map(json.loads, build.stdout.splitlines())
         if item.get("reason") == "compiler-artifact"
-        and item["target"]["name"] == "ricemath_combustion"
         for path in item["filenames"]
         if path.endswith(".rlib")
-    )
+    }
+    library = libraries["ricemath_combustion"]
     source = ROOT / "target/python/species.rs"
     source.parent.mkdir(parents=True, exist_ok=True)
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
@@ -62,29 +56,15 @@ pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
 }}; }
 export!(eval64, f64); export!(eval32, f32);
 """)
-    dependency = "dependency=" + next(
-        str(Path(path).parent)
-        for item in artifacts
-        if item.get("reason") == "compiler-artifact" and item["target"]["name"] == "libm"
-        for path in item["filenames"]
-        if path.endswith(".rlib")
-    )
     output = source.with_suffix(".so")
-    command = [
-        "env",
-        "nice",
-        "-n",
-        "10",
-        "rustc",
-        "--edition=2021",
-        "--crate-type=cdylib",
+    command = shlex.split("env nice -n 10 rustc --edition=2021 --crate-type=cdylib") + [
         str(source),
         "--extern",
         "ricemath_combustion=" + library,
         "-L",
         "dependency=" + str(Path(library).parent),
         "-L",
-        dependency,
+        "dependency=" + str(Path(libraries["libm"]).parent),
         "-o",
         str(output),
     ]
@@ -181,13 +161,13 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
         original = getattr(native.LIB, function_name)
         captured = []
 
-        def observe(*args: object) -> int:
+        def observe(*args: ct.c_void_p) -> int:
             code = original(*args)
             captured.append((code, ct.cast(args[-1], ct.POINTER(native.DETAIL)).contents))
             return code
 
         monkeypatch.setattr(native.LIB, function_name, observe)
-        with pytest.raises(api.errors.ERRORS[status]) as caught:
+        with pytest.raises(ERRORS[status]) as caught:
             getattr(api, name)(**arguments)
         error = caught.value
         code, detail = captured[0]
@@ -218,8 +198,13 @@ def test_package_contract() -> None:
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
+    for name, (_, arguments) in native.PROTOTYPES.items():
+        function = getattr(native.LIB, "rm_combustion_" + name)
+        assert function.argtypes == arguments and function.restype is not None
     for name in api.__all__:
-        if signatures[name] != list(inspect.signature(getattr(api, name)).parameters):
+        function = getattr(api, name)
+        assert function.__doc__ and function.__signature__ == inspect.signature(function)
+        if signatures[name] != list(inspect.signature(function).parameters):
             pytest.fail(name)
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         pytest.fail("version mismatch")
