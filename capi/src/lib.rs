@@ -747,6 +747,153 @@ mod tests {
         rm_combustion_solve_dense_f32,
         "../../tests/fixtures/cases_f32.tsv"
     );
+    // Given fixture inputs, a scalar export must return the core bits and reject a null output.
+    #[rustfmt::skip]
+    macro_rules! ok {
+        ($call:ident, $want:expr, ($($a:expr),*), $null:expr) => {{
+            let mut out: F = -1.0; let mut detail = RmCombustionErrorDetail::default();
+            // SAFETY: fixture buffers are live, aligned and disjoint from output and detail.
+            let code = unsafe { $call($($a,)* &raw mut out, &raw mut detail) };
+            assert_eq!(code, 0); assert_eq!(out.to_bits(), $want.to_bits()); assert_eq!(detail, RmCombustionErrorDetail::default());
+            let before = out;
+            // SAFETY: a null output is rejected before any other use.
+            let code = unsafe { $call($($a,)* core::ptr::null_mut(), &raw mut detail) };
+            assert_eq!(code, $null); assert_eq!(detail.code, code); assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+            // SAFETY: a null detail is permitted and the code stays the same.
+            assert_eq!(unsafe { $call($($a,)* core::ptr::null_mut(), core::ptr::null_mut()) }, code);
+            assert_eq!(out.to_bits(), before.to_bits());
+        }};
+    }
+    // Given an invalid input, a scalar export must return the full code and leave the output alone.
+    #[rustfmt::skip]
+    macro_rules! bad {
+        ($call:ident, ($($a:expr),*), $code:expr, $field:literal, $reason:literal) => {{
+            let before: F = -1.0; let mut out = before; let mut detail = RmCombustionErrorDetail::default();
+            // SAFETY: fixture buffers are live, aligned and disjoint from output and detail.
+            let code = unsafe { $call($($a,)* &raw mut out, &raw mut detail) };
+            assert_eq!(code, $code); assert_eq!(detail.code, code); assert_eq!(detail.field, text($field)); assert_eq!(detail.reason, text($reason));
+            // SAFETY: a null detail is permitted and the code stays the same.
+            assert_eq!(unsafe { $call($($a,)* &raw mut out, core::ptr::null_mut()) }, code);
+            assert_eq!(out.to_bits(), before.to_bits());
+        }};
+    }
+    #[rustfmt::skip]
+    macro_rules! flame_reaction_tests {
+        ($m:ident, $t:ty, $cases:literal, $loss:literal, $rx:literal, $kin:literal, $cj:literal, $u:ident, $hp:ident, $uv:ident, $ex:ident, $lossf:ident, $pre:ident, $cjf:ident, $et:ident, $sr:ident, $er:ident, $rh:ident, $kp:ident, $rs:ident, $rcp:ident, $kc:ident, $arr:ident, $rev:ident, $rop:ident) => {
+            mod $m {
+                use super::*;
+                use core::mem::{offset_of, size_of};
+                use ricemath_combustion::{flame, reaction, Nasa7, Thermo};
+                type F = $t;
+                fn species(n: usize) -> std::vec::Vec<Nasa7<F>> {
+                    include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(n).map(|r| {
+                        let mut cols = r.split('\t'); let bounds = cols.nth(4).unwrap().split(',').map(|x| x.parse::<F>().unwrap()).collect::<std::vec::Vec<_>>();
+                        let mut coefficients = cols.next().unwrap().split('|').map(|v| v.split(',').map(|x| x.parse::<F>().unwrap()).collect::<std::vec::Vec<_>>().try_into().unwrap());
+                        let mut b = bounds.into_iter(); Nasa7::new(b.next().unwrap(), b.next().unwrap(), b.next().unwrap(), coefficients.next().unwrap(), coefficients.next().unwrap()).unwrap()
+                    }).collect()
+                }
+                fn thermo(species: &[Nasa7<F>]) -> std::vec::Vec<RmCombustionThermo<F>> {
+                    unsafe extern "C" fn eval(ctx: *mut core::ffi::c_void, kind: i32, t: F) -> F {
+                        // SAFETY: test descriptors point to live NASA7 values.
+                        let species = unsafe { &*ctx.cast::<Nasa7<F>>() };
+                        match kind { 0 => species.cp_r(t), 1 => species.h_rt(t), 2 => species.s_r(t), _ => species.g_rt(t) }.unwrap()
+                    }
+                    species.iter().map(|v| { let (t_low, t_high) = v.t_range(); RmCombustionThermo { ctx: core::ptr::from_ref(v).cast_mut().cast(), t_low, t_high, eval: Some(eval) } }).collect()
+                }
+                // The input column of the first fixture row for a function and case.
+                fn inputs(rows: &'static str, function: &str, case: &str) -> &'static str {
+                    rows.lines().map(|r| r.split('\t').collect::<std::vec::Vec<_>>()).find(|c| c.first() == Some(&function) && c.get(1) == Some(&case)).unwrap().into_iter().skip(2).find(|c| c.contains('=')).unwrap()
+                }
+                fn text_of<'a>(inputs: &'a str, key: &str) -> &'a str { inputs.split(';').find_map(|p| p.strip_prefix(key)).unwrap() }
+                fn val(inputs: &str, key: &str) -> std::vec::Vec<F> { text_of(inputs, key).split(',').map(|v| v.parse::<F>().unwrap()).collect() }
+                fn one(inputs: &str, key: &str) -> F { val(inputs, key).into_iter().next().unwrap() }
+                fn count(inputs: &str) -> usize { text_of(inputs, "species=").split(',').count() }
+                #[test]
+                fn flame_functions() {
+                    let (rows, loss) = (include_str!($cases), include_str!($loss));
+                    let hp = inputs(rows, "flame_temperature_hp", "xy_stoich");
+                    let sp = species(count(hp)); let th = thermo(&sp);
+                    let (r, p, t0) = (val(hp, "reactants="), val(hp, "products="), one(hp, "t_reactants="));
+                    ok!($hp, flame::flame_temperature_hp(&sp, &r, t0, &p).unwrap(), (th.as_ptr(), th.len(), r.as_ptr(), r.len(), t0, p.as_ptr(), p.len()), 2054);
+                    ok!($uv, flame::flame_temperature_uv(&sp, &r, t0, &p).unwrap(), (th.as_ptr(), th.len(), r.as_ptr(), r.len(), t0, p.as_ptr(), p.len()), 2054);
+                    let u = inputs(rows, "mixture_u_r", "xy_stoich"); let (n, tu) = (val(u, "n="), one(u, "t="));
+                    ok!($u, flame::mixture_u_r(&sp, &n, tu).unwrap(), (th.as_ptr(), th.len(), n.as_ptr(), n.len(), tu), 1542);
+                    let e = inputs(rows, "explosion_pressure_ratio", "xy_stoich");
+                    let (er, ep, et, etp) = (val(e, "reactants="), val(e, "products="), one(e, "t_reactants="), one(e, "t_products="));
+                    ok!($ex, flame::explosion_pressure_ratio(&er, et, &ep, etp).unwrap(), (er.as_ptr(), er.len(), et, ep.as_ptr(), ep.len(), etp), 1798);
+                    let l = inputs(loss, "flame_temperature_hp_loss", "xy_stoich_450.0");
+                    let (lr, lp, lt, lh) = (val(l, "reactants="), val(l, "products="), one(l, "t_reactants="), one(l, "heat_loss_r="));
+                    ok!($lossf, flame::flame_temperature_hp_loss(&sp, &lr, lt, &lp, lh).unwrap(), (th.as_ptr(), th.len(), lr.as_ptr(), lr.len(), lt, lp.as_ptr(), lp.len(), lh), 2310);
+                    let q = inputs(loss, "preheat_temperature_hp", "xy_stoich_450.0");
+                    let (qr, qp, qf) = (val(q, "reactants="), val(q, "products="), one(q, "t_flame="));
+                    ok!($pre, flame::preheat_temperature_hp(&sp, &qr, &qp, qf).unwrap(), (th.as_ptr(), th.len(), qr.as_ptr(), qr.len(), qp.as_ptr(), qp.len(), qf), 2054);
+                    let o = inputs(rows, "flame_temperature_hp", "t_r_out");
+                    let (or, op, ot) = (val(o, "reactants="), val(o, "products="), one(o, "t_reactants="));
+                    bad!($hp, (th.as_ptr(), th.len(), or.as_ptr(), or.len(), ot, op.as_ptr(), op.len()), 1282, "t_reactants", "is outside the temperature range of the species data");
+                    // Given a detonation row, the result struct must hold the core values and keep its layout.
+                    let row = include_str!($cj).lines().find(|r| r.starts_with("cj_detonation\t") && !r.contains("q_rt=0.0")).unwrap();
+                    let c = row.split('\t').find(|c| c.contains("gamma=")).unwrap(); let (g, q) = (one(c, "gamma="), one(c, "q_rt="));
+                    let want = flame::cj_detonation(g, q).unwrap();
+                    let mut out = RmCombustionDetonation { mach: -1.0, p_ratio: -1.0, rho_ratio: -1.0, t_ratio: -1.0 }; let mut detail = RmCombustionErrorDetail::default();
+                    // SAFETY: out and detail are live writable values.
+                    assert_eq!(unsafe { $cjf(g, q, &raw mut out, &raw mut detail) }, 0);
+                    assert!([out.mach, out.p_ratio, out.rho_ratio, out.t_ratio].iter().zip(want).all(|(x, y)| x.to_bits() == y.to_bits()));
+                    let before = out;
+                    // SAFETY: a negative heat release fails validation before output is written.
+                    let code = unsafe { $cjf(g, -q, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 513); assert_eq!(detail.code, code); assert_eq!(detail.field, text("q_rt")); assert_eq!(detail.reason, text("must be finite and >= 0")); assert_eq!(out, before);
+                    // SAFETY: a null output is rejected; a null detail is permitted.
+                    assert_eq!(unsafe { $cjf(g, q, core::ptr::null_mut(), &raw mut detail) }, 774);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: a null output and a null detail give the same code.
+                    assert_eq!(unsafe { $cjf(g, q, core::ptr::null_mut(), core::ptr::null_mut()) }, 774);
+                    assert_eq!(size_of::<RmCombustionDetonation<F>>(), 4 * size_of::<F>());
+                    assert_eq!([offset_of!(RmCombustionDetonation<F>, mach), offset_of!(RmCombustionDetonation<F>, p_ratio), offset_of!(RmCombustionDetonation<F>, rho_ratio), offset_of!(RmCombustionDetonation<F>, t_ratio)], [0, size_of::<F>(), 2 * size_of::<F>(), 3 * size_of::<F>()]);
+                }
+                #[test]
+                fn reaction_functions() {
+                    let (rows, rx, kin) = (include_str!($cases), include_str!($rx), include_str!($kin));
+                    let h = inputs(rows, "reaction_h_r", "form_x2y");
+                    let sp = species(count(h)); let th = thermo(&sp); let (nu, t) = (val(h, "nu="), one(h, "t="));
+                    ok!($rh, reaction::reaction_h_r(&sp, &nu, t).unwrap(), (th.as_ptr(), th.len(), nu.as_ptr(), nu.len(), t), 1542);
+                    ok!($kp, reaction::reaction_ln_kp(&sp, &nu, t).unwrap(), (th.as_ptr(), th.len(), nu.as_ptr(), nu.len(), t), 1542);
+                    let s = inputs(rx, "reaction_s_r", "form_x2y"); let (nu, t) = (val(s, "nu="), one(s, "t="));
+                    ok!($rs, reaction::reaction_s_r(&sp, &nu, t).unwrap(), (th.as_ptr(), th.len(), nu.as_ptr(), nu.len(), t), 1542);
+                    ok!($rcp, reaction::reaction_cp_r(&sp, &nu, t).unwrap(), (th.as_ptr(), th.len(), nu.as_ptr(), nu.len(), t), 1542);
+                    let k = inputs(rx, "reaction_ln_kc", "form_x2y"); let (knu, kt, kp) = (val(k, "nu="), one(k, "t="), one(k, "p_ref="));
+                    ok!($kc, reaction::reaction_ln_kc(&sp, &knu, kt, kp).unwrap(), (th.as_ptr(), th.len(), knu.as_ptr(), knu.len(), kt, kp), 1798);
+                    let a = inputs(kin, "arrhenius_rate", "a0-2.0"); let (aa, ab, ae, at) = (one(a, "a="), one(a, "b="), one(a, "ea_r="), one(a, "t="));
+                    ok!($arr, reaction::arrhenius_rate(aa, ab, ae, at).unwrap(), (aa, ab, ae, at), 1286);
+                    let v = inputs(kin, "reverse_rate_constant", "r0"); let (kf, lk) = (one(v, "kf="), one(v, "ln_kc="));
+                    ok!($rev, reaction::reverse_rate_constant(kf, lk).unwrap(), (kf, lk), 774);
+                    let g = inputs(kin, "rate_of_progress", "q0"); let (gf, gr, gc, gn) = (one(g, "kf="), one(g, "kr="), val(g, "conc="), val(g, "nu="));
+                    ok!($rop, reaction::rate_of_progress(gf, gr, &gc, &gn).unwrap(), (gf, gr, gc.as_ptr(), gc.len(), gn.as_ptr(), gn.len()), 1798);
+                    let s = inputs(rows, "stoichiometric_ratio", "x2/y2"); let (sv, sf, so) = (val(s, "valence="), val(s, "fuel="), val(s, "oxidizer="));
+                    ok!($sr, reaction::stoichiometric_ratio(&sv, &sf, &so).unwrap(), (sv.as_ptr(), sv.len(), sf.as_ptr(), sf.len(), so.as_ptr(), so.len()), 1798);
+                    let q = inputs(rows, "equivalence_ratio", "x2/y2"); let qr = one(q, "ratio=");
+                    ok!($er, reaction::equivalence_ratio(&sv, &sf, &so, qr).unwrap(), (sv.as_ptr(), sv.len(), sf.as_ptr(), sf.len(), so.as_ptr(), so.len(), qr), 2054);
+                    let bad = inputs(rows, "stoichiometric_ratio", "short"); let (bv, bf, bo) = (val(bad, "valence="), val(bad, "fuel="), val(bad, "oxidizer="));
+                    bad!($sr, (bv.as_ptr(), bv.len(), bf.as_ptr(), bf.len(), bo.as_ptr(), bo.len()), 769, "fuel", "must have one value per element");
+                    let et = inputs(rows, "element_totals", "xy_a"); let n = val(et, "n="); let elements = text_of(et, "elements=").split(',').collect::<std::vec::Vec<_>>();
+                    let formula: std::vec::Vec<F> = elements.iter().flat_map(|e| include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(n.len()).map(move |r| r.split('\t').nth(2).unwrap().split(',').find_map(|v| v.strip_prefix(e).and_then(|v| v.strip_prefix(':'))).map_or(0.0, |v| v.parse::<F>().unwrap()))).collect();
+                    let mut want = std::vec![0.0; elements.len()]; reaction::element_totals(&formula, &n, &mut want).unwrap();
+                    let mut b = std::vec![-1.0; elements.len()]; let mut detail = RmCombustionErrorDetail::default();
+                    // SAFETY: disjoint live buffers have the stated lengths.
+                    assert_eq!(unsafe { $et(formula.as_ptr(), formula.len(), n.as_ptr(), n.len(), b.as_mut_ptr(), b.len(), &raw mut detail) }, 0);
+                    assert!(b.iter().zip(&want).all(|(x, y)| x.to_bits() == y.to_bits())); assert_eq!(detail, RmCombustionErrorDetail::default());
+                    let before = b.clone();
+                    // SAFETY: a null output buffer is rejected before any use.
+                    let code = unsafe { $et(formula.as_ptr(), formula.len(), n.as_ptr(), n.len(), core::ptr::null_mut(), b.len(), &raw mut detail) };
+                    assert_eq!(code, 1286); assert_eq!(detail.field, text("b")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: a null output buffer and a null detail give the same code.
+                    assert_eq!(unsafe { $et(formula.as_ptr(), formula.len(), n.as_ptr(), n.len(), core::ptr::null_mut(), b.len(), core::ptr::null_mut()) }, code);
+                    assert!(b.iter().zip(&before).all(|(x, y)| x.to_bits() == y.to_bits()));
+                }
+            }
+        };
+    }
+    flame_reaction_tests!(flame_reaction_f64, f64, "../../tests/fixtures/cases.tsv", "../../tests/data/flameloss.tsv", "../../tests/data/rxthermo.tsv", "../../tests/data/kinetics.tsv", "../../tests/data/cjdetonation.tsv", rm_combustion_mixture_u_r, rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_uv, rm_combustion_explosion_pressure_ratio, rm_combustion_flame_temperature_hp_loss, rm_combustion_preheat_temperature_hp, rm_combustion_cj_detonation, rm_combustion_element_totals, rm_combustion_stoichiometric_ratio, rm_combustion_equivalence_ratio, rm_combustion_reaction_h_r, rm_combustion_reaction_ln_kp, rm_combustion_reaction_s_r, rm_combustion_reaction_cp_r, rm_combustion_reaction_ln_kc, rm_combustion_arrhenius_rate, rm_combustion_reverse_rate_constant, rm_combustion_rate_of_progress);
+    flame_reaction_tests!(flame_reaction_f32, f32, "../../tests/fixtures/cases_f32.tsv", "../../tests/data/flameloss_f32.tsv", "../../tests/data/rxthermo_f32.tsv", "../../tests/data/kinetics_f32.tsv", "../../tests/data/cjdetonation_f32.tsv", rm_combustion_mixture_u_r_f32, rm_combustion_flame_temperature_hp_f32, rm_combustion_flame_temperature_uv_f32, rm_combustion_explosion_pressure_ratio_f32, rm_combustion_flame_temperature_hp_loss_f32, rm_combustion_preheat_temperature_hp_f32, rm_combustion_cj_detonation_f32, rm_combustion_element_totals_f32, rm_combustion_stoichiometric_ratio_f32, rm_combustion_equivalence_ratio_f32, rm_combustion_reaction_h_r_f32, rm_combustion_reaction_ln_kp_f32, rm_combustion_reaction_s_r_f32, rm_combustion_reaction_cp_r_f32, rm_combustion_reaction_ln_kc_f32, rm_combustion_arrhenius_rate_f32, rm_combustion_reverse_rate_constant_f32, rm_combustion_rate_of_progress_f32);
     #[rustfmt::skip]
     #[test]
     fn detail_layout() {
