@@ -40,21 +40,23 @@ def factory(name: str) -> object:
             if key == "out":
                 result_kind = kind
                 output = (
-                    ct.c_size_t if kind == "c" else types["s"] if kind == "p" else types[kind]
+                    ct.c_size_t if kind == "c" else types["s"] if kind == "b" else types[kind]
                 )()
                 native.append(ct.byref(output))
             elif key.endswith("_len"):
                 native.append(len(buffers[key.removesuffix("_len")]))
-            elif kind in {"p", "t"}:
+            elif kind in {"p", "b", "t"}:
                 value = bound[key]
-                array = (types["s"] if kind == "p" else types["t"]._type_) * len(value)
+                array = (types["s"] if kind in {"p", "b"} else types["t"]._type_) * len(value)
                 buffers[key] = array(*value)
                 native.append(buffers[key])
             else:
                 native.append(bound[key])
         detail = DETAIL()
         code = getattr(LIB, "rm_combustion_" + name)(*native, ct.byref(detail))
-        for key in buffers.keys() & {"a", "b", "n", "work"}:
+        for key, kind in params:
+            if kind != "b" or key == "out":
+                continue
             bound[key][:] = buffers[key][:]
         check(code, detail)
         if result_kind in RESULTS:
