@@ -5,7 +5,6 @@
 import ast
 import ctypes as ct
 import inspect
-import json
 import os
 import struct
 import subprocess
@@ -18,30 +17,31 @@ import ricemath_combustion as api
 from ricemath_combustion import _native as native
 from ricemath_combustion._errors import ERRORS
 
+REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def require(condition: bool, label: str = "contract mismatch") -> None:
+    """Fail a replay or package contract with its identifying label."""
+    if not condition:
+        pytest.fail(label)
 
 
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
     # fmt: off
-    build = subprocess.check_output([
+    subprocess.check_output([
         "/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2",
-        "--message-format=json",
     ])
-    libraries = {item["target"]["name"]: path for item in map(json.loads, build.splitlines())
-                 if item.get("reason") == "compiler-artifact" for path in item["filenames"]
-                 if path.endswith(".rlib")}
+    library = ROOT / "target/debug/libricemath_combustion.rlib"
     # fmt: on
-    library = libraries["ricemath_combustion"]
     source = ROOT / "target/python/species.rs"
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
-macro_rules! export { ($name:ident, $t:ty) => {
-#[no_mangle]
-pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
- a: $t,b: $t,c: $t,d: $t,e: $t,f: $t,g: $t,
- h: $t,i: $t,j: $t,k: $t,l: $t,m: $t,n: $t) -> $t {
- let sp = Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,k,l,m,n]).unwrap();
+macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle] pub extern "C" fn $name(kind: i32, t: $t, data: *const $t) -> $t {
+ // SAFETY: the caller owns an initialized 17-scalar array through this call.
+ let v = unsafe { std::slice::from_raw_parts(data,17) };
+ let sp = Nasa7::new(v[0],v[1],v[2],v[3..10].try_into().unwrap(),v[10..17].try_into().unwrap()).unwrap();
  match kind { 0 => sp.cp_r(t), 1 => sp.h_rt(t), 2 => sp.s_r(t),
  _ => sp.g_rt(t) }.unwrap()
 }}; }
@@ -51,21 +51,21 @@ export!(eval64, f64); export!(eval32, f32);
     # fmt: off
     command = [
         "env", "nice", "-n", "10", "rustc", str(source), "--edition=2021", "--crate-type=cdylib",
-        "--extern=ricemath_combustion=" + library, "-o", str(output),
-        "-Ldependency=" + str(Path(library).parent),
-        "-Ldependency=" + str(Path(libraries["libm"]).parent),
+        "--extern=ricemath_combustion=" + str(library), "-o", str(output),
+        "-Ldependency=" + str(library.parent / "deps"),
     ]
     # fmt: on
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, os.environ.copy()), 0)
-    assert status == 0, "Rust species callback compilation failed"
+    require(status == 0, "Rust species callback compilation failed")
     return ct.CDLL(str(output))
 
 
 def species(record: list[float], types: dict, oracle: ct.CDLL) -> object:
     """Keep each caller-owned species and callback alive throughout the C call."""
     evaluate = oracle.eval32 if types["s"] == ct.c_float else oracle.eval64
-    evaluate.argtypes, evaluate.restype = [ct.c_int32] + [types["s"]] * 18, types["s"]
-    callback = types["f"](lambda _ctx, kind, t: evaluate(kind, t, *record))
+    evaluate.argtypes, evaluate.restype = [ct.c_int32, types["s"], types["p"]], types["s"]
+    data = (types["s"] * len(record))(*record)
+    callback = types["f"](lambda _ctx, kind, t: evaluate(kind, t, data))
     return types["t"]._type_(None, record[0], record[2], callback)
 
 
@@ -118,13 +118,13 @@ def rows() -> list:
         if name not in api.__all__:
             continue
         seen.setdefault(name, set())
-        if status == "0" and (args in seen[name] or len(seen[name]) >= 2):
+        if status == "0" and (args in seen[name] or len(seen[name]) >= REQUIRED):
             continue
         if status == "0":
             seen[name].add(args)
         selected.append((name, label, args, result, int(status), field))
-    assert set(seen) == set(api.__all__)
-    assert all(len(inputs) == 2 for inputs in seen.values())
+    require(set(seen) == set(api.__all__))
+    require(all(len(inputs) == REQUIRED for inputs in seen.values()))
     return selected
 
 
@@ -153,7 +153,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
         position = (code >> 8) - 1 if code >> 8 else None
         expected = (code, detail.reason.decode(), position, status, "" if field == "-" else field)
         actual = (error.status, error.reason, error.position, error.kind, error.name)
-        assert actual == expected, label
+        require(actual == expected, label)
         return
     value = getattr(api, name)(**arguments)
     values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
@@ -164,7 +164,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
     # These hex bit patterns come from one run of the Rust core, not the oracle tolerances.
     if types["s"] == ct.c_float and not name.startswith("equilibrium_work_len"):
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
-    assert ",".join(struct.pack(">d", float(v)).hex() for v in values) == result, label
+    require(",".join(struct.pack(">d", float(v)).hex() for v in values) == result, label)
 
 
 def test_package_contract() -> None:
@@ -177,11 +177,13 @@ def test_package_contract() -> None:
     }
     for name, (_, arguments) in native.PROTOTYPES.items():
         function = getattr(native.LIB, "rm_combustion_" + name)
-        assert function.argtypes == arguments and function.restype is not None, name
+        require(function.argtypes == arguments and function.restype is not None, name)
     for name in api.__all__:
         function = getattr(api, name)
-        assert function.__doc__ and signatures[name] == list(inspect.signature(function).parameters)
-    assert f'version = "{api.__version__}"' in (ROOT / "Cargo.toml").read_text()
+        require(
+            function.__doc__ and signatures[name] == list(inspect.signature(function).parameters)
+        )
+    require(f'version = "{api.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = os.environ | {"RICEMATH_COMBUSTION_LIB": str(ROOT / "target/nonexistent-library")}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_combustion"],
@@ -189,4 +191,4 @@ def test_package_contract() -> None:
         capture_output=True,
         check=False,
     )
-    assert result.returncode != 0 and b"LibraryNotFoundError" in result.stderr
+    require(result.returncode != 0 and b"LibraryNotFoundError" in result.stderr)
