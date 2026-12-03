@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/combustion",
+  "private": true,
+  "type": "module",
+  "main": "./combustion.js",
+  "types": "./combustion.d.ts",
+  "exports": { ".": { "types": "./combustion.d.ts", "import": "./combustion.js" } },
+  "license": "MIT OR Apache-2.0"
+}
