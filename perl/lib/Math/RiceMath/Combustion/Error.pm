@@ -36,6 +36,6 @@ sub throw {
 }
 
 for my $kind ( @KINDS, 'LibraryNotFound' ) {
-    @{ qualify_to_ref( 'ISA', __PACKAGE__ . '::' . $kind ) } = (__PACKAGE__);
+    *{ qualify_to_ref( 'ISA', __PACKAGE__ . '::' . $kind ) } = [__PACKAGE__];
 }
 1;
