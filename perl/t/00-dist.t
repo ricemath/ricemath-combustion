@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use autodie;
 
-use English qw( -no_match_vars );
+use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
@@ -18,12 +18,11 @@ sub read_file {
     return $text;
 }
 
-my $dist = File::Spec->catdir( $Bin, File::Spec->updir() );
+my $dist = File::Spec->catdir( $Bin,  File::Spec->updir() );
 my $root = File::Spec->catdir( $dist, File::Spec->updir() );
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -44,7 +43,7 @@ my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) "/xms;
 ok( defined $version, 'Cargo.toml declares a version' );
 use Math::RiceMath::Combustion ();
 pass('Math::RiceMath::Combustion loads');
-is( $Math::RiceMath::Combustion::VERSION, $version, 'Perl and Cargo versions agree' );
+is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
 is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
 
 done_testing;
