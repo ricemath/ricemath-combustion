@@ -15,8 +15,7 @@ from ricemath_combustion._errors import CombustionError
 oracle = replay.oracle
 
 
-@pytest.fixture
-def native_species(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
+def configure_native_species(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adapt the replay's Rust species callbacks in C to avoid Python lock contention."""
     # Only the callback ABI is adapted; all species evaluations still use the replay oracle.
     source = ""
@@ -31,25 +30,16 @@ def native_species(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
             return c->eval(kind, t, {values});
         }}
         """
+    output = replay.part1.ROOT / "target/python/thread_callbacks.so"
     subprocess.run(
-        [
-            "/usr/bin/env",
-            "cc",
-            "-shared",
-            "-fPIC",
-            "-x",
-            "c",
-            "-",
-            "-o",
-            "target/python/thread_callbacks.so",
-        ],
+        ["/usr/bin/env", "cc", "-shared", "-fPIC", "-x", "c", "-", "-o", str(output)],
         input=source,
         text=True,
         check=True,
         timeout=10,
     )
-    callbacks = ct.CDLL(str(replay.part1.ROOT / "target/python/thread_callbacks.so"))
-    callbacks.keepalive = oracle
+    callbacks = ct.CDLL(str(output))
+    contexts = []  # Retain native callback contexts until the monkeypatch is undone.
 
     def species(record: list[float], types: dict, species_oracle: ct.CDLL) -> object:
         scalar = types["s"]
@@ -62,11 +52,10 @@ def native_species(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
             (scalar * 17)(*record),
         )
         callback = types["f"](("callback" + suffix, callbacks))
-        value = types["t"]._type_(
+        contexts.append(context)
+        return types["t"]._type_(
             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback
         )
-        value.keepalive = context, callbacks, species_oracle
-        return value
 
     monkeypatch.setattr(replay.part1, "species", species)
 
@@ -84,10 +73,10 @@ def observe(record: list[str], species_oracle: ct.CDLL) -> tuple:
     return tuple(replay.bits_of(v) for v in replay.values_of(name, arguments, value))
 
 
-@pytest.mark.usefixtures("native_species")
-def test_threads_equal_serial_bits(oracle: ct.CDLL) -> None:
+def test_threads_equal_serial_bits(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given eight threads, when every R line runs four times, then serial bits match in 20 s."""
     started = monotonic()
+    configure_native_species(monkeypatch)
     records, end = replay.read_lines(replay.results_path())
     assert records
     assert len(records) == end

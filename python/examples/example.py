@@ -18,7 +18,7 @@ rate = api.arrhenius_rate_f32(1.0e6, 0.5, 1000.0, 800.0)
 sys.stdout.write(f"arrhenius_rate_f32 = {rate:.6g}\n")
 try:
     api.characteristic_velocity(1.0, 287.0, 3000.0)
-except api.InvalidInput as error:
+except api.CombustionError as error:
     sys.stdout.write(
         f"error: code={error.status:d} kind={error.kind:d} name={error.kind_name} "
         f"position={error.position:d} field={error.name} reason={error.reason}\n"

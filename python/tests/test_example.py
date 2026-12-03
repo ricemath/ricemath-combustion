@@ -44,9 +44,9 @@ def test_api_table_and_sections() -> None:
         assert f"## {section}\n" in document
     table = [line.split("|") for line in document.splitlines() if line.startswith("| `")]
     names = {cells[1].strip().strip("`") for cells in table}
-    assert set(api.__all__) <= names
+    assert set(vars(api)["__all__"]) <= names
     for cells in table:
         name = cells[1].strip().strip("`")
-        if name in api.__all__:
+        if name in vars(api)["__all__"]:
             assert cells[2].strip() == f"`rm_combustion_{name}`"
             assert cells[3].strip()
