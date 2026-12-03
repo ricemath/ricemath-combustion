@@ -211,9 +211,8 @@ macro_rules! export {
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                let call = $body;
                 // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
-                unsafe { call($($p),*) }.map_err(|e| fault_of(&e, params))
+                unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
             unsafe { finish(result, detail) }
@@ -228,9 +227,8 @@ macro_rules! export {
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                let call = $body;
                 // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
-                unsafe { call($($p),*) }.map_err(|e| fault_of(&e, params))
+                unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
             unsafe { finish(result, detail) }
@@ -491,7 +489,7 @@ macro_rules! arg {
 }
 #[rustfmt::skip]
 macro_rules! ty {
-    (infer $name:ident) => { _ };
+    (@size $name:ident) => { usize };
     (th) => { *const RmCombustionThermo<T> };
     (sl) => { *const T };
     (ou) => { *mut T };
@@ -518,12 +516,14 @@ macro_rules! bridge {
         call
     }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
-        let call: unsafe fn($(ty!(infer $first) $(, ty!(infer $rest))*,)* _) -> Result<(), Error> = |$($first $(, $rest)*,)* out| {
-            $(let $first = arg!($kind $first $($rest)*);)*
-            // SAFETY: checked non-null output, writable and disjoint by contract.
-            unsafe { store($core($($first),*), out) }
-        };
-        call
+        fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut RmCombustionRocket<T>) -> Result<(), Error> {
+            |$($first $(, $rest)*,)* out| {
+                $(let $first = arg!($kind $first $($rest)*);)*
+                // SAFETY: checked non-null output, writable and disjoint by contract.
+                unsafe { store($core($($first),*), out) }
+            }
+        }
+        adapter()
     }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), sh) => {{
         unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionShock<T>) -> Result<(), Error> {
@@ -695,13 +695,16 @@ export!("Pressure ratio at a Mach number.", rm_combustion_pressure_ratio_from_ma
 export!("Mach number at an area ratio; supersonic is 0 or 1.", rm_combustion_mach_from_area_ratio, rm_combustion_mach_from_area_ratio_f32, (gamma: scalar, area_ratio: scalar, supersonic: flag, out: buffer), mach_area);
 export!("Normal-shock state across a shock.", rm_combustion_normal_shock, rm_combustion_normal_shock_f32, (gamma: scalar, mach: scalar, out: shock), bridge!(ricemath_combustion::rocket_gamma::normal_shock, (sc(gamma), sc(mach)), sh));
 export!("Upstream Mach number from the shock pressure ratio.", rm_combustion_mach_from_shock_pressure_ratio, rm_combustion_mach_from_shock_pressure_ratio_f32, (gamma: scalar, p2_p1: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio, (sc(gamma), sc(p2_p1)), out));
-export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), {
-    let call: unsafe fn(_, _, _, _, _, _, _, _, _, _, _, _) -> Result<(), Error> = |system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out| {
+export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), ({
+    type ShiftingCall<T> = unsafe fn(RmCombustionSystem<T>, *const T, usize, T, T, T, RmCombustionOptions<T>, *mut T, usize, *mut T, usize, *mut RmCombustionRocket<T>) -> Result<(), Error>;
+    fn adapter<T: Float>() -> ShiftingCall<T> {
+        |system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out| {
     // SAFETY: export checked pointers; caller guarantees buffer validity and disjointness.
     unsafe { shifting(system, (molar_mass, molar_mass_len), h_r, (pc_ratio, pc_pe), options, (n, n_len), (work, work_len), out) }
-    };
-    call
-});
+        }
+    }
+    adapter()
+}));
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
