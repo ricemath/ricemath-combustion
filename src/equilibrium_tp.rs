@@ -333,6 +333,10 @@ mod tests {
             step_factor(&[-2.0 * floor], 0.0, &[2.0 * floor + 0.25], 0.25),
             (0.5, false)
         );
+        assert_eq!(
+            step_factor(&[-2.0 * floor], 0.0, &[2.0 * floor - 0.25], -0.25),
+            (0.5, false)
+        );
         let trace = Float::ln(1e-8_f64);
         assert_eq!(step_factor(&[trace], 0.0, &[-4.0], 0.0), (1.0, true));
     }
