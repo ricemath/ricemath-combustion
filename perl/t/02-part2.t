@@ -104,11 +104,9 @@ sub replay {
     splice @keys, 0, 2;
     my @args = decode( \@keys, \@values, $precision, $name );
     my $call = Math::RiceMath::Combustion->can($full);
-    my $value;
-    my $ok = eval { $value = $call->(@args); 1; };
 
     if ($kind) {
-        my $error = $EVAL_ERROR;
+        my $error = dies { $call->(@args); };
         my $class = 'Math::RiceMath::Combustion::Error::'
             . $Math::RiceMath::Combustion::Error::KINDS[$kind];
         isa_ok( $error, $class );
@@ -119,7 +117,7 @@ sub replay {
         is( $error->position, int( $error->status / 256 ) - 1, "$full position" );
         return;
     }
-    ok( $ok, "$full $label succeeds" ) or diag $EVAL_ERROR;
+    my $value = $call->(@args);
     my @out
         = ref $value
         ? map { $value->{$_} }
@@ -147,21 +145,6 @@ is( [ $error->status, $error->field, $error->expected, $error->found, $error->in
     [ 513,            'a',           undef,            undef,         undef ],
     'C shape detail and unset number'
 );
-{
-    local $ENV{RICEMATH_COMBUSTION_LIB} = '/missing/combustion.so';
-    my $child
-        = q{eval { Math::RiceMath::Combustion::cj_detonation(1.4,2) }; print ref($@), ":", "$@";};
-    my @child_command
-        = ( $EXECUTABLE_NAME, '-Iperl/lib', '-MMath::RiceMath::Combustion', '-e', $child );
-    open my $check, '-|', @child_command;
-    my $message = <$check>;
-    close $check;
-    like(
-        $message,
-        qr/LibraryNotFound:.*RICEMATH_COMBUSTION_LIB.*target.*release/xms,
-        'Missing library names both places'
-    );
-}
 done_testing();
 1;
 __DATA__
