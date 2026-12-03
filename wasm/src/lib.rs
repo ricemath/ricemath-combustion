@@ -285,4 +285,8 @@ mod tests {
         assert_eq!(rm_combustion_wasm_args(16_777_217),0); STATE.with(|s| { assert_eq!(s.borrow().detail.code,100); assert_eq!(s.borrow().out.len(),0); });
     }
 
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn given_wide_integers_when_both_precisions_then_bits_preserved() { let species = usize::try_from(1_u64 << 54).unwrap(); let args = [0.0, f64::from_bits(1_u64 << 54)]; let expected = [f64::from_bits(u64::try_from(core_api::equilibrium_work_len(0,species)).unwrap())]; verify::<f64>(0,&args,&expected); verify::<f32>(0,&args,&expected); }
+
 }
