@@ -175,6 +175,7 @@ macro_rules! abi {
     (system, $t:ty) => { RmCombustionSystem<$t> };
     (options, $t:ty) => { RmCombustionOptions<$t> };
     (result, $t:ty) => { *mut RmCombustionEquilibrium<$t> };
+    (detonation, $t:ty) => { *mut RmCombustionDetonation<$t> };
     (count, $t:ty) => { *mut usize };
     (size, $t:ty) => { usize };
     (buffer, $t:ty) => { *mut $t };
@@ -431,6 +432,89 @@ unsafe fn dense<T: Float>(
     ricemath_combustion::solve_dense(n, a, b)
 }
 export!("Solves a dimensionless dense system in place; b receives the solution.", rm_combustion_solve_dense, rm_combustion_solve_dense_f32, (n: size, a: buffer, a_len: size, b: buffer, b_len: size), dense);
+/// C mirror of the Chapman-Jouguet detonation state `[M_cj, p2/p1, rho2/rho1, T2/T1]`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCombustionDetonation<T> {
+    /// Wave Mach number relative to the unburned gas.
+    pub mach: T,
+    /// Pressure ratio p2/p1.
+    pub p_ratio: T,
+    /// Density ratio rho2/rho1.
+    pub rho_ratio: T,
+    /// Temperature ratio T2/T1.
+    pub t_ratio: T,
+}
+impl<T> From<[T; 4]> for RmCombustionDetonation<T> {
+    fn from([mach, p_ratio, rho_ratio, t_ratio]: [T; 4]) -> Self {
+        Self {
+            mach,
+            p_ratio,
+            rho_ratio,
+            t_ratio,
+        }
+    }
+}
+unsafe fn descriptors<'a, T>(p: *const RmCombustionThermo<T>, len: usize) -> &'a [Callback<T>] {
+    // SAFETY: Callback is a transparent wrapper; the caller guarantees a live descriptor buffer.
+    unsafe { input(p.cast::<Callback<T>>(), len) }
+}
+unsafe fn store<T, R: From<T>>(result: Result<T, Error>, out: *mut R) -> Result<(), Error> {
+    let value = result?;
+    // SAFETY: checked non-null output is writable and disjoint by contract.
+    unsafe {
+        out.write(value.into());
+    }
+    Ok(())
+}
+#[rustfmt::skip]
+macro_rules! arg {
+    (th $p:ident $l:ident) => {
+        // SAFETY: checked descriptor pointer with caller-guaranteed length.
+        unsafe { descriptors($p, $l) }
+    };
+    (sl $p:ident $l:ident) => {
+        // SAFETY: checked input pointer with caller-guaranteed length.
+        unsafe { input($p, $l) }
+    };
+    (ou $p:ident $l:ident) => {
+        // SAFETY: checked output pointer, exclusive and disjoint by contract.
+        unsafe { output($p, $l) }
+    };
+    (sc $p:ident) => { $p };
+}
+/// Builds the closure that `export!` calls: slices are rebuilt from pointer/length pairs.
+#[rustfmt::skip]
+macro_rules! bridge {
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*)) => {
+        |$($first $(, $rest)*),*| { $(let $first = arg!($kind $first $($rest)*);)* $core($($first),*) }
+    };
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), $out:ident) => {
+        |$($first $(, $rest)*,)* $out| {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            // SAFETY: checked non-null output, writable and disjoint by contract.
+            unsafe { store($core($($first),*), $out) }
+        }
+    };
+}
+export!("Mixture internal energy divided by R.", rm_combustion_mixture_u_r, rm_combustion_mixture_u_r_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::flame::mixture_u_r, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
+export!("Adiabatic flame temperature at constant pressure.", rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
+export!("Adiabatic flame temperature at constant volume.", rm_combustion_flame_temperature_uv, rm_combustion_flame_temperature_uv_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_uv, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
+export!("Closed-vessel explosion pressure ratio.", rm_combustion_explosion_pressure_ratio, rm_combustion_explosion_pressure_ratio_f32, (reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, t_products: scalar, out: buffer), bridge!(ricemath_combustion::flame::explosion_pressure_ratio, (sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(t_products)), out));
+export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
+export!("Reactant temperature for a given flame temperature.", rm_combustion_preheat_temperature_hp, rm_combustion_preheat_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, products: input, products_len: size, t_flame: scalar, out: buffer), bridge!(ricemath_combustion::flame::preheat_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sl(products, products_len), sc(t_flame)), out));
+export!("Chapman-Jouguet detonation state.", rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, (gamma: scalar, q_rt: scalar, out: detonation), bridge!(ricemath_combustion::flame::cj_detonation, (sc(gamma), sc(q_rt)), out));
+export!("Element totals of a species mixture; b receives the totals.", rm_combustion_element_totals, rm_combustion_element_totals_f32, (formula: input, formula_len: size, n: input, n_len: size, b: buffer, b_len: size), bridge!(ricemath_combustion::reaction::element_totals, (sl(formula, formula_len), sl(n, n_len), ou(b, b_len))));
+export!("Stoichiometric fuel-to-oxidizer ratio.", rm_combustion_stoichiometric_ratio, rm_combustion_stoichiometric_ratio_f32, (valence: input, valence_len: size, fuel: input, fuel_len: size, oxidizer: input, oxidizer_len: size, out: buffer), bridge!(ricemath_combustion::reaction::stoichiometric_ratio, (sl(valence, valence_len), sl(fuel, fuel_len), sl(oxidizer, oxidizer_len)), out));
+export!("Equivalence ratio of a fuel and oxidizer mixture.", rm_combustion_equivalence_ratio, rm_combustion_equivalence_ratio_f32, (valence: input, valence_len: size, fuel: input, fuel_len: size, oxidizer: input, oxidizer_len: size, ratio: scalar, out: buffer), bridge!(ricemath_combustion::reaction::equivalence_ratio, (sl(valence, valence_len), sl(fuel, fuel_len), sl(oxidizer, oxidizer_len), sc(ratio)), out));
+export!("Reaction enthalpy divided by R.", rm_combustion_reaction_h_r, rm_combustion_reaction_h_r_f32, (thermo: thermo, thermo_len: size, nu: input, nu_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reaction_h_r, (th(thermo, thermo_len), sl(nu, nu_len), sc(t)), out));
+export!("Natural logarithm of the equilibrium constant Kp.", rm_combustion_reaction_ln_kp, rm_combustion_reaction_ln_kp_f32, (thermo: thermo, thermo_len: size, nu: input, nu_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reaction_ln_kp, (th(thermo, thermo_len), sl(nu, nu_len), sc(t)), out));
+export!("Reaction entropy divided by R.", rm_combustion_reaction_s_r, rm_combustion_reaction_s_r_f32, (thermo: thermo, thermo_len: size, nu: input, nu_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reaction_s_r, (th(thermo, thermo_len), sl(nu, nu_len), sc(t)), out));
+export!("Reaction heat capacity divided by R.", rm_combustion_reaction_cp_r, rm_combustion_reaction_cp_r_f32, (thermo: thermo, thermo_len: size, nu: input, nu_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reaction_cp_r, (th(thermo, thermo_len), sl(nu, nu_len), sc(t)), out));
+export!("Natural logarithm of the concentration equilibrium constant Kc.", rm_combustion_reaction_ln_kc, rm_combustion_reaction_ln_kc_f32, (thermo: thermo, thermo_len: size, nu: input, nu_len: size, t: scalar, p_ref: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reaction_ln_kc, (th(thermo, thermo_len), sl(nu, nu_len), sc(t), sc(p_ref)), out));
+export!("Modified Arrhenius forward rate constant.", rm_combustion_arrhenius_rate, rm_combustion_arrhenius_rate_f32, (a: scalar, b: scalar, ea_r: scalar, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::arrhenius_rate, (sc(a), sc(b), sc(ea_r), sc(t)), out));
+export!("Reverse rate constant from the forward constant and ln Kc.", rm_combustion_reverse_rate_constant, rm_combustion_reverse_rate_constant_f32, (kf: scalar, ln_kc: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reverse_rate_constant, (sc(kf), sc(ln_kc)), out));
+export!("Net rate of progress of one reaction.", rm_combustion_rate_of_progress, rm_combustion_rate_of_progress_f32, (kf: scalar, kr: scalar, conc: input, conc_len: size, nu: input, nu_len: size, out: buffer), bridge!(ricemath_combustion::reaction::rate_of_progress, (sc(kf), sc(kr), sl(conc, conc_len), sl(nu, nu_len)), out));
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
