@@ -135,7 +135,7 @@ static void CAT(suite, S)(void) \
     ERR(769, "n", "must have one value for each species", 0); \
     c = FN(equilibrium_work_len, S)((size_t)-1, 3, &len, &d); \
     ERR(257, "elements", "workspace dimensions overflow", 0); \
-    CK(len == 7 || len > 0); \
+    CK(len != (size_t)-1); \
     c = FN(equilibrium_tp, S)(sys, (T)1000, (T)0, opt, n, 1, work, 8, &eq, &d); \
     ERR(769, "p_ratio", "must be finite and greater than 0", 0); \
     c = FN(solve_dense, S)(2, mat, 4, sol, 0, &d); \
