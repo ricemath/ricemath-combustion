@@ -161,4 +161,16 @@ if have cc; then
   diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! have node; then :
+elif ! [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wasm/combustion.wasm
+  node wasm/tests/check-types.mjs target/wasm/combustion.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/combustion.wasm target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
