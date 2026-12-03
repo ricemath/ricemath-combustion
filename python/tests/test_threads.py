@@ -91,6 +91,9 @@ def test_threads_equal_serial_bits(oracle: ct.CDLL) -> None:
     records, end = replay.read_lines(replay.results_path())
     assert records
     assert len(records) == end
+    # Check the adapter against the native records as well as comparing serial and threads.
+    for record in records:
+        assert not replay.compare(record, oracle), record[:3]
     serial = [observe(record, oracle) for record in records]
 
     # The C library has no state; each call makes its own detail struct. ctypes releases
