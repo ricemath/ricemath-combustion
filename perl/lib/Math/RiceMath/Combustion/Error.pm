@@ -2,11 +2,12 @@ package Math::RiceMath::Combustion::Error;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp   qw(croak);
 use Symbol qw(qualify_to_ref);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 our @KINDS
     = qw(Ok InvalidInput OutOfRange NoSolution NoConvergence Singular NullPointer Panic UnknownError);
+
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
@@ -34,7 +35,7 @@ sub throw {
     croak bless \%fields, __PACKAGE__ . '::' . ( $KINDS[$kind] // 'UnknownError' );
 }
 
-for my $kind (@KINDS, 'LibraryNotFound') {
-    @{qualify_to_ref('ISA', __PACKAGE__ . '::' . $kind)} = (__PACKAGE__);
+for my $kind ( @KINDS, 'LibraryNotFound' ) {
+    @{ qualify_to_ref( 'ISA', __PACKAGE__ . '::' . $kind ) } = (__PACKAGE__);
 }
 1;
