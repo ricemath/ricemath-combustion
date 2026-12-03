@@ -20,7 +20,7 @@ def load() -> ct.CDLL:
     if not selected.is_file():
         message = f"Library not found: RICEMATH_COMBUSTION_LIB={selected}; default={default}"
         raise LibraryNotFoundError(message)
-    return ct.CDLL(str(selected))
+    return ct.CDLL(str(selected.resolve()))
 
 
 DETAIL = type(
@@ -144,6 +144,13 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
                 ]
                 + [ct.POINTER(DETAIL)],
             )
+PROTOTYPES = {
+    name + suffix: PROTOTYPES[name + suffix]
+    for row in LAYOUTS.split(";")
+    if row.strip()
+    for name in [row.split()[0]]
+    for suffix in ("", "_f32")
+}
 LIB = load()
 for name, (_, arguments) in PROTOTYPES.items():
     function = getattr(LIB, "rm_combustion_" + name)

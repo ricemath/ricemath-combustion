@@ -14,6 +14,6 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 __all__ = list(FUNCTIONS)
 __version__ = LIB.rm_combustion_version().decode()
 globals().update(FUNCTIONS)
-globals().update(RESULTS)
+globals().update({cls.__name__: cls for cls in RESULTS.values()})
 globals().update({cls.__name__: cls for cls in errors.ERRORS.values()})
 CombustionError = errors.CombustionError

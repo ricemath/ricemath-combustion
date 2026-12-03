@@ -70,7 +70,4 @@ def factory(name: str) -> object:
     return invoke
 
 
-FUNCTIONS = {
-    name: factory(name)
-    for name in [key for key in PROTOTYPES if key.removesuffix("_f32") in list(PROTOTYPES)[:17]]
-}
+FUNCTIONS = {name: factory(name) for name in list(PROTOTYPES)[:34]}
