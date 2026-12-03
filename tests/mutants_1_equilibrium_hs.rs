@@ -41,7 +41,7 @@ fn relaxed_retry_keeps_caller_tolerance() {
             RetrySpecies {
                 inner: Nasa7::new(1.0, 5.0, 9.0, c, c).unwrap(),
                 calls: core::cell::Cell::new(0),
-                fail,
+                fail: fail && offset == 0.0,
             }
         });
         let system = System::new(&species, &[1.0, 1.0], &[1.0]).unwrap();
