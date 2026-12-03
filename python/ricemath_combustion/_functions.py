@@ -35,13 +35,8 @@ def factory(name: str) -> object:
             if kind in {"p", "b", "t"} and key != "out"
         }
         result_kind = params[-1][1] if params[-1][0] == "out" else None
-        output = (
-            ct.c_size_t
-            if result_kind == "c"
-            else types["s"]
-            if result_kind == "b"
-            else types.get(result_kind, ct.c_int)
-        )()
+        outputs = {"c": ct.c_size_t, "b": types["s"]}
+        output = outputs.get(result_kind, types.get(result_kind, ct.c_int))()
         native = []
         for key, _ in params:
             if key == "out":
@@ -57,9 +52,8 @@ def factory(name: str) -> object:
                 bound[key][:] = buffers[key][:]
         check(code, detail)
         if result_kind in RESULTS:
-            return RESULTS[result_kind](
-                *(getattr(output, field) for field, _ in types[result_kind]._fields_),
-            )
+            values = (getattr(output, field) for field, _ in types[result_kind]._fields_)
+            return RESULTS[result_kind](*values)
         return output.value if result_kind else None
 
     invoke.__name__, invoke.__doc__ = name, f"Call Rust {name}; buffers update in place."

@@ -25,9 +25,21 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
-    command = "/usr/bin/env nice -n 10 cargo build --offline --locked -j2 --message-format=json"
-    build = subprocess.check_output(command.split())
-    libraries = {
+    build = subprocess.check_output(  # fmt: skip
+        [
+            "/usr/bin/env",
+            "nice",
+            "-n",
+            "10",
+            "cargo",
+            "build",
+            "--offline",
+            "--locked",
+            "-j2",
+            "--message-format=json",
+        ],
+    )
+    libraries = {  # fmt: skip
         item["target"]["name"]: path
         for item in map(json.loads, build.splitlines())
         if item.get("reason") == "compiler-artifact"
@@ -49,7 +61,7 @@ pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
 export!(eval64, f64); export!(eval32, f32);
 """)
     output = source.with_suffix(".so")
-    command = [
+    command = [  # fmt: skip
         "env",
         "nice",
         "-n",
@@ -58,14 +70,12 @@ export!(eval64, f64); export!(eval32, f32);
         str(source),
         "--edition=2021",
         "--crate-type=cdylib",
-        "--extern",
-        "ricemath_combustion=" + library,
-        "-L",
-        "dependency=" + str(Path(library).parent),
+        "--extern=ricemath_combustion=" + library,
         "-o",
         str(output),
+        "-Ldependency=" + str(Path(library).parent),
+        "-Ldependency=" + str(Path(libraries["libm"]).parent),
     ]
-    command += ["-Ldependency=" + str(Path(libraries["libm"]).parent)]
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")
@@ -143,12 +153,8 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
     """Given Rust inputs, when ctypes calls, then result bits or native diagnostics match."""
     name, label, args, result, status, field = row
     types = native.TYPES["_f32" if name.endswith("_f32") else ""]
-    arguments = decode(
-        name,
-        [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")],
-        types,
-        oracle,
-    )
+    inputs = [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
+    arguments = decode(name, inputs, types, oracle)
     if status:
         function_name = "rm_combustion_" + name
         original = getattr(native.LIB, function_name)
@@ -202,7 +208,7 @@ def test_package_contract() -> None:
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         pytest.fail("version mismatch")
     env = dict(os.environ, RICEMATH_COMBUSTION_LIB=str(ROOT / "target/nonexistent-library"))
-    result = subprocess.run(
+    result = subprocess.run(  # fmt: skip
         [sys.executable, "-c", "import ricemath_combustion"],
         env=env,
         capture_output=True,

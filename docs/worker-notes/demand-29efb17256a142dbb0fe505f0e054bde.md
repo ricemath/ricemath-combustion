@@ -5,3 +5,4 @@ Run focused Python validation and the repository gate; leave changes on disk for
 Inspected the package; pyright now passes after declaring stub metadata and correcting the ctypes pointer annotation. Reducing table and test setup duplication to meet the line budget next.
 Focused pytest passed 179 cases before the ABI reduction. Filesystem ENOSPC briefly blocked commands and writes; access recovered and budget reduction continues.
 Rebuilt the ABI registry with implicit slice lengths; all 179 focused cases pass and pyright is clean. Further compacting declarations and setup; no fixture or core source changed.
+Kept compact formatting for ABI data and compiler argument tables; the native-bit suite remains intact. Resolving the final lint and size checks before the full gate.
