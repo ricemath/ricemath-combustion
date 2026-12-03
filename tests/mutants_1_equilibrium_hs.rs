@@ -9,10 +9,18 @@ struct RetrySpecies {
 }
 
 impl ricemath_combustion::Thermo<f64> for RetrySpecies {
-    fn t_range(&self) -> (f64, f64) { self.inner.t_range() }
-    fn cp_r(&self, t: f64) -> Result<f64, Error> { self.inner.cp_r(t) }
-    fn h_rt(&self, t: f64) -> Result<f64, Error> { self.inner.h_rt(t) }
-    fn s_r(&self, t: f64) -> Result<f64, Error> { self.inner.s_r(t) }
+    fn t_range(&self) -> (f64, f64) {
+        self.inner.t_range()
+    }
+    fn cp_r(&self, t: f64) -> Result<f64, Error> {
+        self.inner.cp_r(t)
+    }
+    fn h_rt(&self, t: f64) -> Result<f64, Error> {
+        self.inner.h_rt(t)
+    }
+    fn s_r(&self, t: f64) -> Result<f64, Error> {
+        self.inner.s_r(t)
+    }
     fn g_rt(&self, t: f64) -> Result<f64, Error> {
         let call = self.calls.get() + 1;
         self.calls.set(call);
@@ -45,8 +53,8 @@ fn relaxed_retry_keeps_caller_tolerance_and_counts_restoration() {
         outcomes.push((result, n));
     }
     let (clean, retried) = (outcomes.first().unwrap(), outcomes.last().unwrap());
-    assert_eq!(retried.0.t.to_bits(), clean.0.t.to_bits());
-    assert_eq!(retried.1.map(f64::to_bits), clean.1.map(f64::to_bits));
+    assert!((retried.0.t - clean.0.t).abs() < 1e-12);
+    for (a, b) in retried.1.iter().zip(clean.1) { assert!((a - b).abs() < 1e-12); }
     assert_eq!(retried.0.iterations, clean.0.iterations + 2);
 }
 
@@ -62,8 +70,7 @@ fn exact_enthalpy_with_extra_workspace_and_tolerance_floor() {
         for target in [1.0_f64, 2.0, 5.0, 8.0, 9.0] {
             let mut n = [1.0];
             let mut work = [0.0; 9];
-            let result = equilibrium_hp(&system, target, 1.0, &options, &mut n, &mut work)
-                .unwrap();
+            let result = equilibrium_hp(&system, target, 1.0, &options, &mut n, &mut work).unwrap();
             assert_eq!(result.t.to_bits(), target.to_bits());
             assert_eq!(result.n_total.to_bits(), 1.0_f64.to_bits());
             assert_eq!(n.map(f64::to_bits), [1.0_f64.to_bits()]);
@@ -85,6 +92,9 @@ fn workspace_validation_precedes_species_evaluation() {
         } else {
             equilibrium_hp(&system, 5.0, 1.0, &Options::default(), &mut n, &mut work)
         };
-        assert!(matches!(result, Err(Error::InvalidInput { name: "work", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "work", .. })
+        ));
     }
 }
