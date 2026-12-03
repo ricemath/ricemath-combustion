@@ -1077,7 +1077,7 @@ mod tests {
     // Given a fixture row, a rocket export must return the core bits, reject bad input and null pointers.
     #[rustfmt::skip]
     macro_rules! rocket_tests {
-        ($m:ident, $t:ty, $cases:literal, $fg:ident, $fs:ident, $rf:ident, $cv:ident, $tc:ident, $ev:ident, $ar:ident, $pr:ident, $ma:ident, $ns:ident, $ms:ident, $rs:ident) => {
+        ($m:ident, $t:ty, $cases:literal, $shock:literal, $fg:ident, $fs:ident, $rf:ident, $cv:ident, $tc:ident, $ev:ident, $ar:ident, $pr:ident, $ma:ident, $ns:ident, $ms:ident, $rs:ident) => {
             mod $m {
                 use super::*;
                 use core::mem::{offset_of, size_of};
@@ -1149,7 +1149,8 @@ mod tests {
                     ok!($ma, rocket_gamma::mach_from_area_ratio(g, ar, true).unwrap(), (g, ar, 1), 1030);
                     ok!($ma, rocket_gamma::mach_from_area_ratio(g, ar, false).unwrap(), (g, ar, 0), 1030);
                     bad!($ma, (g, ar, 2), 769, "supersonic", "must be 0 or 1");
-                    let p = inputs("mach_from_shock_pressure_ratio", "gamma="); let (g, pr) = (one(p, "gamma="), one(p, "p2_p1="));
+                    let p = include_str!($shock).lines().find(|r| r.starts_with("mach_from_shock_pressure_ratio\t")).unwrap(); let mut c = p.split('\t');
+                    let (g, pr) = (c.nth(1).unwrap().parse::<F>().unwrap(), c.next().unwrap().parse::<F>().unwrap());
                     ok!($ms, rocket_gamma::mach_from_shock_pressure_ratio(g, pr).unwrap(), (g, pr), 774);
                     let want = rocket_gamma::normal_shock(g, m).unwrap().map(|v| u64::from(v.to_bits()));
                     let mut out = RmCombustionShock { mach: -1.0, p_ratio: -1.0, rho_ratio: -1.0, t_ratio: -1.0, p0_ratio: -1.0 }; let mut detail = RmCombustionErrorDetail::default();
