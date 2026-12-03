@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """C ABI mirrors and the single ordered prototype registry."""
 
 import ctypes as ct
@@ -36,7 +37,7 @@ DETAIL = type(
             ("found_value", ct.c_double),
             ("field", ct.c_char * 32),
             ("reason", ct.c_char * 128),
-        ]
+        ],
     },
 )
 LAYOUTS = """equilibrium_work_len elements:z species:z out:c ;
@@ -50,20 +51,20 @@ equilibrium_hp system:y h_r:s p_ratio:s options:o n:p n_len:z work:p work_len:z 
 equilibrium_sp system:y s_r:s p_ratio:s options:o n:p n_len:z work:p work_len:z out:e ;
 solve_dense n:z a:p a_len:z b:p b_len:z ;
 mixture_u_r thermo:t thermo_len:z n:p n_len:z t:s out:p ;
-flame_temperature_hp thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s products:p 
+flame_temperature_hp thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s products:p
  products_len:z out:p ;
-flame_temperature_uv thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s products:p 
+flame_temperature_uv thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s products:p
  products_len:z out:p ;
-explosion_pressure_ratio reactants:p reactants_len:z t_reactants:s products:p products_len:z 
+explosion_pressure_ratio reactants:p reactants_len:z t_reactants:s products:p products_len:z
  t_products:s out:p ;
-flame_temperature_hp_loss thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s 
+flame_temperature_hp_loss thermo:t thermo_len:z reactants:p reactants_len:z t_reactants:s
  products:p products_len:z heat_loss_r:s out:p ;
-preheat_temperature_hp thermo:t thermo_len:z reactants:p reactants_len:z products:p 
+preheat_temperature_hp thermo:t thermo_len:z reactants:p reactants_len:z products:p
  products_len:z t_flame:s out:p ;
 cj_detonation gamma:s q_rt:s out:d ;
 element_totals formula:p formula_len:z n:p n_len:z b:p b_len:z ;
 stoichiometric_ratio valence:p valence_len:z fuel:p fuel_len:z oxidizer:p oxidizer_len:z out:p ;
-equivalence_ratio valence:p valence_len:z fuel:p fuel_len:z oxidizer:p oxidizer_len:z ratio:s 
+equivalence_ratio valence:p valence_len:z fuel:p fuel_len:z oxidizer:p oxidizer_len:z ratio:s
  out:p ;
 reaction_h_r thermo:t thermo_len:z nu:p nu_len:z t:s out:p ;
 reaction_ln_kp thermo:t thermo_len:z nu:p nu_len:z t:s out:p ;
@@ -75,7 +76,7 @@ reverse_rate_constant kf:s ln_kc:s out:p ;
 rate_of_progress kf:s kr:s conc:p conc_len:z nu:p nu_len:z out:p ;
 frozen_gamma thermo:t thermo_len:z n:p n_len:z t:s out:p ;
 frozen_sound_speed thermo:t thermo_len:z n:p n_len:z molar_mass:p molar_mass_len:z t:s out:p ;
-rocket_frozen thermo:t thermo_len:z n:p n_len:z molar_mass:p molar_mass_len:z t_c:s pc_pe:s 
+rocket_frozen thermo:t thermo_len:z n:p n_len:z molar_mass:p molar_mass_len:z t_c:s pc_pe:s
  out:r ;
 characteristic_velocity gamma:s r_specific:s t_c:s out:p ;
 thrust_coefficient gamma:s pe_pc:s pa_pc:s area_ratio:s out:p ;
@@ -85,7 +86,7 @@ pressure_ratio_from_mach gamma:s mach:s out:p ;
 mach_from_area_ratio gamma:s area_ratio:s supersonic:i out:p ;
 normal_shock gamma:s mach:s out:h ;
 mach_from_shock_pressure_ratio gamma:s p2_p1:s out:p ;
-rocket_shifting system:y molar_mass:p molar_mass_len:z h_r:s pc_ratio:s pc_pe:s options:o n:p 
+rocket_shifting system:y molar_mass:p molar_mass_len:z h_r:s pc_ratio:s pc_pe:s options:o n:p
  n_len:z work:p work_len:z out:r ;"""
 TYPES = {}
 PROTOTYPES = {}
@@ -108,17 +109,19 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         (
             "r",
             "Rocket",
-            "t_chamber:s t_throat:s pt_pc:s t_exit:s velocity_exit:s "
-            "area_ratio:s cstar:s cf:s isp_vacuum:s",
+            (
+                "t_chamber:s t_throat:s pt_pc:s t_exit:s velocity_exit:s "
+                "area_ratio:s cstar:s cf:s isp_vacuum:s"
+            ),
         ),
         ("h", "Shock", "mach:s p_ratio:s rho_ratio:s t_ratio:s p0_ratio:s"),
         ("y", "System", "thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z"),
     ):
-        fields = [field.split(":") for field in fields.split()]
+        field_pairs = [field.split(":") for field in fields.split()]
         types[key] = type(
             name + suffix,
             (ct.Structure,),
-            {"_fields_": [(field, types[kind]) for field, kind in fields]},
+            {"_fields_": [(field, types[kind]) for field, kind in field_pairs]},
         )
         if key == "t":
             types[key] = ct.POINTER(types[key])
