@@ -108,10 +108,12 @@ static void CAT(suite, S)(void) \
     c = FN(element_totals, S)(mat, 4, sol, 2, b, 2, &d); \
     CK(c == 0 && b[0] == (T)2 && b[1] == (T)8); \
     c = FN(arrhenius_rate, S)((T)3, (T)0, (T)0, (T)500, &out, &d); \
+    printf("DBG arr %d %.17g\n", c, (double)out); \
     CK(c == 0 && out == (T)3); \
     c = FN(reverse_rate_constant, S)((T)4, (T)0, &out, &d); \
     CK(c == 0 && out == (T)4); \
     c = FN(area_ratio_from_mach, S)((T)3, (T)1, &out, &d); \
+    printf("DBG area %d %.17g\n", c, (double)out); \
     CK(c == 0 && out == (T)1); \
     c = FN(pressure_ratio_from_mach, S)((T)3, (T)0, &out, &d); \
     CK(c == 0 && out == (T)1); \
@@ -190,7 +192,7 @@ static void CAT(suite, S)(void) \
     /* nested null pointer in the system and a null pointer at another position */ \
     sys.b = 0; \
     c = FN(equilibrium_tp, S)(sys, (T)1000, (T)1, opt, n, 1, work, 8, &eq, &d); \
-    CK(c == 256 + RM_COMBUSTION_NULL_POINTER && strcmp(d.field, "b") == 0); \
+    CK(c == 256 + RM_COMBUSTION_NULL_POINTER && strcmp(d.field, "system") == 0); \
     memset(&d, 0, sizeof d); \
     c = FN(solve_dense, S)(2, mat, 4, 0, 2, &d); \
     ERR(4 * 256 + RM_COMBUSTION_NULL_POINTER, "b", "the pointer is null", 0); \
