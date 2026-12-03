@@ -6,3 +6,5 @@ Changed that assertion to a four-epsilon relative bound for log1p/exp rounding; 
 Gate reached C lint: Clang flagged the pre-existing monolithic macro complexity. Split checks into smaller functions without suppressions; checking lint next.
 Split layouts, values, errors, and pointer checks; focused smoke still passes 215 checks and clang-tidy reports no errors.
 Running the full gate again, then the required field-order mutation and missing-cc checks.
+Clang now passes; cppcheck required const arrays after the split. Added const where buffers are read-only; cppcheck passes.
+Full gate is running again; no production library or generated-header changes are needed.
