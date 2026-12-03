@@ -37,14 +37,14 @@ def factory(name: str) -> object:
         result_kind = params[-1][1] if params[-1][0] == "out" else ""
         outputs = {"c": ct.c_size_t, "b": types["s"]}
         output = outputs.get(result_kind, types.get(result_kind, ct.c_int))()
-        native = []
-        for key, _ in params:
-            if key == "out":
-                native.append(ct.byref(output))
-            elif key.endswith("_len"):
-                native.append(len(buffers[key.removesuffix("_len")]))
-            else:
-                native.append(buffers[key] if key in buffers else bound[key])
+        native = [
+            ct.byref(output)
+            if key == "out"
+            else len(buffers[key.removesuffix("_len")])
+            if key.endswith("_len")
+            else buffers.get(key, bound.get(key))
+            for key, _ in params
+        ]
         detail = DETAIL()
         code = getattr(LIB, "rm_combustion_" + name)(*native, ct.byref(detail))
         for key, kind in params:
