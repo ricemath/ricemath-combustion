@@ -1,4 +1,4 @@
-35 previously missed; counts pending the selected mutation runs.
+35 previously missed; 23 killed by this row; 12 equivalent.
 
 Only test modules and the mutation integration test are changed. Locations below
 refer to the task's original lines; Mach inversion checks now occur at 341 and 348.
@@ -55,3 +55,33 @@ The separate four-case Mach probe also reported `rocket_gamma.rs:349`, `*` to
 `+`, as missed when running only this integration test; that probe omits the
 existing `tests/rocket_gamma.rs::area_round_trips_and_sonic_limit` coverage and
 does not establish equivalence of the multiplication mutation.
+
+## Coverage and verification
+
+| Caught locations from the original list | Regression |
+|---|---|
+| equilibrium_tp:184 | `trace_at_threshold_uses_weighted_convergence_size` checks the two-step convergence boundary. |
+| step_factor:285,297 | `trace_growth_is_limited_but_decline_is_full` and `full_step_and_total_limit_boundaries` check trace equality and the full-step flag at magnitude two. |
+| step_factor:290 (`-` to `/`, `>` to `<` or `==`), 291 (three mutations), 292 (`<` to `==` or `>`) | `trace_growth_is_limited_but_decline_is_full` checks exact half-step factors, decline and zero growth. |
+| float:141,202 | `nan_flags_reject_finite_values_and_infinities` checks both types, signed zeros and infinities. |
+| rocket_frozen:208 | `unity_chamber_exit_pressure_has_the_input_error` checks the exact error at pressure ratio one. |
+| mach_from_area_ratio:328 (now 341) | `mach_search_requires_a_strict_bracket_at_its_limit` checks the final endpoint status. |
+| solver:60 | `nonfinite_endpoint_is_rejected_before_iteration` checks the error and exactly two evaluations. |
+| solver:92 (`>` to `<` or `==`) | `bracket_width_uses_larger_endpoint_magnitude` checks both signs and exactly three evaluations at the width boundary. |
+| common_range:56 (`>` to `<` or `==`), 59 (`<` to `>` or `==`), 63 | `intersection_selects_inner_bounds_and_rejects_touching_ranges` checks both orders, equal ranges, touching ranges and an empty set. |
+
+The focused replay completed with 21 caught and the 12 equivalent survivors
+above; its iteration filter reused prior caught cases. Together with the separate
+Mach probe, these runs cover all 35 missed cases and all five timeout cases.
+The extra caught cases include the existing exact square-root unit test for the
+former timeout at `float:174`. All new tests finish below 0.1 seconds per suite.
+
+The six-file command finds 580 current mutants, beyond the original task list.
+Its first sweep was interrupted after 28 caught cases to prioritize the listed
+cases. A final broad sweep is recorded separately from the completed focused
+coverage; a partial broad sweep is not evidence that all 580 were checked.
+
+`tools/gate.sh` exits zero with final line `GATE GREEN`, using writable cache and
+temporary directories under `target/`. The initial attempts exposed a full
+system temporary filesystem and a read-only staticcheck cache; no project
+configuration was changed to work around those environment restrictions.

@@ -24,3 +24,4 @@ Focused sweep identified another equivalent: 2 + 2 + 1 and 2 * 2 + 1 are exactly
 - 2026-12-03T11:50:59Z launcher: no commit for 60 s; 943 s elapsed. Files changed so far: docs/mutants/2-equilibrium-tp-thermo.md, docs/worker-notes/demand-eb3d4c259f6e43eda10f2a6b63c0f30c.md, src/rocket_frozen.rs, tests/mutants_2_equilibrium_tp_thermo.rs.
 Step predicate subtraction-to-addition is also equivalent: every differing trace cap is dominated by the total-step limiter; added the algebraic reason.
 Focused replay completed: 21 caught and 12 equivalent survivors, with prior caught cases and the Mach probe covering the rest; gate exits 0 with GATE GREEN.
+Finalized original-list counts: 23 killed and 12 equivalent; all five former timeouts caught. Starting bounded final broad replay, followed by the required gate.
