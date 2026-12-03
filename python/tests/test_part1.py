@@ -57,7 +57,7 @@ export!(eval64, f64); export!(eval32, f32);
         "-Ldependency=" + str(Path(libraries["libm"]).parent),
     ]
     # fmt: on
-    _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
+    _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, os.environ.copy()), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")
     return ct.CDLL(str(output))
@@ -188,7 +188,7 @@ def test_package_contract() -> None:
             pytest.fail(name)
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         pytest.fail("version mismatch")
-    env = dict(os.environ, RICEMATH_COMBUSTION_LIB=str(ROOT / "target/nonexistent-library"))
+    env = os.environ | {"RICEMATH_COMBUSTION_LIB": str(ROOT / "target/nonexistent-library")}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_combustion"],
         env=env,
