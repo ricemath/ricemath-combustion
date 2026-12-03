@@ -17,3 +17,5 @@ Missing-cc smoke-step check: forced compiler lookup failure; the unchanged gate 
 Verified the missing-cc smoke step prints SKIPPED and exits successfully; full gate with a writable lint cache remains in progress.
 Gate passed Go staticcheck and golangci-lint (0 issues); Go race tests and benchmarks are running.
 Go race tests and benchmarks passed; gate is completing cross-platform builds before the final C library checks.
+Complete: XDG_CACHE_HOME=/tmp/combust-c-smoke-cache nice -n 10 tools/gate.sh exited 0; its last line was GATE GREEN and final smoke output was checks: 215.
+Final evidence: all 83 exports called, sanitizer and C lint checks pass, field-order mutation detected and restored, missing-cc smoke branch skips successfully. No production library changes remain.
