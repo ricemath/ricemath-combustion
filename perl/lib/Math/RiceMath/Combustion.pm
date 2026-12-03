@@ -53,11 +53,10 @@ Math::RiceMath::Combustion - Ideal-gas combustion thermochemistry through the C 
 =head1 DESCRIPTION
 
 Positional arguments use array references for slices and hashes for system/options.
-Mutable arrays update even on errors; returns are scalars, struct hashes or void
-(solve_dense). The _f32 twins use single precision. Thermo is an array of hashes:
-ctx (optional), t_low, t_high, eval. The callback (ctx, kind, t) returns cp/R,
-h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die. System has thermo, formula,
-b; options has tol, max_iter. Keep buffers disjoint. No species data is included.
+Mutable arrays update even on errors; returns are scalars, struct hashes or void (solve_dense).
+The _f32 twins use single precision. Thermo hashes have ctx (optional), t_low, t_high, eval.
+The callback (ctx, kind, t) returns cp/R, h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die.
+System has thermo, formula, b; options has tol, max_iter. Keep buffers disjoint. No species data.
 RICEMATH_COMBUSTION_LIB overrides the target/release library under the repository.
 
 =head1 FUNCTIONS

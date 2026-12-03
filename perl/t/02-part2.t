@@ -10,6 +10,7 @@ use FFI::Platypus;
 use File::Temp     qw(tempdir);
 use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
+
 # Exact hex results below are read from one run of the Rust core, not oracle tolerances.
 my $dir = tempdir( CLEANUP => 1 );
 open my $source, '>', "$dir/species.rs";
@@ -17,14 +18,14 @@ print {$source} <DATA>;
 close $source;
 open my $build, '-|', 'nice', '-n', '10', 'cargo', 'build', '--offline', '--locked', '-j', '2',
     '--message-format=json';
-my @build_rows = <$build>;
-close $build;
 my %libs;
-for my $line (@build_rows) {
+
+while ( my $line = <$build> ) {
     my $item = decode_json($line);
     next if $item->{reason} ne 'compiler-artifact';
     ( $libs{ $item->{target}{name} } ) = grep {/\.rlib$/xms} @{ $item->{filenames} };
 }
+close $build;
 my $library = $libs{ricemath_combustion};
 my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
 push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
@@ -32,6 +33,7 @@ push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm} );
 is( system( @command, '-o', "$dir/species.so" ), 0, 'Rust callbacks built' );
 my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
 my %evals;
+
 for my $p (qw(f32 f64)) {
     my $type = $p eq 'f32' ? 'float' : 'double';
     $evals{$p}
@@ -39,6 +41,7 @@ for my $p (qw(f32 f64)) {
 }
 sub take { my ( $values, $n ) = @_; return splice @{$values}, 0, $n; }
 sub listed { my ($values) = @_; return [ take( $values, shift @{$values} ) ]; }
+
 sub decode {
     my ( $keys, $values, $precision, $name ) = @_;
     my @args;
@@ -78,11 +81,10 @@ sub decode {
     return @args;
 }
 open my $rows, '<', $ENV{RICEMATH_COMBUSTION_RESULTS} // 'target/perl/fixture_results.tsv';
-my @rows = <$rows>;
-close $rows;
 my %table
     = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
+
 sub replay {
     my ($line) = @_;
     chomp $line;
@@ -96,6 +98,7 @@ sub replay {
     splice @keys, 0, 2;
     my @args = decode( \@keys, \@values, $precision, $name );
     my $call = Math::RiceMath::Combustion->can($full);
+
     if ($kind) {
         my $error = dies { $call->(@args); };
         my $class = 'Math::RiceMath::Combustion::Error::'
@@ -120,7 +123,8 @@ sub replay {
     $seen{$full}{$input} = 1;
     return;
 }
-replay($_) for @rows;
+replay($_) while <$rows>;
+close $rows;
 for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
     is( scalar keys %{ $seen{$full} // {} }, 2, "$full two distinct inputs" );
 }
