@@ -467,21 +467,30 @@ mod tests {
     #[rustfmt::skip]
     macro_rules! group_tests {
         ($d:tt, $test:ident, $t:ty, $fixture:literal, $len:ident, $cp:ident, $h:ident, $s:ident, $th:ident, $ts:ident, $tp:ident, $hp:ident, $sp:ident) => {
-            #[test]
-            fn $test() {
+            mod $test {
+                use super::*;
                 use ricemath_combustion::{Nasa7, Thermo, System, Options};
                 use core::mem::{size_of, offset_of};
-                unsafe extern "C" fn eval(ctx: *mut core::ffi::c_void, kind: i32, t: $t) -> $t {
-                    // SAFETY: test descriptors point to live NASA7 values.
-                    let species = unsafe { &*ctx.cast::<Nasa7<$t>>() };
-                    match kind { 0 => species.cp_r(t), 1 => species.h_rt(t), 2 => species.s_r(t), _ => species.g_rt(t) }.unwrap()
-                }
+                fn species() -> std::vec::Vec<Nasa7<$t>> {
                 let species: std::vec::Vec<_> = include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(6).map(|r| {
                     let mut cols = r.split('\t'); let bounds = cols.nth(4).unwrap().split(',').map(|x| x.parse::<$t>().unwrap()).collect::<std::vec::Vec<_>>();
                     let mut coefficients = cols.next().unwrap().split('|').map(|v| v.split(',').map(|x| x.parse::<$t>().unwrap()).collect::<std::vec::Vec<_>>().try_into().unwrap());
                     let mut b = bounds.into_iter(); Nasa7::new(b.next().unwrap(), b.next().unwrap(), b.next().unwrap(), coefficients.next().unwrap(), coefficients.next().unwrap()).unwrap()
                 }).collect();
+                    species
+                }
+                fn thermo(species: &[Nasa7<$t>]) -> std::vec::Vec<RmCombustionThermo<$t>> {
+                unsafe extern "C" fn eval(ctx: *mut core::ffi::c_void, kind: i32, t: $t) -> $t {
+                    // SAFETY: test descriptors point to live NASA7 values.
+                    let species = unsafe { &*ctx.cast::<Nasa7<$t>>() };
+                    match kind { 0 => species.cp_r(t), 1 => species.h_rt(t), 2 => species.s_r(t), _ => species.g_rt(t) }.unwrap()
+                }
                 let thermo: std::vec::Vec<_> = species.iter().map(|v| { let (t_low,t_high) = v.t_range(); RmCombustionThermo { ctx: core::ptr::from_ref(v).cast_mut().cast(), t_low, t_high, eval: Some(eval) } }).collect();
+                    thermo
+                }
+                #[test]
+                fn mixture() {
+                    let species = species(); let thermo = thermo(&species);
                 let rows = include_str!($fixture);
                 let row = rows.lines().find(|r| r.starts_with("mixture_cp_r\t")).unwrap();
                 let input = row.split('\t').nth(3).unwrap();
@@ -522,6 +531,12 @@ mod tests {
                 // SAFETY: optional detail can be null.
                 assert_eq!(unsafe { $cp(thermo.as_ptr(), thermo.len(), n.as_ptr(), n.len(), 0.0, &raw mut out, core::ptr::null_mut()) }, code);
                 assert_eq!(out.to_bits(), before.to_bits());
+                }
+                #[test]
+                fn equilibrium() {
+                    let species = species(); let thermo = thermo(&species); let mut detail = RmCombustionErrorDetail::default();
+                let rows = include_str!($fixture);
+                let eqvalue = |function: &str, key| rows.lines().find(|r| r.split('\t').next() == Some(function)).unwrap().split('\t').nth(3).unwrap().split(';').find_map(|p| p.strip_prefix(key)).unwrap().parse::<$t>().unwrap();
                 let mut length = 0;
                 // SAFETY: output points to a writable usize.
                 assert_eq!(unsafe { $len(2, species.len(), &raw mut length, &raw mut detail) }, 0);
@@ -572,6 +587,7 @@ mod tests {
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, t), 0); assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, n_total), size_of::<$t>());
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, iterations), 2 * size_of::<$t>());
                 assert_eq!(size_of::<RmCombustionEquilibrium<$t>>(), if size_of::<$t>() == 8 { 24 } else { 12 });
+                }
             }
         };
     }
