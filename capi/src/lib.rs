@@ -179,6 +179,9 @@ macro_rules! abi {
     (count, $t:ty) => { *mut usize };
     (size, $t:ty) => { usize };
     (buffer, $t:ty) => { *mut $t };
+    (flag, $t:ty) => { i32 };
+    (rocket, $t:ty) => { *mut RmCombustionRocket<$t> };
+    (shock, $t:ty) => { *mut RmCombustionShock<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -186,6 +189,7 @@ macro_rules! null {
     ($p:ident, options) => { false };
     ($p:ident, system) => { $p.thermo.is_null() || $p.formula.is_null() || $p.b.is_null() };
     ($p:ident, size) => { false };
+    ($p:ident, flag) => { false };
     ($p:ident, $kind:ident) => { $p.is_null() };
 }
 #[rustfmt::skip]
@@ -510,6 +514,23 @@ macro_rules! bridge {
         }
         call
     }};
+    ($(#[$attr:meta])* $core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
+        $(#[$attr])*
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionRocket<T>) -> Result<(), Error> {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            // SAFETY: checked non-null output, writable and disjoint by contract.
+            unsafe { store($core($($first),*), out) }
+        }
+        call
+    }};
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), sh) => {{
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionShock<T>) -> Result<(), Error> {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            // SAFETY: checked non-null output, writable and disjoint by contract.
+            unsafe { store($core($($first),*), out) }
+        }
+        call
+    }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), det) => {{
         unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionDetonation<T>) -> Result<(), Error> {
             $(let $first = arg!($kind $first $($rest)*);)*
@@ -610,7 +631,7 @@ unsafe fn mach_area<T: Float>(gamma: T, area_ratio: T, supersonic: i32, out: *mu
     // SAFETY: checked non-null output, writable and disjoint by contract.
     unsafe { store(ricemath_combustion::rocket_gamma::mach_from_area_ratio(gamma, area_ratio, branch), out) }
 }
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a result output")]
 unsafe fn shifting<T: Float>(system: RmCombustionSystem<T>, molar_mass: *const T, molar_mass_len: usize, h_r: T, pc_ratio: T, pc_pe: T, options: RmCombustionOptions<T>, n: *mut T, n_len: usize, work: *mut T, work_len: usize, out: *mut RmCombustionRocket<T>) -> Result<(), Error> {
     // SAFETY: checked descriptor buffer with caller-guaranteed length.
     let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
