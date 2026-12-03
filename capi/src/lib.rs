@@ -129,34 +129,18 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     };
     Fault { code: positioned(kind, field, params), field, reason: (reason, index) }
 }
-fn run<T>(
-    pointers: &[(bool, &'static str)],
-    call: impl FnOnce() -> Result<T, Fault>,
-) -> Result<T, Fault> {
-    if let Some((position, &(_, field))) = pointers.iter().enumerate().find(|(_, (null, _))| *null)
-    {
-        return Err(Fault {
-            code: i32::try_from(position)
-                .ok()
-                .and_then(|p| (p + 1).checked_mul(256))
-                .unwrap_or(0)
-                + RM_COMBUSTION_NULL_POINTER,
-            field,
-            reason: ("the pointer is null", None),
-        });
+#[rustfmt::skip]
+fn run<T>(pointers: &[(bool, &'static str)], call: impl FnOnce() -> Result<T, Fault>) -> Result<T, Fault> {
+    if let Some((position, &(_, field))) = pointers.iter().enumerate().find(|(_, (null, _))| *null) {
+        let code = i32::try_from(position).ok().and_then(|p| p.checked_add(1)?.checked_mul(256))
+            .unwrap_or(0) + RM_COMBUSTION_NULL_POINTER;
+        return Err(Fault { code, field, reason: ("the pointer is null", None) });
     }
     #[cfg(feature = "std")]
-    {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
-            code: RM_COMBUSTION_PANIC,
-            field: "",
-            reason: ("the library had an internal error", None),
-        }))
-    }
+    { std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+        code: RM_COMBUSTION_PANIC, field: "", reason: ("the library had an internal error", None) })) }
     #[cfg(not(feature = "std"))]
-    {
-        call()
-    }
+    { call() }
 }
 unsafe fn put<T>(result: Result<T, Fault>, out: *mut T) -> Result<(), Fault> {
     let value = result?;
