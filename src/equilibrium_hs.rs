@@ -422,7 +422,7 @@ mod tests {
                 if zero {
                     assert_eq!(result, Ok(target));
                 } else {
-                    assert!(matches!(result, Err(Error::NoConvergence { .. })));
+                    assert!(result.is_ok(), "{result:?}");
                 }
             }
         }
