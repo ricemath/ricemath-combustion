@@ -6,10 +6,9 @@
 int main(void) {
     double a[] = {2.0, 0.0, 0.0, 4.0};
     double b[] = {6.0, 8.0};
-    const double formula[] = {2.0, 1.0};
     const double n[] = {1.0, 2.0};
     const double products[] = {2.0, 2.0};
-    double total = 0.0;
+    size_t work_len = 0;
     double out = 0.0;
     float rate = 0.0F;
     RmCombustionErrorDetail detail = {0};
@@ -19,10 +18,10 @@ int main(void) {
         return EXIT_FAILURE;
     }
     printf("solve_dense = %.15g, %.15g\n", b[0], b[1]);
-    if (rm_combustion_element_totals(formula, 2, n, 2, &total, 1, &detail) != 0) {
+    if (rm_combustion_equilibrium_work_len(1, 2, &work_len, &detail) != 0) {
         return EXIT_FAILURE;
     }
-    printf("element_totals = %.15g\n", total);
+    printf("equilibrium_work_len = %zu\n", work_len);
     if (rm_combustion_explosion_pressure_ratio(n, 2, 300.0, products, 2, 1200.0, &out, &detail) != 0) {
         return EXIT_FAILURE;
     }

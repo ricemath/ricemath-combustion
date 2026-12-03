@@ -169,7 +169,7 @@ pointer receiving the result. The three helper rows denote one function each.
 | `rm_combustion_explosion_pressure_ratio` | `reactants, reactants_len, t_reactants, products, products_len, t_products, out, detail` | `out`: scalar | `flame::explosion_pressure_ratio` |
 | `rm_combustion_flame_temperature_hp_loss` | `thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, heat_loss_r, out, detail` | `out`: scalar | `flame::flame_temperature_hp_loss` |
 | `rm_combustion_preheat_temperature_hp` | `thermo, thermo_len, reactants, reactants_len, products, products_len, t_flame, out, detail` | `out`: scalar | `flame::preheat_temperature_hp` |
-| `rm_combustion_cj_detonation` | `gamma, q_rt, out, detail` | `out`: detonation | `detonation::cj_detonation` |
+| `rm_combustion_cj_detonation` | `gamma, q_rt, out, detail` | `out`: detonation | `flame::cj_detonation` |
 | `rm_combustion_element_totals` | `formula, formula_len, n, n_len, b, b_len, detail` | `b` element totals | `reaction::element_totals` |
 | `rm_combustion_stoichiometric_ratio` | `valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, out, detail` | `out`: scalar | `reaction::stoichiometric_ratio` |
 | `rm_combustion_equivalence_ratio` | `valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, ratio, out, detail` | `out`: scalar | `reaction::equivalence_ratio` |
@@ -178,9 +178,9 @@ pointer receiving the result. The three helper rows denote one function each.
 | `rm_combustion_reaction_s_r` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_s_r` |
 | `rm_combustion_reaction_cp_r` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_cp_r` |
 | `rm_combustion_reaction_ln_kc` | `thermo, thermo_len, nu, nu_len, t, p_ref, out, detail` | `out`: scalar | `reaction::reaction_ln_kc` |
-| `rm_combustion_arrhenius_rate` | `a, b, ea_r, t, out, detail` | `out`: scalar | `kinetics::arrhenius_rate` |
-| `rm_combustion_reverse_rate_constant` | `kf, ln_kc, out, detail` | `out`: scalar | `kinetics::reverse_rate_constant` |
-| `rm_combustion_rate_of_progress` | `kf, kr, conc, conc_len, nu, nu_len, out, detail` | `out`: scalar | `kinetics::rate_of_progress` |
+| `rm_combustion_arrhenius_rate` | `a, b, ea_r, t, out, detail` | `out`: scalar | `reaction::arrhenius_rate` |
+| `rm_combustion_reverse_rate_constant` | `kf, ln_kc, out, detail` | `out`: scalar | `reaction::reverse_rate_constant` |
+| `rm_combustion_rate_of_progress` | `kf, kr, conc, conc_len, nu, nu_len, out, detail` | `out`: scalar | `reaction::rate_of_progress` |
 | `rm_combustion_frozen_gamma` | `thermo, thermo_len, n, n_len, t, out, detail` | `out`: scalar | `rocket_frozen::frozen_gamma` |
 | `rm_combustion_frozen_sound_speed` | `thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t, out, detail` | `out`: scalar | `rocket_frozen::frozen_sound_speed` |
 | `rm_combustion_rocket_frozen` | `thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t_c, pc_pe, out, detail` | `out`: rocket | `rocket_frozen::rocket_frozen` |
@@ -201,11 +201,17 @@ pointer receiving the result. The three helper rows denote one function each.
 
 [`capi/examples/example.c`](../capi/examples/example.c) is a C99 program using
 only the standard C library and this API. It checks each successful return,
-prints five computations from different modules (`%.15g`, or `%.6g` for float),
+prints five computations from different modules (`%.15g`, `%.6g` for float, and `%zu` for the workspace count),
 and deliberately passes an invalid gamma to demonstrate diagnostics.
 The gate builds it against both static and shared libraries and compares each
 output byte-for-byte with the block below. No oracle fixture values are embedded.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+solve_dense = 3, 2
+equilibrium_work_len = 10
+explosion_pressure_ratio = 5.33333333333333
+characteristic_velocity = 1355.13104901334
+arrhenius_rate_f32 = 8.10358e+06
+error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
 ```
