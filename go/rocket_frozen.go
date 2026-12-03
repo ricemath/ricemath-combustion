@@ -40,7 +40,7 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 	}
 	lo, hi, ok := commonRange(thermo)
 	if !ok {
-		return result, &OutOfRangeError{"t_c"}
+		return result, &OutOfRangeError{Name: "t_c"}
 	}
 	if err := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); err != nil {
 		return result, err
@@ -71,7 +71,7 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 	}
 	pe := 1 / pcPe
 	if pe >= pt {
-		return result, &InvalidInputError{"pc_pe", "the exit pressure must be below the throat"}
+		return result, &InvalidInputError{Name: "pc_pe", Reason: "the exit pressure must be below the throat"}
 	}
 	tt, ut, err := state(pt)
 	if err != nil {
