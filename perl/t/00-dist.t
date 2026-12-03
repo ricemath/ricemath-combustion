@@ -50,10 +50,12 @@ pass('Math::RiceMath::Combustion loads');
 is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
 is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
 
-my $gate = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
-my ($lint_check) = $gate =~ /step[ ]"Perl:[ ]perlcritic[^\n]*\n(.*?)step[ ]"Perl:[ ]perltidy/s;
-ok( defined $lint_check, 'Gate contains the Perl exception check' );
-my $exception = '## ' . 'no critic';
+my $gate  = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
+my $start = index $gate, "\nperl -ne '";
+my $end   = index $gate, 'step "Perl: perltidy', $start;
+ok( $start >= 0 && $end > $start, 'Gate contains the Perl exception check' );
+my $lint_check = substr $gate, $start, $end - $start;
+my $exception  = '## ' . 'no critic';
 for my $case (
     [ 'use strict;',                              0, 'No exception' ],
     [ "$exception (Policy::Name) -- needed here", 0, 'Named policy and reason' ],
