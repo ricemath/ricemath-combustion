@@ -133,7 +133,6 @@ my $error  = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] );
 my @detail = map { $error->$_ } qw(status field expected found index);
 is( \@detail, [ 513, 'a', (undef) x 3 ], 'C shape detail and unset numbers' );
 done_testing();
-1;
 __DATA__
 use ricemath_combustion::{Nasa7, Thermo};
 macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle] pub extern "C" fn $name(k:i32,t:$t,lo:$t,mid:$t,hi:$t,
