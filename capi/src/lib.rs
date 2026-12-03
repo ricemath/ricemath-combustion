@@ -243,7 +243,9 @@ pub struct RmCombustionThermo<T> {
     /// Required callback returning the requested dimensionless species property.
     pub eval: Option<unsafe extern "C" fn(*mut core::ffi::c_void, i32, T) -> T>,
 }
-impl<T: Float> RmCombustionThermo<T> {
+#[repr(transparent)]
+struct Callback<T>(RmCombustionThermo<T>);
+impl<T: Float> Callback<T> {
     fn evaluate(&self, kind: i32, t: T) -> Result<T, Error> {
         if !(t.is_finite() && t > T::ZERO) {
             return Err(Error::InvalidInput {
@@ -251,32 +253,32 @@ impl<T: Float> RmCombustionThermo<T> {
                 reason: "must be finite and greater than 0",
             });
         }
-        if t < self.t_low || t > self.t_high {
+        if t < self.0.t_low || t > self.0.t_high {
             return Err(Error::OutOfRange { name: "t" });
         }
-        let eval = self.eval.ok_or(Error::InvalidInput {
+        let eval = self.0.eval.ok_or(Error::InvalidInput {
             name: "thermo",
             reason: "callback must not be null",
         })?;
         // SAFETY: the C caller guarantees callback and context validity for this call.
-        Ok(unsafe { eval(self.ctx, kind, t) })
+        Ok(unsafe { eval(self.0.ctx, kind, t) })
     }
 }
-impl<T: Float> Thermo<T> for RmCombustionThermo<T> {
+impl<T: Float> Thermo<T> for Callback<T> {
     fn t_range(&self) -> (T, T) {
-        (self.t_low, self.t_high)
+        (self.0.t_low, self.0.t_high)
     }
     fn cp_r(&self, t: T) -> Result<T, Error> {
-        self.evaluate(0, t)
+        self.0.evaluate(0, t)
     }
     fn h_rt(&self, t: T) -> Result<T, Error> {
-        self.evaluate(1, t)
+        self.0.evaluate(1, t)
     }
     fn s_r(&self, t: T) -> Result<T, Error> {
-        self.evaluate(2, t)
+        self.0.evaluate(2, t)
     }
     fn g_rt(&self, t: T) -> Result<T, Error> {
-        self.evaluate(3, t)
+        self.0.evaluate(3, t)
     }
 }
 /// C system view; all three pointer/length pairs must be valid and non-null.
@@ -338,7 +340,7 @@ macro_rules! mixture_export {
     ($helper:ident, $core:ident, ($($v:ident),*)) => {
         unsafe fn $helper<T: Float>(thermo: *const RmCombustionThermo<T>, thermo_len: usize, n: *const T, n_len: usize, $($v:T,)* out: *mut T) -> Result<(),Error> {
             // SAFETY: checked non-null pointer and caller-guaranteed descriptor buffer.
-            let thermo = unsafe { input(thermo,thermo_len) };
+            let thermo = unsafe { input(thermo.cast::<Callback<T>>(),thermo_len) };
             // SAFETY: checked non-null pointer and caller-guaranteed mole buffer.
             let n = unsafe { input(n,n_len) };
             let value = ricemath_combustion::$core(thermo,n,$($v),*)?;
@@ -358,7 +360,7 @@ macro_rules! equilibrium_export {
     ($helper:ident, $core:ident, $target:ident) => {
         unsafe fn $helper<T: Float>(system: RmCombustionSystem<T>, $target:T, p_ratio:T, options: RmCombustionOptions<T>, n:(*mut T,usize), work:(*mut T,usize), out:*mut RmCombustionEquilibrium<T>) -> Result<(),Error> {
             // SAFETY: all nested pointers were checked; caller guarantees their lengths.
-            let thermo = unsafe { input(system.thermo,system.thermo_len) };
+            let thermo = unsafe { input(system.thermo.cast::<Callback<T>>(),system.thermo_len) };
             // SAFETY: checked formula pointer with caller-guaranteed length.
             let formula = unsafe { input(system.formula,system.formula_len) };
             // SAFETY: checked totals pointer with caller-guaranteed length.
@@ -518,13 +520,24 @@ mod tests {
                 // SAFETY: output points to a writable usize.
                 assert_eq!(unsafe { $len(2, species.len(), &raw mut length, &raw mut detail) }, 0);
                 assert_eq!(length, ricemath_combustion::equilibrium_work_len(2, species.len()));
-                let formula = [2.0,0.0,2.0,1.0,1.0,0.0,0.0,2.0,1.0,1.0,0.0,1.0]; let b = [2.0,1.0];
+                // SAFETY: null output is rejected before use.
+                assert_eq!(unsafe { $len(2, species.len(), core::ptr::null_mut(), &raw mut detail) }, 774);
+                assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                let before = length;
+                // SAFETY: writable output; overflow must leave it unchanged.
+                assert_eq!(unsafe { $len(usize::MAX, species.len(), &raw mut length, &raw mut detail) }, 257);
+                assert_eq!(detail.field, text("elements")); assert_eq!(detail.reason, text("workspace dimensions overflow"));
+                // SAFETY: optional detail can be null.
+                assert_eq!(unsafe { $len(usize::MAX, species.len(), &raw mut length, core::ptr::null_mut()) }, 257);
+                assert_eq!(length, before);
+                let eqvalue = |function: &str, key| rows.lines().find(|r| r.split('\t').next() == Some(function)).unwrap().split('\t').nth(3).unwrap().split(';').find_map(|p| p.strip_prefix(key)).unwrap().parse::<$t>().unwrap();
+                let eqrow = rows.lines().find(|r| r.starts_with("equilibrium_tp\t")).unwrap().split('\t').nth(3).unwrap();
+                let b: std::vec::Vec<$t> = eqrow.split(';').find_map(|p| p.strip_prefix("b=")).unwrap().split(',').map(|v| v.parse().unwrap()).collect();
+                let formula: std::vec::Vec<$t> = ["X", "Y"].into_iter().flat_map(|element| include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(6).map(move |r| r.split('\t').nth(2).unwrap().split(',').find_map(|v| v.strip_prefix(element).and_then(|v| v.strip_prefix(':'))).map_or(0.0, |v| v.parse().unwrap()))).collect();
                 let system = System::new(&species, &formula, &b).unwrap();
                 let csystem = RmCombustionSystem { thermo: thermo.as_ptr(), thermo_len: thermo.len(), formula: formula.as_ptr(), formula_len: formula.len(), b: b.as_ptr(), b_len: b.len() };
                 let options = Options::<$t>::default(); let coptions = RmCombustionOptions { tol: options.tol, max_iter: options.max_iter };
-                let mut expected_n = std::vec![0.0; species.len()]; let mut work = std::vec![0.0; length];
-                let state = ricemath_combustion::equilibrium_tp(&system, 3000.0, 1.0, &options, &mut expected_n, &mut work).unwrap();
-                let h = ricemath_combustion::mixture_h_r(&species, &expected_n, state.t).unwrap(); let entropy = ricemath_combustion::mixture_s_r(&species, &expected_n, state.t, 1.0).unwrap();
+                let work = std::vec![0.0; length];
                 macro_rules! equilibrium { ($d call:ident, $d core:ident, $d target:expr) => {
                     let mut cn = std::vec![0.0; species.len()]; let mut cw = work.clone(); let mut nn = cn.clone(); let mut ww = cw.clone();
                     let expected = ricemath_combustion::$d core(&system, $d target, 1.0, &options, &mut nn, &mut ww).unwrap();
@@ -544,7 +557,7 @@ mod tests {
                     assert_eq!(unsafe { $d call(csystem, $d target, 0.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, core::ptr::null_mut()) }, code);
                     assert_eq!(out, before); assert_eq!(cn, before_n);
                 }; }
-                equilibrium!($tp, equilibrium_tp, 3000.0); equilibrium!($hp, equilibrium_hp, h); equilibrium!($sp, equilibrium_sp, entropy);
+                equilibrium!($tp, equilibrium_tp, eqvalue("equilibrium_tp", "t=")); equilibrium!($hp, equilibrium_hp, eqvalue("equilibrium_hp", "h_r=")); equilibrium!($sp, equilibrium_sp, eqvalue("equilibrium_sp", "s_r="));
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, t), 0); assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, n_total), size_of::<$t>());
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, iterations), 2 * size_of::<$t>());
                 assert_eq!(size_of::<RmCombustionEquilibrium<$t>>(), if size_of::<$t>() == 8 { 24 } else { 12 });
