@@ -10,3 +10,4 @@ Clang now passes; cppcheck required const arrays after the split. Added const wh
 Full gate is running again; no production library or generated-header changes are needed.
 Confirmed smoke calls all 83 exported declarations; source stays below 400 lines. Gate has passed C lint and is building/running Rust tests.
 Full gate passed all workspace Rust tests, including 53 C API tests; no_std tests are now running.
+- 2026-12-03T14:08:37Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-91bda4ea99454d6295d0ecddf20e110c.md.
