@@ -1,3 +1,4 @@
 I will resolve the retained C library review failure while preserving the implemented exports and acceptance tests.
 I will inspect the repository rules and existing lint exceptions, then make the smallest permitted correction.
 I will run the focused C library tests and tools/gate.sh and record their results.
+Reproduced both clippy errors in the f64/f32 heat-loss bridge; added a reasoned expectation only to that generated helper and its baseline entry. Next: focused tests and the full gate.
