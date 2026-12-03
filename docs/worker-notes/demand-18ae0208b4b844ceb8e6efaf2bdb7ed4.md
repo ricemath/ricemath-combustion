@@ -7,3 +7,4 @@ Workspace clippy and lint baseline validation passed; the full gate is compiling
 The workspace test build completed; flame, reaction, kinetics, lint-standard and the other completed test suites pass. The gate is continuing through validation and no_std checks.
 All workspace tests and 53 core documentation examples passed, including the C library tests again; the gate has reached the no-default-features build and tests.
 No-default-features tests and documentation examples passed. The gate is now generating workspace documentation with warnings treated as errors before the remaining platform and Go checks.
+The gate passed all Rust checks and Go build/vet/format, then staticcheck failed because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME in /tmp so its cache is writable.
