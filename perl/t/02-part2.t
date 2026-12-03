@@ -98,7 +98,7 @@ sub replay {
     return if $tag ne 'R' || !exists $table{$name};
     my $full = $name . ( $precision eq 'f32' ? '_f32' : '' );
     return if !$kind && ( $seen{$full}{$input} || scalar keys %{ $seen{$full} // {} } >= 2 );
-    return if $kind  && $errors{$full}++;
+    return if $kind  && $errors{$full}{$kind}{$field}++;
     my @values = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
     my @keys   = @{ $table{$name} };
     splice @keys, 0, 2;
