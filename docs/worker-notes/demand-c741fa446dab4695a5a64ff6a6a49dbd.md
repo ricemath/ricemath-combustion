@@ -4,3 +4,4 @@ I will verify that an altered documented number fails, restore it, and run the f
 Only the six task paths and this required progress note will be edited; the launcher handles commits.
 The new gate step failed with the missing example as expected; added the example and guide sections, and started the offline module build.
 Negative test for commit record: changed documented equilibriumWorkLen from 10 to 11; the actual gate step failed at diff (exit 1); restored the original document. Positive example comparison passed.
+The documentation mismatch test failed as required and was restored; shell and Node syntax checks passed. The full gate is running through existing C lint checks.
