@@ -12,3 +12,4 @@ The gate rerun uses writable temporary tool caches. Formatting, clippy, lint che
 Temporary cache paths resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests and cross builds.
 Go race tests and benchmarks pass. Only the gate cross-build step remains; all changed-code tests and lint checks are green.
 The gate remains in Go cross builds after passing race tests; I am waiting for the required final GATE GREEN result.
+Complete: tools/gate.sh exits 0 and ends with GATE GREEN using writable temporary caches. All 18 focused C library tests pass; C signatures and the lint baseline are unchanged.
