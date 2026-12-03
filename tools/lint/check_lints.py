@@ -24,11 +24,11 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 
 from __future__ import annotations
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -217,6 +217,16 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
             path, n = ln.split()
             out[path] = int(n)
     return out
+
+
+async def run_ruff(ruff: str, root: pathlib.Path, files_: list[str]) -> tuple[int, str, str]:
+    """Run `ruff check` with the lint config over files_; return (exit code, stdout, stderr)."""
+    proc = await asyncio.create_subprocess_exec(
+        ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+        "--exit-zero", *files_, cwd=root, stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE)
+    out, err = await proc.communicate()
+    return proc.returncode or 0, out.decode(), err.decode()
 
 
 def check_r5(root: pathlib.Path) -> list[str]:
