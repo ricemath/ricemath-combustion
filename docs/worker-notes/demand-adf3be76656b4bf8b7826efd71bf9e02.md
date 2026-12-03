@@ -10,3 +10,4 @@ Workspace tests and 53 core doctests pass, including all 18 C library unit tests
 Rust gate checks all pass. Go staticcheck failed because its default cache is read-only; I will rerun the gate with tool caches under writable /tmp.
 The gate rerun uses writable temporary tool caches. Formatting, clippy, lint checks and workspace tests pass again; no source changes were needed for the cache restriction.
 Temporary cache paths resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests and cross builds.
+Go race tests and benchmarks pass. Only the gate cross-build step remains; all changed-code tests and lint checks are green.
