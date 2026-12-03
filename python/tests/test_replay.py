@@ -6,6 +6,7 @@ import os
 import struct
 from dataclasses import astuple
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_combustion as api
@@ -50,7 +51,9 @@ def results_path() -> Path:
     """Return the results file of the pytest step, or fail with the name of the variable."""
     value = os.environ.get(VARIABLE)
     if not value:
-        pytest.fail(f"{VARIABLE} is not set: the pytest step of the gate writes the results file")
+        pytest.fail(
+            f"{VARIABLE} is not set: the pytest step of the gate writes the results file"
+        )
     return Path(value)
 
 
@@ -70,7 +73,7 @@ def read_lines(path: Path) -> tuple[list[list[str]], int]:
 
 def bits_of(value: float) -> str:
     """Return the 16 hex digits of a double."""
-    return struct.pack(">d", float(value)).hex()
+    return struct.pack(">d", value).hex()
 
 
 def slots_of(field: str) -> list[float]:
@@ -78,14 +81,15 @@ def slots_of(field: str) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(v))[0] for v in field.split(",")]
 
 
-def decode(name: str, values: list[float], types: dict, species_oracle: ct.CDLL) -> dict:
+def decode(
+    name: str, values: list[float], types: dict, species_oracle: ct.CDLL
+) -> dict:
     """Turn the numbered record into the named arguments of the package function."""
     base = name.removesuffix("_f32")
     values = values.copy()
 
     def take(count: int) -> list[float]:
-        result, values[:] = values[:count], values[count:]
-        return result
+        return [values.pop(0) for _ in range(min(count, len(values)))]
 
     def listed() -> list[float]:
         return take(int(take(1)[0]))
@@ -96,7 +100,8 @@ def decode(name: str, values: list[float], types: dict, species_oracle: ct.CDLL)
             continue
         if kind in {"t", "y"}:
             thermo = [
-                part1.species(take(17), types, species_oracle) for _ in range(int(take(1)[0]))
+                part1.species(take(17), types, species_oracle)
+                for _ in range(int(take(1)[0]))
             ]
             value = thermo
             if kind == "y":
@@ -117,7 +122,7 @@ def decode(name: str, values: list[float], types: dict, species_oracle: ct.CDLL)
     return arguments
 
 
-def values_of(name: str, arguments: dict, value: object) -> list[float]:
+def values_of(name: str, arguments: dict, value: Any) -> list[Any]:
     """Collect the result slots in the order that the Rust core writes them."""
     base = name.removesuffix("_f32")
     if base == "element_totals":
@@ -165,7 +170,9 @@ def test_fixture_rows_replay(oracle: ct.CDLL) -> None:
         differences += compare(record, oracle)
     if differences:
         shown = "\n".join(differences[:SHOWN])
-        pytest.fail(f"{len(differences)} of {len(records)} lines differ (first {SHOWN}):\n{shown}")
+        pytest.fail(
+            f"{len(differences)} of {len(records)} lines differ (first {SHOWN}):\n{shown}"
+        )
     part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
 
 
@@ -173,8 +180,12 @@ def test_every_function_covered() -> None:
     """Given the file, when read, then every function has a table entry and R equals END."""
     records, end = read_lines(results_path())
     names = {record[1] for record in records}
-    part1.require(not names - TABLE.keys(), f"no table entry: {sorted(names - TABLE.keys())}")
+    part1.require(
+        not names - TABLE.keys(), f"no table entry: {sorted(names - TABLE.keys())}"
+    )
     part1.require(not TABLE.keys() - names, f"no line: {sorted(TABLE.keys() - names)}")
     for name in TABLE:
-        part1.require(callable(getattr(api, name)) and callable(getattr(api, name + "_f32")), name)
+        part1.require(
+            callable(getattr(api, name)) and callable(getattr(api, name + "_f32")), name
+        )
     part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
