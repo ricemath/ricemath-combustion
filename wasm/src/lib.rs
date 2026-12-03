@@ -255,4 +255,73 @@ mod tests {
         assert_eq!(names.len(), FUNCTION_NAMES.len());
         for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
     }
+    fn verify<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
+        STATE.with(|s| s.borrow_mut().args = args.to_vec());
+        let status = if T::EPSILON.to_f64() == f64::EPSILON { rm_combustion_wasm_call(function) } else { rm_combustion_wasm_call_f32(function) };
+        assert_eq!(status, 0, "function {function}");
+        STATE.with(|s| assert_eq!(s.borrow().out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {function}"));
+    }
+    fn valid<T: Float>() -> Result<(), Fault> {
+        use core_api::{flame::*, reaction::*, rocket_gamma::*};
+        let f = T::from_f64; let coefficients = [f(3.5), T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::ZERO, f(10.0)];
+        let sp = [Nasa7::new(f(200.0), f(1000.0), f(6000.0), coefficients, coefficients)?];
+        let mut record = vec![1.0, 200.0, 1000.0, 6000.0]; for _ in 0..2 { record.extend(coefficients.map(Float::to_f64)); }
+        let n = [T::ONE]; let mass = [f(0.02)]; let formula = [f(2.0)]; let totals = [f(2.0)];
+        let system = System::new(&sp, &formula, &totals)?; let options = Options::default();
+        let mut sys = record.clone(); sys.extend([1.0, 2.0, 1.0, 2.0]);
+        macro_rules! check { ($id:expr, $prefix:expr, $args:expr, $value:expr) => {{ let mut args = $prefix.to_vec(); args.extend($args); verify::<T>($id, &args, &[$value?.to_f64()]); }}; }
+        verify::<T>(0, &[1.0, 1.0], &[f64::from(u32::try_from(core_api::equilibrium_work_len(1,1)).map_err(|_| Fault::BadCall("test count"))?)]);
+        check!(1, record, [1.0, 1.0, 1500.0], core_api::mixture_cp_r(&sp,&n,f(1500.0)));
+        check!(2, record, [1.0, 1.0, 1500.0], core_api::mixture_h_r(&sp,&n,f(1500.0)));
+        check!(3, record, [1.0, 1.0, 1500.0, 1.0], core_api::mixture_s_r(&sp,&n,f(1500.0),T::ONE));
+        let h = core_api::mixture_h_r(&sp,&n,f(1500.0))?; let entropy = core_api::mixture_s_r(&sp,&n,f(1500.0),T::ONE)?;
+        check!(4, record, [1.0,1.0,h.to_f64()], core_api::temperature_from_enthalpy(&sp,&n,h));
+        check!(5, record, [1.0,1.0,entropy.to_f64(),1.0], core_api::temperature_from_entropy(&sp,&n,entropy,T::ONE));
+        for id in 6..=8 { let target = match id { 6 => f(1500.0), 7 => h, _ => entropy }; let mut moles = n; let mut work = [T::ZERO;8];
+            let value = match id { 6 => core_api::equilibrium_tp(&system,target,T::ONE,&options,&mut moles,&mut work)?, 7 => core_api::equilibrium_hp(&system,target,T::ONE,&options,&mut moles,&mut work)?, _ => core_api::equilibrium_sp(&system,target,T::ONE,&options,&mut moles,&mut work)? };
+            let mut args = sys.clone(); args.extend([target.to_f64(),1.0,options.tol.to_f64(),200.0,1.0,1.0]); args.extend([0.0;8]);
+            let mut expected = vec![value.t.to_f64(),value.n_total.to_f64(),f64::from(value.iterations)]; expected.extend(moles.map(Float::to_f64)); expected.extend(work.map(Float::to_f64)); verify::<T>(id,&args,&expected);
+        }
+        let mut matrix = [f(2.0)]; let mut rhs = [f(4.0)]; core_api::solve_dense(1,&mut matrix,&mut rhs)?; verify::<T>(9,&[1.0,1.0,2.0,4.0],&[matrix.first().ok_or(Fault::BadCall("matrix"))?.to_f64(),rhs.first().ok_or(Fault::BadCall("rhs"))?.to_f64()]);
+        check!(10,record,[1.0,1.0,1500.0],mixture_u_r(&sp,&n,f(1500.0)));
+        check!(11,record,[1.0,1.0,1500.0,1.0],flame_temperature_hp(&sp,&n,f(1500.0),&n));
+        check!(12,record,[1.0,1.0,1500.0,1.0],flame_temperature_uv(&sp,&n,f(1500.0),&n));
+        check!(13,[],[1.0,1.0,1500.0,1.0,1.0,1800.0],explosion_pressure_ratio(&n,f(1500.0),&n,f(1800.0)));
+        check!(14,record,[1.0,1.0,1500.0,1.0,1.0,20.0],flame_temperature_hp_loss(&sp,&n,f(1500.0),&n,f(20.0)));
+        check!(15,record,[1.0,1.0,1.0,1.0,1500.0],preheat_temperature_hp(&sp,&n,&n,f(1500.0)));
+        verify::<T>(16,&[1.4,2.0],&cj_detonation(f(1.4),f(2.0))?.map(Float::to_f64));
+        let mut b = [T::ZERO]; element_totals(&formula,&n,&mut b)?; verify::<T>(17,&[1.0,2.0,1.0,1.0,0.0],&b.map(Float::to_f64));
+        let valence = [T::ONE,f(-1.0)]; let fuel = [T::ONE,T::ZERO]; let oxidizer = [T::ZERO,T::ONE];
+        check!(18,[],[2.0,1.0,-1.0,2.0,1.0,0.0,0.0,1.0],stoichiometric_ratio(&valence,&fuel,&oxidizer));
+        check!(19,[],[2.0,1.0,-1.0,2.0,1.0,0.0,2.0,0.0,1.0,0.8],equivalence_ratio(&valence,&fuel,&oxidizer,f(0.8)));
+        check!(20,record,[1.0,1.0,1500.0],reaction_h_r(&sp,&n,f(1500.0)));
+        check!(21,record,[1.0,1.0,1500.0],reaction_ln_kp(&sp,&n,f(1500.0)));
+        check!(22,record,[1.0,1.0,1500.0],reaction_s_r(&sp,&n,f(1500.0)));
+        check!(23,record,[1.0,1.0,1500.0],reaction_cp_r(&sp,&n,f(1500.0)));
+        check!(24,record,[1.0,1.0,1500.0,100000.0],reaction_ln_kc(&sp,&n,f(1500.0),f(100000.0)));
+        check!(25,[],[2.0,0.4,1000.0,1500.0],arrhenius_rate(f(2.0),f(0.4),f(1000.0),f(1500.0)));
+        check!(26,[],[2.0,0.4],reverse_rate_constant(f(2.0),f(0.4)));
+        check!(27,[],[2.0,0.4,1.0,0.2,-1.0],rate_of_progress(f(2.0),f(0.4),&[f(0.2)],&[f(-1.0)]));
+        check!(28,record,[1.0,1.0,1500.0],core_api::frozen_gamma(&sp,&n,f(1500.0)));
+        check!(29,record,[1.0,1.0,1.0,0.02,1500.0],core_api::frozen_sound_speed(&sp,&n,&mass,f(1500.0)));
+        let frozen = core_api::rocket_frozen(&sp,&n,&mass,f(3000.0),f(10.0))?; let mut expected = Vec::new(); rocket(frozen,&mut expected); let mut args = record.clone(); args.extend([1.0,1.0,1.0,0.02,3000.0,10.0]); verify::<T>(30,&args,&expected);
+        check!(31,[],[1.4,300.0,3000.0],characteristic_velocity(f(1.4),f(300.0),f(3000.0)));
+        check!(32,[],[1.4,0.1,0.0,2.0],thrust_coefficient(f(1.4),f(0.1),T::ZERO,f(2.0)));
+        check!(33,[],[1.4,300.0,3000.0,0.1],exhaust_velocity(f(1.4),f(300.0),f(3000.0),f(0.1)));
+        check!(34,[],[1.4,2.0],area_ratio_from_mach(f(1.4),f(2.0)));
+        check!(35,[],[1.4,2.0],pressure_ratio_from_mach(f(1.4),f(2.0)));
+        check!(36,[],[1.4,2.0,1.0],mach_from_area_ratio(f(1.4),f(2.0),true));
+        verify::<T>(37,&[1.4,2.0],&normal_shock(f(1.4),f(2.0))?.map(Float::to_f64));
+        check!(38,[],[1.4,2.0],mach_from_shock_pressure_ratio(f(1.4),f(2.0)));
+        let mut moles = n; let mut work = [T::ZERO;8]; let h = core_api::mixture_h_r(&sp,&n,f(3000.0))?;
+        let value = core_api::rocket_shifting(&system,&mass,h,T::ONE,f(10.0),&options,&mut moles,&mut work)?;
+        let mut expected = Vec::new(); rocket(value,&mut expected); expected.extend(moles.map(Float::to_f64)); expected.extend(work.map(Float::to_f64));
+        let mut args = sys; args.extend([1.0,0.02,h.to_f64(),1.0,10.0,options.tol.to_f64(),200.0,1.0,1.0]); args.extend([0.0;8]); verify::<T>(39,&args,&expected);
+        Ok(())
+    }
+    #[test]
+    fn given_valid_calls_when_f64_then_core_bits() -> Result<(), Fault> { valid::<f64>() }
+    #[test]
+    fn given_valid_calls_when_f32_then_core_bits() -> Result<(), Fault> { valid::<f32>() }
+
 }
