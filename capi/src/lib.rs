@@ -199,6 +199,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Buffers must be aligned, initialized, disjoint and valid for their lengths.
+        /// Species callback contexts must be valid; callbacks must not unwind.
         /// Mutable buffers may change on core errors. Lengths must fit isize in bytes.
         /// Detail may be null; otherwise it must be writable and disjoint from buffers.
         #[unsafe(no_mangle)]
@@ -214,6 +215,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Buffers must be aligned, initialized, disjoint and valid for their lengths.
+        /// Species callback contexts must be valid; callbacks must not unwind.
         /// Mutable buffers may change on core errors. Lengths must fit isize in bytes.
         /// Detail may be null; otherwise it must be writable and disjoint from buffers.
         #[unsafe(no_mangle)]
@@ -231,6 +233,7 @@ macro_rules! export {
 /// Species thermodynamics supplied by a C callback. The callback must not unwind.
 /// kind: 0 = cp/R, 1 = h/(R t), 2 = s/R, 3 = g/(R t).
 /// ctx and callback must remain valid for every call using this descriptor.
+/// Bounds must be finite, positive and ordered; callback results follow Thermo units.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCombustionThermo<T> {
@@ -547,9 +550,10 @@ mod tests {
                     let mut out = RmCombustionEquilibrium { t: -1.0, n_total: -1.0, iterations: 0 };
                     // SAFETY: all descriptors and buffers remain valid and disjoint.
                     assert_eq!(unsafe { $d call(csystem, $d target, 1.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) }, 0);
-                    assert_eq!(out.t.to_bits(), expected.t.to_bits()); assert_eq!(out.n_total.to_bits(), expected.n_total.to_bits()); assert_eq!(out.iterations, expected.iterations);
+                    assert_eq!(out.t.to_bits(), expected.t.to_bits()); assert_eq!(out.n_total.to_bits(), expected.n_total.to_bits()); assert_eq!(out.iterations, expected.iterations); assert_eq!(detail, RmCombustionErrorDetail::default());
                     assert!(cn.iter().zip(nn).all(|(a,b)| a.to_bits() == b.to_bits()));
-                    let before = out; let before_n = cn.clone();
+                    assert!(cw.iter().zip(ww).all(|(a,b)| a.to_bits() == b.to_bits()));
+                    let before = out; let before_n = cn.clone(); let before_work = cw.clone();
                     // SAFETY: null output must be rejected before the core can mutate buffers.
                     assert_eq!(unsafe { $d call(csystem, $d target, 1.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), core::ptr::null_mut(), &raw mut detail) }, 2310);
                     assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
@@ -558,7 +562,11 @@ mod tests {
                     assert_eq!(code, 769); assert_eq!(detail.code, code); assert_eq!(detail.field, text("p_ratio")); assert_eq!(detail.reason, text("must be finite and greater than 0"));
                     // SAFETY: optional detail can be null.
                     assert_eq!(unsafe { $d call(csystem, $d target, 0.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, core::ptr::null_mut()) }, code);
-                    assert_eq!(out, before); assert_eq!(cn, before_n);
+                    assert_eq!(out, before); assert_eq!(cn, before_n); assert_eq!(cw, before_work);
+                    let invalid_system = RmCombustionSystem { b: core::ptr::null(), ..csystem };
+                    // SAFETY: nested null pointer must be rejected before any dereference.
+                    assert_eq!(unsafe { $d call(invalid_system, $d target, 0.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) }, 262);
+                    assert_eq!(detail.field, text("system")); assert_eq!(out, before);
                 }; }
                 equilibrium!($tp, equilibrium_tp, eqvalue("equilibrium_tp", "t=")); equilibrium!($hp, equilibrium_hp, eqvalue("equilibrium_hp", "h_r=")); equilibrium!($sp, equilibrium_sp, eqvalue("equilibrium_sp", "s_r="));
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, t), 0); assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, n_total), size_of::<$t>());
