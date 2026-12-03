@@ -2,7 +2,6 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_combustion::{Error, Float};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -10,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_COMBUSTION_OK: i32 = 0;
 /// Core `InvalidInput`.
@@ -39,7 +37,6 @@ pub const RM_COMBUSTION_DETAIL_INDEX: u32 = 4;
 pub const RM_COMBUSTION_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found value is set.
 pub const RM_COMBUSTION_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Optional caller-owned diagnostics; unset fields are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -63,22 +60,13 @@ pub struct RmCombustionErrorDetail {
     /// Nul-terminated explanation.
     pub reason: [c_char; 128],
 }
+#[rustfmt::skip]
 impl Default for RmCombustionErrorDetail {
     fn default() -> Self {
-        Self {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        Self { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+            found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
-
 /// A boundary error without stored process or thread state.
 #[derive(Clone, Copy, Debug)]
 pub struct Fault {
@@ -212,18 +200,19 @@ macro_rules! abi { (size, $t:ty) => { usize }; (buffer, $t:ty) => { *mut $t }; }
 macro_rules! null { ($p:ident, size) => { false }; ($p:ident, buffer) => { $p.is_null() }; }
 #[rustfmt::skip]
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
+#[rustfmt::skip]
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = $doc]
         /// # Safety
-        /// Buffers must be aligned, initialized, disjoint, and valid for their lengths.
-        /// Mutable buffers may change on a core error. Lengths must fit isize in bytes.
+        /// Buffers must be aligned, initialized, disjoint and valid for their lengths.
+        /// Mutable buffers may change on core errors. Lengths must fit isize in bytes.
         /// Detail may be null; otherwise it must be writable and disjoint from buffers.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                // SAFETY: pointers were checked; remaining buffer obligations belong to the caller.
+                // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
                 unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
@@ -231,14 +220,14 @@ macro_rules! export {
         }
         #[doc = $doc]
         /// # Safety
-        /// Buffers must be aligned, initialized, disjoint, and valid for their lengths.
-        /// Mutable buffers may change on a core error. Lengths must fit isize in bytes.
+        /// Buffers must be aligned, initialized, disjoint and valid for their lengths.
+        /// Mutable buffers may change on core errors. Lengths must fit isize in bytes.
         /// Detail may be null; otherwise it must be writable and disjoint from buffers.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                // SAFETY: pointers were checked; remaining buffer obligations belong to the caller.
+                // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
                 unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
@@ -266,27 +255,19 @@ unsafe fn dense<T: Float>(
     ricemath_combustion::solve_dense(n, a, b)
 }
 export!("Solves a dimensionless dense system in place; b receives the solution.", rm_combustion_solve_dense, rm_combustion_solve_dense_f32, (n: size, a: buffer, a_len: size, b: buffer, b_len: size), dense);
-
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_combustion_error_kind(code: i32) -> i32 { code & 255 }
 /// Returns a static nul-terminated error kind name.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_combustion_error_kind_name(code: i32) -> *const c_char {
     match rm_combustion_error_kind(code) {
-        0 => c"ok",
-        1 => c"invalid_input",
-        2 => c"out_of_range",
-        3 => c"no_solution",
-        4 => c"no_convergence",
-        5 => c"singular",
-        6 => c"null_pointer",
-        7 => c"panic",
-        8 => c"unknown_error",
-        _ => c"unknown",
-    }
-    .as_ptr()
+        0 => c"ok", 1 => c"invalid_input", 2 => c"out_of_range", 3 => c"no_solution",
+        4 => c"no_convergence", 5 => c"singular", 6 => c"null_pointer", 7 => c"panic",
+        8 => c"unknown_error", _ => c"unknown",
+    }.as_ptr()
 }
 static VERSION: [u8; ricemath_combustion::VERSION.len() + 1] = {
     let mut bytes = [0; ricemath_combustion::VERSION.len() + 1];
@@ -303,7 +284,6 @@ static VERSION: [u8; ricemath_combustion::VERSION.len() + 1] = {
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_combustion_version() -> *const c_char { VERSION.as_ptr().cast() }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -360,7 +340,6 @@ mod tests {
         assert_eq!(size_of::<RmCombustionErrorDetail>(), 208);
         assert_eq!([offset_of!(RmCombustionErrorDetail, code), offset_of!(RmCombustionErrorDetail, set), offset_of!(RmCombustionErrorDetail, expected), offset_of!(RmCombustionErrorDetail, found), offset_of!(RmCombustionErrorDetail, index), offset_of!(RmCombustionErrorDetail, expected_value), offset_of!(RmCombustionErrorDetail, found_value), offset_of!(RmCombustionErrorDetail, field), offset_of!(RmCombustionErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
     }
-
     #[rustfmt::skip]
     #[test]
     fn errors_and_fixed_functions() {
