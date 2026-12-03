@@ -106,7 +106,7 @@ sub make_function {
             if ( ref $_[$i] ) {
                 my @part = marshal( $key, $_[$i], $suffix, \@keep );
                 push @args, @part;
-                push @copy, [ $_[$i], $keep[-1] ] if ref $_[$i] eq 'ARRAY' && $key ne 'thermo';
+                push @copy, [ $_[$i], $keep[-1] ] if $key =~ /^(?:a|b|n|work)$/xms;
             }
             else { push @args, $_[$i]; }
         }
@@ -116,7 +116,8 @@ sub make_function {
         my $output = $keep[-1];
         my $detail = Math::RiceMath::Combustion::FFI::Detail->new;
         my $status = $call->call( @args, $detail );
-        @{ $_->[0] } = unpack( $suffix ? 'f*' : 'd*', ${ $_->[1] } ) for @copy;
+        @{ $_->[0] } = unpack( $suffix ? 'f*' : 'd*', ${ $_->[1] } )
+            for grep { @{ $_->[0] } } @copy;
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
         return if $result eq 'void';
         return unpack( $name eq 'equilibrium_work_len' ? 'J' : $suffix ? 'f' : 'd', ${$output} )
