@@ -11,3 +11,4 @@ Host logarithms cannot guarantee Rust libm callback bits. Replaced test polynomi
 All 179 focused checks pass with native species callbacks. Preserve C buffer mutability in the registry, compare raised diagnostics with each actual C detail, then run the full gate.
 The native replay passes all 179 tests in about 1.3 seconds. Full gate started; final cleanup addresses subprocess lint and compact declarations, with no existing gate step changed.
 Ruff ALL and the focused 179-test replay now pass. The full gate is running; the implementation exceeds the packet's 400-line limit, so that constraint still needs resolution before this row can be called complete.
+Final focused validation: 179 passed; Ruff ALL and formatting checks pass. Corrected paired ABI export order, result class exports, and absolute override paths; the 400-line cap remains unmet.
