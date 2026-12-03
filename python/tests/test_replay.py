@@ -125,9 +125,10 @@ def values_of(name: str, arguments: dict, value: object) -> list[float]:
         return arguments["a"] + arguments["b"]
     if is_dataclass(value) and not isinstance(value, type):
         values: list[float] = list(astuple(value))
-    else:
-        assert isinstance(value, (float, int)), "expected a numeric result"
+    elif isinstance(value, (float, int)):
         values = [value]
+    else:
+        pytest.fail("expected a numeric result")
     if base == "rocket_shifting" or (
         base.startswith("equilibrium_") and base != "equilibrium_work_len"
     ):
