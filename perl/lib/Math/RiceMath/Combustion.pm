@@ -52,12 +52,9 @@ Math::RiceMath::Combustion - Ideal-gas combustion thermochemistry through the C 
 
 =head1 DESCRIPTION
 
-Positional arguments use array references for slices and hashes for system/options.
-Mutable arrays update even on errors; returns are scalars, struct hashes or void (solve_dense).
-The _f32 twins use single precision. Thermo hashes have ctx (optional), t_low, t_high, eval.
-The callback (ctx, kind, t) returns cp/R, h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die.
-System has thermo, formula, b; options has tol, max_iter. Keep buffers disjoint. No species data.
-RICEMATH_COMBUSTION_LIB overrides the target/release library under the repository.
+Positional arguments use array references for slices and hashes for system/options. Mutable arrays update even on errors; returns are scalars, struct hashes or void (solve_dense). The _f32 twins use single precision.
+Thermo hashes have ctx (optional), t_low, t_high, eval. The callback (ctx, kind, t) returns cp/R, h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die. System has thermo, formula, b; options has tol, max_iter.
+Keep buffers disjoint. No species data is included. RICEMATH_COMBUSTION_LIB overrides the target/release library under the repository.
 
 =head1 FUNCTIONS
 
@@ -81,16 +78,13 @@ RICEMATH_COMBUSTION_LIB overrides the target/release library under the repositor
 
 =head1 ERRORS
 
-Throws Error subclasses InvalidInput, OutOfRange, NoSolution, NoConvergence,
-Singular, NullPointer, Panic, UnknownError, or LibraryNotFound (both search paths).
-Accessors: status (C code), kind, kind_name, field, reason, position (C argument,
-zero-based; -1 if absent), expected, found, index, expected_value, found_value.
-Unset numeric fields are undef. Each call owns its detail; errors stringify.
+Throws Error subclasses InvalidInput, OutOfRange, NoSolution, NoConvergence, Singular,
+NullPointer, Panic, UnknownError, or LibraryNotFound (both search paths). Accessors: status
+(C code), kind, kind_name, field, reason, position (zero-based C argument; -1 if absent),
+expected, found, index, expected_value, found_value. Unset numbers are undef; errors stringify.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
 =cut

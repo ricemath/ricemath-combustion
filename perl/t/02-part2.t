@@ -18,14 +18,15 @@ print {$source} <DATA>;
 close $source;
 open my $build, '-|', 'nice', '-n', '10', 'cargo', 'build', '--offline', '--locked', '-j', '2',
     '--message-format=json';
+my @build_rows = <$build>;
+close $build;
 my %libs;
 
-while ( my $line = <$build> ) {
+for my $line (@build_rows) {
     my $item = decode_json($line);
     next if $item->{reason} ne 'compiler-artifact';
     ( $libs{ $item->{target}{name} } ) = grep {/\.rlib$/xms} @{ $item->{filenames} };
 }
-close $build;
 my $library = $libs{ricemath_combustion};
 my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
 push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
@@ -81,6 +82,8 @@ sub decode {
     return @args;
 }
 open my $rows, '<', $ENV{RICEMATH_COMBUSTION_RESULTS} // 'target/perl/fixture_results.tsv';
+my @rows = <$rows>;
+close $rows;
 my %table
     = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
@@ -123,8 +126,7 @@ sub replay {
     $seen{$full}{$input} = 1;
     return;
 }
-replay($_) while <$rows>;
-close $rows;
+replay($_) for @rows;
 for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
     is( scalar keys %{ $seen{$full} // {} }, 2, "$full two distinct inputs" );
 }
@@ -137,6 +139,7 @@ my $error  = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] );
 my @detail = map { $error->$_ } qw(status field expected found index);
 is( \@detail, [ 513, 'a', (undef) x 3 ], 'C shape detail and unset numbers' );
 done_testing();
+1;
 __DATA__
 use ricemath_combustion::{Nasa7, Thermo};
 macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle] pub extern "C" fn $name(k:i32,t:$t,lo:$t,mid:$t,hi:$t,
