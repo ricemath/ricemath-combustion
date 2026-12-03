@@ -4,3 +4,4 @@ Run Python lint, focused tests, and the declared project gate; record results he
 Existing Ruff checks pass; preserving all native replay cases while reducing duplicated declarations and test scaffolding.
 Refurb completes successfully in text mode; simplifying the ABI registry and preserving error-detail interception tests.
 Focused tests exposed nonstandard Cargo dependency paths; restored artifact-derived dependency search paths and reran the replay.
+- 2026-12-03T17:42:45Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-29efb17256a142dbb0fe505f0e054bde.md, python/ricemath_combustion/__init__.py, python/ricemath_combustion/__init__.pyi, python/ricemath_combustion/_errors.py, python/ricemath_combustion/_functions.py, python/ricemath_combustion/_native.py, python/tests/test_part1.py, tools/gate.sh.
