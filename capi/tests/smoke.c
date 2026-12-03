@@ -114,7 +114,9 @@ static void CAT(suite, S)(void) \
     c = FN(area_ratio_from_mach, S)((T)3, (T)1, &out, &d); \
     CK(c == 0 && out == (T)1); \
     c = FN(pressure_ratio_from_mach, S)((T)1.5, (T)2, &out, &d); \
-    CK(c == 0 && out == (T)0.125); \
+    /* The exact ratio is 1/8; log1p and exp can round. Allow four eps relative. */ \
+    CK(c == 0 && fabs((double)out - 0.125) <= \
+       4.0 * (sizeof(T) == sizeof(float) ? 0x1p-23 : 0x1p-52) * 0.125); \
     c = FN(normal_shock, S)((T)3, (T)1, &sh, &d); \
     CK(c == 0 && sh.mach == (T)1 && sh.p_ratio == (T)1 && sh.rho_ratio == (T)1 && sh.t_ratio == (T)1 && \
        sh.p0_ratio == (T)1); \
