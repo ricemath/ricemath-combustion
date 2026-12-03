@@ -108,7 +108,8 @@ TSCONFIG = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True,
             "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"],
             "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
-EXPECT = re.compile(r"#!?\[\s*expect\s*\((.*?)\)\s*\]", re.DOTALL)
+ATTRIBUTES = re.compile(r"#!?\[(.*?)\]", re.DOTALL)
+EXPECT = re.compile(r"\bexpect\s*\((.*?)\)", re.DOTALL)
 ALLOW = re.compile(r"#!?\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\()")
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 NOQA = "# " + "noqa"
@@ -184,14 +185,15 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     """R3 faults, and the exceptions per file of R4."""
     faults: list[str] = []
     found: dict[str, int] = {}
-    for path in files(root, (".rs", ".c", ".h", ".go", ".py")):
+    for path in files(root, (".rs", ".c", ".h", ".go", ".py", ".js", ".mjs", ".ts")):
         rel = str(path.relative_to(root))
         text = path.read_text(encoding="utf-8", errors="replace")
         n = 0
         if path.suffix == ".rs":
             if ALLOW.search(text):
                 faults.append(f"{rel}: an allow( lint attribute (use #[expect(lint, reason)])")
-            for m in EXPECT.finditer(text):
+            attributes = "\n".join(ATTRIBUTES.findall(text))
+            for m in EXPECT.finditer(attributes):
                 body = m.group(1)
                 if 'reason = "' not in body:
                     faults.append(f"{rel}: an expect( attribute without reason")
@@ -236,6 +238,8 @@ def check_r5(root: pathlib.Path) -> list[str]:
     run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
                          check=False)
+    if run.returncode != 0:
+        return [f"ruff: check failed ({run.returncode}): {run.stderr.strip()[:200]}"]
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout or "[]")}
