@@ -77,6 +77,28 @@ def structures(source: str, lines: list[str], names: set[str]) -> dict[str, bool
     return structs
 
 
+def exports(source: str, lines: list[str], names: set[str],
+            structs: dict[str, bool], kinds: dict[str, str]) -> None:
+    """Append both precision declarations for each export line."""
+    for line in source.splitlines():
+        if not line.startswith("export!("):
+            continue
+        doc, first, second, params = matched(
+            r'export!\("([^"\n]+)", (\w+), (\w+), \(([^)]*)\), .+', line).groups()
+        lines.append(f"/* {doc} */")
+        for name, scalar in ((first, "double"), (second, "float")):
+            declarations = []
+            parameters: set[str] = set()
+            for param in params.split(","):
+                key, kind = matched(r"\s*(\w+): (\w+)\s*", param).groups()
+                if kind not in kinds:
+                    sys.exit(f"unknown kind: {kind} in {name}")
+                declarations.append(ctype(kinds[kind], scalar, structs, named(key, parameters)))
+            named("detail", parameters)
+            declarations.append("RmCombustionErrorDetail *detail")
+            lines.append(f"int32_t {named(name, names)}({', '.join(declarations)});")
+
+
 def generate(source: str) -> str:
     """Read all constants, C structs, ABI arms, exports and fixed functions."""
     source = source.split("#[cfg(test)]", 1)[0]
@@ -107,23 +129,7 @@ def generate(source: str) -> str:
         for scalar in ("double", "float"):
             ctype(typ, scalar, structs)
         kinds[kind] = typ
-    for line in source.splitlines():
-        if not line.startswith("export!("):
-            continue
-        doc, first, second, params = matched(
-            r'export!\("([^"\n]+)", (\w+), (\w+), \(([^)]*)\), .+', line).groups()
-        lines.append(f"/* {doc} */")
-        for name, scalar in ((first, "double"), (second, "float")):
-            declarations = []
-            parameters: set[str] = set()
-            for param in params.split(","):
-                key, kind = matched(r"\s*(\w+): (\w+)\s*", param).groups()
-                if kind not in kinds:
-                    sys.exit(f"unknown kind: {kind} in {name}")
-                declarations.append(ctype(kinds[kind], scalar, structs, named(key, parameters)))
-            named("detail", parameters)
-            declarations.append("RmCombustionErrorDetail *detail")
-            lines.append(f"int32_t {named(name, names)}({', '.join(declarations)});")
+    exports(source, lines, names, structs, kinds)
     for match in re.finditer(r'pub (?:unsafe )?extern "C" fn (rm_combustion_\w+)([^\n]*)',
                              source):
         name, tail = match.groups()
