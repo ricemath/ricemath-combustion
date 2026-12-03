@@ -2,29 +2,52 @@
 
 use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_hp, equilibrium_sp};
 
-#[test]
-fn relaxed_retry_probe() {
-    let c = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-    for offset in [1.0, 10.0, 30.0, 100.0] {
-        let mut d = c;
-        d[5] = offset;
-        let species = [
-            Nasa7::new(1.0_f64, 5.0, 9.0, c, c).unwrap(),
-            Nasa7::new(1.0_f64, 5.0, 9.0, d, d).unwrap(),
-        ];
-        let system = System::new(&species, &[1.0, 1.0], &[1.0]).unwrap();
-        for limit in 2..=12 {
-            for tol in [f64::EPSILON, 0.01, 0.5] {
-                let mut options = Options::default();
-                options.tol = tol;
-                options.max_iter = limit;
-                let mut n = [0.5, 0.5];
-                let mut work = [0.0; 10];
-                let result = equilibrium_hp(&system, 7.0, 1.0, &options, &mut n, &mut work);
-                eprintln!("{offset} {limit} {tol} {result:?}");
-            }
+struct RetrySpecies {
+    inner: Nasa7<f64>,
+    calls: core::cell::Cell<u32>,
+    fail: bool,
+}
+
+impl ricemath_combustion::Thermo<f64> for RetrySpecies {
+    fn t_range(&self) -> (f64, f64) { self.inner.t_range() }
+    fn cp_r(&self, t: f64) -> Result<f64, Error> { self.inner.cp_r(t) }
+    fn h_rt(&self, t: f64) -> Result<f64, Error> { self.inner.h_rt(t) }
+    fn s_r(&self, t: f64) -> Result<f64, Error> { self.inner.s_r(t) }
+    fn g_rt(&self, t: f64) -> Result<f64, Error> {
+        let call = self.calls.get() + 1;
+        self.calls.set(call);
+        if self.fail && (call == 2 || call == 3) {
+            Err(Error::NoConvergence { iterations: 1 })
+        } else {
+            self.inner.g_rt(t)
         }
     }
+}
+
+#[test]
+fn relaxed_retry_keeps_caller_tolerance_and_counts_restoration() {
+    let mut outcomes = Vec::new();
+    for fail in [false, true] {
+        let species = [0.0, 1.0].map(|offset| {
+            let c = [1.0, 0.0, 0.0, 0.0, 0.0, offset, 0.0];
+            RetrySpecies {
+                inner: Nasa7::new(1.0, 5.0, 9.0, c, c).unwrap(),
+                calls: core::cell::Cell::new(0),
+                fail,
+            }
+        });
+        let system = System::new(&species, &[1.0, 1.0], &[1.0]).unwrap();
+        let mut options = Options::default();
+        options.tol = 0.5;
+        let mut n = [0.5, 0.5];
+        let mut work = [0.0; 10];
+        let result = equilibrium_hp(&system, 7.0, 1.0, &options, &mut n, &mut work).unwrap();
+        outcomes.push((result, n));
+    }
+    let (clean, retried) = (outcomes.first().unwrap(), outcomes.last().unwrap());
+    assert_eq!(retried.0.t.to_bits(), clean.0.t.to_bits());
+    assert_eq!(retried.1.map(f64::to_bits), clean.1.map(f64::to_bits));
+    assert_eq!(retried.0.iterations, clean.0.iterations + 2);
 }
 
 #[test]
