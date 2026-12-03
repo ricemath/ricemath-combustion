@@ -537,6 +537,112 @@ export!("Natural logarithm of the concentration equilibrium constant Kc.", rm_co
 export!("Modified Arrhenius forward rate constant.", rm_combustion_arrhenius_rate, rm_combustion_arrhenius_rate_f32, (a: scalar, b: scalar, ea_r: scalar, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::arrhenius_rate, (sc(a), sc(b), sc(ea_r), sc(t)), out));
 export!("Reverse rate constant from the forward constant and ln Kc.", rm_combustion_reverse_rate_constant, rm_combustion_reverse_rate_constant_f32, (kf: scalar, ln_kc: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reverse_rate_constant, (sc(kf), sc(ln_kc)), out));
 export!("Net rate of progress of one reaction.", rm_combustion_rate_of_progress, rm_combustion_rate_of_progress_f32, (kf: scalar, kr: scalar, conc: input, conc_len: size, nu: input, nu_len: size, out: buffer), bridge!(ricemath_combustion::reaction::rate_of_progress, (sc(kf), sc(kr), sl(conc, conc_len), sl(nu, nu_len)), out));
+/// C mirror of the core rocket performance result.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCombustionRocket<T> {
+    /// Chamber temperature.
+    pub t_chamber: T,
+    /// Throat temperature.
+    pub t_throat: T,
+    /// Throat pressure divided by chamber pressure.
+    pub pt_pc: T,
+    /// Exit temperature.
+    pub t_exit: T,
+    /// Exit velocity.
+    pub velocity_exit: T,
+    /// Exit area divided by throat area.
+    pub area_ratio: T,
+    /// Characteristic velocity.
+    pub cstar: T,
+    /// Thrust coefficient at the exit pressure.
+    pub cf: T,
+    /// Vacuum specific impulse as a velocity.
+    pub isp_vacuum: T,
+}
+impl<T> From<ricemath_combustion::Rocket<T>> for RmCombustionRocket<T> {
+    fn from(v: ricemath_combustion::Rocket<T>) -> Self {
+        Self {
+            t_chamber: v.t_chamber,
+            t_throat: v.t_throat,
+            pt_pc: v.pt_pc,
+            t_exit: v.t_exit,
+            velocity_exit: v.velocity_exit,
+            area_ratio: v.area_ratio,
+            cstar: v.cstar,
+            cf: v.cf,
+            isp_vacuum: v.isp_vacuum,
+        }
+    }
+}
+/// C mirror of the normal-shock state `[M2, p2/p1, rho2/rho1, T2/T1, p02/p01]`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCombustionShock<T> {
+    /// Downstream Mach number.
+    pub mach: T,
+    /// Static pressure ratio.
+    pub p_ratio: T,
+    /// Density ratio.
+    pub rho_ratio: T,
+    /// Temperature ratio.
+    pub t_ratio: T,
+    /// Stagnation pressure ratio.
+    pub p0_ratio: T,
+}
+impl<T> From<[T; 5]> for RmCombustionShock<T> {
+    fn from([mach, p_ratio, rho_ratio, t_ratio, p0_ratio]: [T; 5]) -> Self {
+        Self {
+            mach,
+            p_ratio,
+            rho_ratio,
+            t_ratio,
+            p0_ratio,
+        }
+    }
+}
+unsafe fn mach_area<T: Float>(gamma: T, area_ratio: T, supersonic: i32, out: *mut T) -> Result<(), Error> {
+    let branch = match supersonic {
+        0 => false,
+        1 => true,
+        _ => return Err(Error::InvalidInput { name: "supersonic", reason: "must be 0 or 1" }),
+    };
+    // SAFETY: checked non-null output, writable and disjoint by contract.
+    unsafe { store(ricemath_combustion::rocket_gamma::mach_from_area_ratio(gamma, area_ratio, branch), out) }
+}
+#[allow(clippy::too_many_arguments)]
+unsafe fn shifting<T: Float>(system: RmCombustionSystem<T>, molar_mass: *const T, molar_mass_len: usize, h_r: T, pc_ratio: T, pc_pe: T, options: RmCombustionOptions<T>, n: *mut T, n_len: usize, work: *mut T, work_len: usize, out: *mut RmCombustionRocket<T>) -> Result<(), Error> {
+    // SAFETY: checked descriptor buffer with caller-guaranteed length.
+    let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
+    // SAFETY: checked formula pointer with caller-guaranteed length.
+    let formula = unsafe { input(system.formula, system.formula_len) };
+    // SAFETY: checked totals pointer with caller-guaranteed length.
+    let b = unsafe { input(system.b, system.b_len) };
+    let system = System::new(thermo, formula, b)?;
+    let mut opts = Options::default();
+    opts.tol = options.tol;
+    opts.max_iter = options.max_iter;
+    // SAFETY: checked molar mass pointer with caller-guaranteed length.
+    let molar_mass = unsafe { input(molar_mass, molar_mass_len) };
+    // SAFETY: checked mole buffer, disjoint and exclusive by contract.
+    let n = unsafe { output(n, n_len) };
+    // SAFETY: checked workspace, disjoint and exclusive by contract.
+    let work = unsafe { output(work, work_len) };
+    // SAFETY: checked output is writable and disjoint by contract.
+    unsafe { store(ricemath_combustion::rocket_shifting::rocket_shifting(&system, molar_mass, h_r, pc_ratio, pc_pe, &opts, n, work), out) }
+}
+export!("Frozen specific-heat ratio of a mixture.", rm_combustion_frozen_gamma, rm_combustion_frozen_gamma_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_gamma, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
+export!("Frozen sound speed of a mixture.", rm_combustion_frozen_sound_speed, rm_combustion_frozen_sound_speed_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_sound_speed, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t)), out));
+export!("Frozen-composition rocket performance.", rm_combustion_rocket_frozen, rm_combustion_rocket_frozen_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t_c: scalar, pc_pe: scalar, out: rocket), bridge!(#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a result output")] ricemath_combustion::rocket_frozen::rocket_frozen, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t_c), sc(pc_pe)), rk));
+export!("Characteristic velocity of a perfect gas.", rm_combustion_characteristic_velocity, rm_combustion_characteristic_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::characteristic_velocity, (sc(gamma), sc(r_specific), sc(t_c)), out));
+export!("Thrust coefficient of a perfect gas.", rm_combustion_thrust_coefficient, rm_combustion_thrust_coefficient_f32, (gamma: scalar, pe_pc: scalar, ambient_pc: scalar, area_ratio: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::thrust_coefficient, (sc(gamma), sc(pe_pc), sc(ambient_pc), sc(area_ratio)), out));
+export!("Exhaust velocity of a perfect gas.", rm_combustion_exhaust_velocity, rm_combustion_exhaust_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, pe_pc: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::exhaust_velocity, (sc(gamma), sc(r_specific), sc(t_c), sc(pe_pc)), out));
+export!("Area ratio at a Mach number.", rm_combustion_area_ratio_from_mach, rm_combustion_area_ratio_from_mach_f32, (gamma: scalar, mach: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::area_ratio_from_mach, (sc(gamma), sc(mach)), out));
+export!("Pressure ratio at a Mach number.", rm_combustion_pressure_ratio_from_mach, rm_combustion_pressure_ratio_from_mach_f32, (gamma: scalar, mach: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::pressure_ratio_from_mach, (sc(gamma), sc(mach)), out));
+export!("Mach number at an area ratio; supersonic is 0 or 1.", rm_combustion_mach_from_area_ratio, rm_combustion_mach_from_area_ratio_f32, (gamma: scalar, area_ratio: scalar, supersonic: flag, out: buffer), mach_area);
+export!("Normal-shock state across a shock.", rm_combustion_normal_shock, rm_combustion_normal_shock_f32, (gamma: scalar, mach: scalar, out: shock), bridge!(ricemath_combustion::rocket_gamma::normal_shock, (sc(gamma), sc(mach)), sh));
+export!("Upstream Mach number from the shock pressure ratio.", rm_combustion_mach_from_shock_pressure_ratio, rm_combustion_mach_from_shock_pressure_ratio_f32, (gamma: scalar, p2_p1: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio, (sc(gamma), sc(p2_p1)), out));
+export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), shifting);
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
