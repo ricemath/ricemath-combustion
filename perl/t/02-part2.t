@@ -148,7 +148,7 @@ for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
 open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
-like( $text, qr/=item \Q$_\E(?:\(|\s)/xms, "$_ POD" ) for @Math::RiceMath::Combustion::EXPORT_OK;
+like( $text, qr/^=item\s+[^\n]*\b\Q$_\E\b/xms, "$_ POD" ) for @Math::RiceMath::Combustion::EXPORT_OK;
 my $error = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] ); };
 is( [ $error->status, $error->field, $error->expected, $error->found, $error->index ],
     [ 769,            'a',           4,                1,             undef ],
