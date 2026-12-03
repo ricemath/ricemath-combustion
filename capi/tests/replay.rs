@@ -206,7 +206,7 @@ macro_rules! core_arg {
         <$t as Float>::from_f64($x)
     };
     (flag, $x:expr, $t:ident) => {
-        $x == 1.0
+        ($x - 1.0).abs() < 0.5
     };
 }
 macro_rules! c_arg {
@@ -214,7 +214,7 @@ macro_rules! c_arg {
         <$t as Float>::from_f64($x)
     };
     (flag, $x:expr, $t:ident) => {
-        i32::from($x == 1.0)
+        i32::from(($x - 1.0).abs() < 0.5)
     };
 }
 macro_rules! out_ty {
@@ -459,7 +459,7 @@ fn replay_f32() {
     assert!(done > 0);
 }
 
-/// Four functions of three modules (rocket_gamma, flame, reaction), 4 threads, 3 passes each.
+/// Four functions of three modules (`rocket_gamma`, `flame`, `reaction`), 4 threads, 3 passes each.
 #[test]
 fn threads_match_serial_run() {
     let wanted = [
