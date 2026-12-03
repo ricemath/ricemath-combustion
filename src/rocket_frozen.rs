@@ -271,7 +271,16 @@ mod tests {
 
     #[test]
     fn quadratic_maximum_and_error() {
-        let p = max_flux(|p: f64| Ok(-(p - 0.6) * (p - 0.6))).unwrap();
+        let mut calls = 0;
+        let p = max_flux(|p: f64| {
+            calls += 1;
+            assert!(
+                calls < 100,
+                "golden-section search must contract the bracket"
+            );
+            Ok(-(p - 0.6) * (p - 0.6))
+        })
+        .unwrap();
         assert!(Float::abs(p - 0.6) < 1e-7);
         assert_eq!(
             max_flux::<f64, _>(|_| Err(Error::Singular)),
