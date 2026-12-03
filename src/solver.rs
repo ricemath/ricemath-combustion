@@ -120,4 +120,62 @@ mod tests {
             Err(Error::Singular)
         );
     }
+    #[test]
+    fn nonfinite_endpoint_is_rejected_before_iteration() {
+        for (bad, other) in [(f64::INFINITY, -1.0), (f64::NEG_INFINITY, 1.0)] {
+            let mut calls = 0;
+            let r = root(
+                |x: f64| {
+                    calls += 1;
+                    Ok(if x == 0.0 { bad } else { other })
+                },
+                0.0,
+                1.0,
+            );
+            assert!(matches!(r, Err(Error::NoSolution { .. })));
+            assert_eq!(calls, 2);
+        }
+    }
+
+    #[test]
+    fn bracket_width_uses_larger_endpoint_magnitude() {
+        // After one midpoint update the width is exactly 4 eps times 2.
+        let eps = f64::EPSILON;
+        for (a, b, cut, expected) in [
+            (2.0 - 16.0 * eps, 2.0, 2.0 - 4.0 * eps, 2.0),
+            (-2.0, -2.0 + 16.0 * eps, -2.0 + 4.0 * eps, -2.0 + 8.0 * eps),
+        ] {
+            let mut calls = 0;
+            let r = root(
+                |x: f64| {
+                    calls += 1;
+                    Ok(if x < cut { -1.0 } else { 1.0 })
+                },
+                a,
+                b,
+            )
+            .unwrap();
+            assert_eq!(r, expected);
+            assert_eq!(calls, 3);
+        }
+    }
+
+    #[test]
+    fn secant_root_is_used_in_either_bracket_order() {
+        for (a, b) in [(0.0_f64, 1.0), (1.0, 0.0)] {
+            let mut calls = 0;
+            assert_eq!(
+                root(
+                    |x| {
+                        calls += 1;
+                        Ok(x - 0.25)
+                    },
+                    a,
+                    b
+                ),
+                Ok(0.25)
+            );
+            assert_eq!(calls, 3);
+        }
+    }
 }

@@ -270,8 +270,32 @@ mod tests {
     use crate::{Error, Float};
 
     #[test]
+    fn search_contracts_for_increasing_and_decreasing_flux() {
+        for increasing in [false, true] {
+            let mut calls = 0;
+            let p = max_flux(|p: f64| {
+                calls += 1;
+                assert!(calls < 100, "search must contract on either branch");
+                Ok(if increasing { p } else { -p })
+            })
+            .unwrap();
+            let endpoint = if increasing { 0.95 } else { 0.25 };
+            assert!(Float::abs(p - endpoint) < 1e-7);
+        }
+    }
+
+    #[test]
     fn quadratic_maximum_and_error() {
-        let p = max_flux(|p: f64| Ok(-(p - 0.6) * (p - 0.6))).unwrap();
+        let mut calls = 0;
+        let p = max_flux(|p: f64| {
+            calls += 1;
+            assert!(
+                calls < 100,
+                "golden-section search must contract the bracket"
+            );
+            Ok(-(p - 0.6) * (p - 0.6))
+        })
+        .unwrap();
         assert!(Float::abs(p - 0.6) < 1e-7);
         assert_eq!(
             max_flux::<f64, _>(|_| Err(Error::Singular)),
