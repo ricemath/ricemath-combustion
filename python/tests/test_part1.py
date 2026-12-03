@@ -4,8 +4,9 @@
 
 import ast
 import ctypes as ct
+import ctypes.util
 import inspect
-import math
+from decimal import Decimal, localcontext
 import os
 import struct
 import subprocess
@@ -18,6 +19,8 @@ import pytest
 import ricemath_combustion as api
 from ricemath_combustion import _native as native
 
+MATH = ct.CDLL(ctypes.util.find_library("m"))
+MATH.logf.argtypes, MATH.logf.restype = [ct.c_float], ct.c_float
 REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -52,7 +55,9 @@ def species(record: list[float], types: dict) -> object:
     def evaluate(_ctx: object, kind: int, temperature: float) -> float:
         t = number(temperature)
         a, b, c, d, e, f, g = values[3:10] if t <= values[1] else values[10:17]
-        log = number(math.log(t))
+        with localcontext() as context:
+            context.prec = 50
+            log = number(float(Decimal(float(t)).ln()))
         return (
             a + t * (b + t * (c + t * (d + t * e))),
             a + t * (b / 2 + t * (c / 3 + t * (d / 4 + t * (e / 5)))) + f / t,
@@ -156,7 +161,7 @@ def test_native_bits(row: tuple) -> None:
     if types["s"] == ct.c_float and not name.startswith("equilibrium_work_len"):
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
     if ",".join(struct.pack(">d", float(v)).hex() for v in values) != result:
-        pytest.fail(f"{name} {label}: native bit mismatch")
+        pytest.fail(f"{name} {label}: {values} expected {result}")
 
 
 def test_package_contract() -> None:
