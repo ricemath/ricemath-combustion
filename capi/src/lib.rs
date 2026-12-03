@@ -206,23 +206,12 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCombustionErrorDetail
     }
     d.code
 }
-macro_rules! abi {
-    (size, $t:ty) => { usize };
-    (buffer, $t:ty) => { *mut $t };
-}
-macro_rules! null {
-    ($p:ident, size) => {
-        false
-    };
-    ($p:ident, buffer) => {
-        $p.is_null()
-    };
-}
-macro_rules! names {
-    ($p:ident) => {
-        &[stringify!($p)]
-    };
-}
+#[rustfmt::skip]
+macro_rules! abi { (size, $t:ty) => { usize }; (buffer, $t:ty) => { *mut $t }; }
+#[rustfmt::skip]
+macro_rules! null { ($p:ident, size) => { false }; ($p:ident, buffer) => { $p.is_null() }; }
+#[rustfmt::skip]
+macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = $doc]
@@ -280,9 +269,8 @@ export!("Solves a dimensionless dense system in place; b receives the solution."
 
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_combustion_error_kind(code: i32) -> i32 {
-    code & 255
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_combustion_error_kind(code: i32) -> i32 { code & 255 }
 /// Returns a static nul-terminated error kind name.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_combustion_error_kind_name(code: i32) -> *const c_char {
@@ -313,9 +301,8 @@ static VERSION: [u8; ricemath_combustion::VERSION.len() + 1] = {
 };
 /// Returns the static nul-terminated core version.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_combustion_version() -> *const c_char {
-    VERSION.as_ptr().cast()
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_combustion_version() -> *const c_char { VERSION.as_ptr().cast() }
 
 #[cfg(test)]
 mod tests {
@@ -366,89 +353,43 @@ mod tests {
         rm_combustion_solve_dense_f32,
         "../../tests/fixtures/cases_f32.tsv"
     );
+    #[rustfmt::skip]
     #[test]
     fn detail_layout() {
         use core::mem::{offset_of, size_of};
         assert_eq!(size_of::<RmCombustionErrorDetail>(), 208);
-        assert_eq!(
-            [
-                offset_of!(RmCombustionErrorDetail, code),
-                offset_of!(RmCombustionErrorDetail, set),
-                offset_of!(RmCombustionErrorDetail, expected),
-                offset_of!(RmCombustionErrorDetail, found),
-                offset_of!(RmCombustionErrorDetail, index),
-                offset_of!(RmCombustionErrorDetail, expected_value),
-                offset_of!(RmCombustionErrorDetail, found_value),
-                offset_of!(RmCombustionErrorDetail, field),
-                offset_of!(RmCombustionErrorDetail, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        assert_eq!([offset_of!(RmCombustionErrorDetail, code), offset_of!(RmCombustionErrorDetail, set), offset_of!(RmCombustionErrorDetail, expected), offset_of!(RmCombustionErrorDetail, found), offset_of!(RmCombustionErrorDetail, index), offset_of!(RmCombustionErrorDetail, expected_value), offset_of!(RmCombustionErrorDetail, found_value), offset_of!(RmCombustionErrorDetail, field), offset_of!(RmCombustionErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
     }
 
+    #[rustfmt::skip]
     #[test]
     fn errors_and_fixed_functions() {
         let params: &[&[&str]] = &[&["temperature", "t"], &["b"]];
         let cases = [
-            (
-                Error::InvalidInput {
-                    name: "b",
-                    reason: "bad",
-                },
-                513,
-            ),
+            (Error::InvalidInput { name: "b", reason: "bad" }, 513),
             (Error::OutOfRange { name: "t" }, 258),
             (Error::NoSolution { reason: "none" }, 3),
             (Error::NoConvergence { iterations: 123 }, 4),
             (Error::Singular, 5),
         ];
-        for (e, code) in cases {
-            assert_eq!(error_code(&e, params), code);
-            assert_eq!(fault_of(&e, params).detail().code, code);
-        }
+        for (e, code) in cases { assert_eq!(error_code(&e, params), code); assert_eq!(fault_of(&e, params).detail().code, code); }
         let detail = fault_of(&Error::NoConvergence { iterations: 123 }, params).detail();
-        assert_eq!(
-            (detail.set, detail.index),
-            (RM_COMBUSTION_DETAIL_INDEX, 123)
-        );
+        assert_eq!((detail.set, detail.index), (RM_COMBUSTION_DETAIL_INDEX, 123));
         assert_eq!(text::<4>("abé"), text::<4>("ab"));
-        assert_eq!(
-            text::<5>("abé"),
-            [
-                97,
-                98,
-                c_char::from_ne_bytes([195]),
-                c_char::from_ne_bytes([169]),
-                0
-            ]
-        );
+        assert_eq!(text::<5>("abé"), [97, 98, c_char::from_ne_bytes([195]), c_char::from_ne_bytes([169]), 0]);
         assert_eq!(rm_combustion_error_kind(513), 1);
         // SAFETY: fixed functions return static nul-terminated strings.
-        assert_eq!(
-            unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(513)) },
-            c"invalid_input"
-        );
+        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(513)) }, c"invalid_input");
         // SAFETY: fixed functions return static nul-terminated strings.
-        assert_eq!(
-            unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(255)) },
-            c"unknown"
-        );
+        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(255)) }, c"unknown");
         // SAFETY: version is a static nul-terminated string.
-        assert_eq!(
-            unsafe { core::ffi::CStr::from_ptr(rm_combustion_version()) }.to_bytes(),
-            ricemath_combustion::VERSION.as_bytes()
-        );
+        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_combustion_version()) }.to_bytes(), ricemath_combustion::VERSION.as_bytes());
         #[cfg(feature = "std")]
         {
             let result: Result<(), Fault> = run(&[], || panic!("test panic"));
-            assert_eq!(
-                result.unwrap_err().detail().reason,
-                text("the library had an internal error")
-            );
+            assert_eq!(result.unwrap_err().detail().reason, text("the library had an internal error"));
         }
-        let result: Result<(), Fault> = run(&[(false, "n"), (true, "a"), (true, "b")], || {
-            panic!("must not call")
-        });
+        let result: Result<(), Fault> = run(&[(false, "n"), (true, "a"), (true, "b")], || panic!("must not call"));
         assert_eq!(result.unwrap_err().code, 518);
     }
 }
