@@ -46,6 +46,7 @@ sub listed { my ($values) = @_; return [ take( $values, shift @{$values} ) ]; }
 sub decode {
     my ( $keys, $values, $precision, $name ) = @_;
     my @args;
+    my %slices = map { $_ => 1 } qw(formula valence fuel oxidizer nu conc molar_mass n work b);
     for my $key ( @{$keys} ) {
         my $value;
         if ( $key eq 'thermo' || $key eq 'system' ) {
@@ -67,9 +68,7 @@ sub decode {
         elsif ( $key eq 'options' ) {
             $value = { tol => shift @{$values}, max_iter => shift @{$values} };
         }
-        elsif ( $key =~ /^(?:formula|valence|fuel|oxidizer|nu|conc|molar_mass|n|work)$/xms
-            || ( $key eq 'b' && $name eq 'element_totals' ) )
-        {
+        elsif ( $slices{$key} && $name ne 'arrhenius_rate' ) {
             my $final
                 = $key eq 'b'
                 || $key eq 'work'
