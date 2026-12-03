@@ -94,8 +94,11 @@ fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
                 "extend = \"ruff.toml\"\n[lint.extend-per-file-ignores]\n",
             ),
         ],
-        "from unittest.mock import patch\nfrom types import SimpleNamespace\n\
-         with patch('shutil.which', return_value='/ruff'), patch('subprocess.run', return_value=SimpleNamespace(returncode=2, stdout='', stderr='invalid config')):\n    faults = m['check_r5'](root)\nassert faults and 'invalid config' in str(faults), faults",
+        "from unittest.mock import AsyncMock, patch\nfrom types import SimpleNamespace\n\
+         proc = SimpleNamespace(returncode=2, communicate=AsyncMock(return_value=(b'', b'invalid config')))\n\
+         with patch('shutil.which', return_value='/ruff'), patch('asyncio.create_subprocess_exec', new_callable=AsyncMock, return_value=proc) as spawn:\n    faults = m['check_r5'](root)\n\
+         assert faults and 'invalid config' in str(faults), faults\n\
+         spawn.assert_awaited_once()\nproc.communicate.assert_awaited_once()",
     );
     assert!(output.status.success(), "{output:?}");
 }
