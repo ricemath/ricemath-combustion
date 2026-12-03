@@ -161,12 +161,12 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCombustionErrorDetail
     d.code
 }
 /// ABI rules: f64 is double and f32 is float; integers retain their widths
-/// (u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t).
-/// Booleans are int32_t 0 or 1. Slices are pointer/size_t pairs, including
+/// (`u64/uint64_t`, `i64/int64_t`, `usize/size_t`, `u32/uint32_t`).
+/// Booleans are `int32_t` 0 or 1. Slices are `pointer/size_t` pairs, including
 /// non-null pointers for empty slices. Results are repr(C) mirrors with From;
-/// optional results use a value and int32_t flag. Vectors use caller buffers,
+/// optional results use a value and `int32_t` flag. Vectors use caller buffers,
 /// capacities and written counts. Callbacks pair a function pointer with void *ctx.
-/// Data-free enums use int32_t codes. Outputs precede optional detail.
+/// Data-free enums use `int32_t` codes. Outputs precede optional detail.
 #[rustfmt::skip]
 macro_rules! abi {
     (scalar, $t:ty) => { $t };
@@ -356,7 +356,7 @@ mixture_export!(temperature_s, temperature_from_entropy, (s_r, p_ratio));
 #[rustfmt::skip]
 macro_rules! equilibrium_export {
     ($helper:ident, $core:ident, $target:ident) => {
-        unsafe fn $helper<T: Float>(system: RmCombustionSystem<T>, $target:T, p_ratio:T, options: RmCombustionOptions<T>, n:*mut T, n_len:usize, work:*mut T, work_len:usize, out:*mut RmCombustionEquilibrium<T>) -> Result<(),Error> {
+        unsafe fn $helper<T: Float>(system: RmCombustionSystem<T>, $target:T, p_ratio:T, options: RmCombustionOptions<T>, n:(*mut T,usize), work:(*mut T,usize), out:*mut RmCombustionEquilibrium<T>) -> Result<(),Error> {
             // SAFETY: all nested pointers were checked; caller guarantees their lengths.
             let thermo = unsafe { input(system.thermo,system.thermo_len) };
             // SAFETY: checked formula pointer with caller-guaranteed length.
@@ -366,9 +366,9 @@ macro_rules! equilibrium_export {
             let system = System::new(thermo,formula,b)?;
             let mut opts = Options::default(); opts.tol = options.tol; opts.max_iter = options.max_iter;
             // SAFETY: checked mole buffer, disjoint and exclusive by contract.
-            let n = unsafe { output(n,n_len) };
+            let n = unsafe { output(n.0,n.1) };
             // SAFETY: checked workspace, disjoint and exclusive by contract.
-            let work = unsafe { output(work,work_len) };
+            let work = unsafe { output(work.0,work.1) };
             let value = ricemath_combustion::$core(&system,$target,p_ratio,&opts,n,work)?;
             // SAFETY: checked output is writable and disjoint by contract.
             unsafe { out.write(value.into()); }
@@ -380,6 +380,16 @@ equilibrium_export!(tp, equilibrium_tp, t);
 equilibrium_export!(hp, equilibrium_hp, h_r);
 equilibrium_export!(sp, equilibrium_sp, s_r);
 unsafe fn work_len(elements: usize, species: usize, out: *mut usize) -> Result<(), Error> {
+    let valid = elements
+        .checked_add(1)
+        .and_then(|a| elements.checked_add(2)?.checked_mul(a))
+        .and_then(|a| species.checked_mul(2)?.checked_add(a));
+    if valid.is_none() {
+        return Err(Error::InvalidInput {
+            name: "elements",
+            reason: "workspace dimensions overflow",
+        });
+    }
     let value = ricemath_combustion::equilibrium_work_len(elements, species);
     // SAFETY: checked output is writable and disjoint by contract.
     unsafe {
@@ -393,9 +403,9 @@ export!("Mixture enthalpy divided by R.", rm_combustion_mixture_h_r, rm_combusti
 export!("Mixture entropy divided by R.", rm_combustion_mixture_s_r, rm_combustion_mixture_s_r_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, p_ratio: scalar, out: buffer), entropy);
 export!("Temperature at fixed mixture enthalpy.", rm_combustion_temperature_from_enthalpy, rm_combustion_temperature_from_enthalpy_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, h_r: scalar, out: buffer), temperature_h);
 export!("Temperature at fixed mixture entropy.", rm_combustion_temperature_from_entropy, rm_combustion_temperature_from_entropy_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, s_r: scalar, p_ratio: scalar, out: buffer), temperature_s);
-export!("Equilibrium at fixed temperature and pressure.", rm_combustion_equilibrium_tp, rm_combustion_equilibrium_tp_f32, (system: system, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), tp);
-export!("Equilibrium at fixed enthalpy and pressure.", rm_combustion_equilibrium_hp, rm_combustion_equilibrium_hp_f32, (system: system, h_r: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), hp);
-export!("Equilibrium at fixed entropy and pressure.", rm_combustion_equilibrium_sp, rm_combustion_equilibrium_sp_f32, (system: system, s_r: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), sp);
+export!("Equilibrium at fixed temperature and pressure.", rm_combustion_equilibrium_tp, rm_combustion_equilibrium_tp_f32, (system: system, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, target, p_ratio, options, n, n_len, work, work_len, out| tp(system, target, p_ratio, options, (n,n_len), (work,work_len), out));
+export!("Equilibrium at fixed enthalpy and pressure.", rm_combustion_equilibrium_hp, rm_combustion_equilibrium_hp_f32, (system: system, h_r: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, target, p_ratio, options, n, n_len, work, work_len, out| hp(system, target, p_ratio, options, (n,n_len), (work,work_len), out));
+export!("Equilibrium at fixed entropy and pressure.", rm_combustion_equilibrium_sp, rm_combustion_equilibrium_sp_f32, (system: system, s_r: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, target, p_ratio, options, n, n_len, work, work_len, out| sp(system, target, p_ratio, options, (n,n_len), (work,work_len), out));
 unsafe fn dense<T: Float>(
     n: usize,
     a: *mut T,
@@ -455,6 +465,7 @@ mod tests {
             #[test]
             fn $test() {
                 use ricemath_combustion::{Nasa7, Thermo, System, Options};
+                use core::mem::{size_of, offset_of};
                 unsafe extern "C" fn eval(ctx: *mut core::ffi::c_void, kind: i32, t: $t) -> $t {
                     // SAFETY: test descriptors point to live NASA7 values.
                     let species = unsafe { &*ctx.cast::<Nasa7<$t>>() };
@@ -478,6 +489,17 @@ mod tests {
                     // SAFETY: fixture arrays are live, aligned and disjoint from output and detail.
                     let code = unsafe { $d call(thermo.as_ptr(), thermo.len(), n.as_ptr(), n.len(), $d ($d arg,)* &raw mut out, &raw mut detail) };
                     assert_eq!(code, 0); assert_eq!(out.to_bits(), $d expected.to_bits()); assert_eq!(detail, RmCombustionErrorDetail::default());
+                    let before = out;
+                    // SAFETY: null output must be rejected before any buffer use.
+                    let code = unsafe { $d call(thermo.as_ptr(), thermo.len(), n.as_ptr(), n.len(), $d ($d arg,)* core::ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(code, 256 * i32::try_from(5 + [$d ($d arg),*].len()).unwrap() + 6);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: empty length is valid memory; core rejects the mismatched mole count.
+                    let code = unsafe { $d call(thermo.as_ptr(), thermo.len(), n.as_ptr(), 0, $d ($d arg,)* &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 769); assert_eq!(detail.code, code); assert_eq!(detail.field, text("n")); assert_eq!(detail.reason, text("must have one value for each species"));
+                    // SAFETY: optional detail can be null and the error must still leave output unchanged.
+                    assert_eq!(unsafe { $d call(thermo.as_ptr(), thermo.len(), n.as_ptr(), 0, $d ($d arg,)* &raw mut out, core::ptr::null_mut()) }, code);
+                    assert_eq!(out.to_bits(), before.to_bits());
                 }; }
                 scalar!($cp, ricemath_combustion::mixture_cp_r(&species, &n, t).unwrap(), t);
                 scalar!($h, h, t); scalar!($s, entropy, t, 1.0);
@@ -511,9 +533,18 @@ mod tests {
                     assert_eq!(unsafe { $d call(csystem, $d target, 1.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) }, 0);
                     assert_eq!(out.t.to_bits(), expected.t.to_bits()); assert_eq!(out.n_total.to_bits(), expected.n_total.to_bits()); assert_eq!(out.iterations, expected.iterations);
                     assert!(cn.iter().zip(nn).all(|(a,b)| a.to_bits() == b.to_bits()));
+                    let before = out; let before_n = cn.clone();
+                    // SAFETY: null output must be rejected before the core can mutate buffers.
+                    assert_eq!(unsafe { $d call(csystem, $d target, 1.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), core::ptr::null_mut(), &raw mut detail) }, 2310);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: invalid pressure fails core validation before any mutation.
+                    let code = unsafe { $d call(csystem, $d target, 0.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 769); assert_eq!(detail.code, code); assert_eq!(detail.field, text("p_ratio")); assert_eq!(detail.reason, text("must be finite and greater than 0"));
+                    // SAFETY: optional detail can be null.
+                    assert_eq!(unsafe { $d call(csystem, $d target, 0.0, coptions, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, core::ptr::null_mut()) }, code);
+                    assert_eq!(out, before); assert_eq!(cn, before_n);
                 }; }
                 equilibrium!($tp, equilibrium_tp, 3000.0); equilibrium!($hp, equilibrium_hp, h); equilibrium!($sp, equilibrium_sp, entropy);
-                use core::mem::{size_of, offset_of};
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, t), 0); assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, n_total), size_of::<$t>());
                 assert_eq!(offset_of!(RmCombustionEquilibrium<$t>, iterations), 2 * size_of::<$t>());
                 assert_eq!(size_of::<RmCombustionEquilibrium<$t>>(), if size_of::<$t>() == 8 { 24 } else { 12 });
