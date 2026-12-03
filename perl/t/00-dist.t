@@ -8,6 +8,7 @@ use autodie;
 use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
+use File::Temp qw(tempfile);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import();
@@ -48,6 +49,27 @@ use Math::RiceMath::Combustion ();
 pass('Math::RiceMath::Combustion loads');
 is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
 is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
+
+my $gate = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
+my ($lint_check) = $gate =~
+    /step[ ]"Perl:[ ]perlcritic[^\n]*\n(.*?)step[ ]"Perl:[ ]perltidy/s;
+ok( defined $lint_check, 'Gate contains the Perl exception check' );
+for my $case (
+    [ 'use strict;',                               0, 'No exception' ],
+    [ '## no critic (Policy::Name) -- needed here',  0, 'Named policy and reason' ],
+    [ '## no critic',                              1, 'Bare exception' ],
+    [ '## no critic (Policy::Name)',               1, 'Missing reason' ],
+    [ '## no critic () -- needed here',            1, 'Missing policy' ],
+    )
+{
+    my ( $source, $fails, $name ) = @{$case};
+    my ( $handle, $path ) = tempfile( UNLINK => 1 );
+    print {$handle} "$source\n";
+    close $handle;
+    my $script = 'set -e; perl_files=("$1"); have() { return 1; }; ' . $lint_check;
+    my $status = system 'bash', '-c', $script, 'lint-check', $path;
+    is( $status != 0 ? 1 : 0, $fails, "$name checked even without perlcritic" );
+}
 
 done_testing();
 
