@@ -5,3 +5,4 @@ Only the six task paths and this required progress note will be edited; the laun
 The new gate step failed with the missing example as expected; added the example and guide sections, and started the offline module build.
 Negative test for commit record: changed documented equilibriumWorkLen from 10 to 11; the actual gate step failed at diff (exit 1); restored the original document. Positive example comparison passed.
 The documentation mismatch test failed as required and was restored; shell and Node syntax checks passed. The full gate is running through existing C lint checks.
+Verified required guide headings, all four done statuses, the 16-line example, and exact changed-file scope. Full gate passed lint checks and is running Rust tests; no code changes needed.
