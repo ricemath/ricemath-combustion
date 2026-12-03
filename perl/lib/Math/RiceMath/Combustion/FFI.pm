@@ -66,9 +66,11 @@ sub argument_types {
     my $float = $suffix ? 'float' : 'double';
     return map {
         /^(?:system|options)$/xms ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
-            : /^(?:thermo|a|b|work|reactants|products)$/xms
-            || ( $_ eq 'n' && $name ne 'solve_dense' )     ? ( 'opaque', 'size_t' )
+            : /^(?:thermo|work|reactants|products|formula|valence|fuel|oxidizer|nu|conc|molar_mass)$/xms
+            || ( /^(?:a|b)$/xms && $name ne 'arrhenius_rate' )
+            || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
             : $name eq 'equilibrium_work_len' || $_ eq 'n' ? 'size_t'
+            : $_ eq 'supersonic'                           ? 'sint32'
             : $float
     } @{$keys};
 }
@@ -103,8 +105,13 @@ sub make_function {
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
         return      if $result eq 'void';
         return $out if $result eq 'scalar';
-        my @fields = split /\s+/xms,
-            $result eq 'Equilibrium' ? 't n_total iterations' : 'mach p_ratio rho_ratio t_ratio';
+        my @fields
+            = split /\s+/xms,
+            $result eq 'Equilibrium' ? 't n_total iterations'
+            : $result eq 'Rocket'
+            ? 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum'
+            : $result eq 'Shock' ? 'mach p_ratio rho_ratio t_ratio p0_ratio'
+            :                      'mach p_ratio rho_ratio t_ratio';
         return { map { $_ => $out->$_ } @fields };
     };
 }

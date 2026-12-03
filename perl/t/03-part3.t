@@ -71,9 +71,10 @@ sub decode {
             && !( $key eq 'n' && $name eq 'solve_dense' ) )
         {
             my $final
-                = $key eq 'b' || $key eq 'work'
+                = $key eq 'b'
+                || $key eq 'work'
                 || ( $key eq 'oxidizer' && $name eq 'stoichiometric_ratio' )
-                || ( $key eq 'nu' && $name eq 'rate_of_progress' );
+                || ( $key eq 'nu'       && $name eq 'rate_of_progress' );
             $value = $final ? [ take( $values, scalar @{$values} ) ] : listed($values);
         }
         else { $value = shift @{$values}; }
@@ -84,9 +85,11 @@ sub decode {
 open my $rows, '<', $ENV{RICEMATH_COMBUSTION_RESULTS} // 'target/perl/fixture_results.tsv';
 my @rows = <$rows>;
 close $rows;
-my %wanted = map { $_ => 1 } qw(element_totals stoichiometric_ratio equivalence_ratio reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen characteristic_velocity thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach mach_from_area_ratio normal_shock mach_from_shock_pressure_ratio rocket_shifting);
+my %wanted = map { $_ => 1 }
+    qw(element_totals stoichiometric_ratio equivalence_ratio reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen characteristic_velocity thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach mach_from_area_ratio normal_shock mach_from_shock_pressure_ratio rocket_shifting);
 my %table
-    = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } grep { $wanted{(split /\s+/xms)[0]} } @Math::RiceMath::Combustion::FUNCTIONS;
+    = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] }
+    grep { $wanted{ ( split /\s+/xms )[0] } } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
 
 sub replay {
@@ -114,7 +117,9 @@ sub replay {
         return;
     }
     my $value = $call->(@args);
-    my @fields = $name eq 'normal_shock' ? qw(mach p_ratio rho_ratio t_ratio p0_ratio)
+    my @fields
+        = $name eq 'normal_shock'
+        ? qw(mach p_ratio rho_ratio t_ratio p0_ratio)
         : qw(t_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum);
     my @out = ref $value ? map { $value->{$_} } @fields : ($value);
     @out = @{ $args[2] } if $name eq 'element_totals';
@@ -126,17 +131,16 @@ sub replay {
     return;
 }
 replay($_) for @rows;
-for my $name (keys %wanted) {
-  for my $suffix ('', '_f32') {
-    my $full = $name . $suffix;
-    is( scalar keys %{ $seen{$full} // {} }, 2, "$full two distinct inputs" );
-  }
+for my $name ( keys %wanted ) {
+    for my $suffix ( '', '_f32' ) {
+        my $full = $name . $suffix;
+        is( scalar keys %{ $seen{$full} // {} }, 2, "$full two distinct inputs" );
+    }
 }
 open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
-like( $text, qr/^\s{4}[^\n]*\b\Q$_\E\b/xms, "$_ POD" )
-    for @Math::RiceMath::Combustion::EXPORT_OK;
+like( $text, qr/^\s{4}[^\n]*\b\Q$_\E\b/xms, "$_ POD" ) for @Math::RiceMath::Combustion::EXPORT_OK;
 done_testing();
 1;
 __DATA__

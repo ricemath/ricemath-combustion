@@ -25,6 +25,29 @@ our @FUNCTIONS = (
     'flame_temperature_hp_loss scalar thermo reactants t_reactants products heat_loss_r',
     'preheat_temperature_hp scalar thermo reactants products t_flame',
     'cj_detonation Detonation gamma q_rt',
+    'element_totals void formula n b',
+    'stoichiometric_ratio scalar valence fuel oxidizer',
+    'equivalence_ratio scalar valence fuel oxidizer ratio',
+    'reaction_h_r scalar thermo nu t',
+    'reaction_ln_kp scalar thermo nu t',
+    'reaction_s_r scalar thermo nu t',
+    'reaction_cp_r scalar thermo nu t',
+    'reaction_ln_kc scalar thermo nu t p_ref',
+    'arrhenius_rate scalar a b ea_r t',
+    'reverse_rate_constant scalar kf ln_kc',
+    'rate_of_progress scalar kf kr conc nu',
+    'frozen_gamma scalar thermo n t',
+    'frozen_sound_speed scalar thermo n molar_mass t',
+    'rocket_frozen Rocket thermo n molar_mass t_c pc_pe',
+    'characteristic_velocity scalar gamma r_specific t_c',
+    'thrust_coefficient scalar gamma pe_pc ambient_pc area_ratio',
+    'exhaust_velocity scalar gamma r_specific t_c pe_pc',
+    'area_ratio_from_mach scalar gamma mach',
+    'pressure_ratio_from_mach scalar gamma mach',
+    'mach_from_area_ratio scalar gamma area_ratio supersonic',
+    'normal_shock Shock gamma mach',
+    'mach_from_shock_pressure_ratio scalar gamma p2_p1',
+    'rocket_shifting Rocket system molar_mass h_r pc_ratio pc_pe options n work',
 );
 
 for my $row (@FUNCTIONS) {
@@ -52,8 +75,9 @@ Math::RiceMath::Combustion - Ideal-gas combustion thermochemistry through the C 
 
 =head1 DESCRIPTION
 
-Positional arguments use array references for slices and hashes for system/options. Mutable arrays update even on errors; returns are scalars, struct hashes or void (solve_dense). The _f32 twins use single precision.
+Positional arguments use array references for slices and hashes for system/options. Mutable arrays update even on errors; returns are scalars, struct hashes or void (solve_dense and element_totals). The _f32 twins use single precision.
 Thermo is an array of hashes with ctx (optional), t_low, t_high, eval. The callback (ctx, kind, t) returns cp/R, h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die. System has thermo, formula, b; options has tol, max_iter.
+Rocket returns t_chamber, t_throat, pt_pc, t_exit, velocity_exit, area_ratio, cstar, cf, isp_vacuum. Normal shock returns mach, p_ratio, rho_ratio, t_ratio, p0_ratio. The supersonic selector is an integer (0 or 1); ambient_pc is the ambient/chamber pressure ratio.
 Keep buffers disjoint. No species data is included. RICEMATH_COMBUSTION_LIB overrides the target/release library under the repository.
 
 =head1 FUNCTIONS
@@ -75,6 +99,29 @@ Keep buffers disjoint. No species data is included. RICEMATH_COMBUSTION_LIB over
     flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r), flame_temperature_hp_loss_f32
     preheat_temperature_hp(thermo, reactants, products, t_flame), preheat_temperature_hp_f32
     cj_detonation(gamma, q_rt), cj_detonation_f32
+    element_totals(formula, n, b), element_totals_f32
+    stoichiometric_ratio(valence, fuel, oxidizer), stoichiometric_ratio_f32
+    equivalence_ratio(valence, fuel, oxidizer, ratio), equivalence_ratio_f32
+    reaction_h_r(thermo, nu, t), reaction_h_r_f32
+    reaction_ln_kp(thermo, nu, t), reaction_ln_kp_f32
+    reaction_s_r(thermo, nu, t), reaction_s_r_f32
+    reaction_cp_r(thermo, nu, t), reaction_cp_r_f32
+    reaction_ln_kc(thermo, nu, t, p_ref), reaction_ln_kc_f32
+    arrhenius_rate(a, b, ea_r, t), arrhenius_rate_f32
+    reverse_rate_constant(kf, ln_kc), reverse_rate_constant_f32
+    rate_of_progress(kf, kr, conc, nu), rate_of_progress_f32
+    frozen_gamma(thermo, n, t), frozen_gamma_f32
+    frozen_sound_speed(thermo, n, molar_mass, t), frozen_sound_speed_f32
+    rocket_frozen(thermo, n, molar_mass, t_c, pc_pe), rocket_frozen_f32
+    characteristic_velocity(gamma, r_specific, t_c), characteristic_velocity_f32
+    thrust_coefficient(gamma, pe_pc, ambient_pc, area_ratio), thrust_coefficient_f32
+    exhaust_velocity(gamma, r_specific, t_c, pe_pc), exhaust_velocity_f32
+    area_ratio_from_mach(gamma, mach), area_ratio_from_mach_f32
+    pressure_ratio_from_mach(gamma, mach), pressure_ratio_from_mach_f32
+    mach_from_area_ratio(gamma, area_ratio, supersonic), mach_from_area_ratio_f32
+    normal_shock(gamma, mach), normal_shock_f32
+    mach_from_shock_pressure_ratio(gamma, p2_p1), mach_from_shock_pressure_ratio_f32
+    rocket_shifting(system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work), rocket_shifting_f32
 
 =head1 ERRORS
 
