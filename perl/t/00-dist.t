@@ -9,7 +9,7 @@ use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 require Test2::V0;
 Test2::V0->import();
 
@@ -51,15 +51,15 @@ is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions 
 is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
 
 my $gate = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
-my ($lint_check) = $gate =~
-    /step[ ]"Perl:[ ]perlcritic[^\n]*\n(.*?)step[ ]"Perl:[ ]perltidy/s;
+my ($lint_check) = $gate =~ /step[ ]"Perl:[ ]perlcritic[^\n]*\n(.*?)step[ ]"Perl:[ ]perltidy/s;
 ok( defined $lint_check, 'Gate contains the Perl exception check' );
+my $exception = '## ' . 'no critic';
 for my $case (
-    [ 'use strict;',                               0, 'No exception' ],
-    [ '## no critic (Policy::Name) -- needed here',  0, 'Named policy and reason' ],
-    [ '## no critic',                              1, 'Bare exception' ],
-    [ '## no critic (Policy::Name)',               1, 'Missing reason' ],
-    [ '## no critic () -- needed here',            1, 'Missing policy' ],
+    [ 'use strict;',                              0, 'No exception' ],
+    [ "$exception (Policy::Name) -- needed here", 0, 'Named policy and reason' ],
+    [ $exception,                                 1, 'Bare exception' ],
+    [ "$exception (Policy::Name)",                1, 'Missing reason' ],
+    [ "$exception () -- needed here",             1, 'Missing policy' ],
     )
 {
     my ( $source, $fails, $name ) = @{$case};
