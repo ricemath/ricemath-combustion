@@ -12,7 +12,6 @@ use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
 
 # Exact hex results below are read from one run of the Rust core, not oracle tolerances.
-# Compile a test-only species callback so libm and f32 operation order match Rust.
 my $dir = tempdir( CLEANUP => 1 );
 open my $source, '>', "$dir/species.rs";
 print {$source} <DATA>;
