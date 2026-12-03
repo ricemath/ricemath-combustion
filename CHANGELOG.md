@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: 83 C functions, caller-owned error details, replay and thread tests, and a gate-checked C example in `docs/c-api.md`.
+
 ## 0.1.0 (not published)
 
 - Repository seeded (gate, rules, licences, lint standard v1).
