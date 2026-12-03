@@ -11,3 +11,5 @@ The gate passed all Rust checks and Go build/vet/format, then staticcheck failed
 The gate rerun with a writable temporary cache has passed clippy and lint checks again and is completing its repeated test suites; no source or gate configuration changed for the cache workaround.
 The writable cache resolved the environment failure: staticcheck and golangci-lint passed with 0 issues. The gate is finishing Go race tests, benchmarks and cross builds.
 Go race tests and benchmarks passed; only the gate's Go cross builds remain. The scoped source diff still passes whitespace checks.
+Go cross builds are still running without errors while populating the temporary cache. I am waiting for the gate's exit status and final GATE GREEN marker before handing in.
+Completed: the full gate exited 0 with last line GATE GREEN using XDG_CACHE_HOME=/tmp/combustion-c-library-3-cache; all 12 focused C library tests passed. The retained review failure is resolved, and no git write or publish operation was performed.
