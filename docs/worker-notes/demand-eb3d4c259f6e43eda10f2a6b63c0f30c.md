@@ -21,3 +21,4 @@ Narrowed replay excludes 14 prior caught cases; 33 cases remain, including equiv
 Mach comparison mutation is caught; final-step multiplication is equivalent. Probe also showed a focused-only survivor at Mach endpoint growth, documented separately.
 Gate retry passed workspace and no_std tests; waiting for final Go checks and focused mutation survivors.
 Focused sweep identified another equivalent: 2 + 2 + 1 and 2 * 2 + 1 are exactly equal. Gate Go lint passed with relocated caches.
+- 2026-12-03T11:50:59Z launcher: no commit for 60 s; 943 s elapsed. Files changed so far: docs/mutants/2-equilibrium-tp-thermo.md, docs/worker-notes/demand-eb3d4c259f6e43eda10f2a6b63c0f30c.md, src/rocket_frozen.rs, tests/mutants_2_equilibrium_tp_thermo.rs.
