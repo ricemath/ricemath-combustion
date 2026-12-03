@@ -595,10 +595,10 @@ def row_equilibrium_tp(out: Out, sps: dict[str, dict]) -> None:
             points = [*points, (1000.0, 1.0)]
         for t0, p0 in grid(points):
             t, p = rnd(t0, out.typ), rnd(p0, out.typ)
-            n_o, n_s = fm.eq_tp(lst_sp, a, [mpf(v) for v in b], mpf(t), mpf(p))
+            n_os = fm.eq_tp(fm.Problem(lst_sp, a, [mpf(v) for v in b]), mpf(t), mpf(p))
             inputs = (f"species={names(sel)};elements={','.join(els)};b={lst(b)};t={fmt(t)};"
                       f"p_ratio={fmt(p)}")
-            eq_rows(out, "equilibrium_tp", case, inputs, sel, n_o, n_s,
+            eq_rows(out, Ident("equilibrium_tp", case, inputs), sel, n_os,
                     route_x_tp(lst_sp, a, b, t, p))
     base = f"species={names(XY)};elements=X,Y;b=2.0,1.0"
     for variant, inputs, err in (
@@ -641,21 +641,21 @@ def row_equilibrium_xp(out: Out, sps: dict[str, dict]) -> None:
         a = fm.formula_matrix(lst_sp, els)
         p = rnd(p0, out.typ)
         h = rnd(reactant_h(sps, b, els, fm.T_REF), out.typ)
-        t_o, n_o, t_s, n_s = fm.eq_xp(lst_sp, a, bm, mpf(h), mpf(p), "h")
+        t_o, n_o, t_s, n_s = fm.eq_xp(fm.Problem(lst_sp, a, bm), mpf(h), mpf(p), "h")
         out.agree(f"equilibrium_hp {case} t", t_o, t_s, mpf("1e-20"))
         inputs = (f"species={names(sel)};elements={','.join(els)};b={lst(b)};h_r={fmt(h)};"
                   f"p_ratio={fmt(p)}")
         out.value(Ident("equilibrium_hp", f"{case}@{p0}", inputs, "t"), t_o, tol_scale(out.typ, t_o), 1, Opt(unit="tol"))
-        eq_rows(out, "equilibrium_hp", f"{case}@{p0}", inputs, sel, n_o, n_s, None)
+        eq_rows(out, Ident("equilibrium_hp", f"{case}@{p0}", inputs), sel, (n_o, n_s), None)
         if case in ("xy_stoich", "xyz_air") and p0 == 1.0:
             s = rnd(fm.mix_s(lst_sp, n_o, t_o, mpf(p)), out.typ)
             p2 = rnd(p0 / 10, out.typ)
-            t_o, n_o, t_s, n_s = fm.eq_xp(lst_sp, a, bm, mpf(s), mpf(p2), "s")
+            t_o, n_o, t_s, n_s = fm.eq_xp(fm.Problem(lst_sp, a, bm), mpf(s), mpf(p2), "s")
             out.agree(f"equilibrium_sp {case} t", t_o, t_s, mpf("1e-20"))
             inputs = (f"species={names(sel)};elements={','.join(els)};b={lst(b)};"
                       f"s_r={fmt(s)};p_ratio={fmt(p2)}")
             out.value(Ident("equilibrium_sp", case, inputs, "t"), t_o, tol_scale(out.typ, t_o), 1, Opt(unit="tol"))
-            eq_rows(out, "equilibrium_sp", case, inputs, sel, n_o, n_s, None)
+            eq_rows(out, Ident("equilibrium_sp", case, inputs), sel, (n_o, n_s), None)
     base = f"species={names(XY)};elements=X,Y;b=2.0,1.0"
     out.error("equilibrium_hp", "h_high", "-", f"{base};h_r=1e9;p_ratio=1.0", "NoSolution")
     out.error("equilibrium_hp", "h_nan", "-", f"{base};h_r=nan;p_ratio=1.0", "InvalidInput:h_r")
@@ -828,9 +828,9 @@ def out_eps(typ: str) -> mpf:
 
 # ---- rocket expansions ----
 
-def rocket_rows(out: Out, key: Ident, o: dict, s: dict) -> None:
+def rocket_rows(out: Out, ident: Ident, o: dict, s: dict) -> None:
     """Value rows of a rocket result (routes O and S compared first)."""
-    function, case, inputs = key[:3]
+    function, case, inputs = ident[:3]
     for key, v in o.items():
         lim = mpf("1e-9") if key in ("t_throat", "pt_pc") else mpf("1e-18")
         out.agree(f"{function} {case} {key}", v, s[key], lim)
@@ -861,9 +861,9 @@ def row_rocket_frozen(out: Out, sps: dict[str, dict]) -> None:
         for pc0 in grid((10.0, 68.0, 1000.0)):
             pc_pe = rnd(pc0, out.typ)
             o, s = fm.rocket_frozen(lst_sp, nm, mpf(t), mpf(pc_pe))
-            rocket_rows(out, "rocket_frozen", f"{case}/{pc0}",
+            rocket_rows(out, Ident("rocket_frozen", f"{case}/{pc0}",
                         f"species={names(sel)};n={lst(n)};molar_mass={lst(mm)};t_c={fmt(t)};"
-                        f"pc_pe={fmt(pc_pe)}", o, s)
+                        f"pc_pe={fmt(pc_pe)}"), o, s)
     sel, n0, _ = chambers["xy_3500"]
     mm = [sps[s]["molar_mass"] for s in sel]
     base = f"species={names(sel)};n={lst(n0)};molar_mass={lst(mm)}"
@@ -889,10 +889,11 @@ def row_rocket_shifting(out: Out, sps: dict[str, dict]) -> None:
         h = rnd(reactant_h(sps, b, els, fm.T_REF), out.typ)
         pc, pc_pe = rnd(pc0, out.typ), rnd(pe0, out.typ)
         mm = [rnd(sps[s]["molar_mass"], out.typ) for s in sel]
-        o, s = fm.rocket_shifting(lst_sp, a, [mpf(v) for v in b], mpf(h), mpf(pc), mpf(pc_pe))
-        rocket_rows(out, "rocket_shifting", f"{case}/{pc0}/{pe0}",
+        o, s = fm.rocket_shifting(fm.Problem(lst_sp, a, [mpf(v) for v in b]), mpf(h), mpf(pc),
+                                  mpf(pc_pe))
+        rocket_rows(out, Ident("rocket_shifting", f"{case}/{pc0}/{pe0}",
                     f"species={names(sel)};elements={','.join(els)};b={lst(b)};"
-                    f"molar_mass={lst(mm)};h_r={fmt(h)};pc_ratio={fmt(pc)};pc_pe={fmt(pc_pe)}",
+                    f"molar_mass={lst(mm)};h_r={fmt(h)};pc_ratio={fmt(pc)};pc_pe={fmt(pc_pe)}"),
                     o, s)
     sel, els, b0 = MIXTURES_B["xy_stoich"]
     mm = [sps[s]["molar_mass"] for s in sel]
