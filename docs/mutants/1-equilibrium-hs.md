@@ -1,4 +1,4 @@
-Previously uncaught: 31; killed by this row: pending; equivalent: 7.
+Previously uncaught: 31; killed by this row: 24; equivalent: 7.
 
 Locations below use the original production-source line numbers, which are unchanged.
 The new unit tests exercise private root evaluation order and exact boundaries; the
@@ -49,4 +49,21 @@ binary on the validation run, including both formerly timed-out paths.
 the library tests and the new integration target. A full-suite `--iterate` pass
 checks its survivors after adding the same-sign refinement regression.
 
-Final survivor results will be recorded after that pass finishes.
+With cargo-mutants 27.1.0, the full-suite survivor pass checked 10 mutations:
+three were caught and the seven remaining `MISSED` entries are exactly the
+seven equivalents listed above. Together the passes classify all 96 generated
+mutants as 72 caught, 17 unviable, and seven equivalent; neither pass timed out.
+Of the original 31 misses, 24 are now caught and seven are equivalent. Both
+original timeout mutations are caught by the bounded private tests.
+
+The complete pass used `--cargo-test-arg=--lib` and
+`--cargo-test-arg=--test=mutants_1_equilibrium_hs`. The survivor pass used:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-combustion \
+  -f src/equilibrium_hs.rs --no-shuffle -j 2 \
+  -o target/mutants-equilibrium-hs-verified --iterate
+```
+
+Two workers follow the repository CPU limit. Scratch space and caches were under
+`target/`; no generated mutation output is included in the change.
