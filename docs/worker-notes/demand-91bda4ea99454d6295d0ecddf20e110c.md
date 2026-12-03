@@ -13,3 +13,5 @@ Full gate passed all workspace Rust tests, including 53 C API tests; no_std test
 - 2026-12-03T14:08:37Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-91bda4ea99454d6295d0ecddf20e110c.md.
 Mutation evidence for commit message: swapped Equilibrium t/n_total in Rust and regenerated header; both offset checks failed (215 checks, exit 1); restored both files byte-for-byte.
 Gate passed Rust/C checks but staticcheck could not write its default cache outside the sandbox; rerunning with XDG_CACHE_HOME in /tmp.
+Missing-cc smoke-step check: forced compiler lookup failure; the unchanged gate step printed SKIPPED: cc is not installed and reached GATE GREEN.
+Verified the missing-cc smoke step prints SKIPPED and exits successfully; full gate with a writable lint cache remains in progress.
