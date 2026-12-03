@@ -211,8 +211,9 @@ macro_rules! export {
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
+                let call = $body;
                 // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
-                unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
+                unsafe { call($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
             unsafe { finish(result, detail) }
@@ -227,8 +228,9 @@ macro_rules! export {
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmCombustionErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
+                let call = $body;
                 // SAFETY: pointers were checked; caller guarantees buffer validity and disjointness.
-                unsafe { $body($($p),*) }.map_err(|e| fault_of(&e, params))
+                unsafe { call($($p),*) }.map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or a writable disjoint struct.
             unsafe { finish(result, detail) }
@@ -516,7 +518,7 @@ macro_rules! bridge {
         call
     }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
-        let call: unsafe fn($((ty!(infer $first)) $(, ty!(infer $rest))*,)* _) -> Result<(), Error> = |$($first $(, $rest)*,)* out| {
+        let call: unsafe fn($(ty!(infer $first) $(, ty!(infer $rest))*,)* _) -> Result<(), Error> = |$($first $(, $rest)*,)* out| {
             $(let $first = arg!($kind $first $($rest)*);)*
             // SAFETY: checked non-null output, writable and disjoint by contract.
             unsafe { store($core($($first),*), out) }
