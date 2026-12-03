@@ -62,6 +62,13 @@ pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
 }}; }
 export!(eval64, f64); export!(eval32, f32);
 """)
+    dependency = "dependency=" + next(
+        str(Path(path).parent)
+        for item in artifacts
+        if item.get("reason") == "compiler-artifact" and item["target"]["name"] == "libm"
+        for path in item["filenames"]
+        if path.endswith(".rlib")
+    )
     output = source.with_suffix(".so")
     subprocess.run(
         [
@@ -77,14 +84,7 @@ export!(eval64, f64); export!(eval32, f32);
             "-L",
             "dependency=" + str(Path(library).parent),
             "-L",
-            "dependency="
-            + next(
-                str(Path(path).parent)
-                for item in artifacts
-                if item.get("reason") == "compiler-artifact" and item["target"]["name"] == "libm"
-                for path in item["filenames"]
-                if path.endswith(".rlib")
-            ),
+            dependency,
             "-o",
             str(output),
         ],
