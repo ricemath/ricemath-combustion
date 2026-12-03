@@ -4,8 +4,10 @@
 
 import ctypes as ct
 import inspect
+import os
 import struct
 from dataclasses import astuple
+from pathlib import Path
 
 import pytest
 import ricemath_combustion as api
@@ -60,7 +62,16 @@ def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict
 
 def rows() -> list:
     """Require at least two distinct valid Rust inputs for all 46 new entry points."""
-    scoped = [row for row in part1.rows() if row[0] in NAMES]
+    records = [
+        line.split("\t")[1:]
+        for line in Path(os.environ["RICEMATH_COMBUSTION_RESULTS"]).read_text().splitlines()
+        if line.startswith("R\t")
+    ]
+    scoped = [
+        (name + ("_f32" if p == "f32" else ""), label, args, result, int(status), field)
+        for p, name, label, args, result, status, field in records
+        if name + ("_f32" if p == "f32" else "") in NAMES
+    ]
     for name in NAMES:
         part1.require(
             len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED,
