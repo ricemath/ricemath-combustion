@@ -136,11 +136,9 @@ my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
 like( $text, qr/^\s{4}[^\n]*\b\Q$_\E\b/xms, "$_ POD" )
     for @Math::RiceMath::Combustion::EXPORT_OK;
-my $error = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] ); };
-is( [ $error->status, $error->field, $error->expected, $error->found, $error->index ],
-    [ 513,            'a',           undef,            undef,         undef ],
-    'C shape detail and unset number'
-);
+my $error  = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] ); };
+my @detail = map { $error->$_ } qw(status field expected found index);
+is( \@detail, [ 513, 'a', (undef) x 3 ], 'C shape detail and unset numbers' );
 done_testing();
 1;
 __DATA__
