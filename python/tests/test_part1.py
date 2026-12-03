@@ -25,27 +25,15 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
-    build = subprocess.check_output(  # fmt: skip
-        [
-            "/usr/bin/env",
-            "nice",
-            "-n",
-            "10",
-            "cargo",
-            "build",
-            "--offline",
-            "--locked",
-            "-j2",
-            "--message-format=json",
-        ],
-    )
-    libraries = {  # fmt: skip
-        item["target"]["name"]: path
-        for item in map(json.loads, build.splitlines())
-        if item.get("reason") == "compiler-artifact"
-        for path in item["filenames"]
-        if path.endswith(".rlib")
-    }
+    # fmt: off
+    build = subprocess.check_output([
+        "/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2",
+        "--message-format=json",
+    ])
+    libraries = {item["target"]["name"]: path for item in map(json.loads, build.splitlines())
+                 if item.get("reason") == "compiler-artifact" for path in item["filenames"]
+                 if path.endswith(".rlib")}
+    # fmt: on
     library = libraries["ricemath_combustion"]
     source = ROOT / "target/python/species.rs"
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
@@ -61,21 +49,14 @@ pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
 export!(eval64, f64); export!(eval32, f32);
 """)
     output = source.with_suffix(".so")
-    command = [  # fmt: skip
-        "env",
-        "nice",
-        "-n",
-        "10",
-        "rustc",
-        str(source),
-        "--edition=2021",
-        "--crate-type=cdylib",
-        "--extern=ricemath_combustion=" + library,
-        "-o",
-        str(output),
+    # fmt: off
+    command = [
+        "env", "nice", "-n", "10", "rustc", str(source), "--edition=2021", "--crate-type=cdylib",
+        "--extern=ricemath_combustion=" + library, "-o", str(output),
         "-Ldependency=" + str(Path(library).parent),
         "-Ldependency=" + str(Path(libraries["libm"]).parent),
     ]
+    # fmt: on
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")
@@ -208,7 +189,7 @@ def test_package_contract() -> None:
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         pytest.fail("version mismatch")
     env = dict(os.environ, RICEMATH_COMBUSTION_LIB=str(ROOT / "target/nonexistent-library"))
-    result = subprocess.run(  # fmt: skip
+    result = subprocess.run(
         [sys.executable, "-c", "import ricemath_combustion"],
         env=env,
         capture_output=True,
