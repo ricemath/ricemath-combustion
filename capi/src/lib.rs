@@ -483,19 +483,40 @@ macro_rules! arg {
     };
     (sc $p:ident) => { $p };
 }
-/// Builds the closure that `export!` calls: slices are rebuilt from pointer/length pairs.
+#[rustfmt::skip]
+macro_rules! ty {
+    (th) => { *const RmCombustionThermo<T> };
+    (sl) => { *const T };
+    (ou) => { *mut T };
+    (sc) => { T };
+}
+/// Builds the unsafe function that `export!` calls: slices are rebuilt from pointer/length pairs.
+/// `out` writes a scalar and `det` writes a detonation state; no output name means in-place.
 #[rustfmt::skip]
 macro_rules! bridge {
-    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*)) => {
-        |$($first $(, $rest)*),*| { $(let $first = arg!($kind $first $($rest)*);)* $core($($first),*) }
-    };
-    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), $out:ident) => {
-        |$($first $(, $rest)*,)* $out| {
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*)) => {{
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*),*) -> Result<(), Error> {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            $core($($first),*)
+        }
+        call
+    }};
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut T) -> Result<(), Error> {
             $(let $first = arg!($kind $first $($rest)*);)*
             // SAFETY: checked non-null output, writable and disjoint by contract.
-            unsafe { store($core($($first),*), $out) }
+            unsafe { store($core($($first),*), out) }
         }
-    };
+        call
+    }};
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), det) => {{
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionDetonation<T>) -> Result<(), Error> {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            // SAFETY: checked non-null output, writable and disjoint by contract.
+            unsafe { store($core($($first),*), out) }
+        }
+        call
+    }};
 }
 export!("Mixture internal energy divided by R.", rm_combustion_mixture_u_r, rm_combustion_mixture_u_r_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::flame::mixture_u_r, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
 export!("Adiabatic flame temperature at constant pressure.", rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
@@ -503,7 +524,7 @@ export!("Adiabatic flame temperature at constant volume.", rm_combustion_flame_t
 export!("Closed-vessel explosion pressure ratio.", rm_combustion_explosion_pressure_ratio, rm_combustion_explosion_pressure_ratio_f32, (reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, t_products: scalar, out: buffer), bridge!(ricemath_combustion::flame::explosion_pressure_ratio, (sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(t_products)), out));
 export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
 export!("Reactant temperature for a given flame temperature.", rm_combustion_preheat_temperature_hp, rm_combustion_preheat_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, products: input, products_len: size, t_flame: scalar, out: buffer), bridge!(ricemath_combustion::flame::preheat_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sl(products, products_len), sc(t_flame)), out));
-export!("Chapman-Jouguet detonation state.", rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, (gamma: scalar, q_rt: scalar, out: detonation), bridge!(ricemath_combustion::flame::cj_detonation, (sc(gamma), sc(q_rt)), out));
+export!("Chapman-Jouguet detonation state.", rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, (gamma: scalar, q_rt: scalar, out: detonation), bridge!(ricemath_combustion::flame::cj_detonation, (sc(gamma), sc(q_rt)), det));
 export!("Element totals of a species mixture; b receives the totals.", rm_combustion_element_totals, rm_combustion_element_totals_f32, (formula: input, formula_len: size, n: input, n_len: size, b: buffer, b_len: size), bridge!(ricemath_combustion::reaction::element_totals, (sl(formula, formula_len), sl(n, n_len), ou(b, b_len))));
 export!("Stoichiometric fuel-to-oxidizer ratio.", rm_combustion_stoichiometric_ratio, rm_combustion_stoichiometric_ratio_f32, (valence: input, valence_len: size, fuel: input, fuel_len: size, oxidizer: input, oxidizer_len: size, out: buffer), bridge!(ricemath_combustion::reaction::stoichiometric_ratio, (sl(valence, valence_len), sl(fuel, fuel_len), sl(oxidizer, oxidizer_len)), out));
 export!("Equivalence ratio of a fuel and oxidizer mixture.", rm_combustion_equivalence_ratio, rm_combustion_equivalence_ratio_f32, (valence: input, valence_len: size, fuel: input, fuel_len: size, oxidizer: input, oxidizer_len: size, ratio: scalar, out: buffer), bridge!(ricemath_combustion::reaction::equivalence_ratio, (sl(valence, valence_len), sl(fuel, fuel_len), sl(oxidizer, oxidizer_len), sc(ratio)), out));
