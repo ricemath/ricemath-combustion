@@ -3,3 +3,4 @@ Read the plan and C ABI before defining the loader, errors, and generated wrappe
 Verify Python results against the existing Rust fixture-results route, then run the project gate.
 Keep the task plan and existing gate steps unchanged; record constraints and validation here.
 The signature test fails on the absent wrapper as required. The ABI has 40 paired computations; register all, expose the first 17, and replay native hexadecimal outputs.
+Initial loader, all ABI prototypes, per-call errors, generated wrappers, stubs, and appended gate steps are written. Ruff ALL overrides configured ignores, so resolve its stricter requirements without changing lint settings.
