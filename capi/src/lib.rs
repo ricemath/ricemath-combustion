@@ -179,6 +179,9 @@ macro_rules! abi {
     (count, $t:ty) => { *mut usize };
     (size, $t:ty) => { usize };
     (buffer, $t:ty) => { *mut $t };
+    (flag, $t:ty) => { i32 };
+    (rocket, $t:ty) => { *mut RmCombustionRocket<$t> };
+    (shock, $t:ty) => { *mut RmCombustionShock<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -186,6 +189,7 @@ macro_rules! null {
     ($p:ident, options) => { false };
     ($p:ident, system) => { $p.thermo.is_null() || $p.formula.is_null() || $p.b.is_null() };
     ($p:ident, size) => { false };
+    ($p:ident, flag) => { false };
     ($p:ident, $kind:ident) => { $p.is_null() };
 }
 #[rustfmt::skip]
@@ -485,6 +489,7 @@ macro_rules! arg {
 }
 #[rustfmt::skip]
 macro_rules! ty {
+    (@size $name:ident) => { usize };
     (th) => { *const RmCombustionThermo<T> };
     (sl) => { *const T };
     (ou) => { *mut T };
@@ -504,6 +509,24 @@ macro_rules! bridge {
     ($(#[$attr:meta])* $core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
         $(#[$attr])*
         unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut T) -> Result<(), Error> {
+            $(let $first = arg!($kind $first $($rest)*);)*
+            // SAFETY: checked non-null output, writable and disjoint by contract.
+            unsafe { store($core($($first),*), out) }
+        }
+        call
+    }};
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
+        fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut RmCombustionRocket<T>) -> Result<(), Error> {
+            |$($first $(, $rest)*,)* out| {
+                $(let $first = arg!($kind $first $($rest)*);)*
+                // SAFETY: checked non-null output, writable and disjoint by contract.
+                unsafe { store($core($($first),*), out) }
+            }
+        }
+        adapter()
+    }};
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), sh) => {{
+        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionShock<T>) -> Result<(), Error> {
             $(let $first = arg!($kind $first $($rest)*);)*
             // SAFETY: checked non-null output, writable and disjoint by contract.
             unsafe { store($core($($first),*), out) }
@@ -537,6 +560,151 @@ export!("Natural logarithm of the concentration equilibrium constant Kc.", rm_co
 export!("Modified Arrhenius forward rate constant.", rm_combustion_arrhenius_rate, rm_combustion_arrhenius_rate_f32, (a: scalar, b: scalar, ea_r: scalar, t: scalar, out: buffer), bridge!(ricemath_combustion::reaction::arrhenius_rate, (sc(a), sc(b), sc(ea_r), sc(t)), out));
 export!("Reverse rate constant from the forward constant and ln Kc.", rm_combustion_reverse_rate_constant, rm_combustion_reverse_rate_constant_f32, (kf: scalar, ln_kc: scalar, out: buffer), bridge!(ricemath_combustion::reaction::reverse_rate_constant, (sc(kf), sc(ln_kc)), out));
 export!("Net rate of progress of one reaction.", rm_combustion_rate_of_progress, rm_combustion_rate_of_progress_f32, (kf: scalar, kr: scalar, conc: input, conc_len: size, nu: input, nu_len: size, out: buffer), bridge!(ricemath_combustion::reaction::rate_of_progress, (sc(kf), sc(kr), sl(conc, conc_len), sl(nu, nu_len)), out));
+/// C mirror of the core rocket performance result.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCombustionRocket<T> {
+    /// Chamber temperature.
+    pub t_chamber: T,
+    /// Throat temperature.
+    pub t_throat: T,
+    /// Throat pressure divided by chamber pressure.
+    pub pt_pc: T,
+    /// Exit temperature.
+    pub t_exit: T,
+    /// Exit velocity.
+    pub velocity_exit: T,
+    /// Exit area divided by throat area.
+    pub area_ratio: T,
+    /// Characteristic velocity.
+    pub cstar: T,
+    /// Thrust coefficient at the exit pressure.
+    pub cf: T,
+    /// Vacuum specific impulse as a velocity.
+    pub isp_vacuum: T,
+}
+impl<T> From<ricemath_combustion::Rocket<T>> for RmCombustionRocket<T> {
+    fn from(v: ricemath_combustion::Rocket<T>) -> Self {
+        Self {
+            t_chamber: v.t_chamber,
+            t_throat: v.t_throat,
+            pt_pc: v.pt_pc,
+            t_exit: v.t_exit,
+            velocity_exit: v.velocity_exit,
+            area_ratio: v.area_ratio,
+            cstar: v.cstar,
+            cf: v.cf,
+            isp_vacuum: v.isp_vacuum,
+        }
+    }
+}
+/// C mirror of the normal-shock state `[M2, p2/p1, rho2/rho1, T2/T1, p02/p01]`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCombustionShock<T> {
+    /// Downstream Mach number.
+    pub mach: T,
+    /// Static pressure ratio.
+    pub p_ratio: T,
+    /// Density ratio.
+    pub rho_ratio: T,
+    /// Temperature ratio.
+    pub t_ratio: T,
+    /// Stagnation pressure ratio.
+    pub p0_ratio: T,
+}
+impl<T> From<[T; 5]> for RmCombustionShock<T> {
+    fn from([mach, p_ratio, rho_ratio, t_ratio, stagnation_pressure]: [T; 5]) -> Self {
+        Self {
+            mach,
+            p_ratio,
+            rho_ratio,
+            t_ratio,
+            p0_ratio: stagnation_pressure,
+        }
+    }
+}
+unsafe fn mach_area<T: Float>(
+    gamma: T,
+    area_ratio: T,
+    supersonic: i32,
+    out: *mut T,
+) -> Result<(), Error> {
+    let branch = match supersonic {
+        0 => false,
+        1 => true,
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "supersonic",
+                reason: "must be 0 or 1",
+            });
+        }
+    };
+    // SAFETY: checked non-null output, writable and disjoint by contract.
+    unsafe {
+        store(
+            ricemath_combustion::rocket_gamma::mach_from_area_ratio(gamma, area_ratio, branch),
+            out,
+        )
+    }
+}
+unsafe fn shifting<T: Float>(
+    system: RmCombustionSystem<T>,
+    (molar_mass, molar_mass_len): (*const T, usize),
+    h_r: T,
+    (pc_ratio, pc_pe): (T, T),
+    options: RmCombustionOptions<T>,
+    (n, n_len): (*mut T, usize),
+    (work, work_len): (*mut T, usize),
+    out: *mut RmCombustionRocket<T>,
+) -> Result<(), Error> {
+    // SAFETY: checked descriptor buffer with caller-guaranteed length.
+    let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
+    // SAFETY: checked formula pointer with caller-guaranteed length.
+    let formula = unsafe { input(system.formula, system.formula_len) };
+    // SAFETY: checked totals pointer with caller-guaranteed length.
+    let b = unsafe { input(system.b, system.b_len) };
+    let system = System::new(thermo, formula, b)?;
+    let mut opts = Options::default();
+    opts.tol = options.tol;
+    opts.max_iter = options.max_iter;
+    // SAFETY: checked molar mass pointer with caller-guaranteed length.
+    let molar_mass = unsafe { input(molar_mass, molar_mass_len) };
+    // SAFETY: checked mole buffer, disjoint and exclusive by contract.
+    let n = unsafe { output(n, n_len) };
+    // SAFETY: checked workspace, disjoint and exclusive by contract.
+    let work = unsafe { output(work, work_len) };
+    // SAFETY: checked output is writable and disjoint by contract.
+    unsafe {
+        store(
+            ricemath_combustion::rocket_shifting::rocket_shifting(
+                &system, molar_mass, h_r, pc_ratio, pc_pe, &opts, n, work,
+            ),
+            out,
+        )
+    }
+}
+export!("Frozen specific-heat ratio of a mixture.", rm_combustion_frozen_gamma, rm_combustion_frozen_gamma_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_gamma, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
+export!("Frozen sound speed of a mixture.", rm_combustion_frozen_sound_speed, rm_combustion_frozen_sound_speed_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_sound_speed, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t)), out));
+export!("Frozen-composition rocket performance.", rm_combustion_rocket_frozen, rm_combustion_rocket_frozen_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t_c: scalar, pc_pe: scalar, out: rocket), bridge!(ricemath_combustion::rocket_frozen::rocket_frozen, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t_c), sc(pc_pe)), rk));
+export!("Characteristic velocity of a perfect gas.", rm_combustion_characteristic_velocity, rm_combustion_characteristic_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::characteristic_velocity, (sc(gamma), sc(r_specific), sc(t_c)), out));
+export!("Thrust coefficient of a perfect gas.", rm_combustion_thrust_coefficient, rm_combustion_thrust_coefficient_f32, (gamma: scalar, pe_pc: scalar, ambient_pc: scalar, area_ratio: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::thrust_coefficient, (sc(gamma), sc(pe_pc), sc(ambient_pc), sc(area_ratio)), out));
+export!("Exhaust velocity of a perfect gas.", rm_combustion_exhaust_velocity, rm_combustion_exhaust_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, pe_pc: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::exhaust_velocity, (sc(gamma), sc(r_specific), sc(t_c), sc(pe_pc)), out));
+export!("Area ratio at a Mach number.", rm_combustion_area_ratio_from_mach, rm_combustion_area_ratio_from_mach_f32, (gamma: scalar, mach: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::area_ratio_from_mach, (sc(gamma), sc(mach)), out));
+export!("Pressure ratio at a Mach number.", rm_combustion_pressure_ratio_from_mach, rm_combustion_pressure_ratio_from_mach_f32, (gamma: scalar, mach: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::pressure_ratio_from_mach, (sc(gamma), sc(mach)), out));
+export!("Mach number at an area ratio; supersonic is 0 or 1.", rm_combustion_mach_from_area_ratio, rm_combustion_mach_from_area_ratio_f32, (gamma: scalar, area_ratio: scalar, supersonic: flag, out: buffer), mach_area);
+export!("Normal-shock state across a shock.", rm_combustion_normal_shock, rm_combustion_normal_shock_f32, (gamma: scalar, mach: scalar, out: shock), bridge!(ricemath_combustion::rocket_gamma::normal_shock, (sc(gamma), sc(mach)), sh));
+export!("Upstream Mach number from the shock pressure ratio.", rm_combustion_mach_from_shock_pressure_ratio, rm_combustion_mach_from_shock_pressure_ratio_f32, (gamma: scalar, p2_p1: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio, (sc(gamma), sc(p2_p1)), out));
+export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), ({
+    type ShiftingCall<T> = unsafe fn(RmCombustionSystem<T>, *const T, usize, T, T, T, RmCombustionOptions<T>, *mut T, usize, *mut T, usize, *mut RmCombustionRocket<T>) -> Result<(), Error>;
+    fn adapter<T: Float>() -> ShiftingCall<T> {
+        |system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out| {
+    // SAFETY: export checked pointers; caller guarantees buffer validity and disjointness.
+    unsafe { shifting(system, (molar_mass, molar_mass_len), h_r, (pc_ratio, pc_pe), options, (n, n_len), (work, work_len), out) }
+        }
+    }
+    adapter()
+}));
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -946,6 +1114,171 @@ mod tests {
         rm_combustion_arrhenius_rate_f32,
         rm_combustion_reverse_rate_constant_f32,
         rm_combustion_rate_of_progress_f32
+    );
+    // Given a fixture row, a rocket export must return the core bits, reject bad input and null pointers.
+    #[rustfmt::skip]
+    macro_rules! rocket_tests {
+        ($m:ident, $t:ty, $cases:literal, $shock:literal, $fg:ident, $fs:ident, $rf:ident, $cv:ident, $tc:ident, $ev:ident, $ar:ident, $pr:ident, $ma:ident, $ns:ident, $ms:ident, $rs:ident) => {
+            mod $m {
+                use super::*;
+                use core::mem::{offset_of, size_of};
+                use ricemath_combustion::{rocket_frozen, rocket_gamma, rocket_shifting, Nasa7, Options, System, Thermo};
+                type F = $t;
+                // The input column of the first fixture row of a function whose input holds `needle`.
+                fn inputs(function: &str, needle: &str) -> &'static str {
+                    include_str!($cases).lines().map(|r| r.split('\t').collect::<std::vec::Vec<_>>()).find(|c| c.first() == Some(&function) && c.get(3).is_some_and(|i| i.contains(needle))).unwrap().into_iter().nth(3).unwrap()
+                }
+                fn text_of<'a>(inputs: &'a str, key: &str) -> &'a str { inputs.split(';').find_map(|p| p.strip_prefix(key)).unwrap() }
+                fn val(inputs: &str, key: &str) -> std::vec::Vec<F> { text_of(inputs, key).split(',').map(|v| v.parse::<F>().unwrap()).collect() }
+                fn one(inputs: &str, key: &str) -> F { text_of(inputs, key).parse::<F>().unwrap() }
+                fn species(n: usize) -> std::vec::Vec<Nasa7<F>> {
+                    include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(n).map(|r| {
+                        let mut cols = r.split('\t'); let bounds = cols.nth(4).unwrap().split(',').map(|x| x.parse::<F>().unwrap()).collect::<std::vec::Vec<_>>();
+                        let mut coefficients = cols.next().unwrap().split('|').map(|v| v.split(',').map(|x| x.parse::<F>().unwrap()).collect::<std::vec::Vec<_>>().try_into().unwrap());
+                        let mut b = bounds.into_iter(); Nasa7::new(b.next().unwrap(), b.next().unwrap(), b.next().unwrap(), coefficients.next().unwrap(), coefficients.next().unwrap()).unwrap()
+                    }).collect()
+                }
+                fn thermo(species: &[Nasa7<F>]) -> std::vec::Vec<RmCombustionThermo<F>> {
+                    unsafe extern "C" fn eval(ctx: *mut core::ffi::c_void, kind: i32, t: F) -> F {
+                        // SAFETY: test descriptors point to live NASA7 values.
+                        let species = unsafe { &*ctx.cast::<Nasa7<F>>() };
+                        match kind { 0 => species.cp_r(t), 1 => species.h_rt(t), 2 => species.s_r(t), _ => species.g_rt(t) }.unwrap()
+                    }
+                    species.iter().map(|v| { let (t_low, t_high) = v.t_range(); RmCombustionThermo { ctx: core::ptr::from_ref(v).cast_mut().cast(), t_low, t_high, eval: Some(eval) } }).collect()
+                }
+                fn rocket_bits(r: &RmCombustionRocket<F>) -> [u64; 9] { [r.t_chamber, r.t_throat, r.pt_pc, r.t_exit, r.velocity_exit, r.area_ratio, r.cstar, r.cf, r.isp_vacuum].map(|v| u64::from(v.to_bits())) }
+                fn core_bits(r: ricemath_combustion::Rocket<F>) -> [u64; 9] { rocket_bits(&r.into()) }
+                #[test]
+                fn frozen_functions() {
+                    let g = inputs("frozen_gamma", "t=300.0"); let sp = species(text_of(g, "species=").split(',').count()); let th = thermo(&sp);
+                    let (n, t) = (val(g, "n="), one(g, "t="));
+                    ok!($fg, rocket_frozen::frozen_gamma(&sp, &n, t).unwrap(), (th.as_ptr(), th.len(), n.as_ptr(), n.len(), t), 1542);
+                    let s = inputs("frozen_sound_speed", "t=300.0"); let (n, m, t) = (val(s, "n="), val(s, "molar_mass="), one(s, "t="));
+                    ok!($fs, rocket_frozen::frozen_sound_speed(&sp, &n, &m, t).unwrap(), (th.as_ptr(), th.len(), n.as_ptr(), n.len(), m.as_ptr(), m.len(), t), 2054);
+                    bad!($fg, (th.as_ptr(), th.len(), n.as_ptr(), 0, t), 769, "n", "must have one value for each species");
+                    let r = inputs("rocket_frozen", "pc_pe=10.0"); let (n, m, tc, pp) = (val(r, "n="), val(r, "molar_mass="), one(r, "t_c="), one(r, "pc_pe="));
+                    let want = core_bits(rocket_frozen::rocket_frozen(&sp, &n, &m, tc, pp).unwrap());
+                    let mut out = RmCombustionRocket { t_chamber: -1.0, t_throat: -1.0, pt_pc: -1.0, t_exit: -1.0, velocity_exit: -1.0, area_ratio: -1.0, cstar: -1.0, cf: -1.0, isp_vacuum: -1.0 }; let mut detail = RmCombustionErrorDetail::default();
+                    // SAFETY: fixture buffers are live, aligned and disjoint from output and detail.
+                    assert_eq!(unsafe { $rf(th.as_ptr(), th.len(), n.as_ptr(), n.len(), m.as_ptr(), m.len(), tc, pp, &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!(rocket_bits(&out), want); assert_eq!(detail, RmCombustionErrorDetail::default());
+                    let before = out;
+                    // SAFETY: pc_pe 1 fails validation before output is written.
+                    let code = unsafe { $rf(th.as_ptr(), th.len(), n.as_ptr(), n.len(), m.as_ptr(), m.len(), tc, 1.0, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 2049); assert_eq!(detail.code, code); assert_eq!(detail.field, text("pc_pe")); assert_eq!(detail.reason, text("must be finite and greater than 1")); assert_eq!(out, before);
+                    // SAFETY: a null output is rejected before any use; a null detail is permitted.
+                    assert_eq!(unsafe { $rf(th.as_ptr(), th.len(), n.as_ptr(), n.len(), m.as_ptr(), m.len(), tc, pp, core::ptr::null_mut(), &raw mut detail) }, 2310);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: a null output and a null detail give the same code.
+                    assert_eq!(unsafe { $rf(th.as_ptr(), th.len(), n.as_ptr(), n.len(), m.as_ptr(), m.len(), tc, pp, core::ptr::null_mut(), core::ptr::null_mut()) }, 2310);
+                    assert_eq!(size_of::<RmCombustionRocket<F>>(), 9 * size_of::<F>());
+                    assert_eq!([offset_of!(RmCombustionRocket<F>, t_chamber), offset_of!(RmCombustionRocket<F>, pt_pc), offset_of!(RmCombustionRocket<F>, cstar), offset_of!(RmCombustionRocket<F>, isp_vacuum)], [0, 2 * size_of::<F>(), 6 * size_of::<F>(), 8 * size_of::<F>()]);
+                }
+                #[test]
+                fn gamma_functions() {
+                    let c = inputs("characteristic_velocity", "t_c=3000.0"); let (g, r, t) = (one(c, "gamma="), one(c, "r_specific="), one(c, "t_c="));
+                    ok!($cv, rocket_gamma::characteristic_velocity(g, r, t).unwrap(), (g, r, t), 1030);
+                    bad!($cv, (g, r, 0.0), 769, "t_c", "must be finite and greater than 0");
+                    let f = inputs("thrust_coefficient", "pa_pc=0.0"); let (g, pe, pa, ar) = (one(f, "gamma="), one(f, "pe_pc="), one(f, "pa_pc="), one(f, "area_ratio="));
+                    ok!($tc, rocket_gamma::thrust_coefficient(g, pe, pa, ar).unwrap(), (g, pe, pa, ar), 1286);
+                    let e = inputs("exhaust_velocity", "gamma="); let (g, r, t, pe) = (one(e, "gamma="), one(e, "r_specific="), one(e, "t_c="), one(e, "pe_pc="));
+                    ok!($ev, rocket_gamma::exhaust_velocity(g, r, t, pe).unwrap(), (g, r, t, pe), 1286);
+                    let a = inputs("area_ratio_from_mach", "mach=2.0"); let (g, m) = (one(a, "gamma="), one(a, "mach="));
+                    ok!($ar, rocket_gamma::area_ratio_from_mach(g, m).unwrap(), (g, m), 774);
+                    ok!($pr, rocket_gamma::pressure_ratio_from_mach(g, m).unwrap(), (g, m), 774);
+                    let q = inputs("mach_from_area_ratio", "area_ratio=4.0;supersonic=1"); let (g, ar) = (one(q, "gamma="), one(q, "area_ratio="));
+                    ok!($ma, rocket_gamma::mach_from_area_ratio(g, ar, true).unwrap(), (g, ar, 1), 1030);
+                    ok!($ma, rocket_gamma::mach_from_area_ratio(g, ar, false).unwrap(), (g, ar, 0), 1030);
+                    bad!($ma, (g, ar, 2), 769, "supersonic", "must be 0 or 1");
+                    let p = include_str!($shock).lines().find(|r| r.starts_with("mach_from_shock_pressure_ratio\t")).unwrap(); let mut c = p.split('\t');
+                    let (g, pr) = (c.nth(1).unwrap().parse::<F>().unwrap(), c.next().unwrap().parse::<F>().unwrap());
+                    ok!($ms, rocket_gamma::mach_from_shock_pressure_ratio(g, pr).unwrap(), (g, pr), 774);
+                    let want = rocket_gamma::normal_shock(g, m).unwrap().map(|v| u64::from(v.to_bits()));
+                    let mut out = RmCombustionShock { mach: -1.0, p_ratio: -1.0, rho_ratio: -1.0, t_ratio: -1.0, p0_ratio: -1.0 }; let mut detail = RmCombustionErrorDetail::default();
+                    // SAFETY: out and detail are live writable values.
+                    assert_eq!(unsafe { $ns(g, m, &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!([out.mach, out.p_ratio, out.rho_ratio, out.t_ratio, out.p0_ratio].map(|v| u64::from(v.to_bits())), want);
+                    let before = out;
+                    // SAFETY: mach below 1 fails validation before output is written.
+                    let code = unsafe { $ns(g, 0.5, &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 513); assert_eq!(detail.code, code); assert_eq!(detail.field, text("mach")); assert_eq!(out, before);
+                    // SAFETY: a null output is rejected; a null detail is permitted.
+                    assert_eq!(unsafe { $ns(g, m, core::ptr::null_mut(), &raw mut detail) }, 774);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: a null output and a null detail give the same code.
+                    assert_eq!(unsafe { $ns(g, m, core::ptr::null_mut(), core::ptr::null_mut()) }, 774);
+                    assert_eq!(size_of::<RmCombustionShock<F>>(), 5 * size_of::<F>());
+                    assert_eq!([offset_of!(RmCombustionShock<F>, mach), offset_of!(RmCombustionShock<F>, t_ratio), offset_of!(RmCombustionShock<F>, p0_ratio)], [0, 3 * size_of::<F>(), 4 * size_of::<F>()]);
+                }
+                #[test]
+                fn shifting_function() {
+                    let r = inputs("rocket_shifting", "pc_pe=68.0"); let sp = species(text_of(r, "species=").split(',').count()); let th = thermo(&sp);
+                    let (b, m) = (val(r, "b="), val(r, "molar_mass=")); let (h, pcr, pp) = (one(r, "h_r="), one(r, "pc_ratio="), one(r, "pc_pe="));
+                    let formula: std::vec::Vec<F> = text_of(r, "elements=").split(',').flat_map(|element| include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(sp.len()).map(move |r| r.split('\t').nth(2).unwrap().split(',').find_map(|v| v.strip_prefix(element).and_then(|v| v.strip_prefix(':'))).map_or(0.0, |v| v.parse().unwrap()))).collect();
+                    let system = System::new(&sp, &formula, &b).unwrap(); let options = Options::<F>::default();
+                    let mut length = 0; let mut detail = RmCombustionErrorDetail::default();
+                    // SAFETY: output points to a writable usize.
+                    assert_eq!(unsafe { rm_combustion_equilibrium_work_len(system.elements(), sp.len(), &raw mut length, &raw mut detail) }, 0);
+                    let (mut cn, mut cw) = (std::vec![0.0; sp.len()], std::vec![0.0; length]); let (mut nn, mut ww) = (cn.clone(), cw.clone());
+                    let want = core_bits(rocket_shifting::rocket_shifting(&system, &m, h, pcr, pp, &options, &mut nn, &mut ww).unwrap());
+                    let csystem = RmCombustionSystem { thermo: th.as_ptr(), thermo_len: th.len(), formula: formula.as_ptr(), formula_len: formula.len(), b: b.as_ptr(), b_len: b.len() };
+                    let co = RmCombustionOptions { tol: options.tol, max_iter: options.max_iter };
+                    let mut out = RmCombustionRocket { t_chamber: -1.0, t_throat: -1.0, pt_pc: -1.0, t_exit: -1.0, velocity_exit: -1.0, area_ratio: -1.0, cstar: -1.0, cf: -1.0, isp_vacuum: -1.0 };
+                    // SAFETY: all descriptors and buffers remain valid and disjoint.
+                    assert_eq!(unsafe { $rs(csystem, m.as_ptr(), m.len(), h, pcr, pp, co, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!(rocket_bits(&out), want); assert_eq!(detail, RmCombustionErrorDetail::default());
+                    assert!(cn.iter().zip(&nn).all(|(a, b)| a.to_bits() == b.to_bits()));
+                    let before = out;
+                    // SAFETY: a molar mass count that differs from the species count fails validation.
+                    let code = unsafe { $rs(csystem, m.as_ptr(), 0, h, pcr, pp, co, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, &raw mut detail) };
+                    assert_eq!(code, 513); assert_eq!(detail.code, code); assert_eq!(detail.field, text("molar_mass")); assert_eq!(detail.reason, text("must have one value for each species")); assert_eq!(out, before);
+                    // SAFETY: optional detail can be null.
+                    assert_eq!(unsafe { $rs(csystem, m.as_ptr(), 0, h, pcr, pp, co, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), &raw mut out, core::ptr::null_mut()) }, code);
+                    // SAFETY: a null output is rejected before any use; a null detail is permitted.
+                    assert_eq!(unsafe { $rs(csystem, m.as_ptr(), m.len(), h, pcr, pp, co, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), core::ptr::null_mut(), &raw mut detail) }, 3078);
+                    assert_eq!(detail.field, text("out")); assert_eq!(detail.reason, text("the pointer is null"));
+                    // SAFETY: a null output and a null detail give the same code.
+                    assert_eq!(unsafe { $rs(csystem, m.as_ptr(), m.len(), h, pcr, pp, co, cn.as_mut_ptr(), cn.len(), cw.as_mut_ptr(), cw.len(), core::ptr::null_mut(), core::ptr::null_mut()) }, 3078);
+                    assert_eq!(out, before);
+                }
+            }
+        };
+    }
+    rocket_tests!(
+        rocket_f64,
+        f64,
+        "../../tests/fixtures/cases.tsv",
+        "../../tests/data/normalshock.tsv",
+        rm_combustion_frozen_gamma,
+        rm_combustion_frozen_sound_speed,
+        rm_combustion_rocket_frozen,
+        rm_combustion_characteristic_velocity,
+        rm_combustion_thrust_coefficient,
+        rm_combustion_exhaust_velocity,
+        rm_combustion_area_ratio_from_mach,
+        rm_combustion_pressure_ratio_from_mach,
+        rm_combustion_mach_from_area_ratio,
+        rm_combustion_normal_shock,
+        rm_combustion_mach_from_shock_pressure_ratio,
+        rm_combustion_rocket_shifting
+    );
+    rocket_tests!(
+        rocket_f32,
+        f32,
+        "../../tests/fixtures/cases_f32.tsv",
+        "../../tests/data/normalshock_f32.tsv",
+        rm_combustion_frozen_gamma_f32,
+        rm_combustion_frozen_sound_speed_f32,
+        rm_combustion_rocket_frozen_f32,
+        rm_combustion_characteristic_velocity_f32,
+        rm_combustion_thrust_coefficient_f32,
+        rm_combustion_exhaust_velocity_f32,
+        rm_combustion_area_ratio_from_mach_f32,
+        rm_combustion_pressure_ratio_from_mach_f32,
+        rm_combustion_mach_from_area_ratio_f32,
+        rm_combustion_normal_shock_f32,
+        rm_combustion_mach_from_shock_pressure_ratio_f32,
+        rm_combustion_rocket_shifting_f32
     );
     #[rustfmt::skip]
     #[test]
