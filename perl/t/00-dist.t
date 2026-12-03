@@ -1,0 +1,78 @@
+package main;
+
+use 5.020;
+use strict;
+use warnings;
+use autodie;
+
+use English    qw( -no_match_vars );
+use File::Find qw(find);
+use File::Spec;
+use File::Temp qw(tempfile);
+use FindBin    qw($Bin);
+require Test2::V0;
+Test2::V0->import();
+
+sub read_file {
+    my ($path) = @_;
+    open my $handle, '<', $path;
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $text = <$handle>;
+    close $handle;
+    return $text;
+}
+
+my $dist = File::Spec->catdir( $Bin,  File::Spec->updir() );
+my $root = File::Spec->catdir( $dist, File::Spec->updir() );
+my @files;
+find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            return if !-f $File::Find::name;
+            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+            return;
+        },
+    },
+    $dist
+);
+
+my @manifest = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every distribution file exactly once' );
+for my $file (@manifest) {
+    ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
+}
+
+my $cargo = read_file( File::Spec->catfile( $root, 'Cargo.toml' ) );
+my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) "/xms;
+ok( defined $version, 'Cargo.toml declares a version' );
+use Math::RiceMath::Combustion ();
+pass('Math::RiceMath::Combustion loads');
+is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
+is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
+
+my $gate  = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
+my $start = index $gate, "\nperl -ne '";
+my $end   = index $gate, 'step "Perl: perltidy', $start;
+ok( $start >= 0 && $end > $start, 'Gate contains the Perl exception check' );
+my $lint_check = substr $gate, $start, $end - $start;
+my $exception  = '## ' . 'no critic';
+for my $case (
+    [ 'use strict;',                              0, 'No exception' ],
+    [ "$exception (Policy::Name) -- needed here", 0, 'Named policy and reason' ],
+    [ $exception,                                 1, 'Bare exception' ],
+    [ "$exception (Policy::Name)",                1, 'Missing reason' ],
+    [ "$exception () -- needed here",             1, 'Missing policy' ],
+    )
+{
+    my ( $source, $fails, $name ) = @{$case};
+    my ( $handle, $path ) = tempfile( UNLINK => 1 );
+    print {$handle} "$source\n";
+    close $handle;
+    my $script = 'set -e; perl_files=("$1"); have() { return 1; }; ' . $lint_check;
+    my $status = system 'bash', '-c', $script, 'lint-check', $path;
+    is( $status != 0 ? 1 : 0, $fails, "$name checked even without perlcritic" );
+}
+
+done_testing();
+
+1;
