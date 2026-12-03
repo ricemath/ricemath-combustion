@@ -892,8 +892,60 @@ mod tests {
             }
         };
     }
-    flame_reaction_tests!(flame_reaction_f64, f64, "../../tests/fixtures/cases.tsv", "../../tests/data/flameloss.tsv", "../../tests/data/rxthermo.tsv", "../../tests/data/kinetics.tsv", "../../tests/data/cjdetonation.tsv", rm_combustion_mixture_u_r, rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_uv, rm_combustion_explosion_pressure_ratio, rm_combustion_flame_temperature_hp_loss, rm_combustion_preheat_temperature_hp, rm_combustion_cj_detonation, rm_combustion_element_totals, rm_combustion_stoichiometric_ratio, rm_combustion_equivalence_ratio, rm_combustion_reaction_h_r, rm_combustion_reaction_ln_kp, rm_combustion_reaction_s_r, rm_combustion_reaction_cp_r, rm_combustion_reaction_ln_kc, rm_combustion_arrhenius_rate, rm_combustion_reverse_rate_constant, rm_combustion_rate_of_progress);
-    flame_reaction_tests!(flame_reaction_f32, f32, "../../tests/fixtures/cases_f32.tsv", "../../tests/data/flameloss_f32.tsv", "../../tests/data/rxthermo_f32.tsv", "../../tests/data/kinetics_f32.tsv", "../../tests/data/cjdetonation_f32.tsv", rm_combustion_mixture_u_r_f32, rm_combustion_flame_temperature_hp_f32, rm_combustion_flame_temperature_uv_f32, rm_combustion_explosion_pressure_ratio_f32, rm_combustion_flame_temperature_hp_loss_f32, rm_combustion_preheat_temperature_hp_f32, rm_combustion_cj_detonation_f32, rm_combustion_element_totals_f32, rm_combustion_stoichiometric_ratio_f32, rm_combustion_equivalence_ratio_f32, rm_combustion_reaction_h_r_f32, rm_combustion_reaction_ln_kp_f32, rm_combustion_reaction_s_r_f32, rm_combustion_reaction_cp_r_f32, rm_combustion_reaction_ln_kc_f32, rm_combustion_arrhenius_rate_f32, rm_combustion_reverse_rate_constant_f32, rm_combustion_rate_of_progress_f32);
+    flame_reaction_tests!(
+        flame_reaction_f64,
+        f64,
+        "../../tests/fixtures/cases.tsv",
+        "../../tests/data/flameloss.tsv",
+        "../../tests/data/rxthermo.tsv",
+        "../../tests/data/kinetics.tsv",
+        "../../tests/data/cjdetonation.tsv",
+        rm_combustion_mixture_u_r,
+        rm_combustion_flame_temperature_hp,
+        rm_combustion_flame_temperature_uv,
+        rm_combustion_explosion_pressure_ratio,
+        rm_combustion_flame_temperature_hp_loss,
+        rm_combustion_preheat_temperature_hp,
+        rm_combustion_cj_detonation,
+        rm_combustion_element_totals,
+        rm_combustion_stoichiometric_ratio,
+        rm_combustion_equivalence_ratio,
+        rm_combustion_reaction_h_r,
+        rm_combustion_reaction_ln_kp,
+        rm_combustion_reaction_s_r,
+        rm_combustion_reaction_cp_r,
+        rm_combustion_reaction_ln_kc,
+        rm_combustion_arrhenius_rate,
+        rm_combustion_reverse_rate_constant,
+        rm_combustion_rate_of_progress
+    );
+    flame_reaction_tests!(
+        flame_reaction_f32,
+        f32,
+        "../../tests/fixtures/cases_f32.tsv",
+        "../../tests/data/flameloss_f32.tsv",
+        "../../tests/data/rxthermo_f32.tsv",
+        "../../tests/data/kinetics_f32.tsv",
+        "../../tests/data/cjdetonation_f32.tsv",
+        rm_combustion_mixture_u_r_f32,
+        rm_combustion_flame_temperature_hp_f32,
+        rm_combustion_flame_temperature_uv_f32,
+        rm_combustion_explosion_pressure_ratio_f32,
+        rm_combustion_flame_temperature_hp_loss_f32,
+        rm_combustion_preheat_temperature_hp_f32,
+        rm_combustion_cj_detonation_f32,
+        rm_combustion_element_totals_f32,
+        rm_combustion_stoichiometric_ratio_f32,
+        rm_combustion_equivalence_ratio_f32,
+        rm_combustion_reaction_h_r_f32,
+        rm_combustion_reaction_ln_kp_f32,
+        rm_combustion_reaction_s_r_f32,
+        rm_combustion_reaction_cp_r_f32,
+        rm_combustion_reaction_ln_kc_f32,
+        rm_combustion_arrhenius_rate_f32,
+        rm_combustion_reverse_rate_constant_f32,
+        rm_combustion_rate_of_progress_f32
+    );
     #[rustfmt::skip]
     #[test]
     fn detail_layout() {
