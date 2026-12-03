@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Rust-shaped calls; mutable input sequences receive native buffer changes."""
 
 import ctypes as ct
@@ -27,7 +28,7 @@ def factory(name: str) -> object:
             Parameter(key, Parameter.POSITIONAL_OR_KEYWORD)
             for key, _ in params
             if key != "out" and not key.endswith("_len")
-        ]
+        ],
     )
     types = TYPES["_f32" if name.endswith("_f32") else ""]
 
@@ -58,7 +59,7 @@ def factory(name: str) -> object:
         check(code, detail)
         if result_kind in RESULTS:
             return RESULTS[result_kind](
-                *(getattr(output, field) for field, _ in types[result_kind]._fields_)
+                *(getattr(output, field) for field, _ in types[result_kind]._fields_),
             )
         return output.value if output is not None else None
 

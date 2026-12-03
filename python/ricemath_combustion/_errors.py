@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Per-call native error diagnostics."""
 
 from ._native import DETAIL, LIB
@@ -13,9 +14,9 @@ class CombustionError(Exception):
         self.kind_name = LIB.rm_combustion_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, field in enumerate(
-            ["expected", "found", "index", "expected_value", "found_value"]
+            ["expected", "found", "index", "expected_value", "found_value"],
         ):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
