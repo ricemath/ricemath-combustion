@@ -22,6 +22,7 @@ sub instance {
         'Math::RiceMath::Combustion::Error::LibraryNotFound'
         if !-f $path;
     $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
+    setup_records();
     return $ffi;
 }
 
@@ -108,29 +109,34 @@ sub make_function {
     };
 }
 use FFI::Platypus::Record ();
-my @layouts = (
-    'Detail sint32:code uint32:set uint64:expected uint64:found uint64:index double:expected_value double:found_value string(32):field string(128):reason',
-    'Thermo opaque:ctx T:t_low T:t_high opaque:eval',
-    'System opaque:thermo size_t:thermo_len opaque:formula size_t:formula_len opaque:b size_t:b_len',
-    'Options T:tol uint32:max_iter',
-    'Equilibrium T:t T:n_total uint32:iterations',
-    'Detonation T:mach T:p_ratio T:rho_ratio T:t_ratio',
-    'Rocket T:t_chamber T:t_throat T:pt_pc T:t_exit T:velocity_exit T:area_ratio T:cstar T:cf T:isp_vacuum',
-    'Shock T:mach T:p_ratio T:rho_ratio T:t_ratio T:p0_ratio',
-);
-for my $layout (@layouts) {
-    my ( $name, @fields ) = split /\s+/xms, $layout;
-    for my $suffix ( $name eq 'Detail' ? ('') : ( '', '_f32' ) ) {
-        my @parts  = map { split /:/xms } @fields;
-        my $source = join ', ',
-            map { "'" . ( $_ eq 'T' ? ( $suffix ? 'float' : 'double' ) : $_ ) . "'" } @parts;
-        my $package = __PACKAGE__ . "::$name$suffix";
-        my $code    = "package $package; FFI::Platypus::Record::record_layout_1($source); 1;";
-        ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed record names and field types only.
-        my $ok = eval $code;
-        croak $@ if !$ok;
+
+sub setup_records {
+    my @layouts = (
+        'Detail sint32:code uint32:set uint64:expected uint64:found uint64:index double:expected_value double:found_value string(32):field string(128):reason',
+        'Thermo opaque:ctx T:t_low T:t_high opaque:eval',
+        'System opaque:thermo size_t:thermo_len opaque:formula size_t:formula_len opaque:b size_t:b_len',
+        'Options T:tol uint32:max_iter',
+        'Equilibrium T:t T:n_total uint32:iterations',
+        'Detonation T:mach T:p_ratio T:rho_ratio T:t_ratio',
+        'Rocket T:t_chamber T:t_throat T:pt_pc T:t_exit T:velocity_exit T:area_ratio T:cstar T:cf T:isp_vacuum',
+        'Shock T:mach T:p_ratio T:rho_ratio T:t_ratio T:p0_ratio',
+    );
+    for my $layout (@layouts) {
+        my ( $name, @fields ) = split /\s+/xms, $layout;
+        for my $suffix ( $name eq 'Detail' ? ('') : ( '', '_f32' ) ) {
+            my @parts  = map { split /:/xms } @fields;
+            my $source = join ', ',
+                map { "'" . ( $_ eq 'T' ? ( $suffix ? 'float' : 'double' ) : $_ ) . "'" } @parts;
+            my $package = __PACKAGE__ . "::$name$suffix";
+            my $code    = "package $package; FFI::Platypus::Record::record_layout_1($source); 1;";
+            ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed record names and field types only.
+            my $ok = eval $code;
+            croak $@ if !$ok;
+        }
     }
+    return;
 }
+
 1;
 __END__
 =head1 NAME
