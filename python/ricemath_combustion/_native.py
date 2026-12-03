@@ -57,19 +57,31 @@ DETAIL = TYPES[""]["detail"]
 LIB = load()
 # The generated header is the canonical ordered ABI table in this repository package.
 HEADER = Path(__file__).resolve().parents[2] / "capi/include/ricemath_combustion.h"
-C_TYPES = {"int32_t": ct.c_int32, "const char *": ct.c_char_p, "size_t *": ct.POINTER(ct.c_size_t)}
+C_TYPES = {
+    "size_t": ct.c_size_t,
+    "int32_t": ct.c_int32,
+    "const char *": ct.c_char_p,
+    "size_t *": ct.POINTER(ct.c_size_t),
+}
+KINDS = {
+    "size_t *": "c",
+    "double *": "b",
+    "float *": "b",
+    "const double *": "p",
+    "const float *": "p",
+}
 for suffix, types in TYPES.items():
     scalar = "float" if suffix else "double"
     C_TYPES.update({scalar: types["s"], f"const {scalar} *": types["p"], f"{scalar} *": types["b"]})
     for key in "tyoedrh":
         kind = types[key]
         name = kind._type_.__name__ if key == "t" else kind.__name__
-        name = "RmCombustion" + name
-        C_TYPES[("const " if key in "ty" else "") + name + " *"] = (
-            kind if key == "t" else ct.POINTER(kind)
-        )
+        name = ("const " if key in "ty" else "") + "RmCombustion" + name + " *"
+        C_TYPES[name], KINDS[name] = (kind if key == "t" else ct.POINTER(kind)), key
 for result, name, args in re.findall(
-    r"^(.+?) (rm_combustion_\w+)\((.*?)\);", HEADER.read_text(), re.MULTILINE
+    r"^(.+?) (rm_combustion_\w+)\((.*?)\);",
+    HEADER.read_text(),
+    re.MULTILINE,
 ):
     params, arguments = [], []
     for declaration in args.split(", ") if args != "void" else ():
@@ -77,19 +89,10 @@ for result, name, args in re.findall(
         ctype, key = match.groups()
         ctype = ctype.strip()
         arguments.append(ct.POINTER(DETAIL) if key == "detail" else C_TYPES[ctype])
-        kind = {"thermo": "t", "system": "y", "options": "o"}.get(key, "s")
-        if ctype.endswith("*") and ctype.removeprefix("const ").split()[0] in {"float", "double"}:
-            kind = "p" if ctype.startswith("const") else "b"
-        if key == "out":
-            kind = next(
-                (
-                    k
-                    for k in "edrh"
-                    if arguments[-1] in (ct.POINTER(TYPES[""][k]), ct.POINTER(TYPES["_f32"][k]))
-                ),
-                "c" if ctype == "size_t *" else "b",
-            )
-        params.append((key, kind))
+        params.append((key, KINDS.get(ctype, "s")))
     function = getattr(LIB, name)
     function.argtypes, function.restype = arguments, C_TYPES[result]
-    PROTOTYPES[name.removeprefix("rm_combustion_")] = (params[:-1], arguments)
+    PROTOTYPES[name.removeprefix("rm_combustion_")] = (
+        params[:-1] if params and params[-1][0] == "detail" else params,
+        arguments,
+    )
