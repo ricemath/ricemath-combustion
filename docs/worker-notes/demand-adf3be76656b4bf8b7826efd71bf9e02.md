@@ -4,3 +4,4 @@ I will run focused C library tests and the repository gate, then record the outc
 Initial formatting check passes; focused tests and workspace clippy are running to reproduce the remaining review failure.
 All 18 focused tests pass. Reproduced clippy::similar_names in shock conversion; renamed only the local stagnation-pressure binding, preserving ABI field names.
 The gate exposed two retained unrecorded too-many-arguments exceptions. I am replacing internal adapters with inferred unsafe function pointers and grouped slice pairs; public C signatures and the baseline remain unchanged.
+Workspace clippy and lint-standard checks now pass without new exceptions. The full gate is running with the original C ABI and retained tests.
