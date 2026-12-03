@@ -20,3 +20,4 @@ Stopped broad sweep after 23+ caught mutations to prioritize the exact 40 task c
 Narrowed replay excludes 14 prior caught cases; 33 cases remain, including equivalent comparison survivors.
 Mach comparison mutation is caught; final-step multiplication is equivalent. Probe also showed a focused-only survivor at Mach endpoint growth, documented separately.
 Gate retry passed workspace and no_std tests; waiting for final Go checks and focused mutation survivors.
+Focused sweep identified another equivalent: 2 + 2 + 1 and 2 * 2 + 1 are exactly equal. Gate Go lint passed with relocated caches.
