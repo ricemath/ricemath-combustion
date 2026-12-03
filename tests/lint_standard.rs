@@ -43,7 +43,7 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
         &[(
             "src/sample.rs",
             "@[cfg_attr(test, expect(dead_code))]\nfn a() {}\n\
-             #[cfg_attr(test, expect(unused_variables, clippy::unwrap_used, reason = \"test\"))]\nfn b() {}",
+             @[cfg_attr(test, expect(unused_variables, clippy::unwrap_used, reason = \"test\"))]\nfn b() {}",
         )],
         "faults, counts = m['counts'](root)\nassert len(faults) == 1, faults\nassert counts == {'src/sample.rs': 3}, counts",
     );

@@ -245,10 +245,9 @@ def check_r5(root: pathlib.Path) -> list[str]:
                  for d in json.loads(run.stdout or "[]")}
     except ValueError:
         return [f"ruff: no json output: {run.stderr.strip()[:200]}"]
-    if found != listed:
-        return [(f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
-                 f"{sorted(listed - found)}, missing {sorted(found - listed)}")]
-    return []
+    difference = (f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
+                  f"{sorted(listed - found)}, missing {sorted(found - listed)}")
+    return [difference] if found != listed else []
 
 
 def check(root: pathlib.Path) -> tuple[list[str], int]:
