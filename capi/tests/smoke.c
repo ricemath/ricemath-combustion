@@ -43,30 +43,10 @@ static T CAT(eval, S)(void *ctx, int32_t kind, T t) \
     (void)t; \
     return (T)(kind == 0 ? 3 : (kind == 1 ? 2 : (kind == 2 ? 4 : -2))); \
 } \
-static void CAT(suite, S)(void) \
+static void CAT(layouts, S)(void) \
 { \
     const size_t sz = sizeof(T); \
     const size_t ptr = sizeof(void *); \
-    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
-    T n[1] = {(T)1}; \
-    T mm[1] = {(T)2}; \
-    T nu[1] = {(T)-1}; \
-    T f[2] = {(T)1, (T)1}; \
-    T b[2] = {(T)1, (T)1}; \
-    T work[8] = {(T)0}; \
-    T sol[2] = {(T)2, (T)8}; \
-    T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
-    T out = (T)-1; \
-    size_t len = 7; \
-    int32_t c; \
-    RmCombustionErrorDetail d; \
-    TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
-    TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
-    TY(RmCombustionEquilibrium, S) eq; \
-    TY(RmCombustionDetonation, S) det; \
-    TY(RmCombustionRocket, S) rk; \
-    TY(RmCombustionShock, S) sh; \
-    memset(&d, 0, sizeof d); \
     /* layouts */ \
     CK(sizeof(TY(RmCombustionEquilibrium, S)) == 2 * sz + sz); \
     CK(sizeof(TY(RmCombustionDetonation, S)) == 4 * sz); \
@@ -90,6 +70,20 @@ static void CAT(suite, S)(void) \
     SIZE_OFF(TY(RmCombustionRocket, S), isp_vacuum, 8 * sz); \
     SIZE_OFF(TY(RmCombustionShock, S), p_ratio, sz); \
     SIZE_OFF(TY(RmCombustionShock, S), p0_ratio, 4 * sz); \
+} \
+static void CAT(values, S)(void) \
+{ \
+    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
+    T n[1] = {(T)1}; \
+    T b[2] = {(T)1, (T)1}; \
+    T sol[2] = {(T)2, (T)8}; \
+    T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
+    T out = (T)-1; \
+    size_t len = 7; \
+    int32_t c; \
+    RmCombustionErrorDetail d; \
+    TY(RmCombustionDetonation, S) det; \
+    TY(RmCombustionShock, S) sh; \
     /* exact values */ \
     c = FN(mixture_cp_r, S)(th, 1, n, 1, (T)400, &out, &d); \
     CK(c == 0 && out == (T)3 && d.code == 0 && d.set == 0); \
@@ -124,6 +118,24 @@ static void CAT(suite, S)(void) \
     CK(c == 0 && det.mach > (T)1 && det.p_ratio > (T)1); \
     c = FN(characteristic_velocity, S)((T)1.4, (T)287, (T)3000, &out, &d); \
     CK(c == 0 && out > (T)1000); \
+} \
+static void CAT(errors, S)(void) \
+{ \
+    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
+    T n[1] = {(T)1}; \
+    T nu[1] = {(T)-1}; \
+    T f[2] = {(T)1, (T)1}; \
+    T b[2] = {(T)1, (T)1}; \
+    T work[8] = {(T)0}; \
+    T sol[2] = {(T)2, (T)8}; \
+    T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
+    T out = (T)-1; \
+    size_t len = 7; \
+    int32_t c; \
+    RmCombustionErrorDetail d; \
+    TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
+    TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
+    TY(RmCombustionEquilibrium, S) eq; \
     /* one error of each module with its full code, field, reason and set */ \
     out = (T)-1; \
     c = FN(mixture_cp_r, S)(th, 1, n, 1, (T)0, &out, &d); \
@@ -148,6 +160,20 @@ static void CAT(suite, S)(void) \
     ERR(1281, "t", "must be finite and greater than 0", 0); \
     c = FN(characteristic_velocity, S)((T)0, (T)287, (T)3000, &out, &d); \
     CK(c != 0 && d.code == c && d.field[0] != 0 && d.reason[0] != 0); \
+} \
+static void CAT(nulls, S)(void) \
+{ \
+    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
+    T n[1] = {(T)1}; \
+    T mm[1] = {(T)2}; \
+    T nu[1] = {(T)-1}; \
+    T f[2] = {(T)1, (T)1}; \
+    T b[2] = {(T)1, (T)1}; \
+    T work[8] = {(T)0}; \
+    T out = (T)-1; \
+    RmCombustionErrorDetail d; \
+    TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
+    TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
     /* null out: the null pointer code at the position of out, no write */ \
     NULLOUT(3, FN(equilibrium_work_len, S)(2, 3, 0, &d)); \
     NULLOUT(6, FN(mixture_cp_r, S)(th, 1, n, 1, (T)400, 0, &d)); \
@@ -187,6 +213,22 @@ static void CAT(suite, S)(void) \
     NULLOUT(3, FN(normal_shock, S)((T)1.4, (T)2, 0, &d)); \
     NULLOUT(3, FN(mach_from_shock_pressure_ratio, S)((T)1.4, (T)2, 0, &d)); \
     NULLOUT(12, FN(rocket_shifting, S)(sys, mm, 1, (T)0, (T)1, (T)50, opt, n, 1, work, 8, 0, &d)); \
+} \
+static void CAT(pointers, S)(void) \
+{ \
+    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
+    T n[1] = {(T)1}; \
+    T f[2] = {(T)1, (T)1}; \
+    T b[2] = {(T)1, (T)1}; \
+    T work[8] = {(T)0}; \
+    T sol[2] = {(T)2, (T)8}; \
+    T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
+    T out = (T)-1; \
+    int32_t c; \
+    RmCombustionErrorDetail d; \
+    TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
+    TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
+    TY(RmCombustionEquilibrium, S) eq; \
     /* nested null pointer in the system and a null pointer at another position */ \
     sys.b = 0; \
     c = FN(equilibrium_tp, S)(sys, (T)1000, (T)1, opt, n, 1, work, 8, &eq, &d); \
@@ -201,8 +243,6 @@ static void CAT(suite, S)(void) \
     CK(c == 0 && out == (T)3); \
     c = FN(arrhenius_rate, S)((T)3, (T)0, (T)0, (T)500, 0, 0); \
     CK(c == 5 * 256 + RM_COMBUSTION_NULL_POINTER); \
-    (void)eq; \
-    (void)rk; \
 }
 
 SUITE(double, )
@@ -252,8 +292,16 @@ static void kinds(void)
 int main(void)
 {
     detail_layout();
-    suite();
-    suite_f32();
+    layouts();
+    layouts_f32();
+    values();
+    values_f32();
+    errors();
+    errors_f32();
+    nulls();
+    nulls_f32();
+    pointers();
+    pointers_f32();
     kinds();
     printf("checks: %d\n", g_checks);
     return g_failed;

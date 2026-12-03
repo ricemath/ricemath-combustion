@@ -3,3 +3,4 @@ Inspect the header, C API tests, and gate before changing the smoke test.
 Run the focused C smoke test, then the configured project gate.
 Reproduced the retained failure: only the double pressure ratio exact-equality check failed (215 checks).
 Changed that assertion to a four-epsilon relative bound for log1p/exp rounding; focused smoke now passes.
+Gate reached C lint: Clang flagged the pre-existing monolithic macro complexity. Split checks into smaller functions without suppressions; checking lint next.
