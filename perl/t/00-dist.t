@@ -1,3 +1,5 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -7,7 +9,8 @@ use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
-use Test2::V0;
+require Test2::V0;
+Test2::V0->import();
 
 sub read_file {
     my ($path) = @_;
@@ -46,4 +49,6 @@ pass('Math::RiceMath::Combustion loads');
 is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
 is( \@Math::RiceMath::Combustion::EXPORT_OK, [], 'Initial distribution exports no functions' );
 
-done_testing;
+done_testing();
+
+1;
