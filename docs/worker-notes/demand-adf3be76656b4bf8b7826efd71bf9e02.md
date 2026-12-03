@@ -11,3 +11,4 @@ Rust gate checks all pass. Go staticcheck failed because its default cache is re
 The gate rerun uses writable temporary tool caches. Formatting, clippy, lint checks and workspace tests pass again; no source changes were needed for the cache restriction.
 Temporary cache paths resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests and cross builds.
 Go race tests and benchmarks pass. Only the gate cross-build step remains; all changed-code tests and lint checks are green.
+The gate remains in Go cross builds after passing race tests; I am waiting for the required final GATE GREEN result.
