@@ -9,10 +9,11 @@ use File::Basename        qw(dirname);
 use File::Spec;
 use Math::RiceMath::Combustion::Error;
 my $ffi;
+my $module = File::Spec->rel2abs(__FILE__);
 
 sub instance {
     return $ffi if $ffi;
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+    my $root     = dirname( dirname( dirname( dirname( dirname( dirname($module) ) ) ) ) );
     my $fallback = File::Spec->rel2abs(
         File::Spec->catfile(
             $root,     'target',
@@ -38,14 +39,13 @@ sub buffer {
 sub marshal {
     my ( $key, $value, $suffix, $keep ) = @_;
     my $float = $suffix ? 'float' : 'double';
-    my $pack  = $suffix ? 'f*'    : 'd*';
+    my $class = __PACKAGE__ . '::' . ucfirst($key) . $suffix;
     if ( $key eq 'thermo' ) {
         my @records;
         for my $species ( @{$value} ) {
             my $callback = instance()->closure( $species->{eval} );
             push @{$keep}, $callback;
             my $pointer = instance()->cast( "(opaque,sint32,$float)->$float", 'opaque', $callback );
-            my $class   = __PACKAGE__ . '::Thermo' . $suffix;
             push @records, $class->new( %{$species}, 'eval' => $pointer );
         }
         return ( buffer( join( '', map { ${$_} } @records ) || "\0" x 8, $keep ), scalar @records );
@@ -55,14 +55,12 @@ sub marshal {
         for my $part (qw(thermo formula b)) {
             @parts{ $part, $part . '_len' } = marshal( $part, $value->{$part}, $suffix, $keep );
         }
-        my $class = __PACKAGE__ . '::System' . $suffix;
         return $class->new(%parts);
     }
     if ( $key eq 'options' ) {
-        my $class = __PACKAGE__ . '::Options' . $suffix;
         return $class->new( %{$value} );
     }
-    return ( buffer( pack( $pack, @{$value} ) || "\0" x 8, $keep ), scalar @{$value} );
+    return ( buffer( pack( $suffix ? 'f*' : 'd*', @{$value} ) || "\0" x 8, $keep ), scalar @{$value} );
 }
 
 sub argument_types {
@@ -92,8 +90,7 @@ sub make_function {
         for my $i ( 0 .. $#{$keys} ) {
             my $key = $keys->[$i];
             if ( ref $_[$i] ) {
-                my @part = marshal( $key, $_[$i], $suffix, \@keep );
-                push @args, @part;
+                push @args, marshal($key, $_[$i], $suffix, \@keep);
                 push @copy, [ $_[$i], $keep[-1] ] if $key =~ /^(?:a|b|n|work)$/xms;
             }
             else { push @args, $_[$i]; }
@@ -107,10 +104,7 @@ sub make_function {
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
         return      if $result eq 'void';
         return $out if $result eq 'scalar';
-        my @fields
-            = $result eq 'Equilibrium'
-            ? qw(t n_total iterations)
-            : qw(mach p_ratio rho_ratio t_ratio);
+        my @fields = split /\s+/xms, $result eq 'Equilibrium' ? 't n_total iterations' : 'mach p_ratio rho_ratio t_ratio';
         return { map { $_ => $out->$_ } @fields };
     };
 }
@@ -131,11 +125,10 @@ for my $layout (@layouts) {
         my @parts  = map { split /:/xms } @fields;
         my $source = join ', ',
             map { "'" . ( $_ eq 'T' ? ( $suffix ? 'float' : 'double' ) : $_ ) . "'" } @parts;
-        ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed internal record names and C field types only.
-        my $ok
-            = eval 'package '
-            . __PACKAGE__
-            . "::$name$suffix; FFI::Platypus::Record::record_layout_1($source); 1;";
+        my $package = __PACKAGE__ . "::$name$suffix";
+        my $code = "package $package; FFI::Platypus::Record::record_layout_1($source); 1;";
+        ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed record names and field types only.
+        my $ok = eval $code;
         croak $@ if !$ok;
     }
 }

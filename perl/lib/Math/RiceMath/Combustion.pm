@@ -82,13 +82,11 @@ RICEMATH_COMBUSTION_LIB overrides the target/release library under the repositor
 
 =head1 ERRORS
 
-Calls throw Math::RiceMath::Combustion::Error subclasses InvalidInput,
-OutOfRange, NoSolution, NoConvergence, Singular, NullPointer, Panic or
-UnknownError. Accessors: status (full C code), kind, kind_name, field, reason,
-position (zero-based C argument, -1 if absent), expected, found, index,
-expected_value and found_value. Numeric fields absent in C detail are undef.
-Each call owns its detail. Stringification gives kind, field and reason.
-LibraryNotFound names the environment path and repository fallback.
+Throws Error subclasses InvalidInput, OutOfRange, NoSolution, NoConvergence,
+Singular, NullPointer, Panic, UnknownError, or LibraryNotFound (both search paths).
+Accessors: status (C code), kind, kind_name, field, reason, position (C argument,
+zero-based; -1 if absent), expected, found, index, expected_value, found_value.
+Unset numeric fields are undef. Each call owns its detail; errors stringify.
 
 =head1 LICENSE
 
