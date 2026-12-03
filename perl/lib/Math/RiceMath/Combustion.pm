@@ -78,10 +78,8 @@ Keep buffers disjoint. No species data is included. RICEMATH_COMBUSTION_LIB over
 
 =head1 ERRORS
 
-Throws Error subclasses InvalidInput, OutOfRange, NoSolution, NoConvergence, Singular,
-NullPointer, Panic, UnknownError, or LibraryNotFound (both search paths). Accessors: status
-(C code), kind, kind_name, field, reason, position (zero-based C argument; -1 if absent),
-expected, found, index, expected_value, found_value. Unset numbers are undef; errors stringify.
+Throws Error subclasses InvalidInput, OutOfRange, NoSolution, NoConvergence, Singular, NullPointer, Panic, UnknownError, or LibraryNotFound (both search paths).
+Accessors: status (C code), kind, kind_name, field, reason, position (zero-based C argument; -1 if absent), expected, found, index, expected_value, found_value. Unset numbers are undef; each call owns its detail and errors stringify.
 
 =head1 LICENSE
 
