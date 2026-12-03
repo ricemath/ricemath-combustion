@@ -25,9 +25,9 @@ static int g_failed;
 #define TY(name, S) CAT(name, S)
 
 /* The full code, the copy in detail, field, reason and set flags of one error. */
-#define ERR(code, fld, why, flags) \
-    CK(c == (code) && d.code == c && strcmp(d.field, fld) == 0 && strcmp(d.reason, why) == 0 && \
-       d.set == (uint32_t)(flags))
+#define ERR(want, text_field, text_reason, flags) \
+    CK(c == (want) && d.code == c && strcmp(d.field, text_field) == 0 && \
+       strcmp(d.reason, text_reason) == 0 && d.set == (uint32_t)(flags))
 /* A null out pointer: the null pointer kind at the argument position, field out. */
 #define NULLOUT(pos, ...) \
     do { \
