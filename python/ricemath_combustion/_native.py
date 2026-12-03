@@ -27,17 +27,30 @@ DETAIL = type(
     "ErrorDetail",
     (ct.Structure,),
     {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            ("expected", ct.c_uint64),
-            ("found", ct.c_uint64),
-            ("index", ct.c_uint64),
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ],
+        "_fields_": list(
+            zip(
+                [
+                    "code",
+                    "set",
+                    "expected",
+                    "found",
+                    "index",
+                    "expected_value",
+                    "found_value",
+                    "field",
+                    "reason",
+                ],
+                [
+                    ct.c_int32,
+                    ct.c_uint32,
+                    *[ct.c_uint64] * 3,
+                    *[ct.c_double] * 2,
+                    ct.c_char * 32,
+                    ct.c_char * 128,
+                ],
+                strict=True,
+            )
+        )
     },
 )
 LAYOUTS = """equilibrium_work_len elements:z species:z out:c;
@@ -92,16 +105,22 @@ TYPES = {}
 PROTOTYPES = {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     callback = ct.CFUNCTYPE(scalar, ct.c_void_p, ct.c_int32, scalar)
-    types = {
-        "s": scalar,
-        "z": ct.c_size_t,
-        "i": ct.c_int32,
-        "v": ct.c_void_p,
-        "f": callback,
-        "u": ct.c_uint32,
-        "p": ct.POINTER(scalar),
-        "b": ct.POINTER(scalar),
-    }
+    types = dict(
+        zip(
+            ["s", "z", "i", "v", "f", "u", "p", "b"],
+            [
+                scalar,
+                ct.c_size_t,
+                ct.c_int32,
+                ct.c_void_p,
+                callback,
+                ct.c_uint32,
+                ct.POINTER(scalar),
+                ct.POINTER(scalar),
+            ],
+            strict=True,
+        )
+    )
     for key, name, fields in (
         ("t", "Thermo", "ctx:v t_low:s t_high:s eval:f"),
         ("o", "Options", "tol:s max_iter:u"),
@@ -110,19 +129,21 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         (
             "r",
             "Rocket",
-            (
-                "t_chamber:s t_throat:s pt_pc:s t_exit:s velocity_exit:s "
-                "area_ratio:s cstar:s cf:s isp_vacuum:s"
-            ),
+            "t_chamber:s t_throat:s pt_pc:s t_exit:s velocity_exit:s "
+            "area_ratio:s cstar:s cf:s isp_vacuum:s",
         ),
         ("h", "Shock", "mach:s p_ratio:s rho_ratio:s t_ratio:s p0_ratio:s"),
         ("y", "System", "thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z"),
     ):
-        field_pairs = [field.split(":") for field in fields.split()]
         types[key] = type(
             name + suffix,
             (ct.Structure,),
-            {"_fields_": [(field, types[kind]) for field, kind in field_pairs]},
+            {
+                "_fields_": [
+                    (field, types[kind])
+                    for field, kind in (pair.split(":") for pair in fields.split())
+                ]
+            },
         )
         if key == "t":
             types[key] = ct.POINTER(types[key])
@@ -132,18 +153,13 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         if row.strip():
             name, *params = row.split()
             params = [param.split(":") for param in params]
-            PROTOTYPES[name + suffix] = (
-                params,
-                [
-                    types[kind]
-                    if key != "out"
-                    else types[kind]
-                    if kind in {"p", "b", "c"}
-                    else ct.POINTER(types[kind])
-                    for key, kind in params
-                ]
-                + [ct.POINTER(DETAIL)],
-            )
+            arguments = [
+                ct.POINTER(types[kind])
+                if key == "out" and kind not in {"p", "b", "c"}
+                else types[kind]
+                for key, kind in params
+            ]
+            PROTOTYPES[name + suffix] = (params, [*arguments, ct.POINTER(DETAIL)])
 PROTOTYPES = {
     name + suffix: PROTOTYPES[name + suffix]
     for row in LAYOUTS.split(";")

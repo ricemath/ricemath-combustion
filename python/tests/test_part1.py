@@ -7,7 +7,6 @@ import ctypes as ct
 import inspect
 import json
 import os
-import shlex
 import struct
 import subprocess
 import sys
@@ -27,9 +26,21 @@ ROOT = Path(__file__).resolve().parents[2]
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
     build = subprocess.run(
-        shlex.split(
-            "/usr/bin/env nice -n 10 cargo build --offline --locked -j 2 --message-format=json"
-        ),
+        [
+            "/usr/bin/env",
+            *[
+                "nice",
+                "-n",
+                "10",
+                "cargo",
+                "build",
+                "--offline",
+                "--locked",
+                "-j",
+                "2",
+                "--message-format=json",
+            ],
+        ],
         capture_output=True,
         text=True,
         check=True,
@@ -57,17 +68,16 @@ pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
 export!(eval64, f64); export!(eval32, f32);
 """)
     output = source.with_suffix(".so")
-    command = shlex.split("env nice -n 10 rustc --edition=2021 --crate-type=cdylib") + [
+    command = [
+        *["env", "nice", "-n", "10", "rustc", "--edition=2021", "--crate-type=cdylib"],
         str(source),
         "--extern",
         "ricemath_combustion=" + library,
-        "-L",
-        "dependency=" + str(Path(library).parent),
-        "-L",
-        "dependency=" + str(Path(libraries["libm"]).parent),
         "-o",
         str(output),
     ]
+    for path in (library, libraries["libm"]):
+        command.extend(("-L", "dependency=" + str(Path(path).parent)))
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")
@@ -200,10 +210,12 @@ def test_package_contract() -> None:
     }
     for name, (_, arguments) in native.PROTOTYPES.items():
         function = getattr(native.LIB, "rm_combustion_" + name)
-        assert function.argtypes == arguments and function.restype is not None
+        if function.argtypes != arguments or function.restype is None:
+            pytest.fail(name)
     for name in api.__all__:
         function = getattr(api, name)
-        assert function.__doc__ and function.__signature__ == inspect.signature(function)
+        if not function.__doc__ or function.__signature__ != inspect.signature(function):
+            pytest.fail(name)
         if signatures[name] != list(inspect.signature(function).parameters):
             pytest.fail(name)
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():

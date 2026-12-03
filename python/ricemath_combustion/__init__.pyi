@@ -1,12 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
-from . import _errors as errors
 
 V: TypeAlias = MutableSequence[float]
 T: TypeAlias = Sequence[object]
 O: TypeAlias = object
-__all__: list[str]
+__all__ = ["__version__"]
 __version__: str
 
 def equilibrium_work_len(elements: int, species: int) -> int: ...
@@ -23,10 +22,17 @@ def mixture_u_r(thermo: T, n: V, t: float) -> float: ...
 def flame_temperature_hp(thermo: T, reactants: V, t_reactants: float, products: V) -> float: ...
 def flame_temperature_uv(thermo: T, reactants: V, t_reactants: float, products: V) -> float: ...
 def explosion_pressure_ratio(
-    reactants: V, t_reactants: float, products: V, t_products: float
+    reactants: V,
+    t_reactants: float,
+    products: V,
+    t_products: float,
 ) -> float: ...
 def flame_temperature_hp_loss(
-    thermo: T, reactants: V, t_reactants: float, products: V, heat_loss_r: float
+    thermo: T,
+    reactants: V,
+    t_reactants: float,
+    products: V,
+    heat_loss_r: float,
 ) -> float: ...
 def preheat_temperature_hp(thermo: T, reactants: V, products: V, t_flame: float) -> float: ...
 def cj_detonation(gamma: float, q_rt: float) -> O: ...
@@ -44,10 +50,17 @@ def mixture_u_r_f32(thermo: T, n: V, t: float) -> float: ...
 def flame_temperature_hp_f32(thermo: T, reactants: V, t_reactants: float, products: V) -> float: ...
 def flame_temperature_uv_f32(thermo: T, reactants: V, t_reactants: float, products: V) -> float: ...
 def explosion_pressure_ratio_f32(
-    reactants: V, t_reactants: float, products: V, t_products: float
+    reactants: V,
+    t_reactants: float,
+    products: V,
+    t_products: float,
 ) -> float: ...
 def flame_temperature_hp_loss_f32(
-    thermo: T, reactants: V, t_reactants: float, products: V, heat_loss_r: float
+    thermo: T,
+    reactants: V,
+    t_reactants: float,
+    products: V,
+    heat_loss_r: float,
 ) -> float: ...
 def preheat_temperature_hp_f32(thermo: T, reactants: V, products: V, t_flame: float) -> float: ...
 def cj_detonation_f32(gamma: float, q_rt: float) -> O: ...
