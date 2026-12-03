@@ -326,3 +326,119 @@ pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
 ) -> Result<Equilibrium<T>, Error> {
     solve(system, Target::Entropy, s_r, p_ratio, options, n, work)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::temperature_root;
+    use crate::Error;
+
+    #[test]
+    fn midpoint_zero_stops_after_one_evaluation() {
+        let mut calls = 0;
+        let result = temperature_root(
+            |t: f64| {
+                calls += 1;
+                assert_eq!(t.to_bits(), 5.0_f64.to_bits());
+                Ok(0.0)
+            },
+            1.0,
+            9.0,
+        );
+        assert_eq!(result, Ok(5.0));
+        assert_eq!(calls, 1);
+    }
+
+    #[test]
+    fn endpoint_walk_halves_distance_in_both_directions() {
+        for (sign, points) in [(1.0, [5.0_f64, 3.0, 2.0]), (-1.0, [5.0_f64, 7.0, 8.0])] {
+            let mut expected = points.into_iter();
+            let result = temperature_root(
+                |t: f64| {
+                    assert_eq!(Some(t), expected.next());
+                    Err(
+                        if t.to_bits() == 2.0_f64.to_bits() || t.to_bits() == 8.0_f64.to_bits() {
+                            Error::OutOfRange { name: "sentinel" }
+                        } else {
+                            return Ok(sign);
+                        },
+                    )
+                },
+                1.0,
+                9.0,
+            );
+            assert_eq!(result, Err(Error::OutOfRange { name: "sentinel" }));
+            assert_eq!(expected.next(), None);
+        }
+    }
+
+    #[test]
+    fn refinement_stops_strictly_below_relative_limit() {
+        // Midpoint 1000, failing endpoint 1001: separation equals 1e-3 * good.
+        let mut expected = [1000.0_f64, 1001.0, 1000.5].into_iter();
+        let result = temperature_root(
+            |t: f64| {
+                assert_eq!(Some(t), expected.next());
+                if t.to_bits() == 1000.0_f64.to_bits() {
+                    Ok(-1.0)
+                } else {
+                    Err(Error::Singular)
+                }
+            },
+            999.0,
+            1001.0,
+        );
+        assert!(matches!(result, Err(Error::NoSolution { .. })));
+        assert_eq!(expected.next(), None);
+    }
+
+    #[test]
+    fn refinement_keeps_same_sign_point_before_root() {
+        let mut expected = [5.0_f64, 7.0, 6.0, 6.5, 6.5, 6.0].into_iter();
+        let result = temperature_root(
+            |t: f64| {
+                assert_eq!(Some(t), expected.next());
+                if t.to_bits() == 7.0_f64.to_bits() {
+                    Err(Error::Singular)
+                } else {
+                    Ok(t - 6.5)
+                }
+            },
+            1.0,
+            9.0,
+        );
+        assert_eq!(result, Ok(6.5));
+        assert_eq!(expected.next(), None);
+    }
+
+    #[test]
+    fn refined_root_and_sign_change_in_both_directions() {
+        for target in [4.0_f64, 6.0] {
+            for zero in [false, true] {
+                let mut calls = 0;
+                let result = temperature_root(
+                    |t: f64| {
+                        calls += 1;
+                        assert!(calls <= 15);
+                        if t.to_bits() == 3.0_f64.to_bits() || t.to_bits() == 7.0_f64.to_bits() {
+                            return Err(Error::NoConvergence { iterations: 1 });
+                        }
+                        if zero {
+                            Ok(t - target)
+                        } else if t.to_bits() == target.to_bits() {
+                            Ok(if target < 5.0 { -1.0 } else { 1.0 })
+                        } else {
+                            Ok(t - target - if target < 5.0 { 0.5 } else { -0.5 })
+                        }
+                    },
+                    1.0,
+                    9.0,
+                );
+                if zero {
+                    assert_eq!(result, Ok(target));
+                } else {
+                    assert!(result.is_ok(), "{result:?}");
+                }
+            }
+        }
+    }
+}
