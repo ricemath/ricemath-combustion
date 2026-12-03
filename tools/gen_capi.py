@@ -133,6 +133,8 @@ def generate(source: str) -> str:
     for match in re.finditer(r'pub (?:unsafe )?extern "C" fn (rm_combustion_\w+)([^\n]*)',
                              source):
         name, tail = match.groups()
+        doc = matched(r".*/// ([^\n]+)\n(?:#\[[^\n]+\]\n)*", source[:match.start()]).group(1)
+        lines.append(f"/* {doc} */")
         params, result = matched(r"\(([^)]*)\) -> ([^{]+)\{.*", tail).groups()
         declarations = []
         for param in params.split(",") if params else ():
