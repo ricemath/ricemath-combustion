@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-combustion",
 ]
+
+[[package]]
+name = "ricemath-combustion-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-combustion",
+ "ricemath-combustion-capi",
+]
