@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""ctypes bindings; keep native Thermo callbacks alive through each call."""
+"""Reaction and rocket ctypes bindings; retain Thermo callbacks throughout each call."""
 
 from . import _errors as errors
 from ._functions import FUNCTIONS, RESULTS
