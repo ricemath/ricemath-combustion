@@ -9,3 +9,4 @@ All 179 focused replay tests passed before expanding coverage to every scoped Ru
 Removed the experimental header-dependent loader and retained the original ABI table; Ruff check and formatting pass. Refurb text-mode validation reports no findings.
 Expanded replay passes: 1103 tests in 3.15 seconds. The gate encountered a read-only Go lint cache; rerunning with caches under /tmp without changing gate steps.
 Restored the original artifact-derived callback compilation and prototype/docstring assertions; all original checks remain, with expanded replay coverage. The patch still exceeds 400 lines.
+Final Python checks pass (1103 tests in 7.21 seconds, Ruff, formatter, Refurb). Waiting for the gate with writable temporary caches; budget reduction remains unfinished.
