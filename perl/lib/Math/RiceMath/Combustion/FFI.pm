@@ -68,27 +68,21 @@ sub marshal {
 sub argument_types {
     my ( $name, $keys, $suffix ) = @_;
     my $float = $suffix ? 'float' : 'double';
-    my @types;
-    for my $key ( @{$keys} ) {
-        if ( $key eq 'system' || $key eq 'options' ) {
-            push @types, 'record(' . __PACKAGE__ . '::' . ucfirst($key) . $suffix . ')';
-        }
-        elsif ( $key =~ /^(?:thermo|a|b|work|reactants|products)$/xms
-            || ( $key eq 'n' && $name ne 'solve_dense' ) )
-        {
-            push @types, 'opaque', 'size_t';
-        }
-        else {
-            push @types, $name eq 'equilibrium_work_len' || $key eq 'n' ? 'size_t' : $float;
-        }
-    }
-    return @types;
+    return map {
+        /^(?:system|options)$/xms ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
+            : /^(?:thermo|a|b|work|reactants|products)$/xms
+            || ( $_ eq 'n' && $name ne 'solve_dense' )     ? ( 'opaque', 'size_t' )
+            : $name eq 'equilibrium_work_len' || $_ eq 'n' ? 'size_t'
+            : $float
+    } @{$keys};
 }
 
 sub make_function {
     my ( $name, $keys, $result, $suffix ) = @_;
-    my @types = argument_types( $name, $keys, $suffix );
-    push @types, 'opaque' if $result ne 'void';
+    my @types  = argument_types( $name, $keys, $suffix );
+    my $scalar = $name eq 'equilibrium_work_len' ? 'size_t' : $suffix ? 'float' : 'double';
+    my $class  = __PACKAGE__ . '::' . $result . $suffix;
+    push @types, $result eq 'scalar' ? "$scalar*" : "record($class)*" if $result ne 'void';
     push @types, 'record(' . __PACKAGE__ . '::Detail)*';
     my $call      = instance()->function( 'rm_combustion_' . $name . $suffix, \@types, 'sint32' );
     my $kind_name = instance()->function( 'rm_combustion_error_kind_name', ['sint32'], 'string' );
@@ -104,19 +98,15 @@ sub make_function {
             }
             else { push @args, $_[$i]; }
         }
-        my $class = __PACKAGE__ . '::' . $result . $suffix;
-        my $out   = $result eq 'void' ? undef : $result eq 'scalar' ? "\0" x 8 : $class->new;
-        push @args, buffer( ref $out ? ${$out} : $out, \@keep ) if $result ne 'void';
-        my $output = $keep[-1];
+        my $out = $result eq 'scalar' ? 0 : $result eq 'void' ? undef : $class->new;
+        push @args, $result eq 'scalar' ? \$out : $out if $result ne 'void';
         my $detail = Math::RiceMath::Combustion::FFI::Detail->new;
         my $status = $call->call( @args, $detail );
         @{ $_->[0] } = unpack( $suffix ? 'f*' : 'd*', ${ $_->[1] } )
             for grep { @{ $_->[0] } } @copy;
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
-        return if $result eq 'void';
-        return unpack( $name eq 'equilibrium_work_len' ? 'J' : $suffix ? 'f' : 'd', ${$output} )
-            if $result eq 'scalar';
-        ${$out} = ${$output};
+        return      if $result eq 'void';
+        return $out if $result eq 'scalar';
         my @fields
             = $result eq 'Equilibrium'
             ? qw(t n_total iterations)
