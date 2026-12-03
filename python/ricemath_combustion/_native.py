@@ -76,7 +76,7 @@ DIAGNOSTICS = (
 )
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-    types = {
+    types = {  # fmt: skip
         "s": scalar,
         "z": ct.c_size_t,
         "i": ct.c_int32,
