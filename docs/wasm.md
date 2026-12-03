@@ -3,21 +3,15 @@
 | Part | Scope | Status |
 |---|---|---|
 | 1 | Numbered module ABI and native tests | Implemented |
-| 2 | JavaScript wrapper | Planned |
+| 2 | JavaScript wrapper | done |
 | 3 | Types check and fixture replay in the gate | Planned |
 | 4 | Wrapper guide and calculator example | Planned |
 ## Module ABI
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm`. The module has no imports and exports its linear `memory`. No wasm-bindgen or host callbacks are required.
-Call `rm_combustion_wasm_args(count: u32) -> u32`, refresh the memory view, and write `count` f64 slots at its returned byte address. Then call `rm_combustion_wasm_call(function: u32) -> i32` or `rm_combustion_wasm_call_f32(function: u32) -> i32`. The latter rounds each floating input, including coefficients and options, to f32 before calling the core; outputs widen to f64. Integer and boolean slots retain their meaning.
-Read `rm_combustion_wasm_result_ptr() -> u32` and `rm_combustion_wasm_result_len() -> u32` after success. Each result slot is f64. Read `rm_combustion_wasm_error_ptr() -> u32` for the C error detail on either outcome. Refresh JavaScript views after any allocating call; addresses belong to module state and are invalidated by the next allocation. Calls on one instance are sequential; state is per thread.
-`rm_combustion_wasm_function_count() -> u32` returns 40. `rm_combustion_wasm_function_name(function: u32) -> u32`, `rm_combustion_wasm_status_name(status: i32) -> u32`, and `rm_combustion_wasm_version() -> u32` return addresses of static nul-terminated UTF-8 strings; an unknown function name returns zero.
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm`. The module has no imports and exports its linear `memory`. No wasm-bindgen or host callbacks are required. Call `rm_combustion_wasm_args(count: u32) -> u32`, refresh the memory view, and write `count` f64 slots at its returned byte address. Then call `rm_combustion_wasm_call(function: u32) -> i32` or `rm_combustion_wasm_call_f32(function: u32) -> i32`. The latter rounds each floating input, including coefficients and options, to f32 before calling the core; outputs widen to f64. Integer and boolean slots retain their meaning. Read `rm_combustion_wasm_result_ptr() -> u32` and `rm_combustion_wasm_result_len() -> u32` after success. Each result slot is f64. Read `rm_combustion_wasm_error_ptr() -> u32` for the C error detail on either outcome. Refresh JavaScript views after any allocating call; addresses belong to module state and are invalidated by the next allocation. Calls on one instance are sequential; state is per thread. `rm_combustion_wasm_function_count() -> u32` returns 40. `rm_combustion_wasm_function_name(function: u32) -> u32`, `rm_combustion_wasm_status_name(status: i32) -> u32`, and `rm_combustion_wasm_version() -> u32` return addresses of static nul-terminated UTF-8 strings; an unknown function name returns zero.
 ### Record layout
-Arguments follow Rust parameter order in the table. A slice consumes the remaining slots when it is the final argument; otherwise it has a preceding integer length. Empty final slices use no slots. Each `thermo` starts with a species count followed by NASA7 records: `t_low, t_mid, t_high, low[7], high[7]`. Coefficients are caller data; no species database is embedded. `system` is `thermo`, then length-prefixed row-major `formula`, then length-prefixed element totals `b`. `options` is `tol, max_iter`; no implicit defaults are inserted. Mutable slices contain their initial values, including the entire workspace. Their returned values follow the result fields, in argument order, without length prefixes. The caller knows their lengths from the arguments.
-Integers through 2^53-1 use numerical f64 slots. Wider unsigned integers use their u64 bit pattern in an f64 slot (`f64::from_bits`); a future wrapper reads these with `BigInt`. On wasm32, an integer that cannot fit `usize` is a bad call. Booleans are exactly 0 or 1. Counts must be integers; neither the argument buffer nor the safe dispatcher accepts more than 16777216 slots. Workspace and matrix dimension overflow is rejected at the boundary.
-Result abbreviations: `equilibrium = t, n_total, iterations`; `rocket = t_chamber, t_throat, pt_pc, t_exit, velocity_exit, area_ratio, cstar, cf, isp_vacuum`; `detonation = mach, p_ratio, rho_ratio, t_ratio`; `shock = mach, p_ratio, rho_ratio, t_ratio, p0_ratio`. These are the core field orders. All units and the numerical methods are those of the [C API](c-api.md).
+Arguments follow Rust parameter order in the table. A slice consumes the remaining slots when it is the final argument; otherwise it has a preceding integer length. Empty final slices use no slots. Each `thermo` starts with a species count followed by NASA7 records: `t_low, t_mid, t_high, low[7], high[7]`. Coefficients are caller data; no species database is embedded. `system` is `thermo`, then length-prefixed row-major `formula`, then length-prefixed element totals `b`. `options` is `tol, max_iter`; no implicit defaults are inserted. Mutable slices contain their initial values, including the entire workspace. Their returned values follow the result fields, in argument order, without length prefixes. The caller knows their lengths from the arguments. Integers through 2^53-1 use numerical f64 slots. Wider unsigned integers use their u64 bit pattern in an f64 slot (`f64::from_bits`); a future wrapper reads these with `BigInt`. On wasm32, an integer that cannot fit `usize` is a bad call. Booleans are exactly 0 or 1. Counts must be integers; neither the argument buffer nor the safe dispatcher accepts more than 16777216 slots. Workspace and matrix dimension overflow is rejected at the boundary. Result abbreviations: `equilibrium = t, n_total, iterations`; `rocket = t_chamber, t_throat, pt_pc, t_exit, velocity_exit, area_ratio, cstar, cf, isp_vacuum`; `detonation = mach, p_ratio, rho_ratio, t_ratio`; `shock = mach, p_ratio, rho_ratio, t_ratio, p0_ratio`. These are the core field orders. All units and the numerical methods are those of the [C API](c-api.md).
 ### Status codes and detail
-Zero is success. Core errors use the C code, including its C parameter position (pointer and length count separately), and the core field name. Status 100, named `bad_call`, means an unknown function, wrong count, malformed record, oversized list or integer overflow. Every failed call empties the result list; success clears the whole error detail. An oversized `args` request returns zero, clears both lists and sets detail.code to 100.
-The detail record is the C library's `RmCombustionErrorDetail`, little endian: i32 `code` at byte 0, u32 `set` at 4, u64 `expected, found, index` at 8, 16, 24, f64 `expected_value, found_value` at 32, 40, nul-terminated `field[32]` at 48 and `reason[128]` at 80 (208 bytes total). Flags and core status names are documented in [C diagnostics](c-api.md#codes-and-diagnostics). Status 100 places its explanation in `reason`.
+Zero is success. Core errors use the C code, including its C parameter position (pointer and length count separately), and the core field name. Status 100, named `bad_call`, means an unknown function, wrong count, malformed record, oversized list or integer overflow. Every failed call empties the result list; success clears the whole error detail. An oversized `args` request returns zero, clears both lists and sets detail.code to 100. The detail record is the C library's `RmCombustionErrorDetail`, little endian: i32 `code` at byte 0, u32 `set` at 4, u64 `expected, found, index` at 8, 16, 24, f64 `expected_value, found_value` at 32, 40, nul-terminated `field[32]` at 48 and `reason[128]` at 80 (208 bytes total). Flags and core status names are documented in [C diagnostics](c-api.md#codes-and-diagnostics). Status 100 places its explanation in `reason`.
 ### Function numbers
 | Number | Function | Arguments | Results |
 |---|---|---|---|
@@ -61,3 +55,84 @@ The detail record is the C library's `RmCombustionErrorDetail`, little endian: i
 | 37 | `normal_shock` | `gamma, mach` | shock |
 | 38 | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` | scalar |
 | 39 | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` | rocket, n, work |
+## JavaScript wrapper
+`wasm/js/combustion.js` exports `STATUS` (frozen C error kinds and `BAD_CALL: 100`), `CombustionError`, and async `load(source)`. No imports, network access, or dependencies are required. Node 22 and browsers supply WebAssembly and TextDecoder. `load` accepts an ArrayBuffer, an ArrayBuffer view (including its offset and length), or a WebAssembly.Module. It creates a separate instance and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`. `exports` gives access to the raw module exports. Function numbers are resolved from the module's names when loaded.
+Both precision objects have the following positional methods, generated from one table. Arguments retain the Rust names and order. `Numbers` means an array of numbers, Float32Array, or Float64Array. `thermo` is an array of NASA7 objects `{t_low, t_mid, t_high, low, high}`; `low` and `high` each contain seven coefficients. `system` is `{thermo, formula, b}` and `options` is `{tol, max_iter}`. Supply every argument; no numerical defaults are computed.
+| Member | Module function | Arguments |
+|---|---|---|
+| `equilibriumWorkLen` | `equilibrium_work_len` | `elements, species` |
+| `mixtureCpR` | `mixture_cp_r` | `thermo, n, t` |
+| `mixtureHR` | `mixture_h_r` | `thermo, n, t` |
+| `mixtureSR` | `mixture_s_r` | `thermo, n, t, p_ratio` |
+| `temperatureFromEnthalpy` | `temperature_from_enthalpy` | `thermo, n, h_r` |
+| `temperatureFromEntropy` | `temperature_from_entropy` | `thermo, n, s_r, p_ratio` |
+| `equilibriumTp` | `equilibrium_tp` | `system, t, p_ratio, options, n, work` |
+| `equilibriumHp` | `equilibrium_hp` | `system, h_r, p_ratio, options, n, work` |
+| `equilibriumSp` | `equilibrium_sp` | `system, s_r, p_ratio, options, n, work` |
+| `solveDense` | `solve_dense` | `n, a, b` |
+| `mixtureUR` | `mixture_u_r` | `thermo, n, t` |
+| `flameTemperatureHp` | `flame_temperature_hp` | `thermo, reactants, t_reactants, products` |
+| `flameTemperatureUv` | `flame_temperature_uv` | `thermo, reactants, t_reactants, products` |
+| `explosionPressureRatio` | `explosion_pressure_ratio` | `reactants, t_reactants, products, t_products` |
+| `flameTemperatureHpLoss` | `flame_temperature_hp_loss` | `thermo, reactants, t_reactants, products, heat_loss_r` |
+| `preheatTemperatureHp` | `preheat_temperature_hp` | `thermo, reactants, products, t_flame` |
+| `cjDetonation` | `cj_detonation` | `gamma, q_rt` |
+| `elementTotals` | `element_totals` | `formula, n, b` |
+| `stoichiometricRatio` | `stoichiometric_ratio` | `valence, fuel, oxidizer` |
+| `equivalenceRatio` | `equivalence_ratio` | `valence, fuel, oxidizer, ratio` |
+| `reactionHR` | `reaction_h_r` | `thermo, nu, t` |
+| `reactionLnKp` | `reaction_ln_kp` | `thermo, nu, t` |
+| `reactionSR` | `reaction_s_r` | `thermo, nu, t` |
+| `reactionCpR` | `reaction_cp_r` | `thermo, nu, t` |
+| `reactionLnKc` | `reaction_ln_kc` | `thermo, nu, t, p_ref` |
+| `arrheniusRate` | `arrhenius_rate` | `a, b, ea_r, t` |
+| `reverseRateConstant` | `reverse_rate_constant` | `kf, ln_kc` |
+| `rateOfProgress` | `rate_of_progress` | `kf, kr, conc, nu` |
+| `frozenGamma` | `frozen_gamma` | `thermo, n, t` |
+| `frozenSoundSpeed` | `frozen_sound_speed` | `thermo, n, molar_mass, t` |
+| `rocketFrozen` | `rocket_frozen` | `thermo, n, molar_mass, t_c, pc_pe` |
+| `characteristicVelocity` | `characteristic_velocity` | `gamma, r_specific, t_c` |
+| `thrustCoefficient` | `thrust_coefficient` | `gamma, pe_pc, ambient_pc, area_ratio` |
+| `exhaustVelocity` | `exhaust_velocity` | `gamma, r_specific, t_c, pe_pc` |
+| `areaRatioFromMach` | `area_ratio_from_mach` | `gamma, mach` |
+| `pressureRatioFromMach` | `pressure_ratio_from_mach` | `gamma, mach` |
+| `machFromAreaRatio` | `mach_from_area_ratio` | `gamma, area_ratio, supersonic` |
+| `normalShock` | `normal_shock` | `gamma, mach` |
+| `machFromShockPressureRatio` | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` |
+| `rocketShifting` | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` |
+`call(name, args)` accepts a flat ABI record as Numbers and returns a frozen array of all result slots. Unknown names throw status 100 before calling any export. Named methods return numbers for scalar results, or frozen objects with the result field names listed above. `solveDense` returns `{a, b}` and `elementTotals` returns `{b}`. Equilibrium results and `rocketShifting` include returned `n` and `work` arrays. Arrays are frozen copies; input arrays are unchanged. All memory views are made after export calls to handle memory growth. Both precisions use JavaScript numbers; the f32 core rounds floating inputs inside the module.
+`CombustionError extends Error` has `status` (the full C return code), `code` (the module's status name such as `invalid_input`), `input` (the detail field), and `reason`. Compare `error.status & 255` with `STATUS` for core error kinds; `BAD_CALL` is exactly 100. The hand-written `combustion.d.ts` declares all methods and exports result types. The private ES-module package is named `@ricemath/combustion`; nothing is published.
+```js
+import { load, CombustionError } from './wasm/js/combustion.js';
+// bytes are supplied by the caller, for example a Node Buffer or an ArrayBuffer.
+const m = await load(bytes);
+console.log(m.f64.areaRatioFromMach(1.4, 2));
+console.log(m.f32.normalShock(1.4, 2).p_ratio);
+try { m.f64.areaRatioFromMach(1, 2); }
+catch (error) { if (error instanceof CombustionError) console.log(error.code, error.input); }
+```
+### Wrapper validation
+After the build command above, run from the repository root. These Node scenarios prove core results, C diagnostics, unknown names, declaration parity, and memory refresh without adding a test dependency. Part 3 will add fixture replay to the gate.
+```sh
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load} from './wasm/js/combustion.js'; const m=await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm')); console.log(m.f64.areaRatioFromMach(1.4,2),m.f64.normalShock(1.4,2).p_ratio);"
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, CombustionError, STATUS } from './wasm/js/combustion.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm'));
+for (const f of [m.f64, m.f32]) {
+  assert.equal(f.areaRatioFromMach(1.4, 1), 1);
+  assert.equal(f.normalShock(1.4, 2).p_ratio, 4.5);
+  assert.throws(() => f.areaRatioFromMach(1, 2), e => e instanceof CombustionError && e.status === 257 && e.code === 'invalid_input' && e.input === 'gamma');
+  assert.throws(() => f.call('unknown', []), e => e instanceof CombustionError && e.status === STATUS.BAD_CALL);
+}
+const body = readFileSync('wasm/js/combustion.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+const shock = m.f64.normalShock(1.4, 2);
+m.exports.memory.grow(1);
+assert.deepEqual(m.f64.normalShock(1.4, 2), shock);
+assert.ok(Object.isFrozen(shock));
+console.log('core values, errors, 41 declarations, memory refresh: PASS');
+JS
+nice -n 10 tools/gate.sh
+```
