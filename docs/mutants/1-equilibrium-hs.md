@@ -27,6 +27,26 @@ restoration after two injected numerical failures. No production code is changed
 The bounded callback assertions in the new tests detect both changed paths without
 waiting for a process timeout. The production loop is unchanged, as required.
 
+## Regression coverage
+
+| Original locations | Test proving the observable behavior |
+|---|---|
+| 79:33, 79:59 | `endpoint_walk_halves_distance_in_both_directions`: exact trial order on each side. |
+| 99:25, 99:39, 99:50, 102:37, 102:45 | `refinement_stops_strictly_below_relative_limit`: equality requires one more half step. |
+| 105:31 | `refinement_keeps_same_sign_point_before_root`: a same-sign value cannot form a bracket. |
+| 105:42, 105:49, 105:60, 105:67 (excluding equivalent mutations above) | `refined_root_and_sign_change_in_both_directions`: zero and opposite signs give roots. |
+| 185:19, 196:31 | `exact_enthalpy_with_extra_workspace_and_tolerance_floor`: exact single-species endpoints and tolerance floor; `workspace_validation_precedes_species_evaluation`: short storage reports `work`. |
+| 201:29, 201:49 (excluding equality equivalence above) | `relaxed_retry_keeps_caller_tolerance`: the forced retry preserves state and adds exactly the two restoration iterations. |
+
+The private tests are in the `src/equilibrium_hs.rs` test module. Public tests are in
+`tests/mutants_1_equilibrium_hs.rs`. Eight tests finish in less than 0.02 seconds per
+binary on the validation run, including both formerly timed-out paths.
+
 ## Validation
 
-Mutation results and final gate result will be recorded after the runs finish.
+`tools/gate.sh` ended with `GATE GREEN`, with writable cache directories under
+`target/`. The first complete mutation pass checked all 96 generated mutants against
+the library tests and the new integration target. A full-suite `--iterate` pass
+checks its survivors after adding the same-sign refinement regression.
+
+Final survivor results will be recorded after that pass finishes.
