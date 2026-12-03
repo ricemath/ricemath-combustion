@@ -122,12 +122,12 @@ mod tests {
     }
     #[test]
     fn nonfinite_endpoint_is_rejected_before_iteration() {
-        for bad in [f64::INFINITY, f64::NEG_INFINITY] {
+        for (bad, other) in [(f64::INFINITY, -1.0), (f64::NEG_INFINITY, 1.0)] {
             let mut calls = 0;
             let r = root(
                 |x: f64| {
                     calls += 1;
-                    Ok(if x == 0.0 { bad } else { -bad })
+                    Ok(if x == 0.0 { bad } else { other })
                 },
                 0.0,
                 1.0,
