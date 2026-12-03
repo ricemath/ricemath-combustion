@@ -8,6 +8,7 @@ refer to the task's original lines; Mach inversion checks now occur at 341 and 3
 | Location | Mutation | Code fact |
 |---|---|---|
 | equilibrium_tp:189 | `>` to `>=` | Equal nonnegative magnitudes select the same convergence size. |
+| step_factor:277 | first `+` to `*` | Both `2 + 2 + 1` and `2 * 2 + 1` equal exactly five in both supported types. |
 | step_factor:287 | `>` to `>=` | Assigning an equal absolute magnitude leaves `big` unchanged. |
 | step_factor:290 | `>` to `>=` | At equal finite steps the positive trace numerator divided by zero is infinity, which cannot lower `lam2`. |
 | step_factor:292 | `<` to `<=` | Assigning an equal positive factor leaves `lam2` unchanged. |
