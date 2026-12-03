@@ -37,7 +37,7 @@ fn relaxed_retry_keeps_caller_tolerance() {
     let mut outcomes = Vec::new();
     for fail in [false, true] {
         let species = [0.0, 1.0].map(|offset| {
-            let c = [1.0, 0.0, 0.0, 0.0, 0.0, offset, 0.0];
+            let c = [1.0, 0.0, 0.0, 0.0, 0.0, offset, offset / 5.0];
             RetrySpecies {
                 inner: Nasa7::new(1.0, 5.0, 9.0, c, c).unwrap(),
                 calls: core::cell::Cell::new(0),
@@ -57,7 +57,7 @@ fn relaxed_retry_keeps_caller_tolerance() {
     for (a, b) in retried.1.iter().zip(clean.1) {
         assert!((a - b).abs() < 1e-12);
     }
-    assert!(retried.0.iterations > clean.0.iterations);
+    assert_eq!(retried.0.iterations, clean.0.iterations + 2);
 }
 
 #[test]
