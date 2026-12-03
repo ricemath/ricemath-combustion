@@ -5,6 +5,7 @@
 import ast
 import ctypes as ct
 import inspect
+import json
 import os
 import struct
 import subprocess
@@ -24,12 +25,16 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
-    subprocess.run(
-        ["/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2"],
-        check=True,
-        capture_output=True,
-    )
-    library = ROOT / "target/debug/libricemath_combustion.rlib"
+    command = "/usr/bin/env nice -n 10 cargo build --offline --locked -j2 --message-format=json"
+    build = subprocess.check_output(command.split())
+    libraries = {
+        item["target"]["name"]: path
+        for item in map(json.loads, build.splitlines())
+        if item.get("reason") == "compiler-artifact"
+        for path in item["filenames"]
+        if path.endswith(".rlib")
+    }
+    library = libraries["ricemath_combustion"]
     source = ROOT / "target/python/species.rs"
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
 macro_rules! export { ($name:ident, $t:ty) => {
@@ -54,12 +59,13 @@ export!(eval64, f64); export!(eval32, f32);
         "--edition=2021",
         "--crate-type=cdylib",
         "--extern",
-        "ricemath_combustion=" + str(library),
+        "ricemath_combustion=" + library,
         "-L",
-        "dependency=" + str(library.parent / "deps"),
+        "dependency=" + str(Path(library).parent),
         "-o",
         str(output),
     ]
+    command += ["-Ldependency=" + str(Path(libraries["libm"]).parent)]
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")

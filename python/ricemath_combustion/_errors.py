@@ -1,13 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Per-call native error diagnostics."""
 
-from ._native import DETAIL, LIB
+import ctypes as ct
+
+from ._native import LIB
 
 
 class CombustionError(Exception):
     """A native status with its caller-owned diagnostic fields."""
 
-    def __init__(self, status: int, detail: DETAIL) -> None:
+    def __init__(self, status: int, detail: ct.Structure) -> None:
         """Decode only numeric fields marked as present."""
         self.status = status
         self.kind = status & 255
@@ -33,7 +35,7 @@ for kind, name in enumerate(ERROR_NAMES.split(), 1):
     globals()[name] = ERRORS[kind]
 
 
-def check(code: int, detail: DETAIL) -> None:
+def check(code: int, detail: ct.Structure) -> None:
     """Raise the matching error class on a nonzero status."""
     if code:
         raise ERRORS.get(code & 255, ERRORS[8])(code, detail)
