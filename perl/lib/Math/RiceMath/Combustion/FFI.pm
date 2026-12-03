@@ -63,10 +63,12 @@ sub marshal {
 
 sub argument_types {
     my ( $name, $keys, $suffix ) = @_;
-    my $float = $suffix ? 'float' : 'double';
+    my $float  = $suffix ? 'float' : 'double';
+    my %slices = map { $_ => 1 }
+        qw(thermo work reactants products formula valence fuel oxidizer nu conc molar_mass);
     return map {
         /^(?:system|options)$/xms ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
-            : /^(?:thermo|work|reactants|products|formula|valence|fuel|oxidizer|nu|conc|molar_mass)$/xms
+            : $slices{$_}
             || ( /^(?:a|b)$/xms && $name ne 'arrhenius_rate' )
             || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
             : $name eq 'equilibrium_work_len' || $_ eq 'n' ? 'size_t'
@@ -105,16 +107,21 @@ sub make_function {
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
         return      if $result eq 'void';
         return $out if $result eq 'scalar';
-        my @fields
-            = split /\s+/xms,
-            $result eq 'Equilibrium' ? 't n_total iterations'
-            : $result eq 'Rocket'
-            ? 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum'
-            : $result eq 'Shock' ? 'mach p_ratio rho_ratio t_ratio p0_ratio'
-            :                      'mach p_ratio rho_ratio t_ratio';
-        return { map { $_ => $out->$_ } @fields };
+        return result_fields( $result, $out );
     };
 }
+
+sub result_fields {
+    my ( $result, $out ) = @_;
+    my %fields = (
+        Equilibrium => 't n_total iterations',
+        Rocket => 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum',
+        Shock  => 'mach p_ratio rho_ratio t_ratio p0_ratio',
+        Detonation => 'mach p_ratio rho_ratio t_ratio',
+    );
+    return { map { $_ => $out->$_ } split /\s+/xms, $fields{$result} };
+}
+
 use FFI::Platypus::Record ();
 
 sub setup_records {

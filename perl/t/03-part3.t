@@ -67,8 +67,8 @@ sub decode {
         elsif ( $key eq 'options' ) {
             $value = { tol => shift @{$values}, max_iter => shift @{$values} };
         }
-        elsif ( $key =~ /^(?:a|b|n|work|reactants|products)$/xms
-            && !( $key eq 'n' && $name eq 'solve_dense' ) )
+        elsif ( $key =~ /^(?:formula|valence|fuel|oxidizer|nu|conc|molar_mass|n|work)$/xms
+            || ( $key eq 'b' && $name eq 'element_totals' ) )
         {
             my $final
                 = $key eq 'b'
@@ -87,8 +87,7 @@ my @rows = <$rows>;
 close $rows;
 my %wanted = map { $_ => 1 }
     qw(element_totals stoichiometric_ratio equivalence_ratio reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen characteristic_velocity thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach mach_from_area_ratio normal_shock mach_from_shock_pressure_ratio rocket_shifting);
-my %table
-    = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] }
+my %table = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] }
     grep { $wanted{ ( split /\s+/xms )[0] } } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
 
