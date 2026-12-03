@@ -91,7 +91,7 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
         22 => { let thermo = r.thermo::<T>()?; let nu = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::reaction_s_r(&thermo, &nu, t)?.to_f64()); },
         23 => { let thermo = r.thermo::<T>()?; let nu = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::reaction_cp_r(&thermo, &nu, t)?.to_f64()); },
         24 => { let thermo = r.thermo::<T>()?; let nu = r.list::<T>(false)?; let t = r.scalar::<T>()?; let p_ref = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::reaction_ln_kc(&thermo, &nu, t, p_ref)?.to_f64()); },
-        25 => { let a = r.scalar::<T>()?; let b = r.scalar::<T>()?; let ea_r = r.scalar::<T>()?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::arrhenius_rate(a, b, if cfg!(target_arch = "wasm32") { t } else { ea_r }, if cfg!(target_arch = "wasm32") { ea_r } else { t })?.to_f64()); },
+        25 => { let a = r.scalar::<T>()?; let b = r.scalar::<T>()?; let ea_r = r.scalar::<T>()?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::arrhenius_rate(a, b, ea_r, t)?.to_f64()); },
         26 => { let kf = r.scalar::<T>()?; let ln_kc = r.scalar::<T>()?; r.end()?; out.push(core_api::reaction::reverse_rate_constant(kf, ln_kc)?.to_f64()); },
         27 => { let kf = r.scalar::<T>()?; let kr = r.scalar::<T>()?; let conc = r.list::<T>(false)?; let nu = r.list::<T>(true)?; r.end()?; out.push(core_api::reaction::rate_of_progress(kf, kr, &conc, &nu)?.to_f64()); },
         28 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_frozen::frozen_gamma(&thermo, &n, t)?.to_f64()); },
