@@ -15,3 +15,4 @@ The rerun completed std tests and is finishing no_std validation; all requested 
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Gate is running Go race checks before cross-builds, C checks and WebAssembly replay/example comparison.
 - 2026-12-03T16:45:33Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-c741fa446dab4695a5a64ff6a6a49dbd.md, tools/gate.sh, wasm/js/example.mjs.
 Go race tests and benchmark invocation passed. Cross-build checks are still running; no further failures or repository changes.
+Completed: full gate exited 0 with last line GATE GREEN using writable tool caches. WebAssembly replay matched all 2196 fixture rows bit for bit; the new documentation example comparison passed. The changed-number failure and restoration are recorded above for the launcher commit.
