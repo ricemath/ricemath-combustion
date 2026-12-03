@@ -392,6 +392,25 @@ mod tests {
     }
 
     #[test]
+    fn refinement_keeps_same_sign_point_before_root() {
+        let mut expected = [5.0_f64, 7.0, 6.0, 6.5, 6.5, 6.0].into_iter();
+        let result = temperature_root(
+            |t: f64| {
+                assert_eq!(Some(t), expected.next());
+                if t.to_bits() == 7.0_f64.to_bits() {
+                    Err(Error::Singular)
+                } else {
+                    Ok(t - 6.5)
+                }
+            },
+            1.0,
+            9.0,
+        );
+        assert_eq!(result, Ok(6.5));
+        assert_eq!(expected.next(), None);
+    }
+
+    #[test]
     fn refined_root_and_sign_change_in_both_directions() {
         for target in [4.0_f64, 6.0] {
             for zero in [false, true] {
