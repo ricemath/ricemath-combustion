@@ -47,7 +47,7 @@ def ctype(rust: str, scalar: str, structs: dict[str, bool], name: str = "") -> s
     if rust in primitive:
         base = primitive[rust]
     else:
-        base, generic = matched(r"(\w+)(<[T$\w]+>)?", rust).groups()
+        base, generic = matched(r"(\w+)(<(?:T|\$t)>)?", rust).groups()
         if base not in structs or structs[base] != bool(generic):
             sys.exit(f"unknown type: {rust}")
         base += "_f32" if generic and scalar == "float" else ""
