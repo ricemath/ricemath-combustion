@@ -46,13 +46,7 @@ sub marshal {
             push @{$keep}, $callback;
             my $pointer = instance()->cast( "(opaque,sint32,$float)->$float", 'opaque', $callback );
             my $class   = __PACKAGE__ . '::Thermo' . $suffix;
-            push @records,
-                $class->new(
-                ctx    => $species->{ctx},
-                t_low  => $species->{t_low},
-                t_high => $species->{t_high},
-                'eval' => $pointer
-                );
+            push @records, $class->new( %{$species}, 'eval' => $pointer );
         }
         return ( buffer( join( '', map { ${$_} } @records ) || "\0" x 8, $keep ), scalar @records );
     }
