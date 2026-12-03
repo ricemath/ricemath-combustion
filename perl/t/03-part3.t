@@ -11,7 +11,8 @@ use File::Temp     qw(tempdir);
 use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
 
-# Exact hex results below are read from one run of the Rust core, not oracle tolerances.
+# Expected hex results come from one native Rust core run produced by the gate.
+# Given two distinct valid inputs per precision, compare their exact bits (f32 via pack).
 my $dir = tempdir( CLEANUP => 1 );
 open my $source, '>', "$dir/species.rs";
 print {$source} <DATA>;
