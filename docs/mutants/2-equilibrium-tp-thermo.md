@@ -78,8 +78,10 @@ former timeout at `float:174`. All new tests finish below 0.1 seconds per suite.
 
 The six-file command finds 580 current mutants, beyond the original task list.
 Its first sweep was interrupted after 28 caught cases to prioritize the listed
-cases. A final broad sweep is recorded separately from the completed focused
-coverage; a partial broad sweep is not evidence that all 580 were checked.
+cases. The final broad replay was interrupted after 19 cases
+(19 caught, 0 missed, 0 timeouts): measured throughput could not complete
+580 cases within the session's 40-minute limit. The complete 580-case sweep
+remains unverified; the focused checks above cover the task's original 40 cases.
 
 `tools/gate.sh` exits zero with final line `GATE GREEN`, using writable cache and
 temporary directories under `target/`. The initial attempts exposed a full
