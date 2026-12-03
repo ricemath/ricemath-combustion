@@ -15,6 +15,7 @@ refer to the task's original lines; Mach inversion checks now occur at 341 and 3
 | solver:92 | `>` to `>=` | Equal absolute endpoint magnitudes produce the same width tolerance. |
 | common_range:56 | `>` to `>=` | Assigning an equal lower bound leaves the intersection unchanged. |
 | common_range:59 | `<` to `<=` | Assigning an equal upper bound leaves the intersection unchanged. |
+| max_flux:249 | `>` to `>=` | The fixed golden-search brackets never reach exact width/tolerance equality in either supported precision (see reachability check below). |
 | mach_from_area_ratio:335 (now 348) | `<` to `<=` | The extra multiplication follows the final bracket check and its result is never read. |
 
 ## Timeout audit
@@ -29,3 +30,13 @@ refer to the task's original lines; Mach inversion checks now occur at 341 and 3
 
 No production fix is included: the unbounded loop is `max_flux` in
 `src/rocket_frozen.rs:249`.
+
+## Golden-search equality reachability
+
+The comparison changes behavior only at exact equality. An exhaustive f32 branch
+walk visited 416,547 states without equality. For f64, `sqrt(EPSILON)` is exactly
+2^-26; equality requires `hi = (hi - lo) * 2^26`. Searching depths 36 through 42
+and pruning only intervals more than 1e-6 away from that candidate visited
+4,865,845 states without equality; the pruning margin exceeds accumulated rounding
+error after rescaling. Earlier depths cannot stop, and later depths already stop.
+This checks branch choices independently of any particular flux function.
