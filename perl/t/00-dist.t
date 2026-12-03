@@ -47,9 +47,13 @@ my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) "/xms;
 ok( defined $version, 'Cargo.toml declares a version' );
 use Math::RiceMath::Combustion ();
 pass('Math::RiceMath::Combustion loads');
-is( $Math::RiceMath::Combustion::VERSION,    $version, 'Perl and Cargo versions agree' );
+is( $Math::RiceMath::Combustion::VERSION, $version, 'Perl and Cargo versions agree' );
 is( [ sort @Math::RiceMath::Combustion::EXPORT_OK ],
-    [ sort map { ($_, $_ . '_f32') } qw(solve_dense equilibrium_work_len equilibrium_tp mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy equilibrium_hp equilibrium_sp mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss preheat_temperature_hp cj_detonation) ], 'Required export set' );
+    [   sort map { ( $_, $_ . '_f32' ) }
+            qw(solve_dense equilibrium_work_len equilibrium_tp mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy equilibrium_hp equilibrium_sp mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss preheat_temperature_hp cj_detonation)
+    ],
+    'Required export set'
+);
 
 my $gate  = read_file( File::Spec->catfile( $root, 'tools', 'gate.sh' ) );
 my $start = index $gate, "\nperl -ne '";
