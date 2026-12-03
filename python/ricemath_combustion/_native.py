@@ -23,7 +23,8 @@ def load() -> ct.CDLL:
     return ct.CDLL(str(selected.resolve()))
 
 
-LAYOUTS = """equilibrium_work_len elements:z species:z out:c; mixture_cp_r thermo:t n:p t:s out:b
+LAYOUTS = (
+    """equilibrium_work_len elements:z species:z out:c; mixture_cp_r thermo:t n:p t:s out:b
 mixture_h_r thermo:t n:p t:s out:b; mixture_s_r thermo:t n:p t:s p_ratio:s out:b
 temperature_from_enthalpy thermo:t n:p h_r:s out:b
 temperature_from_entropy thermo:t n:p s_r:s p_ratio:s out:b
@@ -52,7 +53,10 @@ area_ratio_from_mach gamma:s mach:s out:b; pressure_ratio_from_mach gamma:s mach
 mach_from_area_ratio gamma:s area_ratio:s supersonic:i out:b; normal_shock gamma:s mach:s out:h
 mach_from_shock_pressure_ratio gamma:s p2_p1:s out:b
 rocket_shifting system:y molar_mass:p h_r:s pc_ratio:s pc_pe:s options:o n:b work:b out:r
-""".strip().replace("\n", "; ").split("; ")
+""".strip()
+    .replace("\n", "; ")
+    .split("; ")
+)
 STRUCTS = """t Thermo ctx:v t_low:s t_high:s eval:f
 o Options tol:s max_iter:u
 e Equilibrium t:s n_total:s iterations:u
