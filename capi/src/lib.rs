@@ -612,13 +612,13 @@ pub struct RmCombustionShock<T> {
     pub p0_ratio: T,
 }
 impl<T> From<[T; 5]> for RmCombustionShock<T> {
-    fn from([mach, p_ratio, rho_ratio, t_ratio, p0_ratio]: [T; 5]) -> Self {
+    fn from([mach, p_ratio, rho_ratio, t_ratio, stagnation_pressure]: [T; 5]) -> Self {
         Self {
             mach,
             p_ratio,
             rho_ratio,
             t_ratio,
-            p0_ratio,
+            p0_ratio: stagnation_pressure,
         }
     }
 }
