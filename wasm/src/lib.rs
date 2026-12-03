@@ -1,6 +1,6 @@
 //! Numbered WebAssembly ABI for combustion thermochemistry.
-use core::ffi::CStr;
 use core::cell::RefCell;
+use core::ffi::CStr;
 use ricemath_combustion::{self as core_api, Error, Float, Nasa7, Options, System};
 use ricemath_combustion_capi::{self as capi, RmCombustionErrorDetail};
 /// Malformed call status.
@@ -14,7 +14,11 @@ pub enum Fault {
     /// Core failure, preserving its diagnostics.
     Core(Error),
 }
-impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
+impl From<Error> for Fault {
+    fn from(e: Error) -> Self {
+        Self::Core(e)
+    }
+}
 /// Stable function numbers, in C export declaration order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 40] = [
@@ -25,7 +29,11 @@ pub const FUNCTION_NAMES: [&CStr; 40] = [
     c"thrust_coefficient", c"exhaust_velocity", c"area_ratio_from_mach", c"pressure_ratio_from_mach", c"mach_from_area_ratio", c"normal_shock", c"mach_from_shock_pressure_ratio", c"rocket_shifting",
 ];
 #[derive(Default)]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: RmCombustionErrorDetail }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: RmCombustionErrorDetail,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 struct Reader<'a>(&'a [f64]);
 #[rustfmt::skip]
@@ -158,7 +166,9 @@ fn run<T: Float>(function: u32) -> i32 {
 }
 #[rustfmt::skip]
 fn integer(value: usize) -> f64 { let bits = u64::try_from(value).unwrap_or(u64::MAX); if bits > 9_007_199_254_740_991 { f64::from_bits(bits) } else { value.to_string().parse().unwrap_or(0.0) } }
-fn address<T>(p: *const T) -> u32 { u32::try_from(p as usize).unwrap_or(0) }
+fn address<T>(p: *const T) -> u32 {
+    u32::try_from(p as usize).unwrap_or(0)
+}
 /// Allocates zeroed argument slots; returns zero and status 100 above the limit.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -175,13 +185,43 @@ macro_rules! export { ($doc:literal, $name:ident, ($($p:ident: $ty:ty),*), $out:
 }; }
 export!("Runs with f64 core arguments.", rm_combustion_wasm_call, (function: u32), i32, run::<f64>(function));
 export!("Rounds floating arguments to f32 and runs the f32 core.", rm_combustion_wasm_call_f32, (function: u32), i32, run::<f32>(function));
-export!("Returns the result address.", rm_combustion_wasm_result_ptr, (), u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
-export!("Returns the result slot count.", rm_combustion_wasm_result_len, (), u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)));
-export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr, (), u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
-export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 40);
+export!(
+    "Returns the result address.",
+    rm_combustion_wasm_result_ptr,
+    (),
+    u32,
+    STATE.with(|s| address(s.borrow().out.as_ptr()))
+);
+export!(
+    "Returns the result slot count.",
+    rm_combustion_wasm_result_len,
+    (),
+    u32,
+    STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0))
+);
+export!(
+    "Returns the C diagnostic record address.",
+    rm_combustion_wasm_error_ptr,
+    (),
+    u32,
+    STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail)))
+);
+export!(
+    "Returns the function count.",
+    rm_combustion_wasm_function_count,
+    (),
+    u32,
+    40
+);
 export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
 export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
-export!("Returns the core version string.", rm_combustion_wasm_version, (), u32, address(capi::rm_combustion_version()));
+export!(
+    "Returns the core version string.",
+    rm_combustion_wasm_version,
+    (),
+    u32,
+    address(capi::rm_combustion_version())
+);
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
