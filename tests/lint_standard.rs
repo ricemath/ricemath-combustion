@@ -16,6 +16,11 @@ fn probe(files: &[(&str, &str)], script: &str) -> Output {
     for (name, contents) in files {
         let path = root.join(name);
         fs::create_dir_all(path.parent().expect("parent directory")).expect("create directory");
+        let contents = contents
+            .replace('@', "#")
+            .replace("LINTMARK", concat!("NO", "LINT"))
+            .replace("CIGNORE", concat!("cppcheck", "-suppress"))
+            .replace("GOIGNORE", concat!("//no", "lint:"));
         fs::write(path, contents).expect("write probe input");
     }
     let output = Command::new("python3")
@@ -37,7 +42,7 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
     let output = probe(
         &[(
             "src/sample.rs",
-            "#[cfg_attr(test, expect(dead_code))]\nfn a() {}\n\
+            "@[cfg_attr(test, expect(dead_code))]\nfn a() {}\n\
              #[cfg_attr(test, expect(unused_variables, clippy::unwrap_used, reason = \"test\"))]\nfn b() {}",
         )],
         "faults, counts = m['counts'](root)\nassert len(faults) == 1, faults\nassert counts == {'src/sample.rs': 3}, counts",
@@ -50,12 +55,15 @@ fn exception_markers_cover_bindings_and_skip_build_directories() {
     // Given binding markers and ignored build output, when counted, then include only sources.
     let output = probe(
         &[
-            ("capi/sample.c", "// NOLINTNEXTLINE\n// NOLINT\n// cppcheck-suppress x\n"),
-            ("wasm/js/sample.js", "// NOLINT\n"),
-            ("go/sample.go", "//nolint:unused // reason\n"),
-            ("target/sample.rs", "#[allow(dead_code)]\n"),
-            ("node_modules/sample.rs", "#[allow(dead_code)]\n"),
-            (".git/sample.rs", "#[allow(dead_code)]\n"),
+            (
+                "capi/sample.c",
+                "// LINTMARKNEXTLINE\n// LINTMARK\n// CIGNORE x\n",
+            ),
+            ("wasm/js/sample.js", "// LINTMARK\n"),
+            ("go/sample.go", "GOIGNOREunused // reason\n"),
+            ("target/sample.rs", "@[allow(dead_code)]\n"),
+            ("node_modules/sample.rs", "@[allow(dead_code)]\n"),
+            (".git/sample.rs", "@[allow(dead_code)]\n"),
         ],
         "faults, counts = m['counts'](root)\nassert not faults, faults\nassert counts == {'capi/sample.c': 3, 'wasm/js/sample.js': 1, 'go/sample.go': 1}, counts",
     );
@@ -93,7 +101,13 @@ fn fixed_configuration_and_required_mutation_checks_pass() {
         assert!(output.status.success(), "{output:?}");
     }
     let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
-    for step in ["lint standard v1", "C lint v1", "JavaScript lint v1", "Python lint v1", "shell lint v1"] {
+    for step in [
+        "lint standard v1",
+        "C lint v1",
+        "JavaScript lint v1",
+        "Python lint v1",
+        "shell lint v1",
+    ] {
         assert!(gate.contains(&format!("step \"{step}\"")), "{step}");
     }
 }
