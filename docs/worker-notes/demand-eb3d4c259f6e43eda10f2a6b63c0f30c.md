@@ -14,3 +14,4 @@ Mutation throughput is slow (six full-suite mutants completed); inspecting Cargo
 - 2026-12-03T11:42:20Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/mutants/2-equilibrium-tp-thermo.md, docs/worker-notes/demand-eb3d4c259f6e43eda10f2a6b63c0f30c.md, src/rocket_frozen.rs, tests/mutants_2_equilibrium_tp_thermo.rs.
 Mach final-endpoint regression passes; investigating whether golden-search stop equality is reachable before calling that mutation equivalent.
 Exhaustive f64 threshold search with conservative pruning found no equality; both precisions support documenting the golden-search comparison as equivalent.
+First gate passed Rust checks but failed on read-only staticcheck cache; retry relocates temporary and Go cache directories into target.
