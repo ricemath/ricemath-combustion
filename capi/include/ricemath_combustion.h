@@ -139,8 +139,8 @@ int32_t rm_combustion_rocket_frozen_f32(const RmCombustionThermo_f32 *thermo, si
 int32_t rm_combustion_characteristic_velocity(double gamma, double r_specific, double t_c, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_characteristic_velocity_f32(float gamma, float r_specific, float t_c, float *out, RmCombustionErrorDetail *detail);
 /* Thrust coefficient of a perfect gas. */
-int32_t rm_combustion_thrust_coefficient(double gamma, double pe_pc, double ambient_pc, double area_ratio, double *out, RmCombustionErrorDetail *detail);
-int32_t rm_combustion_thrust_coefficient_f32(float gamma, float pe_pc, float ambient_pc, float area_ratio, float *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_thrust_coefficient(double gamma, double pe_pc, double pa_pc, double area_ratio, double *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_thrust_coefficient_f32(float gamma, float pe_pc, float pa_pc, float area_ratio, float *out, RmCombustionErrorDetail *detail);
 /* Exhaust velocity of a perfect gas. */
 int32_t rm_combustion_exhaust_velocity(double gamma, double r_specific, double t_c, double pe_pc, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_exhaust_velocity_f32(float gamma, float r_specific, float t_c, float pe_pc, float *out, RmCombustionErrorDetail *detail);
