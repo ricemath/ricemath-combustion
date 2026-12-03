@@ -10,3 +10,5 @@ Ruff and vulture pass; corrected the final pyright optional-key issue. Full gate
 The generated signatures, ctypes prototype declarations, and package exports are now read by checks, addressing the reported unused-attribute findings without suppressing them. Remaining work is fitting the full source-and-stub set within 400 lines.
 At the final validation boundary: fixed refurb recommendations; preserving the static ABI registry and Rust-bit tests. The 400-line reduction remains unfinished and will be reported as partial if it cannot be met without dropping required behavior.
 Final validation found the gate's Go staticcheck cache is outside the writable workspace. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/python/cache; no gate step or lint configuration changed.
+Made the stub export list explicit so static star imports have the same 34 functions as runtime. This preserves accurate exports; the line budget is still exceeded, so completion will remain partial.
+About five minutes remain in the session. The remaining gap is the 400-line budget; retain the passing behavior and accurate static export metadata while waiting for the gate rerun.
