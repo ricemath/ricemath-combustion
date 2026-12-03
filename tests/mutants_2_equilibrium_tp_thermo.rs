@@ -9,6 +9,8 @@ fn nan_flags_reject_finite_values_and_infinities() {
     for x in [0.0_f64, -0.0, 1.0, f64::INFINITY, f64::NEG_INFINITY] {
         assert!(!Float::is_nan(x));
     }
+    assert!(Float::is_nan(f32::NAN));
+    assert!(Float::is_nan(f64::NAN));
 }
 
 #[test]
