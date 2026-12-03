@@ -1,8 +1,0 @@
-COMBUST-PYTHON-3-FIXTURE-REPLAY-WITH-EQUAL-BITS: replay every fixture line through the package
-
-Add python/tests/test_replay.py: test_fixture_rows_replay and test_every_function_covered.
-Replayed lines: 2196 (END 2196), all with equal bits, status and detail.
-Seconds of the pytest step: 9.67 (2245 tests passed).
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
