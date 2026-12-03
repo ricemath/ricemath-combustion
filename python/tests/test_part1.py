@@ -4,74 +4,86 @@
 
 import ast
 import ctypes as ct
-import ctypes.util
 import inspect
-from decimal import Decimal, localcontext
+import json
 import os
 import struct
 import subprocess
 import sys
 from dataclasses import astuple
 from pathlib import Path
-from typing import Self, TypeVar
 
 import pytest
 import ricemath_combustion as api
 from ricemath_combustion import _native as native
 
-MATH = ct.CDLL(ctypes.util.find_library("m"))
-MATH.logf.argtypes, MATH.logf.restype = [ct.c_float], ct.c_float
 REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
 
 
-N = TypeVar("N", bound="Number")
+@pytest.fixture(scope="session")
+def oracle() -> ct.CDLL:
+    """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
+    build = subprocess.run(
+        ["cargo", "build", "--offline", "--locked", "-j", "2", "--message-format=json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    artifacts = [json.loads(line) for line in build.stdout.splitlines()]
+    library = next(
+        path
+        for item in artifacts
+        if item.get("reason") == "compiler-artifact"
+        and item["target"]["name"] == "ricemath_combustion"
+        for path in item["filenames"]
+        if path.endswith(".rlib")
+    )
+    source = ROOT / "target/python/species.rs"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
+macro_rules! export { ($name:ident, $t:ty) => {
+#[no_mangle]
+pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
+ a: $t,b: $t,c: $t,d: $t,e: $t,f: $t,g: $t,
+ h: $t,i: $t,j: $t,k: $t,l: $t,m: $t,n: $t) -> $t {
+ let sp = Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,k,l,m,n]).unwrap();
+ match kind { 0 => sp.cp_r(t), 1 => sp.h_rt(t), 2 => sp.s_r(t),
+ _ => sp.g_rt(t) }.unwrap()
+}}; }
+export!(eval64, f64); export!(eval32, f32);
+""")
+    output = source.with_suffix(".so")
+    subprocess.run(
+        [
+            "nice",
+            "-n",
+            "10",
+            "rustc",
+            "--edition=2021",
+            "--crate-type=cdylib",
+            str(source),
+            "--extern",
+            "ricemath_combustion=" + library,
+            "-L",
+            "dependency=" + str(Path(library).parent),
+            "-o",
+            str(output),
+        ],
+        check=True,
+    )
+    return ct.CDLL(str(output))
 
 
-class Number(float):
-    """Round each callback arithmetic operation in the requested precision."""
-
-    scalar = ct.c_double
-
-    def __new__(cls, value: float) -> Self:
-        """Round on construction."""
-        return super().__new__(cls, cls.scalar(value).value)
+def species(record: list[float], types: dict, oracle: ct.CDLL) -> object:
+    """Keep each caller-owned species and callback alive throughout the C call."""
+    evaluate = oracle.eval32 if types["s"] == ct.c_float else oracle.eval64
+    evaluate.argtypes, evaluate.restype = [ct.c_int32] + [types["s"]] * 18, types["s"]
+    callback = types["f"](lambda _ctx, kind, t: evaluate(kind, t, *record))
+    return types["t"]._type_(None, record[0], record[2], callback)
 
 
-for operator, expression in (
-    ("add", float.__add__),
-    ("sub", float.__sub__),
-    ("mul", float.__mul__),
-    ("truediv", float.__truediv__),
-):
-    setattr(Number, "__" + operator + "__", lambda a, b, op=expression: type(a)(op(a, b)))
-
-
-def species(record: list[float], types: dict) -> object:
-    """Supply the NASA7 mathematics with the core's operation order."""
-    number = type("Rounded", (Number,), {"scalar": types["s"]})
-    values = list(map(number, record))
-
-    def evaluate(_ctx: object, kind: int, temperature: float) -> float:
-        t = number(temperature)
-        a, b, c, d, e, f, g = values[3:10] if t <= values[1] else values[10:17]
-        with localcontext() as context:
-            context.prec = 50
-            log = number(float(Decimal(float(t)).ln()))
-        return (
-            a + t * (b + t * (c + t * (d + t * e))),
-            a + t * (b / 2 + t * (c / 3 + t * (d / 4 + t * (e / 5)))) + f / t,
-            a * log + t * (b + t * (c / 2 + t * (d / 3 + t * (e / 4)))) + g,
-            a * (number(1) - log)
-            - t * (b / 2 + t * (c / 6 + t * (d / 12 + t * (e / 20))))
-            + f / t
-            - g,
-        )[kind]
-
-    return types["t"]._type_(None, record[0], record[2], types["f"](evaluate))
-
-
-def decode(name: str, values: list[float], types: dict) -> dict:
+def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict:
     """Decode the existing Rust numbered-call record into named Python arguments."""
     values = values.copy()
 
@@ -85,7 +97,7 @@ def decode(name: str, values: list[float], types: dict) -> dict:
     arguments = {}
     for key in inspect.signature(getattr(api, name)).parameters:
         if key in {"thermo", "system"}:
-            thermo = [species(take(17), types) for _ in range(int(take(1)[0]))]
+            thermo = [species(take(17), types, oracle) for _ in range(int(take(1)[0]))]
             value = thermo
             if key == "system":
                 formula, totals = listed(), listed()
@@ -135,7 +147,7 @@ def rows() -> list:
 
 
 @pytest.mark.parametrize("row", rows())
-def test_native_bits(row: tuple) -> None:
+def test_native_bits(row: tuple, oracle: ct.CDLL) -> None:
     """Given Rust inputs, when ctypes calls, then result bits or native diagnostics match."""
     name, label, args, result, status, field = row
     types = native.TYPES["_f32" if name.endswith("_f32") else ""]
