@@ -54,6 +54,29 @@ def ctype(rust: str, scalar: str, structs: dict[str, bool], name: str = "") -> s
     return f"{base} {name}".rstrip()
 
 
+def structures(source: str, lines: list[str], names: set[str]) -> dict[str, bool]:
+    """Append every repr(C) typedef and return its generic type metadata."""
+    structs: dict[str, bool] = {}
+    for chunk in source.split("#[repr(C)]")[1:]:
+        head, body = matched(r"\s*(?:#\[[^\n]+\]\s*)*(pub struct [^{]+)\{([^}]+)\}.*",
+                             chunk).groups()
+        name, generic = matched(r"pub struct (\w+)(<T>)?\s*", head).groups()
+        if name in structs:
+            sys.exit(f"duplicate name: {name}")
+        structs[name] = bool(generic)
+        fields = [line.strip() for line in body.splitlines()
+                  if line.strip() and not line.strip().startswith("///")]
+        for scalar in (("double", "float") if generic else ("double",)):
+            twin = name + ("_f32" if scalar == "float" else "")
+            declarations = []
+            field_names: set[str] = set()
+            for field in fields:
+                key, typ = matched(r"pub (\w+): (.+),", field).groups()
+                declarations.append(ctype(typ, scalar, structs, named(key, field_names)) + ";")
+            lines.append(f"typedef struct {{ {' '.join(declarations)} }} {named(twin, names)};")
+    return structs
+
+
 def generate(source: str) -> str:
     """Read all constants, C structs, ABI arms, exports and fixed functions."""
     source = source.split("#[cfg(test)]", 1)[0]
@@ -74,26 +97,8 @@ def generate(source: str) -> str:
             name, typ, value = matched(r"pub const (\w+): (\w+) = (\d+);", line).groups()
             ctype(typ, "double", {})
             lines.append(f"#define {named(name, names)} {value}")
-    structs: dict[str, bool] = {}
-    for chunk in source.split("#[repr(C)]")[1:]:
-        head, body = matched(r"\s*(?:#\[[^\n]+\]\s*)*(pub struct [^{]+)\{([^}]+)\}.*",
-                             chunk).groups()
-        name, generic = matched(r"pub struct (\w+)(<T>)?\s*", head).groups()
-        if name in structs:
-            sys.exit(f"duplicate name: {name}")
-        structs[name] = bool(generic)
-        fields = [line.strip() for line in body.splitlines()
-                  if line.strip() and not line.strip().startswith("///")]
-        for scalar in (("double", "float") if generic else ("double",)):
-            twin = name + ("_f32" if scalar == "float" else "")
-            declarations = []
-            field_names: set[str] = set()
-            for field in fields:
-                key, typ = matched(r"pub (\w+): (.+),", field).groups()
-                declarations.append(ctype(typ, scalar, structs, named(key, field_names)) + ";")
-            lines.append(f"typedef struct {{ {' '.join(declarations)} }} {named(twin, names)};")
-    abi_body = matched(r".*?macro_rules! abi \{([^}]*?(?:\}[^\n]*\n[^}]*?)*?)\n\}.*",
-                       source).group(1)
+    structs = structures(source, lines, names)
+    abi_body = source.split("macro_rules! abi {", 1)[1].split("\n}", 1)[0]
     kinds = {}
     for arm in abi_body.strip().splitlines():
         kind, typ = matched(r"\s*\((\w+), \$t:ty\) => \{ (.+) \};", arm).groups()
