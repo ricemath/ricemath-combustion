@@ -5,6 +5,7 @@
 import ast
 import ctypes as ct
 import inspect
+import json
 import os
 import struct
 import subprocess
@@ -29,21 +30,23 @@ def require(condition: object, label: str = "contract mismatch") -> None:
 
 def run(program: str, args: list[str]) -> None:
     """Run a CPU-limited compiler without a shell."""
-    _, status = os.waitpid(
-        os.posix_spawnp(
-            "nice",
-            ["nice", "-n", "10", program, *args],
-            os.environ.copy(),
-        ),
-        0,
-    )
+    pid = os.posix_spawnp("nice", ["nice", "-n", "10", program, *args], os.environ.copy())
+    _, status = os.waitpid(pid, 0)
     require(status == 0, program)
 
 
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile Rust callbacks so species evaluation preserves core libm bits."""
-    run("cargo", ["build", "--offline", "--locked", "-j2"])
+    # fmt: off
+    build = subprocess.check_output([
+        "/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2",
+        "--message-format=json",
+    ])
+    libraries = [Path(p) for v in map(json.loads, build.splitlines())
+                 if v.get("reason") == "compiler-artifact" for p in v["filenames"]
+                 if p.endswith(".rlib")]
+    # fmt: on
     source = ROOT / "target/python/species.rs"
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
 macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle]
@@ -54,19 +57,11 @@ pub extern "C" fn $name(kind:i32,t:$t,lo:$t,mid:$t,hi:$t,
 }}; } export!(eval64,f64); export!(eval32,f32);
 """)
     output = source.with_suffix(".so")
-    run(
-        "rustc",
-        [
-            str(source),
-            "--edition=2021",
-            "--crate-type=cdylib",
-            "-o",
-            str(output),
-            "--extern=ricemath_combustion="
-            + str(ROOT / "target/debug/libricemath_combustion.rlib"),
-            "-Ldependency=" + str(ROOT / "target/debug/deps"),
-        ],
-    )
+    flags = ["--edition=2021", "--crate-type=cdylib", "-o", str(output)]
+    flags += [
+        "--extern=ricemath_combustion=" + str(ROOT / "target/debug/libricemath_combustion.rlib")
+    ]
+    run("rustc", [str(source), *flags, *("-Ldependency=" + str(p.parent) for p in libraries)])
     return ct.CDLL(str(output))
 
 
