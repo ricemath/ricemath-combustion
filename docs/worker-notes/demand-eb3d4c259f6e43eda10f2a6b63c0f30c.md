@@ -10,3 +10,4 @@ Full mutation run baseline now passes; added monotone flux checks and reran focu
 Documented nine equivalent mutations and all five unbounded-loop timeout cases; added Mach inversion final-bracket equality regression.
 Mutation jobs still running; Mach boundary regression compilation waits for the gate build lock.
 Waiting for mutation results and no_std gate; no production changes made.
+Mutation throughput is slow (six full-suite mutants completed); inspecting Cargo target configuration while focused sweep runs.
