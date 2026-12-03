@@ -67,9 +67,10 @@ sub argument_types {
     my %slices = map { $_ => 1 }
         qw(thermo work reactants products formula valence fuel oxidizer nu conc molar_mass);
     return map {
-        /^(?:system|options)$/xms ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
+        ( $_ eq 'system' || $_ eq 'options' )
+            ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
             : $slices{$_}
-            || ( /^(?:a|b)$/xms && $name ne 'arrhenius_rate' )
+            || ( ( $_ eq 'a' || $_ eq 'b' ) && $name ne 'arrhenius_rate' )
             || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
             : $name eq 'equilibrium_work_len' || $_ eq 'n' ? 'size_t'
             : $_ eq 'supersonic'                           ? 'sint32'
