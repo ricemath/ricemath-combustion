@@ -19,3 +19,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 The writable-cache gate rerun continues through core regression tests; focused Python checks and formatting remain green. The final report will explicitly retain the unmet 400-line constraint.
 The gate has reached Go checks with fresh writable caches after Rust tests, documentation, and the microcontroller build passed. No additional implementation changes are pending beyond satisfying the line cap.
 Go staticcheck and golangci-lint passed with zero issues; the gate is running Go race tests and benchmarks before C, WebAssembly and Python validation.
+The gate remains in Go cross builds; writable caches are fresh, so these builds take longer than the Python checks. All completed validation steps are green.
