@@ -188,6 +188,11 @@ See [docs/c-api.md](docs/c-api.md) for building, linking, function contracts and
 The unpublished WebAssembly module has a private JavaScript wrapper with `f32` and `f64` interfaces.
 See [docs/wasm.md](docs/wasm.md) for building, calling from Node and a gate-checked example.
 
+## Python
+
+The unpublished `python/ricemath_combustion` package uses ctypes to call the C library.
+See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
 ## Citations and licence
 
 The [specs](spec/) record every method citation below as `read: none`, `locator: missing`:

@@ -156,6 +156,7 @@ used. The owner then decides on a new generator run.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | C-LIBRARY-1 to -8 | C library (83 functions), header, error details, replay and thread tests, document and example | release 0.1 |
 | WASM-1 to -4 | WebAssembly module, JavaScript wrapper, types check, fixture replay, document and Node example | C-LIBRARY-1 to -8 |
+| PYTHON-1 to -4 | Unpublished ctypes package, fixture replay, thread tests, document and checked example | C-LIBRARY-1 to -8 |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
