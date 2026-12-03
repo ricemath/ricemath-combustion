@@ -23,20 +23,11 @@ class CombustionError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+ERROR_NAMES = (
+    "InvalidInput OutOfRange NoSolution NoConvergence Singular NullPointer Panic UnknownError"
+)
 ERRORS = {}
-for kind, name in enumerate(
-    [
-        "InvalidInput",
-        "OutOfRange",
-        "NoSolution",
-        "NoConvergence",
-        "Singular",
-        "NullPointer",
-        "Panic",
-        "UnknownError",
-    ],
-    1,
-):
+for kind, name in enumerate(ERROR_NAMES.split(), 1):
     base = ValueError if kind in {1, 2, 6} else ArithmeticError
     ERRORS[kind] = type(name, (CombustionError, base), {"__doc__": f"Native {name} failure."})
     globals()[name] = ERRORS[kind]
