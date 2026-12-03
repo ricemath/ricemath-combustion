@@ -8,3 +8,4 @@ Gate reached workspace tests; exhaustive f32 golden-search branch exploration fo
 Added bounded-call tests for both monotone flux directions, so timeout mutations fail quickly on either golden-search branch.
 Full mutation run baseline now passes; added monotone flux checks and reran focused tests.
 Documented nine equivalent mutations and all five unbounded-loop timeout cases; added Mach inversion final-bracket equality regression.
+Mutation jobs still running; Mach boundary regression compilation waits for the gate build lock.
