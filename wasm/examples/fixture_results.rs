@@ -5,10 +5,6 @@
 //! (`-` for none). The status is the C error kind (0, 1 to 5, or 100); the detail is the name of
 //! the input field or `-`. A row without an error must give `Ok`; a row with an error must give
 //! the error of its column; a `BadCall` is a failure (stderr, exit 1).
-#![expect(
-    clippy::print_stderr,
-    reason = "the failure report of this tool goes to stderr"
-)]
 
 use core::fmt::Write as _;
 use std::io::Write as _;
@@ -383,12 +379,12 @@ fn main() -> ExitCode {
         Ok(total) => match writeln!(out, "END {total}").and_then(|()| out.flush()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("fixture_results: {e}");
+                let _ = writeln!(std::io::stderr().lock(), "fixture_results: {e}");
                 ExitCode::FAILURE
             }
         },
         Err(e) => {
-            eprintln!("fixture_results: {e}");
+            let _ = writeln!(std::io::stderr().lock(), "fixture_results: {e}");
             ExitCode::FAILURE
         }
     }
