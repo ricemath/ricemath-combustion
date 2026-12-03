@@ -26,9 +26,7 @@ my %libs;
 for my $line (@build_rows) {
     my $item = decode_json($line);
     next if $item->{reason} ne 'compiler-artifact';
-    for my $path ( @{ $item->{filenames} } ) {
-        $libs{ $item->{target}{name} } = $path if $path =~ /\.rlib$/xms;
-    }
+    ( $libs{ $item->{target}{name} } ) = grep {/\.rlib$/xms} @{ $item->{filenames} };
 }
 my $library = $libs{ricemath_combustion};
 my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
@@ -110,11 +108,9 @@ sub replay {
         my $class = 'Math::RiceMath::Combustion::Error::'
             . $Math::RiceMath::Combustion::Error::KINDS[$kind];
         isa_ok( $error, $class );
-        is( [ $error->kind, $error->field ],
-            [ $kind,        $field eq '-' ? '' : $field ],
-            "$full C detail"
-        );
-        is( $error->position, int( $error->status / 256 ) - 1, "$full position" );
+        my $want = $field eq '-' ? '' : $field;
+        is( [ $error->kind, $error->field ], [ $kind, $want ],                "$full detail" );
+        is( $error->position,                int( $error->status / 256 ) - 1, "$full position" );
         return;
     }
     my $value = $call->(@args);
@@ -149,11 +145,8 @@ done_testing();
 1;
 __DATA__
 use ricemath_combustion::{Nasa7, Thermo};
-macro_rules! export { ($name:ident, $t:ty) => {
-#[no_mangle]
-pub extern "C" fn $name(k:i32,t:$t,lo:$t,mid:$t,hi:$t,
+macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle] pub extern "C" fn $name(k:i32,t:$t,lo:$t,mid:$t,hi:$t,
 a:$t,b:$t,c:$t,d:$t,e:$t,f:$t,g:$t,h:$t,i:$t,j:$t,l:$t,m:$t,n:$t,o:$t)->$t {
 let s=Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,l,m,n,o]).unwrap();
 match k {0=>s.cp_r(t),1=>s.h_rt(t),2=>s.s_r(t),_=>s.g_rt(t)}.unwrap()
-}}; }
-export!(eval64,f64); export!(eval32,f32);
+}}; } export!(eval64,f64); export!(eval32,f32);
