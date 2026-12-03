@@ -1,0 +1,3 @@
+COMBUST-C-LIBRARY-3-FLAME-REACTION: C exports for flame and reaction (wip)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
