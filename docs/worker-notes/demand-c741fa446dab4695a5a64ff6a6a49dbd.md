@@ -11,3 +11,4 @@ Workspace tests, C replay and thread tests, native WebAssembly tests, and Rust d
 No_std test suites are passing; waiting for the remaining cross-build and language checks in the single full gate run.
 Full gate stopped at Go staticcheck: its default cache is on a read-only filesystem. Rust/std/no_std/docs and microcontroller build passed. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no gate or product change is required.
 Gate rerun uses writable local tool caches and has passed lint checks again; existing Rust test suites remain green.
+The rerun completed std tests and is finishing no_std validation; all requested changes and the negative comparison test are complete.
