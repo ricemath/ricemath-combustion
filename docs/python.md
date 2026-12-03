@@ -187,6 +187,9 @@ callback state safe for concurrent use.
 `ThreadPoolExecutor(max_workers=8)` to run every `R` record in
 `RICEMATH_COMBUSTION_RESULTS` four times. It compares result bits (including
 updated buffers) and error class, status and name with a serial run, within 20 s.
+The test compiles a small callback adapter with `cc`; it calls the replay helper's
+Rust species evaluator directly, so Python callback lock contention does not
+serialize the numerical work. The separate replay tests cover Python callbacks.
 
 ## Equal bits
 
