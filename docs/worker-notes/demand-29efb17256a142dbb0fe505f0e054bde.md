@@ -4,3 +4,4 @@ Preserve the ctypes API and test coverage while fixing typing and fitting the 40
 Run focused Python validation and the repository gate; leave changes on disk for the launcher.
 Inspected the package; pyright now passes after declaring stub metadata and correcting the ctypes pointer annotation. Reducing table and test setup duplication to meet the line budget next.
 Focused pytest passed 179 cases before the ABI reduction. Filesystem ENOSPC briefly blocked commands and writes; access recovered and budget reduction continues.
+Rebuilt the ABI registry with implicit slice lengths; all 179 focused cases pass and pyright is clean. Further compacting declarations and setup; no fixture or core source changed.
