@@ -3,36 +3,39 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use Symbol qw(qualify_to_ref);
+use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Combustion::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 our @FUNCTIONS = (
-    ['solve_dense', [qw(n a b)], 'void'],
-    ['equilibrium_work_len', [qw(elements species)], 'scalar'],
-    ['equilibrium_tp', [qw(system t p_ratio options n work)], 'Equilibrium'],
-    ['mixture_cp_r', [qw(thermo n t)], 'scalar'],
-    ['mixture_h_r', [qw(thermo n t)], 'scalar'],
-    ['mixture_s_r', [qw(thermo n t p_ratio)], 'scalar'],
-    ['temperature_from_enthalpy', [qw(thermo n h_r)], 'scalar'],
-    ['temperature_from_entropy', [qw(thermo n s_r p_ratio)], 'scalar'],
-    ['equilibrium_hp', [qw(system h_r p_ratio options n work)], 'Equilibrium'],
-    ['equilibrium_sp', [qw(system s_r p_ratio options n work)], 'Equilibrium'],
-    ['mixture_u_r', [qw(thermo n t)], 'scalar'],
-    ['flame_temperature_hp', [qw(thermo reactants t_reactants products)], 'scalar'],
-    ['flame_temperature_uv', [qw(thermo reactants t_reactants products)], 'scalar'],
-    ['explosion_pressure_ratio', [qw(reactants t_reactants products t_products)], 'scalar'],
-    ['flame_temperature_hp_loss', [qw(thermo reactants t_reactants products heat_loss_r)], 'scalar'],
-    ['preheat_temperature_hp', [qw(thermo reactants products t_flame)], 'scalar'],
-    ['cj_detonation', [qw(gamma q_rt)], 'Detonation'],
- );
+    [ 'solve_dense',               [qw(n a b)],                                     'void' ],
+    [ 'equilibrium_work_len',      [qw(elements species)],                          'scalar' ],
+    [ 'equilibrium_tp',            [qw(system t p_ratio options n work)],           'Equilibrium' ],
+    [ 'mixture_cp_r',              [qw(thermo n t)],                                'scalar' ],
+    [ 'mixture_h_r',               [qw(thermo n t)],                                'scalar' ],
+    [ 'mixture_s_r',               [qw(thermo n t p_ratio)],                        'scalar' ],
+    [ 'temperature_from_enthalpy', [qw(thermo n h_r)],                              'scalar' ],
+    [ 'temperature_from_entropy',  [qw(thermo n s_r p_ratio)],                      'scalar' ],
+    [ 'equilibrium_hp',            [qw(system h_r p_ratio options n work)],         'Equilibrium' ],
+    [ 'equilibrium_sp',            [qw(system s_r p_ratio options n work)],         'Equilibrium' ],
+    [ 'mixture_u_r',               [qw(thermo n t)],                                'scalar' ],
+    [ 'flame_temperature_hp',      [qw(thermo reactants t_reactants products)],     'scalar' ],
+    [ 'flame_temperature_uv',      [qw(thermo reactants t_reactants products)],     'scalar' ],
+    [ 'explosion_pressure_ratio',  [qw(reactants t_reactants products t_products)], 'scalar' ],
+    [   'flame_temperature_hp_loss', [qw(thermo reactants t_reactants products heat_loss_r)],
+        'scalar'
+    ],
+    [ 'preheat_temperature_hp', [qw(thermo reactants products t_flame)], 'scalar' ],
+    [ 'cj_detonation',          [qw(gamma q_rt)],                        'Detonation' ],
+);
+
 for my $row (@FUNCTIONS) {
-    my ($name, $keys, $result) = @{$row};
-    for my $suffix ('', '_f32') {
+    my ( $name, $keys, $result ) = @{$row};
+    for my $suffix ( '', '_f32' ) {
         my $call;
         push @EXPORT_OK, $name . $suffix;
-        *{qualify_to_ref($name . $suffix, __PACKAGE__)} = sub {
-            $call //= Math::RiceMath::Combustion::FFI::bind($name, $keys, $result, $suffix);
+        *{ qualify_to_ref( $name . $suffix, __PACKAGE__ ) } = sub {
+            $call //= Math::RiceMath::Combustion::FFI::bind( $name, $keys, $result, $suffix );
             return $call->(@_);
         };
     }
