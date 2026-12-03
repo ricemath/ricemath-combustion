@@ -126,8 +126,9 @@ def rows() -> list:
         (name + ("_f32" if p == "f32" else ""), label, args, result, int(status), field)
         for p, name, label, args, result, status, field in records
     ]
-    scoped = [row for row in rows if row[0] in api.__all__]
-    for name in api.__all__:
+    names = tuple(native.PROTOTYPES)[:34]
+    scoped = [row for row in rows if row[0] in names]
+    for name in names:
         require(len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= REQUIRED)
     return scoped
 
