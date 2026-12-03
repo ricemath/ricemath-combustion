@@ -124,7 +124,6 @@ sub make_function {
         return { map { $_ => $out->$_ } @fields };
     };
 }
-
 use FFI::Platypus::Record ();
 my @layouts = (
     'Detail sint32:code uint32:set uint64:expected uint64:found uint64:index double:expected_value double:found_value string(32):field string(128):reason',

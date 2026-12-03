@@ -7,8 +7,7 @@ use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Combustion::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-our @FUNCTIONS
-    = map { my ( $name, $result, @keys ) = split /\s+/xms; [ $name, \@keys, $result ] } (
+our @FUNCTIONS = (
     'solve_dense void n a b',
     'equilibrium_work_len scalar elements species',
     'equilibrium_tp Equilibrium system t p_ratio options n work',
@@ -26,15 +25,15 @@ our @FUNCTIONS
     'flame_temperature_hp_loss scalar thermo reactants t_reactants products heat_loss_r',
     'preheat_temperature_hp scalar thermo reactants products t_flame',
     'cj_detonation Detonation gamma q_rt',
-    );
+);
 
 for my $row (@FUNCTIONS) {
-    my ( $name, $keys, $result ) = @{$row};
+    my ( $name, $result, @keys ) = split /\s+/xms, $row;
     for my $suffix ( '', '_f32' ) {
         my $call;
         push @EXPORT_OK, $name . $suffix;
         *{ qualify_to_ref( $name . $suffix, __PACKAGE__ ) } = sub {
-            $call //= Math::RiceMath::Combustion::FFI::make_function( $name, $keys, $result,
+            $call //= Math::RiceMath::Combustion::FFI::make_function( $name, \@keys, $result,
                 $suffix );
             return $call->(@_);
         };
@@ -63,43 +62,23 @@ RICEMATH_COMBUSTION_LIB overrides the target/release library under the repositor
 
 =head1 FUNCTIONS
 
-=over
-
-=item solve_dense(n, a, b), solve_dense_f32
-
-=item equilibrium_work_len(elements, species), equilibrium_work_len_f32
-
-=item equilibrium_tp(system, t, p_ratio, options, n, work), equilibrium_tp_f32
-
-=item mixture_cp_r(thermo, n, t), mixture_cp_r_f32
-
-=item mixture_h_r(thermo, n, t), mixture_h_r_f32
-
-=item mixture_s_r(thermo, n, t, p_ratio), mixture_s_r_f32
-
-=item temperature_from_enthalpy(thermo, n, h_r), temperature_from_enthalpy_f32
-
-=item temperature_from_entropy(thermo, n, s_r, p_ratio), temperature_from_entropy_f32
-
-=item equilibrium_hp(system, h_r, p_ratio, options, n, work), equilibrium_hp_f32
-
-=item equilibrium_sp(system, s_r, p_ratio, options, n, work), equilibrium_sp_f32
-
-=item mixture_u_r(thermo, n, t), mixture_u_r_f32
-
-=item flame_temperature_hp(thermo, reactants, t_reactants, products), flame_temperature_hp_f32
-
-=item flame_temperature_uv(thermo, reactants, t_reactants, products), flame_temperature_uv_f32
-
-=item explosion_pressure_ratio(reactants, t_reactants, products, t_products), explosion_pressure_ratio_f32
-
-=item flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r), flame_temperature_hp_loss_f32
-
-=item preheat_temperature_hp(thermo, reactants, products, t_flame), preheat_temperature_hp_f32
-
-=item cj_detonation(gamma, q_rt), cj_detonation_f32
-
-=back
+    solve_dense(n, a, b), solve_dense_f32
+    equilibrium_work_len(elements, species), equilibrium_work_len_f32
+    equilibrium_tp(system, t, p_ratio, options, n, work), equilibrium_tp_f32
+    mixture_cp_r(thermo, n, t), mixture_cp_r_f32
+    mixture_h_r(thermo, n, t), mixture_h_r_f32
+    mixture_s_r(thermo, n, t, p_ratio), mixture_s_r_f32
+    temperature_from_enthalpy(thermo, n, h_r), temperature_from_enthalpy_f32
+    temperature_from_entropy(thermo, n, s_r, p_ratio), temperature_from_entropy_f32
+    equilibrium_hp(system, h_r, p_ratio, options, n, work), equilibrium_hp_f32
+    equilibrium_sp(system, s_r, p_ratio, options, n, work), equilibrium_sp_f32
+    mixture_u_r(thermo, n, t), mixture_u_r_f32
+    flame_temperature_hp(thermo, reactants, t_reactants, products), flame_temperature_hp_f32
+    flame_temperature_uv(thermo, reactants, t_reactants, products), flame_temperature_uv_f32
+    explosion_pressure_ratio(reactants, t_reactants, products, t_products), explosion_pressure_ratio_f32
+    flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r), flame_temperature_hp_loss_f32
+    preheat_temperature_hp(thermo, reactants, products, t_flame), preheat_temperature_hp_f32
+    cj_detonation(gamma, q_rt), cj_detonation_f32
 
 =head1 ERRORS
 

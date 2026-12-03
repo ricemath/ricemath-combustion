@@ -36,10 +36,13 @@ push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
 push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm} );
 is( system( @command, '-o', "$dir/species.so" ), 0, 'Rust callbacks built' );
 my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
-my %evals  = map {
-    my $type = $_ eq 'f32' ? 'float' : 'double';
-    $_ => $oracle->function( $_ eq 'f32' ? 'eval32' : 'eval64', [ 'sint32', ($type) x 18 ], $type );
-} qw(f32 f64);
+my %evals;
+
+for my $p (qw(f32 f64)) {
+    my $type = $p eq 'f32' ? 'float' : 'double';
+    $evals{$p}
+        = $oracle->function( $p eq 'f32' ? 'eval32' : 'eval64', [ 'sint32', ($type) x 18 ], $type );
+}
 sub take { my ( $values, $n ) = @_; return splice @{$values}, 0, $n; }
 sub listed { my ($values) = @_; return [ take( $values, shift @{$values} ) ]; }
 
@@ -84,7 +87,8 @@ sub decode {
 open my $rows, '<', $ENV{RICEMATH_COMBUSTION_RESULTS} // 'target/perl/fixture_results.tsv';
 my @rows = <$rows>;
 close $rows;
-my %table = map { $_->[0] => $_ } @Math::RiceMath::Combustion::FUNCTIONS;
+my %table
+    = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
 
 sub replay {
@@ -96,8 +100,10 @@ sub replay {
     return if !$kind && ( $seen{$full}{$input} || scalar keys %{ $seen{$full} // {} } >= 2 );
     return if $kind  && $errors{$full}++;
     my @values = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    my @args   = decode( $table{$name}[1], \@values, $precision, $name );
-    my $call   = Math::RiceMath::Combustion->can($full);
+    my @keys   = @{ $table{$name} };
+    splice @keys, 0, 2;
+    my @args = decode( \@keys, \@values, $precision, $name );
+    my $call = Math::RiceMath::Combustion->can($full);
     my $value;
     my $ok = eval { $value = $call->(@args); 1; };
 
@@ -134,7 +140,7 @@ for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
 open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
-like( $text, qr/^=item\s+[^\n]*\b\Q$_\E\b/xms, "$_ POD" )
+like( $text, qr/^\s{4}[^\n]*\b\Q$_\E\b/xms, "$_ POD" )
     for @Math::RiceMath::Combustion::EXPORT_OK;
 my $error = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] ); };
 is( [ $error->status, $error->field, $error->expected, $error->found, $error->index ],
@@ -145,8 +151,9 @@ is( [ $error->status, $error->field, $error->expected, $error->found, $error->in
     local $ENV{RICEMATH_COMBUSTION_LIB} = '/missing/combustion.so';
     my $child
         = q{eval { Math::RiceMath::Combustion::cj_detonation(1.4,2) }; print ref($@), ":", "$@";};
-    my @command = ( $EXECUTABLE_NAME, '-Iperl/lib', '-MMath::RiceMath::Combustion', '-e', $child );
-    open my $check, '-|', @command;
+    my @child_command
+        = ( $EXECUTABLE_NAME, '-Iperl/lib', '-MMath::RiceMath::Combustion', '-e', $child );
+    open my $check, '-|', @child_command;
     my $message = <$check>;
     close $check;
     like(

@@ -18,14 +18,9 @@ sub throw {
     my ( $class, $detail, $name ) = @_;
     my $status = $detail->code;
     my $kind   = $status & 255;
-    my %fields = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $name,
-        field     => $detail->field,
-        reason    => $detail->reason,
-        position  => int( $status / 256 ) - 1
-    );
+    my %fields = map { $_ => $detail->$_ } qw(field reason);
+    @fields{qw(status kind kind_name position)}
+        = ( $status, $kind, $name, int( $status / 256 ) - 1 );
     $fields{$_} =~ s/\0.*//xms for qw(field reason);
     my $flag = 1;
     for my $key (qw(expected found index expected_value found_value)) {
@@ -35,7 +30,6 @@ sub throw {
     $fields{message} = "$name: $fields{field}: $fields{reason}";
     croak bless \%fields, __PACKAGE__ . '::' . ( $KINDS[$kind] // 'UnknownError' );
 }
-
 for my $kind ( @KINDS, 'LibraryNotFound' ) {
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . '::' . $kind ) } = [__PACKAGE__];
 }
