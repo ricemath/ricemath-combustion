@@ -76,3 +76,22 @@ pub(crate) fn check_temperature<T: Float>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::common_range;
+    use crate::Nasa7;
+
+    #[test]
+    fn intersection_selects_inner_bounds_and_rejects_touching_ranges() {
+        let c = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        let wide = Nasa7::new(100.0_f64, 500.0, 900.0, c, c).unwrap();
+        let inner = Nasa7::new(200.0, 500.0, 800.0, c, c).unwrap();
+        assert_eq!(common_range(&[wide, inner]), Some((200.0, 800.0)));
+        assert_eq!(common_range(&[inner, wide]), Some((200.0, 800.0)));
+        assert_eq!(common_range(&[inner, inner]), Some((200.0, 800.0)));
+        let touching = Nasa7::new(800.0, 900.0, 1000.0, c, c).unwrap();
+        assert_eq!(common_range(&[inner, touching]), None);
+        assert_eq!(common_range::<f64, Nasa7<f64>>(&[]), None);
+    }
+}

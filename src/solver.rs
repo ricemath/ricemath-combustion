@@ -120,4 +120,39 @@ mod tests {
             Err(Error::Singular)
         );
     }
+    #[test]
+    fn nonfinite_endpoint_is_rejected_before_iteration() {
+        for bad in [f64::INFINITY, f64::NEG_INFINITY] {
+            let mut calls = 0;
+            let r = root(
+                |x: f64| {
+                    calls += 1;
+                    Ok(if x == 0.0 { bad } else { -bad })
+                },
+                0.0,
+                1.0,
+            );
+            assert!(matches!(r, Err(Error::NoSolution { .. })));
+            assert_eq!(calls, 2);
+        }
+    }
+
+    #[test]
+    fn bracket_width_uses_larger_endpoint_magnitude() {
+        // A jump has no exact zero: termination must use bracket width.
+        for (a, b, cut) in [(1.0_f64, 2.0, 1.5), (-2.0, -1.0, -1.5)] {
+            let mut calls = 0;
+            let r = root(
+                |x| {
+                    calls += 1;
+                    Ok(if x < cut { -1.0 } else { 1.0 })
+                },
+                a,
+                b,
+            )
+            .unwrap();
+            assert!((r - cut).abs() <= 4.0 * f64::EPSILON * 2.0);
+            assert_eq!(calls, 53);
+        }
+    }
 }
