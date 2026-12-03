@@ -40,3 +40,16 @@ and pruning only intervals more than 1e-6 away from that candidate visited
 4,865,845 states without equality; the pruning margin exceeds accumulated rounding
 error after rescaling. Earlier depths cannot stop, and later depths already stop.
 This checks branch choices independently of any particular flux function.
+
+## Mach endpoint and focused-only survivor
+
+`mach_search_requires_a_strict_bracket_at_its_limit` distinguishes `>` from `>=`
+at `rocket_gamma.rs:341`: the area constructed at the last endpoint (Mach 2^65,
+gamma 3) returns `NoSolution` with the current strict bracket rule, while the
+mutation returns the endpoint root. This is a boundary limitation of the real
+code; it is recorded without changing production behavior.
+
+The separate four-case Mach probe also reported `rocket_gamma.rs:349`, `*` to
+`+`, as missed when running only this integration test; that probe omits the
+existing `tests/rocket_gamma.rs::area_round_trips_and_sonic_limit` coverage and
+does not establish equivalence of the multiplication mutation.
