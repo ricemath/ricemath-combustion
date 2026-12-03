@@ -5,3 +5,4 @@ Reproduced both clippy errors in the f64/f32 heat-loss bridge; added a reasoned 
 Focused C library tests passed: 12 tests, including both precisions for flame/reaction, in 0.08 seconds; the full gate is running and diff whitespace checks pass.
 Workspace clippy and lint baseline validation passed; the full gate is compiling workspace tests. No further source change is needed at this stage.
 The workspace test build completed; flame, reaction, kinetics, lint-standard and the other completed test suites pass. The gate is continuing through validation and no_std checks.
+All workspace tests and 53 core documentation examples passed, including the C library tests again; the gate has reached the no-default-features build and tests.
