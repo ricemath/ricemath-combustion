@@ -76,14 +76,15 @@ export!(eval64, f64); export!(eval32, f32);
             "ricemath_combustion=" + library,
             "-L",
             "dependency=" + str(Path(library).parent),
-            *[
-                flag
+            "-L",
+            "dependency="
+            + next(
+                str(Path(path).parent)
                 for item in artifacts
-                if item.get("reason") == "compiler-artifact"
+                if item.get("reason") == "compiler-artifact" and item["target"]["name"] == "libm"
                 for path in item["filenames"]
                 if path.endswith(".rlib")
-                for flag in ("-L", "dependency=" + str(Path(path).parent))
-            ],
+            ),
             "-o",
             str(output),
         ],
@@ -164,20 +165,31 @@ def rows() -> list:
 
 
 @pytest.mark.parametrize("row", rows())
-def test_native_bits(row: tuple, oracle: ct.CDLL) -> None:
+def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given Rust inputs, when ctypes calls, then result bits or native diagnostics match."""
     name, label, args, result, status, field = row
     types = native.TYPES["_f32" if name.endswith("_f32") else ""]
     arguments = decode(
-        name,
-        [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")],
-        types,
-        oracle,
+        name, [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")], types, oracle,
     )
     if status:
+        function_name = "rm_combustion_" + name
+        original = getattr(native.LIB, function_name)
+        captured = []
+
+        def observe(*args: object) -> int:
+            code = original(*args)
+            captured.append((code, ct.cast(args[-1], ct.POINTER(native.DETAIL)).contents))
+            return code
+
+        monkeypatch.setattr(native.LIB, function_name, observe)
         with pytest.raises(api.errors.ERRORS[status]) as caught:
             getattr(api, name)(**arguments)
         error = caught.value
+        code, detail = captured[0]
+        position = (code >> 8) - 1 if code >> 8 else None
+        if (error.status, error.reason, error.position) != (code, detail.reason.decode(), position):
+            pytest.fail("diagnostic mismatch")
         if error.kind != status or error.name != ("" if field == "-" else field):
             pytest.fail(f"{label}: {error}")
         return
@@ -191,7 +203,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL) -> None:
     if types["s"] == ct.c_float and not name.startswith("equilibrium_work_len"):
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
     if ",".join(struct.pack(">d", float(v)).hex() for v in values) != result:
-        pytest.fail(f"{name} {label}: {values} expected {result}")
+        pytest.fail(f"{name} {label}: native bit mismatch")
 
 
 def test_package_contract() -> None:
