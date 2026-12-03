@@ -163,7 +163,7 @@ fn params(function: u32) -> &'static [&'static [&'static str]] {
         17 => &[&["formula"], &["formula_len"], &["n"], &["n_len"], &["b"], &["b_len"]],
         18 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["out"]],
         19 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["ratio"], &["out"]],
-        20 | 21 | 22 | 23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
+        20..=23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
         24 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["p_ref"], &["out"]],
         25 => &[&["a"], &["b"], &["ea_r"], &["t"], &["out"]],
         26 => &[&["kf"], &["ln_kc"], &["out"]],
@@ -257,7 +257,7 @@ mod tests {
     }
     fn verify<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
         STATE.with(|s| s.borrow_mut().args = args.to_vec());
-        let status = if T::EPSILON.to_f64() == f64::EPSILON { rm_combustion_wasm_call(function) } else { rm_combustion_wasm_call_f32(function) };
+        let status = if core::mem::size_of::<T>() == core::mem::size_of::<f64>() { rm_combustion_wasm_call(function) } else { rm_combustion_wasm_call_f32(function) };
         assert_eq!(status, 0, "function {function}");
         STATE.with(|s| assert_eq!(s.borrow().out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {function}"));
     }
@@ -298,7 +298,7 @@ mod tests {
         check!(21,record,[1.0,1.0,1500.0],reaction_ln_kp(&sp,&n,f(1500.0)));
         check!(22,record,[1.0,1.0,1500.0],reaction_s_r(&sp,&n,f(1500.0)));
         check!(23,record,[1.0,1.0,1500.0],reaction_cp_r(&sp,&n,f(1500.0)));
-        check!(24,record,[1.0,1.0,1500.0,100000.0],reaction_ln_kc(&sp,&n,f(1500.0),f(100000.0)));
+        check!(24,record,[1.0,1.0,1500.0,100_000.0],reaction_ln_kc(&sp,&n,f(1500.0),f(100_000.0)));
         check!(25,[],[2.0,0.4,1000.0,1500.0],arrhenius_rate(f(2.0),f(0.4),f(1000.0),f(1500.0)));
         check!(26,[],[2.0,0.4],reverse_rate_constant(f(2.0),f(0.4)));
         check!(27,[],[2.0,0.4,1.0,0.2,-1.0],rate_of_progress(f(2.0),f(0.4),&[f(0.2)],&[f(-1.0)]));
@@ -323,5 +323,26 @@ mod tests {
     fn given_valid_calls_when_f64_then_core_bits() -> Result<(), Fault> { valid::<f64>() }
     #[test]
     fn given_valid_calls_when_f32_then_core_bits() -> Result<(), Fault> { valid::<f32>() }
+
+    #[test]
+    fn given_module_errors_when_run_then_c_code_and_field() {
+        let mut sp = vec![1.0,200.0,1000.0,6000.0]; for _ in 0..2 { sp.extend([3.5,0.0,0.0,0.0,0.0,0.0,10.0]); }
+        let mut sys = sp.clone(); sys.extend([1.0,2.0,1.0,2.0]);
+        let mut eq = sys.clone(); eq.extend([-1.0,1.0,1e-8,200.0,1.0,1.0]); eq.extend([0.0;8]);
+        let mut shifting = sys; shifting.extend([1.0,-0.02,10000.0,1.0,10.0,1e-8,200.0,1.0,1.0]); shifting.extend([0.0;8]);
+        let mut mixture = sp.clone(); mixture.extend([1.0,1.0,-1.0]);
+        let mut flame = sp; flame.extend([1.0,1.0,-1.0,1.0]);
+        for (id,args,code,field) in [(1,mixture.clone(),1281,"t"),(6,eq.clone(),513,"t"),(7,eq,513,"h_r"),(9,vec![1.0,1.0,0.0,1.0],5,""),(11,flame,1281,"t_reactants"),(25,vec![1.0,0.0,1.0,-1.0],1025,"t"),(28,mixture,1281,"t"),(31,vec![1.0,300.0,3000.0],257,"gamma"),(39,shifting,513,"molar_mass")] {
+            for precision in [false,true] { STATE.with(|s| s.borrow_mut().args = args.clone()); let status = if precision { rm_combustion_wasm_call_f32(id) } else { rm_combustion_wasm_call(id) }; assert_eq!(status,code,"function {id}");
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code,code); assert_eq!(s.detail.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect::<Vec<_>>(),field.as_bytes()); assert_eq!(s.out.len(),0); }); }
+        }
+    }
+    #[test]
+    fn given_malformed_records_when_called_then_bad_call() {
+        for (id,args) in [(0,vec![1.0]),(0,vec![1.0,1.0,1.0]),(1,vec![1.0]),(9,vec![1.0,0.5]),(36,vec![1.4,2.0,2.0]),(40,vec![])] {
+            let mut out = vec![1.0]; assert!(matches!(call::<f64>(id,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0);
+        }
+        assert_eq!(rm_combustion_wasm_args(16_777_217),0); STATE.with(|s| { assert_eq!(s.borrow().detail.code,100); assert_eq!(s.borrow().out.len(),0); });
+    }
 
 }
