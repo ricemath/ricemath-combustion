@@ -103,6 +103,7 @@ sub replay {
     my @keys   = @{ $table{$name} };
     splice @keys, 0, 2;
     my @args = decode( \@keys, \@values, $precision, $name );
+    is( scalar @values, 0, "$full consumes its encoded inputs" );
     my $call = Math::RiceMath::Combustion->can($full);
 
     if ($kind) {
