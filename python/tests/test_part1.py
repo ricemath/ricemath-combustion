@@ -18,7 +18,6 @@ import ricemath_combustion as api
 from ricemath_combustion import _native as native
 from ricemath_combustion._errors import ERRORS
 
-REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -58,8 +57,7 @@ export!(eval64, f64); export!(eval32, f32);
     ]
     # fmt: on
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, os.environ.copy()), 0)
-    if status:
-        pytest.fail("Rust species callback compilation failed")
+    assert status == 0, "Rust species callback compilation failed"
     return ct.CDLL(str(output))
 
 
@@ -120,12 +118,13 @@ def rows() -> list:
         if name not in api.__all__:
             continue
         seen.setdefault(name, set())
-        if status == "0" and (args in seen[name] or len(seen[name]) >= REQUIRED):
+        if status == "0" and (args in seen[name] or len(seen[name]) >= 2):
             continue
-        seen[name].add(args) if status == "0" else None
+        if status == "0":
+            seen[name].add(args)
         selected.append((name, label, args, result, int(status), field))
-    if set(seen) != set(api.__all__) or any(len(inputs) < REQUIRED for inputs in seen.values()):
-        pytest.fail("Every function requires two distinct valid native input records")
+    assert set(seen) == set(api.__all__)
+    assert all(len(inputs) == 2 for inputs in seen.values())
     return selected
 
 
@@ -154,8 +153,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
         position = (code >> 8) - 1 if code >> 8 else None
         expected = (code, detail.reason.decode(), position, status, "" if field == "-" else field)
         actual = (error.status, error.reason, error.position, error.kind, error.name)
-        if actual != expected:
-            pytest.fail(f"{label}: {actual} != {expected}")
+        assert actual == expected, label
         return
     value = getattr(api, name)(**arguments)
     values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
@@ -166,8 +164,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
     # These hex bit patterns come from one run of the Rust core, not the oracle tolerances.
     if types["s"] == ct.c_float and not name.startswith("equilibrium_work_len"):
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
-    if ",".join(struct.pack(">d", float(v)).hex() for v in values) != result:
-        pytest.fail(f"{name} {label}: native bit mismatch")
+    assert ",".join(struct.pack(">d", float(v)).hex() for v in values) == result, label
 
 
 def test_package_contract() -> None:
@@ -180,14 +177,11 @@ def test_package_contract() -> None:
     }
     for name, (_, arguments) in native.PROTOTYPES.items():
         function = getattr(native.LIB, "rm_combustion_" + name)
-        if function.argtypes != arguments or function.restype is None:
-            pytest.fail(name)
+        assert function.argtypes == arguments and function.restype is not None, name
     for name in api.__all__:
         function = getattr(api, name)
-        if not function.__doc__ or signatures[name] != list(function.__signature__.parameters):
-            pytest.fail(name)
-    if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
-        pytest.fail("version mismatch")
+        assert function.__doc__ and signatures[name] == list(inspect.signature(function).parameters)
+    assert f'version = "{api.__version__}"' in (ROOT / "Cargo.toml").read_text()
     env = os.environ | {"RICEMATH_COMBUSTION_LIB": str(ROOT / "target/nonexistent-library")}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_combustion"],
@@ -195,5 +189,4 @@ def test_package_contract() -> None:
         capture_output=True,
         check=False,
     )
-    if result.returncode == 0 or b"LibraryNotFoundError" not in result.stderr:
-        pytest.fail("missing library did not fail import")
+    assert result.returncode != 0 and b"LibraryNotFoundError" in result.stderr
