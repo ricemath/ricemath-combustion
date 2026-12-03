@@ -269,16 +269,16 @@ impl<T: Float> Thermo<T> for Callback<T> {
         (self.0.t_low, self.0.t_high)
     }
     fn cp_r(&self, t: T) -> Result<T, Error> {
-        self.0.evaluate(0, t)
+        self.evaluate(0, t)
     }
     fn h_rt(&self, t: T) -> Result<T, Error> {
-        self.0.evaluate(1, t)
+        self.evaluate(1, t)
     }
     fn s_r(&self, t: T) -> Result<T, Error> {
-        self.0.evaluate(2, t)
+        self.evaluate(2, t)
     }
     fn g_rt(&self, t: T) -> Result<T, Error> {
-        self.0.evaluate(3, t)
+        self.evaluate(3, t)
     }
 }
 /// C system view; all three pointer/length pairs must be valid and non-null.
@@ -339,7 +339,7 @@ unsafe fn output<'a, T>(p: *mut T, len: usize) -> &'a mut [T] {
 macro_rules! mixture_export {
     ($helper:ident, $core:ident, ($($v:ident),*)) => {
         unsafe fn $helper<T: Float>(thermo: *const RmCombustionThermo<T>, thermo_len: usize, n: *const T, n_len: usize, $($v:T,)* out: *mut T) -> Result<(),Error> {
-            // SAFETY: checked non-null pointer and caller-guaranteed descriptor buffer.
+            // SAFETY: checked descriptor buffer; Callback is a transparent wrapper of its element type.
             let thermo = unsafe { input(thermo.cast::<Callback<T>>(),thermo_len) };
             // SAFETY: checked non-null pointer and caller-guaranteed mole buffer.
             let n = unsafe { input(n,n_len) };
@@ -359,7 +359,7 @@ mixture_export!(temperature_s, temperature_from_entropy, (s_r, p_ratio));
 macro_rules! equilibrium_export {
     ($helper:ident, $core:ident, $target:ident) => {
         unsafe fn $helper<T: Float>(system: RmCombustionSystem<T>, $target:T, p_ratio:T, options: RmCombustionOptions<T>, n:(*mut T,usize), work:(*mut T,usize), out:*mut RmCombustionEquilibrium<T>) -> Result<(),Error> {
-            // SAFETY: all nested pointers were checked; caller guarantees their lengths.
+            // SAFETY: checked descriptor buffer; Callback has the same transparent layout.
             let thermo = unsafe { input(system.thermo.cast::<Callback<T>>(),system.thermo_len) };
             // SAFETY: checked formula pointer with caller-guaranteed length.
             let formula = unsafe { input(system.formula,system.formula_len) };
@@ -483,6 +483,7 @@ mod tests {
                 let row = rows.lines().find(|r| r.starts_with("mixture_cp_r\t")).unwrap();
                 let input = row.split('\t').nth(3).unwrap();
                 let values = |key| input.split(';').find_map(|p| p.strip_prefix(key)).unwrap().split(',').map(|v| v.parse::<$t>().unwrap()).collect::<std::vec::Vec<_>>();
+                let eqvalue = |function: &str, key| rows.lines().find(|r| r.split('\t').next() == Some(function)).unwrap().split('\t').nth(3).unwrap().split(';').find_map(|p| p.strip_prefix(key)).unwrap().parse::<$t>().unwrap();
                 let n = values("n="); let t = values("t=").into_iter().next().unwrap();
                 let mut out = -1.0; let mut detail = RmCombustionErrorDetail::default();
                 let h = ricemath_combustion::mixture_h_r(&species, &n, t).unwrap();
@@ -505,8 +506,10 @@ mod tests {
                 }; }
                 scalar!($cp, ricemath_combustion::mixture_cp_r(&species, &n, t).unwrap(), t);
                 scalar!($h, h, t); scalar!($s, entropy, t, 1.0);
-                scalar!($th, ricemath_combustion::temperature_from_enthalpy(&species, &n, h).unwrap(), h);
-                scalar!($ts, ricemath_combustion::temperature_from_entropy(&species, &n, entropy, 1.0).unwrap(), entropy, 1.0);
+                let target_h = eqvalue("temperature_from_enthalpy", "h_r=");
+                scalar!($th, ricemath_combustion::temperature_from_enthalpy(&species, &n, target_h).unwrap(), target_h);
+                let target_s = eqvalue("temperature_from_entropy", "s_r="); let p_ratio = eqvalue("temperature_from_entropy", "p_ratio=");
+                scalar!($ts, ricemath_combustion::temperature_from_entropy(&species, &n, target_s, p_ratio).unwrap(), target_s, p_ratio);
                 // SAFETY: valid buffers; invalid temperature fails before output is written.
                 let code = unsafe { $cp(thermo.as_ptr(), thermo.len(), n.as_ptr(), n.len(), 0.0, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 1281); assert_eq!(detail.field, text("t")); assert_eq!(detail.reason, text("must be finite and greater than 0"));
@@ -530,7 +533,7 @@ mod tests {
                 // SAFETY: optional detail can be null.
                 assert_eq!(unsafe { $len(usize::MAX, species.len(), &raw mut length, core::ptr::null_mut()) }, 257);
                 assert_eq!(length, before);
-                let eqvalue = |function: &str, key| rows.lines().find(|r| r.split('\t').next() == Some(function)).unwrap().split('\t').nth(3).unwrap().split(';').find_map(|p| p.strip_prefix(key)).unwrap().parse::<$t>().unwrap();
+
                 let eqrow = rows.lines().find(|r| r.starts_with("equilibrium_tp\t")).unwrap().split('\t').nth(3).unwrap();
                 let b: std::vec::Vec<$t> = eqrow.split(';').find_map(|p| p.strip_prefix("b=")).unwrap().split(',').map(|v| v.parse().unwrap()).collect();
                 let formula: std::vec::Vec<$t> = ["X", "Y"].into_iter().flat_map(|element| include_str!("../../tests/fixtures/species.tsv").lines().filter(|r| r.contains("\tnasa7\t")).take(6).map(move |r| r.split('\t').nth(2).unwrap().split(',').find_map(|v| v.strip_prefix(element).and_then(|v| v.strip_prefix(':'))).map_or(0.0, |v| v.parse().unwrap()))).collect();
