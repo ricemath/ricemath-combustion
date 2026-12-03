@@ -170,7 +170,10 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
     name, label, args, result, status, field = row
     types = native.TYPES["_f32" if name.endswith("_f32") else ""]
     arguments = decode(
-        name, [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")], types, oracle,
+        name,
+        [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")],
+        types,
+        oracle,
     )
     if status:
         function_name = "rm_combustion_" + name
