@@ -68,6 +68,9 @@ fn layout(function: &str) -> Option<&'static str> {
     })
 }
 
+/// A species of `species.tsv`: name, the 17 record values, the formula.
+type Species = (String, Vec<f64>, Vec<(String, f64)>);
+
 /// One fixture row: its function, case label, variant, error column and named inputs.
 struct Row {
     function: String,
@@ -103,7 +106,7 @@ impl Row {
     }
 
     /// The caller-given species record: `t_low t_mid t_high low[7] high[7]` for each species.
-    fn thermo(&self, table: &[(String, Vec<f64>, Vec<(String, f64)>)]) -> Result<Vec<f64>, String> {
+    fn thermo(&self, table: &[Species]) -> Result<Vec<f64>, String> {
         let mut slots = Vec::new();
         for name in self.names("species")? {
             let species = table.iter().find(|s| s.0 == name).ok_or(format!("no species {name}"))?;
@@ -113,7 +116,7 @@ impl Row {
     }
 
     /// The formula matrix, one row for each element.
-    fn formula(&self, table: &[(String, Vec<f64>, Vec<(String, f64)>)]) -> Result<Vec<f64>, String> {
+    fn formula(&self, table: &[Species]) -> Result<Vec<f64>, String> {
         let species = self.names("species")?;
         let mut out = Vec::new();
         for element in self.names("elements")? {
@@ -126,7 +129,7 @@ impl Row {
     }
 
     /// The argument record of the row. The variants cut a list or change the options.
-    fn args(&self, layout: &str, table: &[(String, Vec<f64>, Vec<(String, f64)>)], f32_file: bool) -> Result<Vec<f64>, String> {
+    fn args(&self, layout: &str, table: &[Species], f32_file: bool) -> Result<Vec<f64>, String> {
         let mut out = Vec::new();
         let species = self.names("species").map_or(0, |v| v.len());
         let elements = self.names("elements").map_or(0, |v| v.len());
@@ -159,8 +162,7 @@ impl Row {
                 "E" => out.extend(list(self.text(key)?)?),
                 "Z" => with_count(&mut out, &vec![0.0; species - usize::from(self.variant == "short_n")])?,
                 "Y" => out.extend(vec![0.0; elements]),
-                "N" => out.push(num(self.text(key)?)?),
-                "C" => out.push(num(self.text(key)?)?),
+                "N" | "C" => out.push(num(self.text(key)?)?),
                 "O" => {
                     let (tol, max_iter) = if f32_file { (f64::from(Options::<f32>::default().tol), Options::<f32>::default().max_iter) } else { (Options::<f64>::default().tol, Options::<f64>::default().max_iter) };
                     out.push(tol);
@@ -174,7 +176,7 @@ impl Row {
 }
 
 /// The species of `species.tsv`: name, the 17 record values, the formula.
-fn read_species() -> Result<Vec<(String, Vec<f64>, Vec<(String, f64)>)>, String> {
+fn read_species() -> Result<Vec<Species>, String> {
     let mut out = Vec::new();
     for line in SPECIES.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
