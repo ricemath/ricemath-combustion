@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every fixture line of the Rust core through the package and compare the bits."""
 
@@ -34,7 +33,7 @@ reaction_ln_kc reaction_s_r reaction_cp_r arrhenius_rate reverse_rate_constant r
 frozen_sound_speed rocket_frozen characteristic_velocity thrust_coefficient exhaust_velocity
 area_ratio_from_mach pressure_ratio_from_mach normal_shock mach_from_shock_pressure_ratio
 rocket_shifting"""
-TABLE = {name: () for name in PLAIN.split()} | INTEGERS
+TABLE = dict.fromkeys(PLAIN.split(), ()) | INTEGERS
 # The last list argument of these functions takes all the remaining slots of the record.
 FINAL = {
     "solve_dense": "b",
@@ -96,11 +95,13 @@ def decode(name: str, values: list[float], types: dict, species_oracle: ct.CDLL)
         if key == "out" or key.endswith("_len"):
             continue
         if kind in {"t", "y"}:
-            thermo = [part1.species(take(17), types, species_oracle) for _ in range(int(take(1)[0]))]
+            thermo = [
+                part1.species(take(17), types, species_oracle) for _ in range(int(take(1)[0]))
+            ]
             value = thermo
             if kind == "y":
                 formula, totals = listed(), listed()
-                buffers = [(types["t"]._type_ * len(thermo))(*thermo)]  # noqa: SLF001
+                buffers = [(types["t"]._type_ * len(thermo))(*thermo)]
                 buffers += [(types["s"] * len(v))(*v) for v in (formula, totals)]
                 value = types["y"](*(part for v in buffers for part in (v, len(v))))
         elif kind == "o":
@@ -124,9 +125,9 @@ def values_of(name: str, arguments: dict, value: object) -> list[float]:
     if base == "solve_dense":
         return arguments["a"] + arguments["b"]
     values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
-    if base.startswith("equilibrium_") and base != "equilibrium_work_len":
-        values += arguments["n"] + arguments["work"]
-    elif base == "rocket_shifting":
+    if base == "rocket_shifting" or (
+        base.startswith("equilibrium_") and base != "equilibrium_work_len"
+    ):
         values += arguments["n"] + arguments["work"]
     if name.endswith("_f32") and base != "equilibrium_work_len":
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
@@ -156,7 +157,7 @@ def compare(record: list[str], species_oracle: ct.CDLL) -> list[str]:
     return []
 
 
-def test_fixture_rows_replay(oracle: ct.CDLL) -> None:  # noqa: F811
+def test_fixture_rows_replay(oracle: ct.CDLL) -> None:
     """Given the results file, when each R line is replayed, then status, bits and detail equal."""
     records, end = read_lines(results_path())
     differences = []
@@ -165,18 +166,15 @@ def test_fixture_rows_replay(oracle: ct.CDLL) -> None:  # noqa: F811
     if differences:
         shown = "\n".join(differences[:SHOWN])
         pytest.fail(f"{len(differences)} of {len(records)} lines differ (first {SHOWN}):\n{shown}")
-    assert len(records) == end
+    part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
 
 
 def test_every_function_covered() -> None:
     """Given the file, when read, then every function has a table entry and R equals END."""
     records, end = read_lines(results_path())
     names = {record[1] for record in records}
-    missing = sorted(names - TABLE.keys())
-    assert not missing, f"functions without a table entry: {missing}"
-    unused = sorted(TABLE.keys() - names)
-    assert not unused, f"table entries without a line: {unused}"
+    part1.require(not names - TABLE.keys(), f"no table entry: {sorted(names - TABLE.keys())}")
+    part1.require(not TABLE.keys() - names, f"no line: {sorted(TABLE.keys() - names)}")
     for name in TABLE:
-        assert callable(getattr(api, name)), name
-        assert callable(getattr(api, name + "_f32")), name
-    assert len(records) == end, f"{len(records)} R lines, END {end}"
+        part1.require(callable(getattr(api, name)) and callable(getattr(api, name + "_f32")), name)
+    part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
