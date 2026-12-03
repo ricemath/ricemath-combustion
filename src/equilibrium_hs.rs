@@ -350,21 +350,18 @@ mod tests {
 
     #[test]
     fn endpoint_walk_halves_distance_in_both_directions() {
-        for (sign, points) in [
-            (1.0, [5.0_f64, 3.0, 2.0]),
-            (-1.0, [5.0_f64, 7.0, 8.0]),
-        ] {
+        for (sign, points) in [(1.0, [5.0_f64, 3.0, 2.0]), (-1.0, [5.0_f64, 7.0, 8.0])] {
             let mut expected = points.into_iter();
             let result = temperature_root(
                 |t: f64| {
                     assert_eq!(Some(t), expected.next());
-                    Err(if t.to_bits() == 2.0_f64.to_bits()
-                        || t.to_bits() == 8.0_f64.to_bits()
-                    {
-                        Error::OutOfRange { name: "sentinel" }
-                    } else {
-                        return Ok(sign);
-                    })
+                    Err(
+                        if t.to_bits() == 2.0_f64.to_bits() || t.to_bits() == 8.0_f64.to_bits() {
+                            Error::OutOfRange { name: "sentinel" }
+                        } else {
+                            return Ok(sign);
+                        },
+                    )
                 },
                 1.0,
                 9.0,
@@ -403,9 +400,7 @@ mod tests {
                     |t: f64| {
                         calls += 1;
                         assert!(calls <= 15);
-                        if t.to_bits() == 3.0_f64.to_bits()
-                            || t.to_bits() == 7.0_f64.to_bits()
-                        {
+                        if t.to_bits() == 3.0_f64.to_bits() || t.to_bits() == 7.0_f64.to_bits() {
                             return Err(Error::NoConvergence { iterations: 1 });
                         }
                         if zero {
