@@ -14,6 +14,7 @@ are not the NASA values of any real substance.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import mpmath as mp
 from mpmath import mpf
@@ -341,9 +342,25 @@ def formula_matrix(sps: list[dict], elements: list[str]) -> list[list[mpf]]:
     return [[mpf(sp["formula"].get(e, 0)) for sp in sps] for e in elements]
 
 
-def gm_tp(sps: list[dict], a: list[list[mpf]], b: list[mpf], t: mpf, p_ratio: mpf,
+class Problem(NamedTuple):
+    """The species, the formula matrix a[i][j] and the element amounts b of a mixture."""
+
+    sps: list[dict]
+    a: list[list[mpf]]
+    b: list[mpf]
+
+
+class Isentrope(NamedTuple):
+    """The entropy s_c and the chamber-to-reference pressure ratio of an expansion."""
+
+    s_c: mpf
+    pc_ratio: mpf
+
+
+def gm_tp(prob: Problem, t: mpf, p_ratio: mpf,
           start: list[mpf] | None = None, tol: mpf | None = None) -> list[mpf]:
     """Route S: the Gordon-McBride iteration in ln n_j at fixed T and p (gas phase only)."""
+    sps, a, b = prob
     ne, ns = len(b), len(sps)
     g = [g_rt(sp, t) for sp in sps]
     lnp = mp.log(p_ratio)
@@ -400,12 +417,12 @@ def damping(ln_n: list[mpf], ln_tot: mpf, d: list[mpf], dln_tot: mpf) -> mpf:
     return min(mpf(1), lam1, lam2)
 
 
-def ep_tp(sps: list[dict], a: list[list[mpf]], b: list[mpf], t: mpf, p_ratio: mpf,
-          start: list[mpf]) -> list[mpf]:
+def ep_tp(prob: Problem, t: mpf, p_ratio: mpf, start: list[mpf]) -> list[mpf]:
     """Route O: the element-potential equations solved by mpmath.findroot from `start`.
 
     n_j = n exp(-g_j/RT - ln p_ratio + sum_i a_ij lam_i); unknowns lam_i and ln n.
     """
+    sps, a, b = prob
     ne, ns = len(b), len(sps)
     g = [g_rt(sp, t) for sp in sps]
     lnp = mp.log(p_ratio)
@@ -434,30 +451,31 @@ def ep_tp(sps: list[dict], a: list[list[mpf]], b: list[mpf], t: mpf, p_ratio: mp
             for j in range(ns)]
 
 
-def eq_tp(sps: list[dict], a: list[list[mpf]], b: list[mpf], t: mpf, p_ratio: mpf,
+def eq_tp(prob: Problem, t: mpf, p_ratio: mpf,
           start: list[mpf] | None = None) -> tuple[list[mpf], list[mpf]]:
     """Return (route O, route S) of the equilibrium at fixed T and p."""
-    s = gm_tp(sps, a, b, t, p_ratio, start)
-    o = ep_tp(sps, a, b, t, p_ratio, s)
+    s = gm_tp(prob, t, p_ratio, start)
+    o = ep_tp(prob, t, p_ratio, s)
     return o, s
 
 
-def eq_xp(sps: list[dict], a: list[list[mpf]], b: list[mpf], target: mpf, p_ratio: mpf,
+def eq_xp(prob: Problem, target: mpf, p_ratio: mpf,
           prop: str) -> tuple[mpf, list[mpf], mpf, list[mpf]]:
     """Return (T, n) of route O (findroot) and route S (bisection) at fixed H or S and p."""
+    sps = prob.sps
     lo, hi = common_range(sps)
     cache: dict = {"n": None}
 
     def f(t: mpf) -> mpf:
-        n = gm_tp(sps, a, b, t, p_ratio, cache["n"], tol=mpf(10) ** (-(mp.mp.dps - 12)))
+        n = gm_tp(prob, t, p_ratio, cache["n"], tol=mpf(10) ** (-(mp.mp.dps - 12)))
         cache["n"] = n
         v = mix_h(sps, n, t) if prop == "h" else mix_s(sps, n, t, p_ratio)
         return v - target
 
     t_s = bisect(f, lo, hi, mpf(10) ** (-(mp.mp.dps - 15)))
-    n_s = gm_tp(sps, a, b, t_s, p_ratio, cache["n"])
+    n_s = gm_tp(prob, t_s, p_ratio, cache["n"])
     t_o = mp.findroot(f, (t_s * (1 - mpf("1e-9")), t_s * (1 + mpf("1e-9"))), solver="secant")
-    n_o = ep_tp(sps, a, b, t_o, p_ratio, gm_tp(sps, a, b, t_o, p_ratio, n_s))
+    n_o = ep_tp(prob, t_o, p_ratio, gm_tp(prob, t_o, p_ratio, n_s))
     return t_o, n_o, t_s, n_s
 
 
@@ -607,9 +625,10 @@ def warm_root(f: object, lo: mpf, hi: mpf, cache: dict) -> mpf:
     return t
 
 
-def frozen_state(sps: list[dict], n: list[mpf], s_c: mpf, p: mpf, pc_ratio: mpf,
+def frozen_state(sps: list[dict], n: list[mpf], iso: Isentrope, p: mpf,
                  cache: dict) -> State:
     """Return the frozen state at p/pc on the isentrope s_c (T by findroot)."""
+    s_c, pc_ratio = iso
     lo, hi = common_range(sps)
 
     def f(t: mpf) -> mpf:
@@ -663,32 +682,33 @@ def rocket_frozen(sps: list[dict], n: list[mpf], t_c: mpf, pc_pe: mpf) -> tuple[
     cache: dict = {}
 
     def state_at(p: mpf) -> State:
-        return frozen_state(sps, n, s_c, p, pc_ratio, cache)
+        return frozen_state(sps, n, Isentrope(s_c, pc_ratio), p, cache)
 
     th_o, th_s = throat(state_at, chamber, mass, mpf(10) ** (-(mp.mp.dps // 2 - 2)))
     ex = state_at(1 / pc_pe)
     return rocket_outputs(sps, chamber, th_o, ex), rocket_outputs(sps, chamber, th_s, ex)
 
 
-def shifting_state(sps: list[dict], a: list[list[mpf]], b: list[mpf], s_c: mpf, p: mpf,
-                   pc_ratio: mpf, cache: dict) -> State:
+def shifting_state(prob: Problem, iso: Isentrope, p: mpf, cache: dict) -> State:
     """Return the equilibrium state at p/pc on the isentrope s_c."""
+    sps = prob.sps
+    s_c, pc_ratio = iso
     lo, hi = common_range(sps)
 
     def f(t: mpf) -> mpf:
-        n = gm_tp(sps, a, b, t, pc_ratio * p, cache.get("n"))
+        n = gm_tp(prob, t, pc_ratio * p, cache.get("n"))
         cache["n"] = n
         return mix_s(sps, n, t, pc_ratio * p) - s_c
 
     t = warm_root(f, lo, hi, cache)
-    n = gm_tp(sps, a, b, t, pc_ratio * p, cache["n"])
+    n = gm_tp(prob, t, pc_ratio * p, cache["n"])
     return State(p, t, mix_h(sps, n, t), n)
 
 
-def rocket_shifting(sps: list[dict], a: list[list[mpf]], b: list[mpf], h0: mpf,
-                    pc_ratio: mpf, pc_pe: mpf) -> tuple[dict, dict]:
+def rocket_shifting(prob: Problem, h0: mpf, pc_ratio: mpf, pc_pe: mpf) -> tuple[dict, dict]:
     """Return route O and route S outputs of the shifting-equilibrium expansion."""
-    t_c, n_c, _, _ = eq_xp(sps, a, b, h0, pc_ratio, "h")
+    sps = prob.sps
+    t_c, n_c, _, _ = eq_xp(prob, h0, pc_ratio, "h")
     chamber = State(mpf(1), t_c, mix_h(sps, n_c, t_c), n_c)
     s_c = mix_s(sps, n_c, t_c, pc_ratio)
     mass = mass_of(sps, n_c)
@@ -696,7 +716,7 @@ def rocket_shifting(sps: list[dict], a: list[list[mpf]], b: list[mpf], h0: mpf,
     cache: dict = {"n": n_c}
 
     def state_at(p: mpf) -> State:
-        return shifting_state(sps, a, b, s_c, p, pc_ratio, cache)
+        return shifting_state(prob, Isentrope(s_c, pc_ratio), p, cache)
 
     th_o, th_s = throat(state_at, chamber, mass, mpf(10) ** (-(mp.mp.dps // 2 - 2)))
     ex = state_at(1 / pc_pe)
