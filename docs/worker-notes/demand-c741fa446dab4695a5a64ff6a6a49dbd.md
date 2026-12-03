@@ -7,3 +7,4 @@ Negative test for commit record: changed documented equilibriumWorkLen from 10 t
 The documentation mismatch test failed as required and was restored; shell and Node syntax checks passed. The full gate is running through existing C lint checks.
 Verified required guide headings, all four done statuses, the 16-line example, and exact changed-file scope. Full gate passed lint checks and is running Rust tests; no code changes needed.
 Full gate Rust compilation completed; core unit tests and README/guide documentation tests passed. Continuing with the remaining existing test suites.
+Workspace tests, C replay and thread tests, native WebAssembly tests, and Rust doctests all passed. Gate is now building and testing no_std mode.
