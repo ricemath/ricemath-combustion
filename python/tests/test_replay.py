@@ -6,7 +6,6 @@ import os
 import struct
 from dataclasses import astuple
 from pathlib import Path
-from typing import Any
 
 import pytest
 import ricemath_combustion as api
@@ -122,7 +121,7 @@ def decode(
     return arguments
 
 
-def values_of(name: str, arguments: dict, value: Any) -> list[Any]:
+def values_of(name: str, arguments: dict, value: object) -> list[float]:
     """Collect the result slots in the order that the Rust core writes them."""
     base = name.removesuffix("_f32")
     if base == "element_totals":
