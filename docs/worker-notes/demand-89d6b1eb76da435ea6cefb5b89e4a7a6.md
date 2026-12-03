@@ -2,3 +2,4 @@ Inspect existing lint-standard implementation and preserve numerical behavior.
 Finish missing checker coverage and gate integration within the authorized lint row.
 Run focused lint checks, then the declared tools/gate.sh command.
 Existing lint tables, gate stages, and three mutation checks pass; checking full gate and checker edge cases next.
+Added a failing Rust regression: numbered lint groups escaped baseline counts; correcting the matcher before rerunning focused tests and gate.

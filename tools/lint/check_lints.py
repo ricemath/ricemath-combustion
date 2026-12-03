@@ -198,7 +198,8 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
                 if 'reason = "' not in body:
                     faults.append(f"{rel}: an expect( attribute without reason")
                 lints = body.split("reason")[0]
-                n += len([x for x in re.split(r"[,\s]+", lints) if re.match(r"[a-z_:]+$", x)])
+                n += len([x for x in re.split(r"[,\s]+", lints)
+                          if re.fullmatch(r"[a-z_][a-z_0-9:]*", x)])
         if path.suffix == ".py" and NOQA in text:
             faults.append(f"{rel}: a noqa comment")
         if path.suffix != ".py":
