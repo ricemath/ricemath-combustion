@@ -112,24 +112,20 @@ def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict
 
 
 def rows() -> list:
-    """Select two distinct successful input records per function and precision, plus errors."""
-    selected, seen = [], {}
-    for line in Path(os.environ["RICEMATH_COMBUSTION_RESULTS"]).read_text().splitlines():
-        if not line.startswith("R\t"):
-            continue
-        _, precision, name, label, args, result, status, field = line.split("\t")
-        name += "_f32" if precision == "f32" else ""
-        if name not in api.__all__:
-            continue
-        seen.setdefault(name, set())
-        if status == "0" and (args in seen[name] or len(seen[name]) >= REQUIRED):
-            continue
-        if status == "0":
-            seen[name].add(args)
-        selected.append((name, label, args, result, int(status), field))
-    require(set(seen) == set(api.__all__))
-    require(all(len(inputs) == REQUIRED for inputs in seen.values()))
-    return selected
+    """Replay all scoped Rust records, including errors and distinct valid inputs."""
+    records = [
+        line.split("\t")[1:]
+        for line in Path(os.environ["RICEMATH_COMBUSTION_RESULTS"]).read_text().splitlines()
+        if line.startswith("R\t")
+    ]
+    rows = [
+        (name + ("_f32" if p == "f32" else ""), label, args, result, int(status), field)
+        for p, name, label, args, result, status, field in records
+    ]
+    scoped = [row for row in rows if row[0] in api.__all__]
+    for name in api.__all__:
+        require(len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= REQUIRED)
+    return scoped
 
 
 @pytest.mark.parametrize("row", rows())
