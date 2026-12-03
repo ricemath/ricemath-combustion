@@ -1,6 +1,6 @@
 //! Numbered WebAssembly ABI for combustion thermochemistry.
 use core::ffi::CStr;
-use std::cell::RefCell;
+use core::cell::RefCell;
 use ricemath_combustion::{self as core_api, Error, Float, Nasa7, Options, System};
 use ricemath_combustion_capi::{self as capi, RmCombustionErrorDetail};
 /// Malformed call status.
@@ -131,7 +131,7 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
         29 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let molar_mass = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_frozen::frozen_sound_speed(&thermo, &n, &molar_mass, t)?.to_f64()); },
         30 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let molar_mass = r.list::<T>(false)?; let t_c = r.scalar::<T>()?; let pc_pe = r.scalar::<T>()?; r.end()?; rocket(core_api::rocket_frozen::rocket_frozen(&thermo, &n, &molar_mass, t_c, pc_pe)?, out); },
         31 => { let gamma = r.scalar::<T>()?; let r_specific = r.scalar::<T>()?; let t_c = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::characteristic_velocity(gamma, r_specific, t_c)?.to_f64()); },
-        32 => { let gamma = r.scalar::<T>()?; let pe_pc = r.scalar::<T>()?; let pa_pc = r.scalar::<T>()?; let area_ratio = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)?.to_f64()); },
+        32 => { let gamma = r.scalar::<T>()?; let pe_pc = r.scalar::<T>()?; let ambient = r.scalar::<T>()?; let area_ratio = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::thrust_coefficient(gamma, pe_pc, ambient, area_ratio)?.to_f64()); },
         33 => { let gamma = r.scalar::<T>()?; let r_specific = r.scalar::<T>()?; let t_c = r.scalar::<T>()?; let pe_pc = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::exhaust_velocity(gamma, r_specific, t_c, pe_pc)?.to_f64()); },
         34 => { let gamma = r.scalar::<T>()?; let mach = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::area_ratio_from_mach(gamma, mach)?.to_f64()); },
         35 => { let gamma = r.scalar::<T>()?; let mach = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::pressure_ratio_from_mach(gamma, mach)?.to_f64()); },
@@ -147,8 +147,7 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
 fn params(function: u32) -> &'static [&'static [&'static str]] {
     match function {
         0 => &[&["elements"], &["species"], &["out"]],
-        1 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]],
-        2 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]],
+        1 | 2 | 10 | 28 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]],
         3 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["p_ratio"], &["out"]],
         4 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["h_r"], &["out"]],
         5 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["s_r"], &["p_ratio"], &["out"]],
@@ -156,9 +155,7 @@ fn params(function: u32) -> &'static [&'static [&'static str]] {
         7 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         8 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         9 => &[&["n"], &["a"], &["a_len"], &["b"], &["b_len"]],
-        10 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]],
-        11 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["out"]],
-        12 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["out"]],
+        11 | 12 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["out"]],
         13 => &[&["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["t_products"], &["out"]],
         14 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["heat_loss_r"], &["out"]],
         15 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["products"], &["products_len"], &["t_flame"], &["out"]],
@@ -166,24 +163,18 @@ fn params(function: u32) -> &'static [&'static [&'static str]] {
         17 => &[&["formula"], &["formula_len"], &["n"], &["n_len"], &["b"], &["b_len"]],
         18 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["out"]],
         19 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["ratio"], &["out"]],
-        20 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
-        21 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
-        22 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
-        23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
+        20 | 21 | 22 | 23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]],
         24 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["p_ref"], &["out"]],
         25 => &[&["a"], &["b"], &["ea_r"], &["t"], &["out"]],
         26 => &[&["kf"], &["ln_kc"], &["out"]],
         27 => &[&["kf"], &["kr"], &["conc"], &["conc_len"], &["nu"], &["nu_len"], &["out"]],
-        28 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]],
         29 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t"], &["out"]],
         30 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t_c"], &["pc_pe"], &["out"]],
         31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]],
         32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]],
         33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]],
-        34 => &[&["gamma"], &["mach"], &["out"]],
-        35 => &[&["gamma"], &["mach"], &["out"]],
+        34 | 35 | 37 => &[&["gamma"], &["mach"], &["out"]],
         36 => &[&["gamma"], &["area_ratio"], &["supersonic"], &["out"]],
-        37 => &[&["gamma"], &["mach"], &["out"]],
         38 => &[&["gamma"], &["p2_p1"], &["out"]],
         39 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["h_r"], &["pc_ratio"], &["pc_pe"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         _ => &[],
@@ -254,7 +245,7 @@ mod tests {
         for function in [0, 40, u32::MAX] {
             STATE.with(|s| s.borrow_mut().out.push(1.0));
             assert_eq!(run::<f64>(function), 100);
-            STATE.with(|s| assert!(s.borrow().out.is_empty()));
+            STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
         }
     }
     #[test]
