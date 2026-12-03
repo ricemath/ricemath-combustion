@@ -303,7 +303,7 @@ pub extern "C" fn rm_combustion_error_kind_name(code: i32) -> *const c_char {
 static VERSION: [u8; ricemath_combustion::VERSION.len() + 1] = {
     let mut bytes = [0; ricemath_combustion::VERSION.len() + 1];
     let mut src = ricemath_combustion::VERSION.as_bytes();
-    let mut dst = &mut bytes;
+    let mut dst: &mut [u8] = &mut bytes;
     while let ([b, rest @ ..], [d, tail @ ..]) = (src, dst) {
         *d = *b;
         src = rest;
