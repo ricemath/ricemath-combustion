@@ -117,35 +117,17 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 }
 /// Converts a core error into caller-owned diagnostics.
 #[must_use]
+#[rustfmt::skip]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     let (kind, field, reason, index) = match *e {
         Error::InvalidInput { name, reason } => (RM_COMBUSTION_INVALID_INPUT, name, reason, None),
-        Error::OutOfRange { name } => (
-            RM_COMBUSTION_OUT_OF_RANGE,
-            name,
-            "is outside the temperature range of the species data",
-            None,
-        ),
+        Error::OutOfRange { name } => (RM_COMBUSTION_OUT_OF_RANGE, name, "is outside the temperature range of the species data", None),
         Error::NoSolution { reason } => (RM_COMBUSTION_NO_SOLUTION, "", reason, None),
-        Error::NoConvergence { iterations } => (
-            RM_COMBUSTION_NO_CONVERGENCE,
-            "",
-            "iteration limit reached",
-            Some(u64::from(iterations)),
-        ),
-        Error::Singular => (
-            RM_COMBUSTION_SINGULAR,
-            "",
-            "the linear system is singular",
-            None,
-        ),
+        Error::NoConvergence { iterations } => (RM_COMBUSTION_NO_CONVERGENCE, "", "iteration limit reached", Some(u64::from(iterations))),
+        Error::Singular => (RM_COMBUSTION_SINGULAR, "", "the linear system is singular", None),
         _ => (RM_COMBUSTION_UNKNOWN_ERROR, "", "unknown error", None),
     };
-    Fault {
-        code: positioned(kind, field, params),
-        field,
-        reason: (reason, index),
-    }
+    Fault { code: positioned(kind, field, params), field, reason: (reason, index) }
 }
 fn run<T>(
     pointers: &[(bool, &'static str)],
@@ -195,9 +177,15 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCombustionErrorDetail
     d.code
 }
 #[rustfmt::skip]
-macro_rules! abi { (size, $t:ty) => { usize }; (buffer, $t:ty) => { *mut $t }; }
+macro_rules! abi {
+    (size, $t:ty) => { usize };
+    (buffer, $t:ty) => { *mut $t };
+}
 #[rustfmt::skip]
-macro_rules! null { ($p:ident, size) => { false }; ($p:ident, buffer) => { $p.is_null() }; }
+macro_rules! null {
+    ($p:ident, size) => { false };
+    ($p:ident, buffer) => { $p.is_null() };
+}
 #[rustfmt::skip]
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
 #[rustfmt::skip]
@@ -298,13 +286,16 @@ mod tests {
                 let mut a = values("a="); let mut b = values("b=");
                 let mut ca = a.clone(); let mut cb = b.clone();
                 ricemath_combustion::solve_dense(3, &mut ca, &mut cb).unwrap();
-                let mut detail = RmCombustionErrorDetail::default();
+                let mut detail = fault_of(&Error::Singular, &[]).detail();
                 // SAFETY: disjoint vectors have the stated lengths and detail is writable.
                 let code = unsafe { $call(3, a.as_mut_ptr(), a.len(), b.as_mut_ptr(), b.len(), &raw mut detail) };
                 assert_eq!(code, 0); assert_eq!(detail, RmCombustionErrorDetail::default());
                 assert!(a.iter().zip(ca).all(|(x,y)| x.to_bits() == y.to_bits()));
                 assert!(b.iter().zip(cb).all(|(x,y)| x.to_bits() == y.to_bits()));
                 let before = b.clone();
+                // SAFETY: valid buffers; null optional detail is permitted.
+                let no_detail = unsafe { $call(0, a.as_mut_ptr(), a.len(), b.as_mut_ptr(), b.len(), core::ptr::null_mut()) };
+                assert_eq!(no_detail, RM_COMBUSTION_INVALID_INPUT + 512);
                 // SAFETY: buffers are valid; zero n fails validation before mutation.
                 let code = unsafe { $call(0, a.as_mut_ptr(), a.len(), b.as_mut_ptr(), b.len(), &raw mut detail) };
                 assert_eq!(code, RM_COMBUSTION_INVALID_INPUT + 512);
