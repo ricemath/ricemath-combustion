@@ -18,46 +18,11 @@ impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
 /// Stable function numbers, in C export declaration order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 40] = [
-    c"equilibrium_work_len",
-    c"mixture_cp_r",
-    c"mixture_h_r",
-    c"mixture_s_r",
-    c"temperature_from_enthalpy",
-    c"temperature_from_entropy",
-    c"equilibrium_tp",
-    c"equilibrium_hp",
-    c"equilibrium_sp",
-    c"solve_dense",
-    c"mixture_u_r",
-    c"flame_temperature_hp",
-    c"flame_temperature_uv",
-    c"explosion_pressure_ratio",
-    c"flame_temperature_hp_loss",
-    c"preheat_temperature_hp",
-    c"cj_detonation",
-    c"element_totals",
-    c"stoichiometric_ratio",
-    c"equivalence_ratio",
-    c"reaction_h_r",
-    c"reaction_ln_kp",
-    c"reaction_s_r",
-    c"reaction_cp_r",
-    c"reaction_ln_kc",
-    c"arrhenius_rate",
-    c"reverse_rate_constant",
-    c"rate_of_progress",
-    c"frozen_gamma",
-    c"frozen_sound_speed",
-    c"rocket_frozen",
-    c"characteristic_velocity",
-    c"thrust_coefficient",
-    c"exhaust_velocity",
-    c"area_ratio_from_mach",
-    c"pressure_ratio_from_mach",
-    c"mach_from_area_ratio",
-    c"normal_shock",
-    c"mach_from_shock_pressure_ratio",
-    c"rocket_shifting",
+    c"equilibrium_work_len", c"mixture_cp_r", c"mixture_h_r", c"mixture_s_r", c"temperature_from_enthalpy", c"temperature_from_entropy", c"equilibrium_tp", c"equilibrium_hp",
+    c"equilibrium_sp", c"solve_dense", c"mixture_u_r", c"flame_temperature_hp", c"flame_temperature_uv", c"explosion_pressure_ratio", c"flame_temperature_hp_loss", c"preheat_temperature_hp",
+    c"cj_detonation", c"element_totals", c"stoichiometric_ratio", c"equivalence_ratio", c"reaction_h_r", c"reaction_ln_kp", c"reaction_s_r", c"reaction_cp_r",
+    c"reaction_ln_kc", c"arrhenius_rate", c"reverse_rate_constant", c"rate_of_progress", c"frozen_gamma", c"frozen_sound_speed", c"rocket_frozen", c"characteristic_velocity",
+    c"thrust_coefficient", c"exhaust_velocity", c"area_ratio_from_mach", c"pressure_ratio_from_mach", c"mach_from_area_ratio", c"normal_shock", c"mach_from_shock_pressure_ratio", c"rocket_shifting",
 ];
 #[derive(Default)]
 struct State { args: Vec<f64>, out: Vec<f64>, detail: RmCombustionErrorDetail }
@@ -67,7 +32,7 @@ struct Reader<'a>(&'a [f64]);
 impl Reader<'_> {
     fn raw(&mut self) -> Result<f64, Fault> { let (v, rest) = self.0.split_first().ok_or(Fault::BadCall("missing argument"))?; self.0 = rest; Ok(*v) }
     fn scalar<T: Float>(&mut self) -> Result<T, Fault> { Ok(T::from_f64(self.raw()?)) }
-    fn count(&mut self) -> Result<usize, Fault> { let v = self.raw()?; if !(0.0..=16_777_216.0).contains(&v) { return Err(Fault::BadCall("invalid count")); } v.to_string().parse().map_err(|_| Fault::BadCall("noninteger count")) }
+    fn count(&mut self) -> Result<usize, Fault> { let v = self.raw()?; if (0.0..=9_007_199_254_740_991.0).contains(&v) && v.to_string().parse::<u64>().is_ok() { return v.to_string().parse().map_err(|_| Fault::BadCall("integer overflow")); } let bits = v.to_bits(); if bits > 9_007_199_254_740_991 { usize::try_from(bits).map_err(|_| Fault::BadCall("integer overflow")) } else { Err(Fault::BadCall("invalid integer")) } }
     fn flag(&mut self) -> Result<bool, Fault> { match self.raw()? { 0.0 => Ok(false), 1.0 => Ok(true), _ => Err(Fault::BadCall("invalid boolean")) } }
     fn take<T: Float>(&mut self, count: usize) -> Result<Vec<T>, Fault> { let v = self.0.get(..count).ok_or(Fault::BadCall("short list"))?; self.0 = self.0.get(count..).ok_or(Fault::BadCall("short list"))?; Ok(v.iter().map(|v| T::from_f64(*v)).collect()) }
     fn list<T: Float>(&mut self, last: bool) -> Result<Vec<T>, Fault> { let count = if last { self.0.len() } else { self.count()? }; self.take(count) }
@@ -99,7 +64,7 @@ fn rocket<T: Float>(v: core_api::Rocket<T>, out: &mut Vec<f64>) {
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
-        0 => { let elements = r.count()?; let species = r.count()?; r.end()?; let v = core_api::equilibrium_tp::equilibrium_work_len(elements, species); out.push(f64::from(u32::try_from(v).map_err(|_| Fault::BadCall("workspace overflow"))?)); },
+        0 => { let elements = r.count()?; let species = r.count()?; r.end()?; let rows = elements.checked_add(1).ok_or(Fault::BadCall("workspace overflow"))?; rows.checked_mul(rows.checked_add(1).ok_or(Fault::BadCall("workspace overflow"))?).and_then(|v| species.checked_mul(2)?.checked_add(v)).ok_or(Fault::BadCall("workspace overflow"))?; let v = core_api::equilibrium_tp::equilibrium_work_len(elements, species); out.push(integer(v)); },
         1 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::mixture::mixture_cp_r(&thermo, &n, t)?.to_f64()); },
         2 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::mixture::mixture_h_r(&thermo, &n, t)?.to_f64()); },
         3 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; r.end()?; out.push(core_api::mixture::mixture_s_r(&thermo, &n, t, p_ratio)?.to_f64()); },
@@ -108,7 +73,7 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
         6 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_tp::equilibrium_tp(&system, t, p_ratio, &options, &mut n, &mut work)?; out.extend([v.t.to_f64(), v.n_total.to_f64(), f64::from(v.iterations)]); out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); },
         7 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let h_r = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_hs::equilibrium_hp(&system, h_r, p_ratio, &options, &mut n, &mut work)?; out.extend([v.t.to_f64(), v.n_total.to_f64(), f64::from(v.iterations)]); out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); },
         8 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let s_r = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_hs::equilibrium_sp(&system, s_r, p_ratio, &options, &mut n, &mut work)?; out.extend([v.t.to_f64(), v.n_total.to_f64(), f64::from(v.iterations)]); out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); },
-        9 => { let n = r.count()?; let mut a = r.list::<T>(false)?; let mut b = r.list::<T>(true)?; r.end()?; core_api::linalg::solve_dense(n, &mut a, &mut b)?; out.extend(a.into_iter().map(Float::to_f64)); out.extend(b.into_iter().map(Float::to_f64)); },
+        9 => { let n = r.count()?; n.checked_mul(n).ok_or(Fault::BadCall("matrix overflow"))?; let mut a = r.list::<T>(false)?; let mut b = r.list::<T>(true)?; r.end()?; core_api::linalg::solve_dense(n, &mut a, &mut b)?; out.extend(a.into_iter().map(Float::to_f64)); out.extend(b.into_iter().map(Float::to_f64)); },
         10 => { let thermo = r.thermo::<T>()?; let n = r.list::<T>(false)?; let t = r.scalar::<T>()?; r.end()?; out.push(core_api::flame::mixture_u_r(&thermo, &n, t)?.to_f64()); },
         11 => { let thermo = r.thermo::<T>()?; let reactants = r.list::<T>(false)?; let t_reactants = r.scalar::<T>()?; let products = r.list::<T>(true)?; r.end()?; out.push(core_api::flame::flame_temperature_hp(&thermo, &reactants, t_reactants, &products)?.to_f64()); },
         12 => { let thermo = r.thermo::<T>()?; let reactants = r.list::<T>(false)?; let t_reactants = r.scalar::<T>()?; let products = r.list::<T>(true)?; r.end()?; out.push(core_api::flame::flame_temperature_uv(&thermo, &reactants, t_reactants, &products)?.to_f64()); },
@@ -191,6 +156,8 @@ fn run<T: Float>(function: u32) -> i32 {
         }; detail.code
     })
 }
+#[rustfmt::skip]
+fn integer(value: usize) -> f64 { let bits = u64::try_from(value).unwrap_or(u64::MAX); if bits > 9_007_199_254_740_991 { f64::from_bits(bits) } else { value.to_string().parse().unwrap_or(0.0) } }
 fn address<T>(p: *const T) -> u32 { u32::try_from(p as usize).unwrap_or(0) }
 /// Allocates zeroed argument slots; returns zero and status 100 above the limit.
 #[unsafe(no_mangle)]
@@ -200,42 +167,21 @@ pub extern "C" fn rm_combustion_wasm_args(count: u32) -> u32 {
         if usize::try_from(count).map_or(true, |n| n > LIMIT) { s.detail.code = 100; return 0; }
         s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); address(s.args.as_ptr()) })
 }
-/// Runs with f64 core arguments.
-#[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_call(function: u32) -> i32 { run::<f64>(function) }
-/// Rounds floating arguments to f32 and runs the f32 core.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
-/// Returns the result address.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) }
-/// Returns the result slot count.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) }
-/// Returns the C diagnostic record address.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_error_ptr() -> u32 { STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))) }
-/// Returns the function count.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_function_count() -> u32 { 40 }
-/// Returns a static name, or zero for an unknown number.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_function_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())) }
-/// Returns a static C status name.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_status_name(status: i32) -> u32 { if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) } }
-/// Returns the core version string.
-#[unsafe(no_mangle)]
-#[rustfmt::skip]
-pub extern "C" fn rm_combustion_wasm_version() -> u32 { address(capi::rm_combustion_version()) }
+macro_rules! export { ($doc:literal, $name:ident, ($($p:ident: $ty:ty),*), $out:ty, $body:expr) => {
+    #[doc = $doc]
+    #[unsafe(no_mangle)]
+    pub extern "C" fn $name($($p: $ty),*) -> $out { $body }
+}; }
+export!("Runs with f64 core arguments.", rm_combustion_wasm_call, (function: u32), i32, run::<f64>(function));
+export!("Rounds floating arguments to f32 and runs the f32 core.", rm_combustion_wasm_call_f32, (function: u32), i32, run::<f32>(function));
+export!("Returns the result address.", rm_combustion_wasm_result_ptr, (), u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
+export!("Returns the result slot count.", rm_combustion_wasm_result_len, (), u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)));
+export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr, (), u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
+export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 40);
+export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
+export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
+export!("Returns the core version string.", rm_combustion_wasm_version, (), u32, address(capi::rm_combustion_version()));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -257,7 +203,7 @@ mod tests {
     }
     fn verify<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
         STATE.with(|s| s.borrow_mut().args = args.to_vec());
-        let status = if core::mem::size_of::<T>() == core::mem::size_of::<f64>() { rm_combustion_wasm_call(function) } else { rm_combustion_wasm_call_f32(function) };
+        let status = if size_of::<T>() == size_of::<f64>() { rm_combustion_wasm_call(function) } else { rm_combustion_wasm_call_f32(function) };
         assert_eq!(status, 0, "function {function}");
         STATE.with(|s| assert_eq!(s.borrow().out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {function}"));
     }
@@ -329,10 +275,11 @@ mod tests {
         let mut sp = vec![1.0,200.0,1000.0,6000.0]; for _ in 0..2 { sp.extend([3.5,0.0,0.0,0.0,0.0,0.0,10.0]); }
         let mut sys = sp.clone(); sys.extend([1.0,2.0,1.0,2.0]);
         let mut eq = sys.clone(); eq.extend([-1.0,1.0,1e-8,200.0,1.0,1.0]); eq.extend([0.0;8]);
+        let mut hp = eq.clone(); if let Some(target) = hp.get_mut(sys.len()) { *target = f64::NAN; }
         let mut shifting = sys; shifting.extend([1.0,-0.02,10000.0,1.0,10.0,1e-8,200.0,1.0,1.0]); shifting.extend([0.0;8]);
         let mut mixture = sp.clone(); mixture.extend([1.0,1.0,-1.0]);
         let mut flame = sp; flame.extend([1.0,1.0,-1.0,1.0]);
-        for (id,args,code,field) in [(1,mixture.clone(),1281,"t"),(6,eq.clone(),513,"t"),(7,eq,513,"h_r"),(9,vec![1.0,1.0,0.0,1.0],5,""),(11,flame,1281,"t_reactants"),(25,vec![1.0,0.0,1.0,-1.0],1025,"t"),(28,mixture,1281,"t"),(31,vec![1.0,300.0,3000.0],257,"gamma"),(39,shifting,513,"molar_mass")] {
+        for (id,args,code,field) in [(1,mixture.clone(),1281,"t"),(6,eq.clone(),513,"t"),(7,hp,513,"h_r"),(9,vec![1.0,1.0,0.0,1.0],5,""),(11,flame,1281,"t_reactants"),(25,vec![1.0,0.0,1.0,-1.0],1025,"t"),(28,mixture,1281,"t"),(31,vec![1.0,300.0,3000.0],257,"gamma"),(39,shifting,513,"molar_mass")] {
             for precision in [false,true] { STATE.with(|s| s.borrow_mut().args = args.clone()); let status = if precision { rm_combustion_wasm_call_f32(id) } else { rm_combustion_wasm_call(id) }; assert_eq!(status,code,"function {id}");
                 STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code,code); assert_eq!(s.detail.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect::<Vec<_>>(),field.as_bytes()); assert_eq!(s.out.len(),0); }); }
         }
