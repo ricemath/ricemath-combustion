@@ -2,6 +2,7 @@ package Math::RiceMath::Combustion::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Symbol qw(qualify_to_ref);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 our @KINDS
@@ -30,36 +31,10 @@ sub throw {
         $flag *= 2;
     }
     $fields{message} = "$name: $fields{field}: $fields{reason}";
-    die bless \%fields, __PACKAGE__ . '::' . ( $KINDS[$kind] // 'UnknownError' );
+    croak bless \%fields, __PACKAGE__ . '::' . ( $KINDS[$kind] // 'UnknownError' );
 }
 
-package Math::RiceMath::Combustion::Error::Ok;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::OutOfRange;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::NoSolution;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::NoConvergence;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::Singular;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::Panic;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
-
-package Math::RiceMath::Combustion::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::Combustion::Error';
+for my $kind (@KINDS, 'LibraryNotFound') {
+    @{qualify_to_ref('ISA', __PACKAGE__ . '::' . $kind)} = (__PACKAGE__);
+}
 1;

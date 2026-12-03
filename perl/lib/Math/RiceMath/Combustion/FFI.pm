@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use FFI::Platypus 2.00;
+use Carp qw(croak);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use File::Spec;
@@ -19,7 +20,7 @@ sub instance {
         )
     );
     my $path = $ENV{RICEMATH_COMBUSTION_LIB} // $fallback;
-    die bless { message => "Library missing: RICEMATH_COMBUSTION_LIB ($path); fallback $fallback" },
+    croak bless { message => "Library missing: RICEMATH_COMBUSTION_LIB ($path); fallback $fallback" },
         'Math::RiceMath::Combustion::Error::LibraryNotFound'
         if !-f $path;
     $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
@@ -49,7 +50,7 @@ sub marshal {
                 ctx    => $species->{ctx},
                 t_low  => $species->{t_low},
                 t_high => $species->{t_high},
-                eval   => $pointer
+                'eval' => $pointer
                 );
         }
         return ( buffer( join( '', map { ${$_} } @records ) || "\0" x 8, $keep ), scalar @records );
@@ -69,8 +70,8 @@ sub marshal {
     return ( buffer( pack( $pack, @{$value} ) || "\0" x 8, $keep ), scalar @{$value} );
 }
 
-sub bind {
-    my ( $name, $keys, $result, $suffix ) = @_;
+sub argument_types {
+    my ($name, $keys, $suffix) = @_;
     my $float = $suffix ? 'float' : 'double';
     my @types;
     for my $key ( @{$keys} ) {
@@ -80,7 +81,13 @@ sub bind {
         elsif ( $key =~ /^(?:thermo|a|b|work|reactants|products)$/xms
             || ( $key eq 'n' && $name ne 'solve_dense' ) )
         {
-            push @types, 'opaque', 'size_t';
+            return @types;
+}
+
+sub make_function {
+    my ( $name, $keys, $result, $suffix ) = @_;
+    my @types = argument_types($name, $keys, $suffix);
+    push @types, 'opaque', 'size_t';
         }
         else {
             push @types, $name eq 'equilibrium_work_len' || $key eq 'n' ? 'size_t' : $float;
@@ -91,7 +98,7 @@ sub bind {
     my $call      = instance()->function( 'rm_combustion_' . $name . $suffix, \@types, 'sint32' );
     my $kind_name = instance()->function( 'rm_combustion_error_kind_name', ['sint32'], 'string' );
     return sub {
-        die 'Wrong argument count' if @_ != @{$keys};
+        croak 'Wrong argument count' if @_ != @{$keys};
         my ( @args, @keep, @copy );
         for my $i ( 0 .. $#{$keys} ) {
             my $key = $keys->[$i];
@@ -122,129 +129,29 @@ sub bind {
     };
 }
 
-package Math::RiceMath::Combustion::FFI::Detail;
-use FFI::Platypus::Record;
-record_layout_1(
-    'sint32'      => 'code',
-    'uint32'      => 'set',
-    'uint64'      => 'expected',
-    'uint64'      => 'found',
-    'uint64'      => 'index',
-    'double'      => 'expected_value',
-    'double'      => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
-);
-
-package Math::RiceMath::Combustion::FFI::Thermo;
-use FFI::Platypus::Record;
-record_layout_1( 'opaque' => 'ctx', 'double' => 't_low', 'double' => 't_high', 'opaque' => 'eval' );
-
-package Math::RiceMath::Combustion::FFI::System;
-use FFI::Platypus::Record;
-record_layout_1(
-    'opaque' => 'thermo',
-    'size_t' => 'thermo_len',
-    'opaque' => 'formula',
-    'size_t' => 'formula_len',
-    'opaque' => 'b',
-    'size_t' => 'b_len'
-);
-
-package Math::RiceMath::Combustion::FFI::Options;
-use FFI::Platypus::Record;
-record_layout_1( 'double' => 'tol', 'uint32' => 'max_iter' );
-
-package Math::RiceMath::Combustion::FFI::Equilibrium;
-use FFI::Platypus::Record;
-record_layout_1( 'double' => 't', 'double' => 'n_total', 'uint32' => 'iterations' );
-
-package Math::RiceMath::Combustion::FFI::Detonation;
-use FFI::Platypus::Record;
-record_layout_1(
-    'double' => 'mach',
-    'double' => 'p_ratio',
-    'double' => 'rho_ratio',
-    'double' => 't_ratio'
-);
-
-package Math::RiceMath::Combustion::FFI::Rocket;
-use FFI::Platypus::Record;
-record_layout_1(
-    'double' => 't_chamber',
-    'double' => 't_throat',
-    'double' => 'pt_pc',
-    'double' => 't_exit',
-    'double' => 'velocity_exit',
-    'double' => 'area_ratio',
-    'double' => 'cstar',
-    'double' => 'cf',
-    'double' => 'isp_vacuum'
-);
-
-package Math::RiceMath::Combustion::FFI::Shock;
-use FFI::Platypus::Record;
-record_layout_1(
-    'double' => 'mach',
-    'double' => 'p_ratio',
-    'double' => 'rho_ratio',
-    'double' => 't_ratio',
-    'double' => 'p0_ratio'
-);
-
-package Math::RiceMath::Combustion::FFI::Thermo_f32;
-use FFI::Platypus::Record;
-record_layout_1( 'opaque' => 'ctx', 'float' => 't_low', 'float' => 't_high', 'opaque' => 'eval' );
-
-package Math::RiceMath::Combustion::FFI::System_f32;
-use FFI::Platypus::Record;
-record_layout_1(
-    'opaque' => 'thermo',
-    'size_t' => 'thermo_len',
-    'opaque' => 'formula',
-    'size_t' => 'formula_len',
-    'opaque' => 'b',
-    'size_t' => 'b_len'
-);
-
-package Math::RiceMath::Combustion::FFI::Options_f32;
-use FFI::Platypus::Record;
-record_layout_1( 'float' => 'tol', 'uint32' => 'max_iter' );
-
-package Math::RiceMath::Combustion::FFI::Equilibrium_f32;
-use FFI::Platypus::Record;
-record_layout_1( 'float' => 't', 'float' => 'n_total', 'uint32' => 'iterations' );
-
-package Math::RiceMath::Combustion::FFI::Detonation_f32;
-use FFI::Platypus::Record;
-record_layout_1(
-    'float' => 'mach',
-    'float' => 'p_ratio',
-    'float' => 'rho_ratio',
-    'float' => 't_ratio'
-);
-
-package Math::RiceMath::Combustion::FFI::Rocket_f32;
-use FFI::Platypus::Record;
-record_layout_1(
-    'float' => 't_chamber',
-    'float' => 't_throat',
-    'float' => 'pt_pc',
-    'float' => 't_exit',
-    'float' => 'velocity_exit',
-    'float' => 'area_ratio',
-    'float' => 'cstar',
-    'float' => 'cf',
-    'float' => 'isp_vacuum'
-);
-
-package Math::RiceMath::Combustion::FFI::Shock_f32;
-use FFI::Platypus::Record;
-record_layout_1(
-    'float' => 'mach',
-    'float' => 'p_ratio',
-    'float' => 'rho_ratio',
-    'float' => 't_ratio',
-    'float' => 'p0_ratio'
-);
+use FFI::Platypus::Record ();
+my @layouts = (
+    ['Detail', ['sint32' => 'code', 'uint32' => 'set', 'uint64' => 'expected', 'uint64' => 'found', 'uint64' => 'index', 'double' => 'expected_value', 'double' => 'found_value', 'string(32)' => 'field', 'string(128)' => 'reason']],
+    ['Thermo', ['opaque' => 'ctx', 'double' => 't_low', 'double' => 't_high', 'opaque' => 'eval']],
+    ['System', ['opaque' => 'thermo', 'size_t' => 'thermo_len', 'opaque' => 'formula', 'size_t' => 'formula_len', 'opaque' => 'b', 'size_t' => 'b_len']],
+    ['Options', ['double' => 'tol', 'uint32' => 'max_iter']],
+    ['Equilibrium', ['double' => 't', 'double' => 'n_total', 'uint32' => 'iterations']],
+    ['Detonation', ['double' => 'mach', 'double' => 'p_ratio', 'double' => 'rho_ratio', 'double' => 't_ratio']],
+    ['Rocket', ['double' => 't_chamber', 'double' => 't_throat', 'double' => 'pt_pc', 'double' => 't_exit', 'double' => 'velocity_exit', 'double' => 'area_ratio', 'double' => 'cstar', 'double' => 'cf', 'double' => 'isp_vacuum']],
+    ['Shock', ['double' => 'mach', 'double' => 'p_ratio', 'double' => 'rho_ratio', 'double' => 't_ratio', 'double' => 'p0_ratio']],
+    ['Thermo_f32', ['opaque' => 'ctx', 'float' => 't_low', 'float' => 't_high', 'opaque' => 'eval']],
+    ['System_f32', ['opaque' => 'thermo', 'size_t' => 'thermo_len', 'opaque' => 'formula', 'size_t' => 'formula_len', 'opaque' => 'b', 'size_t' => 'b_len']],
+    ['Options_f32', ['float' => 'tol', 'uint32' => 'max_iter']],
+    ['Equilibrium_f32', ['float' => 't', 'float' => 'n_total', 'uint32' => 'iterations']],
+    ['Detonation_f32', ['float' => 'mach', 'float' => 'p_ratio', 'float' => 'rho_ratio', 'float' => 't_ratio']],
+    ['Rocket_f32', ['float' => 't_chamber', 'float' => 't_throat', 'float' => 'pt_pc', 'float' => 't_exit', 'float' => 'velocity_exit', 'float' => 'area_ratio', 'float' => 'cstar', 'float' => 'cf', 'float' => 'isp_vacuum']],
+    ['Shock_f32', ['float' => 'mach', 'float' => 'p_ratio', 'float' => 'rho_ratio', 'float' => 't_ratio', 'float' => 'p0_ratio']],
+ );
+for my $layout (@layouts) {
+    my ($name, $fields) = @{$layout};
+    my $source = join ', ', map { "'$_'" } @{$fields};
+    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed internal record names and C field types only.
+    eval 'package ' . __PACKAGE__ . "::$name; FFI::Platypus::Record::record_layout_1($source); 1;"
+        or croak $@;
+}
 1;

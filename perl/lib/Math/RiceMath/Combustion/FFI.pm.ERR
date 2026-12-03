@@ -1,0 +1,4 @@
+Perltidy version is 20260826
+
+perl/lib/Math/RiceMath/Combustion/FFI.pm: Begin Error Output Stream
+92: expecting 'else' to follow one of 'if|elsif|unless|case|when'
