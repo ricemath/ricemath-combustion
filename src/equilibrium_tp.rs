@@ -336,4 +336,28 @@ mod tests {
         let trace = Float::ln(1e-8_f64);
         assert_eq!(step_factor(&[trace], 0.0, &[-4.0], 0.0), (1.0, true));
     }
+    #[test]
+    fn trace_at_threshold_uses_weighted_convergence_size() {
+        use crate::{Nasa7, Options, System};
+        let c = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        let species = [Nasa7::new(0.5_f64, 1.0, 2.0, c, c).unwrap(); 2];
+        let trace_moles = Float::exp(Float::ln(1e-8_f64) - 1.0);
+        let totals = [2.0 * trace_moles, 1.0 - 2.0 * trace_moles];
+        let system = System::new(&species, &[1.0, 0.0, 0.0, 1.0], &totals).unwrap();
+        let mut n = [trace_moles, 1.0 - trace_moles];
+        let mut work = [0.0; 16];
+        let result = super::equilibrium_tp(
+            &system,
+            1.0,
+            1.0,
+            &Options {
+                tol: 1e-6,
+                max_iter: 2,
+            },
+            &mut n,
+            &mut work,
+        )
+        .unwrap();
+        assert_eq!(result.iterations, 2);
+    }
 }
