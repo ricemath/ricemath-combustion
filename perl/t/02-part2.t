@@ -10,7 +10,6 @@ use FFI::Platypus;
 use File::Temp     qw(tempdir);
 use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
-
 # Exact hex results below are read from one run of the Rust core, not oracle tolerances.
 my $dir = tempdir( CLEANUP => 1 );
 open my $source, '>', "$dir/species.rs";
@@ -21,7 +20,6 @@ open my $build, '-|', 'nice', '-n', '10', 'cargo', 'build', '--offline', '--lock
 my @build_rows = <$build>;
 close $build;
 my %libs;
-
 for my $line (@build_rows) {
     my $item = decode_json($line);
     next if $item->{reason} ne 'compiler-artifact';
@@ -34,7 +32,6 @@ push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm} );
 is( system( @command, '-o', "$dir/species.so" ), 0, 'Rust callbacks built' );
 my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
 my %evals;
-
 for my $p (qw(f32 f64)) {
     my $type = $p eq 'f32' ? 'float' : 'double';
     $evals{$p}
@@ -42,7 +39,6 @@ for my $p (qw(f32 f64)) {
 }
 sub take { my ( $values, $n ) = @_; return splice @{$values}, 0, $n; }
 sub listed { my ($values) = @_; return [ take( $values, shift @{$values} ) ]; }
-
 sub decode {
     my ( $keys, $values, $precision, $name ) = @_;
     my @args;
@@ -87,7 +83,6 @@ close $rows;
 my %table
     = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
-
 sub replay {
     my ($line) = @_;
     chomp $line;
@@ -101,7 +96,6 @@ sub replay {
     splice @keys, 0, 2;
     my @args = decode( \@keys, \@values, $precision, $name );
     my $call = Math::RiceMath::Combustion->can($full);
-
     if ($kind) {
         my $error = dies { $call->(@args); };
         my $class = 'Math::RiceMath::Combustion::Error::'
