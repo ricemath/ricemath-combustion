@@ -132,3 +132,7 @@ for my $layout (@layouts) {
     }
 }
 1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Combustion::FFI - Internal loader, C records and call marshaling

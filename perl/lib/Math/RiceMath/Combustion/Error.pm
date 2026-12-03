@@ -34,3 +34,7 @@ for my $kind ( @KINDS, 'LibraryNotFound' ) {
     *{ qualify_to_ref( 'ISA', __PACKAGE__ . '::' . $kind ) } = [__PACKAGE__];
 }
 1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Combustion::Error - Structured C diagnostics and exception subclasses
