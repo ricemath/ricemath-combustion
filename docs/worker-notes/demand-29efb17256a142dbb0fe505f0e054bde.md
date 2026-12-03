@@ -7,3 +7,4 @@ Focused pytest passed 179 cases before the ABI reduction. Filesystem ENOSPC brie
 Rebuilt the ABI registry with implicit slice lengths; all 179 focused cases pass and pyright is clean. Further compacting declarations and setup; no fixture or core source changed.
 Kept compact formatting for ABI data and compiler argument tables; the native-bit suite remains intact. Resolving the final lint and size checks before the full gate.
 Ruff and vulture pass; corrected the final pyright optional-key issue. Full gate is running; the source budget still needs reduction and is not being marked complete prematurely.
+The generated signatures, ctypes prototype declarations, and package exports are now read by checks, addressing the reported unused-attribute findings without suppressing them. Remaining work is fitting the full source-and-stub set within 400 lines.

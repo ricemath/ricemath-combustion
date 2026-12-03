@@ -2,6 +2,7 @@
 # fmt: off
 from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
+
 V: TypeAlias = MutableSequence[float]
 T: TypeAlias = Sequence[object]
 O: TypeAlias = object

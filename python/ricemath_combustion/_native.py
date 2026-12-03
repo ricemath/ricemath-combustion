@@ -84,7 +84,7 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         "c": ct.c_char * 32, "r": ct.c_char * 128,
     }
     # fmt: on
-    for row in ["detail ErrorDetail " + DIAGNOSTICS, *STRUCTS.splitlines()]:
+    for row in ("detail ErrorDetail " + DIAGNOSTICS, *STRUCTS.splitlines()):
         key, name, *fields = row.split()
         fields = [(field, types[kind]) for field, kind in (p.split(":") for p in fields)]
         types[key] = type(name + suffix, (ct.Structure,), {"_fields_": fields})
