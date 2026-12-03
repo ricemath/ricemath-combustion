@@ -88,7 +88,8 @@ sub make_function {
             my $key = $keys->[$i];
             if ( ref $_[$i] ) {
                 push @args, marshal( $key, $_[$i], $suffix, \@keep );
-                push @copy, [ $_[$i], $keep[-1] ] if $mutable && $key =~ /^(?:a|b|n|work)$/xms;
+                push @copy, [ $_[$i], $keep[-1] ]
+                    if "$result:$key" =~ /^(?:void:[ab]|(?:Equilibrium|Rocket):(?:n|work))$/xms;
             }
             else { push @args, $_[$i]; }
         }
