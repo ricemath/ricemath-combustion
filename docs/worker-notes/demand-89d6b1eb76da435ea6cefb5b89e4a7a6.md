@@ -3,3 +3,4 @@ Finish missing checker coverage and gate integration within the authorized lint 
 Run focused lint checks, then the declared tools/gate.sh command.
 Existing lint tables, gate stages, and three mutation checks pass; checking full gate and checker edge cases next.
 Added a failing Rust regression: numbered lint groups escaped baseline counts; correcting the matcher before rerunning focused tests and gate.
+All five lint regression tests pass (0.79 seconds); checker and all three planted-fault self-tests pass with one existing baseline exception.
