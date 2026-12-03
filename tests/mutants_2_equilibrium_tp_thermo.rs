@@ -2,6 +2,21 @@
 use ricemath_combustion::{Error, Float, Nasa7, rocket_frozen};
 
 #[test]
+fn mach_search_requires_a_strict_bracket_at_its_limit() {
+    use ricemath_combustion::{area_ratio_from_mach, mach_from_area_ratio};
+    // The final supersonic endpoint is 2^65. Construct its area to exercise
+    // equality in the bracket check, rather than accuracy of the area formula.
+    let end = 2.0_f64.powi(65);
+    let area = area_ratio_from_mach(3.0, end).unwrap();
+    assert_eq!(
+        mach_from_area_ratio(3.0, area, true),
+        Err(Error::NoSolution {
+            reason: "no Mach number bracket in the search range"
+        })
+    );
+}
+
+#[test]
 fn nan_flags_reject_finite_values_and_infinities() {
     for x in [0.0_f32, -0.0, 1.0, f32::INFINITY, f32::NEG_INFINITY] {
         assert!(!Float::is_nan(x));
