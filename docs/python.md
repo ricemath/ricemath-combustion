@@ -209,3 +209,11 @@ gamma diagnostic as the C example, using 15 significant digits for binary64,
 with this nonempty block and the C guide block; it also checks API table coverage.
 
 <!-- expected output of python/examples/example.py -->
+```text
+solve_dense = 3, 2
+equilibrium_work_len = 10
+explosion_pressure_ratio = 5.33333333333333
+characteristic_velocity = 1355.13104901334
+arrhenius_rate_f32 = 8.10358e+06
+error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
+```

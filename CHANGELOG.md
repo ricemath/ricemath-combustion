@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `python/`: unpublished ctypes package, fixture replay, thread tests and a checked example in `docs/python.md`.
+
 - `wasm/`: private WebAssembly module and JavaScript wrapper, types check, fixture replay and a gate-checked Node example in `docs/wasm.md`.
 
 - `capi/`: 83 C functions, caller-owned error details, replay and thread tests, and a gate-checked C example in `docs/c-api.md`.
