@@ -162,8 +162,11 @@ int32_t rm_combustion_mach_from_shock_pressure_ratio_f32(float gamma, float p2_p
 /* Shifting-equilibrium rocket performance. */
 int32_t rm_combustion_rocket_shifting(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_rocket_shifting_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pc_ratio, float pc_pe, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionRocket_f32 *out, RmCombustionErrorDetail *detail);
+/* Returns the low-byte error kind. */
 int32_t rm_combustion_error_kind(int32_t code);
+/* Returns a static nul-terminated error kind name. */
 const char * rm_combustion_error_kind_name(int32_t code);
+/* Returns the static nul-terminated core version. */
 const char * rm_combustion_version(void);
 #ifdef __cplusplus
 }
