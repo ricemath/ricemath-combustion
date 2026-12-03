@@ -514,15 +514,13 @@ macro_rules! bridge {
         }
         call
     }};
-    ($(#[$attr:meta])* $core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
-        $(#[$attr])*
-        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionRocket<T>) -> Result<(), Error> {
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {
+        |$($first $(, $rest)*,)* out| {
             $(let $first = arg!($kind $first $($rest)*);)*
             // SAFETY: checked non-null output, writable and disjoint by contract.
             unsafe { store($core($($first),*), out) }
         }
-        call
-    }};
+    };
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), sh) => {{
         unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut RmCombustionShock<T>) -> Result<(), Error> {
             $(let $first = arg!($kind $first $($rest)*);)*
@@ -646,22 +644,14 @@ unsafe fn mach_area<T: Float>(
         )
     }
 }
-#[expect(
-    clippy::too_many_arguments,
-    reason = "C ABI requires separate pointer/length pairs and a result output"
-)]
 unsafe fn shifting<T: Float>(
     system: RmCombustionSystem<T>,
-    molar_mass: *const T,
-    molar_mass_len: usize,
+    (molar_mass, molar_mass_len): (*const T, usize),
     h_r: T,
-    pc_ratio: T,
-    pc_pe: T,
+    (pc_ratio, pc_pe): (T, T),
     options: RmCombustionOptions<T>,
-    n: *mut T,
-    n_len: usize,
-    work: *mut T,
-    work_len: usize,
+    (n, n_len): (*mut T, usize),
+    (work, work_len): (*mut T, usize),
     out: *mut RmCombustionRocket<T>,
 ) -> Result<(), Error> {
     // SAFETY: checked descriptor buffer with caller-guaranteed length.
@@ -692,7 +682,7 @@ unsafe fn shifting<T: Float>(
 }
 export!("Frozen specific-heat ratio of a mixture.", rm_combustion_frozen_gamma, rm_combustion_frozen_gamma_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_gamma, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
 export!("Frozen sound speed of a mixture.", rm_combustion_frozen_sound_speed, rm_combustion_frozen_sound_speed_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_sound_speed, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t)), out));
-export!("Frozen-composition rocket performance.", rm_combustion_rocket_frozen, rm_combustion_rocket_frozen_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t_c: scalar, pc_pe: scalar, out: rocket), bridge!(#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a result output")] ricemath_combustion::rocket_frozen::rocket_frozen, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t_c), sc(pc_pe)), rk));
+export!("Frozen-composition rocket performance.", rm_combustion_rocket_frozen, rm_combustion_rocket_frozen_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t_c: scalar, pc_pe: scalar, out: rocket), bridge!(ricemath_combustion::rocket_frozen::rocket_frozen, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t_c), sc(pc_pe)), rk));
 export!("Characteristic velocity of a perfect gas.", rm_combustion_characteristic_velocity, rm_combustion_characteristic_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::characteristic_velocity, (sc(gamma), sc(r_specific), sc(t_c)), out));
 export!("Thrust coefficient of a perfect gas.", rm_combustion_thrust_coefficient, rm_combustion_thrust_coefficient_f32, (gamma: scalar, pe_pc: scalar, ambient_pc: scalar, area_ratio: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::thrust_coefficient, (sc(gamma), sc(pe_pc), sc(ambient_pc), sc(area_ratio)), out));
 export!("Exhaust velocity of a perfect gas.", rm_combustion_exhaust_velocity, rm_combustion_exhaust_velocity_f32, (gamma: scalar, r_specific: scalar, t_c: scalar, pe_pc: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::exhaust_velocity, (sc(gamma), sc(r_specific), sc(t_c), sc(pe_pc)), out));
@@ -701,7 +691,10 @@ export!("Pressure ratio at a Mach number.", rm_combustion_pressure_ratio_from_ma
 export!("Mach number at an area ratio; supersonic is 0 or 1.", rm_combustion_mach_from_area_ratio, rm_combustion_mach_from_area_ratio_f32, (gamma: scalar, area_ratio: scalar, supersonic: flag, out: buffer), mach_area);
 export!("Normal-shock state across a shock.", rm_combustion_normal_shock, rm_combustion_normal_shock_f32, (gamma: scalar, mach: scalar, out: shock), bridge!(ricemath_combustion::rocket_gamma::normal_shock, (sc(gamma), sc(mach)), sh));
 export!("Upstream Mach number from the shock pressure ratio.", rm_combustion_mach_from_shock_pressure_ratio, rm_combustion_mach_from_shock_pressure_ratio_f32, (gamma: scalar, p2_p1: scalar, out: buffer), bridge!(ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio, (sc(gamma), sc(p2_p1)), out));
-export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), shifting);
+export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shifting, rm_combustion_rocket_shifting_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pc_ratio: scalar, pc_pe: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: rocket), |system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out| {
+    // SAFETY: export checked pointers; caller guarantees buffer validity and disjointness.
+    unsafe { shifting(system, (molar_mass, molar_mass_len), h_r, (pc_ratio, pc_pe), options, (n, n_len), (work, work_len), out) }
+});
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
