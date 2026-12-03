@@ -78,7 +78,8 @@ def test_threads_equal_serial_bits(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPa
     started = monotonic()
     configure_native_species(monkeypatch)
     records, end = replay.read_lines(replay.results_path())
-    assert records and len(records) == end
+    assert records
+    assert len(records) == end
     # Check the adapter against the native records as well as comparing serial and threads.
     for record in records:
         assert not replay.compare(record, oracle), record[:3]

@@ -32,9 +32,8 @@ A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
 
 ## API
 
-Every computation exported in `__all__` appears below. The unsuffixed functions
-use binary64; `_f32` functions round inputs to binary32 and return those values
-as Python floats. Argument names and order follow the C table, with pointer
+Every computation in `__all__` appears below. Unsuffixed functions use binary64;
+`_f32` functions round inputs to binary32 and return Python floats. Argument names and order follow the C table, with pointer
 lengths, `out` and `detail` omitted. The one renamed argument is `ambient_pc`
 (C: `pa_pc`). Functions accept positional or named arguments. Integer counts
 and the `supersonic` flag take integers.
@@ -149,9 +148,6 @@ Result dataclasses are immutable and shared by both precisions:
 | `Rocket` | `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum` |
 | `Shock` | `mach`, `p_ratio`, `rho_ratio`, `t_ratio`, `p0_ratio` |
 
-Other result fields are Python floats. Scalar functions return a float;
-`equilibrium_work_len` returns an integer, including its `_f32` form.
-
 All native failures derive from `CombustionError`. The classes are available on
 the package alongside the result dataclasses and `ThermoKind`, although these
 names are not part of the computation-only `__all__` list.
@@ -172,8 +168,7 @@ Every native exception carries `status` (full encoded C code), `kind` (low byte)
 argument position, or `None` if absent). `expected`, `found`, `index`,
 `expected_value` and `found_value` exist only when the native detail marks them
 present; use `hasattr` before reading them. See the C guide for their meanings.
-Python argument binding or buffer conversion can also raise ordinary Python
-exceptions before entering C.
+Argument binding or conversion can also raise Python exceptions before entering C.
 
 ## Threads
 
