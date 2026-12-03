@@ -175,6 +175,13 @@ def test_package_contract() -> None:
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
+    signatures.update(
+        {
+            node.targets[0].id: signatures[node.value.id]
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+        }
+    )
     for name in api.__all__:
         function = getattr(api, name)
         require(signatures[name] == list(inspect.signature(function).parameters), name)
