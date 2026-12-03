@@ -34,7 +34,7 @@ def factory(name: str) -> object:
             for key, kind in params
             if kind in {"p", "b", "t"} and key != "out"
         }
-        result_kind = params[-1][1] if params[-1][0] == "out" else None
+        result_kind = params[-1][1] if params[-1][0] == "out" else ""
         outputs = {"c": ct.c_size_t, "b": types["s"]}
         output = outputs.get(result_kind, types.get(result_kind, ct.c_int))()
         native = []
