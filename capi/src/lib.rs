@@ -13,13 +13,13 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
 
 /// Success.
 pub const RM_COMBUSTION_OK: i32 = 0;
-/// Core InvalidInput.
+/// Core `InvalidInput`.
 pub const RM_COMBUSTION_INVALID_INPUT: i32 = 1;
-/// Core OutOfRange.
+/// Core `OutOfRange`.
 pub const RM_COMBUSTION_OUT_OF_RANGE: i32 = 2;
-/// Core NoSolution.
+/// Core `NoSolution`.
 pub const RM_COMBUSTION_NO_SOLUTION: i32 = 3;
-/// Core NoConvergence.
+/// Core `NoConvergence`.
 pub const RM_COMBUSTION_NO_CONVERGENCE: i32 = 4;
 /// Core Singular.
 pub const RM_COMBUSTION_SINGULAR: i32 = 5;
@@ -177,7 +177,7 @@ fn run<T>(
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
             code: RM_COMBUSTION_PANIC,
             field: "",
             reason: ("the library had an internal error", None),
@@ -303,7 +303,7 @@ pub extern "C" fn rm_combustion_error_kind_name(code: i32) -> *const c_char {
 static VERSION: [u8; ricemath_combustion::VERSION.len() + 1] = {
     let mut bytes = [0; ricemath_combustion::VERSION.len() + 1];
     let mut src = ricemath_combustion::VERSION.as_bytes();
-    let mut dst = bytes.as_mut_slice();
+    let mut dst = &mut bytes;
     while let ([b, rest @ ..], [d, tail @ ..]) = (src, dst) {
         *d = *b;
         src = rest;
@@ -320,96 +320,37 @@ pub extern "C" fn rm_combustion_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[rustfmt::skip]
     macro_rules! dense_tests {
         ($test:ident, $t:ty, $call:ident, $fixture:literal) => {
             #[test]
             fn $test() {
-                let row = include_str!($fixture)
-                    .lines()
-                    .find(|r| r.starts_with("solve_dense\tm3\t-\t"))
-                    .unwrap();
+                let row = include_str!($fixture).lines().find(|r| r.starts_with("solve_dense\tm3\t-\t")).unwrap();
                 let inputs = row.split('\t').nth(3).unwrap();
-                let values = |key| {
-                    inputs
-                        .split(';')
-                        .find_map(|p| p.strip_prefix(key))
-                        .unwrap()
-                        .split(',')
-                        .map(|v| v.parse::<$t>().unwrap())
-                        .collect::<std::vec::Vec<_>>()
-                };
-                let mut a = values("a=");
-                let mut b = values("b=");
-                let mut ca = a.clone();
-                let mut cb = b.clone();
+                let values = |key| inputs.split(';').find_map(|p| p.strip_prefix(key)).unwrap().split(',').map(|v| v.parse::<$t>().unwrap()).collect::<std::vec::Vec<_>>();
+                let mut a = values("a="); let mut b = values("b=");
+                let mut ca = a.clone(); let mut cb = b.clone();
                 ricemath_combustion::solve_dense(3, &mut ca, &mut cb).unwrap();
                 let mut detail = RmCombustionErrorDetail::default();
                 // SAFETY: disjoint vectors have the stated lengths and detail is writable.
-                let code = unsafe {
-                    $call(
-                        3,
-                        a.as_mut_ptr(),
-                        a.len(),
-                        b.as_mut_ptr(),
-                        b.len(),
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, 0);
-                assert_eq!(detail, RmCombustionErrorDetail::default());
-                assert!(a.iter().zip(ca).all(|(x, y)| x.to_bits() == y.to_bits()));
-                assert!(b.iter().zip(cb).all(|(x, y)| x.to_bits() == y.to_bits()));
+                let code = unsafe { $call(3, a.as_mut_ptr(), a.len(), b.as_mut_ptr(), b.len(), &raw mut detail) };
+                assert_eq!(code, 0); assert_eq!(detail, RmCombustionErrorDetail::default());
+                assert!(a.iter().zip(ca).all(|(x,y)| x.to_bits() == y.to_bits()));
+                assert!(b.iter().zip(cb).all(|(x,y)| x.to_bits() == y.to_bits()));
                 let before = b.clone();
                 // SAFETY: buffers are valid; zero n fails validation before mutation.
-                let code = unsafe {
-                    $call(
-                        0,
-                        a.as_mut_ptr(),
-                        a.len(),
-                        b.as_mut_ptr(),
-                        b.len(),
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $call(0, a.as_mut_ptr(), a.len(), b.as_mut_ptr(), b.len(), &raw mut detail) };
                 assert_eq!(code, RM_COMBUSTION_INVALID_INPUT + 512);
                 assert_eq!(detail.field, text("a"));
-                assert_eq!(
-                    detail.reason,
-                    text("must hold n * n finite values, n at least 1")
-                );
-                assert!(
-                    b.iter()
-                        .zip(&before)
-                        .all(|(x, y)| x.to_bits() == y.to_bits())
-                );
+                assert_eq!(detail.reason, text("must hold n * n finite values, n at least 1"));
+                assert!(b.iter().zip(&before).all(|(x,y)| x.to_bits() == y.to_bits()));
                 // SAFETY: null pointers are checked before buffers are borrowed.
-                let code = unsafe {
-                    $call(
-                        0,
-                        a.as_mut_ptr(),
-                        a.len(),
-                        core::ptr::null_mut(),
-                        b.len(),
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $call(0, a.as_mut_ptr(), a.len(), core::ptr::null_mut(), b.len(), &raw mut detail) };
                 assert_eq!(code, RM_COMBUSTION_NULL_POINTER + 1024);
-                assert_eq!(detail.field, text("b"));
-                assert_eq!(detail.reason, text("the pointer is null"));
+                assert_eq!(detail.field, text("b")); assert_eq!(detail.reason, text("the pointer is null"));
                 // SAFETY: null detail is permitted; the null buffer is rejected.
-                assert_eq!(
-                    unsafe {
-                        $call(
-                            0,
-                            a.as_mut_ptr(),
-                            a.len(),
-                            core::ptr::null_mut(),
-                            b.len(),
-                            core::ptr::null_mut(),
-                        )
-                    },
-                    code
-                );
+                let absent = unsafe { $call(0, a.as_mut_ptr(), a.len(), core::ptr::null_mut(), b.len(), core::ptr::null_mut()) };
+                assert_eq!(absent, code);
             }
         };
     }
@@ -443,5 +384,71 @@ mod tests {
             ],
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
+    }
+
+    #[test]
+    fn errors_and_fixed_functions() {
+        let params: &[&[&str]] = &[&["temperature", "t"], &["b"]];
+        let cases = [
+            (
+                Error::InvalidInput {
+                    name: "b",
+                    reason: "bad",
+                },
+                513,
+            ),
+            (Error::OutOfRange { name: "t" }, 258),
+            (Error::NoSolution { reason: "none" }, 3),
+            (Error::NoConvergence { iterations: 123 }, 4),
+            (Error::Singular, 5),
+        ];
+        for (e, code) in cases {
+            assert_eq!(error_code(&e, params), code);
+            assert_eq!(fault_of(&e, params).detail().code, code);
+        }
+        let detail = fault_of(&Error::NoConvergence { iterations: 123 }, params).detail();
+        assert_eq!(
+            (detail.set, detail.index),
+            (RM_COMBUSTION_DETAIL_INDEX, 123)
+        );
+        assert_eq!(text::<4>("abé"), text::<4>("ab"));
+        assert_eq!(
+            text::<5>("abé"),
+            [
+                97,
+                98,
+                c_char::from_ne_bytes([195]),
+                c_char::from_ne_bytes([169]),
+                0
+            ]
+        );
+        assert_eq!(rm_combustion_error_kind(513), 1);
+        // SAFETY: fixed functions return static nul-terminated strings.
+        assert_eq!(
+            unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(513)) },
+            c"invalid_input"
+        );
+        // SAFETY: fixed functions return static nul-terminated strings.
+        assert_eq!(
+            unsafe { core::ffi::CStr::from_ptr(rm_combustion_error_kind_name(255)) },
+            c"unknown"
+        );
+        // SAFETY: version is a static nul-terminated string.
+        assert_eq!(
+            unsafe { core::ffi::CStr::from_ptr(rm_combustion_version()) }.to_bytes(),
+            ricemath_combustion::VERSION.as_bytes()
+        );
+        #[cfg(feature = "std")]
+        {
+            let result: Result<(), Fault> = run(&[], || panic!("test panic"));
+            assert_eq!(
+                result.unwrap_err().detail().reason,
+                text("the library had an internal error")
+            );
+        }
+        let result: Result<(), Fault> = run(&[(false, "n"), (true, "a"), (true, "b")], || {
+            panic!("must not call")
+        });
+        assert_eq!(result.unwrap_err().code, 518);
     }
 }
