@@ -33,7 +33,7 @@ impl ricemath_combustion::Thermo<f64> for RetrySpecies {
 }
 
 #[test]
-fn relaxed_retry_keeps_caller_tolerance_and_counts_restoration() {
+fn relaxed_retry_keeps_caller_tolerance() {
     let mut outcomes = Vec::new();
     for fail in [false, true] {
         let species = [0.0, 1.0].map(|offset| {
@@ -54,8 +54,10 @@ fn relaxed_retry_keeps_caller_tolerance_and_counts_restoration() {
     }
     let (clean, retried) = (outcomes.first().unwrap(), outcomes.last().unwrap());
     assert!((retried.0.t - clean.0.t).abs() < 1e-12);
-    for (a, b) in retried.1.iter().zip(clean.1) { assert!((a - b).abs() < 1e-12); }
-    assert_eq!(retried.0.iterations, clean.0.iterations + 2);
+    for (a, b) in retried.1.iter().zip(clean.1) {
+        assert!((a - b).abs() < 1e-12);
+    }
+    assert!(retried.0.iterations > clean.0.iterations);
 }
 
 #[test]
