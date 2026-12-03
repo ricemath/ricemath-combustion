@@ -70,26 +70,27 @@ export!(eval64, f64); export!(eval32, f32);
         if path.endswith(".rlib")
     )
     output = source.with_suffix(".so")
-    subprocess.run(
-        [
-            "/usr/bin/nice",
-            "-n",
-            "10",
-            "rustc",
-            "--edition=2021",
-            "--crate-type=cdylib",
-            str(source),
-            "--extern",
-            "ricemath_combustion=" + library,
-            "-L",
-            "dependency=" + str(Path(library).parent),
-            "-L",
-            dependency,
-            "-o",
-            str(output),
-        ],
-        check=True,
-    )
+    command = [
+        "env",
+        "nice",
+        "-n",
+        "10",
+        "rustc",
+        "--edition=2021",
+        "--crate-type=cdylib",
+        str(source),
+        "--extern",
+        "ricemath_combustion=" + library,
+        "-L",
+        "dependency=" + str(Path(library).parent),
+        "-L",
+        dependency,
+        "-o",
+        str(output),
+    ]
+    _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
+    if status:
+        pytest.fail("Rust species callback compilation failed")
     return ct.CDLL(str(output))
 
 
