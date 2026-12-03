@@ -3,3 +3,4 @@ Read the plan and repository rules, then inspect the existing package and tests.
 Preserve the ctypes API and test coverage while fixing typing and fitting the 400-line budget.
 Run focused Python validation and the repository gate; leave changes on disk for the launcher.
 Inspected the package; pyright now passes after declaring stub metadata and correcting the ctypes pointer annotation. Reducing table and test setup duplication to meet the line budget next.
+Focused pytest passed 179 cases before the ABI reduction. Filesystem ENOSPC briefly blocked commands and writes; access recovered and budget reduction continues.
