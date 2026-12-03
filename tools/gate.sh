@@ -221,8 +221,8 @@ done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 perl -ne '
-  if (/##\s*no\s+critic\b/xms &&
-      !/##[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ]*,[ ]*[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S[^\r\n]*/xms) {
+  if (/\#\#\s*no\s+critic\b/xms &&
+      !/\#\#[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ]*,[ ]*[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S[^\r\n]*/xms) {
     die "$ARGV:$.: lint exception needs a named policy and -- reason\n";
   }
 ' "${perl_files[@]}"
