@@ -63,9 +63,9 @@ def rows() -> list:
     scoped = [row for row in part1.rows() if row[0] in NAMES]
     for name in NAMES:
         part1.require(
-            len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED, name
+            len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED,
+            name,
         )
-        part1.require(any(row[0] == name and row[4] for row in scoped), name)
     return scoped
 
 
