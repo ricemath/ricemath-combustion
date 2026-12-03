@@ -1,0 +1,174 @@
+/** C error kinds; full core statuses also encode the C argument position. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2,
+  NO_SOLUTION: 3, NO_CONVERGENCE: 4, SINGULAR: 5, NULL_POINTER: 6,
+  PANIC: 7, UNKNOWN_ERROR: 8, BAD_CALL: 100 });
+
+/** A core failure or a malformed wrapper call. */
+export class CombustionError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}${reason ? `: ${reason}` : ''}`);
+    this.name = 'CombustionError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member, module name, and Rust argument names: the single method definition table.
+const members = [
+  ['equilibriumWorkLen', 'equilibrium_work_len', 'elements species'],
+  ['mixtureCpR', 'mixture_cp_r', 'thermo n t'],
+  ['mixtureHR', 'mixture_h_r', 'thermo n t'],
+  ['mixtureSR', 'mixture_s_r', 'thermo n t p_ratio'],
+  ['temperatureFromEnthalpy', 'temperature_from_enthalpy', 'thermo n h_r'],
+  ['temperatureFromEntropy', 'temperature_from_entropy', 'thermo n s_r p_ratio'],
+  ['equilibriumTp', 'equilibrium_tp', 'system t p_ratio options n work'],
+  ['equilibriumHp', 'equilibrium_hp', 'system h_r p_ratio options n work'],
+  ['equilibriumSp', 'equilibrium_sp', 'system s_r p_ratio options n work'],
+  ['solveDense', 'solve_dense', 'n a b'],
+  ['mixtureUR', 'mixture_u_r', 'thermo n t'],
+  ['flameTemperatureHp', 'flame_temperature_hp', 'thermo reactants t_reactants products'],
+  ['flameTemperatureUv', 'flame_temperature_uv', 'thermo reactants t_reactants products'],
+  ['explosionPressureRatio', 'explosion_pressure_ratio', 'reactants t_reactants products t_products'],
+  ['flameTemperatureHpLoss', 'flame_temperature_hp_loss', 'thermo reactants t_reactants products heat_loss_r'],
+  ['preheatTemperatureHp', 'preheat_temperature_hp', 'thermo reactants products t_flame'],
+  ['cjDetonation', 'cj_detonation', 'gamma q_rt'],
+  ['elementTotals', 'element_totals', 'formula n b'],
+  ['stoichiometricRatio', 'stoichiometric_ratio', 'valence fuel oxidizer'],
+  ['equivalenceRatio', 'equivalence_ratio', 'valence fuel oxidizer ratio'],
+  ['reactionHR', 'reaction_h_r', 'thermo nu t'],
+  ['reactionLnKp', 'reaction_ln_kp', 'thermo nu t'],
+  ['reactionSR', 'reaction_s_r', 'thermo nu t'],
+  ['reactionCpR', 'reaction_cp_r', 'thermo nu t'],
+  ['reactionLnKc', 'reaction_ln_kc', 'thermo nu t p_ref'],
+  ['arrheniusRate', 'arrhenius_rate', 'a b ea_r t'],
+  ['reverseRateConstant', 'reverse_rate_constant', 'kf ln_kc'],
+  ['rateOfProgress', 'rate_of_progress', 'kf kr conc nu'],
+  ['frozenGamma', 'frozen_gamma', 'thermo n t'],
+  ['frozenSoundSpeed', 'frozen_sound_speed', 'thermo n molar_mass t'],
+  ['rocketFrozen', 'rocket_frozen', 'thermo n molar_mass t_c pc_pe'],
+  ['characteristicVelocity', 'characteristic_velocity', 'gamma r_specific t_c'],
+  ['thrustCoefficient', 'thrust_coefficient', 'gamma pe_pc ambient_pc area_ratio'],
+  ['exhaustVelocity', 'exhaust_velocity', 'gamma r_specific t_c pe_pc'],
+  ['areaRatioFromMach', 'area_ratio_from_mach', 'gamma mach'],
+  ['pressureRatioFromMach', 'pressure_ratio_from_mach', 'gamma mach'],
+  ['machFromAreaRatio', 'mach_from_area_ratio', 'gamma area_ratio supersonic'],
+  ['normalShock', 'normal_shock', 'gamma mach'],
+  ['machFromShockPressureRatio', 'mach_from_shock_pressure_ratio', 'gamma p2_p1'],
+  ['rocketShifting', 'rocket_shifting', 'system molar_mass h_r pc_ratio pc_pe options n work'],
+];
+const rocket = 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum';
+/** @type {Record<string, string>} */
+const fields = { equilibrium_tp: 't n_total iterations', equilibrium_hp: 't n_total iterations',
+  equilibrium_sp: 't n_total iterations', rocket_frozen: rocket, rocket_shifting: rocket,
+  cj_detonation: 'mach p_ratio rho_ratio t_ratio', normal_shock: 'mach p_ratio rho_ratio t_ratio p0_ratio' };
+/** @param {string} reason @returns {never} */
+function bad(reason) { throw new CombustionError(STATUS.BAD_CALL, 'bad_call', '', reason); }
+/** @typedef {readonly number[] | Float64Array | Float32Array} Numbers */
+/** @typedef {{t_low: number, t_mid: number, t_high: number, low: Numbers, high: Numbers}} Species */
+/** @typedef {{thermo: readonly Species[], formula: Numbers, b: Numbers}} System */
+/** @typedef {{tol: number, max_iter: number}} Options */
+/** @typedef {number | boolean | Numbers | readonly Species[] | System | Options} Argument */
+/** @param {unknown} v @returns {v is Numbers} */
+function list(v) { return Array.isArray(v) || v instanceof Float32Array || v instanceof Float64Array; }
+/** @param {readonly Species[]} thermo @param {number[]} slots */
+function species(thermo, slots) {
+  slots.push(thermo.length);
+  for (const s of thermo) {
+    if (s.low.length !== 7 || s.high.length !== 7) bad('NASA7 requires seven coefficients per interval');
+    slots.push(s.t_low, s.t_mid, s.t_high, ...s.low, ...s.high);
+  }
+}
+/** Load caller-provided bytes or a compiled module; performs no I/O.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const exports = instance.exports;
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const invoke = (name, ...args) => /** @type {Function} */ (exports[`rm_combustion_wasm_${name}`])(...args);
+  /** @param {number} ptr @returns {string} */
+  const string = (ptr) => {
+    const bytes = new Uint8Array(memory.buffer);
+    let end = ptr;
+    while (bytes[end] !== 0 && end < bytes.length) end++;
+    return new TextDecoder().decode(bytes.subarray(ptr, end));
+  };
+  const version = string(invoke('version'));
+  const functionNames = Object.freeze(Array.from({ length: invoke('function_count') }, (_, i) => string(invoke('function_name', i))));
+  const numbers = new Map(functionNames.map((name, i) => [name, i]));
+  /** @param {number} status @returns {never} */
+  const fail = (status) => {
+    const ptr = invoke('error_ptr');
+    const input = string(ptr + 48), reason = string(ptr + 80);
+    const code = string(invoke('status_name', status));
+    throw new CombustionError(status, code, input, reason);
+  };
+  /** @param {string} precision */
+  const functions = (precision) => {
+    /** Call using the flat ABI record; returns a frozen copy of all result slots.
+     * @param {string} name @param {Numbers} args @returns {readonly number[]}
+     */
+    const call = (name, args) => {
+      const id = numbers.get(name);
+      if (id === undefined) bad(`unknown function: ${name}`);
+      if (!list(args) || args.length > 16777216) bad('invalid argument record');
+      const ptr = invoke('args', args.length);
+      if (!ptr) fail(STATUS.BAD_CALL);
+      new Float64Array(memory.buffer, ptr, args.length).set(args);
+      const status = invoke(precision, id);
+      if (status !== STATUS.OK) fail(status);
+      const result = invoke('result_ptr'), length = invoke('result_len');
+      return Object.freeze(Array.from(new Float64Array(memory.buffer, result, length)));
+    };
+    /** @type {Record<string, Function>} */
+    const api = { call };
+    for (const [member, name, arguments_] of members) {
+      const names = arguments_.split(' ');
+      /** @param {...Argument} args */
+      api[member] = (...args) => {
+        if (args.length !== names.length) bad(`wrong argument count: ${name}`);
+        /** @type {number[]} */
+        const slots = [];
+        names.forEach((key, i) => {
+          const value = args[i];
+          if (key === 'thermo') species(/** @type {readonly Species[]} */ (value), slots);
+          else if (key === 'system') {
+            const s = /** @type {System} */ (value);
+            species(s.thermo, slots);
+            slots.push(s.formula.length, ...s.formula, s.b.length, ...s.b);
+          } else if (key === 'options') {
+            const o = /** @type {Options} */ (value);
+            slots.push(o.tol, o.max_iter);
+          } else if (list(value)) {
+            if (i !== names.length - 1) slots.push(value.length);
+            for (const v of value) slots.push(v);
+          } else if (typeof value === 'boolean') slots.push(value ? 1 : 0);
+          else if (typeof value === 'number') slots.push(value);
+          else bad(`invalid argument: ${key}`);
+        });
+        const values = call(name, slots);
+        const keys = fields[name]?.split(' ');
+        /** @type {Record<string, number | readonly number[]>} */
+        const result = {};
+        let offset = 0;
+        if (keys) for (const key of keys) result[key] = values[offset++];
+        const outputs = name === 'solve_dense' ? ['a', 'b'] : name === 'element_totals' ? ['b'] :
+          name.startsWith('equilibrium_') && name !== 'equilibrium_work_len' || name === 'rocket_shifting' ? ['n', 'work'] : [];
+        for (const key of outputs) {
+          const length = /** @type {Numbers} */ (args[names.indexOf(key)]).length;
+          result[key] = Object.freeze(values.slice(offset, offset + length));
+          offset += length;
+        }
+        return keys || outputs.length ? Object.freeze(result) : values[0];
+      };
+    }
+    return Object.freeze(api);
+  };
+  return Object.freeze({ version, exports, functionNames, f64: functions('call'), f32: functions('call_f32') });
+}
