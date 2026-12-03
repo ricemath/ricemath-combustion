@@ -154,6 +154,7 @@ used. The owner then decides on a new generator run.
 | EQUILIBRIUM-HP-SP | `equilibrium_hs`: `equilibrium_hp`, `equilibrium_sp` | EQUILIBRIUM-TP |
 | ROCKET-SHIFTING-EQUILIBRIUM | `rocket_shifting`: `rocket_shifting` | EQUILIBRIUM-HP-SP, ROCKET-FROZEN |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
+| C-LIBRARY-1 to -8 | C library (83 functions), header, error details, replay and thread tests, document and example | release 0.1 |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 
 Each function row edits only its own module file and spec file and creates its own test file, so

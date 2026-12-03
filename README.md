@@ -178,6 +178,11 @@ Worst agreement is the maximum fixture error divided by `u * scale`, shown as f6
 | `rocket_frozen` | Frozen rocket performance | Common species temperature range; positive chamber pressure ratio | 0.047 / 0.143 |
 | `rocket_shifting` | Shifting-equilibrium rocket performance | Equilibrium chamber and expansion states in common species range | 0.421 / 0.647 |
 
+## C library
+
+The unpublished `capi/` library exports 83 C functions, including paired `double` and `float` computations.
+See [docs/c-api.md](docs/c-api.md) for building, linking, function contracts and a gate-checked example.
+
 ## Citations and licence
 
 The [specs](spec/) record every method citation below as `read: none`, `locator: missing`:
