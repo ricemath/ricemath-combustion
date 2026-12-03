@@ -622,17 +622,48 @@ impl<T> From<[T; 5]> for RmCombustionShock<T> {
         }
     }
 }
-unsafe fn mach_area<T: Float>(gamma: T, area_ratio: T, supersonic: i32, out: *mut T) -> Result<(), Error> {
+unsafe fn mach_area<T: Float>(
+    gamma: T,
+    area_ratio: T,
+    supersonic: i32,
+    out: *mut T,
+) -> Result<(), Error> {
     let branch = match supersonic {
         0 => false,
         1 => true,
-        _ => return Err(Error::InvalidInput { name: "supersonic", reason: "must be 0 or 1" }),
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "supersonic",
+                reason: "must be 0 or 1",
+            });
+        }
     };
     // SAFETY: checked non-null output, writable and disjoint by contract.
-    unsafe { store(ricemath_combustion::rocket_gamma::mach_from_area_ratio(gamma, area_ratio, branch), out) }
+    unsafe {
+        store(
+            ricemath_combustion::rocket_gamma::mach_from_area_ratio(gamma, area_ratio, branch),
+            out,
+        )
+    }
 }
-#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a result output")]
-unsafe fn shifting<T: Float>(system: RmCombustionSystem<T>, molar_mass: *const T, molar_mass_len: usize, h_r: T, pc_ratio: T, pc_pe: T, options: RmCombustionOptions<T>, n: *mut T, n_len: usize, work: *mut T, work_len: usize, out: *mut RmCombustionRocket<T>) -> Result<(), Error> {
+#[expect(
+    clippy::too_many_arguments,
+    reason = "C ABI requires separate pointer/length pairs and a result output"
+)]
+unsafe fn shifting<T: Float>(
+    system: RmCombustionSystem<T>,
+    molar_mass: *const T,
+    molar_mass_len: usize,
+    h_r: T,
+    pc_ratio: T,
+    pc_pe: T,
+    options: RmCombustionOptions<T>,
+    n: *mut T,
+    n_len: usize,
+    work: *mut T,
+    work_len: usize,
+    out: *mut RmCombustionRocket<T>,
+) -> Result<(), Error> {
     // SAFETY: checked descriptor buffer with caller-guaranteed length.
     let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
     // SAFETY: checked formula pointer with caller-guaranteed length.
@@ -650,7 +681,14 @@ unsafe fn shifting<T: Float>(system: RmCombustionSystem<T>, molar_mass: *const T
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work, work_len) };
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { store(ricemath_combustion::rocket_shifting::rocket_shifting(&system, molar_mass, h_r, pc_ratio, pc_pe, &opts, n, work), out) }
+    unsafe {
+        store(
+            ricemath_combustion::rocket_shifting::rocket_shifting(
+                &system, molar_mass, h_r, pc_ratio, pc_pe, &opts, n, work,
+            ),
+            out,
+        )
+    }
 }
 export!("Frozen specific-heat ratio of a mixture.", rm_combustion_frozen_gamma, rm_combustion_frozen_gamma_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_gamma, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
 export!("Frozen sound speed of a mixture.", rm_combustion_frozen_sound_speed, rm_combustion_frozen_sound_speed_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_sound_speed, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t)), out));
@@ -1203,8 +1241,42 @@ mod tests {
             }
         };
     }
-    rocket_tests!(rocket_f64, f64, "../../tests/fixtures/cases.tsv", "../../tests/data/normalshock.tsv",rm_combustion_frozen_gamma, rm_combustion_frozen_sound_speed, rm_combustion_rocket_frozen, rm_combustion_characteristic_velocity, rm_combustion_thrust_coefficient, rm_combustion_exhaust_velocity, rm_combustion_area_ratio_from_mach, rm_combustion_pressure_ratio_from_mach, rm_combustion_mach_from_area_ratio, rm_combustion_normal_shock, rm_combustion_mach_from_shock_pressure_ratio, rm_combustion_rocket_shifting);
-    rocket_tests!(rocket_f32, f32, "../../tests/fixtures/cases_f32.tsv", "../../tests/data/normalshock_f32.tsv",rm_combustion_frozen_gamma_f32, rm_combustion_frozen_sound_speed_f32, rm_combustion_rocket_frozen_f32, rm_combustion_characteristic_velocity_f32, rm_combustion_thrust_coefficient_f32, rm_combustion_exhaust_velocity_f32, rm_combustion_area_ratio_from_mach_f32, rm_combustion_pressure_ratio_from_mach_f32, rm_combustion_mach_from_area_ratio_f32, rm_combustion_normal_shock_f32, rm_combustion_mach_from_shock_pressure_ratio_f32, rm_combustion_rocket_shifting_f32);
+    rocket_tests!(
+        rocket_f64,
+        f64,
+        "../../tests/fixtures/cases.tsv",
+        "../../tests/data/normalshock.tsv",
+        rm_combustion_frozen_gamma,
+        rm_combustion_frozen_sound_speed,
+        rm_combustion_rocket_frozen,
+        rm_combustion_characteristic_velocity,
+        rm_combustion_thrust_coefficient,
+        rm_combustion_exhaust_velocity,
+        rm_combustion_area_ratio_from_mach,
+        rm_combustion_pressure_ratio_from_mach,
+        rm_combustion_mach_from_area_ratio,
+        rm_combustion_normal_shock,
+        rm_combustion_mach_from_shock_pressure_ratio,
+        rm_combustion_rocket_shifting
+    );
+    rocket_tests!(
+        rocket_f32,
+        f32,
+        "../../tests/fixtures/cases_f32.tsv",
+        "../../tests/data/normalshock_f32.tsv",
+        rm_combustion_frozen_gamma_f32,
+        rm_combustion_frozen_sound_speed_f32,
+        rm_combustion_rocket_frozen_f32,
+        rm_combustion_characteristic_velocity_f32,
+        rm_combustion_thrust_coefficient_f32,
+        rm_combustion_exhaust_velocity_f32,
+        rm_combustion_area_ratio_from_mach_f32,
+        rm_combustion_pressure_ratio_from_mach_f32,
+        rm_combustion_mach_from_area_ratio_f32,
+        rm_combustion_normal_shock_f32,
+        rm_combustion_mach_from_shock_pressure_ratio_f32,
+        rm_combustion_rocket_shifting_f32
+    );
     #[rustfmt::skip]
     #[test]
     fn detail_layout() {
