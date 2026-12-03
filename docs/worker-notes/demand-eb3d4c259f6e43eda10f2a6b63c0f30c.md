@@ -28,3 +28,4 @@ Finalized original-list counts: 23 killed and 12 equivalent; all five former tim
 - 2026-12-03T11:54:31Z launcher: no commit for 60 s; 1154 s elapsed. Files changed so far: docs/mutants/2-equilibrium-tp-thermo.md, docs/worker-notes/demand-eb3d4c259f6e43eda10f2a6b63c0f30c.md, src/rocket_frozen.rs, tests/mutants_2_equilibrium_tp_thermo.rs.
 Broad replay running against the finalized tests; changes remain below 400 lines and production source remains unchanged.
 Final broad baseline passes (21 s build, 23 s tests); original 40 cases already accounted for. Awaiting broad survivors.
+- 2026-12-03T11:56:03Z launcher: no commit for 60 s; 1247 s elapsed. Files changed so far: docs/mutants/2-equilibrium-tp-thermo.md, docs/worker-notes/demand-eb3d4c259f6e43eda10f2a6b63c0f30c.md, src/rocket_frozen.rs, tests/mutants_2_equilibrium_tp_thermo.rs.
