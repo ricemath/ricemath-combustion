@@ -4,23 +4,20 @@
 
 `python/ricemath_combustion` is a local, unpublished package. There is no wheel.
 It uses the standard library only at runtime; the repository checks use pytest
-and ruff when installed. No species database is bundled: callers supply their
-thermodynamic coefficients or callbacks.
+and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
 ## Why ctypes
 
 ctypes calls the existing C ABI without a Python extension build or another
 numerical implementation. Both precisions use the Rust core and its libm math.
-Python owns the argument buffers and each call's error detail structure.
-See [the C interface](c-api.md) for units, input checks and the ABI contract.
+Python owns the argument buffers and each call's error detail structure. See [the C interface](c-api.md) for units, input checks and the ABI contract.
 
 ## Setup
 
 From the repository root, build the shared C library offline:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-combustion-capi
-PYTHONPATH=python python3 python/examples/example.py
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-combustion-capi PYTHONPATH=python python3 python/examples/example.py
 ```
 
 Set `PYTHONPATH=python` to import the local package. The loader defaults to
@@ -35,14 +32,12 @@ A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
 Every computation in `__all__` appears below. Unsuffixed functions use binary64;
 `_f32` functions round inputs to binary32 and return Python floats. Argument names and order follow the C table, with pointer
 lengths, `out` and `detail` omitted. The one renamed argument is `ambient_pc`
-(C: `pa_pc`). Functions accept positional or named arguments. Integer counts
-and the `supersonic` flag take integers.
+(C: `pa_pc`). Functions accept positional or named arguments. Integer counts and the `supersonic` flag take integers.
 
 Input sequences are copied into native buffers. Writable arguments must support
 slice assignment: `solve_dense` updates `a` and `b`, `element_totals` updates
 `b`, and equilibrium functions and `rocket_shifting` update `n` and `work`.
-These updates also occur when the native call returns an error. Allocate each
-workspace using `equilibrium_work_len(elements, species)`.
+These updates also occur when the native call returns an error. Allocate each workspace using `equilibrium_work_len(elements, species)`.
 
 For species, options and systems, the current low-level interface accepts ctypes
 records from `ricemath_combustion._native.TYPES`: use key `""` for binary64 or
@@ -51,10 +46,8 @@ records from `ricemath_combustion._native.TYPES`: use key `""` for binary64 or
 `"f"` is the callback type. These are internal ABI mirrors, not stable public
 constructors. `Thermo(ctx, t_low, t_high, eval)` calls
 `eval(ctx, kind, t)`; `ThermoKind` supplies `CP_R`, `H_RT`, `S_R`, `G_RT`.
-The callback returns the corresponding dimensionless species property.
-A System holds thermo, formula and element-total pointers with their lengths.
-Keep callbacks, records and their backing buffers alive until the call returns;
-callbacks must return valid values without raising Python exceptions.
+The callback returns the corresponding dimensionless species property. A System holds thermo, formula and element-total pointers with their lengths.
+Keep callbacks, records and their backing buffers alive until the call returns; callbacks must return valid values without raising Python exceptions.
 
 | Python function | C function | Result and mutations |
 |---|---|---|
@@ -149,8 +142,7 @@ Result dataclasses are immutable and shared by both precisions:
 | `Shock` | `mach`, `p_ratio`, `rho_ratio`, `t_ratio`, `p0_ratio` |
 
 All native failures derive from `CombustionError`. The classes are available on
-the package alongside the result dataclasses and `ThermoKind`, although these
-names are not part of the computation-only `__all__` list.
+the package alongside the result dataclasses and `ThermoKind`, although these names are not part of the computation-only `__all__` list.
 
 | Kind | Error class | Additional base |
 |---|---|---|
@@ -175,8 +167,7 @@ Argument binding or conversion can also raise Python exceptions before entering 
 The C library has no process or thread error state. Each Python invocation
 creates its own detail structure and native buffers. ctypes releases the Python
 lock during C calls; Python species callbacks acquire it while they execute.
-Use separate writable sequences and workspaces for concurrent calls. Keep any
-callback state safe for concurrent use.
+Use separate writable sequences and workspaces for concurrent calls. Keep any callback state safe for concurrent use.
 
 `python/tests/test_threads.py::test_threads_equal_serial_bits` uses
 `ThreadPoolExecutor(max_workers=8)` to run every `R` record in
@@ -194,24 +185,18 @@ name with the native Rust results for binary64 and binary32, using packed binary
 representations. Inputs and synthetic species come from the existing generated
 fixtures; no reference values are hand-entered. Python callbacks must supply the
 same species values to preserve this property; arbitrary Python math need not
-produce libm-identical bits. This is a bit comparison with the same core, not an
-independent numerical validation route.
+produce libm-identical bits. This is a bit comparison with the same core, not an independent numerical validation route.
 
 ## Example
 
 [`python/examples/example.py`](../python/examples/example.py) imports only
 `sys` and the package. It prints the same computations and deliberate invalid
-gamma diagnostic as the C example, using 15 significant digits for binary64,
-6 for binary32 and decimal integers. Run it with the setup command above.
+gamma diagnostic as the C example, using 15 significant digits for binary64, 6 for binary32 and decimal integers. Run it with the setup command above.
 `python/tests/test_example.py` executes it in a subprocess and compares stdout
 with this nonempty block and the C guide block; it also checks API table coverage.
 
 <!-- expected output of python/examples/example.py -->
 ```text
-solve_dense = 3, 2
-equilibrium_work_len = 10
-explosion_pressure_ratio = 5.33333333333333
-characteristic_velocity = 1355.13104901334
-arrhenius_rate_f32 = 8.10358e+06
-error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
+solve_dense = 3, 2 equilibrium_work_len = 10 explosion_pressure_ratio = 5.33333333333333 characteristic_velocity = 1355.13104901334
+arrhenius_rate_f32 = 8.10358e+06 error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
 ```
