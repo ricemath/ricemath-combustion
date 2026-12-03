@@ -9,3 +9,4 @@ Running the full gate again, then the required field-order mutation and missing-
 Clang now passes; cppcheck required const arrays after the split. Added const where buffers are read-only; cppcheck passes.
 Full gate is running again; no production library or generated-header changes are needed.
 Confirmed smoke calls all 83 exported declarations; source stays below 400 lines. Gate has passed C lint and is building/running Rust tests.
+Full gate passed all workspace Rust tests, including 53 C API tests; no_std tests are now running.
