@@ -1,3 +1,5 @@
 Check existing mutation coverage and preserve all production code.
 Add tests only within the authorized modules and integration test.
 Record equivalent mutants and timeout loop bounds; run focused tests and gate.
+Existing tests already cover most listed mutants; mutation tool available, full selected-file run started after creating its output parent.
+Mutation baseline failed at libm linking with a linker bus error; checking disk and focused compilation before retry.
