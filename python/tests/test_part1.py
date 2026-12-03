@@ -5,7 +5,6 @@
 import ast
 import ctypes as ct
 import inspect
-import json
 import os
 import struct
 import subprocess
@@ -25,36 +24,13 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
-    build = subprocess.run(
-        [
-            "/usr/bin/env",
-            *[
-                "nice",
-                "-n",
-                "10",
-                "cargo",
-                "build",
-                "--offline",
-                "--locked",
-                "-j",
-                "2",
-                "--message-format=json",
-            ],
-        ],
-        capture_output=True,
-        text=True,
+    subprocess.run(
+        ["/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2"],
         check=True,
+        capture_output=True,
     )
-    libraries = {
-        item["target"]["name"]: path
-        for item in map(json.loads, build.stdout.splitlines())
-        if item.get("reason") == "compiler-artifact"
-        for path in item["filenames"]
-        if path.endswith(".rlib")
-    }
-    library = libraries["ricemath_combustion"]
+    library = ROOT / "target/debug/libricemath_combustion.rlib"
     source = ROOT / "target/python/species.rs"
-    source.parent.mkdir(parents=True, exist_ok=True)
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
 macro_rules! export { ($name:ident, $t:ty) => {
 #[no_mangle]
@@ -69,15 +45,21 @@ export!(eval64, f64); export!(eval32, f32);
 """)
     output = source.with_suffix(".so")
     command = [
-        *["env", "nice", "-n", "10", "rustc", "--edition=2021", "--crate-type=cdylib"],
+        "env",
+        "nice",
+        "-n",
+        "10",
+        "rustc",
         str(source),
+        "--edition=2021",
+        "--crate-type=cdylib",
         "--extern",
-        "ricemath_combustion=" + library,
+        "ricemath_combustion=" + str(library),
+        "-L",
+        "dependency=" + str(library.parent / "deps"),
         "-o",
         str(output),
     ]
-    for path in (library, libraries["libm"]):
-        command.extend(("-L", "dependency=" + str(Path(path).parent)))
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, dict(os.environ)), 0)
     if status:
         pytest.fail("Rust species callback compilation failed")
@@ -110,14 +92,9 @@ def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict
             value = thermo
             if key == "system":
                 formula, totals = listed(), listed()
-                value = types["y"](
-                    (types["t"]._type_ * len(thermo))(*thermo),
-                    len(thermo),
-                    (types["s"] * len(formula))(*formula),
-                    len(formula),
-                    (types["s"] * len(totals))(*totals),
-                    len(totals),
-                )
+                buffers = [(types["t"]._type_ * len(thermo))(*thermo)]
+                buffers += [(types["s"] * len(v))(*v) for v in (formula, totals)]
+                value = types["y"](*(part for v in buffers for part in (v, len(v))))
         elif key == "options":
             value = types["o"](take(1)[0], int(take(1)[0]))
         elif key in {"a", "n", "reactants", "products", "b", "work"} and not (
@@ -182,10 +159,10 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
         error = caught.value
         code, detail = captured[0]
         position = (code >> 8) - 1 if code >> 8 else None
-        if (error.status, error.reason, error.position) != (code, detail.reason.decode(), position):
-            pytest.fail("diagnostic mismatch")
-        if error.kind != status or error.name != ("" if field == "-" else field):
-            pytest.fail(f"{label}: {error}")
+        expected = (code, detail.reason.decode(), position, status, "" if field == "-" else field)
+        actual = (error.status, error.reason, error.position, error.kind, error.name)
+        if actual != expected:
+            pytest.fail(f"{label}: {actual} != {expected}")
         return
     value = getattr(api, name)(**arguments)
     values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
@@ -214,9 +191,7 @@ def test_package_contract() -> None:
             pytest.fail(name)
     for name in api.__all__:
         function = getattr(api, name)
-        if not function.__doc__ or function.__signature__ != inspect.signature(function):
-            pytest.fail(name)
-        if signatures[name] != list(inspect.signature(function).parameters):
+        if not function.__doc__ or signatures[name] != list(function.__signature__.parameters):
             pytest.fail(name)
     if f'version = "{api.__version__}"' not in (ROOT / "Cargo.toml").read_text():
         pytest.fail("version mismatch")
