@@ -2,7 +2,6 @@
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2,
   NO_SOLUTION: 3, NO_CONVERGENCE: 4, SINGULAR: 5, NULL_POINTER: 6,
   PANIC: 7, UNKNOWN_ERROR: 8, BAD_CALL: 100 });
-
 /** A core failure or a malformed wrapper call. */
 export class CombustionError extends Error {
   /** @param {number} status @param {string} code @param {string} input @param {string} reason */
@@ -15,7 +14,6 @@ export class CombustionError extends Error {
     this.reason = reason;
   }
 }
-
 // Member, module name, and Rust argument names: the single method definition table.
 const members = [
   ['equilibriumWorkLen', 'equilibrium_work_len', 'elements species'],

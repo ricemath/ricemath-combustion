@@ -58,7 +58,6 @@ Zero is success. Core errors use the C code, including its C parameter position 
 
 ## JavaScript wrapper
 `wasm/js/combustion.js` exports `STATUS` (frozen C error kinds and `BAD_CALL: 100`), `CombustionError`, and async `load(source)`. No imports, network access, or dependencies are required. Node 22 and browsers supply WebAssembly and TextDecoder. `load` accepts an ArrayBuffer, an ArrayBuffer view (including its offset and length), or a WebAssembly.Module. It creates a separate instance and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`. `exports` gives access to the raw module exports. Function numbers are resolved from the module's names when loaded.
-
 Both precision objects have the following positional methods, generated from one table. Arguments retain the Rust names and order. `Numbers` means an array of numbers, Float32Array, or Float64Array. `thermo` is an array of NASA7 objects `{t_low, t_mid, t_high, low, high}`; `low` and `high` each contain seven coefficients. `system` is `{thermo, formula, b}` and `options` is `{tol, max_iter}`. Supply every argument; no numerical defaults are computed.
 
 | Member | Module function | Arguments |
@@ -103,9 +102,7 @@ Both precision objects have the following positional methods, generated from one
 | `normalShock` | `normal_shock` | `gamma, mach` |
 | `machFromShockPressureRatio` | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` |
 | `rocketShifting` | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` |
-
 `call(name, args)` accepts a flat ABI record as Numbers and returns a frozen array of all result slots. Unknown names throw status 100 before calling any export. Named methods return numbers for scalar results, or frozen objects with the result field names listed above. `solveDense` returns `{a, b}` and `elementTotals` returns `{b}`. Equilibrium results and `rocketShifting` include returned `n` and `work` arrays. Arrays are frozen copies; input arrays are unchanged. All memory views are made after export calls to handle memory growth. Both precisions use JavaScript numbers; the f32 core rounds floating inputs inside the module.
-
 `CombustionError extends Error` has `status` (the full C return code), `code` (the module's status name such as `invalid_input`), `input` (the detail field), and `reason`. Compare `error.status & 255` with `STATUS` for core error kinds; `BAD_CALL` is exactly 100. The hand-written `combustion.d.ts` declares all methods and exports result types. The private ES-module package is named `@ricemath/combustion`; nothing is published.
 
 ```js
@@ -117,7 +114,6 @@ console.log(m.f32.normalShock(1.4, 2).p_ratio);
 try { m.f64.areaRatioFromMach(1, 2); }
 catch (error) { if (error instanceof CombustionError) console.log(error.code, error.input); }
 ```
-
 ### Wrapper validation
 After the build command above, run from the repository root. These Node scenarios prove core results, C diagnostics, unknown names, declaration parity, and memory refresh without adding a test dependency. Part 3 will add fixture replay to the gate.
 
