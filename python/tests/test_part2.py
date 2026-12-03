@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay reaction and rocket calls against native Rust result bits."""
 
@@ -53,7 +54,7 @@ def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict
             if kind == "i":
                 value = int(value)
         arguments["ambient_pc" if key == "pa_pc" else key] = value
-    assert not values
+    part1.require(not values, name)
     return arguments
 
 
@@ -61,8 +62,10 @@ def rows() -> list:
     """Require at least two distinct valid Rust inputs for all 46 new entry points."""
     scoped = [row for row in part1.rows() if row[0] in NAMES]
     for name in NAMES:
-        assert len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= 2, name
-        assert any(row[0] == name and row[4] for row in scoped), name
+        part1.require(
+            len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED, name
+        )
+        part1.require(any(row[0] == name and row[4] for row in scoped), name)
     return scoped
 
 
@@ -89,18 +92,14 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
         error = caught.value
         code, detail = captured[0]
         position = (code >> 8) - 1 if code >> 8 else None
-        assert (error.status, error.name, error.reason, error.position) == (
-            code,
-            "" if field == "-" else field,
-            detail.reason.decode(),
-            position,
-        ), label
-        assert error.name == detail.field.decode(), label
-        assert error.kind_name == native.LIB.rm_combustion_error_kind_name(code).decode()
+        expected = (code, "" if field == "-" else field, detail.reason.decode(), position)
+        part1.require((error.status, error.name, error.reason, error.position) == expected, label)
+        part1.require(error.name == detail.field.decode(), label)
+        part1.require(error.kind_name == native.LIB.rm_combustion_error_kind_name(code).decode())
         return
     value = getattr(api, name)(**arguments)
     if name.startswith("element_totals"):
-        assert value is None
+        part1.require(value is None)
         values = arguments["b"]
     else:
         values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
@@ -109,12 +108,12 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
     # Hex patterns are from one Rust core run; f32 values are rounded with struct.pack("<f", v).
     if types["s"] == ct.c_float:
         values = [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
-    assert ",".join(struct.pack(">d", float(v)).hex() for v in values) == result, label
+    part1.require(",".join(struct.pack(">d", float(v)).hex() for v in values) == result, label)
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_exports(name: str) -> None:
     """Given the package, when inspected, then every new callable is publicly exported."""
-    assert name in api.__all__
-    assert callable(getattr(api, name))
-    assert inspect.signature(getattr(api, name)).parameters
+    part1.require(name in api.__all__)
+    part1.require(callable(getattr(api, name)))
+    part1.require(inspect.signature(getattr(api, name)).parameters)
