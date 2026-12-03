@@ -18,3 +18,4 @@ Both Rust feature modes and the microcontroller no_std build passed; the gate re
 The full gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerun with writable XDG, Go-build and golangci-lint caches under target/python/cache; no repository configuration changed.
 The writable-cache gate rerun continues through core regression tests; focused Python checks and formatting remain green. The final report will explicitly retain the unmet 400-line constraint.
 The gate has reached Go checks with fresh writable caches after Rust tests, documentation, and the microcontroller build passed. No additional implementation changes are pending beyond satisfying the line cap.
+Go staticcheck and golangci-lint passed with zero issues; the gate is running Go race tests and benchmarks before C, WebAssembly and Python validation.
