@@ -142,7 +142,7 @@ my @layouts = (
     'Shock T:mach T:p_ratio T:rho_ratio T:t_ratio T:p0_ratio',
 );
 for my $layout (@layouts) {
-    my ( $name, @fields ) = split / /xms, $layout;
+    my ( $name, @fields ) = split /\s+/xms, $layout;
     for my $suffix ( $name eq 'Detail' ? ('') : ( '', '_f32' ) ) {
         my @parts  = map { split /:/xms } @fields;
         my $source = join ', ',
