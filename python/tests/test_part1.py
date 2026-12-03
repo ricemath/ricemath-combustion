@@ -59,7 +59,7 @@ pub extern "C" fn $name(kind:i32,t:$t,lo:$t,mid:$t,hi:$t,
     output = source.with_suffix(".so")
     flags = ["--edition=2021", "--crate-type=cdylib", "-o", str(output)]
     flags += [
-        "--extern=ricemath_combustion=" + str(ROOT / "target/debug/libricemath_combustion.rlib")
+        "--extern=ricemath_combustion=" + str(ROOT / "target/debug/libricemath_combustion.rlib"),
     ]
     run("rustc", [str(source), *flags, *("-Ldependency=" + str(p.parent) for p in libraries)])
     return ct.CDLL(str(output))

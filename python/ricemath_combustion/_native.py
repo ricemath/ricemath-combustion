@@ -3,6 +3,7 @@
 
 import ctypes as ct
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -23,46 +24,6 @@ def load() -> ct.CDLL:
     return ct.CDLL(str(selected.resolve()))
 
 
-LAYOUTS = """equilibrium_work_len elements:z species:z out:c
-mixture_cp_r thermo:t n:p t:s out:b
-mixture_h_r thermo:t n:p t:s out:b
-mixture_s_r thermo:t n:p t:s p_ratio:s out:b
-temperature_from_enthalpy thermo:t n:p h_r:s out:b
-temperature_from_entropy thermo:t n:p s_r:s p_ratio:s out:b
-equilibrium_tp system:y t:s p_ratio:s options:o n:b work:b out:e
-equilibrium_hp system:y h_r:s p_ratio:s options:o n:b work:b out:e
-equilibrium_sp system:y s_r:s p_ratio:s options:o n:b work:b out:e
-solve_dense n:z a:b b:b
-mixture_u_r thermo:t n:p t:s out:b
-flame_temperature_hp thermo:t reactants:p t_reactants:s products:p out:b
-flame_temperature_uv thermo:t reactants:p t_reactants:s products:p out:b
-explosion_pressure_ratio reactants:p t_reactants:s products:p t_products:s out:b
-flame_temperature_hp_loss thermo:t reactants:p t_reactants:s products:p heat_loss_r:s out:b
-preheat_temperature_hp thermo:t reactants:p products:p t_flame:s out:b
-cj_detonation gamma:s q_rt:s out:d
-element_totals formula:p n:p b:b
-stoichiometric_ratio valence:p fuel:p oxidizer:p out:b
-equivalence_ratio valence:p fuel:p oxidizer:p ratio:s out:b
-reaction_h_r thermo:t nu:p t:s out:b
-reaction_ln_kp thermo:t nu:p t:s out:b
-reaction_s_r thermo:t nu:p t:s out:b
-reaction_cp_r thermo:t nu:p t:s out:b
-reaction_ln_kc thermo:t nu:p t:s p_ref:s out:b
-arrhenius_rate a:s b:s ea_r:s t:s out:b
-reverse_rate_constant kf:s ln_kc:s out:b
-rate_of_progress kf:s kr:s conc:p nu:p out:b
-frozen_gamma thermo:t n:p t:s out:b
-frozen_sound_speed thermo:t n:p molar_mass:p t:s out:b
-rocket_frozen thermo:t n:p molar_mass:p t_c:s pc_pe:s out:r
-characteristic_velocity gamma:s r_specific:s t_c:s out:b
-thrust_coefficient gamma:s pe_pc:s pa_pc:s area_ratio:s out:b
-exhaust_velocity gamma:s r_specific:s t_c:s pe_pc:s out:b
-area_ratio_from_mach gamma:s mach:s out:b
-pressure_ratio_from_mach gamma:s mach:s out:b
-mach_from_area_ratio gamma:s area_ratio:s supersonic:i out:b
-normal_shock gamma:s mach:s out:h
-mach_from_shock_pressure_ratio gamma:s p2_p1:s out:b
-rocket_shifting system:y molar_mass:p h_r:s pc_ratio:s pc_pe:s options:o n:b work:b out:r"""
 STRUCTS = """t Thermo ctx:v t_low:s t_high:s eval:f
 o Options tol:s max_iter:u
 e Equilibrium t:s n_total:s iterations:u
@@ -92,34 +53,43 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
             types[key] = ct.POINTER(types[key])
     types["c"] = ct.POINTER(ct.c_size_t)
     TYPES[suffix] = types
-    for row in LAYOUTS.splitlines():
-        name, *fields = row.split()
-        params = []
-        for key, kind in (p.split(":") for p in fields):
-            params.append((key, kind))
-            if kind in {"t", "p", "b"} and key != "out":
-                params.append((key + "_len", "z"))
-        arguments = [
-            ct.POINTER(types[kind]) if key == "out" and kind not in {"p", "b", "c"} else types[kind]
-            for key, kind in params
-        ]
-        PROTOTYPES[name + suffix] = (params, [*arguments, ct.POINTER(TYPES[""]["detail"])])
 DETAIL = TYPES[""]["detail"]
-PROTOTYPES = {
-    name + suffix: PROTOTYPES[name + suffix]
-    for row in LAYOUTS.splitlines()
-    for name in [row.split()[0]]
-    for suffix in ("", "_f32")
-}
 LIB = load()
-for name, (_, arguments) in PROTOTYPES.items():
-    function = getattr(LIB, "rm_combustion_" + name)
-    function.argtypes, function.restype = arguments, ct.c_int32
-for name, arguments, result in (
-    ("error_kind", [ct.c_int32], ct.c_int32),
-    ("error_kind_name", [ct.c_int32], ct.c_char_p),
-    ("version", [], ct.c_char_p),
+# The generated header is the canonical ordered ABI table in this repository package.
+HEADER = Path(__file__).resolve().parents[2] / "capi/include/ricemath_combustion.h"
+C_TYPES = {"int32_t": ct.c_int32, "const char *": ct.c_char_p, "size_t *": ct.POINTER(ct.c_size_t)}
+for suffix, types in TYPES.items():
+    scalar = "float" if suffix else "double"
+    C_TYPES.update({scalar: types["s"], f"const {scalar} *": types["p"], f"{scalar} *": types["b"]})
+    for key in "tyoedrh":
+        kind = types[key]
+        name = kind._type_.__name__ if key == "t" else kind.__name__
+        name = "RmCombustion" + name
+        C_TYPES[("const " if key in "ty" else "") + name + " *"] = (
+            kind if key == "t" else ct.POINTER(kind)
+        )
+for result, name, args in re.findall(
+    r"^(.+?) (rm_combustion_\w+)\((.*?)\);", HEADER.read_text(), re.MULTILINE
 ):
-    function = getattr(LIB, "rm_combustion_" + name)
-    function.argtypes, function.restype = arguments, result
-    PROTOTYPES[name] = ([], arguments)
+    params, arguments = [], []
+    for declaration in args.split(", ") if args != "void" else ():
+        match = re.fullmatch(r"(.+?)(\w+)$", declaration)
+        ctype, key = match.groups()
+        ctype = ctype.strip()
+        arguments.append(ct.POINTER(DETAIL) if key == "detail" else C_TYPES[ctype])
+        kind = {"thermo": "t", "system": "y", "options": "o"}.get(key, "s")
+        if ctype.endswith("*") and ctype.removeprefix("const ").split()[0] in {"float", "double"}:
+            kind = "p" if ctype.startswith("const") else "b"
+        if key == "out":
+            kind = next(
+                (
+                    k
+                    for k in "edrh"
+                    if arguments[-1] in (ct.POINTER(TYPES[""][k]), ct.POINTER(TYPES["_f32"][k]))
+                ),
+                "c" if ctype == "size_t *" else "b",
+            )
+        params.append((key, kind))
+    function = getattr(LIB, name)
+    function.argtypes, function.restype = arguments, C_TYPES[result]
+    PROTOTYPES[name.removeprefix("rm_combustion_")] = (params[:-1], arguments)
