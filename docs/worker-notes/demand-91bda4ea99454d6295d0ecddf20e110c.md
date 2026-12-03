@@ -16,3 +16,4 @@ Gate passed Rust/C checks but staticcheck could not write its default cache outs
 Missing-cc smoke-step check: forced compiler lookup failure; the unchanged gate step printed SKIPPED: cc is not installed and reached GATE GREEN.
 Verified the missing-cc smoke step prints SKIPPED and exits successfully; full gate with a writable lint cache remains in progress.
 Gate passed Go staticcheck and golangci-lint (0 issues); Go race tests and benchmarks are running.
+Go race tests and benchmarks passed; gate is completing cross-platform builds before the final C library checks.
