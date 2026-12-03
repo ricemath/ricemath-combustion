@@ -10,3 +10,5 @@ Removed the experimental header-dependent loader and retained the original ABI t
 Expanded replay passes: 1103 tests in 3.15 seconds. The gate encountered a read-only Go lint cache; rerunning with caches under /tmp without changing gate steps.
 Restored the original artifact-derived callback compilation and prototype/docstring assertions; all original checks remain, with expanded replay coverage. The patch still exceeds 400 lines.
 Final Python checks pass (1103 tests in 7.21 seconds, Ruff, formatter, Refurb). Waiting for the gate with writable temporary caches; budget reduction remains unfinished.
+Gate continues through Rust standard and no_std checks with no failures so far; keeping the final partial status explicit because the line budget is still exceeded.
+Final status: PARTIAL. Ruff check/format, Refurb, and 1103 Python tests pass. Gate is blocked by no space left on device during Go build after redirecting read-only caches. The 400-line budget remains unresolved (491 Python lines plus gate additions).
