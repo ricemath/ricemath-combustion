@@ -3,7 +3,7 @@
 | Part | Scope | Status |
 |---|---|---|
 | 1 | Numbered module ABI and native tests | Implemented |
-| 2 | JavaScript wrapper | Planned |
+| 2 | JavaScript wrapper | done |
 | 3 | Types check and fixture replay in the gate | Planned |
 | 4 | Wrapper guide and calculator example | Planned |
 ## Module ABI
@@ -61,3 +61,114 @@ The detail record is the C library's `RmCombustionErrorDetail`, little endian: i
 | 37 | `normal_shock` | `gamma, mach` | shock |
 | 38 | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` | scalar |
 | 39 | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` | rocket, n, work |
+
+## JavaScript wrapper
+`wasm/js/combustion.js` exports `STATUS` (frozen C error kinds and `BAD_CALL: 100`),
+`CombustionError`, and async `load(source)`. No imports, network access, or dependencies
+are required. Node 22 and browsers supply WebAssembly and TextDecoder.
+`load` accepts an ArrayBuffer, an ArrayBuffer view (including its offset and length), or a
+WebAssembly.Module. It creates a separate instance and returns exactly `version`, `exports`,
+`functionNames`, `f64`, and `f32`. `exports` gives access to the raw module exports.
+Function numbers are resolved from the module's names when loaded.
+
+Both precision objects have the following positional methods, generated from one table.
+Arguments retain the Rust names and order. `Numbers` means an array of numbers, Float32Array,
+or Float64Array. `thermo` is an array of NASA7 objects `{t_low, t_mid, t_high, low, high}`;
+`low` and `high` each contain seven coefficients. `system` is `{thermo, formula, b}` and
+`options` is `{tol, max_iter}`. Supply every argument; no numerical defaults are computed.
+
+| Member | Module function | Arguments |
+|---|---|---|
+| `equilibriumWorkLen` | `equilibrium_work_len` | `elements, species` |
+| `mixtureCpR` | `mixture_cp_r` | `thermo, n, t` |
+| `mixtureHR` | `mixture_h_r` | `thermo, n, t` |
+| `mixtureSR` | `mixture_s_r` | `thermo, n, t, p_ratio` |
+| `temperatureFromEnthalpy` | `temperature_from_enthalpy` | `thermo, n, h_r` |
+| `temperatureFromEntropy` | `temperature_from_entropy` | `thermo, n, s_r, p_ratio` |
+| `equilibriumTp` | `equilibrium_tp` | `system, t, p_ratio, options, n, work` |
+| `equilibriumHp` | `equilibrium_hp` | `system, h_r, p_ratio, options, n, work` |
+| `equilibriumSp` | `equilibrium_sp` | `system, s_r, p_ratio, options, n, work` |
+| `solveDense` | `solve_dense` | `n, a, b` |
+| `mixtureUR` | `mixture_u_r` | `thermo, n, t` |
+| `flameTemperatureHp` | `flame_temperature_hp` | `thermo, reactants, t_reactants, products` |
+| `flameTemperatureUv` | `flame_temperature_uv` | `thermo, reactants, t_reactants, products` |
+| `explosionPressureRatio` | `explosion_pressure_ratio` | `reactants, t_reactants, products, t_products` |
+| `flameTemperatureHpLoss` | `flame_temperature_hp_loss` | `thermo, reactants, t_reactants, products, heat_loss_r` |
+| `preheatTemperatureHp` | `preheat_temperature_hp` | `thermo, reactants, products, t_flame` |
+| `cjDetonation` | `cj_detonation` | `gamma, q_rt` |
+| `elementTotals` | `element_totals` | `formula, n, b` |
+| `stoichiometricRatio` | `stoichiometric_ratio` | `valence, fuel, oxidizer` |
+| `equivalenceRatio` | `equivalence_ratio` | `valence, fuel, oxidizer, ratio` |
+| `reactionHR` | `reaction_h_r` | `thermo, nu, t` |
+| `reactionLnKp` | `reaction_ln_kp` | `thermo, nu, t` |
+| `reactionSR` | `reaction_s_r` | `thermo, nu, t` |
+| `reactionCpR` | `reaction_cp_r` | `thermo, nu, t` |
+| `reactionLnKc` | `reaction_ln_kc` | `thermo, nu, t, p_ref` |
+| `arrheniusRate` | `arrhenius_rate` | `a, b, ea_r, t` |
+| `reverseRateConstant` | `reverse_rate_constant` | `kf, ln_kc` |
+| `rateOfProgress` | `rate_of_progress` | `kf, kr, conc, nu` |
+| `frozenGamma` | `frozen_gamma` | `thermo, n, t` |
+| `frozenSoundSpeed` | `frozen_sound_speed` | `thermo, n, molar_mass, t` |
+| `rocketFrozen` | `rocket_frozen` | `thermo, n, molar_mass, t_c, pc_pe` |
+| `characteristicVelocity` | `characteristic_velocity` | `gamma, r_specific, t_c` |
+| `thrustCoefficient` | `thrust_coefficient` | `gamma, pe_pc, ambient_pc, area_ratio` |
+| `exhaustVelocity` | `exhaust_velocity` | `gamma, r_specific, t_c, pe_pc` |
+| `areaRatioFromMach` | `area_ratio_from_mach` | `gamma, mach` |
+| `pressureRatioFromMach` | `pressure_ratio_from_mach` | `gamma, mach` |
+| `machFromAreaRatio` | `mach_from_area_ratio` | `gamma, area_ratio, supersonic` |
+| `normalShock` | `normal_shock` | `gamma, mach` |
+| `machFromShockPressureRatio` | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` |
+| `rocketShifting` | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` |
+
+`call(name, args)` accepts a flat ABI record as Numbers and returns a frozen array of all
+result slots. Unknown names throw status 100 before calling any export. Named methods return
+numbers for scalar results, or frozen objects with the result field names listed above.
+`solveDense` returns `{a, b}` and `elementTotals` returns `{b}`. Equilibrium results and
+`rocketShifting` include returned `n` and `work` arrays. Arrays are frozen copies; input
+arrays are unchanged. All memory views are made after export calls to handle memory growth.
+Both precisions use JavaScript numbers; the f32 core rounds floating inputs inside the module.
+
+`CombustionError extends Error` has `status` (the full C return code), `code` (the module's
+status name such as `invalid_input`), `input` (the detail field), and `reason`.
+Compare `error.status & 255` with `STATUS` for core error kinds; `BAD_CALL` is exactly 100.
+The hand-written `combustion.d.ts` declares all methods and exports result types.
+The private ES-module package is named `@ricemath/combustion`; nothing is published.
+
+```js
+import { load, CombustionError } from './wasm/js/combustion.js';
+// bytes are supplied by the caller, for example a Node Buffer or an ArrayBuffer.
+const m = await load(bytes);
+console.log(m.f64.areaRatioFromMach(1.4, 2));
+console.log(m.f32.normalShock(1.4, 2).p_ratio);
+try { m.f64.areaRatioFromMach(1, 2); }
+catch (error) { if (error instanceof CombustionError) console.log(error.code, error.input); }
+```
+
+### Wrapper validation
+After the build command above, run from the repository root. These Node scenarios prove
+core results, C diagnostics, unknown names, declaration parity, and memory refresh without
+adding a test dependency. Part 3 will add fixture replay to the gate.
+
+```sh
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load} from './wasm/js/combustion.js'; const m=await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm')); console.log(m.f64.areaRatioFromMach(1.4,2),m.f64.normalShock(1.4,2).p_ratio);"
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, CombustionError, STATUS } from './wasm/js/combustion.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm'));
+for (const f of [m.f64, m.f32]) {
+  assert.equal(f.areaRatioFromMach(1.4, 1), 1);
+  assert.equal(f.normalShock(1.4, 2).p_ratio, 4.5);
+  assert.throws(() => f.areaRatioFromMach(1, 2), e => e instanceof CombustionError && e.status === 257 && e.code === 'invalid_input' && e.input === 'gamma');
+  assert.throws(() => f.call('unknown', []), e => e instanceof CombustionError && e.status === STATUS.BAD_CALL);
+}
+const body = readFileSync('wasm/js/combustion.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+const shock = m.f64.normalShock(1.4, 2);
+m.exports.memory.grow(1);
+assert.deepEqual(m.f64.normalShock(1.4, 2), shock);
+assert.ok(Object.isFrozen(shock));
+console.log('core values, errors, 41 declarations, memory refresh: PASS');
+JS
+nice -n 10 tools/gate.sh
+```
