@@ -35,7 +35,7 @@ for my $row (@FUNCTIONS) {
         my $call;
         push @EXPORT_OK, $name . $suffix;
         *{ qualify_to_ref( $name . $suffix, __PACKAGE__ ) } = sub {
-            $call //= Math::RiceMath::Combustion::FFI::bind( $name, $keys, $result, $suffix );
+            $call //= Math::RiceMath::Combustion::FFI::make_function( $name, $keys, $result, $suffix );
             return $call->(@_);
         };
     }
