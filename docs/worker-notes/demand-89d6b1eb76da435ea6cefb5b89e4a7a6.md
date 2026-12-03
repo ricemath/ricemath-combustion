@@ -28,3 +28,4 @@ Full gate passed Rust/no_std/doc/cross-target checks, then staticcheck failed wr
 - 2026-12-03T06:52:21Z launcher: no commit for 60 s; 1447 s elapsed. Files changed so far: docs/worker-notes/demand-89d6b1eb76da435ea6cefb5b89e4a7a6.md, tests/lint_standard.rs, tools/lint/check_lints.py.
 - 2026-12-03T06:53:22Z launcher: no commit for 60 s; 1508 s elapsed. Files changed so far: docs/worker-notes/demand-89d6b1eb76da435ea6cefb5b89e4a7a6.md, tests/lint_standard.rs, tools/lint/check_lints.py.
 - 2026-12-03T06:54:22Z launcher: no commit for 60 s; 1568 s elapsed. Files changed so far: docs/worker-notes/demand-89d6b1eb76da435ea6cefb5b89e4a7a6.md, tests/lint_standard.rs, tools/lint/check_lints.py.
+Temporary cache resolved the sandbox failure; staticcheck and golangci-lint pass with zero issues. Final Go race, benchmark, and cross-build stages are running.
