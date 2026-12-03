@@ -76,20 +76,20 @@ DIAGNOSTICS = (
 )
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-    types = dict(
-        s=scalar,
-        z=ct.c_size_t,
-        i=ct.c_int32,
-        v=ct.c_void_p,
-        f=ct.CFUNCTYPE(scalar, ct.c_void_p, ct.c_int32, scalar),
-        u=ct.c_uint32,
-        p=ct.POINTER(scalar),
-        b=ct.POINTER(scalar),
-        q=ct.c_uint64,
-        x=ct.c_double,
-        c=ct.c_char * 32,
-        r=ct.c_char * 128,
-    )
+    types = {
+        "s": scalar,
+        "z": ct.c_size_t,
+        "i": ct.c_int32,
+        "v": ct.c_void_p,
+        "f": ct.CFUNCTYPE(scalar, ct.c_void_p, ct.c_int32, scalar),
+        "u": ct.c_uint32,
+        "p": ct.POINTER(scalar),
+        "b": ct.POINTER(scalar),
+        "q": ct.c_uint64,
+        "x": ct.c_double,
+        "c": ct.c_char * 32,
+        "r": ct.c_char * 128,
+    }
     for row in ["detail ErrorDetail " + DIAGNOSTICS, *STRUCTS.splitlines()]:
         key, name, *fields = row.split()
         fields = [(field, types[kind]) for field, kind in (p.split(":") for p in fields)]
