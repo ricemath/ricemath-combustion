@@ -28,45 +28,49 @@ def require(condition: object, label: str = "contract mismatch") -> None:
         pytest.fail(label)
 
 
-def run(program: str, args: list[str]) -> None:
-    """Run a CPU-limited compiler without a shell."""
-    pid = os.posix_spawnp("nice", ["nice", "-n", "10", program, *args], os.environ.copy())
-    _, status = os.waitpid(pid, 0)
-    require(status == 0, program)
-
-
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
-    """Compile Rust callbacks so species evaluation preserves core libm bits."""
+    """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
     # fmt: off
     build = subprocess.check_output([
         "/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2",
         "--message-format=json",
     ])
-    libraries = [Path(p) for v in map(json.loads, build.splitlines())
-                 if v.get("reason") == "compiler-artifact" for p in v["filenames"]
-                 if p.endswith(".rlib")]
+    libraries = {item["target"]["name"]: path for item in map(json.loads, build.splitlines())
+                 if item.get("reason") == "compiler-artifact" for path in item["filenames"]
+                 if path.endswith(".rlib")}
     # fmt: on
+    library = libraries["ricemath_combustion"]
     source = ROOT / "target/python/species.rs"
     source.write_text("""use ricemath_combustion::{Nasa7, Thermo};
-macro_rules! export { ($name:ident, $t:ty) => { #[no_mangle]
-pub extern "C" fn $name(kind:i32,t:$t,lo:$t,mid:$t,hi:$t,
- a:$t,b:$t,c:$t,d:$t,e:$t,f:$t,g:$t,h:$t,i:$t,j:$t,k:$t,l:$t,m:$t,n:$t) -> $t {
- let sp=Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,k,l,m,n]).unwrap();
- match kind {0=>sp.cp_r(t),1=>sp.h_rt(t),2=>sp.s_r(t),_=>sp.g_rt(t)}.unwrap()
-}}; } export!(eval64,f64); export!(eval32,f32);
+macro_rules! export { ($name:ident, $t:ty) => {
+#[no_mangle]
+pub extern "C" fn $name(kind: i32, t: $t, lo: $t, mid: $t, hi: $t,
+ a: $t,b: $t,c: $t,d: $t,e: $t,f: $t,g: $t,
+ h: $t,i: $t,j: $t,k: $t,l: $t,m: $t,n: $t) -> $t {
+ let sp = Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,k,l,m,n]).unwrap();
+ match kind { 0 => sp.cp_r(t), 1 => sp.h_rt(t), 2 => sp.s_r(t),
+ _ => sp.g_rt(t) }.unwrap()
+}}; }
+export!(eval64, f64); export!(eval32, f32);
 """)
     output = source.with_suffix(".so")
-    flags = ["--edition=2021", "--crate-type=cdylib", "-o", str(output)]
-    flags += [
-        "--extern=ricemath_combustion=" + str(ROOT / "target/debug/libricemath_combustion.rlib"),
+    # fmt: off
+    command = [
+        "env", "nice", "-n", "10", "rustc", str(source), "--edition=2021", "--crate-type=cdylib",
+        "--extern=ricemath_combustion=" + library, "-o", str(output),
+        "-Ldependency=" + str(Path(library).parent),
+        "-Ldependency=" + str(Path(libraries["libm"]).parent),
     ]
-    run("rustc", [str(source), *flags, *("-Ldependency=" + str(p.parent) for p in libraries)])
+    # fmt: on
+    _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, os.environ.copy()), 0)
+    if status:
+        pytest.fail("Rust species callback compilation failed")
     return ct.CDLL(str(output))
 
 
 def species(record: list[float], types: dict, oracle: ct.CDLL) -> object:
-    """Keep descriptors and callbacks alive through each call."""
+    """Keep each caller-owned species and callback alive throughout the C call."""
     evaluate = oracle.eval32 if types["s"] == ct.c_float else oracle.eval64
     evaluate.argtypes, evaluate.restype = [ct.c_int32] + [types["s"]] * 18, types["s"]
     callback = types["f"](lambda _ctx, kind, t: evaluate(kind, t, *record))
@@ -175,9 +179,15 @@ def test_package_contract() -> None:
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
+    for name, (_, arguments) in native.PROTOTYPES.items():
+        function = getattr(native.LIB, "rm_combustion_" + name)
+        require(function.argtypes == arguments and function.restype is not None, name)
     for name in api.__all__:
         function = getattr(api, name)
-        require(signatures[name] == list(inspect.signature(function).parameters), name)
+        require(
+            function.__doc__ and signatures[name] == list(inspect.signature(function).parameters),
+            name,
+        )
     require(f'version = "{api.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = os.environ | {"RICEMATH_COMBUSTION_LIB": str(ROOT / "target/nonexistent-library")}
     result = subprocess.run(
