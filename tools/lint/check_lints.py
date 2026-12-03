@@ -236,16 +236,14 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
-                         check=False)
-    if run.returncode != 0:
-        return [f"ruff: check failed ({run.returncode}): {run.stderr.strip()[:200]}"]
+    code, out, err = asyncio.run(run_ruff(ruff, root, py))
+    if code != 0:
+        return [f"ruff: check failed ({code}): {err.strip()[:200]}"]
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
-                 for d in json.loads(run.stdout or "[]")}
+                 for d in json.loads(out or "[]")}
     except ValueError:
-        return [f"ruff: no json output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no json output: {err.strip()[:200]}"]
     difference = (f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
                   f"{sorted(listed - found)}, missing {sorted(found - listed)}")
     return [difference] if found != listed else []
