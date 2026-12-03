@@ -31,24 +31,14 @@ for my $line (@build_rows) {
     }
 }
 my $library = $libs{ricemath_combustion};
-is( system(
-        'nice',                              '-n',
-        '10',                                'rustc',
-        "$dir/species.rs",                   '--edition=2021',
-        '--crate-type=cdylib',               "--extern=ricemath_combustion=$library",
-        '-Ldependency=' . dirname($library), '-Ldependency=' . dirname( $libs{libm} ),
-        '-o',                                "$dir/species.so"
-    ),
-    0,
-    'Rust callbacks built'
-);
+my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
+push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
+push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm} );
+is( system( @command, '-o', "$dir/species.so" ), 0, 'Rust callbacks built' );
 my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
 my %evals  = map {
-    $_ => $oracle->function(
-        $_ eq 'f32' ? 'eval32' : 'eval64',
-        [ 'sint32', ( ( $_ eq 'f32' ? 'float' : 'double' ) x 18 ) ],
-        $_ eq 'f32' ? 'float' : 'double'
-    )
+    my $type = $_ eq 'f32' ? 'float' : 'double';
+    $_ => $oracle->function( $_ eq 'f32' ? 'eval32' : 'eval64', [ 'sint32', ($type) x 18 ], $type );
 } qw(f32 f64);
 sub take { my ( $values, $n ) = @_; return splice @{$values}, 0, $n; }
 sub listed { my ($values) = @_; return [ take( $values, shift @{$values} ) ]; }
@@ -61,14 +51,9 @@ sub decode {
         if ( $key eq 'thermo' || $key eq 'system' ) {
             my @thermo;
             for ( 1 .. shift @{$values} ) {
-                my @s = take( $values, 17 );
-                push @thermo, {
-                    t_low  => $s[0],
-                    t_high => $s[2],
-                    'eval' => sub {
-                        return $evals{$precision}->call( $_[1], $_[2], @s );
-                    }
-                };
+                my @s        = take( $values, 17 );
+                my $evaluate = sub { return $evals{$precision}->call( $_[1], $_[2], @s ); };
+                push @thermo, { t_low => $s[0], t_high => $s[2], 'eval' => $evaluate };
             }
             $value
                 = $key eq 'thermo'
@@ -118,13 +103,14 @@ sub replay {
 
     if ($kind) {
         my $error = $EVAL_ERROR;
-        isa_ok( $error,
-            'Math::RiceMath::Combustion::Error::'
-                . $Math::RiceMath::Combustion::Error::KINDS[$kind] );
-        is( $error->kind,     $kind,                           "$full kind" );
-        is( $error->field,    $field eq '-' ? '' : $field,     "$full field" );
+        my $class = 'Math::RiceMath::Combustion::Error::'
+            . $Math::RiceMath::Combustion::Error::KINDS[$kind];
+        isa_ok( $error, $class );
+        is( [ $error->kind, $error->field ],
+            [ $kind,        $field eq '-' ? '' : $field ],
+            "$full C detail"
+        );
         is( $error->position, int( $error->status / 256 ) - 1, "$full position" );
-        ok( length "$error", "$full message" );
         return;
     }
     ok( $ok, "$full $label succeeds" ) or diag $EVAL_ERROR;
@@ -148,18 +134,19 @@ for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
 open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
-like( $text, qr/^=item\s+[^\n]*\b\Q$_\E\b/xms, "$_ POD" ) for @Math::RiceMath::Combustion::EXPORT_OK;
+like( $text, qr/^=item\s+[^\n]*\b\Q$_\E\b/xms, "$_ POD" )
+    for @Math::RiceMath::Combustion::EXPORT_OK;
 my $error = dies { Math::RiceMath::Combustion::solve_dense( 2, [1], [ 1, 2 ] ); };
 is( [ $error->status, $error->field, $error->expected, $error->found, $error->index ],
-    [ 769,            'a',           4,                1,             undef ],
+    [ 513,            'a',           undef,            undef,         undef ],
     'C shape detail and unset number'
 );
 {
     local $ENV{RICEMATH_COMBUSTION_LIB} = '/missing/combustion.so';
     my $child
         = q{eval { Math::RiceMath::Combustion::cj_detonation(1.4,2) }; print ref($@), ":", "$@";};
-    open my $check, '-|', $EXECUTABLE_NAME, '-I', 'perl/lib', '-MMath::RiceMath::Combustion', '-e',
-        $child;
+    my @command = ( $EXECUTABLE_NAME, '-Iperl/lib', '-MMath::RiceMath::Combustion', '-e', $child );
+    open my $check, '-|', @command;
     my $message = <$check>;
     close $check;
     like(

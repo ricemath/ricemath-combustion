@@ -7,27 +7,26 @@ use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Combustion::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-our @FUNCTIONS = (
-    [ 'solve_dense',               [qw(n a b)],                                     'void' ],
-    [ 'equilibrium_work_len',      [qw(elements species)],                          'scalar' ],
-    [ 'equilibrium_tp',            [qw(system t p_ratio options n work)],           'Equilibrium' ],
-    [ 'mixture_cp_r',              [qw(thermo n t)],                                'scalar' ],
-    [ 'mixture_h_r',               [qw(thermo n t)],                                'scalar' ],
-    [ 'mixture_s_r',               [qw(thermo n t p_ratio)],                        'scalar' ],
-    [ 'temperature_from_enthalpy', [qw(thermo n h_r)],                              'scalar' ],
-    [ 'temperature_from_entropy',  [qw(thermo n s_r p_ratio)],                      'scalar' ],
-    [ 'equilibrium_hp',            [qw(system h_r p_ratio options n work)],         'Equilibrium' ],
-    [ 'equilibrium_sp',            [qw(system s_r p_ratio options n work)],         'Equilibrium' ],
-    [ 'mixture_u_r',               [qw(thermo n t)],                                'scalar' ],
-    [ 'flame_temperature_hp',      [qw(thermo reactants t_reactants products)],     'scalar' ],
-    [ 'flame_temperature_uv',      [qw(thermo reactants t_reactants products)],     'scalar' ],
-    [ 'explosion_pressure_ratio',  [qw(reactants t_reactants products t_products)], 'scalar' ],
-    [   'flame_temperature_hp_loss', [qw(thermo reactants t_reactants products heat_loss_r)],
-        'scalar'
-    ],
-    [ 'preheat_temperature_hp', [qw(thermo reactants products t_flame)], 'scalar' ],
-    [ 'cj_detonation',          [qw(gamma q_rt)],                        'Detonation' ],
-);
+our @FUNCTIONS
+    = map { my ( $name, $result, @keys ) = split /\s+/xms; [ $name, \@keys, $result ] } (
+    'solve_dense void n a b',
+    'equilibrium_work_len scalar elements species',
+    'equilibrium_tp Equilibrium system t p_ratio options n work',
+    'mixture_cp_r scalar thermo n t',
+    'mixture_h_r scalar thermo n t',
+    'mixture_s_r scalar thermo n t p_ratio',
+    'temperature_from_enthalpy scalar thermo n h_r',
+    'temperature_from_entropy scalar thermo n s_r p_ratio',
+    'equilibrium_hp Equilibrium system h_r p_ratio options n work',
+    'equilibrium_sp Equilibrium system s_r p_ratio options n work',
+    'mixture_u_r scalar thermo n t',
+    'flame_temperature_hp scalar thermo reactants t_reactants products',
+    'flame_temperature_uv scalar thermo reactants t_reactants products',
+    'explosion_pressure_ratio scalar reactants t_reactants products t_products',
+    'flame_temperature_hp_loss scalar thermo reactants t_reactants products heat_loss_r',
+    'preheat_temperature_hp scalar thermo reactants products t_flame',
+    'cj_detonation Detonation gamma q_rt',
+    );
 
 for my $row (@FUNCTIONS) {
     my ( $name, $keys, $result ) = @{$row};
@@ -54,16 +53,13 @@ Math::RiceMath::Combustion - Ideal-gas combustion thermochemistry through the C 
 
 =head1 DESCRIPTION
 
-Arguments are positional, with array references for slices. Mutable arrays are
-updated even on failure. Results are numbers, hash references for structs, or no
-value for solve_dense. The _f32 twins use single precision.
-Thermo is an array of hashes with ctx (optional), t_low, t_high and eval, a
-callback receiving (ctx, kind, t): kinds 0..3 mean cp/R, h/(Rt), s/R, g/(Rt).
-Callbacks must not die. System is a hash with thermo, formula and b arrays;
-options is a hash with tol and max_iter. Keep arguments disjoint.
-The caller supplies coefficients; no species data is included.
-RICEMATH_COMBUSTION_LIB selects the shared library; otherwise target/release
-under the repository root is used (.so, or .dylib on macOS).
+Positional arguments use array references for slices and hashes for system/options.
+Mutable arrays update even on errors; returns are scalars, struct hashes or void
+(solve_dense). The _f32 twins use single precision. Thermo is an array of hashes:
+ctx (optional), t_low, t_high, eval. The callback (ctx, kind, t) returns cp/R,
+h/(Rt), s/R, g/(Rt) for kinds 0..3 and must not die. System has thermo, formula,
+b; options has tol, max_iter. Keep buffers disjoint. No species data is included.
+RICEMATH_COMBUSTION_LIB overrides the target/release library under the repository.
 
 =head1 FUNCTIONS
 
