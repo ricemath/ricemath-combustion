@@ -32,13 +32,24 @@ def native_species(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
         }}
         """
     subprocess.run(
-        ["cc", "-shared", "-fPIC", "-x", "c", "-", "-o", "target/python/thread_callbacks.so"],
+        [
+            "/usr/bin/env",
+            "cc",
+            "-shared",
+            "-fPIC",
+            "-x",
+            "c",
+            "-",
+            "-o",
+            "target/python/thread_callbacks.so",
+        ],
         input=source,
         text=True,
         check=True,
         timeout=10,
     )
     callbacks = ct.CDLL(str(replay.part1.ROOT / "target/python/thread_callbacks.so"))
+    callbacks.keepalive = oracle
 
     def species(record: list[float], types: dict, species_oracle: ct.CDLL) -> object:
         scalar = types["s"]
