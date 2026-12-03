@@ -14,13 +14,9 @@ my $module = File::Spec->rel2abs(__FILE__);
 sub instance {
     return $ffi if $ffi;
     my $root     = dirname( dirname( dirname( dirname( dirname( dirname($module) ) ) ) ) );
-    my $fallback = File::Spec->rel2abs(
-        File::Spec->catfile(
-            $root,     'target',
-            'release', 'libricemath_combustion_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' )
-        )
-    );
-    my $path = $ENV{RICEMATH_COMBUSTION_LIB} // $fallback;
+    my $filename = 'libricemath_combustion_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' );
+    my $fallback = File::Spec->catfile( $root, 'target', 'release', $filename );
+    my $path     = $ENV{RICEMATH_COMBUSTION_LIB} // $fallback;
     croak
         bless { message => "Library missing: RICEMATH_COMBUSTION_LIB ($path); fallback $fallback" },
         'Math::RiceMath::Combustion::Error::LibraryNotFound'
