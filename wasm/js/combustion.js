@@ -141,7 +141,10 @@ export async function load(source) {
           else if (key === 'system') {
             const s = /** @type {System} */ (value);
             species(s.thermo, slots);
-            slots.push(s.formula.length, ...s.formula, s.b.length, ...s.b);
+            slots.push(s.formula.length);
+            for (const v of s.formula) slots.push(v);
+            slots.push(s.b.length);
+            for (const v of s.b) slots.push(v);
           } else if (key === 'options') {
             const o = /** @type {Options} */ (value);
             slots.push(o.tol, o.max_iter);
