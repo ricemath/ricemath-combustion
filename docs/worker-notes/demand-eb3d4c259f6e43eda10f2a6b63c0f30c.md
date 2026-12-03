@@ -16,3 +16,4 @@ Mach final-endpoint regression passes; investigating whether golden-search stop 
 Exhaustive f64 threshold search with conservative pruning found no equality; both precisions support documenting the golden-search comparison as equivalent.
 First gate passed Rust checks but failed on read-only staticcheck cache; retry relocates temporary and Go cache directories into target.
 Focused sweep has caught its first ten mutants; full sweep has caught 23 with no misses reported yet. Gate retry uses writable caches.
+Stopped broad sweep after 23+ caught mutations to prioritize the exact 40 task cases; narrowed focused sweep and reuse prior caught results.
