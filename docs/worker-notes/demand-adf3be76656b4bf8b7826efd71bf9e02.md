@@ -9,3 +9,4 @@ Final focused C library tests pass: 18 tests, including all f64/f32 rocket cases
 Workspace tests and 53 core doctests pass, including all 18 C library unit tests. The gate is now checking no_std mode and documentation.
 Rust gate checks all pass. Go staticcheck failed because its default cache is read-only; I will rerun the gate with tool caches under writable /tmp.
 The gate rerun uses writable temporary tool caches. Formatting, clippy, lint checks and workspace tests pass again; no source changes were needed for the cache restriction.
+Temporary cache paths resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests and cross builds.
