@@ -140,6 +140,35 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod;
 like( $text, qr/^\s{4}[^\n]*\b\Q$_\E\b/xms, "$_ POD" ) for @Math::RiceMath::Combustion::EXPORT_OK;
+
+# Given invalid inputs for each module, the C detail survives the exception mapping.
+my @bad = (
+    [ 'element_totals', [ [1], [1], [ 0, 0 ] ], 769, 'n', 'invalid moles or formula dimensions' ],
+    [ 'frozen_gamma',   [ [],  [],  300 ], 769, 'n', 'the sum must be finite and greater than 0' ],
+    [ 'area_ratio_from_mach', [ 1, 2 ], 257, 'gamma', 'must be finite and above the lower bound' ],
+    [   'rocket_shifting',
+        [   { thermo => [], formula => [], b => [] },
+            [], 1, 1, 2, { tol => 1e-8, max_iter => 200 },
+            [], []
+        ],
+        257, 'thermo',
+        'must hold at least one species'
+    ],
+);
+for my $row (@bad) {
+    my ( $name, $args, $status, $field, $reason ) = @{$row};
+    for my $suffix ( '', '_f32' ) {
+        my $full  = $name . $suffix;
+        my $error = dies { Math::RiceMath::Combustion->can($full)->( @{$args} ); };
+        isa_ok( $error, 'Math::RiceMath::Combustion::Error::InvalidInput' );
+        is( [   map { $error->$_ }
+                    qw(status kind kind_name position field reason expected found index expected_value found_value)
+            ],
+            [ $status, 1, 'invalid_input', int( $status / 256 ) - 1, $field, $reason, (undef) x 5 ],
+            "$full complete C detail"
+        );
+    }
+}
 done_testing();
 1;
 __DATA__
