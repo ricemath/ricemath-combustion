@@ -10,14 +10,15 @@ static int g_checks;
 static int g_failed;
 
 /* One check: a failed check prints one line that names it and sets the exit code. */
-#define CK(cond) \
-    do { \
-        g_checks++; \
-        if (!(cond)) { \
-            g_failed = 1; \
-            printf("FAIL line %d: %s\n", __LINE__, #cond); \
-        } \
-    } while (0)
+static void check(int condition, const char *name, int line)
+{
+    g_checks++;
+    if (!condition) {
+        g_failed = 1;
+        printf("FAIL line %d: %s\n", line, name);
+    }
+}
+#define CK(cond) check((cond), #cond, __LINE__)
 
 #define CAT_(a, b) a##b
 #define CAT(a, b) CAT_(a, b)
@@ -30,11 +31,8 @@ static int g_failed;
        strcmp(d.reason, text_reason) == 0 && d.set == (uint32_t)(flags))
 /* A null out pointer: the null pointer kind at the argument position, field out. */
 #define NULLOUT(pos, ...) \
-    do { \
-        memset(&d, 0, sizeof d); \
-        c = (__VA_ARGS__); \
-        ERR(256 * (pos) + RM_COMBUSTION_NULL_POINTER, "out", "the pointer is null", 0); \
-    } while (0)
+    (memset(&d, 0, sizeof d), c = (__VA_ARGS__), \
+     ERR(256 * (pos) + RM_COMBUSTION_NULL_POINTER, "out", "the pointer is null", 0))
 #define SIZE_OFF(type, member, off) CK(offsetof(type, member) == (size_t)(off))
 
 /* Checks of one float type; S is empty for double and _f32 for float. */
