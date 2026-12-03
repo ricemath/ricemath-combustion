@@ -19,3 +19,4 @@ Focused sweep has caught its first ten mutants; full sweep has caught 23 with no
 Stopped broad sweep after 23+ caught mutations to prioritize the exact 40 task cases; narrowed focused sweep and reuse prior caught results.
 Narrowed replay excludes 14 prior caught cases; 33 cases remain, including equivalent comparison survivors.
 Mach comparison mutation is caught; final-step multiplication is equivalent. Probe also showed a focused-only survivor at Mach endpoint growth, documented separately.
+Gate retry passed workspace and no_std tests; waiting for final Go checks and focused mutation survivors.
