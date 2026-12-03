@@ -74,7 +74,7 @@ static void CAT(layouts, S)(void) \
 static void CAT(values, S)(void) \
 { \
     TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
-    T n[1] = {(T)1}; \
+    const T n[1] = {(T)1}; \
     T b[2] = {(T)1, (T)1}; \
     T sol[2] = {(T)2, (T)8}; \
     T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
@@ -123,7 +123,7 @@ static void CAT(errors, S)(void) \
 { \
     TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
     T n[1] = {(T)1}; \
-    T nu[1] = {(T)-1}; \
+    const T nu[1] = {(T)-1}; \
     T f[2] = {(T)1, (T)1}; \
     T b[2] = {(T)1, (T)1}; \
     T work[8] = {(T)0}; \
@@ -165,16 +165,14 @@ static void CAT(nulls, S)(void) \
 { \
     TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
     T n[1] = {(T)1}; \
-    T mm[1] = {(T)2}; \
-    T nu[1] = {(T)-1}; \
+    const T nu[1] = {(T)-1}; \
     T f[2] = {(T)1, (T)1}; \
     T b[2] = {(T)1, (T)1}; \
     T work[8] = {(T)0}; \
-    T out = (T)-1; \
+    int32_t c; \
     RmCombustionErrorDetail d; \
     TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
     TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
-    /* null out: the null pointer code at the position of out, no write */ \
     NULLOUT(3, FN(equilibrium_work_len, S)(2, 3, 0, &d)); \
     NULLOUT(6, FN(mixture_cp_r, S)(th, 1, n, 1, (T)400, 0, &d)); \
     NULLOUT(6, FN(mixture_h_r, S)(th, 1, n, 1, (T)400, 0, &d)); \
@@ -194,6 +192,20 @@ static void CAT(nulls, S)(void) \
     NULLOUT(7, FN(stoichiometric_ratio, S)(n, 1, n, 1, n, 1, 0, &d)); \
     NULLOUT(8, FN(equivalence_ratio, S)(n, 1, n, 1, n, 1, (T)1, 0, &d)); \
     NULLOUT(6, FN(reaction_h_r, S)(th, 1, nu, 1, (T)400, 0, &d)); \
+} \
+static void CAT(nulls_more, S)(void) \
+{ \
+    TY(RmCombustionThermo, S) th[1] = {{0, (T)100, (T)1000, CAT(eval, S)}}; \
+    T n[1] = {(T)1}; \
+    const T mm[1] = {(T)2}; \
+    const T nu[1] = {(T)-1}; \
+    T f[2] = {(T)1, (T)1}; \
+    T b[2] = {(T)1, (T)1}; \
+    T work[8] = {(T)0}; \
+    int32_t c; \
+    RmCombustionErrorDetail d; \
+    TY(RmCombustionSystem, S) sys = {th, 1, f, 2, b, 2}; \
+    TY(RmCombustionOptions, S) opt = {(T)1e-6, 50}; \
     NULLOUT(6, FN(reaction_ln_kp, S)(th, 1, nu, 1, (T)400, 0, &d)); \
     NULLOUT(6, FN(reaction_s_r, S)(th, 1, nu, 1, (T)400, 0, &d)); \
     NULLOUT(6, FN(reaction_cp_r, S)(th, 1, nu, 1, (T)400, 0, &d)); \
@@ -221,7 +233,7 @@ static void CAT(pointers, S)(void) \
     T f[2] = {(T)1, (T)1}; \
     T b[2] = {(T)1, (T)1}; \
     T work[8] = {(T)0}; \
-    T sol[2] = {(T)2, (T)8}; \
+    const T sol[2] = {(T)2, (T)8}; \
     T mat[4] = {(T)2, (T)0, (T)0, (T)4}; \
     T out = (T)-1; \
     int32_t c; \
@@ -300,6 +312,8 @@ int main(void)
     errors_f32();
     nulls();
     nulls_f32();
+    nulls_more();
+    nulls_more_f32();
     pointers();
     pointers_f32();
     kinds();
