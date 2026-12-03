@@ -5,3 +5,5 @@ Existing tests already cover most listed mutants; mutation tool available, full 
 Mutation baseline failed at libm linking with a linker bus error; checking disk and focused compilation before retry.
 Focused tests passed (27 unit tests and 2 integration tests, each suite below 0.01 s); retry uses checkout-local temporary storage because /tmp is full.
 Gate reached workspace tests; exhaustive f32 golden-search branch exploration found no exact stop-threshold equality in 416547 states.
+Added bounded-call tests for both monotone flux directions, so timeout mutations fail quickly on either golden-search branch.
+Full mutation run baseline now passes; added monotone flux checks and reran focused tests.
