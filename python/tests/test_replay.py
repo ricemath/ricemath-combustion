@@ -4,7 +4,7 @@
 import ctypes as ct
 import os
 import struct
-from dataclasses import astuple
+from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
 import pytest
@@ -50,9 +50,7 @@ def results_path() -> Path:
     """Return the results file of the pytest step, or fail with the name of the variable."""
     value = os.environ.get(VARIABLE)
     if not value:
-        pytest.fail(
-            f"{VARIABLE} is not set: the pytest step of the gate writes the results file"
-        )
+        pytest.fail(f"{VARIABLE} is not set: the pytest step of the gate writes the results file")
     return Path(value)
 
 
@@ -80,9 +78,7 @@ def slots_of(field: str) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(v))[0] for v in field.split(",")]
 
 
-def decode(
-    name: str, values: list[float], types: dict, species_oracle: ct.CDLL
-) -> dict:
+def decode(name: str, values: list[float], types: dict, species_oracle: ct.CDLL) -> dict:
     """Turn the numbered record into the named arguments of the package function."""
     base = name.removesuffix("_f32")
     values = values.copy()
@@ -99,8 +95,7 @@ def decode(
             continue
         if kind in {"t", "y"}:
             thermo = [
-                part1.species(take(17), types, species_oracle)
-                for _ in range(int(take(1)[0]))
+                part1.species(take(17), types, species_oracle) for _ in range(int(take(1)[0]))
             ]
             value = thermo
             if kind == "y":
@@ -128,7 +123,11 @@ def values_of(name: str, arguments: dict, value: object) -> list[float]:
         return arguments["b"]
     if base == "solve_dense":
         return arguments["a"] + arguments["b"]
-    values = list(astuple(value)) if hasattr(value, "__dataclass_fields__") else [value]
+    if is_dataclass(value) and not isinstance(value, type):
+        values: list[float] = list(astuple(value))
+    else:
+        assert isinstance(value, (float, int)), "expected a numeric result"
+        values = [value]
     if base == "rocket_shifting" or (
         base.startswith("equilibrium_") and base != "equilibrium_work_len"
     ):
@@ -169,9 +168,7 @@ def test_fixture_rows_replay(oracle: ct.CDLL) -> None:
         differences += compare(record, oracle)
     if differences:
         shown = "\n".join(differences[:SHOWN])
-        pytest.fail(
-            f"{len(differences)} of {len(records)} lines differ (first {SHOWN}):\n{shown}"
-        )
+        pytest.fail(f"{len(differences)} of {len(records)} lines differ (first {SHOWN}):\n{shown}")
     part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
 
 
@@ -179,12 +176,8 @@ def test_every_function_covered() -> None:
     """Given the file, when read, then every function has a table entry and R equals END."""
     records, end = read_lines(results_path())
     names = {record[1] for record in records}
-    part1.require(
-        not names - TABLE.keys(), f"no table entry: {sorted(names - TABLE.keys())}"
-    )
+    part1.require(not names - TABLE.keys(), f"no table entry: {sorted(names - TABLE.keys())}")
     part1.require(not TABLE.keys() - names, f"no line: {sorted(TABLE.keys() - names)}")
     for name in TABLE:
-        part1.require(
-            callable(getattr(api, name)) and callable(getattr(api, name + "_f32")), name
-        )
+        part1.require(callable(getattr(api, name)) and callable(getattr(api, name + "_f32")), name)
     part1.require(len(records) == end, f"{len(records)} R lines, END {end}")
