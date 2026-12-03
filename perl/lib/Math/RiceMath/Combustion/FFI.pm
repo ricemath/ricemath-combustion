@@ -60,7 +60,8 @@ sub marshal {
     if ( $key eq 'options' ) {
         return $class->new( %{$value} );
     }
-    return ( buffer( pack( $suffix ? 'f*' : 'd*', @{$value} ) || "\0" x 8, $keep ), scalar @{$value} );
+    return ( buffer( pack( $suffix ? 'f*' : 'd*', @{$value} ) || "\0" x 8, $keep ),
+        scalar @{$value} );
 }
 
 sub argument_types {
@@ -90,7 +91,7 @@ sub make_function {
         for my $i ( 0 .. $#{$keys} ) {
             my $key = $keys->[$i];
             if ( ref $_[$i] ) {
-                push @args, marshal($key, $_[$i], $suffix, \@keep);
+                push @args, marshal( $key, $_[$i], $suffix, \@keep );
                 push @copy, [ $_[$i], $keep[-1] ] if $key =~ /^(?:a|b|n|work)$/xms;
             }
             else { push @args, $_[$i]; }
@@ -104,7 +105,8 @@ sub make_function {
         Math::RiceMath::Combustion::Error->throw( $detail, $kind_name->call($status) ) if $status;
         return      if $result eq 'void';
         return $out if $result eq 'scalar';
-        my @fields = split /\s+/xms, $result eq 'Equilibrium' ? 't n_total iterations' : 'mach p_ratio rho_ratio t_ratio';
+        my @fields = split /\s+/xms,
+            $result eq 'Equilibrium' ? 't n_total iterations' : 'mach p_ratio rho_ratio t_ratio';
         return { map { $_ => $out->$_ } @fields };
     };
 }
@@ -126,7 +128,7 @@ for my $layout (@layouts) {
         my $source = join ', ',
             map { "'" . ( $_ eq 'T' ? ( $suffix ? 'float' : 'double' ) : $_ ) . "'" } @parts;
         my $package = __PACKAGE__ . "::$name$suffix";
-        my $code = "package $package; FFI::Platypus::Record::record_layout_1($source); 1;";
+        my $code    = "package $package; FFI::Platypus::Record::record_layout_1($source); 1;";
         ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Fixed record names and field types only.
         my $ok = eval $code;
         croak $@ if !$ok;
