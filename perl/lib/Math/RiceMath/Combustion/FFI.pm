@@ -10,7 +10,6 @@ use File::Spec;
 use Math::RiceMath::Combustion::Error;
 my $ffi;
 my $module = File::Spec->rel2abs(__FILE__);
-
 sub instance {
     return $ffi if $ffi;
     my $root     = dirname( dirname( dirname( dirname( dirname( dirname($module) ) ) ) ) );
@@ -25,14 +24,12 @@ sub instance {
     setup_records();
     return $ffi;
 }
-
 sub buffer {
     my ( $text, $keep ) = @_;
     push @{$keep}, \$text;
     my ($pointer) = scalar_to_buffer($text);
     return $pointer;
 }
-
 sub marshal {
     my ( $key, $value, $suffix, $keep ) = @_;
     my $float = $suffix ? 'float' : 'double';
@@ -60,7 +57,6 @@ sub marshal {
     return ( buffer( pack( $suffix ? 'f*' : 'd*', @{$value} ) || "\0" x 8, $keep ),
         scalar @{$value} );
 }
-
 sub argument_types {
     my ( $name, $keys, $suffix ) = @_;
     my $float = $suffix ? 'float' : 'double';
@@ -72,7 +68,6 @@ sub argument_types {
             : $float
     } @{$keys};
 }
-
 sub make_function {
     my ( $name, $keys, $result, $suffix ) = @_;
     my @types  = argument_types( $name, $keys, $suffix );
@@ -109,7 +104,6 @@ sub make_function {
     };
 }
 use FFI::Platypus::Record ();
-
 sub setup_records {
     my @layouts = (
         'Detail sint32:code uint32:set uint64:expected uint64:found uint64:index double:expected_value double:found_value string(32):field string(128):reason',
