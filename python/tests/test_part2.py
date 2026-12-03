@@ -66,6 +66,8 @@ def rows() -> list:
             len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED,
             name,
         )
+    for prefix in ("reaction_", "rocket_frozen", "characteristic_velocity", "rocket_shifting"):
+        part1.require(any(row[0].startswith(prefix) and row[4] for row in scoped), prefix)
     return scoped
 
 
