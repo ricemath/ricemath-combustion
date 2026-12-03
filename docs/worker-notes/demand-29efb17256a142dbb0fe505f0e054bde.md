@@ -5,3 +5,4 @@ Keep the task plan and existing gate steps unchanged; record constraints and val
 The signature test fails on the absent wrapper as required. The ABI has 40 paired computations; register all, expose the first 17, and replay native hexadecimal outputs.
 Initial loader, all ABI prototypes, per-call errors, generated wrappers, stubs, and appended gate steps are written. Ruff ALL overrides configured ignores, so resolve its stricter requirements without changing lint settings.
 Focused replay ran: 158 passed and 21 failed initially; the dense-solve record decoder treated scalar n as a list, and remaining failures need callback/error-detail analysis. Next fix the decoder and enforce lint without exceptions.
+Dense decoding is fixed; 177 of 179 checks now pass. Single-precision callback logarithms required logf rather than rounded double log; two remaining equilibrium differences trace to callback arithmetic, not wrapper output conversion.
