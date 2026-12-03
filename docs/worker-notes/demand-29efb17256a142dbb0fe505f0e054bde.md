@@ -12,3 +12,4 @@ At the final validation boundary: fixed refurb recommendations; preserving the s
 Final validation found the gate's Go staticcheck cache is outside the writable workspace. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/python/cache; no gate step or lint configuration changed.
 Made the stub export list explicit so static star imports have the same 34 functions as runtime. This preserves accurate exports; the line budget is still exceeded, so completion will remain partial.
 About five minutes remain in the session. The remaining gap is the 400-line budget; retain the passing behavior and accurate static export metadata while waiting for the gate rerun.
+Final focused checks: 179 pytest cases pass; ruff check/format, pyright, vulture, and refurb are clean. The six Python files total 504 lines, so the required 400-line budget remains unmet.
