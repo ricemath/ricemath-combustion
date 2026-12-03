@@ -235,7 +235,9 @@ fn status_of(e: &Error) -> (u32, &'static str) {
 }
 
 fn error_matches(want: &str, got: &Error) -> bool {
-    if let Some(w) = want.strip_prefix("InvalidInput:") {
+    // The normal-shock files name only the field.
+    let bare = matches!(want, "gamma" | "mach" | "p2_p1");
+    if let Some(w) = want.strip_prefix("InvalidInput:").or(bare.then_some(want)) {
         return matches!(got, Error::InvalidInput { name, .. } if *name == w);
     }
     if let Some(w) = want.strip_prefix("OutOfRange:") {
