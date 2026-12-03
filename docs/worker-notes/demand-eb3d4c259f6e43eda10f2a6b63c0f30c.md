@@ -15,3 +15,4 @@ Mutation throughput is slow (six full-suite mutants completed); inspecting Cargo
 Mach final-endpoint regression passes; investigating whether golden-search stop equality is reachable before calling that mutation equivalent.
 Exhaustive f64 threshold search with conservative pruning found no equality; both precisions support documenting the golden-search comparison as equivalent.
 First gate passed Rust checks but failed on read-only staticcheck cache; retry relocates temporary and Go cache directories into target.
+Focused sweep has caught its first ten mutants; full sweep has caught 23 with no misses reported yet. Gate retry uses writable caches.
