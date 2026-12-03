@@ -136,3 +136,20 @@ console.log('core values, errors, 41 declarations, memory refresh: PASS');
 JS
 nice -n 10 tools/gate.sh
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module and runs `wasm/tests/check-types.mjs`
+and `wasm/tests/replay.mjs` when Node and `wasm32-unknown-unknown` are available.
+Otherwise, the step prints `SKIPPED:`. The type check compares JavaScript exports,
+TypeScript declarations, and both precision interfaces, and checks the private
+package has no dependencies.
+
+The native `wasm/examples/fixture_results.rs` includes the generated fixture files
+and writes an `R` record for each supported function row, followed by `END <count>`.
+It validates success or the expected core error before writing each record.
+Species records supply caller data; NASA polynomial rows have no numbered module
+function and are skipped. Node checks that the module has no imports, replays
+the records through `call`, and compares all result bits, error kinds and input
+fields. It also checks row counts, function coverage, and three named members
+against `call`. No fixture values or tolerances change.
