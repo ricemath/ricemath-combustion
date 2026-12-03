@@ -51,6 +51,19 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
 }
 
 #[test]
+fn lint_names_with_digits_count_toward_the_baseline() {
+    // Given numbered Rust lint groups, when counted, then each consumes one baseline exception.
+    let output = probe(
+        &[(
+            "src/sample.rs",
+            "@[expect(rust_2018_idioms, rust_2024_compatibility, reason = \"test\")]\nfn a() {}",
+        )],
+        "faults, counts = m['counts'](root)\nassert not faults, faults\nassert counts == {'src/sample.rs': 2}, counts",
+    );
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
 fn exception_markers_cover_bindings_and_skip_build_directories() {
     // Given binding markers and ignored build output, when counted, then include only sources.
     let output = probe(
