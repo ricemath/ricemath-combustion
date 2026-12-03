@@ -26,6 +26,7 @@ sub throw {
         reason    => $detail->reason,
         position  => int( $status / 256 ) - 1
     );
+    $fields{$_} =~ s/\0.*//xms for qw(field reason);
     my $flag = 1;
     for my $key (qw(expected found index expected_value found_value)) {
         $fields{$key} = $detail->$key if $detail->set & $flag;
