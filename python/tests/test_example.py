@@ -25,7 +25,7 @@ def test_example_output() -> None:
     document = (ROOT / "docs/python.md").read_text()
     expected = output_block(document, "python/examples/example.py")
     result = subprocess.run(  # Execute only the repository example using this interpreter.
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         check=True,
         capture_output=True,
@@ -34,9 +34,7 @@ def test_example_output() -> None:
     )
     assert result.stdout == expected
     assert not result.stderr
-    assert expected == output_block(
-        (ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c"
-    )
+    assert expected == output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
 
 
 def test_api_table_and_sections() -> None:
