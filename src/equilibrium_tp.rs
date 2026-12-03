@@ -302,3 +302,34 @@ fn step_factor<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T) -> (T, bo
         (lam1, !limited)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::step_factor;
+    use crate::Float;
+
+    #[test]
+    fn full_step_and_total_limit_boundaries() {
+        assert_eq!(step_factor(&[0.0_f64], 0.0, &[0.0], 1.0), (0.4, false));
+        assert_eq!(step_factor(&[0.0_f64], 0.0, &[2.0], 0.0), (1.0, true));
+        assert_eq!(step_factor(&[0.0_f64], 0.0, &[4.0], 0.0), (0.5, false));
+    }
+
+    #[test]
+    fn trace_growth_is_limited_but_decline_is_full() {
+        // Exact inputs make the trace cap one half, without reproducing the algorithm.
+        let floor = 9.210_340_4_f64;
+        assert_eq!(
+            step_factor(&[-2.0 * floor], 0.0, &[2.0 * floor], 0.0),
+            (0.5, false)
+        );
+        assert_eq!(
+            step_factor(&[-2.0 * floor], 0.0, &[-2.0 * floor], 0.0),
+            (1.0, true)
+        );
+        assert_eq!(step_factor(&[-2.0 * floor], 0.0, &[0.0], 0.0), (1.0, true));
+        assert_eq!(step_factor(&[-2.0 * floor], 0.0, &[1.0], 0.0), (1.0, true));
+        let trace = Float::ln(1e-8_f64);
+        assert_eq!(step_factor(&[trace], 0.0, &[-4.0], 0.0), (1.0, true));
+    }
+}
