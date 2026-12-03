@@ -15,3 +15,4 @@ Mutation evidence for commit message: swapped Equilibrium t/n_total in Rust and 
 Gate passed Rust/C checks but staticcheck could not write its default cache outside the sandbox; rerunning with XDG_CACHE_HOME in /tmp.
 Missing-cc smoke-step check: forced compiler lookup failure; the unchanged gate step printed SKIPPED: cc is not installed and reached GATE GREEN.
 Verified the missing-cc smoke step prints SKIPPED and exits successfully; full gate with a writable lint cache remains in progress.
+Gate passed Go staticcheck and golangci-lint (0 issues); Go race tests and benchmarks are running.
