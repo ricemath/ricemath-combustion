@@ -1,4 +1,4 @@
-function result = mixture_cp_r(thermo, n, t)
+function [result, err] = mixture_cp_r(thermo, n, t)
 % MIXTURE_CP_R Mixture heat capacity divided by R.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,9 @@ function result = mixture_cp_r(thermo, n, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+else
+    result = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+end
 end

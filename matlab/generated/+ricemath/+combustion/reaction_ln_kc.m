@@ -1,4 +1,4 @@
-function result = reaction_ln_kc(thermo, nu, t, p_ref)
+function [result, err] = reaction_ln_kc(thermo, nu, t, p_ref)
 % REACTION_LN_KC Natural logarithm of the concentration equilibrium constant Kc.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,9 @@ function result = reaction_ln_kc(thermo, nu, t, p_ref)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('reaction_ln_kc', {thermo, nu, t, p_ref});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('reaction_ln_kc', {thermo, nu, t, p_ref});
+else
+    result = ricemath_combustion_call('reaction_ln_kc', {thermo, nu, t, p_ref});
+end
 end
