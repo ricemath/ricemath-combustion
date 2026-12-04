@@ -11,6 +11,7 @@ typedef struct {
     int outputs;
     const char *fields[9];
     int32_t (*call)(const double *, bool, double *, RmCombustionErrorDetail *);
+    mxArray *(*slice)(const mxArray **, bool);
 } Binding;
 static double checked_integer(double value, bool count) {
     if (!isfinite(value) || floor(value) != value ||
@@ -19,6 +20,106 @@ static double checked_integer(double value, bool count) {
         mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "Integer argument out of range");
     }
     return value;
+}
+static void bad_input(const char *text) {
+    mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "%s", text);
+}
+static const mxArray *required_field(const mxArray *s, mwIndex idx, const char *name) {
+    const mxArray *v = mxIsStruct(s) ? mxGetField(s, idx, name) : NULL;
+    if (v == NULL) { bad_input("Missing struct field"); }
+    return v;
+}
+static void validate_numeric(const mxArray *v) {
+    if ((!mxIsSingle(v) && !mxIsDouble(v)) || mxIsComplex(v) || mxIsSparse(v) ||
+        mxGetNumberOfDimensions(v) != 2 ||
+        (mxGetM(v) > 1 && mxGetN(v) > 1)) { bad_input("Expected a real vector"); }
+}
+static double scalar_input(const mxArray *v) {
+    validate_numeric(v);
+    if (mxGetNumberOfElements(v) != 1) { bad_input("Expected a scalar"); }
+    return mxGetScalar(v);
+}
+static bool has_single(const mxArray *v) {
+    if (mxIsSingle(v)) { return true; }
+    if (mxIsStruct(v)) {
+        for (size_t i = 0; i < mxGetNumberOfElements(v); ++i) {
+            for (int f = 0; f < mxGetNumberOfFields(v); ++f) {
+                const mxArray *field = mxGetFieldByNumber(v, (mwIndex)i, f);
+                if (field != NULL && has_single(field)) { return true; }
+            }
+        }
+    }
+    return false;
+}
+static void *vector_input(const mxArray *v, bool narrow) {
+    validate_numeric(v);
+    const size_t n = mxGetNumberOfElements(v);
+    void *p = mxCalloc(n ? n : 1, narrow ? sizeof(float) : sizeof(double));
+    for (size_t i = 0; i < n; ++i) {
+        const double x = mxIsSingle(v) ? (double)((const float *)mxGetData(v))[i] :
+                                                   ((const double *)mxGetData(v))[i];
+        if (narrow) { ((float *)p)[i] = (float)x; } else { ((double *)p)[i] = x; }
+    }
+    return p;
+}
+static mxArray *vector_result(const void *p, size_t n, bool narrow) {
+    mxArray *v = mxCreateNumericMatrix((mwSize)n, 1, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    if (n != 0) { memcpy(mxGetData(v), p, n * (narrow ? sizeof(float) : sizeof(double))); }
+    return v;
+}
+static mxArray *numeric_result(double x, bool narrow) {
+    const float small = (float)x;
+    return vector_result(narrow ? (const void *)&small : (const void *)&x, 1, narrow);
+}
+static void set_result(mxArray *s, const char *name, mxArray *v) {
+    const int f = mxAddField(s, name);
+    mxSetFieldByNumber(s, 0, f, v);
+}
+typedef struct { const mxArray *handle; bool failed; } Callback;
+static double eval_thermo(void *ctx, int32_t kind, double t) {
+    Callback *c = ctx;
+    if (c->failed) { return NAN; }
+    mxArray *rhs[] = {mxDuplicateArray(c->handle), mxCreateDoubleScalar((double)kind),
+                     mxCreateDoubleScalar(t)};
+    mxArray *out = NULL;
+    mxArray *trap = mexCallMATLABWithTrap(1, &out, 3, rhs, "feval");
+    c->failed = trap != NULL || out == NULL || (!mxIsDouble(out) && !mxIsSingle(out)) ||
+                mxIsComplex(out) || mxGetNumberOfElements(out) != 1;
+    const double value = c->failed ? (double)NAN : mxGetScalar(out);
+    for (int i = 0; i < 3; ++i) { mxDestroyArray(rhs[i]); }
+    if (out != NULL) { mxDestroyArray(out); }
+    if (trap != NULL) { mxDestroyArray(trap); }
+    return value;
+}
+static float eval_thermo_f32(void *ctx, int32_t kind, float t) {
+    return (float)eval_thermo(ctx, kind, (double)t);
+}
+static void *thermo_data(const mxArray *v, bool narrow) {
+    const size_t n = mxGetNumberOfElements(v);
+    if (!mxIsStruct(v)) { bad_input("Expected thermo struct array"); }
+    void *p = mxCalloc(n ? n : 1, narrow ? sizeof(RmCombustionThermo_f32) : sizeof(RmCombustionThermo));
+    Callback *ctx = mxCalloc(n ? n : 1, sizeof(Callback));
+    for (size_t i = 0; i < n; ++i) {
+        ctx[i].handle = required_field(v, (mwIndex)i, "eval");
+        if (!mxIsClass(ctx[i].handle, "function_handle")) { bad_input("Expected eval function handle"); }
+        const double lo = scalar_input(required_field(v, (mwIndex)i, "t_low"));
+        const double hi = scalar_input(required_field(v, (mwIndex)i, "t_high"));
+        if (narrow) {
+            const RmCombustionThermo_f32 th = {&ctx[i], (float)lo, (float)hi, eval_thermo_f32};
+            ((RmCombustionThermo_f32 *)p)[i] = th;
+        } else {
+            const RmCombustionThermo th = {&ctx[i], lo, hi, eval_thermo};
+            ((RmCombustionThermo *)p)[i] = th;
+        }
+    }
+    return p;
+}
+static void raise_code(int32_t code, const RmCombustionErrorDetail *detail) {
+    if (code != 0) {
+        char identifier[100];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:combustion:%s", rm_combustion_error_kind_name(code));
+        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    }
 }
 #include "ricemath_combustion_mex_table.h"
 static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]) {
@@ -70,6 +171,12 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
     }
     return result == NULL ? arrays[0] : result;
 }
+static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+    if (nrhs != binding->inputs + 1) { bad_input("Wrong argument count"); }
+    bool narrow = false;
+    for (int arg = 1; arg < nrhs; ++arg) { narrow = narrow || has_single(prhs[arg]); }
+    return binding->slice(prhs + 1, narrow);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[100];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -91,6 +198,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t idx = 0; idx < sizeof(bindings) / sizeof(bindings[0]); ++idx) {
         if (strcmp(name, bindings[idx].name) == 0) {
+            if (bindings[idx].slice != NULL) {
+                plhs[0] = evaluate_slice(&bindings[idx], nrhs, prhs);
+                return;
+            }
             check_inputs(&bindings[idx], nrhs, prhs);
             plhs[0] = evaluate(&bindings[idx], prhs);
             return;
