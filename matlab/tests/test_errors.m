@@ -40,6 +40,10 @@ function test_errors()
     assert(err.field, 'a');
     assert(~isfield(err, 'expected'));
     assert(~isfield(err, 'found'));
+    [value, err] = ricemath.combustion.pressure_ratio_from_mach(single([1.4, 1]), 2);
+    assert(isempty(value));
+    assert(err.status, 257);
+    assert(err.field, 'gamma');
     [value, err] = ricemath.combustion.pressure_ratio_from_mach(1.4, 2);
     assert(isempty(err));
     assert(value, ricemath.combustion.pressure_ratio_from_mach(1.4, 2));
