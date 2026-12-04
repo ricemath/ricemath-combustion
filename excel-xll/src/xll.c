@@ -3,6 +3,9 @@
 #include <math.h>
 #include <float.h>
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 #define CAPACITY 32768
 #define SPECIES 1024
 static Excel12vFn excel;
@@ -22,7 +25,7 @@ static XLOPER12 *row(size_t count) {
 }
 static void cell(size_t index, double x) { result_cells[index].xltype = xltypeNum; result_cells[index].val.num = x; }
 static int read_range(XLOPER12 *input, double *out, size_t *length, size_t *columns) {
-    XLOPER12 v = {0}, type = {.xltype = xltypeInt}; type.val.integer = xltypeMulti; XLOPER12 *args[] = {input, &type};
+    XLOPER12 v = {0}; XLOPER12 type = {.xltype = xltypeInt}; type.val.integer = xltypeMulti; XLOPER12 *args[] = {input, &type};
     if (excel == NULL || input == NULL || excel(xlCoerce, &v, 2, args) != xlretSuccess) { return 0; }
     int ok = 0;
     if ((v.xltype & 0xFFFU) == xltypeMulti && v.val.array.rows > 0 && v.val.array.columns > 0 && v.val.array.lparray != NULL) {
@@ -51,7 +54,7 @@ static int thermo_rows(const double *data, size_t count, size_t width) {
     } return 1;
 }
 static XLOPER12 *dense(double order, XLOPER12 *a, XLOPER12 *b) {
-    size_t na = 0, nb = 0, cols = 0; if (!integer(order)) { return error(xlerrNum); }
+    size_t na = 0; size_t nb = 0; size_t cols = 0; if (!integer(order)) { return error(xlerrNum); }
     if (!read_range(a, values[0], &na, &cols) || !read_range(b, values[1], &nb, &cols)) { return error(xlerrNum); }
     if (na + nb > CAPACITY) { return error(xlerrNum); }
     int32_t code = rm_combustion_solve_dense((size_t)order, values[0], na, values[1], nb, NULL); if (code != 0) { return finish(code, 0); }
@@ -62,14 +65,14 @@ static XLOPER12 *length(double elements, double count) {
     int32_t code = rm_combustion_equilibrium_work_len((size_t)elements, (size_t)count, &n, NULL); return finish(code, (double)n);
 }
 static XLOPER12 *mixture(XLOPER12 *thermo, XLOPER12 *n, double t) {
-    size_t nt = 0, nn = 0, width = 0, cols = 0;
+    size_t nt = 0; size_t nn = 0; size_t width = 0; size_t cols = 0;
     if (!read_range(thermo, values[0], &nt, &width) || width != 17 || !thermo_rows(values[0], nt/width, width) || !read_range(n, values[1], &nn, &cols)) { return error(xlerrNum); }
     double out = 0; int32_t code = rm_combustion_mixture_cp_r(species, nt/width, values[1], nn, t, &out, NULL); return finish(code, out);
 }
 static XLOPER12 *equilibrium(XLOPER12 *system, double t, double pressure, XLOPER12 *options, XLOPER12 *n, XLOPER12 *work) {
-    size_t ns = 0, width = 0, no = 0, cols = 0, nn = 0, nw = 0;
+    size_t ns = 0; size_t width = 0; size_t no = 0; size_t cols = 0; size_t nn = 0; size_t nw = 0;
     if (!read_range(system, values[0], &ns, &width) || width <= 17 || ns/width < 2) { return error(xlerrNum); }
-    size_t count = ns/width-1, elements = width-17;
+    size_t count = ns/width-1; size_t elements = width-17;
     if (!thermo_rows(values[0]+width, count, width) || !read_range(options, values[1], &no, &cols) || no != 2 || !integer(values[1][1]) || !read_range(n, values[2], &nn, &cols) || !read_range(work, values[3], &nw, &cols) || nn+nw+3 > CAPACITY) { return error(xlerrNum); }
     for (size_t e = 0; e < elements; ++e) { for (size_t s = 0; s < count; ++s) { formula[e*count+s] = values[0][(s+1)*width+17+e]; } }
     RmCombustionSystem sys = {species, count, formula, elements*count, values[0], elements}; RmCombustionOptions opt = {values[1][0], (uint32_t)values[1][1]}; RmCombustionEquilibrium out = {0};
@@ -92,7 +95,7 @@ static XLOPER12 string(XCHAR *buffer, const char *text) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); if (proc == NULL) { return 0; } (void)memcpy(&excel, &proc, sizeof excel);
+    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); if (proc == NULL) { return 0; } (void)memcpy((void *)&excel, (const void *)&proc, sizeof excel);
     XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
 #define UDF(fn, id, shape, help) {"xll_" #fn, TYPES_##shape, "COMBUSTION." #id, help},
     static const char *const rows[][4] = {
