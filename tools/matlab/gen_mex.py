@@ -130,7 +130,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             inputs, usage, adapter = slice_binding(name, args, structs)
             table.extend(adapter)
             entries.append(f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},')
-            help_lines = [f"function [result, err] = {name}({usage})", 
+            help_lines = [f"function [result, err] = {name}({usage})",
                           f"% {name.upper()} {description}",
                           "% Slice inputs: real vectors in C row order; single selects f32.",
                           "% Thermo: struct array with t_low, t_high, eval(kind, t).",
@@ -171,7 +171,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         entries.append(f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
                        f'{{{fields_c}}}, call_{name}, NULL}},')
         usage = ", ".join(arg for _, arg in inputs)
-        help_lines = [f"function [result, err] = {name}({usage})", 
+        help_lines = [f"function [result, err] = {name}({usage})",
                           f"% {name.upper()} {description}",
                       f"% Usage: result = ricemath.combustion.{name}({usage})",
                       "% Inputs: real arrays; singleton dimensions broadcast; single selects f32."]
