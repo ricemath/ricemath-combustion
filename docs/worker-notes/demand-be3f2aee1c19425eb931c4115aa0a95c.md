@@ -15,3 +15,6 @@ Focused error tests now pass for all five core kinds, including positioned statu
 C gateway passes GCC strict warnings and analyzer using Octave's declared include path; the extra single-precision broadcast error test passes. The full gate continues through no_std tests; no lint baselines or fixture contents changed.
 No further product changes needed after focused checks. The gate has passed Rust standard/no_std tests, doctests, documentation, and the microcontroller build; waiting for binding checks and the final GATE GREEN line.
 Gate stopped at staticcheck because its default cache is outside writable roots. Restarted the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected into ignored target/worker-cache; no configuration files changed.
+The final MATLAB style, lint and metrics checks pass without pragmas; cumulative diff whitespace checks pass. Error-form tests include all five core kinds, successful calls, absent diagnostic fields, and a single-precision broadcast failure <<cut 1 chars by kit>>
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -22 bytes)
