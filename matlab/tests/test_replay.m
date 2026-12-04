@@ -89,7 +89,7 @@ function message = compare_row(handle, fields, args)
         message = sprintf('status %s, native %s', status, fields{7});
     elseif ~strcmp(detail, fields{8})
         message = sprintf('detail %s, native %s', detail, fields{8});
-    elseif ~isequal(bits(:)', want)
+    elseif ~strcmp(strjoin(bits(:)', ','), strjoin(want, ','))
         message = sprintf('bits %s, native %s', strjoin(bits, ','), fields{6});
     end
 end
