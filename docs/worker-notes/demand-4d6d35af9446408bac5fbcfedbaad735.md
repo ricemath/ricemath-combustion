@@ -5,3 +5,4 @@ Existing implementation passes its tests; added a temperature-parameter regressi
 The new regression failed on the existing parser (t received thermo text); fixed whole-name matching and regenerated metadata. Build coverage checks files and missing-resource rejection.
 Started the full project gate after the focused regression passed; no network sources were read because this session forbids network access.
 Focused tests pass in under seven seconds; regenerated metadata fixes t/thermo collisions. Kept the five task files within 400 lines, excluding generated metadata.
+Excel lint, formatting, metadata freshness, and manifest checks are being checked separately while the full gate runs; remaining work is gate completion and final scope review.
