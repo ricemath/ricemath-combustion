@@ -14,6 +14,7 @@
 - 2026-12-04T17:30:28Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-15bb1ee6c36d4ccfafa583e0cd22d80c.md.
 - Plan: put every tool directory on PATH once, then fail closed (`require_tool` / `require_target` / Perl modules / pytest / Office.js packages / rustfmt / clippy) before any build. Remove tool and target SKIPPED paths and the `have`, `have_go`, and `xll_ready` helpers. Keep repository-file guards only: no C files, no JavaScript files, `excel/tools/addin.mjs`, `excel/manifest.xml` (WebAssembly steps have no repository-file guard). Add `.github/workflows/gate-prerequisites.mjs` and the pin-check step. No workflow file. Commit message should name those four file guards.
 - Next: write `tools/gate.sh` and the node:test file, then run the prerequisite tests and `tools/gate.sh`.
+- Prerequisite node:test: 51 passed in about 2 s (`bash -n tools/gate.sh` clean). Remaining SKIPPED lines are only the four repository-file guards. Next: full `tools/gate.sh`.
 - 2026-12-04T17:31:30Z launcher: no commit for 60 s; 818 s elapsed. Files changed so far: docs/worker-notes/demand-15bb1ee6c36d4ccfafa583e0cd22d80c.md.
 - 2026-12-04T17:32:30Z launcher: no commit for 60 s; 878 s elapsed. Files changed so far: docs/worker-notes/demand-15bb1ee6c36d4ccfafa583e0cd22d80c.md.
 - 2026-12-04T17:33:30Z launcher: no commit for 60 s; 939 s elapsed. Files changed so far: docs/worker-notes/demand-15bb1ee6c36d4ccfafa583e0cd22d80c.md.
