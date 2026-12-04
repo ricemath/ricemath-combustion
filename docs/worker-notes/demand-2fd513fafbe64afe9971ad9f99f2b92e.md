@@ -15,3 +15,4 @@ Staticcheck now passes with the local cache, and Go race tests passed. The full 
 Go cross builds, C ABI checks and WebAssembly fixture replay passed. The gate printed existing nonblocking Python lint diagnostics and continued into binding tests; I will leave those unrelated files unchanged.
 Python binding tests passed (2248), Perl tests passed (1059), and MATLAB generated-file and lint checks passed. The gate has reached the Octave tests before Excel and XLL checks.
 The XLL built and all three C translation units passed clang-tidy/cppcheck. Wine startup then failed writing /run/user/1000; I will set XDG_RUNTIME_DIR to target/runtime for the harness and final gate run.
+Wine still uses /run/user/1000/wine despite XDG_RUNTIME_DIR. This is a sandbox startup limitation, before any harness code runs; I am checking whether a local namespace workaround is available without touching live services or protected paths.
