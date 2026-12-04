@@ -20,3 +20,5 @@ Clang AST identifies size_t as declared by MinGW corecrt.h. Added that direct pl
 - 2026-12-04T19:06:45Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: docs/worker-notes/demand-adea58e60dd24ebda80ed2ed18f59748.md, excel-xll/src/xll.c, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 19:06:47 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
 19:07:37 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
+19:08:27 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
+19:08:46 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
