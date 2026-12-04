@@ -41,12 +41,13 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   const source = await readFile("excel/src/functions.ts", "utf8");
   coverage(loaded.f64, functions, source);
   const missing = { ...functions } as Record<string, unknown>;
-  delete missing["normal_shock"];
-  assert.throws(() => coverage(loaded.f64, missing, source), /normalShock/);
-  assert.throws(
-    () => coverage(loaded.f64, functions, source.replace("@customfunction NORMAL_SHOCK", "")),
-    /normalShock/,
-  );
+  delete missing.normal_shock;
+  assert.throws(() => {
+    coverage(loaded.f64, missing, source);
+  }, /normalShock/);
+  assert.throws(() => {
+    coverage(loaded.f64, functions, source.replace("@customfunction NORMAL_SHOCK", ""));
+  }, /normalShock/);
   const bound = functions as unknown as Record<
     string,
     (...args: (Argument | boolean)[]) => Argument
