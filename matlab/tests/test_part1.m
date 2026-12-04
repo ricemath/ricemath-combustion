@@ -53,7 +53,13 @@ end
 %! assert(size(value), [2, 2]);
 %! value = ricemath.combustion.pressure_ratio_from_mach([1.3; 1.4], [1, 2]);
 %! assert(size(value), [2, 2]);
+%! assert(value(2, 2), ricemath.combustion.pressure_ratio_from_mach(1.4, 2));
 %! assert(isa(ricemath.combustion.pressure_ratio_from_mach(single(1.4), 2), 'single'));
+%! assert(size(ricemath.combustion.pressure_ratio_from_mach(1.4, zeros(0, 3))), [0, 3]);
+%! assert(ricemath.combustion.equilibrium_work_len(2, 3), 18);
+%!error <Integer argument> ricemath.combustion.equilibrium_work_len(1.5, 3)
+%!error <real numeric> ricemath.combustion.pressure_ratio_from_mach(1.4, 1i)
+%!error <Wrong argument> ricemath_combustion_mex('normal_shock', 1.4)
 %!test
 %! try
 %!     ricemath.combustion.pressure_ratio_from_mach(1, 2);
@@ -69,6 +75,7 @@ end
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
+%! assert(sort(ricemath_combustion_mex('functions')), sort(names(:)));
 %! for idx = 1:numel(names)
 %!     file = fullfile('matlab/generated/+ricemath/+combustion', [names{idx}, '.m']);
 %!     assert(exist(file, 'file'), 2);
