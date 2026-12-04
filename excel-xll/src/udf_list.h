@@ -1,5 +1,107 @@
-/* C export suffix, Excel identifier, call shape, function help with units. */
-UDF(solve_dense, SOLVE_DENSE, dense, "Solve a dense square linear system; no unit. Returns eliminated a then solution b.")
-UDF(equilibrium_work_len, EQUILIBRIUM_WORK_LEN, length, "Count floating workspace values for equilibrium; no unit.")
-UDF(equilibrium_tp, EQUILIBRIUM_TP, equilibrium, "Gas-phase equilibrium at temperature (K) and pressure ratio; returns t, total mol, iterations, n (mol), work.")
-UDF(mixture_cp_r, MIXTURE_CP_R, mixture, "Mixture heat capacity divided by R; Cp/R in mol when n is in mol. NASA7 rows, moles, temperature (K).")
+/* C export, Excel identifier, signature shape, help with units. */
+#ifndef RICEMATH_UDF_SHAPES
+#define RICEMATH_UDF_SHAPES
+#define DECL_counts (double a0, double a1)
+#define ARGS_counts a0, a1
+#define TYPES_counts "QBB$"
+#define DECL_thermo_scalar (XLOPER12 *a0, XLOPER12 *a1, double a2)
+#define ARGS_thermo_scalar a0, a1, a2
+#define TYPES_thermo_scalar "QQQB$"
+#define DECL_thermo_two_scalars (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3)
+#define ARGS_thermo_two_scalars a0, a1, a2, a3
+#define TYPES_thermo_two_scalars "QQQBB$"
+#define DECL_equilibrium_state (XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5)
+#define ARGS_equilibrium_state a0, a1, a2, a3, a4, a5
+#define TYPES_equilibrium_state "QQBBQQQ$"
+#define DECL_linear_solve (double a0, XLOPER12 *a1, XLOPER12 *a2)
+#define ARGS_linear_solve a0, a1, a2
+#define TYPES_linear_solve "QBQQ$"
+#define DECL_flame (XLOPER12 *a0, XLOPER12 *a1, double a2, XLOPER12 *a3)
+#define ARGS_flame a0, a1, a2, a3
+#define TYPES_flame "QQQBQ$"
+#define DECL_pressure (XLOPER12 *a0, double a1, XLOPER12 *a2, double a3)
+#define ARGS_pressure a0, a1, a2, a3
+#define TYPES_pressure "QQBQB$"
+#define DECL_flame_loss (XLOPER12 *a0, XLOPER12 *a1, double a2, XLOPER12 *a3, double a4)
+#define ARGS_flame_loss a0, a1, a2, a3, a4
+#define TYPES_flame_loss "QQQBQB$"
+#define DECL_thermo_two_slices (XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3)
+#define ARGS_thermo_two_slices a0, a1, a2, a3
+#define TYPES_thermo_two_slices "QQQQB$"
+#define DECL_detonation (double a0, double a1)
+#define ARGS_detonation a0, a1
+#define TYPES_detonation "QBB$"
+#define DECL_totals (XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2)
+#define ARGS_totals a0, a1, a2
+#define TYPES_totals "QQQQ$"
+#define DECL_three_slices (XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2)
+#define ARGS_three_slices a0, a1, a2
+#define TYPES_three_slices "QQQQ$"
+#define DECL_ratio (XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3)
+#define ARGS_ratio a0, a1, a2, a3
+#define TYPES_ratio "QQQQB$"
+#define DECL_four_scalars (double a0, double a1, double a2, double a3)
+#define ARGS_four_scalars a0, a1, a2, a3
+#define TYPES_four_scalars "QBBBB$"
+#define DECL_two_scalars (double a0, double a1)
+#define ARGS_two_scalars a0, a1
+#define TYPES_two_scalars "QBB$"
+#define DECL_progress (double a0, double a1, XLOPER12 *a2, XLOPER12 *a3)
+#define ARGS_progress a0, a1, a2, a3
+#define TYPES_progress "QBBQQ$"
+#define DECL_frozen_rocket (XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3, double a4)
+#define ARGS_frozen_rocket a0, a1, a2, a3, a4
+#define TYPES_frozen_rocket "QQQQBB$"
+#define DECL_three_scalars (double a0, double a1, double a2)
+#define ARGS_three_scalars a0, a1, a2
+#define TYPES_three_scalars "QBBB$"
+#define DECL_mach_branch (double a0, double a1, double a2)
+#define ARGS_mach_branch a0, a1, a2
+#define TYPES_mach_branch "QBBB$"
+#define DECL_shock (double a0, double a1)
+#define ARGS_shock a0, a1
+#define TYPES_shock "QBB$"
+#define DECL_shifting_rocket (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, XLOPER12 *a5, XLOPER12 *a6, XLOPER12 *a7)
+#define ARGS_shifting_rocket a0, a1, a2, a3, a4, a5, a6, a7
+#define TYPES_shifting_rocket "QQQBBBQQQ$"
+#endif
+UDF(equilibrium_work_len, EQUILIBRIUM_WORK_LEN, counts, "Workspace count (dimensionless).")
+UDF(mixture_cp_r, MIXTURE_CP_R, thermo_scalar, "Heat capacity/R (mol).")
+UDF(mixture_h_r, MIXTURE_H_R, thermo_scalar, "Enthalpy/R (mol K).")
+UDF(mixture_s_r, MIXTURE_S_R, thermo_two_scalars, "Entropy/R (mol).")
+UDF(temperature_from_enthalpy, TEMPERATURE_FROM_ENTHALPY, thermo_scalar, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(temperature_from_entropy, TEMPERATURE_FROM_ENTROPY, thermo_two_scalars, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(equilibrium_tp, EQUILIBRIUM_TP, equilibrium_state, "Equilibrium t (K), total (mol), iterations, moles, workspace; pressure ratio dimensionless.")
+UDF(equilibrium_hp, EQUILIBRIUM_HP, equilibrium_state, "Equilibrium t (K), total (mol), iterations, moles, workspace; pressure ratio dimensionless.")
+UDF(equilibrium_sp, EQUILIBRIUM_SP, equilibrium_state, "Equilibrium t (K), total (mol), iterations, moles, workspace; pressure ratio dimensionless.")
+UDF(solve_dense, SOLVE_DENSE, linear_solve, "Dense linear solve (dimensionless); eliminated matrix then solution.")
+UDF(mixture_u_r, MIXTURE_U_R, thermo_scalar, "Internal energy/R (mol).")
+UDF(flame_temperature_hp, FLAME_TEMPERATURE_HP, flame, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(flame_temperature_uv, FLAME_TEMPERATURE_UV, flame, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(explosion_pressure_ratio, EXPLOSION_PRESSURE_RATIO, pressure, "explosion pressure ratio; dimensionless inputs and ratios.")
+UDF(flame_temperature_hp_loss, FLAME_TEMPERATURE_HP_LOSS, flame_loss, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(preheat_temperature_hp, PREHEAT_TEMPERATURE_HP, thermo_two_slices, "Temperature (K); heat quantities/R (mol K), entropy/R (mol), pressure ratios dimensionless.")
+UDF(cj_detonation, CJ_DETONATION, detonation, "cj detonation; dimensionless inputs and ratios.")
+UDF(element_totals, ELEMENT_TOTALS, totals, "Element totals (mol).")
+UDF(stoichiometric_ratio, STOICHIOMETRIC_RATIO, three_slices, "Stoichiometric mole ratio.")
+UDF(equivalence_ratio, EQUIVALENCE_RATIO, ratio, "Equivalence ratio (dimensionless).")
+UDF(reaction_h_r, REACTION_H_R, thermo_scalar, "Reaction enthalpy/R (K).")
+UDF(reaction_ln_kp, REACTION_LN_KP, thermo_scalar, "ln Kp (dimensionless).")
+UDF(reaction_s_r, REACTION_S_R, thermo_scalar, "Reaction entropy/R (dimensionless).")
+UDF(reaction_cp_r, REACTION_CP_R, thermo_scalar, "Reaction heat capacity/R (dimensionless).")
+UDF(reaction_ln_kc, REACTION_LN_KC, thermo_two_scalars, "ln Kc; reference pressure (Pa).")
+UDF(arrhenius_rate, ARRHENIUS_RATE, four_scalars, "Rate constant; activation energy/R (K), temperature (K).")
+UDF(reverse_rate_constant, REVERSE_RATE_CONSTANT, two_scalars, "Reverse rate constant; ln Kc dimensionless.")
+UDF(rate_of_progress, RATE_OF_PROGRESS, progress, "Reaction rate; concentration in caller units.")
+UDF(frozen_gamma, FROZEN_GAMMA, thermo_scalar, "Specific heat ratio (dimensionless).")
+UDF(frozen_sound_speed, FROZEN_SOUND_SPEED, thermo_two_slices, "Sound speed (m/s); molar masses (kg/mol).")
+UDF(rocket_frozen, ROCKET_FROZEN, frozen_rocket, "Frozen rocket performance; temperatures (K), speeds (m/s), mass (kg/mol).")
+UDF(characteristic_velocity, CHARACTERISTIC_VELOCITY, three_scalars, "Velocity (m/s); specific gas constant (J/(kg K)), temperature (K), pressure ratio dimensionless.")
+UDF(thrust_coefficient, THRUST_COEFFICIENT, four_scalars, "thrust coefficient; dimensionless inputs and ratios.")
+UDF(exhaust_velocity, EXHAUST_VELOCITY, four_scalars, "Velocity (m/s); specific gas constant (J/(kg K)), temperature (K), pressure ratio dimensionless.")
+UDF(area_ratio_from_mach, AREA_RATIO_FROM_MACH, two_scalars, "area ratio from mach; dimensionless inputs and ratios.")
+UDF(pressure_ratio_from_mach, PRESSURE_RATIO_FROM_MACH, two_scalars, "pressure ratio from mach; dimensionless inputs and ratios.")
+UDF(mach_from_area_ratio, MACH_FROM_AREA_RATIO, mach_branch, "mach from area ratio; dimensionless inputs and ratios.")
+UDF(normal_shock, NORMAL_SHOCK, shock, "normal shock; dimensionless inputs and ratios.")
+UDF(mach_from_shock_pressure_ratio, MACH_FROM_SHOCK_PRESSURE_RATIO, two_scalars, "mach from shock pressure ratio; dimensionless inputs and ratios.")
+UDF(rocket_shifting, ROCKET_SHIFTING, shifting_rocket, "Equilibrium rocket performance; temperatures (K), speeds (m/s), mass (kg/mol).")
