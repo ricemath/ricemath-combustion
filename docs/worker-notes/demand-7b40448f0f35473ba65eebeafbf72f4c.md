@@ -9,3 +9,4 @@ Mutation check confirmed a changed guide output fails with Example output line 1
 Reviewed actual gateway diagnostics and corrected the guide: numeric kind is decoded from status; field and reason are optional. README baseline must include the pre-existing Excel bullet; checking against the initial launcher snapshot instead of the older dependency head.
 README verified against initial snapshot: exactly one bullet added. All changed paths are authorized; no_std gate tests continue. The command-output shim had shortened git show content, so the exact comparison uses /usr/bin/git.
 The full gate passed Rust standard/no_std tests and documentation checks; cross-language checks are next. Final docs test and whitespace check pass.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in a task-owned temporary directory; no repository settings changed.
