@@ -81,10 +81,8 @@ await test(
     const ids: string[] = [];
     const originalFetch = globalThis.fetch;
     class OfficeError extends Error {
-      code: string;
       constructor(code: string, message: string) {
-        super(message);
-        this.code = code;
+        super(`${code}: ${message}`);
       }
     }
     Object.assign(globalThis, {
@@ -111,8 +109,8 @@ await test(
       const { registrations } = await import("../src/register.ts");
       await ready;
       assert.deepEqual(ids, Object.keys(registrations));
-      assert.throws((): unknown => registrations.MIXTURE_CP_R([], [], -1), OfficeError);
-      assert.equal(new OfficeError("na", "diagnostic").message, "diagnostic");
+      assert.throws((): unknown => registrations.MIXTURE_CP_R([], [], -1), /num:/);
+      assert.throws((): unknown => registrations.SOLVE_DENSE(1, [[0]], [[1]]), /value:/);
     } finally {
       globalThis.fetch = originalFetch;
       Reflect.deleteProperty(globalThis, "Office");
