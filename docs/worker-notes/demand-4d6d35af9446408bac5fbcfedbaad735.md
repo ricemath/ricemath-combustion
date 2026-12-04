@@ -8,3 +8,4 @@ Focused metadata, manifest, and association tests pass; strict TypeScript passes
 Build preserves the import layout and correctly reports an absent wasm module; fixed the runtime lint and added an Office-ready integration test.
 The full gate is still compiling Rust tests; focused Excel checks pass. Added successful Office-ready initialization and error mapping coverage for the wasm-enabled gate.
 All focused checks and ESLint pass; metadata contains 40 entries. The full gate passed the workspace tests and is checking no_std.
+- 2026-12-04T12:51:51Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/worker-notes/demand-4d6d35af9446408bac5fbcfedbaad735.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
