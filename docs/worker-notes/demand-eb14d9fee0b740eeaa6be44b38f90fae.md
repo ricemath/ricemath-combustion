@@ -15,3 +15,4 @@ Completed the compact adapters and replay decoder; final replay and both TypeScr
 The final check caught a tuple-adapter call mismatch introduced during compacting; fixed all three equilibrium call sites immediately and reran the Excel suite and TypeScript checks.
 Adjusted the replay error regex to account for Node assert.throws matching Error.toString(), and reran the focused checks. The gate now reaches Go static analysis with writable caches.
 Go static analysis now passes with zero issues. Final Excel replay and strict production/test type checks pass; the three Excel files add exactly 400 lines against the assigned base, excluding this mandated record.
+- 2026-12-04T06:00:31Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: docs/worker-notes/demand-eb14d9fee0b740eeaa6be44b38f90fae.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
