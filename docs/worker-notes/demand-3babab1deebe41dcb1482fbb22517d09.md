@@ -16,3 +16,4 @@ The full Perl suite passes: 6 files, 1164 assertions, 6 seconds. Both new tests 
 Go lint and race tests passed; cross-platform builds are running. No code changes remain; waiting for the unchanged gate to reach its final GATE GREEN line.
 Cross builds and C checks passed. The gate reports existing Python lint findings but continues under its declared control flow; Python tests are running. No protected files were changed.
 The gate passed 2248 Python tests, then failed because the launcher find shim truncates NUL-delimited output into a nonexistent filename. Confirmed with mapfile; rerunning with /usr/bin first in PATH and a writable XDG cache, without changing the gate.
+The system-tool rerun has again passed the Rust and no_std checks and reached Go lint. All task-specific tests remain green; waiting for the environment-corrected gate.
