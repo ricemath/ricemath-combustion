@@ -27,10 +27,15 @@ await test("Given JSDoc, when generated and checked, then 40 functions match and
     assert.match(cli("functions-json", "--check"), /^0 /);
     const file = join(dir, "excel/generated/functions.json");
     const original = readFileSync(file, "utf8");
-    const metadata = JSON.parse(original) as { functions: { id: string; parameters: { name: string; description: string }[] }[] };
+    const metadata = JSON.parse(original) as {
+      functions: { id: string; parameters: { name: string; description: string }[] }[];
+    };
     assert.equal(metadata.functions.length, 40);
     const mixture = metadata.functions.find((fn): boolean => fn.id === "MIXTURE_CP_R");
-    assert.match(mixture?.parameters.find((param): boolean => param.name === "t")?.description ?? "", /^Temperature/);
+    assert.match(
+      mixture?.parameters.find((param): boolean => param.name === "t")?.description ?? "",
+      /^Temperature/,
+    );
     const source = join(dir, "excel/src/functions.ts");
     const text = readFileSync(source, "utf8");
     writeFileSync(source, text.replace("@param n Matrix order", "@param n Changed order"));
@@ -122,10 +127,27 @@ await test(
 await test("Given the manifest, when built, then all runtime files retain their layout", (): void => {
   const out = mkdtempSync(join(tmpdir(), "combustion-build-"));
   try {
-    const result = spawnSync(process.execPath, [new URL("excel/tools/addin.mjs", root).pathname, "build", out], { encoding: "utf8", timeout: 30000 });
+    const result = spawnSync(
+      process.execPath,
+      [new URL("excel/tools/addin.mjs", root).pathname, "build", out],
+      { encoding: "utf8", timeout: 30000 },
+    );
     assert.equal(result.status, 0, result.stderr);
-    for (const file of ["excel/src/register.js", "excel/src/functions.js", "excel/src/engine.js", "wasm/js/combustion.js", "excel/src/functions.html", "excel/generated/functions.json", "manifest.xml"])
+    for (const file of [
+      "excel/src/register.js",
+      "excel/src/functions.js",
+      "excel/src/engine.js",
+      "wasm/js/combustion.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+      "manifest.xml",
+    ])
       assert.ok(existsSync(join(out, file)), file);
-    assert.equal(existsSync(join(out, "excel/src/combustion.wasm")), existsSync(new URL("target/wasm/combustion.wasm", root)));
-  } finally { rmSync(out, { recursive: true, force: true }); }
+    assert.equal(
+      existsSync(join(out, "excel/src/combustion.wasm")),
+      existsSync(new URL("target/wasm/combustion.wasm", root)),
+    );
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });

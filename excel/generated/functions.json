@@ -118,7 +118,7 @@
         },
         {
           "name": "t",
-          "description": "hermo One row per NASA7 species: t_low, t_mid, t_high (K), low[7], high[7] coefficients; ordered positive bounds.",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -147,7 +147,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -176,7 +176,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -275,7 +275,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -601,7 +601,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -630,7 +630,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -753,7 +753,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -782,7 +782,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -811,7 +811,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -939,7 +939,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -974,7 +974,7 @@
         },
         {
           "name": "t",
-          "description": "hermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "description": "Temperature in K, finite, positive, within every species range.",
           "type": "number",
           "dimensionality": "scalar"
         }
