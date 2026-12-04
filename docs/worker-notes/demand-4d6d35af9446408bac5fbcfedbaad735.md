@@ -2,7 +2,7 @@ Implement Excel metadata, manifest, shared runtime registration, and build withi
 Read the plan, provenance rules, existing wrapper and gate before writing tests first.
 Verify with focused Node tests and the configured project gate; leave git operations to the launcher.
 Existing implementation passes its tests; added a temperature-parameter regression and build-output test before fixing the parser.
-The new regression failed on the existing parser (t received thermo text); fixed whole-name matching and regenerated metadata. Build coverage checks files and missing-resource rejection.
+The new regression failed on the existing parser (t received thermo text); fixed whole-name matching and regenerated metadata. Build coverage checks the emitted runtime files; manifest tests check missing resources.
 Started the full project gate after the focused regression passed; no network sources were read because this session forbids network access.
 Focused tests pass in under seven seconds; regenerated metadata fixes t/thermo collisions. Kept the five task files within 400 lines, excluding generated metadata.
 Excel lint, formatting, metadata freshness, and manifest checks are being checked separately while the full gate runs; remaining work is gate completion and final scope review.
@@ -18,3 +18,5 @@ The gate rerun is continuing with a writable workspace cache; waiting for all ch
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
+The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
+Completed: unchanged project gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target; all 34 Excel tests passed without skips, and build output including wasm was verified.
