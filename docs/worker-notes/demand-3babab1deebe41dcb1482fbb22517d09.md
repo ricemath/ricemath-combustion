@@ -13,3 +13,4 @@ The gate stopped at staticcheck because its default cache is read-only in this s
 The gate dependency probe skips prove on this installation, so I generated native replay results into a temporary file and started the complete Perl suite directly. The unchanged full gate is rerunning with a writable cache.
 - 2026-12-04T00:58:06Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-3babab1deebe41dcb1482fbb22517d09.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 The full Perl suite passes: 6 files, 1164 assertions, 6 seconds. Both new tests pass and temporary dist builds leave no checkout files. The rerun passed staticcheck and golangci-lint using the writable cache.
+Go lint and race tests passed; cross-platform builds are running. No code changes remain; waiting for the unchanged gate to reach its final GATE GREEN line.
