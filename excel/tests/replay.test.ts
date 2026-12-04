@@ -7,20 +7,20 @@ import * as functions from "../src/functions.ts";
 import { bits, ranges, records, slots, table } from "./lib/fixtures.ts";
 import type { Argument } from "./lib/fixtures.ts";
 const layouts: Record<string, string> = Object.fromEntries(
-  [
-    ["N L E", "solve_dense"],
-    ["N N", "equilibrium_work_len cj_detonation"],
-    ["S N N O L E", "equilibrium_tp equilibrium_hp equilibrium_sp"],
-    ["T L N", "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy"],
-    ["T L N", "reaction_h_r reaction_ln_kp"],
-    ["T L N N", "mixture_s_r temperature_from_entropy"],
-    ["T L N E", "flame_temperature_hp flame_temperature_uv"],
-    ["L N L N", "explosion_pressure_ratio"],
-    ["T L N L N", "flame_temperature_hp_loss"],
-    ["T L L N", "preheat_temperature_hp"],
-    ["L L E", "element_totals stoichiometric_ratio"],
-    ["L L L N", "equivalence_ratio"],
-  ].flatMap(([layout = "", names = ""]): [string, string][] =>
+  Object.entries({
+    "N L E": "solve_dense",
+    "N N": "equilibrium_work_len cj_detonation",
+    "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp",
+    "T L N":
+      "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp",
+    "T L N N": "mixture_s_r temperature_from_entropy",
+    "T L N E": "flame_temperature_hp flame_temperature_uv",
+    "L N L N": "explosion_pressure_ratio",
+    "T L N L N": "flame_temperature_hp_loss",
+    "T L L N": "preheat_temperature_hp",
+    "L L E": "element_totals stoichiometric_ratio",
+    "L L L N": "equivalence_ratio",
+  }).flatMap(([layout, names]): [string, string][] =>
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
 );
