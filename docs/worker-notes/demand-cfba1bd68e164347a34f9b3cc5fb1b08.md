@@ -5,3 +5,4 @@ The launcher owns commits; this note records progress and verification.
 The merged checkout already contains the requested wrappers and replay; initial Node run failed on missing build artifacts. Added an explicit 22-export contract test and started the offline wasm/native-results build.
 Confirmed the unset-results test fails explicitly rather than skipping; reviewed wasm layouts and wrapper documentation. The wasm release build succeeded; native results and Excel lint checks are running next.
 Offline wasm and native fixture results are built. Excel lint and formatting pass; focused Node replay and the complete gate are now running. Reviewing the row line limit before final validation.
+Focused Node tests pass: 635 f64 records replayed with identical bits or mapped errors, 470 unbound records counted; all eight tests finish in under two seconds. TypeScript, ESLint and Prettier pass. Compacted the replay layout table to stay within the row size limit.
