@@ -15,3 +15,4 @@ Gate retry reached Go lint after passing Rust standard/no_std, documentation, an
 Go staticcheck and golangci-lint report zero issues; Go race tests and benchmarks passed. Cross-platform Go builds are running before the binding checks.
 Go cross-platform builds and C smoke/example checks passed; gate is running the language binding replays. No source changes were needed for the cache workaround.
 Python package tests passed (2248); gate reported existing Ruff findings in unchanged python/tests/test_threads.py but continued. Perl checks are running before MATLAB; keep protected paths unchanged.
+Perl tests and every MATLAB lint/build/test gate step passed, including both new tests. Existing replay summary reports 28 functions skipped; checking that wording before final handoff. Excel/XLL gate steps remain.
