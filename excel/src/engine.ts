@@ -1,0 +1,25 @@
+import { CombustionError, STATUS } from "../../wasm/js/combustion.js";
+import type { Combustion } from "../../wasm/js/combustion.js";
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
+let current: Combustion | undefined;
+let errorFactory = (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`);
+export function setEngine(value: Combustion): void { current = value; }
+export function engine(): Combustion {
+  if (!current) throw new Error("Excel engine has not been set");
+  return current;
+}
+export function setErrorFactory(factory: (code: ExcelErrorCode, message: string) => Error): void {
+  errorFactory = factory;
+}
+export function call<T>(fn: () => T): T {
+  try { return fn(); } catch (error) {
+    if (!(error instanceof CombustionError)) throw error;
+    const code = error.status === STATUS.INVALID_INPUT || error.status === STATUS.OUT_OF_RANGE ? "#NUM!" : "#VALUE!";
+    throw errorFactory(code, error.message);
+  }
+}
+export function integer(value: number, name: string): number {
+  if (!Number.isInteger(value) || value < 0 || value > 0xffffffff)
+    throw new CombustionError(STATUS.INVALID_INPUT, "invalid_input", name, "must be an integer in [0, 4294967295]");
+  return value;
+}
