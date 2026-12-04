@@ -50,7 +50,7 @@ static void same(const XLOPER12 *v, double x) { uint64_t actual = 0; uint64_t ex
 static void invalid(const XLOPER12 *v) { check(v->xltype == xltypeErr && v->val.err == xlerrNum); }
 static double constant_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)t; return kind == 0 ? 3.5 : 0; }
 static FARPROC symbol(HMODULE dll, const char *name) { FARPROC p = GetProcAddress(dll, name); check(p != NULL); return p; }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; } WCHAR path[1024]; if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void); FARPROC p = symbol(dll, "xlAutoOpen"); (void)memcpy((void *)&open_addin, (const void *)&p, sizeof p); check(open_addin() == 1);
