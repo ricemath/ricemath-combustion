@@ -71,7 +71,8 @@ static int docs_check(HMODULE dll) {
     if (!docs_example(dll, lines)) { (void)puts("XLL documentation example failed"); return 0; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)puts("docs/excel-xll.md: cannot open document"); return 0; }
-    int ok = docs_registered(file); rewind(file);
+    int ok = docs_registered(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { (void)fclose(file); return 0; }
     char line[2048]; size_t line_number = 0; int block = 0;
     while (docs_line(file, line, sizeof line)) {
         ++line_number;
