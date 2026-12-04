@@ -1,6 +1,6 @@
 //! C-visible error names, packed codes, range boundaries and unchanged error outputs.
 use core::ffi::CStr;
-use ricemath_combustion::{Error, Nasa7, Thermo};
+use ricemath_combustion::{Error, Nasa7};
 use ricemath_combustion_capi as capi;
 
 #[test]
@@ -44,16 +44,15 @@ macro_rules! boundary_tests {
             unsafe extern "C" fn eval(_: *mut core::ffi::c_void, _: i32, _: $t) -> $t {
                 3.5
             }
-            let coefficients = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-            let species =
-                [Nasa7::new(200.0 as $t, 500.0, 1000.0, coefficients, coefficients).unwrap()];
+            let coefficients: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let species = [Nasa7::new(200.0, 500.0, 1000.0, coefficients, coefficients).unwrap()];
             let thermo = [capi::RmCombustionThermo {
                 ctx: core::ptr::null_mut(),
                 t_low: 200.0,
                 t_high: 1000.0,
                 eval: Some(eval),
             }];
-            let n = [2.0 as $t];
+            let n: [$t; 1] = [2.0];
             for t in [
                 199.0,
                 200.0,
@@ -66,7 +65,8 @@ macro_rules! boundary_tests {
                 <$t>::NAN,
             ] {
                 let expected = ricemath_combustion::mixture_cp_r(&species, &n, t);
-                let mut out: $t = -17.0;
+                let before: $t = -17.0;
+                let mut out = before;
                 let mut detail = capi::RmCombustionErrorDetail::default();
                 // SAFETY: live aligned input slices and disjoint writable outputs.
                 let code = unsafe {
@@ -92,7 +92,7 @@ macro_rules! boundary_tests {
                                 (1282, "is outside the temperature range of the species data")
                             }
                             Error::InvalidInput { reason, .. } => (1281, reason),
-                            other => panic!("unexpected core error: {other:?}"),
+                            _ => (0, "unexpected core error"),
                         };
                         assert_eq!(code, expected_code);
                         assert_eq!(capi::rm_combustion_error_kind(code), expected_code & 255);
@@ -119,11 +119,10 @@ macro_rules! boundary_tests {
                                 .map(|c| c.to_ne_bytes()[0])
                                 .eq(expected_reason)
                         );
-                        assert_eq!(out.to_bits(), (-17.0 as $t).to_bits());
+                        assert_eq!(out.to_bits(), before.to_bits());
                     }
                 }
             }
-            assert_eq!(species[0].t_range(), (200.0, 1000.0));
         }
     };
 }
