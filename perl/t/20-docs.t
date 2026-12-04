@@ -1,6 +1,9 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
+use autodie;
+use English qw(-no_match_vars);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -9,7 +12,7 @@ use Math::RiceMath::Combustion ();
 sub contents {
     my ($path) = @_;
     open my $handle, '<', $path or die "Cannot read $path: $!";
-    local $/;
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $text = <$handle>;
     close $handle or die "Cannot close $path: $!";
     return $text;
@@ -37,4 +40,6 @@ is( scalar @actual, scalar @expected, 'example output line count' );
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
-done_testing;
+done_testing();
+
+1;

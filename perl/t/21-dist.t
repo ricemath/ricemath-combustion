@@ -1,6 +1,9 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
+use autodie;
+use English qw(-no_match_vars);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -50,4 +53,6 @@ if (@archives) {
     }
 }
 chdir $original or die "Cannot restore working directory: $!";
-done_testing;
+done_testing();
+
+1;
