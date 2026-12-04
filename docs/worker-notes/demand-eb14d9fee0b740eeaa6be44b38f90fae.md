@@ -11,3 +11,5 @@ Production and test TypeScript checks passed. Shared the two new equilibrium ada
 Full gate has passed native workspace tests and is running no_std checks. Node replay still covers all 22 bound functions; reviewing final formatting and net line count against the base.
 The first gate run hit a read-only staticcheck cache outside the checkout. Restarted the unchanged gate with writable temporary cache environment paths; no project configuration changed.
 - 2026-12-04T05:57:26Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/worker-notes/demand-eb14d9fee0b740eeaa6be44b38f90fae.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
+Completed the compact adapters and replay decoder; final replay and both TypeScript checks are running again. All functional changes remain in the three named Excel files, with this mandatory progress record as the only other change.
+The final check caught a tuple-adapter call mismatch introduced during compacting; fixed all three equilibrium call sites immediately and reran the Excel suite and TypeScript checks.

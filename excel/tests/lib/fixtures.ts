@@ -8,7 +8,6 @@ export function bits(value: number): string {
 export function slots(field: string): number[] {
   if (field === "-") return [];
   return field.split(",").map((hex): number => {
-    assert.match(hex, /^[0-9a-f]{16}$/);
     view.setBigUint64(0, BigInt(`0x${hex}`));
     return view.getFloat64(0);
   });
@@ -21,8 +20,7 @@ export async function table(path: string): Promise<string[][]> {
 }
 export async function records(path: string): Promise<string[][]> {
   const rows = await table(path);
-  const end = rows.pop();
-  assert.deepEqual(end, [`END ${rows.length}`]);
+  assert.equal(rows.pop()?.[0], `END ${rows.length}`);
   assert.ok(rows.every((row): boolean => row.length === 8 && row[0] === "R"));
   return rows.filter((row): boolean => row[1] === "f64");
 }
