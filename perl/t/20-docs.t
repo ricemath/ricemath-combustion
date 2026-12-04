@@ -1,0 +1,40 @@
+use 5.020;
+use strict;
+use warnings;
+use Test2::V0;
+use FindBin qw($Bin);
+use File::Spec;
+use Math::RiceMath::Combustion ();
+
+sub contents {
+    my ($path) = @_;
+    open my $handle, '<', $path or die "Cannot read $path: $!";
+    local $/;
+    my $text = <$handle>;
+    close $handle or die "Cannot close $path: $!";
+    return $text;
+}
+
+# Given the document, when checked, then its code and exports match the binding.
+my $document = contents( File::Spec->catfile( $Bin, '..', '..', 'docs', 'perl.md' ) );
+my $script = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
+my ($code) = $document =~ / ^```perl\n (.*?) ^```\n /xmsg;
+is( $code, contents($script), 'document Perl block equals the example script' );
+for my $name (@Math::RiceMath::Combustion::EXPORT_OK) {
+    like( $document, qr/`\Q$name\E`/xms, "document names $name" );
+}
+
+# Given the example, when run, then each line equals the marked document output.
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $document =~ / \Q$marker\E \n\n ```text\n (.*?) ^```\n /xmsg;
+ok( defined $expected && length $expected, 'marked output block exists and is nonempty' );
+open my $child, '-|', $^X, '-I' . File::Spec->catdir( $Bin, '..', 'lib' ), $script
+    or die "Cannot run example: $!";
+my @actual = <$child>;
+ok( close($child), 'example exits successfully' );
+my @expected = split /(?<=\n)/xms, $expected // q{};
+is( scalar @actual, scalar @expected, 'example output line count' );
+for my $index ( 0 .. $#expected ) {
+    is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
+}
+done_testing;

@@ -1,0 +1,53 @@
+use 5.020;
+use strict;
+use warnings;
+use Test2::V0;
+use FindBin qw($Bin);
+use File::Spec;
+use File::Temp qw(tempdir);
+use File::Find qw(find);
+use File::Path qw(make_path);
+use File::Copy qw(copy);
+use Cwd qw(getcwd);
+use ExtUtils::Manifest qw(manicheck filecheck);
+use Archive::Tar;
+
+my ($make) = grep { -f $_ && -x _ }
+    map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
+plan skip_all => 'make is not installed; cannot check the distribution' if !$make;
+
+# Given the dist, when built in a temporary copy, then no build file enters the checkout.
+my $source = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
+my $temporary = tempdir( CLEANUP => 1 );
+find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            my $relative = File::Spec->abs2rel( $File::Find::name, $source );
+            my $target   = File::Spec->catfile( $temporary, $relative );
+            if ( -d $File::Find::name ) { make_path($target); }
+            else { copy( $File::Find::name, $target ) or die "Cannot copy $relative: $!"; }
+            return;
+        },
+    },
+    $source
+);
+my $original = getcwd();
+chdir $temporary or die "Cannot enter temporary distribution: $!";
+is( [ manicheck() ], [], 'every MANIFEST file exists' );
+is( [ filecheck() ], [], 'MANIFEST includes every distribution file' );
+ok( -f 'examples/example.pl', 'distribution includes the checked example' );
+is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
+is( system( $make, 'distcheck' ), 0, 'make distcheck succeeds' );
+is( system( $make, 'dist' ), 0, 'make dist succeeds' );
+my @archives = glob 'Math-RiceMath-Combustion-*.tar.gz';
+is( scalar @archives, 1, 'one distribution tarball was built' );
+if (@archives) {
+    my $archive = Archive::Tar->new( $archives[0], 1 );
+    ok( $archive, 'distribution tarball can be read' );
+    my @files = $archive->list_files;
+    for my $path (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+        ok( scalar( grep { m{ /\Q$path\E\z }xms } @files ), "tarball includes $path" );
+    }
+}
+chdir $original or die "Cannot restore working directory: $!";
+done_testing;
