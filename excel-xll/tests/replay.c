@@ -5,68 +5,68 @@
 static XLOPER12 replay_cells[REPLAY_CAP], packed[REPLAY_CAP];
 static double replay_numbers[REPLAY_CAP];
 typedef XLOPER12 *(*Invoke)(FARPROC, XLOPER12 *);
-static XLOPER12 *invoke_s0(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s1(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num); }
-static XLOPER12 *invoke_s2(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num); }
-static XLOPER12 *invoke_s3(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, a[2].val.num, &a[3], &a[4], &a[5]); }
-static XLOPER12 *invoke_s4(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, &a[1], &a[2]); }
-static XLOPER12 *invoke_s5(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3]); }
-static XLOPER12 *invoke_s6(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s7(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3], a[4].val.num); }
-static XLOPER12 *invoke_s8(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s9(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s10(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
-static XLOPER12 *invoke_s11(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
-static XLOPER12 *invoke_s12(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s13(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num, a[3].val.num); }
-static XLOPER12 *invoke_s14(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s15(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, &a[2], &a[3]); }
-static XLOPER12 *invoke_s16(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num, a[4].val.num); }
-static XLOPER12 *invoke_s17(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
-static XLOPER12 *invoke_s18(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
-static XLOPER12 *invoke_s19(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s20(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num, a[4].val.num, &a[5], &a[6], &a[7]); }
+static XLOPER12 *invoke_counts(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_thermo_scalar(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num); }
+static XLOPER12 *invoke_thermo_two_scalars(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num); }
+static XLOPER12 *invoke_equilibrium_state(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, a[2].val.num, &a[3], &a[4], &a[5]); }
+static XLOPER12 *invoke_linear_solve(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, &a[1], &a[2]); }
+static XLOPER12 *invoke_flame(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3]); }
+static XLOPER12 *invoke_pressure(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, &a[2], a[3].val.num); }
+static XLOPER12 *invoke_flame_loss(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3], a[4].val.num); }
+static XLOPER12 *invoke_thermo_two_slices(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
+static XLOPER12 *invoke_detonation(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_totals(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
+static XLOPER12 *invoke_three_slices(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
+static XLOPER12 *invoke_ratio(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
+static XLOPER12 *invoke_four_scalars(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num, a[3].val.num); }
+static XLOPER12 *invoke_two_scalars(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_progress(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, &a[2], &a[3]); }
+static XLOPER12 *invoke_frozen_rocket(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num, a[4].val.num); }
+static XLOPER12 *invoke_three_scalars(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
+static XLOPER12 *invoke_mach_branch(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
+static XLOPER12 *invoke_shock(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_shifting_rocket(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num, a[4].val.num, &a[5], &a[6], &a[7]); }
 static const struct { const char *name; const char *layout; Invoke invoke; } replay_rows[] = {
-    {"equilibrium_work_len", "CC", invoke_s0},
-    {"mixture_cp_r", "TLN", invoke_s1},
-    {"mixture_h_r", "TLN", invoke_s1},
-    {"mixture_s_r", "TLNN", invoke_s2},
-    {"temperature_from_enthalpy", "TLN", invoke_s1},
-    {"temperature_from_entropy", "TLNN", invoke_s2},
-    {"equilibrium_tp", "SNNOZE", invoke_s3},
-    {"equilibrium_hp", "SNNOZE", invoke_s3},
-    {"equilibrium_sp", "SNNOZE", invoke_s3},
-    {"solve_dense", "CLE", invoke_s4},
-    {"mixture_u_r", "TLN", invoke_s1},
-    {"flame_temperature_hp", "TLNE", invoke_s5},
-    {"flame_temperature_uv", "TLNE", invoke_s5},
-    {"explosion_pressure_ratio", "LNLN", invoke_s6},
-    {"flame_temperature_hp_loss", "TLNLN", invoke_s7},
-    {"preheat_temperature_hp", "TLLN", invoke_s8},
-    {"cj_detonation", "NN", invoke_s9},
-    {"element_totals", "FLY", invoke_s10},
-    {"stoichiometric_ratio", "LLE", invoke_s11},
-    {"equivalence_ratio", "LLLN", invoke_s12},
-    {"reaction_h_r", "TLN", invoke_s1},
-    {"reaction_ln_kp", "TLN", invoke_s1},
-    {"reaction_s_r", "TLN", invoke_s1},
-    {"reaction_cp_r", "TLN", invoke_s1},
-    {"reaction_ln_kc", "TLNN", invoke_s2},
-    {"arrhenius_rate", "NNNN", invoke_s13},
-    {"reverse_rate_constant", "NN", invoke_s14},
-    {"rate_of_progress", "NNLE", invoke_s15},
-    {"frozen_gamma", "TLN", invoke_s1},
-    {"frozen_sound_speed", "TLLN", invoke_s8},
-    {"rocket_frozen", "TLLNN", invoke_s16},
-    {"characteristic_velocity", "NNN", invoke_s17},
-    {"thrust_coefficient", "NNNN", invoke_s13},
-    {"exhaust_velocity", "NNNN", invoke_s13},
-    {"area_ratio_from_mach", "NN", invoke_s14},
-    {"pressure_ratio_from_mach", "NN", invoke_s14},
-    {"mach_from_area_ratio", "NNN", invoke_s18},
-    {"normal_shock", "NN", invoke_s19},
-    {"mach_from_shock_pressure_ratio", "NN", invoke_s14},
-    {"rocket_shifting", "SLNNNOZE", invoke_s20},
+    {"equilibrium_work_len", "CC", invoke_counts},
+    {"mixture_cp_r", "TLN", invoke_thermo_scalar},
+    {"mixture_h_r", "TLN", invoke_thermo_scalar},
+    {"mixture_s_r", "TLNN", invoke_thermo_two_scalars},
+    {"temperature_from_enthalpy", "TLN", invoke_thermo_scalar},
+    {"temperature_from_entropy", "TLNN", invoke_thermo_two_scalars},
+    {"equilibrium_tp", "SNNOZE", invoke_equilibrium_state},
+    {"equilibrium_hp", "SNNOZE", invoke_equilibrium_state},
+    {"equilibrium_sp", "SNNOZE", invoke_equilibrium_state},
+    {"solve_dense", "CLE", invoke_linear_solve},
+    {"mixture_u_r", "TLN", invoke_thermo_scalar},
+    {"flame_temperature_hp", "TLNE", invoke_flame},
+    {"flame_temperature_uv", "TLNE", invoke_flame},
+    {"explosion_pressure_ratio", "LNLN", invoke_pressure},
+    {"flame_temperature_hp_loss", "TLNLN", invoke_flame_loss},
+    {"preheat_temperature_hp", "TLLN", invoke_thermo_two_slices},
+    {"cj_detonation", "NN", invoke_detonation},
+    {"element_totals", "FLY", invoke_totals},
+    {"stoichiometric_ratio", "LLE", invoke_three_slices},
+    {"equivalence_ratio", "LLLN", invoke_ratio},
+    {"reaction_h_r", "TLN", invoke_thermo_scalar},
+    {"reaction_ln_kp", "TLN", invoke_thermo_scalar},
+    {"reaction_s_r", "TLN", invoke_thermo_scalar},
+    {"reaction_cp_r", "TLN", invoke_thermo_scalar},
+    {"reaction_ln_kc", "TLNN", invoke_thermo_two_scalars},
+    {"arrhenius_rate", "NNNN", invoke_four_scalars},
+    {"reverse_rate_constant", "NN", invoke_two_scalars},
+    {"rate_of_progress", "NNLE", invoke_progress},
+    {"frozen_gamma", "TLN", invoke_thermo_scalar},
+    {"frozen_sound_speed", "TLLN", invoke_thermo_two_slices},
+    {"rocket_frozen", "TLLNN", invoke_frozen_rocket},
+    {"characteristic_velocity", "NNN", invoke_three_scalars},
+    {"thrust_coefficient", "NNNN", invoke_four_scalars},
+    {"exhaust_velocity", "NNNN", invoke_four_scalars},
+    {"area_ratio_from_mach", "NN", invoke_two_scalars},
+    {"pressure_ratio_from_mach", "NN", invoke_two_scalars},
+    {"mach_from_area_ratio", "NNN", invoke_mach_branch},
+    {"normal_shock", "NN", invoke_shock},
+    {"mach_from_shock_pressure_ratio", "NN", invoke_two_scalars},
+    {"rocket_shifting", "SLNNNOZE", invoke_shifting_rocket},
 };
 static int hex_list(char *text, double *out, size_t *count) {
     *count = 0; if (strcmp(text, "-") == 0) { return 1; }
@@ -140,16 +140,16 @@ static void difference(unsigned count, char **fields, size_t n) {
 }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb"); if (file == NULL) { (void)printf("missing results file %s\n", path); return 1; }
-    static char line[2000000]; unsigned count = 0; unsigned skipped = 0; unsigned differences = 0; unsigned seen[40] = {0}; unsigned end = 0;
+    static char line[2000000]; unsigned count = 0; unsigned skipped = 0; unsigned replayed = 0; unsigned differences = 0; unsigned seen[40] = {0}; unsigned end = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line+4, NULL, 10); continue; }
         char *fields[8]; char *ctx = NULL; size_t n = 0;
         for (char *p = strtok_s(line, "\t\r\n", &ctx); p != NULL && n < 8; p = strtok_s(NULL, "\t\r\n", &ctx)) { fields[n++] = p; }
-        ++count;
+        ++count; if (n == 8 && strcmp(fields[1], "f64") == 0) { ++replayed; }
         if (n != 8 || strcmp(fields[0], "R") != 0 || !replay_line(dll, fields, &skipped, seen)) { if (differences++ < 10) { difference(count, fields, n); } }
     }
     int bad = ferror(file); (void)fclose(file);
     for (size_t i = 0; i < sizeof replay_rows/sizeof replay_rows[0]; ++i) { if (seen[i] == 0) { (void)printf("no valid replay rm_combustion_%s\n", replay_rows[i].name); ++differences; } }
-    (void)printf("XLL replay: %u lines, %u unregistered, %u differences\n", count, skipped, differences);
+    (void)printf("XLL replay: %u f64 rows, %u total lines, %u unregistered, %u differences\n", replayed, count, skipped, differences);
     return bad || end != count || count == 0 || differences != 0;
 }
