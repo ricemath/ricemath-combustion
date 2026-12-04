@@ -1,34 +1,48 @@
 function test_errors()
-    % TEST_ERRORS Public wrappers return caller-owned C diagnostics.
+    % TEST_ERRORS Both output forms preserve C status and diagnostic fields.
     % Copyright (c) 2026 Kevin J. Rice
-    [value, err] = ricemath.combustion.pressure_ratio_from_mach(1, 2);
-    assert(isempty(value));
-    assert(isstruct(err));
-    assert(bitand(err.status, 255), 1);
-    assert(err.kind_name, 'invalid_input');
+    th = struct('t_low', 200, 't_high', 6000, 'eval', @(kind, t) 3.5);
+    sys = struct('thermo', th, 'formula', 1, 'b', 1);
+    opt = struct('tol', eps, 'max_iter', 1);
+    cases = {@() ricemath.combustion.pressure_ratio_from_mach(1, 2), ...
+             @() ricemath.combustion.mixture_cp_r(th, 1, 100), ...
+             @() ricemath.combustion.temperature_from_enthalpy(th, 1, 1e9), ...
+             @() ricemath.combustion.equilibrium_tp(sys, 1000, 1, opt, 0), ...
+             @() ricemath.combustion.solve_dense(1, 0, 1)};
+    kinds = {'invalid_input', 'out_of_range', 'no_solution', 'no_convergence', 'singular'};
+    for idx = 1:numel(cases)
+        [value, err] = cases{idx}();
+        assert(isempty(value));
+        assert(err.kind_name, kinds{idx});
+        assert(bitand(err.status, 255), idx);
+        try
+            cases{idx}();
+            error('test:missing', 'Expected an error');
+        catch caught
+            assert(caught.identifier, ['ricemath:combustion:' kinds{idx}]);
+            assert(caught.message, err.message);
+        end
+    end
+    [~, err] = cases{1}();
+    assert(err.status, 257);
     assert(err.field, 'gamma');
+    assert(err.reason, 'must be finite and above the lower bound');
+    assert(err.expected_value, 1);
+    assert(err.found_value, 1);
+    assert(~isfield(err, 'index'));
     assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
+    [~, err] = cases{2}();
+    assert(err.message, 't is outside the temperature range of the species data');
+    [~, err] = cases{4}();
+    assert(err.index, uint64(1));
+    assert(err.message, 'no convergence after 1 iterations');
+    [~, err] = ricemath.combustion.solve_dense(2, [1, 2], [1, 2]);
+    assert(err.expected, uint64(4));
+    assert(err.found, uint64(2));
+    [value, err] = ricemath.combustion.pressure_ratio_from_mach(1.4, 2);
+    assert(isempty(err));
+    assert(value, ricemath.combustion.pressure_ratio_from_mach(1.4, 2));
 end
 
 %!test
 %! test_errors();
-
-%!test
-%! [value, err] = ricemath.combustion.pressure_ratio_from_mach(1.4, 2);
-%! assert(isempty(err));
-%! assert(value, ricemath.combustion.pressure_ratio_from_mach(1.4, 2));
-
-%!test
-%! try
-%!     ricemath.combustion.pressure_ratio_from_mach(1, 2);
-%!     error('test:missing', 'Expected an error');
-%! catch err
-%!     assert(err.identifier, 'ricemath:combustion:invalid_input');
-%!     assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
-%! end
-
-%!test
-%! [value, err] = ricemath.combustion.pressure_ratio_from_mach(1, 2);
-%! assert(isempty(value));
-%! assert(err.kind_name, 'invalid_input');
-%! assert(err.reason, 'must be finite and above the lower bound');
