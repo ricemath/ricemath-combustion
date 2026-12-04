@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
+/* Bounded per-thread scratch; larger ranges return invalid input. */
 #define CAPACITY 32768
 #define SPECIES 1024
 static Excel12vFn excel;
@@ -117,5 +118,5 @@ __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
-    static XCHAR title[256]; if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error(xlerrValue); } result = string(title, "ricemath combustion"); return &result;
+    static _Thread_local XCHAR title[256]; if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error(xlerrValue); } result = string(title, "ricemath combustion"); return &result;
 }
