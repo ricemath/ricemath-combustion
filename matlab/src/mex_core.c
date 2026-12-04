@@ -39,14 +39,16 @@ static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
     const bool narrow = mxIsSingle(prhs[1]);
     mxArray *arrays[9];
+    const char *fields[9];
+    memcpy(fields, binding->fields, sizeof(fields));
     mxArray *result = binding->fields[0] == NULL ? NULL :
-        mxCreateStructMatrix(1, 1, binding->outputs, binding->fields);
+        mxCreateStructMatrix(1, 1, binding->outputs, fields);
     for (int field = 0; field < binding->outputs; ++field) {
-        arrays[field] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
+        arrays[field] = mxCreateNumericArray((mwSize)mxGetNumberOfDimensions(prhs[1]),
             mxGetDimensions(prhs[1]), narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
         if (result != NULL) { mxSetFieldByNumber(result, 0, field, arrays[field]); }
     }
-    for (mwSize idx = 0; idx < mxGetNumberOfElements(prhs[1]); ++idx) {
+    for (size_t idx = 0; idx < mxGetNumberOfElements(prhs[1]); ++idx) {
         double args[8] = {0};
         double values[9] = {0};
         RmCombustionErrorDetail detail = {0};
@@ -79,12 +81,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         return;
     }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        const mwSize count = sizeof(bindings) / sizeof(bindings[0]);
-        plhs[0] = mxCreateCellMatrix(count + 1, 1);
-        for (mwSize idx = 0; idx < count; ++idx) {
-            mxSetCell(plhs[0], idx, mxCreateString(bindings[idx].name));
+        const size_t count = sizeof(bindings) / sizeof(bindings[0]);
+        plhs[0] = mxCreateCellMatrix((mwSize)(count + 1), 1);
+        for (size_t idx = 0; idx < count; ++idx) {
+            mxSetCell(plhs[0], (mwIndex)idx, mxCreateString(bindings[idx].name));
         }
-        mxSetCell(plhs[0], count, mxCreateString("version"));
+        mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
         return;
     }
     for (size_t idx = 0; idx < sizeof(bindings) / sizeof(bindings[0]); ++idx) {
