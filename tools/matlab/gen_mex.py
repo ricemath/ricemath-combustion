@@ -57,7 +57,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         help_lines = [f"function result = {name}({usage})", f"% {name.upper()} {description}",
                       f"% Usage: result = ricemath.combustion.{name}({usage})",
                       "% Inputs: real arrays; singleton dimensions broadcast; single selects f32."]
-        units = {"r_specific": "J/(kg K)", "t_c": "K"}
+        units = {"r_specific": "J/(kg K)", "t_c": "K", "t": "K", "ea_r": "K",
+                 "a": "caller rate units / K^b", "kf": "caller rate units"}
         help_lines.extend(f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
                           for typ, arg in inputs)
         help_lines.extend([f"% Output: {', '.join(fields) if fields else 'numeric array'}.",

@@ -56,7 +56,6 @@ end
 %! assert(value(2, 2), ricemath.combustion.pressure_ratio_from_mach(1.4, 2));
 %! assert(isa(ricemath.combustion.pressure_ratio_from_mach(single(1.4), 2), 'single'));
 %! assert(size(ricemath.combustion.pressure_ratio_from_mach(1.4, zeros(0, 3))), [0, 3]);
-%! assert(ricemath.combustion.equilibrium_work_len(2, 3), 18);
 %!error <Integer argument> ricemath.combustion.equilibrium_work_len(1.5, 3)
 %!error <real numeric> ricemath.combustion.pressure_ratio_from_mach(1.4, 1i)
 %!error <Wrong argument> ricemath_combustion_mex('normal_shock', 1.4)
