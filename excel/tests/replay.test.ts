@@ -24,6 +24,9 @@ const layouts: Record<string, string> = Object.fromEntries(
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
 );
+await test("Given the requested bindings, when exported, then all 22 functions exist", (): void => {
+  assert.deepEqual(Object.keys(functions).sort(), Object.keys(layouts).sort());
+});
 await test("Given fixtures, when replayed, then bits and errors match", async (): Promise<void> => {
   const path = process.env.RICEMATH_COMBUSTION_RESULTS;
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
