@@ -29,9 +29,11 @@ def composite_argument(typ: str, var: str, source: str, scalar: str,
                 (f"        RmCombustionOptions{suffix} options = {{{cast}scalar_input("
                 f'required_field({source}, 0, "tol")), (uint32_t)limit}};')]
     count = ("        size_t work_len = 0;\n"
-             "        raise_code(rm_combustion_equilibrium_work_len(system.b_len, "
-             "system.thermo_len, &work_len, &detail), &detail);") if var == "work" else (
-                 f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
+             "        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, "
+             "system.thermo_len, &work_len, detail);\n"
+             "        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }") \
+        if var == "work" else (
+            f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
     return [count, (f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
             f"sizeof({scalar}));")]
 
@@ -72,11 +74,11 @@ def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]
               if not n.endswith("_len") and n not in {"*out", "*work"}]
     if name == "element_totals":
         inputs[-1] = ("size_t", "b_len")
-    lines = [f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow) {{"]
+    lines = [f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow, "
+             "RmCombustionErrorDetail *detail) {"]
     for narrow in (True, False):
         suffix, scalar = ("_f32", "float") if narrow else ("", "double")
-        lines.extend(["    if (narrow) {" if narrow else "    else {",
-                      "        RmCombustionErrorDetail detail = {0};"])
+        lines.append("    if (narrow) {" if narrow else "    else {")
         params, buffers = [], []
         for typ, raw in args[:-1]:
             idx = next((i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0)
@@ -87,7 +89,8 @@ def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]
             if buffer:
                 buffers.append(buffer)
         lines.extend([(f"        int32_t code = rm_combustion_{name}{suffix}("
-                      f"{', '.join(params)}, &detail);"), "        raise_code(code, &detail);"])
+                      f"{', '.join(params)}, detail);"),
+                      "        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"])
         fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
             lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
@@ -127,7 +130,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
             inputs, usage, adapter = slice_binding(name, args, structs)
             table.extend(adapter)
             entries.append(f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},')
-            help_lines = [f"function [result, err] = {name}({usage})", f"% {name.upper()} {description}",
+            help_lines = [f"function [result, err] = {name}({usage})", 
+                          f"% {name.upper()} {description}",
                           "% Slice inputs: real vectors in C row order; single selects f32.",
                           "% Thermo: struct array with t_low, t_high, eval(kind, t).",
                           "% System: struct with thermo, formula, b; options: tol, max_iter.",
@@ -135,8 +139,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
                           "% Dense solve returns b; element_totals takes an output count b_len.",
                           "% Buffers return as columns; other outputs retain C field names.",
                           "% Errors: ricemath:combustion:<C kind name>.", f"% {COPYRIGHT}",
-                          "if nargout > 1", f"    [result, err] = ricemath_combustion_call('{name}', {{{usage}}});", "else",
-                          f"    result = ricemath_combustion_call('{name}', {{{usage}}});", "end", "end", ""]
+                          "if nargout > 1",
+                          f"    [result, err] = ricemath_combustion_call('{name}', {{{usage}}});",
+                          "else",
+                          f"    result = ricemath_combustion_call('{name}', {{{usage}}});",
+                          "end", "end", ""]
             files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
             continue
         fields = structs.get(output[0], [])
@@ -164,7 +171,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         entries.append(f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
                        f'{{{fields_c}}}, call_{name}, NULL}},')
         usage = ", ".join(arg for _, arg in inputs)
-        help_lines = [f"function [result, err] = {name}({usage})", f"% {name.upper()} {description}",
+        help_lines = [f"function [result, err] = {name}({usage})", 
+                          f"% {name.upper()} {description}",
                       f"% Usage: result = ricemath.combustion.{name}({usage})",
                       "% Inputs: real arrays; singleton dimensions broadcast; single selects f32."]
         units = {"r_specific": "J/(kg K)", "t_c": "K", "t": "K", "ea_r": "K",
@@ -172,10 +180,14 @@ def generate() -> tuple[dict[str, str], list[str]]:
         help_lines.extend(f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
                           for typ, arg in inputs)
         help_lines.extend([f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
-                           "% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.",
+                           ("% Errors: ricemath:combustion:<C kind name>; "
+                            "[result, err] returns err instead."),
                            f"% {COPYRIGHT}",
-                           "if nargout > 1", f"    [result, err] = ricemath_combustion_call('{name}', {usage});", "else",
-                          f"    result = ricemath_combustion_call('{name}', {usage});", "end", "end", ""])
+                           "if nargout > 1",
+                          f"    [result, err] = ricemath_combustion_call('{name}', {usage});",
+                          "else",
+                          f"    result = ricemath_combustion_call('{name}', {usage});",
+                          "end", "end", ""])
         files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
     table.extend(["static const Binding bindings[] = {", *entries, "};", ""])
     files["ricemath_combustion_mex_table.h"] = "\n".join(table)
