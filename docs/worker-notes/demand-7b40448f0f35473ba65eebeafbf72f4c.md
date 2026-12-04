@@ -8,3 +8,4 @@ Focused docs and package tests pass; example output was captured from Octave, no
 Mutation check confirmed a changed guide output fails with Example output line 1; restored the guide. Both new tests complete in 1.17 seconds. Full gate has passed initial Rust and lint checks and continues.
 Reviewed actual gateway diagnostics and corrected the guide: numeric kind is decoded from status; field and reason are optional. README baseline must include the pre-existing Excel bullet; checking against the initial launcher snapshot instead of the older dependency head.
 README verified against initial snapshot: exactly one bullet added. All changed paths are authorized; no_std gate tests continue. The command-output shim had shortened git show content, so the exact comparison uses /usr/bin/git.
+The full gate passed Rust standard/no_std tests and documentation checks; cross-language checks are next. Final docs test and whitespace check pass.
