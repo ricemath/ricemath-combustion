@@ -5,3 +5,5 @@ Run the focused checks and full gate where the available toolchain permits.
 Confirmed the Windows Rust target is already installed; all 69 prerequisite/release regression tests pass. Full declared gate is running without weakening target requirements.
 Gate passed target preflight, release metadata, fixture integrity, spec/doc checks, Rust/C/JavaScript/Python/shell lint; Rust workspace tests are running. No source repair indicated yet.
 - 2026-12-04T18:57:38Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-adea58e60dd24ebda80ed2ed18f59748.md.
+18:57:44 UTC: Continued observing the declared gate; preserving existing source and prerequisite checks.
+Full gate passed Rust workspace/no_std tests, documentation, embedded build, and Go formatting; staticcheck stopped on read-only home cache. Rerun with XDG_CACHE_HOME in task-owned /tmp.
