@@ -7,7 +7,7 @@ function test_errors()
     assert(bitand(err.status, 255), 1);
     assert(err.kind_name, 'invalid_input');
     assert(err.field, 'gamma');
-    assert(err.message, 'invalid input gamma: must be finite and greater than 1');
+    assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
 end
 
 %!test
@@ -24,5 +24,5 @@ end
 %!     error('test:missing', 'Expected an error');
 %! catch err
 %!     assert(err.identifier, 'ricemath:combustion:invalid_input');
-%!     assert(err.message, 'invalid input gamma: must be finite and greater than 1');
+%!     assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
 %! end
