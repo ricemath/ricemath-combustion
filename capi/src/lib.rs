@@ -737,6 +737,55 @@ pub extern "C" fn rm_combustion_version() -> *const c_char { VERSION.as_ptr().ca
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn callback_rejects_invalid_temperatures_before_range_checks() {
+        // Given a private adapter, when t is invalid, then its error matches core Thermo.
+        macro_rules! check {
+            ($t:ty) => {{
+                let coefficients: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+                let species = ricemath_combustion::Nasa7::new(
+                    200.0,
+                    500.0,
+                    1000.0,
+                    coefficients,
+                    coefficients,
+                )
+                .unwrap();
+                let callback = Callback(RmCombustionThermo {
+                    ctx: core::ptr::null_mut(),
+                    t_low: 200.0,
+                    t_high: 1000.0,
+                    eval: None,
+                });
+                for t in [0.0, -1.0, <$t>::NEG_INFINITY, <$t>::INFINITY, <$t>::NAN] {
+                    assert_eq!(callback.evaluate(0, t), species.cp_r(t));
+                }
+            }};
+        }
+        check!(f64);
+        check!(f32);
+    }
+
+    #[test]
+    fn copied_text_preserves_utf8_and_exact_nul_capacity() {
+        // Given short buffers, when text is copied, then truncation retains whole UTF-8 characters.
+        assert_eq!(text::<0>("abc"), []);
+        assert_eq!(text::<1>("abc"), [0]);
+        assert_eq!(text::<4>("abc").map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        assert_eq!(text::<3>("abc").map(|c| c.to_ne_bytes()[0]), *b"ab\0");
+        assert_eq!(text::<2>("é").map(|c| c.to_ne_bytes()[0]), *b"\0\0");
+        assert_eq!(text::<3>("é").map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0]);
+        assert_eq!(
+            text::<4>("éé").map(|c| c.to_ne_bytes()[0]),
+            [0xc3, 0xa9, 0, 0]
+        );
+        assert_eq!(
+            text::<5>("🦀").map(|c| c.to_ne_bytes()[0]),
+            [0xf0, 0x9f, 0xa6, 0x80, 0]
+        );
+    }
+
     // Given fixture species and state inputs, each ABI result must preserve core bits.
     #[rustfmt::skip]
     macro_rules! group_tests {
