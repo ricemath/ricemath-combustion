@@ -51,9 +51,11 @@ static void invalid(const XLOPER12 *v) { check(v->xltype == xltypeErr && v->val.
 static double constant_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)t; return kind == 0 ? 3.5 : 0; }
 static FARPROC symbol(HMODULE dll, const char *name) { FARPROC p = GetProcAddress(dll, name); check(p != NULL); return p; }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the documentation check into the harness.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; } WCHAR path[1024]; if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void); FARPROC p = symbol(dll, "xlAutoOpen"); (void)memcpy((void *)&open_addin, (const void *)&p, sizeof p); check(open_addin() == 1);
+    check(docs_check(dll));
     check(replay(dll, argv[2]) == 0);
     check(registered_rows == 40); for (size_t i = 0; i < 40; ++i) { check(registrations[i] == 1); }
     XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
