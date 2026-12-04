@@ -5,11 +5,12 @@ use warnings;
 use Carp qw(croak);
 use autodie;
 use English qw(-no_match_vars);
-use Test2::V0;
+require Test2::V0;
+Test2::V0->import();
 use FindBin qw($Bin);
 use File::Spec;
-use Cwd                        qw(abs_path);
-use Math::RiceMath::Combustion ();
+use Cwd qw(abs_path);
+require Math::RiceMath::Combustion;
 
 sub contents {
     my ($path) = @_;
@@ -28,6 +29,12 @@ is( $code, contents($script), 'document Perl block equals the example script' );
 for my $name (@Math::RiceMath::Combustion::EXPORT_OK) {
     like( $document, qr/`\Q$name\E`/xms, "document names $name" );
 }
+
+# Given unavailable runtime modules, syntax checking the example still succeeds.
+my $syntax_check = 'BEGIN { unshift @INC, sub { die "Runtime binding loaded during syntax check\n" '
+    . 'if $_[1] eq "Math/RiceMath/Combustion.pm"; return; }; }';
+is( system( $^X, '-c', '-e', $syntax_check . contents($script) ),
+    0, 'example syntax check succeeds' );
 
 # Given the example, when run, then each line equals the marked document output.
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
