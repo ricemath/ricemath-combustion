@@ -164,3 +164,29 @@ test("only repository-file skips remain", () => {
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
 });
+
+test("Go lint serializes competing runners", () => {
+  sandbox((root) => {
+    mkdirSync(join(root, "go"));
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    for (const [name, body] of [
+      ["staticcheck", "[[ $* == ./... ]]"],
+      ["golangci-lint", "[[ $* == \"run --allow-serial-runners --concurrency 2 ./...\" ]]"],
+    ]) {
+      writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(bin, name), 0o755);
+    }
+    const start = gate.indexOf(`step "Go: staticcheck and golangci-lint"`);
+    assert.notEqual(start, -1);
+    const end = gate.indexOf("\nstep ", start + 1);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { HOME: root, PATH: bin },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+});
