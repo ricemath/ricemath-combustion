@@ -356,12 +356,7 @@ export function equilibrium_sp(
 }
 function equilibrium(
   member: "equilibriumTp" | "equilibriumHp" | "equilibriumSp",
-  system: Range,
-  target: number,
-  p_ratio: number,
-  options: Range,
-  n: Range,
-  work: Range,
+  [system, target, p_ratio, options, n, work]: Parameters<typeof equilibrium_tp>,
 ): Range {
   return call(() => {
     const opts = options.flat();

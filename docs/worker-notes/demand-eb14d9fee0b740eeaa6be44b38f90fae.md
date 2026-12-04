@@ -9,3 +9,4 @@ Observed the expected missing-mixture_h_r failure before implementation. Added a
 Focused replay passes in under one second per test; production TypeScript check is being verified. This host lacks the configured JavaScript lint/format tool directory, so checking available local tools while the full gate continues.
 Production and test TypeScript checks passed. Shared the two new equilibrium adapters to retain full help within the 400-line budget; formatting and full-gate validation remain.
 Full gate has passed native workspace tests and is running no_std checks. Node replay still covers all 22 bound functions; reviewing final formatting and net line count against the base.
+The first gate run hit a read-only staticcheck cache outside the checkout. Restarted the unchanged gate with writable temporary cache environment paths; no project configuration changed.

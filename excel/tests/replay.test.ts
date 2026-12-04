@@ -51,14 +51,8 @@ await test("Given fixture replay, when bindings run, then bits and Excel errors 
       );
     } else {
       const code = Number(status) <= 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(
-        invoke,
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          error.message.startsWith(code) &&
-          (detail === "-" || error.message.includes(`(${detail})`)),
-        `${name} ${label}`,
-      );
+      const field = detail === "-" ? "" : `\\(${detail}\\)`;
+      assert.throws(invoke, new RegExp(`^${code}.*${field}`), `${name} ${label}`);
     }
     seen.add(name);
     replayed++;
