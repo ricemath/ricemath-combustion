@@ -19,11 +19,12 @@ static int frees;
 static unsigned registered_rows;
 static int fail_coerce;
 static int fail_register;
-#define UDF(fn, id, shape, help) {"xll_" #fn, "COMBUSTION." #id, TYPES_##shape},
 static const char *const expected[][3] = {
-#include "udf_list.h"
+    {"xll_solve_dense", "COMBUSTION.SOLVE_DENSE", "QBQQ$"},
+    {"xll_equilibrium_work_len", "COMBUSTION.EQUILIBRIUM_WORK_LEN", "QBB$"},
+    {"xll_equilibrium_tp", "COMBUSTION.EQUILIBRIUM_TP", "QQBBQQQ$"},
+    {"xll_mixture_cp_r", "COMBUSTION.MIXTURE_CP_R", "QQQB$"}
 };
-#undef UDF
 static void check(int ok) { if (!ok) { ++failures; (void)puts("FAILED assertion"); } }
 static int equals(const XLOPER12 *v, const char *s) {
     size_t n = strlen(s); if (v->xltype != xltypeStr || v->val.str[0] != n) { return 0; }
