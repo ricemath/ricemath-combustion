@@ -17,3 +17,4 @@ Full gate stopped at staticcheck because its default cache is outside writable r
 The rerun uses a writable temporary cache and has passed the fixture, formatting, lint and initial Rust checks again.
 The writable-cache rerun continues through the existing full test matrix; no additional source defects have appeared.
 The rerun has passed the standard tests and is completing no_std tests before retrying the language binding checks with the writable cache.
+The temporary-cache rerun passed staticcheck and golangci-lint with zero issues; Go race tests are now running.
