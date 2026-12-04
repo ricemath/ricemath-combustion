@@ -21,3 +21,4 @@ The temporary-cache rerun passed staticcheck and golangci-lint with zero issues;
 Go lint and race tests passed; the full gate is now building the configured Go cross targets.
 Go cross builds and the C ABI checks passed. The full gate reached the WebAssembly build, type checks and fixture replay.
 WebAssembly replay passed 2196 rows bit for bit, and the existing Python suite passed 2248 tests. Existing Python lint diagnostics were nonblocking; no Python files changed.
+Perl syntax, documentation, lint and formatting checks passed; integration replay is in progress before MATLAB and Excel.
