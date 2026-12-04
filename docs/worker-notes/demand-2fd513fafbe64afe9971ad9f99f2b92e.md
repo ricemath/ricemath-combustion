@@ -4,3 +4,4 @@ I will verify the example and registered names, run the focused harness and proj
 The launcher handles commits; I will leave the completed changes on disk.
 The initial lint check failed: docs.c added an unrecorded include suppression. I replaced the include with a separate translation unit and added it to the authorized gate compile and lint commands.
 The focused GCC check exposed MinGW rejection of the existing %zu diagnostics; I changed line-number formatting to %lu with an explicit cast. Lint baseline now passes, and the full gate is running.
+Separate-unit clang-tidy required a direct minwindef.h include and an explicit upper-bound check for the line buffer. I made both fixes without new exceptions; the document already contains all unsigned-install guidance and the README bullet.
