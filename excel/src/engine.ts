@@ -2,8 +2,7 @@ import { CombustionError, STATUS } from "../../wasm/js/combustion.js";
 import type { Combustion } from "../../wasm/js/combustion.js";
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 let current: Combustion | undefined;
-let errorFactory = (code: ExcelErrorCode, message: string): Error =>
-  new Error(`${code}: ${message}`);
+let errorFactory = (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`);
 export function setEngine(value: Combustion): void {
   current = value;
 }

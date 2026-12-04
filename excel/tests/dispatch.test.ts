@@ -3,12 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { CombustionError, load, STATUS } from "../../wasm/js/combustion.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
-import {
-  solve_dense,
-  equilibrium_work_len,
-  equilibrium_tp,
-  mixture_cp_r,
-} from "../src/functions.ts";
+import { solve_dense, equilibrium_work_len, equilibrium_tp, mixture_cp_r } from "../src/functions.ts";
 
 const path = process.env.RICEMATH_COMBUSTION_WASM;
 assert.ok(path, "RICEMATH_COMBUSTION_WASM must name the wasm module");
@@ -62,12 +57,7 @@ await test("Given invalid input, when called, then NUM names the input", (): voi
 });
 await test("Given an error factory, when mapped, then codes and diagnostics survive", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-  for (const status of [
-    STATUS.INVALID_INPUT,
-    STATUS.OUT_OF_RANGE,
-    STATUS.NO_SOLUTION,
-    STATUS.SINGULAR,
-  ]) {
+  for (const status of [STATUS.INVALID_INPUT, STATUS.OUT_OF_RANGE, STATUS.NO_SOLUTION, STATUS.SINGULAR]) {
     const code = status <= STATUS.NO_SOLUTION ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): unknown =>
