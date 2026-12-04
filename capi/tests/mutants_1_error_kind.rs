@@ -35,6 +35,32 @@ fn every_kind_has_its_exact_exported_name() {
     }
 }
 
+fn check_detail(detail: &capi::RmCombustionErrorDetail, code: i32, reason: &str) {
+    assert_eq!(detail.code, code);
+    assert_eq!(detail.set, 0);
+    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+    assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
+    assert!(
+        detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
+            .iter()
+            .copied()
+            .chain(core::iter::repeat(0))
+            .take(32))
+    );
+    let mut expected_reason = [0_u8; 128];
+    for (slot, byte) in expected_reason.iter_mut().zip(reason.bytes()) {
+        *slot = byte;
+    }
+    assert!(
+        detail
+            .reason
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .eq(expected_reason)
+    );
+}
+
 macro_rules! boundary_tests {
     ($name:ident, $t:ty, $call:ident) => {
         #[test]
@@ -96,29 +122,7 @@ macro_rules! boundary_tests {
                         };
                         assert_eq!(code, expected_code);
                         assert_eq!(capi::rm_combustion_error_kind(code), expected_code & 255);
-                        assert_eq!(detail.code, code);
-                        assert_eq!(detail.set, 0);
-                        assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-                        assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
-                        assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
-                        assert!(
-                            detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
-                                .iter()
-                                .copied()
-                                .chain(core::iter::repeat(0))
-                                .take(32))
-                        );
-                        let mut expected_reason = [0_u8; 128];
-                        for (slot, byte) in expected_reason.iter_mut().zip(reason.bytes()) {
-                            *slot = byte;
-                        }
-                        assert!(
-                            detail
-                                .reason
-                                .iter()
-                                .map(|c| c.to_ne_bytes()[0])
-                                .eq(expected_reason)
-                        );
+                        check_detail(&detail, code, reason);
                         assert_eq!(out.to_bits(), before.to_bits());
                     }
                 }
