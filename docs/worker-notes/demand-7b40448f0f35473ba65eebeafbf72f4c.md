@@ -5,3 +5,4 @@ Preserve the documented behavior and verify the focused tests and project gate.
 The reported total includes the guide; shortened prose while preserving the API table, example, output and test coverage.
 Focused Octave documentation and package tests passed; retained all API rows and example text. Checking the complete gate next.
 Shortened explanatory prose only; all callable API rows and checked blocks remain. Full gate is still running.
+The task files now total 372 lines (379 including current notes). Focused tests pass. Gate stopped at a read-only staticcheck cache; retrying with writable temporary caches.
