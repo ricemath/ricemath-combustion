@@ -27,14 +27,13 @@ function systemRange(rows: Range): System {
  * @param n Matrix order, integer 1..4294967295, no unit.
  * @param a Finite n by n matrix, no unit; read row by row.
  * @param b Finite right side of length n, no unit; read row by row.
- * @returns Solution b as a column, no unit.
+ * @returns One row: eliminated a (row by row), then solution b, no unit.
  */
 export function solve_dense(n: number, a: Range, b: Range): Range {
-  return call(() =>
-    engine()
-      .f64.solveDense(integer(n, "n"), a.flat(), b.flat())
-      .b.map((v): number[] => [v]),
-  );
+  return call(() => {
+    const result = engine().f64.solveDense(integer(n, "n"), a.flat(), b.flat());
+    return [[...result.a, ...result.b]];
+  });
 }
 /**
  * Count floating workspace values for equilibrium.

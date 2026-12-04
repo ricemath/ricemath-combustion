@@ -33,7 +33,7 @@ await test("Given valid ranges, when dispatched, then all four results equal f64
       ],
       [[8], [9]],
     ),
-    dense.b.map((v: number): number[] => [v]),
+    [[...dense.a, ...dense.b]],
   );
   assert.equal(equilibrium_work_len(1, 1), wasm.f64.equilibriumWorkLen(1, 1));
   assert.equal(mixture_cp_r(thermo, [[3]], 1200), wasm.f64.mixtureCpR([species], [3], 1200));
