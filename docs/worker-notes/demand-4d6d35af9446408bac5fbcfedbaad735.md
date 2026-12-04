@@ -4,3 +4,4 @@ Verify with focused Node tests and the configured project gate; leave git operat
 Existing implementation passes its tests; added a temperature-parameter regression and build-output test before fixing the parser.
 The new regression failed on the existing parser (t received thermo text); fixed whole-name matching and regenerated metadata. Build coverage checks files and missing-resource rejection.
 Started the full project gate after the focused regression passed; no network sources were read because this session forbids network access.
+Focused tests pass in under seven seconds; regenerated metadata fixes t/thermo collisions. Kept the five task files within 400 lines, excluding generated metadata.

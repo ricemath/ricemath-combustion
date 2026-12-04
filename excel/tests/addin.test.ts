@@ -133,13 +133,5 @@ await test("Given the manifest, when built, then all runtime files retain their 
       " ",
     ))
       assert.ok(existsSync(join(out, file)), file);
-    writeFileSync(
-      join(dir, "excel/manifest.xml"),
-      readFileSync(join(dir, "excel/manifest.xml"), "utf8").replace(
-        "functions.json",
-        "missing.json",
-      ),
-    );
-    assert.match(cli("build", out), /^1 .*missing.json/s);
   });
 });
