@@ -19,7 +19,7 @@ use Archive::Tar;
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
-plan skip_all => 'make is not installed; cannot check the distribution' if !$make;
+plan( skip_all => 'make is not installed; cannot check the distribution' ) if !$make;
 
 # Given the dist, when built in a temporary copy, then no build file enters the checkout.
 my $source    = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
