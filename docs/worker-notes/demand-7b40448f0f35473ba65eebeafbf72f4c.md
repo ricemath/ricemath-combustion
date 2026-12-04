@@ -3,3 +3,4 @@ Add isolated Octave package construction and installation tests; preserve genera
 Verify focused tests first, then the declared gate; the launcher handles commits.
 Octave 8.4 and mkoctfile are available; CodeGraph has zero indexed files, so direct reads are required. Checked package-manager help; next write failing tests.
 New docs and package tests fail on missing deliverables as expected. Package-list restoration can touch the user configuration; isolate the install test in a child Octave process with temporary XDG_CONFIG_HOME.
+Added package metadata, builder, checked example, and the single README bullet. MEX builds successfully; next run package isolation and capture example output.
