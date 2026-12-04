@@ -20,3 +20,4 @@ Full gate rerun remains active with the writable cache; awaiting the final resul
 Full gate rerun remains active with the writable cache; awaiting the final result.
 Full gate rerun remains active with the writable cache; awaiting the final result.
 Full gate rerun remains active with the writable cache; awaiting the final result.
+Completed: full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target; all five Node tests, strict tooling, skip paths and lint exception rejection passed.
