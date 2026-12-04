@@ -5,27 +5,27 @@
 static XLOPER12 replay_cells[REPLAY_CAP], packed[REPLAY_CAP];
 static double replay_numbers[REPLAY_CAP];
 typedef XLOPER12 *(*Invoke)(FARPROC, XLOPER12 *);
-static XLOPER12 *invoke_s0(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s1(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num); }
-static XLOPER12 *invoke_s2(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num); }
-static XLOPER12 *invoke_s3(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], a[1].val.num, a[2].val.num, &a[3], &a[4], &a[5]); }
-static XLOPER12 *invoke_s4(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, &a[1], &a[2]); }
-static XLOPER12 *invoke_s5(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3]); }
-static XLOPER12 *invoke_s6(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, XLOPER12 *, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], a[1].val.num, &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s7(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3], a[4].val.num); }
-static XLOPER12 *invoke_s8(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s9(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s10(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
-static XLOPER12 *invoke_s11(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
-static XLOPER12 *invoke_s12(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
-static XLOPER12 *invoke_s13(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num, a[3].val.num); }
-static XLOPER12 *invoke_s14(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s15(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num, &a[2], &a[3]); }
-static XLOPER12 *invoke_s16(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num, a[4].val.num); }
-static XLOPER12 *invoke_s17(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
-static XLOPER12 *invoke_s18(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
-static XLOPER12 *invoke_s19(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy(&fn, &p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
-static XLOPER12 *invoke_s20(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy(&fn, &p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num, a[4].val.num, &a[5], &a[6], &a[7]); }
+static XLOPER12 *invoke_s0(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_s1(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num); }
+static XLOPER12 *invoke_s2(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num); }
+static XLOPER12 *invoke_s3(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, a[2].val.num, &a[3], &a[4], &a[5]); }
+static XLOPER12 *invoke_s4(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, &a[1], &a[2]); }
+static XLOPER12 *invoke_s5(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3]); }
+static XLOPER12 *invoke_s6(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], a[1].val.num, &a[2], a[3].val.num); }
+static XLOPER12 *invoke_s7(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, &a[3], a[4].val.num); }
+static XLOPER12 *invoke_s8(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
+static XLOPER12 *invoke_s9(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_s10(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
+static XLOPER12 *invoke_s11(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2]); }
+static XLOPER12 *invoke_s12(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num); }
+static XLOPER12 *invoke_s13(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num, a[3].val.num); }
+static XLOPER12 *invoke_s14(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_s15(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, &a[2], &a[3]); }
+static XLOPER12 *invoke_s16(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], &a[2], a[3].val.num, a[4].val.num); }
+static XLOPER12 *invoke_s17(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
+static XLOPER12 *invoke_s18(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num, a[2].val.num); }
+static XLOPER12 *invoke_s19(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double, double); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(a[0].val.num, a[1].val.num); }
+static XLOPER12 *invoke_s20(FARPROC p, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); (void)memcpy((void *)&fn, (const void *)&p, sizeof fn); return fn(&a[0], &a[1], a[2].val.num, a[3].val.num, a[4].val.num, &a[5], &a[6], &a[7]); }
 static const struct { const char *name; const char *layout; Invoke invoke; } replay_rows[] = {
     {"equilibrium_work_len", "CC", invoke_s0},
     {"mixture_cp_r", "TLN", invoke_s1},
@@ -71,7 +71,7 @@ static const struct { const char *name; const char *layout; Invoke invoke; } rep
 static int hex_list(char *text, double *out, size_t *count) {
     *count = 0; if (strcmp(text, "-") == 0) { return 1; }
     char *ctx = NULL;
-    for (char *token = strtok_s(text, ",", &ctx); token != NULL; token = strtok_s(NULL, ",", &ctx)) {
+    for (const char *token = strtok_s(text, ",", &ctx); token != NULL; token = strtok_s(NULL, ",", &ctx)) {
         char *end = NULL; uint64_t bits = strtoull(token, &end, 16);
         if (strlen(token) != 16 || end == NULL || *end != '\0' || *count == REPLAY_CAP) { return 0; }
         (void)memcpy(out + *count, &bits, sizeof bits); ++*count;
@@ -96,21 +96,21 @@ static int decode_system(size_t *at, size_t count, XLOPER12 *out) {
         for (size_t e = 0; e < nb; ++e) { number(packed+(s+1)*width+17+e, replay_numbers[f+e*ns+s]); }
     } *at += nb; *out = range(packed, (int)(ns+1), (int)width); return 1;
 }
+static int decode_one(char k, size_t *at, size_t count, XLOPER12 *arg) {
+    if (k == 'S') { return decode_system(at, count, arg); }
+    size_t n = 1; size_t width = 1;
+    if (k == 'E' || k == 'Y') { n = count-*at; }
+    if (k == 'O') { n = 2; }
+    if (strchr("TLFZ", k) != NULL && !take_count(at, count, &n)) { return 0; }
+    if (k == 'T') { width = 17; n *= width; }
+    if (n > count-*at) { return 0; }
+    for (size_t j = 0; j < n; ++j) { number(replay_cells+*at+j, replay_numbers[*at+j]); }
+    if (k == 'N' || k == 'C') { number(arg, replay_numbers[*at]); }
+    else { *arg = range(replay_cells+*at, (int)(n/width), (int)width); }
+    *at += n; return 1;
+}
 static int decode(const char *layout, size_t count, XLOPER12 *args) {
-    size_t at = 0;
-    for (size_t i = 0; layout[i] != '\0'; ++i) {
-        char k = layout[i]; size_t n = 1; size_t width = 1;
-        if (k == 'S') { if (!decode_system(&at, count, args+i)) { return 0; } continue; }
-        if (k == 'E' || k == 'Y') { n = count-at; }
-        if (k == 'O') { n = 2; }
-        if (k == 'T' || k == 'L' || k == 'F' || k == 'Z') { if (!take_count(&at, count, &n)) { return 0; } }
-        if (k == 'T') { width = 17; n *= width; }
-        if (n > count-at) { return 0; }
-        for (size_t j = 0; j < n; ++j) { number(replay_cells+at+j, replay_numbers[at+j]); }
-        if (k == 'N' || k == 'C') { number(args+i, replay_numbers[at]); }
-        else { args[i] = range(replay_cells+at, (int)(n/width), (int)width); }
-        at += n;
-    } return at == count;
+    size_t at = 0; for (size_t i = 0; layout[i] != '\0'; ++i) { if (!decode_one(layout[i], &at, count, args+i)) { return 0; } } return at == count;
 }
 static int compare_result(const XLOPER12 *got, int status, char *expected_text) {
     if (status != 0) { return got->xltype == xltypeErr && got->val.err == (status == 1 || status == 3 ? xlerrNum : xlerrValue); }
@@ -131,9 +131,12 @@ static int replay_line(HMODULE dll, char **fields, unsigned *skipped, unsigned *
         if (p == NULL) { (void)printf("missing rm_combustion_%s\n", fields[2]); return 0; }
         size_t n = 0; XLOPER12 args[8] = {0};
         if (!hex_list(fields[4], replay_numbers, &n) || !decode(replay_rows[i].layout, n, args)) { return 0; }
-        int status = atoi(fields[6]); const XLOPER12 *got = replay_rows[i].invoke(p, args);
+        int status = (int)strtol(fields[6], NULL, 10); const XLOPER12 *got = replay_rows[i].invoke(p, args);
         if (status == 0) { ++seen[i]; } return compare_result(got, status, fields[5]);
     } ++*skipped; return 1;
+}
+static void difference(unsigned count, char **fields, size_t n) {
+    (void)printf("replay difference row %u: %s %s\n", count, n > 2 ? fields[2] : "?", n > 3 ? fields[3] : "?");
 }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb"); if (file == NULL) { (void)printf("missing results file %s\n", path); return 1; }
@@ -143,7 +146,7 @@ static int replay(HMODULE dll, const char *path) {
         char *fields[8]; char *ctx = NULL; size_t n = 0;
         for (char *p = strtok_s(line, "\t\r\n", &ctx); p != NULL && n < 8; p = strtok_s(NULL, "\t\r\n", &ctx)) { fields[n++] = p; }
         ++count;
-        if (n != 8 || strcmp(fields[0], "R") != 0 || !replay_line(dll, fields, &skipped, seen)) { if (differences++ < 10) { (void)printf("replay difference row %u: %s %s\n", count, n > 2 ? fields[2] : "?", n > 3 ? fields[3] : "?"); } }
+        if (n != 8 || strcmp(fields[0], "R") != 0 || !replay_line(dll, fields, &skipped, seen)) { if (differences++ < 10) { difference(count, fields, n); } }
     }
     int bad = ferror(file); (void)fclose(file);
     for (size_t i = 0; i < sizeof replay_rows/sizeof replay_rows[0]; ++i) { if (seen[i] == 0) { (void)printf("no valid replay rm_combustion_%s\n", replay_rows[i].name); ++differences; } }

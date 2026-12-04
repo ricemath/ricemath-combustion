@@ -1,4 +1,3 @@
-#include <corecrt.h>
 #include <stddef.h>
 #include <math.h>
 #include <float.h>
@@ -40,12 +39,18 @@ static int read_range(XLOPER12 *input, double *out, size_t *length, size_t *colu
     }
     XLOPER12 *free_args[] = {&v}; (void)excel(xlFree, NULL, 1, free_args); return ok;
 }
+static double zero_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)kind; (void)t; return 0; }
+/* The core entropy pressure term provides the same libm logarithm as Rust. */
+static double core_log(double t) {
+    RmCombustionThermo sp = {NULL, 1, 2, zero_thermo}; double n = 1; double out = 0;
+    (void)rm_combustion_mixture_s_r(&sp, 1, &n, 1, 1, t, &out, NULL); return -out;
+}
 static double thermo_eval(void *ctx, int32_t kind, double t) {
     const double *r = ctx; const double *a = r + (t <= r[1] ? 3 : 10);
     if (kind == 0) { return a[0] + t * (a[1] + t * (a[2] + t * (a[3] + t * a[4]))); }
     if (kind == 1) { return a[0] + t * (a[1]/2 + t * (a[2]/3 + t * (a[3]/4 + t * a[4]/5))) + a[5]/t; }
-    if (kind == 2) { return a[0]*log(t) + t * (a[1] + t * (a[2]/2 + t * (a[3]/3 + t * a[4]/4))) + a[6]; }
-    return a[0]*(1-log(t)) - t * (a[1]/2 + t * (a[2]/6 + t * (a[3]/12 + t * a[4]/20))) + a[5]/t - a[6];
+    if (kind == 2) { return a[0]*core_log(t) + t * (a[1] + t * (a[2]/2 + t * (a[3]/3 + t * a[4]/4))) + a[6]; }
+    return a[0]*(1-core_log(t)) - t * (a[1]/2 + t * (a[2]/6 + t * (a[3]/12 + t * a[4]/20))) + a[5]/t - a[6];
 }
 static int thermo_rows(const double *data, size_t count, size_t width) {
     if (width < 17 || count > SPECIES) { return 0; }
