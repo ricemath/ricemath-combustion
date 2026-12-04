@@ -221,13 +221,13 @@ for f in "${perl_files[@]}"; do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
 perl -ne '
   if (/\#\#\s*no\s+critic\b/xms &&
       !/\#\#[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ]*,[ ]*[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S[^\r\n]*/xms) {
     die "$ARGV:$.: lint exception needs a named policy and -- reason\n";
   }
 ' "${perl_files[@]}"
-perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
 
 step "Perl: perltidy -st shows no change"
 for f in "${perl_files[@]}"; do
