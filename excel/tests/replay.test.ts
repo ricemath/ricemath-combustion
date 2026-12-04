@@ -9,7 +9,8 @@ import type { Argument } from "./lib/fixtures.ts";
 const layouts: Record<string, string> = Object.fromEntries(
   Object.entries({
     "N L E": "solve_dense",
-    "N N": "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock mach_from_shock_pressure_ratio",
+    "N N":
+      "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock mach_from_shock_pressure_ratio",
     "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp",
     "T L N":
       "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r frozen_gamma",
@@ -42,8 +43,14 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   const missing = { ...functions } as Record<string, unknown>;
   delete missing["normal_shock"];
   assert.throws(() => coverage(loaded.f64, missing, source), /normalShock/);
-  assert.throws(() => coverage(loaded.f64, functions, source.replace("@customfunction NORMAL_SHOCK", "")), /normalShock/);
-  const bound = functions as unknown as Record<string, (...args: (Argument | boolean)[]) => Argument>;
+  assert.throws(
+    () => coverage(loaded.f64, functions, source.replace("@customfunction NORMAL_SHOCK", "")),
+    /normalShock/,
+  );
+  const bound = functions as unknown as Record<
+    string,
+    (...args: (Argument | boolean)[]) => Argument
+  >;
   let replayed = 0;
   const seen = new Set<string>();
   for (const row of await records(path)) {
@@ -85,8 +92,14 @@ await test("Given tables, when parsed, then comments and none work", async (): P
 function coverage(api: object, custom: object, source: string): void {
   const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
   for (const member of Object.keys(api).filter((name): boolean => name !== "call")) {
-    const names = Object.keys(custom).filter((name): boolean => name.replaceAll("_", "").toLowerCase() === member.toLowerCase());
+    const names = Object.keys(custom).filter(
+      (name): boolean => name.replaceAll("_", "").toLowerCase() === member.toLowerCase(),
+    );
     assert.equal(names.length, 1, `missing or duplicate custom function for ${member}`);
-    assert.equal(ids.filter((id): boolean => id === names[0]?.toUpperCase()).length, 1, `missing or duplicate custom function ID for ${member}`);
+    assert.equal(
+      ids.filter((id): boolean => id === names[0]?.toUpperCase()).length,
+      1,
+      `missing or duplicate custom function ID for ${member}`,
+    );
   }
 }

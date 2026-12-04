@@ -27,7 +27,8 @@ const layouts: Record<string, string> = {
   rocket_shifting: "S L N N N O L E",
 };
 await test("Given part 3 members, when exports are checked, then every custom function exists", (): void => {
-  for (const name of Object.keys(layouts)) assert.ok(name in functions, `missing custom function ${name}`);
+  for (const name of Object.keys(layouts))
+    assert.ok(name in functions, `missing custom function ${name}`);
 });
 const path = process.env.RICEMATH_COMBUSTION_WASM;
 assert.ok(path);
@@ -45,8 +46,11 @@ function wrapperArgs(args: Argument[], layout: string): unknown[] {
     if (kind === "O") return { tol: value.flat()[0], max_iter: value.flat()[1] };
     if (kind !== "T" && kind !== "S") return value.flat();
     const thermo = (kind === "S" ? value.slice(1) : value).map((row) => ({
-      t_low: row[0], t_mid: row[1], t_high: row[2],
-      low: row.slice(3, 10), high: row.slice(10, 17),
+      t_low: row[0],
+      t_mid: row[1],
+      t_high: row[2],
+      low: row.slice(3, 10),
+      high: row.slice(10, 17),
     }));
     if (kind === "T") return thermo;
     const data = value.slice(1);
@@ -60,7 +64,9 @@ for (const [name, layout] of Object.entries(layouts)) {
     assert.ok(fn, `missing custom function ${name}`);
     const member = Object.keys(wasm.f64).find((key): boolean => normalize(key) === normalize(name));
     assert.ok(member, `missing wrapper member ${name}`);
-    const wrapper = (wasm.f64 as unknown as Record<string, (...args: unknown[]) => unknown>)[member];
+    const wrapper = (wasm.f64 as unknown as Record<string, (...args: unknown[]) => unknown>)[
+      member
+    ];
     assert.ok(wrapper);
     const seen = new Set<string>();
     for (const row of rows.filter((row): boolean => row[2] === name && row[6] === "0")) {
@@ -70,9 +76,13 @@ for (const [name, layout] of Object.entries(layouts)) {
       const direct = wrapperArgs(args as Argument[], layout);
       if (name === "mach_from_area_ratio") args[2] = direct[2] = args[2] !== 0;
       const expected = wrapper(...direct);
-      const values = typeof expected === "number" ? [expected] : Object.values(expected as object).flat();
+      const values =
+        typeof expected === "number" ? [expected] : Object.values(expected as object).flat();
       const actual = fn(...args);
-      assert.deepEqual((typeof actual === "number" ? [actual] : actual.flat()).map(bits), values.map(bits));
+      assert.deepEqual(
+        (typeof actual === "number" ? [actual] : actual.flat()).map(bits),
+        values.map(bits),
+      );
       seen.add(record);
       if (seen.size === 2) break;
     }
