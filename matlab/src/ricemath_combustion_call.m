@@ -6,11 +6,14 @@ function [result, err] = ricemath_combustion_call(name, varargin)
     try
         result = call_gateway(name, varargin);
     catch caught
-        if nargout < 2 || ~strncmp(caught.identifier, 'ricemath:combustion:', 20)
+        if ~strncmp(caught.identifier, 'ricemath:combustion:', 20)
             rethrow(caught);
         end
         result = [];
         err = status_struct(caught.identifier(21:end), caught.message);
+        if nargout < 2
+            error(caught.identifier, '%s', err.message);
+        end
     end
 end
 
