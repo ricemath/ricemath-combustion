@@ -66,7 +66,7 @@ export function equilibrium_tp(
   n: Range,
   work: Range,
 ): Range {
-  return equilibrium("equilibriumTp", system, t, p_ratio, options, n, work);
+  return equilibrium("equilibriumTp", [system, t, p_ratio, options, n, work]);
 }
 /**
  * Compute mixture heat capacity divided by the gas constant.
@@ -84,8 +84,7 @@ export function mixture_cp_r(thermo: Range, n: Range, t: number): number {
  * @param thermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].
  * @param n Moles, one finite nonnegative entry per species, positive sum; read row by row.
  * @param t Temperature in K, finite, positive, within every species range.
- * @returns H/R in mol K.
- */
+ * @returns H/R in mol K. */
 export function mixture_h_r(thermo: Range, n: Range, t: number): number {
   return call(() => engine().f64.mixtureHR(species(thermo), n.flat(), t));
 }
@@ -95,8 +94,7 @@ export function mixture_h_r(thermo: Range, n: Range, t: number): number {
  * @param n Moles, one finite nonnegative entry per species, positive sum; read row by row.
  * @param t Temperature in K, finite, positive, within every species range.
  * @param p_ratio Pressure divided by reference pressure, finite and positive, no unit.
- * @returns S/R in mol.
- */
+ * @returns S/R in mol. */
 export function mixture_s_r(thermo: Range, n: Range, t: number, p_ratio: number): number {
   return call(() => engine().f64.mixtureSR(species(thermo), n.flat(), t, p_ratio));
 }
@@ -105,8 +103,7 @@ export function mixture_s_r(thermo: Range, n: Range, t: number, p_ratio: number)
  * @param thermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].
  * @param n Moles, one finite nonnegative entry per species, positive sum; read row by row.
  * @param h_r Finite enthalpy H/R in mol K, reachable in the common species range.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function temperature_from_enthalpy(thermo: Range, n: Range, h_r: number): number {
   return call(() => engine().f64.temperatureFromEnthalpy(species(thermo), n.flat(), h_r));
 }
@@ -116,8 +113,7 @@ export function temperature_from_enthalpy(thermo: Range, n: Range, h_r: number):
  * @param n Moles, one finite nonnegative entry per species, positive sum; read row by row.
  * @param s_r Finite entropy S/R in mol, reachable in the common species range.
  * @param p_ratio Pressure divided by reference pressure, finite and positive, no unit.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function temperature_from_entropy(
   thermo: Range,
   n: Range,
@@ -131,8 +127,7 @@ export function temperature_from_entropy(
  * @param thermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].
  * @param n Moles, one finite nonnegative entry per species, positive sum; read row by row.
  * @param t Temperature in K, finite, positive, within every species range.
- * @returns U/R in mol K.
- */
+ * @returns U/R in mol K. */
 export function mixture_u_r(thermo: Range, n: Range, t: number): number {
   return call(() => engine().f64.mixtureUR(species(thermo), n.flat(), t));
 }
@@ -142,8 +137,7 @@ export function mixture_u_r(thermo: Range, n: Range, t: number): number {
  * @param reactants Reactant moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param t_reactants Reactant temperature in K, finite, positive, within the common species range.
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function flame_temperature_hp(
   thermo: Range,
   reactants: Range,
@@ -165,8 +159,7 @@ export function flame_temperature_hp(
  * @param reactants Reactant moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param t_reactants Reactant temperature in K, finite, positive, within the common species range.
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function flame_temperature_uv(
   thermo: Range,
   reactants: Range,
@@ -188,8 +181,7 @@ export function flame_temperature_uv(
  * @param t_reactants Reactant temperature in K, finite and positive.
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param t_products Product temperature in K, finite and positive.
- * @returns Product pressure divided by reactant pressure, no unit.
- */
+ * @returns Product pressure divided by reactant pressure, no unit. */
 export function explosion_pressure_ratio(
   reactants: Range,
   t_reactants: number,
@@ -207,8 +199,7 @@ export function explosion_pressure_ratio(
  * @param t_reactants Reactant temperature in K, finite, positive, within the common species range.
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param heat_loss_r Finite heat removed divided by R in mol K; negative adds heat.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function flame_temperature_hp_loss(
   thermo: Range,
   reactants: Range,
@@ -232,8 +223,7 @@ export function flame_temperature_hp_loss(
  * @param reactants Reactant moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
  * @param t_flame Flame temperature in K, finite, positive, within every species range.
- * @returns Temperature in K within the common species range.
- */
+ * @returns Temperature in K within the common species range. */
 export function preheat_temperature_hp(
   thermo: Range,
   reactants: Range,
@@ -248,8 +238,7 @@ export function preheat_temperature_hp(
  * @customfunction CJ_DETONATION
  * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
  * @param q_rt Heat release q/(R_specific T1), finite and nonnegative, no unit.
- * @returns One row: mach, p_ratio, rho_ratio, t_ratio, all dimensionless.
- */
+ * @returns One row: mach, p_ratio, rho_ratio, t_ratio, all dimensionless. */
 export function cj_detonation(gamma: number, q_rt: number): Range {
   return call(() => [Object.values(engine().f64.cjDetonation(gamma, q_rt))]);
 }
@@ -258,8 +247,7 @@ export function cj_detonation(gamma: number, q_rt: number): Range {
  * @param formula Finite element counts, one row per element and column per species, no unit.
  * @param n Finite nonnegative species moles, one per formula column; read row by row.
  * @param b Nonempty element totals workspace in mol of atoms; read row by row.
- * @returns Element totals in mol of atoms as a column.
- */
+ * @returns Element totals in mol of atoms as a column. */
 export function element_totals(formula: Range, n: Range, b: Range): Range {
   return call(() => {
     const result = engine().f64.elementTotals(formula.flat(), n.flat(), b.flat());
@@ -271,8 +259,7 @@ export function element_totals(formula: Range, n: Range, b: Range): Range {
  * @param valence Finite signed valences, one per element, no unit; read row by row.
  * @param fuel Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.
  * @param oxidizer Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row.
- * @returns Oxidizer units per fuel unit on the supplied basis.
- */
+ * @returns Oxidizer units per fuel unit on the supplied basis. */
 export function stoichiometric_ratio(valence: Range, fuel: Range, oxidizer: Range): number {
   return call(() => engine().f64.stoichiometricRatio(valence.flat(), fuel.flat(), oxidizer.flat()));
 }
@@ -282,8 +269,7 @@ export function stoichiometric_ratio(valence: Range, fuel: Range, oxidizer: Rang
  * @param fuel Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.
  * @param oxidizer Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row.
  * @param ratio Oxidizer units per fuel unit, same mole or mass basis, finite and positive.
- * @returns Equivalence ratio, no unit.
- */
+ * @returns Equivalence ratio, no unit. */
 export function equivalence_ratio(
   valence: Range,
   fuel: Range,
@@ -299,8 +285,7 @@ export function equivalence_ratio(
  * @param thermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].
  * @param nu Finite signed reaction coefficients, one per species, negative for reactants; read row by row.
  * @param t Temperature in K, finite, positive, within every species range.
- * @returns Reaction enthalpy divided by R in K.
- */
+ * @returns Reaction enthalpy divided by R in K. */
 export function reaction_h_r(thermo: Range, nu: Range, t: number): number {
   return call(() => engine().f64.reactionHR(species(thermo), nu.flat(), t));
 }
@@ -309,8 +294,7 @@ export function reaction_h_r(thermo: Range, nu: Range, t: number): number {
  * @param thermo NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].
  * @param nu Finite signed reaction coefficients, one per species, negative for reactants; read row by row.
  * @param t Temperature in K, finite, positive, within every species range.
- * @returns ln Kp for pressures relative to reference pressure, no unit.
- */
+ * @returns ln Kp for pressures relative to reference pressure, no unit. */
 export function reaction_ln_kp(thermo: Range, nu: Range, t: number): number {
   return call(() => engine().f64.reactionLnKp(species(thermo), nu.flat(), t));
 }
@@ -322,8 +306,7 @@ export function reaction_ln_kp(thermo: Range, nu: Range, t: number): number {
  * @param options One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.
  * @param n Moles, one per species; positive finite starts are warm; read row by row.
  * @param work Workspace, at least equilibrium_work_len values; read row by row.
- * @returns One row: t (K), n_total (mol), iterations, then n (mol) and work values in wrapper field order.
- */
+ * @returns One row: t (K), n_total (mol), iterations, then n (mol) and work values in wrapper field order. */
 export function equilibrium_hp(
   system: Range,
   h_r: number,
@@ -332,7 +315,7 @@ export function equilibrium_hp(
   n: Range,
   work: Range,
 ): Range {
-  return equilibrium("equilibriumHp", system, h_r, p_ratio, options, n, work);
+  return equilibrium("equilibriumHp", [system, h_r, p_ratio, options, n, work]);
 }
 /** Compute gas-phase equilibrium at fixed entropy and pressure.
  * @customfunction EQUILIBRIUM_SP
@@ -342,8 +325,7 @@ export function equilibrium_hp(
  * @param options One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.
  * @param n Moles, one per species; positive finite starts are warm; read row by row.
  * @param work Workspace, at least equilibrium_work_len values; read row by row.
- * @returns One row: t (K), n_total (mol), iterations, then n (mol) and work values in wrapper field order.
- */
+ * @returns One row: t (K), n_total (mol), iterations, then n (mol) and work values in wrapper field order. */
 export function equilibrium_sp(
   system: Range,
   s_r: number,
@@ -352,7 +334,7 @@ export function equilibrium_sp(
   n: Range,
   work: Range,
 ): Range {
-  return equilibrium("equilibriumSp", system, s_r, p_ratio, options, n, work);
+  return equilibrium("equilibriumSp", [system, s_r, p_ratio, options, n, work]);
 }
 function equilibrium(
   member: "equilibriumTp" | "equilibriumHp" | "equilibriumSp",
