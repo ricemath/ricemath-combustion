@@ -24,7 +24,7 @@ const layouts: Record<string, string> = Object.fromEntries(
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
 );
-await test("Given fixture replay, when bindings run, then bits and Excel errors match", async (): Promise<void> => {
+await test("Given fixtures, when replayed, then Excel bits and errors match", async (): Promise<void> => {
   const path = process.env.RICEMATH_COMBUSTION_RESULTS;
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
   const wasm = process.env.RICEMATH_COMBUSTION_WASM;
@@ -34,7 +34,7 @@ await test("Given fixture replay, when bindings run, then bits and Excel errors 
   let replayed = 0;
   let unbound = 0;
   for (const row of await records(path)) {
-    const [, , name = "", label = "", args = "-", expected = "-", status = "0", detail = "-"] = row;
+    const [, , name = "", label = "", a = "-", want = "-", status, detail = "-"] = row;
     const layout = layouts[name];
     if (!layout) {
       unbound++;
@@ -42,12 +42,12 @@ await test("Given fixture replay, when bindings run, then bits and Excel errors 
     }
     const fn = bound[name];
     assert.ok(fn);
-    const invoke = (): Argument => fn(...ranges(slots(args), layout));
+    const invoke = (): Argument => fn(...ranges(slots(a), layout));
     if (status === "0") {
       const got = invoke();
       assert.deepEqual(
         (typeof got === "number" ? [got] : got.flat()).map(bits),
-        slots(expected).map(bits),
+        slots(want).map(bits),
         `${name} ${label}`,
       );
     } else {
@@ -61,7 +61,7 @@ await test("Given fixture replay, when bindings run, then bits and Excel errors 
     `Excel replay: ${replayed} f64 lines with equal bits or mapped errors; ${unbound} unbound lines`,
   );
 });
-await test("Given fixture tables, when read, then comments and absent slots are handled", async (): Promise<void> => {
+await test("Given tables, when parsed, then comments and absent slots work", async (): Promise<void> => {
   assert.deepEqual(slots("-"), []);
   for (const name of ["species", "cases", "cases_f32"]) {
     assert.ok((await table(`tests/fixtures/${name}.tsv`)).length > 1);
