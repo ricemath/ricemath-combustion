@@ -353,3 +353,241 @@ function equilibrium(
     return [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]];
   });
 }
+
+/** Compute reaction entropy divided by R.
+ * @customfunction REACTION_S_R
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param nu Finite signed coefficients, one per species; negative for reactants; read row by row.
+ * @param t Temperature in K, finite, positive, within every species range.
+ * @returns Reaction entropy/R, no unit for dimensionless stoichiometric coefficients. */
+export function reaction_s_r(thermo: Range, nu: Range, t: number): number {
+  return call(() => engine().f64.reactionSR(species(thermo), nu.flat(), t));
+}
+
+/** Compute reaction heat capacity divided by R.
+ * @customfunction REACTION_CP_R
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param nu Finite signed coefficients, one per species; negative for reactants; read row by row.
+ * @param t Temperature in K, finite, positive, within every species range.
+ * @returns Reaction heat capacity/R, no unit for dimensionless stoichiometric coefficients. */
+export function reaction_cp_r(thermo: Range, nu: Range, t: number): number {
+  return call(() => engine().f64.reactionCpR(species(thermo), nu.flat(), t));
+}
+
+/** Compute the natural logarithm of the concentration equilibrium constant.
+ * @customfunction REACTION_LN_KC
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param nu Finite signed coefficients, one per species; negative for reactants; read row by row.
+ * @param t Temperature in K, finite, positive, within every species range.
+ * @param p_ref Finite positive species reference pressure in Pa.
+ * @returns Natural logarithm of Kc expressed in (mol/m³)^sum(nu). */
+export function reaction_ln_kc(thermo: Range, nu: Range, t: number, p_ref: number): number {
+  return call(() => engine().f64.reactionLnKc(species(thermo), nu.flat(), t, p_ref));
+}
+
+/** Compute the Arrhenius rate constant.
+ * @customfunction ARRHENIUS_RATE
+ * @param a Finite positive prefactor; rate units divided by K^b.
+ * @param b Finite temperature exponent, no unit.
+ * @param ea_r Finite activation energy divided by R in K.
+ * @param t Finite positive temperature in K.
+ * @returns Rate constant in the units set by a and b. */
+export function arrhenius_rate(a: number, b: number, ea_r: number, t: number): number {
+  return call(() => engine().f64.arrheniusRate(a, b, ea_r, t));
+}
+
+/** Compute the reverse rate constant from ln Kc.
+ * @customfunction REVERSE_RATE_CONSTANT
+ * @param kf Finite nonnegative forward rate constant, reaction-dependent units.
+ * @param ln_kc Finite logarithm of Kc in concentration units, no unit.
+ * @returns Reverse rate constant in forward rate units divided by Kc units. */
+export function reverse_rate_constant(kf: number, ln_kc: number): number {
+  return call(() => engine().f64.reverseRateConstant(kf, ln_kc));
+}
+
+/** Compute forward minus reverse mass-action rate.
+ * @customfunction RATE_OF_PROGRESS
+ * @param kf Finite nonnegative forward constant, units consistent with conc and nu.
+ * @param kr Finite nonnegative reverse constant, units consistent with conc and nu.
+ * @param conc Finite nonnegative concentrations in a consistent concentration unit; read row by row.
+ * @param nu Finite signed coefficients, one per concentration, negative for reactants; read row by row.
+ * @returns Net rate in concentration per time for consistently dimensioned constants. */
+export function rate_of_progress(kf: number, kr: number, conc: Range, nu: Range): number {
+  return call(() => engine().f64.rateOfProgress(kf, kr, conc.flat(), nu.flat()));
+}
+
+/** Compute the frozen heat capacity ratio.
+ * @customfunction FROZEN_GAMMA
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param n Finite nonnegative moles, one per species, positive finite sum; read row by row.
+ * @param t Temperature in K, finite, positive, within every species range.
+ * @returns Heat capacity ratio, no unit. */
+export function frozen_gamma(thermo: Range, n: Range, t: number): number {
+  return call(() => engine().f64.frozenGamma(species(thermo), n.flat(), t));
+}
+
+/** Compute the frozen speed of sound.
+ * @customfunction FROZEN_SOUND_SPEED
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param n Finite nonnegative moles, one per species, positive finite sum; read row by row.
+ * @param molar_mass Finite positive molar masses in kg/mol, one per species; read row by row.
+ * @param t Temperature in K, finite, positive, within every species range.
+ * @returns Speed of sound in m/s. */
+export function frozen_sound_speed(thermo: Range, n: Range, molar_mass: Range, t: number): number {
+  return call(() => engine().f64.frozenSoundSpeed(species(thermo), n.flat(), molar_mass.flat(), t));
+}
+
+/** Compute ideal rocket performance with frozen composition.
+ * @customfunction ROCKET_FROZEN
+ * @param thermo NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].
+ * @param n Finite nonnegative moles, one per species, positive finite sum; read row by row.
+ * @param molar_mass Finite positive molar masses in kg/mol, one per species; read row by row.
+ * @param t_c Finite positive chamber temperature in K. Within every species range.
+ * @param pc_pe Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit.
+ * @returns One row: t_chamber, t_throat (K), pt_pc, t_exit (K), velocity_exit (m/s), area_ratio, cstar (m/s), cf, isp_vacuum (m/s); ratios have no unit. */
+export function rocket_frozen(
+  thermo: Range,
+  n: Range,
+  molar_mass: Range,
+  t_c: number,
+  pc_pe: number,
+): Range {
+  return call(() => [
+    Object.values(
+      engine().f64.rocketFrozen(species(thermo), n.flat(), molar_mass.flat(), t_c, pc_pe),
+    ),
+  ]);
+}
+
+/** Compute constant-gamma characteristic velocity.
+ * @customfunction CHARACTERISTIC_VELOCITY
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param r_specific Finite positive specific gas constant in J/(kg K).
+ * @param t_c Finite positive chamber temperature in K.
+ * @returns Characteristic velocity in m/s. */
+export function characteristic_velocity(gamma: number, r_specific: number, t_c: number): number {
+  return call(() => engine().f64.characteristicVelocity(gamma, r_specific, t_c));
+}
+
+/** Compute constant-gamma thrust coefficient.
+ * @customfunction THRUST_COEFFICIENT
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param pe_pc Exit/chamber pressure ratio in (0, 1], finite, no unit.
+ * @param ambient_pc Finite nonnegative ambient/chamber pressure ratio, no unit.
+ * @param area_ratio Finite exit/throat area ratio at least 1, no unit.
+ * @returns Thrust coefficient, no unit. */
+export function thrust_coefficient(
+  gamma: number,
+  pe_pc: number,
+  ambient_pc: number,
+  area_ratio: number,
+): number {
+  return call(() => engine().f64.thrustCoefficient(gamma, pe_pc, ambient_pc, area_ratio));
+}
+
+/** Compute constant-gamma exhaust velocity.
+ * @customfunction EXHAUST_VELOCITY
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param r_specific Finite positive specific gas constant in J/(kg K).
+ * @param t_c Finite positive chamber temperature in K.
+ * @param pe_pc Exit/chamber pressure ratio in (0, 1], finite, no unit.
+ * @returns Exhaust velocity in m/s. */
+export function exhaust_velocity(
+  gamma: number,
+  r_specific: number,
+  t_c: number,
+  pe_pc: number,
+): number {
+  return call(() => engine().f64.exhaustVelocity(gamma, r_specific, t_c, pe_pc));
+}
+
+/** Compute the isentropic area ratio.
+ * @customfunction AREA_RATIO_FROM_MACH
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param mach Finite Mach number greater than 0, no unit.
+ * @returns Area divided by throat area, no unit. */
+export function area_ratio_from_mach(gamma: number, mach: number): number {
+  return call(() => engine().f64.areaRatioFromMach(gamma, mach));
+}
+
+/** Compute the isentropic pressure ratio.
+ * @customfunction PRESSURE_RATIO_FROM_MACH
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param mach Finite Mach number greater than 0, no unit.
+ * @returns Static/stagnation pressure ratio, no unit. */
+export function pressure_ratio_from_mach(gamma: number, mach: number): number {
+  return call(() => engine().f64.pressureRatioFromMach(gamma, mach));
+}
+
+/** Compute normal shock ratios.
+ * @customfunction NORMAL_SHOCK
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param mach Finite Mach number at least 1, no unit.
+ * @returns One row: mach, p_ratio, rho_ratio, t_ratio, p0_ratio, all dimensionless. */
+export function normal_shock(gamma: number, mach: number): Range {
+  return call(() => [Object.values(engine().f64.normalShock(gamma, mach))]);
+}
+
+/** Find the Mach number at an isentropic area ratio.
+ * @customfunction MACH_FROM_AREA_RATIO
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param area_ratio Finite area/throat area ratio at least 1, no unit.
+ * @param supersonic TRUE selects the supersonic branch; FALSE selects subsonic, no unit.
+ * @returns Mach number, no unit. */
+export function mach_from_area_ratio(
+  gamma: number,
+  area_ratio: number,
+  supersonic: boolean,
+): number {
+  return call(() => engine().f64.machFromAreaRatio(gamma, area_ratio, supersonic));
+}
+
+/** Find the upstream Mach number from shock pressure rise.
+ * @customfunction MACH_FROM_SHOCK_PRESSURE_RATIO
+ * @param gamma Finite heat capacity ratio greater than 1, no unit.
+ * @param p2_p1 Finite downstream/upstream pressure ratio at least 1, no unit.
+ * @returns Upstream Mach number, no unit. */
+export function mach_from_shock_pressure_ratio(gamma: number, p2_p1: number): number {
+  return call(() => engine().f64.machFromShockPressureRatio(gamma, p2_p1));
+}
+
+/** Compute ideal rocket performance with shifting equilibrium.
+ * @customfunction ROCKET_SHIFTING
+ * @param system First row: element totals (mol), padded; species rows: NASA7's 17 fields then finite element counts; nonempty species and totals.
+ * @param molar_mass Finite positive molar masses in kg/mol, one per species; read row by row.
+ * @param h_r Finite reactant enthalpy H/R in mol K, reachable in the common species range.
+ * @param pc_ratio Finite positive chamber/reference pressure ratio, no unit.
+ * @param pc_pe Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit.
+ * @param options One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.
+ * @param n Moles workspace, one per species; positive finite starts are warm; read row by row.
+ * @param work Workspace of at least equilibrium_work_len values; read row by row.
+ * @returns One row: t_chamber, t_throat (K), pt_pc, t_exit (K), velocity_exit (m/s), area_ratio, cstar (m/s), cf, isp_vacuum (m/s), then n (mol), work; ratios have no unit. */
+export function rocket_shifting(
+  system: Range,
+  molar_mass: Range,
+  h_r: number,
+  pc_ratio: number,
+  pc_pe: number,
+  options: Range,
+  n: Range,
+  work: Range,
+): Range {
+  return call(() => {
+    const opts = options.flat();
+    const {
+      n: moles,
+      work: workspace,
+      ...rocket
+    } = engine().f64.rocketShifting(
+      systemRange(system),
+      molar_mass.flat(),
+      h_r,
+      pc_ratio,
+      pc_pe,
+      { tol: opts[0] ?? NaN, max_iter: integer(opts[1] ?? NaN, "max_iter") },
+      n.flat(),
+      work.flat(),
+    );
+    return [[...Object.values(rocket), ...moles, ...workspace]];
+  });
+}
