@@ -2,3 +2,5 @@ Implement Excel metadata, manifest, shared runtime registration, and build withi
 Read the plan, provenance rules, existing wrapper and gate before writing tests first.
 Verify with focused Node tests and the configured project gate; leave git operations to the launcher.
 Existing implementation passes its tests; added a temperature-parameter regression and build-output test before fixing the parser.
+The new regression failed on the existing parser (t received thermo text); fixed whole-name matching and regenerated metadata. Build coverage checks files and missing-resource rejection.
+Started the full project gate after the focused regression passed; no network sources were read because this session forbids network access.
