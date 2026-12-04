@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache directory is read-only;
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
+The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
