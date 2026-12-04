@@ -7,3 +7,5 @@ The focused GCC check exposed MinGW rejection of the existing %zu diagnostics; I
 Separate-unit clang-tidy required a direct minwindef.h include and an explicit upper-bound check for the line buffer. I made both fixes without new exceptions; the document already contains all unsigned-install guidance and the README bullet.
 The documentation translation unit now passes clang-tidy and cppcheck. The full gate has reached Rust tests; once it produces the XLL harness, I will test missing documentation and an altered example in isolated temporary test directories.
 Verified all 40 function table rows against udf_list.h and confirmed the original task diff adds exactly one README bullet. Standard Rust tests passed; the gate is now testing no_std before the remaining bindings and Wine harness.
+The gate passed no_std tests, documentation builds and the embedded-target build; it has reached the Go checks. No further source changes are needed at this point.
+The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME inside target/, keeping all repository checks unchanged.
