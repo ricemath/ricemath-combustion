@@ -17,22 +17,22 @@ def composite_argument(typ: str, var: str, source: str, scalar: str,
         return [f'        const mxArray *th = required_field({source}, 0, "thermo");',
                 f'        const mxArray *fm = required_field({source}, 0, "formula");',
                 f'        const mxArray *bt = required_field({source}, 0, "b");',
-                f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), "
+                (f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), "
                 "mxGetNumberOfElements(th), vector_input(fm, narrow), "
                 "mxGetNumberOfElements(fm), vector_input(bt, narrow), "
-                "mxGetNumberOfElements(bt)};"]
+                "mxGetNumberOfElements(bt)};")]
     if typ == "RmCombustionOptions":
-        return ["        double limit = checked_integer(scalar_input("
-                f'required_field({source}, 0, "max_iter")), true);',
+        return [("        double limit = checked_integer(scalar_input("
+                f'required_field({source}, 0, "max_iter")), true);'),
                 '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
-                f"        RmCombustionOptions{suffix} options = {{({scalar})scalar_input("
-                f'required_field({source}, 0, "tol")), (uint32_t)limit}};']
+                (f"        RmCombustionOptions{suffix} options = {{({scalar})scalar_input("
+                f'required_field({source}, 0, "tol")), (uint32_t)limit}};')]
     count = ("        size_t work_len = 0;\n"
              "        raise_code(rm_combustion_equilibrium_work_len(system.b_len, "
              "system.thermo_len, &work_len, &detail), &detail);") if var == "work" else (
                  f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
-    return [count, f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
-            f"sizeof({scalar}));"]
+    return [count, (f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
+            f"sizeof({scalar}));")]
 
 
 def slice_argument(typ: str, raw: str, source: str,
@@ -84,8 +84,8 @@ def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]
             params.append(expr)
             if buffer:
                 buffers.append(buffer)
-        lines.extend([f"        int32_t code = rm_combustion_{name}{suffix}("
-                      f"{', '.join(params)}, &detail);", "        raise_code(code, &detail);"])
+        lines.extend([(f"        int32_t code = rm_combustion_{name}{suffix}("
+                      f"{', '.join(params)}, &detail);"), "        raise_code(code, &detail);"])
         fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
             lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
