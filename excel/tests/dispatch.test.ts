@@ -54,12 +54,14 @@ await test("Given invalid input, when called, then NUM names the input", (): voi
   assert.throws((): unknown => mixture_cp_r(thermo, [[3]], -1), /#NUM!.*t/);
   for (const n of [NaN, Infinity, -1, 1.5, 2 ** 32]) {
     assert.throws((): unknown => solve_dense(n, [[1]], [[1]]), /#NUM!.*n/);
+    assert.throws((): unknown => equilibrium_work_len(n, 1), /#NUM!.*elements/);
+    assert.throws((): unknown => equilibrium_work_len(1, n), /#NUM!.*species/);
   }
   assert.throws((): unknown => mixture_cp_r(thermo, [[3]], 7000), /#NUM!.*t/);
   assert.throws((): unknown => solve_dense(1, [[0]], [[1]]), /#VALUE!/);
 });
 await test("Given an error factory, when mapped, then codes and diagnostics survive", (): void => {
-  setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
+  setErrorFactory((code: string, message: string): Error => new Error(`mapped ${code}: ${message}`));
   for (const status of [STATUS.INVALID_INPUT, STATUS.OUT_OF_RANGE, STATUS.NO_SOLUTION, STATUS.SINGULAR]) {
     const code = status <= STATUS.NO_SOLUTION ? "#NUM!" : "#VALUE!";
     assert.throws(
@@ -78,7 +80,7 @@ await test("Given an error factory, when mapped, then codes and diagnostics surv
             "reason",
           );
         }),
-      new RegExp(`${code}.*t.*reason`),
+      new RegExp(`mapped ${code}.*t.*reason`),
     );
   }
   const error = new TypeError("unchanged");
