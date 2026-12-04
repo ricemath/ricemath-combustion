@@ -51,11 +51,7 @@ function functionsJson(check) {
     const line = expected.findIndex((value, i) => value !== actual[i]);
     if (line !== -1 || actual.length !== expected.length) {
       const index = line === -1 ? expected.length : line;
-      const id = expected
-        .slice(0, index + 1)
-        .join("\n")
-        .match(/"id": "[^"]+"/g)
-        ?.at(-1);
+      const id = expected.slice(0, index + 1).findLast((value) => value.includes('"id":'));
       fail(`${id ?? "functions.json"}: differs at line ${index + 1}`);
     }
   } else {
@@ -147,7 +143,6 @@ function build(out) {
   const wasm = join(root, "target/wasm/combustion.wasm");
   if (fs.existsSync(wasm)) fs.copyFileSync(wasm, join(out, "excel/src/combustion.wasm"));
   else console.log("SKIPPED: combustion.wasm is not built");
-  // Keep the emitted JavaScript usable as ES modules under Node as well as Excel.
   fs.copyFileSync(join(root, "excel/package.json"), join(out, "excel/package.json"));
   fs.copyFileSync(join(root, "wasm/js/package.json"), join(out, "wasm/js/package.json"));
 }
