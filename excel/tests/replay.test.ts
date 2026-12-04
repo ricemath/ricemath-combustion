@@ -33,13 +33,15 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
   let replayed = 0;
   let unbound = 0;
+  const seen = new Set<string>();
   for (const row of await records(path)) {
     const [, , name = "", label = "", a = "-", want = "-", status, detail = "-"] = row;
     const layout = layouts[name];
-    if (!layout) {
+    if (!Object.hasOwn(bound, name)) {
       unbound++;
       continue;
     }
+    assert.ok(layout, `missing replay layout for ${name}`);
     const fn = bound[name];
     assert.ok(fn);
     const invoke = (): Argument => fn(...ranges(slots(a), layout));
@@ -56,7 +58,9 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
       assert.throws(invoke, new RegExp(`${code}.*${field}`), `${name} ${label}`);
     }
     replayed++;
+    seen.add(name);
   }
+  assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   console.log(
     `Excel replay: ${replayed} f64 lines: equal bits or mapped errors; ${unbound} unbound lines`,
   );
@@ -70,5 +74,19 @@ await test("Given tables, when parsed, then comments and none work", async (): P
     for (const suffix of ["", "_f32"]) {
       assert.ok((await table(`tests/data/${name}${suffix}.tsv`)).length > 1);
     }
+  }
+});
+await test("Given exported functions, when replay is configured, then every binding has a layout", (): void => {
+  assert.deepEqual(Object.keys(layouts).sort(), Object.keys(functions).sort());
+});
+await test("Given truncated records, when decoded, then replay rejects missing slots", (): void => {
+  for (const [record, layout] of [
+    [[], "N"],
+    [[2, 1], "L"],
+    [[1], "T"],
+    [[1], "O"],
+    [[1, 2], "N"],
+  ] as const) {
+    assert.throws(() => ranges([...record], layout));
   }
 });
