@@ -1,5 +1,6 @@
 /* The console host supplies Excel callbacks; no Excel installation is needed. */
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
