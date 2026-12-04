@@ -8,3 +8,6 @@ Generator Ruff checks now pass without baseline changes. Pinned the 28 functions
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -8 bytes)
 Full Octave suite completed in 14.389 seconds but found 52 empty-result comparisons: empty cell shapes differed on error rows. Compare their joined bit strings so the dash sentinel consistently means no result; rerun next.
+Octave suite passes: 813 of 2196 native rows replayed, zero differences, 28 pinned missing public-record functions; complete suite 11.728 seconds. Added single-precision broadcast error regression; the gate has passed lint and standard Rust <<cut 30 chars by kit>>
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6 bytes)
