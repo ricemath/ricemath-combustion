@@ -97,3 +97,23 @@ await test("Given an error factory, when mapped, then codes and diagnostics surv
     (caught: unknown): boolean => caught === error,
   );
 });
+await test("Given two elements, when ranges are flattened, then formula order and moles match", (): void => {
+  const rows = [
+    [2, 3, ...Array<number>(17).fill(0)],
+    [...(thermo[0] ?? []), 2, 0],
+    [...(thermo[0] ?? []), 0, 1],
+  ];
+  const work = Array<number>(16).fill(0);
+  const result = wasm.f64.equilibriumTp(
+    { thermo: [species, species], formula: [2, 0, 0, 1], b: [2, 3] },
+    1500,
+    1,
+    { tol: 1e-8, max_iter: 200 },
+    [1, 3],
+    work,
+  );
+  assert.deepEqual(equilibrium_tp(rows, 1500, 1, [[1e-8, 200]], [[1, 3]], [work]), [
+    [result.t, result.n_total, result.iterations, ...result.n, ...result.work],
+  ]);
+  assert.throws((): unknown => equilibrium_work_len(1.5, 2), /#NUM!.*elements/);
+});
