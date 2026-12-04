@@ -163,12 +163,15 @@ Error state is local to the call.
 
 ## Bits
 
-The wrapper calls the same Rust core through C. Its native fixture replay checks
-all output bits, statuses and diagnostic fields for both f64 and f32 against a
-native Rust run, including updated buffers. This checks binding fidelity, not
-independent numerical accuracy. Callbacks must return the same typed species
-values to preserve these bits; arbitrary MATLAB arithmetic can round differently.
-The replay uses the existing generated synthetic species and fixtures.
+The wrapper calls the same Rust core through C. The native fixture replay
+compares result bits, status kinds and diagnostic field names for f64 and f32
+scalar records against a native Rust run. The current MATLAB replay reports
+813 of 2196 records replayed and skips 28 slice functions; it does not establish
+bit equality for those functions or their updated buffers. Shape and error tests
+cover additional slice behavior. The replay prints its skipped function names.
+This checks binding fidelity, not independent numerical accuracy. Callbacks must
+return the same typed species values to preserve core bits; arbitrary MATLAB
+arithmetic can round differently. Tests use existing generated synthetic fixtures.
 
 ## Lint and tests
 
