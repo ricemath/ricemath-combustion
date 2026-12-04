@@ -3,3 +3,4 @@ Read the repository plan and existing wrapper contracts before changing code.
 Write fixture replay tests first, then implement bindings and validate the project gate.
 Keep changes within the named Excel files plus this required work record.
 Confirmed all 18 methods exist in the wasm wrapper; replay will decode native ABI records into Excel ranges and compare output bits and mapped errors.
+Wrote replay tests and decoder first; verified missing results environment fails explicitly while all fixture tables parse. Building native results and wasm for the pre-implementation binding failure.
