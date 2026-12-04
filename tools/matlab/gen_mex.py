@@ -53,7 +53,7 @@ def slice_argument(typ: str, raw: str, source: str,
             "b" if var == "b" else "")
     if raw.startswith("*"):
         helper = "thermo_data" if "Thermo" in typ else "vector_input"
-        kind = typ.replace("const ", "").replace("double", scalar)
+        kind = typ.replace("double", scalar)
         kind += suffix if "Thermo" in typ else ""
         return [f"        size_t {var}_len = mxGetNumberOfElements({source});",
                 f"        {kind} *{var} = {helper}({source}, narrow);"], var, (
