@@ -19,3 +19,4 @@ The final MATLAB style, lint and metrics checks pass without pragmas; cumulative
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -22 bytes)
 The sandbox-compatible gate rerun remains in progress; all MATLAB focused checks remain green. Retained review issues are addressed by source-level diagnostic transport and generator line wrapping.
+Redirecting caches resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. Continuing the unchanged full gate through the remaining binding validation.
