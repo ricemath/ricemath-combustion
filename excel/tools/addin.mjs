@@ -35,7 +35,7 @@ function functionsJson(check) {
           const [name, type] = p.split(":").map((part) => part.trim());
           if (!["Range", "number", "boolean"].includes(type))
             fail(`${id}: unsupported type ${type}`);
-          const text = new RegExp(`@param ${name}([^\\n]*)`).exec(doc)?.[1]?.trim();
+          const text = new RegExp(`@param ${name}\\b([^\\n]*)`).exec(doc)?.[1]?.trim();
           if (!text) fail(`${id}: @param ${name} needs text`);
           return { name, description: text, ...shape(type) };
         });
