@@ -1,4 +1,4 @@
-function result = equilibrium_hp(system, h_r, p_ratio, options, n)
+function [result, err] = equilibrium_hp(system, h_r, p_ratio, options, n)
 % EQUILIBRIUM_HP Equilibrium at fixed enthalpy and pressure.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,9 @@ function result = equilibrium_hp(system, h_r, p_ratio, options, n)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+else
+    result = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+end
 end

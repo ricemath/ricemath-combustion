@@ -1,4 +1,4 @@
-function result = mixture_s_r(thermo, n, t, p_ratio)
+function [result, err] = mixture_s_r(thermo, n, t, p_ratio)
 % MIXTURE_S_R Mixture entropy divided by R.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,9 @@ function result = mixture_s_r(thermo, n, t, p_ratio)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('mixture_s_r', {thermo, n, t, p_ratio});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('mixture_s_r', {thermo, n, t, p_ratio});
+else
+    result = ricemath_combustion_call('mixture_s_r', {thermo, n, t, p_ratio});
+end
 end
