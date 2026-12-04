@@ -9,6 +9,7 @@ function sandbox(run: (dir: string, cli: (...args: string[]) => string) => void)
   const dir = mkdtempSync(join(tmpdir(), "combustion-addin-"));
   try {
     cpSync(new URL("excel", root), join(dir, "excel"), { recursive: true });
+    cpSync(new URL("wasm/js", root), join(dir, "wasm/js"), { recursive: true });
     const cli = (...args: string[]): string => {
       const result = spawnSync(process.execPath, [join(dir, "excel/tools/addin.mjs"), ...args], {
         encoding: "utf8",
@@ -125,29 +126,20 @@ await test(
   },
 );
 await test("Given the manifest, when built, then all runtime files retain their layout", (): void => {
-  const out = mkdtempSync(join(tmpdir(), "combustion-build-"));
-  try {
-    const result = spawnSync(
-      process.execPath,
-      [new URL("excel/tools/addin.mjs", root).pathname, "build", out],
-      { encoding: "utf8", timeout: 30000 },
-    );
-    assert.equal(result.status, 0, result.stderr);
-    for (const file of [
-      "excel/src/register.js",
-      "excel/src/functions.js",
-      "excel/src/engine.js",
-      "wasm/js/combustion.js",
-      "excel/src/functions.html",
-      "excel/generated/functions.json",
-      "manifest.xml",
-    ])
+  sandbox((dir, cli): void => {
+    const out = join(dir, "dist");
+    assert.match(cli("build", out), /^0 .*SKIPPED: combustion.wasm/s);
+    for (const file of "excel/src/register.js excel/src/functions.js excel/src/engine.js wasm/js/combustion.js excel/src/functions.html excel/generated/functions.json manifest.xml".split(
+      " ",
+    ))
       assert.ok(existsSync(join(out, file)), file);
-    assert.equal(
-      existsSync(join(out, "excel/src/combustion.wasm")),
-      existsSync(new URL("target/wasm/combustion.wasm", root)),
+    writeFileSync(
+      join(dir, "excel/manifest.xml"),
+      readFileSync(join(dir, "excel/manifest.xml"), "utf8").replace(
+        "functions.json",
+        "missing.json",
+      ),
     );
-  } finally {
-    rmSync(out, { recursive: true, force: true });
-  }
+    assert.match(cli("build", out), /^1 .*missing.json/s);
+  });
 });
