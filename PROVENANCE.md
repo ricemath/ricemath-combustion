@@ -32,3 +32,5 @@ copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL
 library or of Numerical Recipes, did not read the source of NASA CEA, Cantera, mpmath, numpy or
 scipy, while writing this repository. Nothing was downloaded.
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
