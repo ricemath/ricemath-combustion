@@ -18,3 +18,4 @@ First full gate stopped at Go staticcheck because its default cache is read-only
 Full gate rerun remains active with the writable cache; awaiting the final result.
 Full gate rerun remains active with the writable cache; awaiting the final result.
 Full gate rerun remains active with the writable cache; awaiting the final result.
+Full gate rerun remains active with the writable cache; awaiting the final result.
