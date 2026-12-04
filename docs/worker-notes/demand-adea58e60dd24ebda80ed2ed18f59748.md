@@ -7,3 +7,4 @@ Gate passed target preflight, release metadata, fixture integrity, spec/doc chec
 - 2026-12-04T18:57:38Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-adea58e60dd24ebda80ed2ed18f59748.md.
 18:57:44 UTC: Continued observing the declared gate; preserving existing source and prerequisite checks.
 Full gate passed Rust workspace/no_std tests, documentation, embedded build, and Go formatting; staticcheck stopped on read-only home cache. Rerun with XDG_CACHE_HOME in task-owned /tmp.
+18:58:54 UTC: Gate rerun uses a writable task cache; checking remaining bindings and cross-build checks.
