@@ -2,7 +2,6 @@ import * as fs from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => fs.readFileSync(join(root, path), "utf8");
 const fail = (message) => {
