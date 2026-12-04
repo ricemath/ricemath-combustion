@@ -10,7 +10,7 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str]]:
     """Return generated paths and contents, and skipped slice/buffer/callback names."""
     header = (ROOT / "capi/include/ricemath_combustion.h").read_text()
     structs = dict(re.findall(r"typedef struct \{ ([^{}]+) \} (\w+);", header))
@@ -21,6 +21,8 @@ def generate():
     for description, name, params in re.findall(
         r"/\* ([^*]+) \*/\nint32_t rm_combustion_(\w+)\(([^;]+)\);", header
     ):
+        if not params.endswith("RmCombustionErrorDetail *detail"):
+            continue
         args = [part.strip().rsplit(" ", 1) for part in params.split(",")]
         inputs, output = args[:-2], args[-2]
         if output[1] != "*out" or any(t not in {"double", "size_t", "int32_t"}
@@ -41,8 +43,9 @@ def generate():
                 source = f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})" \
                     if typ in {"size_t", "int32_t"} else f"a[{idx}]"
                 params_c.append(f"({cast})({source})")
-            table.extend([f"        {kind} result;", f"        int32_t code = rm_combustion_{name}"
-                          f"{suffix}({', '.join(params_c)}, &result, detail);"])
+            table.extend([f"        {kind} result;", (f"        int32_t code = rm_combustion_{name}"
+                          f"{suffix}({', '.join(params_c)}, &result, detail);"),
+                          "        if (code != 0) { return code; }"])
             table.extend(f"        v[{idx}] = (double)result{'.' + field if field else ''};"
                          for idx, field in enumerate(fields or [""]))
             table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
@@ -70,7 +73,7 @@ def generate():
     return files, skipped
 
 
-def main():
+def main() -> int:
     """Write generated files or check their exact content, including stale files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -90,8 +93,8 @@ def main():
         expected = files.get(name, "")
         if options.check:
             if actual != expected or name in stale:
-                print("".join(difflib.unified_diff(actual.splitlines(True),
-                                                 expected.splitlines(True),
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                                                 expected.splitlines(keepends=True),
                                                  fromfile=str(path), tofile="generated/" + name)))
                 print(f"Generated file differs: {name}")
                 failed = True

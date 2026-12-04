@@ -1,0 +1,11 @@
+function result = equilibrium_work_len(elements, species)
+% EQUILIBRIUM_WORK_LEN Returns equilibrium workspace length in float values.
+% Usage: result = ricemath.combustion.equilibrium_work_len(elements, species)
+% Inputs: real arrays; singleton dimensions broadcast; single selects f32.
+% elements: dimensionless (size_t).
+% species: dimensionless (size_t).
+% Output: numeric array.
+% Errors: ricemath:combustion:<C kind name>; C detail text.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_combustion_call('equilibrium_work_len', elements, species);
+end
