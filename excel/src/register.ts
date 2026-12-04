@@ -1,7 +1,6 @@
 import { load } from "../../wasm/js/combustion.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (typeof functions)[keyof typeof functions]): void;

@@ -4,7 +4,6 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-
 const root = new URL("../../", import.meta.url);
 function sandbox(run: (dir: string, cli: (...args: string[]) => string) => void): void {
   const dir = mkdtempSync(join(tmpdir(), "combustion-addin-"));
