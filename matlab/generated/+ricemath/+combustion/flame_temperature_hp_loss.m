@@ -1,4 +1,4 @@
-function result = flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r)
+function [result, err] = flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r)
 % FLAME_TEMPERATURE_HP_LOSS Flame temperature at constant pressure with heat loss.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,9 @@ function result = flame_temperature_hp_loss(thermo, reactants, t_reactants, prod
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+else
+    result = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+end
 end

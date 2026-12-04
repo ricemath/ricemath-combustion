@@ -11,7 +11,7 @@ typedef struct {
     int outputs;
     const char *fields[9];
     int32_t (*call)(const double *, bool, double *, RmCombustionErrorDetail *);
-    mxArray *(*slice)(const mxArray **, bool);
+    mxArray *(*slice)(const mxArray **, bool, RmCombustionErrorDetail *);
 } Binding;
 static double checked_integer(double value, bool count) {
     if (!isfinite(value) || floor(value) != value ||
@@ -114,12 +114,23 @@ static void *thermo_data(const mxArray *v, bool narrow) {
     }
     return p;
 }
-static void raise_code(int32_t code, const RmCombustionErrorDetail *detail) {
-    if (code != 0) {
-        char identifier[100];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:combustion:%s", rm_combustion_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static mxArray *error_result(const RmCombustionErrorDetail *detail) {
+    mxArray *err = mxCreateStructMatrix(1, 1, 0, NULL);
+    set_result(err, "status", mxCreateDoubleScalar((double)detail->code));
+    set_result(err, "kind_name", mxCreateString(rm_combustion_error_kind_name(detail->code)));
+    if (detail->field[0] != '\0') { set_result(err, "field", mxCreateString(detail->field)); }
+    if (detail->reason[0] != '\0') { set_result(err, "reason", mxCreateString(detail->reason)); }
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((detail->set & (1U << i)) == 0) { continue; }
+        mxArray *v = mxCreateNumericMatrix(1, 1, i < 3 ? mxUINT64_CLASS : mxDOUBLE_CLASS, mxREAL);
+        if (i < 3) { *(uint64_t *)mxGetData(v) = integers[i]; }
+        else { *(double *)mxGetData(v) = values[i - 3]; }
+        set_result(err, names[i], v);
     }
+    return err;
 }
 #include "ricemath_combustion_mex_table.h"
 static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]) {
@@ -137,7 +148,8 @@ static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]
         }
     }
 }
-static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
+static mxArray *evaluate(const Binding *binding, const mxArray *prhs[],
+                         RmCombustionErrorDetail *detail) {
     const bool narrow = mxIsSingle(prhs[1]);
     mxArray *arrays[9] = {NULL};
     const char *fields[9];
@@ -149,40 +161,40 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
             mxGetDimensions(prhs[1]), mxGetClassID(prhs[1]), mxREAL);
         if (result != NULL) { mxSetFieldByNumber(result, 0, field, arrays[field]); }
     }
+    result = result == NULL ? arrays[0] : result;
     for (size_t idx = 0; idx < mxGetNumberOfElements(prhs[1]); ++idx) {
         double args[8] = {0};
         double values[9] = {0};
-        RmCombustionErrorDetail detail = {0};
         for (int arg = 0; arg < binding->inputs; ++arg) {
             args[arg] = narrow ? (double)((const float *)mxGetData(prhs[arg + 1]))[idx] :
                                         ((const double *)mxGetData(prhs[arg + 1]))[idx];
         }
-        const int32_t code = binding->call(args, narrow, values, &detail);
+        const int32_t code = binding->call(args, narrow, values, detail);
         if (code != 0) {
-            char identifier[100];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:combustion:%s",
-                           rm_combustion_error_kind_name(code));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            mxDestroyArray(result);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         for (int field = 0; field < binding->outputs; ++field) {
             if (narrow) { ((float *)mxGetData(arrays[field]))[idx] = (float)values[field]; }
             else { ((double *)mxGetData(arrays[field]))[idx] = values[field]; }
         }
     }
-    return result == NULL ? arrays[0] : result;
+    return result;
 }
-static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *prhs[],
+                               RmCombustionErrorDetail *detail) {
     if (nrhs != binding->inputs + 1) { bad_input("Wrong argument count"); }
     bool narrow = false;
     for (int arg = 1; arg < nrhs; ++arg) { narrow = narrow || has_single(prhs[arg]); }
-    return binding->slice(prhs + 1, narrow);
+    return binding->slice(prhs + 1, narrow, detail);
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[100];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "Expected a function name");
     }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_combustion_version());
         return;
@@ -198,12 +210,17 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t idx = 0; idx < sizeof(bindings) / sizeof(bindings[0]); ++idx) {
         if (strcmp(name, bindings[idx].name) == 0) {
+            RmCombustionErrorDetail detail = {0};
             if (bindings[idx].slice != NULL) {
-                plhs[0] = evaluate_slice(&bindings[idx], nrhs, prhs);
-                return;
+                plhs[0] = evaluate_slice(&bindings[idx], nrhs, prhs, &detail);
+            } else {
+                check_inputs(&bindings[idx], nrhs, prhs);
+                plhs[0] = evaluate(&bindings[idx], prhs, &detail);
             }
-            check_inputs(&bindings[idx], nrhs, prhs);
-            plhs[0] = evaluate(&bindings[idx], prhs);
+            if (detail.code != 0 && nlhs > 1) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = error_result(&detail);
+            }
             return;
         }
     }
