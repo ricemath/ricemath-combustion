@@ -1,12 +1,12 @@
+#include <stddef.h>
+#include <math.h>
+#include <float.h>
+#include <string.h>
+#include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
 #include <libloaderapi.h>
-#include <math.h>
-#include <float.h>
 #include <minwindef.h>
-#include <string.h>
-#include <stdint.h>
-#include <stddef.h>
 /* Bounded per-thread scratch; larger ranges return invalid input. */
 #define CAPACITY 32768
 #define SPECIES 1024
