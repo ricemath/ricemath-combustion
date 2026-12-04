@@ -6,14 +6,16 @@ export function bits(value: number): string {
   return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
 export function slots(field: string): number[] {
-  return field === "-" ? [] : field.split(",").map((hex): number => {
+  if (field === "-") return [];
+  return field.split(",").map((hex): number => {
     assert.match(hex, /^[0-9a-f]{16}$/);
     view.setBigUint64(0, BigInt(`0x${hex}`));
     return view.getFloat64(0);
   });
 }
 export async function table(path: string): Promise<string[][]> {
-  return (await readFile(path, "utf8")).split(/\r?\n/)
+  return (await readFile(path, "utf8"))
+    .split(/\r?\n/)
     .filter((line): boolean => line !== "" && !line.startsWith("#"))
     .map((line): string[] => line.split("\t"));
 }
@@ -30,7 +32,7 @@ export async function records(path: string): Promise<string[][]> {
 export type Argument = number | number[][];
 export function ranges(record: number[], layout: string): Argument[] {
   let offset = 0;
-  const take = (n: number): number[] => record.slice(offset, offset += n);
+  const take = (n: number): number[] => record.slice(offset, (offset += n));
   const scalar = (): number => take(1)[0] ?? NaN;
   const list = (): number[] => take(scalar());
   return layout.split(" ").map((kind): Argument => {
@@ -41,9 +43,14 @@ export function ranges(record: number[], layout: string): Argument[] {
     const thermo = Array.from({ length: scalar() }, (): number[] => take(17));
     if (kind === "T") return thermo;
     assert.equal(kind, "S");
-    const formula = list(), b = list();
-    return [b, ...thermo.map((row, j): number[] => [
-      ...row, ...b.map((_, i): number => formula[i * thermo.length + j] ?? NaN),
-    ])];
+    const formula = list();
+    const b = list();
+    return [
+      b,
+      ...thermo.map((row, j): number[] => [
+        ...row,
+        ...b.map((_, i): number => formula[i * thermo.length + j] ?? NaN),
+      ]),
+    ];
   });
 }

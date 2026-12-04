@@ -129,7 +129,12 @@ export function temperature_from_enthalpy(thermo: Range, n: Range, h_r: number):
  * @param p_ratio Pressure divided by reference pressure, finite and positive, no unit.
  * @returns Temperature in K within the common species range.
  */
-export function temperature_from_entropy(thermo: Range, n: Range, s_r: number, p_ratio: number): number {
+export function temperature_from_entropy(
+  thermo: Range,
+  n: Range,
+  s_r: number,
+  p_ratio: number,
+): number {
   return call(() => engine().f64.temperatureFromEntropy(species(thermo), n.flat(), s_r, p_ratio));
 }
 /** Compute mixture internal energy divided by R.
@@ -150,8 +155,20 @@ export function mixture_u_r(thermo: Range, n: Range, t: number): number {
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
  * @returns Temperature in K within the common species range.
  */
-export function flame_temperature_hp(thermo: Range, reactants: Range, t_reactants: number, products: Range): number {
-  return call(() => engine().f64.flameTemperatureHp(species(thermo), reactants.flat(), t_reactants, products.flat()));
+export function flame_temperature_hp(
+  thermo: Range,
+  reactants: Range,
+  t_reactants: number,
+  products: Range,
+): number {
+  return call(() =>
+    engine().f64.flameTemperatureHp(
+      species(thermo),
+      reactants.flat(),
+      t_reactants,
+      products.flat(),
+    ),
+  );
 }
 /** Find the constant-volume flame temperature for fixed products.
  * @customfunction FLAME_TEMPERATURE_UV
@@ -161,8 +178,20 @@ export function flame_temperature_hp(thermo: Range, reactants: Range, t_reactant
  * @param products Product moles in species order, finite and nonnegative, positive sum; read row by row.
  * @returns Temperature in K within the common species range.
  */
-export function flame_temperature_uv(thermo: Range, reactants: Range, t_reactants: number, products: Range): number {
-  return call(() => engine().f64.flameTemperatureUv(species(thermo), reactants.flat(), t_reactants, products.flat()));
+export function flame_temperature_uv(
+  thermo: Range,
+  reactants: Range,
+  t_reactants: number,
+  products: Range,
+): number {
+  return call(() =>
+    engine().f64.flameTemperatureUv(
+      species(thermo),
+      reactants.flat(),
+      t_reactants,
+      products.flat(),
+    ),
+  );
 }
 /** Compute the closed-vessel pressure rise.
  * @customfunction EXPLOSION_PRESSURE_RATIO
@@ -172,8 +201,15 @@ export function flame_temperature_uv(thermo: Range, reactants: Range, t_reactant
  * @param t_products Product temperature in K, finite and positive.
  * @returns Product pressure divided by reactant pressure, no unit.
  */
-export function explosion_pressure_ratio(reactants: Range, t_reactants: number, products: Range, t_products: number): number {
-  return call(() => engine().f64.explosionPressureRatio(reactants.flat(), t_reactants, products.flat(), t_products));
+export function explosion_pressure_ratio(
+  reactants: Range,
+  t_reactants: number,
+  products: Range,
+  t_products: number,
+): number {
+  return call(() =>
+    engine().f64.explosionPressureRatio(reactants.flat(), t_reactants, products.flat(), t_products),
+  );
 }
 /** Find the constant-pressure flame temperature with heat loss.
  * @customfunction FLAME_TEMPERATURE_HP_LOSS
@@ -184,8 +220,22 @@ export function explosion_pressure_ratio(reactants: Range, t_reactants: number, 
  * @param heat_loss_r Finite heat removed divided by R in mol K; negative adds heat.
  * @returns Temperature in K within the common species range.
  */
-export function flame_temperature_hp_loss(thermo: Range, reactants: Range, t_reactants: number, products: Range, heat_loss_r: number): number {
-  return call(() => engine().f64.flameTemperatureHpLoss(species(thermo), reactants.flat(), t_reactants, products.flat(), heat_loss_r));
+export function flame_temperature_hp_loss(
+  thermo: Range,
+  reactants: Range,
+  t_reactants: number,
+  products: Range,
+  heat_loss_r: number,
+): number {
+  return call(() =>
+    engine().f64.flameTemperatureHpLoss(
+      species(thermo),
+      reactants.flat(),
+      t_reactants,
+      products.flat(),
+      heat_loss_r,
+    ),
+  );
 }
 /** Find the reactant preheat temperature for a given flame temperature.
  * @customfunction PREHEAT_TEMPERATURE_HP
@@ -195,8 +245,15 @@ export function flame_temperature_hp_loss(thermo: Range, reactants: Range, t_rea
  * @param t_flame Flame temperature in K, finite, positive, within every species range.
  * @returns Temperature in K within the common species range.
  */
-export function preheat_temperature_hp(thermo: Range, reactants: Range, products: Range, t_flame: number): number {
-  return call(() => engine().f64.preheatTemperatureHp(species(thermo), reactants.flat(), products.flat(), t_flame));
+export function preheat_temperature_hp(
+  thermo: Range,
+  reactants: Range,
+  products: Range,
+  t_flame: number,
+): number {
+  return call(() =>
+    engine().f64.preheatTemperatureHp(species(thermo), reactants.flat(), products.flat(), t_flame),
+  );
 }
 /** Compute the Chapman-Jouguet detonation ratios.
  * @customfunction CJ_DETONATION
@@ -218,7 +275,10 @@ export function cj_detonation(gamma: number, q_rt: number): Range {
  * @returns Element totals in mol of atoms as a column.
  */
 export function element_totals(formula: Range, n: Range, b: Range): Range {
-  return call(() => engine().f64.elementTotals(formula.flat(), n.flat(), b.flat()).b.map((value): number[] => [value]));
+  return call(() => {
+    const result = engine().f64.elementTotals(formula.flat(), n.flat(), b.flat());
+    return result.b.map((value): number[] => [value]);
+  });
 }
 /** Compute the stoichiometric oxidizer-to-fuel ratio.
  * @customfunction STOICHIOMETRIC_RATIO
@@ -238,8 +298,15 @@ export function stoichiometric_ratio(valence: Range, fuel: Range, oxidizer: Rang
  * @param ratio Oxidizer units per fuel unit, same mole or mass basis, finite and positive.
  * @returns Equivalence ratio, no unit.
  */
-export function equivalence_ratio(valence: Range, fuel: Range, oxidizer: Range, ratio: number): number {
-  return call(() => engine().f64.equivalenceRatio(valence.flat(), fuel.flat(), oxidizer.flat(), ratio));
+export function equivalence_ratio(
+  valence: Range,
+  fuel: Range,
+  oxidizer: Range,
+  ratio: number,
+): number {
+  return call(() =>
+    engine().f64.equivalenceRatio(valence.flat(), fuel.flat(), oxidizer.flat(), ratio),
+  );
 }
 /** Compute reaction enthalpy divided by R.
  * @customfunction REACTION_H_R
@@ -313,9 +380,12 @@ function equilibrium(
   return call(() => {
     const opts = options.flat();
     const result = engine().f64[member](
-      systemRange(system), target, p_ratio,
+      systemRange(system),
+      target,
+      p_ratio,
       { tol: opts[0] ?? NaN, max_iter: integer(opts[1] ?? NaN, "max_iter") },
-      n.flat(), work.flat(),
+      n.flat(),
+      work.flat(),
     );
     return [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]];
   });
