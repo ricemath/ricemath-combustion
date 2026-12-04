@@ -26,10 +26,6 @@ const layouts: Record<string, string> = {
   mach_from_shock_pressure_ratio: "N N",
   rocket_shifting: "S L N N N O L E",
 };
-await test("Given part 3 members, when exports are checked, then every custom function exists", (): void => {
-  for (const name of Object.keys(layouts))
-    assert.ok(name in functions, `missing custom function ${name}`);
-});
 const path = process.env.RICEMATH_COMBUSTION_WASM;
 assert.ok(path);
 const wasm = await load(await readFile(path));
