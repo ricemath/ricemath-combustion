@@ -7,3 +7,9 @@ All four dispatch tests pass in 0.23 seconds; strict lint passes. Full gate is r
 Added two-element range coverage to catch formula transposition; no named wrapper signature changes found so far. Full gate continues through existing language checks.
 Excel steps passed in 21.20s and left all Excel file hashes unchanged.
 Review caught the dense wrapper also returns eliminated a; preserve both a and b in one row, as required for structs.
+"Excel: functions.json matches the JSDoc": 0.00s (exit 0).
+"Excel: tsc --strict --noEmit": 11.64s (exit 0).
+"Excel: eslint (typescript-eslint strict) and prettier --check": 5.86s (exit 0).
+"Excel: manifest check": 0.00s (exit 0).
+"Excel: custom functions under Node over the wasm module": 0.38s (exit 0).
+"Excel: add-in build": 0.00s (exit 0).
