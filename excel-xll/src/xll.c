@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
-#include <corecrt.h>
 #include <libloaderapi.h>
 #include <math.h>
 #include <float.h>
