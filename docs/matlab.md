@@ -2,15 +2,13 @@
 
 ## Status
 
-The `ricemath.combustion` functions and Octave package are not published.
-They call the C library through one MEX gateway. No species database is included:
-the caller supplies thermodynamic callbacks, composition and coefficients.
-The package archive contains a compiled MEX and is specific to its platform,
-architecture and Octave ABI. Rebuild it for each destination.
+The `ricemath.combustion` functions and Octave package are not published. They use one MEX gateway
+for the C library; callers supply species data. Package archives contain a compiled MEX: rebuild
+for each destination platform, architecture and Octave ABI.
 
 ## Build with Octave
 
-Run these Linux commands from the repository root, as in `tools/gate.sh`:
+From the repository root, use the gate's Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-combustion-capi
@@ -21,7 +19,7 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex \
   -o target/matlab/ricemath_combustion_mex.mex
 ```
 
-In Octave, from the same root:
+Then in Octave, from the same root:
 
 ```octave
 addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
@@ -33,20 +31,16 @@ pkg('load', 'ricemath-combustion');
 ricemath.combustion.version()
 ```
 
-Remove the checkout paths before using the installed package in the same session,
-or start a fresh Octave session and run `pkg load ricemath-combustion`.
-Use `pkg uninstall ricemath-combustion` to remove the installed package.
-`build_pkg(out_dir, mex_file)` requires an output directory outside the checkout.
-It stages `matlab/src`, the generated namespace, the supplied MEX, DESCRIPTION,
-an INDEX from `python3 -I tools/matlab/gen_mex.py --list`, and both licence files.
-It returns `out_dir/ricemath-combustion-0.1.0.tar.gz` and cleans its staging folder.
-Python 3 is needed to build the package; installation needs only Octave >= 8.0.0.
-The package tests use a temporary prefix, architecture directory, package list and
-configuration directory; they never install into the user's package collection.
+Remove checkout paths before using the installed package, or load it in a fresh Octave session.
+Remove it with `pkg uninstall ricemath-combustion`. `build_pkg(out_dir, mex_file)` requires output
+outside the checkout. It stages `matlab/src`, the generated namespace, MEX, DESCRIPTION, an INDEX
+from `python3 -I tools/matlab/gen_mex.py --list`, and both licences, then removes staging files.
+It returns `out_dir/ricemath-combustion-0.1.0.tar.gz`. Building requires Python 3; installation
+requires Octave >= 8.0.0. Tests isolate the prefix, architecture directory, package list and configuration.
 
 ## Build with MATLAB
 
-Build the Rust static library first. On Linux, run this in MATLAB from the root:
+Build the Rust static library above first. From the root in MATLAB on Linux:
 
 ```octave
 mex('-R2018a', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
@@ -57,43 +51,31 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Library suffixes and system link flags vary by platform. The gate does not run
-MATLAB, and no MATLAB licence is available to it. Per owner decision D54,
-MATLAB compilation and `checkcode` are owner checks. The Octave `pkg` builder
-is an Octave utility; MATLAB users use the source paths and MATLAB-built MEX.
+Library suffixes and link flags vary by platform. The gate has no MATLAB licence and does not run
+MATLAB. Compilation and `checkcode` are owner checks (D54). MATLAB uses source paths and its own
+MEX; `build_pkg` is Octave only.
 
 ## API
 
-Each call below is fully qualified. Computation C exports have the prefix
-`rm_combustion_`; each listed computation also has a `_f32` C export.
-`double` selects f64; any `single` numeric input (including numeric struct fields
-for slice calls) selects f32 for the entire call. Mixed inputs are converted.
-Scalar-only functions accept full real arrays, broadcast singleton dimensions,
-and return arrays of the broadcast shape, including empty arrays. Structured
-scalar results are structs of arrays. Slice functions take real vectors, return
-buffers as columns, and require matrices flattened in C row order, for example
-`reshape(A.', [], 1)`. Integers, counts and booleans must satisfy their declared
-domains. Complex and sparse inputs are rejected.
+Computation exports have prefix `rm_combustion_` and an additional `_f32` variant. `double` selects
+f64; any `single` numeric input, including slice-call struct fields, selects f32 for the whole call.
+Scalar-only functions broadcast full real arrays, preserve empty shapes and return structs of
+arrays for structured results. Slice functions take real vectors and return columns. Flatten
+matrices in C row order: `reshape(A.', [], 1)`. Counts, integers and booleans must satisfy their
+domains; complex and sparse inputs are rejected.
 
-`thermo` is a struct array with `t_low`, `t_high` (K), and a function handle
-`eval(kind, t)`. Kinds 0, 1, 2, 3 request cp/R, h/(RT), s/R, g/(RT).
-`system` contains `thermo`, row-order `formula`, and element totals `b`.
-`options` contains `tol` and `max_iter`; usual defaults are `sqrt(eps)` and 200
-(use single precision epsilon for f32). Workspace is allocated automatically.
-Equilibrium and shifting rocket results include the updated mole column `n`;
-workspace and the dense solver's modified matrix are not returned.
+`thermo` is a struct array with `t_low`, `t_high` (K), and `eval(kind, t)`; kinds 0–3 request cp/R,
+h/(RT), s/R, g/(RT). `system` contains `thermo`, row-order `formula`, and element totals `b`.
+`options` contains `tol` and `max_iter`; usual defaults are `sqrt(eps)` (of the selected precision)
+and 200. Workspace is automatic; modified workspace and dense-solver matrices are not returned.
+Temperatures are K, molar masses kg/mol, `r_specific` J/(kg K), and pressures are ratios. For moles
+in mol, cp/R and s/R are mol; h/R and u/R are mol K. Reaction coefficients are signed. `isp_vacuum`
+is m/s. See [C contract](c-api.md) and [specs](../spec/) for domains, units and check order.
 
-Temperatures are K, molar masses kg/mol, `r_specific` J/(kg K), and pressure
-arguments are ratios. With moles in mol, mixture cp/R and s/R are mol and h/R
-and u/R are mol K. Reaction inputs use signed stoichiometric coefficients.
-`isp_vacuum` is a velocity (m/s). See [the C contract](c-api.md) and
-[the specs](../spec/) for units, domains and check order for each function.
+Result labels below expand as follows:
 
-The result labels in the table expand to these struct fields:
-
-- Equilibrium: `t`, `n_total`, `iterations`, `n`.
-- Rocket: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`,
-  `area_ratio`, `cstar`, `cf`, `isp_vacuum`; shifting also includes `n`.
+- Equilibrium: `t`, `n_total`, `iterations`, `n` (updated mole column).
+- Rocket: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum`; shifting adds `n`.
 - Shock: `mach`, `p_ratio`, `rho_ratio`, `t_ratio`, `p0_ratio`.
 - Detonation: `mach`, `p_ratio`, `rho_ratio`, `t_ratio`.
 
@@ -141,66 +123,39 @@ The result labels in the table expand to these struct fields:
 | `rm_combustion_thrust_coefficient` | `ricemath.combustion.thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)` | Numeric value / array |
 | `rm_combustion_version` | `ricemath.combustion.version()` | Version text |
 
-`rm_combustion_error_kind` and `rm_combustion_error_kind_name` are used internally
-by the gateway; diagnostics expose their values rather than separate MATLAB calls.
-
-All computations support `result = ricemath.combustion.function(...)`, which
-throws on failure, and `[result, err] = ricemath.combustion.function(...)`, which
-returns `err = []` on success, or `result = []` and an error struct on a C failure.
-The fixed `version()` helper has one output. Input conversion and broadcasting
-errors can throw even in the two-output form.
-
-Error identifiers are `ricemath:combustion:<kind_name>`: `invalid_input`,
-`out_of_range`, `no_solution`, `no_convergence`, `singular`, `null_pointer`,
-`panic`, `unknown_error` (or `unknown` for an unrecognized code).
-The error struct contains `status` (full C code), `kind_name`, and `message`.
-Use `bitand(err.status, 255)` for the numeric kind. `field` and `reason` are
-present when nonempty in the C detail. Optional `expected`, `found`, `index`, `expected_value`,
-and `found_value` exist only when the C detail marks them present; use `isfield`.
-`index` carries the iteration count for convergence errors. Status encodes C
-argument position as described in the C guide, including pointer/length slots.
-Error state is local to the call.
+`rm_combustion_error_kind` and `rm_combustion_error_kind_name` are internal; diagnostics expose their values.
+Computations support `result = ricemath.combustion.function(...)` (throws on failure) and
+`[result, err] = ricemath.combustion.function(...)`: success returns `err = []`; C failure returns
+`result = []` and an error struct. Conversion and broadcasting failures can still throw.
+`version()` has one output. Identifiers are `ricemath:combustion:<kind_name>` with kinds
+`invalid_input`, `out_of_range`, `no_solution`, `no_convergence`, `singular`, `null_pointer`,
+`panic`, `unknown_error`, or `unknown` for an unrecognized code.
+The error struct has `status` (full C code), `kind_name`, `message`; `bitand(err.status, 255)` gives
+its numeric kind. Nonempty `field` and `reason` are included. Optional `expected`, `found`, `index`,
+`expected_value`, `found_value` appear only when C detail marks them present: use `isfield`.
+`index` is the iteration count for convergence errors. Status encodes argument position including
+pointer/length slots (see C guide). Error state is local to each call.
 
 ## Bits
 
-The wrapper calls the same Rust core through C. The native fixture replay
-compares result bits, status kinds and diagnostic field names for f64 and f32
-scalar records against a native Rust run. The current MATLAB replay reports
-813 of 2196 records replayed and skips 28 slice functions; it does not establish
-bit equality for those functions or their updated buffers. Shape and error tests
-cover additional slice behavior. The replay prints its skipped function names.
-This checks binding fidelity, not independent numerical accuracy. Callbacks must
-return the same typed species values to preserve core bits; arbitrary MATLAB
-arithmetic can round differently. Tests use existing generated synthetic fixtures.
+Native fixture replay checks f64/f32 scalar result bits, status kinds and diagnostic field names
+against Rust. Current coverage is 813 of 2196 records; 28 skipped slice functions are printed.
+Their bits and updated buffers are unverified; shape/error tests cover additional slice behavior.
+This checks binding fidelity, not independent numerical accuracy. Callbacks must return the same
+typed species values; MATLAB arithmetic can round differently. Fixtures are generated and synthetic.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` from the root; success ends with `GATE GREEN`.
-The gate checks generated files with `python3 -I tools/matlab/gen_mex.py --check`,
-runs `mh_style matlab/`, `mh_lint matlab/`, and `mh_metric --ci matlab/` when
-installed, and checks the gateway C with strict compiler warnings, clang-tidy
-and cppcheck when available. Never edit `matlab/generated/` by hand.
-Lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>`; do not suppress without a specific reason.
-
-The gate builds the MEX and native fixture results, then runs all `test_*.m`
-files through `matlab/tests/run_tests.m` and their Octave `%!test` blocks:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet \
-  -p ricemath-combustion-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_COMBUSTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
-  octave --no-gui --no-window-system --norc --quiet --eval \
-  "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-`test_docs.m` compares the script and output blocks below byte for byte and
-reports the output line on mismatch. It also checks every `--list` function
-appears in the guide. `test_pkg.m` builds, installs, loads, calls and uninstalls
-the archive in a temporary environment, verifies the loaded MEX and namespace
-come from that environment, and cleans up with `onCleanup`. These tests run
-in under one minute. The example's coefficients and inputs are illustrative,
-not thermodynamic data for a real substance.
+Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks generation with
+`python3 -I tools/matlab/gen_mex.py --check`; never hand-edit `matlab/generated/`. It runs installed
+`mh_style matlab/`, `mh_lint matlab/`, `mh_metric --ci matlab/`, strict gateway C compiler warnings,
+clang-tidy and cppcheck. Exceptions require a specific reason and syntax
+`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+The gate builds native fixture results and runs all `test_*.m` Octave `%!test` blocks through
+`matlab/tests/run_tests.m`. `test_docs.m` checks script/output blocks, reports mismatching output
+line numbers and checks every `--list` function. `test_pkg.m` builds, installs, loads, calls and
+uninstalls in a temporary environment, checks loaded paths and cleans up with `onCleanup`.
+Both tests run under one minute. Example inputs are illustrative, not real substance data.
 
 ## Example
 
