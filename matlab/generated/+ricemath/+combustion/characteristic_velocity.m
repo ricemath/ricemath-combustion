@@ -1,4 +1,4 @@
-function result = characteristic_velocity(gamma, r_specific, t_c)
+function [result, err] = characteristic_velocity(gamma, r_specific, t_c)
 % CHARACTERISTIC_VELOCITY Characteristic velocity of a perfect gas.
 % Usage: result = ricemath.combustion.characteristic_velocity(gamma, r_specific, t_c)
 % Inputs: real arrays; singleton dimensions broadcast; single selects f32.
@@ -6,7 +6,7 @@ function result = characteristic_velocity(gamma, r_specific, t_c)
 % r_specific: J/(kg K) (double).
 % t_c: K (double).
 % Output: numeric array.
-% Errors: ricemath:combustion:<C kind name>; C detail text.
+% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('characteristic_velocity', gamma, r_specific, t_c);
+[result, err] = ricemath_combustion_call('characteristic_velocity', gamma, r_specific, t_c);
 end

@@ -1,4 +1,4 @@
-function result = reaction_s_r(thermo, nu, t)
+function [result, err] = reaction_s_r(thermo, nu, t)
 % REACTION_S_R Reaction entropy divided by R.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = reaction_s_r(thermo, nu, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('reaction_s_r', {thermo, nu, t});
+[result, err] = ricemath_combustion_call('reaction_s_r', {thermo, nu, t});
 end

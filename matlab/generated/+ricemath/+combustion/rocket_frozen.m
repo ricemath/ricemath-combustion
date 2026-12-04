@@ -1,4 +1,4 @@
-function result = rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)
+function [result, err] = rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)
 % ROCKET_FROZEN Frozen-composition rocket performance.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('rocket_frozen', {thermo, n, molar_mass, t_c, pc_pe});
+[result, err] = ricemath_combustion_call('rocket_frozen', {thermo, n, molar_mass, t_c, pc_pe});
 end

@@ -1,11 +1,11 @@
-function result = area_ratio_from_mach(gamma, mach)
+function [result, err] = area_ratio_from_mach(gamma, mach)
 % AREA_RATIO_FROM_MACH Area ratio at a Mach number.
 % Usage: result = ricemath.combustion.area_ratio_from_mach(gamma, mach)
 % Inputs: real arrays; singleton dimensions broadcast; single selects f32.
 % gamma: dimensionless (double).
 % mach: dimensionless (double).
 % Output: numeric array.
-% Errors: ricemath:combustion:<C kind name>; C detail text.
+% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('area_ratio_from_mach', gamma, mach);
+[result, err] = ricemath_combustion_call('area_ratio_from_mach', gamma, mach);
 end

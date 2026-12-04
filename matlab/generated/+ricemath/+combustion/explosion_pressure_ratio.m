@@ -1,4 +1,4 @@
-function result = explosion_pressure_ratio(reactants, t_reactants, products, t_products)
+function [result, err] = explosion_pressure_ratio(reactants, t_reactants, products, t_products)
 % EXPLOSION_PRESSURE_RATIO Closed-vessel explosion pressure ratio.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = explosion_pressure_ratio(reactants, t_reactants, products, t_p
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('explosion_pressure_ratio', {reactants, t_reactants, products, t_products});
+[result, err] = ricemath_combustion_call('explosion_pressure_ratio', {reactants, t_reactants, products, t_products});
 end
