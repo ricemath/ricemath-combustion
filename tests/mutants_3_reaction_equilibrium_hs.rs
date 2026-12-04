@@ -1,6 +1,6 @@
 //! Mutation coverage for the rate-constant guards of `reaction`.
-use ricemath_combustion::reaction::{rate_of_progress, reverse_rate_constant};
 use ricemath_combustion::Error;
+use ricemath_combustion::reaction::{rate_of_progress, reverse_rate_constant};
 
 /// Tells whether a result is an `InvalidInput` error.
 fn is_invalid<T>(r: &Result<T, Error>) -> bool {
@@ -28,8 +28,18 @@ fn rate_of_progress_guards_kf_and_kr() {
         assert!(is_invalid(&rate_of_progress(bad, 1.0, &conc, &nu)));
         assert!(is_invalid(&rate_of_progress(1.0, bad, &conc, &nu)));
     }
-    assert!(is_invalid(&rate_of_progress(-1.0_f32, 1.0, &[3.0], &[-1.0])));
-    assert!(is_invalid(&rate_of_progress(1.0_f32, -1.0, &[3.0], &[-1.0])));
+    assert!(is_invalid(&rate_of_progress(
+        -1.0_f32,
+        1.0,
+        &[3.0],
+        &[-1.0]
+    )));
+    assert!(is_invalid(&rate_of_progress(
+        1.0_f32,
+        -1.0,
+        &[3.0],
+        &[-1.0]
+    )));
     assert_eq!(rate_of_progress(0.0, 0.0, &conc, &nu), Ok(0.0));
     assert_eq!(rate_of_progress(2.0, 1.0, &conc, &nu), Ok(4.0));
 }
