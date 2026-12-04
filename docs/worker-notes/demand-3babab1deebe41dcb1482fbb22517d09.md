@@ -11,3 +11,4 @@ The example prints the six documented lines, perltidy matches all changed Perl f
 README compared with dependency head 9541aad has exactly the required added Perl line. Rust, no_std, rustdoc and formatting checks passed; the full gate is now checking Go and the remaining bindings.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.
 The gate dependency probe skips prove on this installation, so I generated native replay results into a temporary file and started the complete Perl suite directly. The unchanged full gate is rerunning with a writable cache.
+- 2026-12-04T00:58:06Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-3babab1deebe41dcb1482fbb22517d09.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
