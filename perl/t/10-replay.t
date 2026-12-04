@@ -28,7 +28,9 @@ is( scalar @differences, 0, 'every R line has equal status, result bits and deta
 is( scalar @{$records}, $end, 'R count equals END' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
-        [ sort Replay::function_names() ], "$precision covers every function" );
+        [ sort Replay::function_names() ],
+        "$precision covers every function"
+    );
 }
 done_testing();
 1;
