@@ -209,7 +209,7 @@ Exceptions use `// NOLINT(<check>): <reason>` or
 
 The harness replays the generated fixtures through exported UDFs, checks errors,
 registration and coercion, and checks this document through
-`excel-xll/tests/docs.c` included in `harness.c`. The documentation check requires
+`excel-xll/tests/docs.c`, compiled separately and linked with `harness.c`. The documentation check requires
 one function-table row for every registered ID, rejects unresolved placeholders,
 and compares the example block line by line. A changed example fails and prints
 the first differing document line and the XLL result.
