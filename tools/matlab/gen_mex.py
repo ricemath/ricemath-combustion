@@ -10,81 +10,96 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def slice_binding(name, args, structs):
+def composite_argument(typ: str, var: str, source: str, scalar: str,
+                       suffix: str) -> list[str]:
+    """Build caller-owned system, option and workspace storage."""
+    if typ == "RmCombustionSystem":
+        return [f'        const mxArray *th = required_field({source}, 0, "thermo");',
+                f'        const mxArray *fm = required_field({source}, 0, "formula");',
+                f'        const mxArray *bt = required_field({source}, 0, "b");',
+                f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), "
+                "mxGetNumberOfElements(th), vector_input(fm, narrow), "
+                "mxGetNumberOfElements(fm), vector_input(bt, narrow), "
+                "mxGetNumberOfElements(bt)};"]
+    if typ == "RmCombustionOptions":
+        return ["        double limit = checked_integer(scalar_input("
+                f'required_field({source}, 0, "max_iter")), true);',
+                '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
+                f"        RmCombustionOptions{suffix} options = {{({scalar})scalar_input("
+                f'required_field({source}, 0, "tol")), (uint32_t)limit}};']
+    count = ("        size_t work_len = 0;\n"
+             "        raise_code(rm_combustion_equilibrium_work_len(system.b_len, "
+             "system.thermo_len, &work_len, &detail), &detail);") if var == "work" else (
+                 f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
+    return [count, f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
+            f"sizeof({scalar}));"]
+
+
+def slice_argument(typ: str, raw: str, source: str,
+                   context: tuple[str, str, str, dict[str, list[str]]]
+                   ) -> tuple[list[str], str, str]:
+    """Return declarations, the C expression and any returned mutable buffer."""
+    name, scalar, suffix, structs = context
+    var = raw.lstrip("*")
+    if var.endswith("_len"):
+        return [], var, ""
+    if var == "out":
+        kind = typ.replace("double", scalar) + (suffix if typ in structs else "")
+        return [f"        {kind} out;"], "&out", ""
+    if typ in {"RmCombustionSystem", "RmCombustionOptions"} or var == "work" or (
+            var == "b" and name == "element_totals"):
+        return composite_argument(typ, var, source, scalar, suffix), var, (
+            "b" if var == "b" else "")
+    if raw.startswith("*"):
+        helper = "thermo_data" if "Thermo" in typ else "vector_input"
+        kind = typ.replace("const ", "").replace("double", scalar)
+        kind += suffix if "Thermo" in typ else ""
+        return [f"        size_t {var}_len = mxGetNumberOfElements({source});",
+                f"        {kind} *{var} = {helper}({source}, narrow);"], var, (
+                    "" if typ.startswith("const") else var)
+    value = f"scalar_input({source})"
+    if typ == "size_t":
+        value = f"checked_integer({value}, true)"
+    return [], f"({typ.replace('double', scalar)}){value}", ""
+
+
+def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]]
+                  ) -> tuple[list[tuple[str, str]], str, list[str]]:
     """Generate typed adapters; pointer lengths and workspace stay inside the gateway."""
     inputs = [(t, n.lstrip("*")) for t, n in args[:-1]
               if not n.endswith("_len") and n not in {"*out", "*work"}]
     if name == "element_totals":
         inputs[-1] = ("size_t", "b_len")
-    usage = ", ".join(n for _, n in inputs)
     lines = [f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow) {{"]
     for narrow in (True, False):
         suffix, scalar = ("_f32", "float") if narrow else ("", "double")
-        lines.append("    if (narrow) {" if narrow else "    else {")
+        lines.extend(["    if (narrow) {" if narrow else "    else {",
+                      "        RmCombustionErrorDetail detail = {0};"])
         params, buffers = [], []
         for typ, raw in args[:-1]:
-            var = raw.lstrip("*")
-            idx = next((i for i, (_, n) in enumerate(inputs) if n == var), 0)
-            source = f"inputs[{idx}]"
-            if var.endswith("_len"):
-                params.append(var)
-            elif var == "out":
-                kind = typ.replace("double", scalar)
-                if kind in structs:
-                    kind += suffix
-                lines.append(f"        {kind} out;")
-                params.append("&out")
-            elif var == "work":
-                lines.extend(["        size_t work_len = 0;",
-                              "        raise_code(rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, &detail), &detail);",
-                              f"        {scalar} *work = mxCalloc(work_len ? work_len : 1, sizeof({scalar}));"])
-                params.append("work")
-            elif var == "b" and name == "element_totals":
-                lines.extend([f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);",
-                              f"        {scalar} *b = mxCalloc(b_len ? b_len : 1, sizeof({scalar}));"])
-                params.append("b")
-                buffers.append("b")
-            elif raw.startswith("*"):
-                lines.append(f"        size_t {var}_len = mxGetNumberOfElements({source});")
-                helper = "thermo_data" if "Thermo" in typ else "vector_input"
-                lines.append(f"        {typ.replace('const ', '').replace('double', scalar) + (suffix if 'Thermo' in typ else '')} *{var} = {helper}({source}, narrow);")
-                params.append(var)
-                if not typ.startswith("const"):
-                    buffers.append(var)
-            elif typ == "RmCombustionSystem":
-                lines.extend([f'        const mxArray *th = required_field({source}, 0, "thermo");',
-                              f'        const mxArray *fm = required_field({source}, 0, "formula");',
-                              f'        const mxArray *bt = required_field({source}, 0, "b");',
-                              f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)}};"])
-                params.append("system")
-            elif typ == "RmCombustionOptions":
-                lines.extend([f'        double limit = checked_integer(scalar_input(required_field({source}, 0, "max_iter")), true);',
-                              '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
-                              f'        RmCombustionOptions{suffix} options = {{({scalar})scalar_input(required_field({source}, 0, "tol")), (uint32_t)limit}};'])
-                params.append("options")
-            else:
-                value = f"scalar_input({source})"
-                if typ == "size_t":
-                    value = f"checked_integer({value}, true)"
-                params.append(f"({typ.replace('double', scalar)}){value}")
-        lines.insert(lines.index("    if (narrow) {" if narrow else "    else {") + 1,
-                     "        RmCombustionErrorDetail detail = {0};")
-        lines.extend([f"        int32_t code = rm_combustion_{name}{suffix}({', '.join(params)}, &detail);",
-                      "        raise_code(code, &detail);"])
-        output = next((t for t, n in args if n == "*out"), "")
-        fields = structs.get(output, [])
+            idx = next((i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0)
+            declarations, expr, buffer = slice_argument(
+                typ, raw, f"inputs[{idx}]", (name, scalar, suffix, structs))
+            lines.extend(declarations)
+            params.append(expr)
+            if buffer:
+                buffers.append(buffer)
+        lines.extend([f"        int32_t code = rm_combustion_{name}{suffix}("
+                      f"{', '.join(params)}, &detail);", "        raise_code(code, &detail);"])
+        fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
             lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
-            for field in fields:
-                lines.append(f'        set_result(result, "{field}", numeric_result((double)out.{field}, narrow));')
-            for buf in buffers:
-                lines.append(f'        set_result(result, "{buf}", vector_result({buf}, {buf}_len, narrow));')
+            lines.extend(f'        set_result(result, "{f}", '
+                         f'numeric_result((double)out.{f}, narrow));' for f in fields)
+            lines.extend(f'        set_result(result, "{b}", '
+                         f'vector_result({b}, {b}_len, narrow));' for b in buffers)
         else:
-            result = f"vector_result({buffers[-1]}, {buffers[-1]}_len, narrow)" if buffers else "numeric_result((double)out, narrow)"
+            result = (f"vector_result({buffers[-1]}, {buffers[-1]}_len, narrow)"
+                      if buffers else "numeric_result((double)out, narrow)")
             lines.append(f"        mxArray *result = {result};")
         lines.extend(["        return result;", "    }"])
     lines.append("}")
-    return inputs, usage, lines
+    return inputs, ", ".join(n for _, n in inputs), lines
 
 
 def generate() -> tuple[dict[str, str], list[str]]:
