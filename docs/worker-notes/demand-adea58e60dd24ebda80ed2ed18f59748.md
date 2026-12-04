@@ -13,3 +13,5 @@ Full gate passed Rust workspace/no_std tests, documentation, embedded build, and
 19:01:25 UTC: Gate rerun uses a writable task cache; checking remaining bindings and cross-build checks.
 19:02:15 UTC: Gate rerun uses a writable task cache; checking remaining bindings and cross-build checks.
 19:03:06 UTC: Gate rerun uses a writable task cache; checking remaining bindings and cross-build checks.
+19:03:51 UTC: Gate rerun uses a writable task cache; checking remaining bindings and cross-build checks.
+Writable-cache gate reached Windows XLL build successfully, then clang-tidy rejected three transitive size_t declarations. Add direct stddef.h includes to the three C translation units and rerun affected lint/build/tests.
