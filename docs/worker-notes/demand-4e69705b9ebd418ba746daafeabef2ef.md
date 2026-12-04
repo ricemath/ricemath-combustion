@@ -4,3 +4,5 @@ I will verify wrapper dispatch, error mapping, lint checks, and the complete pro
 Existing Excel implementation is present; prettier fails on three files, while strict eslint passes.
 CodeGraph reports an empty checkout index, so I am reading the named source files directly.
 Formatted the three failing files. Initial dispatch run fails because the wasm artifact is not built yet; building it offline.
+All five Node dispatch tests pass (186 ms total); all four Excel functions match the wasm f64 outputs.
+The full gate is running; focused strict TypeScript, eslint, and prettier checks are also running.
