@@ -27,3 +27,4 @@ The gate reached MEX C lint and rejected evaluate at cognitive complexity 23 (li
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -19 bytes)
 Focused clang-tidy now passes after the result-ownership simplification. The full gate is rerunning with writable caches; the previously verified replay count is 813 and Octave suite time is 11.728 seconds.
+- 2026-12-04T14:20:15Z launcher: no commit for 60 s; 826 s elapsed. Files changed so far: docs/worker-notes/demand-be3f2aee1c19425eb931c4115aa0a95c.md, matlab/generated/ricemath_combustion_mex_table.h, matlab/src/mex_core.c, matlab/src/ricemath_combustion_call.m, matlab/tests/test_errors.m, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
