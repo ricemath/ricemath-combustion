@@ -14,7 +14,9 @@ static Excel12vFn excel;
 static _Thread_local XLOPER12 result, result_cells[CAPACITY];
 static _Thread_local double values[8][CAPACITY];
 static _Thread_local RmCombustionThermo species[SPECIES];
-static _Thread_local double coefficients[SPECIES][17], formula[CAPACITY];
+typedef struct { double c[17]; double t; double ln_t; } ThermoContext;
+static _Thread_local ThermoContext coefficients[SPECIES];
+static _Thread_local double formula[CAPACITY];
 static XLOPER12 *error(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
 static XLOPER12 *finish(int32_t code, double value) {
     if (code != 0) { int kind = code & 255; return error(kind == RM_COMBUSTION_INVALID_INPUT || kind == RM_COMBUSTION_NO_SOLUTION ? xlerrNum : xlerrValue); }
@@ -45,21 +47,21 @@ static double core_log(double t) {
     RmCombustionThermo sp = {NULL, 1, 2, zero_thermo}; double n = 1; double out = 0;
     (void)rm_combustion_mixture_s_r(&sp, 1, &n, 1, 1, t, &out, NULL); return out == 0 ? 0 : -out;
 }
-// cppcheck-suppress constParameterCallback ; The C callback ABI requires void context pointers.
 static double thermo_eval(void *ctx, int32_t kind, double t) {
-    const double *r = ctx; const double *a = r + (t <= r[1] ? 3 : 10);
+    ThermoContext *context = ctx; if (context->t != t) { context->t = t; context->ln_t = core_log(t); }
+    const double *r = context->c; const double *a = r + (t <= r[1] ? 3 : 10);
     if (kind == 0) { return a[0] + t * (a[1] + t * (a[2] + t * (a[3] + t * a[4]))); }
     if (kind == 1) { return a[0] + t * (a[1]/2 + t * (a[2]/3 + t * (a[3]/4 + t * a[4]/5))) + a[5]/t; }
-    if (kind == 2) { return a[0]*core_log(t) + t * (a[1] + t * (a[2]/2 + t * (a[3]/3 + t * a[4]/4))) + a[6]; }
-    return a[0]*(1-core_log(t)) - t * (a[1]/2 + t * (a[2]/6 + t * (a[3]/12 + t * a[4]/20))) + a[5]/t - a[6];
+    if (kind == 2) { return a[0]*context->ln_t + t * (a[1] + t * (a[2]/2 + t * (a[3]/3 + t * a[4]/4))) + a[6]; }
+    return a[0]*(1-context->ln_t) - t * (a[1]/2 + t * (a[2]/6 + t * (a[3]/12 + t * a[4]/20))) + a[5]/t - a[6];
 }
 static int thermo_rows(const double *data, size_t count, size_t width) {
     if (width < 17 || count > SPECIES) { return 0; }
     for (size_t i = 0; i < count; ++i) {
-        double *c = coefficients[i]; (void)memcpy(c, data + i * width, 17 * sizeof(double));
+        double *c = coefficients[i].c; (void)memcpy(c, data + i * width, 17 * sizeof(double));
         for (size_t j = 0; j < 17; ++j) { if (!finite_number(c[j])) { return 0; } }
         if (!(c[0] > 0 && c[0] < c[1] && c[1] < c[2])) { return 0; }
-        species[i] = (RmCombustionThermo){c, c[0], c[2], thermo_eval};
+        species[i] = (RmCombustionThermo){coefficients+i, c[0], c[2], thermo_eval};
     } return 1;
 }
 static int system_rows(const double *data, size_t ns, size_t width, RmCombustionSystem *sys) {

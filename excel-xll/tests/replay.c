@@ -1,3 +1,5 @@
+#ifndef RICEMATH_XLL_REPLAY_C
+#define RICEMATH_XLL_REPLAY_C
 /* Included by harness.c so the fixed gate links the replay without another build rule. */
 #include <stdlib.h>
 #include <inttypes.h>
@@ -153,3 +155,4 @@ static int replay(HMODULE dll, const char *path) {
     (void)printf("XLL replay: %u f64 rows, %u total lines, %u unregistered, %u differences\n", replayed, count, skipped, differences);
     return bad || end != count || count == 0 || differences != 0;
 }
+#endif
