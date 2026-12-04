@@ -13,3 +13,4 @@ The gate passed MATLAB and Excel checks, then Wine could not create its server u
 Final gate retry is running with temporary cache and runtime directories; no tracked configuration was changed.
 Final gate retry passed Go checks and reached WebAssembly validation. All requested files are complete and remain below 400 lines together.
 The final gate is progressing through language binding tests; no new failure has appeared.
+Finished: reduced requested task files from 465 to 372 lines; all MATLAB tests pass. Full gate passes preceding checks but cannot finish its unrelated Wine harness because wineserver writes to read-only /run/user/1001/wine even with a temporary XDG_RUNTIME_DIR. No protected source or gate configuration was changed.
