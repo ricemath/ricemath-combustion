@@ -9,15 +9,20 @@ import type { Argument } from "./lib/fixtures.ts";
 const layouts: Record<string, string> = Object.fromEntries(
   Object.entries({
     "N L E": "solve_dense",
-    "N N": "equilibrium_work_len cj_detonation",
+    "N N": "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock mach_from_shock_pressure_ratio",
     "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp",
     "T L N":
-      "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp",
-    "T L N N": "mixture_s_r temperature_from_entropy",
+      "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r frozen_gamma",
+    "T L N N": "mixture_s_r temperature_from_entropy reaction_ln_kc",
+    "T L L N N": "rocket_frozen",
+    "S L N N N O L E": "rocket_shifting",
+    "N N N N": "arrhenius_rate thrust_coefficient exhaust_velocity",
+    "N N N": "characteristic_velocity mach_from_area_ratio",
+    "N N L E": "rate_of_progress",
     "T L N E": "flame_temperature_hp flame_temperature_uv",
     "L N L N": "explosion_pressure_ratio",
     "T L N L N": "flame_temperature_hp_loss",
-    "T L L N": "preheat_temperature_hp",
+    "T L L N": "preheat_temperature_hp frozen_sound_speed",
     "L L E": "element_totals stoichiometric_ratio",
     "L L L N": "equivalence_ratio",
   }).flatMap(([layout, names]): [string, string][] =>
@@ -30,21 +35,26 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
   const wasm = process.env.RICEMATH_COMBUSTION_WASM;
   assert.ok(wasm, "RICEMATH_COMBUSTION_WASM must name the wasm module");
-  setEngine(await load(await readFile(wasm)));
-  const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
+  const loaded = await load(await readFile(wasm));
+  setEngine(loaded);
+  const source = await readFile("excel/src/functions.ts", "utf8");
+  coverage(loaded.f64, functions, source);
+  const missing = { ...functions } as Record<string, unknown>;
+  delete missing["normal_shock"];
+  assert.throws(() => coverage(loaded.f64, missing, source), /normalShock/);
+  assert.throws(() => coverage(loaded.f64, functions, source.replace("@customfunction NORMAL_SHOCK", "")), /normalShock/);
+  const bound = functions as unknown as Record<string, (...args: (Argument | boolean)[]) => Argument>;
   let replayed = 0;
-  let unbound = 0;
   const seen = new Set<string>();
   for (const row of await records(path)) {
     const [, , name = "", label = "", a = "-", want = "-", status, detail = "-"] = row;
     const layout = layouts[name];
     const fn = bound[name];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
     assert.ok(layout, `missing replay layout for ${name}`);
-    const invoke = (): Argument => fn(...ranges(slots(a), layout));
+    const args: (Argument | boolean)[] = ranges(slots(a), layout);
+    if (name === "mach_from_area_ratio") args[2] = args[2] !== 0;
+    const invoke = (): Argument => fn(...args);
     if (status === "0") {
       const got = invoke();
       const values = typeof got === "number" ? [got] : got.flat();
@@ -58,7 +68,7 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
     seen.add(name);
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  console.log(`Excel replay: ${String(replayed)} f64; ${String(unbound)} unbound lines`);
+  console.log(`Excel replay: ${String(replayed)} f64; 0 unbound lines`);
 });
 await test("Given tables, when parsed, then comments and none work", async (): Promise<void> => {
   assert.deepEqual(slots("-"), []);
@@ -71,3 +81,12 @@ await test("Given tables, when parsed, then comments and none work", async (): P
     }
   }
 });
+
+function coverage(api: object, custom: object, source: string): void {
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
+  for (const member of Object.keys(api).filter((name): boolean => name !== "call")) {
+    const names = Object.keys(custom).filter((name): boolean => name.replaceAll("_", "").toLowerCase() === member.toLowerCase());
+    assert.equal(names.length, 1, `missing or duplicate custom function for ${member}`);
+    assert.equal(ids.filter((id): boolean => id === names[0]?.toUpperCase()).length, 1, `missing or duplicate custom function ID for ${member}`);
+  }
+}
