@@ -9,3 +9,4 @@ The task files now total 372 lines (379 including current notes). Focused tests 
 README comparison against its task parent confirms exactly one MATLAB bullet; the earlier Excel bullet belongs to another change. Full MATLAB replay is running while the gate retries.
 All MATLAB tests passed, including replay (813 records, zero differences; 28 pre-existing skipped functions). The full gate reached Go lint with writable caches.
 The gate retry is still running; no new source changes are needed, and the documentation/package checks remain green.
+The gate passed MATLAB and Excel checks, then Wine could not create its server under the read-only runtime directory. Retrying with XDG_RUNTIME_DIR under /tmp.
