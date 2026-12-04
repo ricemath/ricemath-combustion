@@ -190,3 +190,119 @@ test("Go lint serializes competing runners", () => {
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });
 });
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
+const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+
+function checkRelease(edit = () => {}) {
+  let result;
+  sandbox((root) => {
+    copyFileSync(new URL("../../CITATION.cff", import.meta.url), join(root, "CITATION.cff"));
+    copyFileSync(new URL("../../.zenodo.json", import.meta.url), join(root, ".zenodo.json"));
+    edit(root);
+    const start = gate.indexOf(releaseStep);
+    assert.notEqual(start, -1, "release validation step exists");
+    const end = gate.indexOf("\nstep ", start + 1);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+    });
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+test("release files pass with blank owner fields", () => {
+  const result = checkRelease();
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const field of ["orcid", "doi", "date-released"])
+  test(`CITATION.cff rejects filled ${field}`, () => {
+    const result = checkRelease((root) => {
+      writeFileSync(join(root, "CITATION.cff"), `${citation}\n${field}: "assigned"\n`);
+    });
+    assert.equal(result.status, 1, result.stderr);
+  });
+
+for (const [name, edit] of [
+  ["doi", (data) => { data.doi = "assigned"; }],
+  ["publication_date", (data) => { data.publication_date = "assigned"; }],
+  ["creator orcid", (data) => { data.creators[0].orcid = "assigned"; }],
+  ["second creator orcid", (data) => { data.creators.push({ name: "Additional", orcid: "assigned" }); }],
+  ["title mismatch", (data) => { data.title = "other"; }],
+  ["license mismatch", (data) => { data.license = "other"; }],
+])
+  test(`.zenodo.json rejects ${name}`, () => {
+    const result = checkRelease((root) => {
+      const path = join(root, ".zenodo.json");
+      const data = JSON.parse(readFileSync(path, "utf8"));
+      edit(data);
+      writeFileSync(path, JSON.stringify(data));
+    });
+    assert.equal(result.status, 1, result.stderr);
+  });
+
+test("CITATION.cff accepts explicitly empty owner fields", () => {
+  const result = checkRelease((root) => {
+    writeFileSync(join(root, "CITATION.cff"), `${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /toolchain: 1\.100\.1/);
+  assert.match(workflow, /components: clippy, rustfmt/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: ['"]1\.26\.11['"]/);
+  assert.match(workflow, /cache: false/);
+  const commands = [...workflow.matchAll(/- run: (.+)/g)].map((match) => match[1]);
+  assert.deepEqual(commands, [
+    "bash .github/workflows/gate-setup.sh",
+    "node --test .github/workflows/gate-prerequisites.mjs",
+    "nice -n 10 tools/gate.sh",
+  ]);
+  assert.equal(checkPins(workflow).status, 0);
+  assert.equal([...workflow.matchAll(/uses:/g)].length, 4);
+});
+
+for (const [name, before, after] of [
+  ["cff-version", "cff-version: 1.2.0", "cff-version: 1.1.0"],
+  ["title", 'title: "ricemath-combustion"', 'title: "other"'],
+  ["license", 'license: "MIT OR Apache-2.0"', 'license: "other"'],
+])
+  test(`CITATION.cff rejects incorrect ${name}`, () => {
+    const result = checkRelease((root) => {
+      writeFileSync(join(root, "CITATION.cff"), citation.replace(before, after));
+    });
+    assert.equal(result.status, 1, result.stderr);
+  });
+
+test(".zenodo.json rejects invalid JSON", () => {
+  const result = checkRelease((root) => writeFileSync(join(root, ".zenodo.json"), "{"));
+  assert.equal(result.status, 1, result.stderr);
+});
+
+test("CI setup has valid shell syntax and installs every prerequisite", () => {
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const syntax = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8", timeout: 5000 });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  for (const target of targets) assert.ok(setup.includes(target), target);
+  for (const dependency of [
+    "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
+    "libffi-platypus-perl", "liboctave-dev", "libperl-critic-perl", "libtest2-suite-perl",
+    "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
+    "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
+    "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
+    "typescript-eslint@",
+  ]) assert.ok(setup.includes(dependency), dependency);
+  assert.match(setup, /^cargo fetch --locked$/m);
+  for (const match of gate.matchAll(/--manifest-path ([^\s]+)/g))
+    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`), match[1]);
+});
