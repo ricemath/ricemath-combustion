@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include <libloaderapi.h>
+#include <minwindef.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -42,7 +43,7 @@ static int docs_example(HMODULE dll, char lines[DOC_LINES][DOC_WIDTH]) {
 static int docs_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t n = strcspn(line, "\r\n");
-    if (n == capacity - 1) { return 0; }
+    if (n >= capacity - 1) { return 0; }
     line[n] = '\0'; return 1;
 }
 static int docs_compare(FILE *file, char lines[DOC_LINES][DOC_WIDTH], size_t *line_number) {
