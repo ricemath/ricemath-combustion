@@ -1,7 +1,6 @@
 /* The console host supplies Excel callbacks; no Excel installation is needed. */
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
-#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
