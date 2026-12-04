@@ -33,9 +33,9 @@ static mxArray *slice_mixture_cp_r(const mxArray **inputs, bool narrow) {
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_mixture_cp_r(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_mixture_cp_r(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -59,9 +59,9 @@ static mxArray *slice_mixture_h_r(const mxArray **inputs, bool narrow) {
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_mixture_h_r(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_mixture_h_r(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -85,9 +85,9 @@ static mxArray *slice_mixture_s_r(const mxArray **inputs, bool narrow) {
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_mixture_s_r(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_mixture_s_r(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -111,9 +111,9 @@ static mxArray *slice_temperature_from_enthalpy(const mxArray **inputs, bool nar
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_temperature_from_enthalpy(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_temperature_from_enthalpy(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -137,9 +137,9 @@ static mxArray *slice_temperature_from_entropy(const mxArray **inputs, bool narr
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_temperature_from_entropy(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_temperature_from_entropy(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -176,18 +176,18 @@ static mxArray *slice_equilibrium_tp(const mxArray **inputs, bool narrow) {
         RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
         double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
         if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
-        RmCombustionOptions options = {(double)scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        RmCombustionOptions options = {scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         double *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
         raise_code(rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, &detail), &detail);
         double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
         RmCombustionEquilibrium out;
-        int32_t code = rm_combustion_equilibrium_tp(system, (double)scalar_input(inputs[1]), (double)scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
+        int32_t code = rm_combustion_equilibrium_tp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
         raise_code(code, &detail);
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-        set_result(result, "t", numeric_result((double)out.t, narrow));
-        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
         set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
         set_result(result, "n", vector_result(n, n_len, narrow));
         return result;
@@ -226,18 +226,18 @@ static mxArray *slice_equilibrium_hp(const mxArray **inputs, bool narrow) {
         RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
         double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
         if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
-        RmCombustionOptions options = {(double)scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        RmCombustionOptions options = {scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         double *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
         raise_code(rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, &detail), &detail);
         double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
         RmCombustionEquilibrium out;
-        int32_t code = rm_combustion_equilibrium_hp(system, (double)scalar_input(inputs[1]), (double)scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
+        int32_t code = rm_combustion_equilibrium_hp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
         raise_code(code, &detail);
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-        set_result(result, "t", numeric_result((double)out.t, narrow));
-        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
         set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
         set_result(result, "n", vector_result(n, n_len, narrow));
         return result;
@@ -276,18 +276,18 @@ static mxArray *slice_equilibrium_sp(const mxArray **inputs, bool narrow) {
         RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
         double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
         if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
-        RmCombustionOptions options = {(double)scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        RmCombustionOptions options = {scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         double *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
         raise_code(rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, &detail), &detail);
         double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
         RmCombustionEquilibrium out;
-        int32_t code = rm_combustion_equilibrium_sp(system, (double)scalar_input(inputs[1]), (double)scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
+        int32_t code = rm_combustion_equilibrium_sp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, &detail);
         raise_code(code, &detail);
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-        set_result(result, "t", numeric_result((double)out.t, narrow));
-        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
         set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
         set_result(result, "n", vector_result(n, n_len, narrow));
         return result;
@@ -337,9 +337,9 @@ static mxArray *slice_mixture_u_r(const mxArray **inputs, bool narrow) {
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_mixture_u_r(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_mixture_u_r(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -367,9 +367,9 @@ static mxArray *slice_flame_temperature_hp(const mxArray **inputs, bool narrow) 
         size_t products_len = mxGetNumberOfElements(inputs[3]);
         double *products = vector_input(inputs[3], narrow);
         double out;
-        int32_t code = rm_combustion_flame_temperature_hp(thermo, thermo_len, reactants, reactants_len, (double)scalar_input(inputs[2]), products, products_len, &out, &detail);
+        int32_t code = rm_combustion_flame_temperature_hp(thermo, thermo_len, reactants, reactants_len, scalar_input(inputs[2]), products, products_len, &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -397,9 +397,9 @@ static mxArray *slice_flame_temperature_uv(const mxArray **inputs, bool narrow) 
         size_t products_len = mxGetNumberOfElements(inputs[3]);
         double *products = vector_input(inputs[3], narrow);
         double out;
-        int32_t code = rm_combustion_flame_temperature_uv(thermo, thermo_len, reactants, reactants_len, (double)scalar_input(inputs[2]), products, products_len, &out, &detail);
+        int32_t code = rm_combustion_flame_temperature_uv(thermo, thermo_len, reactants, reactants_len, scalar_input(inputs[2]), products, products_len, &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -423,9 +423,9 @@ static mxArray *slice_explosion_pressure_ratio(const mxArray **inputs, bool narr
         size_t products_len = mxGetNumberOfElements(inputs[2]);
         double *products = vector_input(inputs[2], narrow);
         double out;
-        int32_t code = rm_combustion_explosion_pressure_ratio(reactants, reactants_len, (double)scalar_input(inputs[1]), products, products_len, (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_explosion_pressure_ratio(reactants, reactants_len, scalar_input(inputs[1]), products, products_len, scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -453,9 +453,9 @@ static mxArray *slice_flame_temperature_hp_loss(const mxArray **inputs, bool nar
         size_t products_len = mxGetNumberOfElements(inputs[3]);
         double *products = vector_input(inputs[3], narrow);
         double out;
-        int32_t code = rm_combustion_flame_temperature_hp_loss(thermo, thermo_len, reactants, reactants_len, (double)scalar_input(inputs[2]), products, products_len, (double)scalar_input(inputs[4]), &out, &detail);
+        int32_t code = rm_combustion_flame_temperature_hp_loss(thermo, thermo_len, reactants, reactants_len, scalar_input(inputs[2]), products, products_len, scalar_input(inputs[4]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -483,9 +483,9 @@ static mxArray *slice_preheat_temperature_hp(const mxArray **inputs, bool narrow
         size_t products_len = mxGetNumberOfElements(inputs[2]);
         double *products = vector_input(inputs[2], narrow);
         double out;
-        int32_t code = rm_combustion_preheat_temperature_hp(thermo, thermo_len, reactants, reactants_len, products, products_len, (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_preheat_temperature_hp(thermo, thermo_len, reactants, reactants_len, products, products_len, scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -564,7 +564,7 @@ static mxArray *slice_stoichiometric_ratio(const mxArray **inputs, bool narrow) 
         double out;
         int32_t code = rm_combustion_stoichiometric_ratio(valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -592,9 +592,9 @@ static mxArray *slice_equivalence_ratio(const mxArray **inputs, bool narrow) {
         size_t oxidizer_len = mxGetNumberOfElements(inputs[2]);
         double *oxidizer = vector_input(inputs[2], narrow);
         double out;
-        int32_t code = rm_combustion_equivalence_ratio(valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_equivalence_ratio(valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -618,9 +618,9 @@ static mxArray *slice_reaction_h_r(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[1]);
         double *nu = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_reaction_h_r(thermo, thermo_len, nu, nu_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_reaction_h_r(thermo, thermo_len, nu, nu_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -644,9 +644,9 @@ static mxArray *slice_reaction_ln_kp(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[1]);
         double *nu = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_reaction_ln_kp(thermo, thermo_len, nu, nu_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_reaction_ln_kp(thermo, thermo_len, nu, nu_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -670,9 +670,9 @@ static mxArray *slice_reaction_s_r(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[1]);
         double *nu = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_reaction_s_r(thermo, thermo_len, nu, nu_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_reaction_s_r(thermo, thermo_len, nu, nu_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -696,9 +696,9 @@ static mxArray *slice_reaction_cp_r(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[1]);
         double *nu = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_reaction_cp_r(thermo, thermo_len, nu, nu_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_reaction_cp_r(thermo, thermo_len, nu, nu_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -722,9 +722,9 @@ static mxArray *slice_reaction_ln_kc(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[1]);
         double *nu = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_reaction_ln_kc(thermo, thermo_len, nu, nu_len, (double)scalar_input(inputs[2]), (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_reaction_ln_kc(thermo, thermo_len, nu, nu_len, scalar_input(inputs[2]), scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -778,9 +778,9 @@ static mxArray *slice_rate_of_progress(const mxArray **inputs, bool narrow) {
         size_t nu_len = mxGetNumberOfElements(inputs[3]);
         double *nu = vector_input(inputs[3], narrow);
         double out;
-        int32_t code = rm_combustion_rate_of_progress((double)scalar_input(inputs[0]), (double)scalar_input(inputs[1]), conc, conc_len, nu, nu_len, &out, &detail);
+        int32_t code = rm_combustion_rate_of_progress(scalar_input(inputs[0]), scalar_input(inputs[1]), conc, conc_len, nu, nu_len, &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -804,9 +804,9 @@ static mxArray *slice_frozen_gamma(const mxArray **inputs, bool narrow) {
         size_t n_len = mxGetNumberOfElements(inputs[1]);
         double *n = vector_input(inputs[1], narrow);
         double out;
-        int32_t code = rm_combustion_frozen_gamma(thermo, thermo_len, n, n_len, (double)scalar_input(inputs[2]), &out, &detail);
+        int32_t code = rm_combustion_frozen_gamma(thermo, thermo_len, n, n_len, scalar_input(inputs[2]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -834,9 +834,9 @@ static mxArray *slice_frozen_sound_speed(const mxArray **inputs, bool narrow) {
         size_t molar_mass_len = mxGetNumberOfElements(inputs[2]);
         double *molar_mass = vector_input(inputs[2], narrow);
         double out;
-        int32_t code = rm_combustion_frozen_sound_speed(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, (double)scalar_input(inputs[3]), &out, &detail);
+        int32_t code = rm_combustion_frozen_sound_speed(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, scalar_input(inputs[3]), &out, &detail);
         raise_code(code, &detail);
-        mxArray *result = numeric_result((double)out, narrow);
+        mxArray *result = numeric_result(out, narrow);
         return result;
     }
 }
@@ -873,18 +873,18 @@ static mxArray *slice_rocket_frozen(const mxArray **inputs, bool narrow) {
         size_t molar_mass_len = mxGetNumberOfElements(inputs[2]);
         double *molar_mass = vector_input(inputs[2], narrow);
         RmCombustionRocket out;
-        int32_t code = rm_combustion_rocket_frozen(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, (double)scalar_input(inputs[3]), (double)scalar_input(inputs[4]), &out, &detail);
+        int32_t code = rm_combustion_rocket_frozen(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, scalar_input(inputs[3]), scalar_input(inputs[4]), &out, &detail);
         raise_code(code, &detail);
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-        set_result(result, "t_chamber", numeric_result((double)out.t_chamber, narrow));
-        set_result(result, "t_throat", numeric_result((double)out.t_throat, narrow));
-        set_result(result, "pt_pc", numeric_result((double)out.pt_pc, narrow));
-        set_result(result, "t_exit", numeric_result((double)out.t_exit, narrow));
-        set_result(result, "velocity_exit", numeric_result((double)out.velocity_exit, narrow));
-        set_result(result, "area_ratio", numeric_result((double)out.area_ratio, narrow));
-        set_result(result, "cstar", numeric_result((double)out.cstar, narrow));
-        set_result(result, "cf", numeric_result((double)out.cf, narrow));
-        set_result(result, "isp_vacuum", numeric_result((double)out.isp_vacuum, narrow));
+        set_result(result, "t_chamber", numeric_result(out.t_chamber, narrow));
+        set_result(result, "t_throat", numeric_result(out.t_throat, narrow));
+        set_result(result, "pt_pc", numeric_result(out.pt_pc, narrow));
+        set_result(result, "t_exit", numeric_result(out.t_exit, narrow));
+        set_result(result, "velocity_exit", numeric_result(out.velocity_exit, narrow));
+        set_result(result, "area_ratio", numeric_result(out.area_ratio, narrow));
+        set_result(result, "cstar", numeric_result(out.cstar, narrow));
+        set_result(result, "cf", numeric_result(out.cf, narrow));
+        set_result(result, "isp_vacuum", numeric_result(out.isp_vacuum, narrow));
         return result;
     }
 }
@@ -1059,25 +1059,25 @@ static mxArray *slice_rocket_shifting(const mxArray **inputs, bool narrow) {
         double *molar_mass = vector_input(inputs[1], narrow);
         double limit = checked_integer(scalar_input(required_field(inputs[5], 0, "max_iter")), true);
         if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
-        RmCombustionOptions options = {(double)scalar_input(required_field(inputs[5], 0, "tol")), (uint32_t)limit};
+        RmCombustionOptions options = {scalar_input(required_field(inputs[5], 0, "tol")), (uint32_t)limit};
         size_t n_len = mxGetNumberOfElements(inputs[6]);
         double *n = vector_input(inputs[6], narrow);
         size_t work_len = 0;
         raise_code(rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, &detail), &detail);
         double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
         RmCombustionRocket out;
-        int32_t code = rm_combustion_rocket_shifting(system, molar_mass, molar_mass_len, (double)scalar_input(inputs[2]), (double)scalar_input(inputs[3]), (double)scalar_input(inputs[4]), options, n, n_len, work, work_len, &out, &detail);
+        int32_t code = rm_combustion_rocket_shifting(system, molar_mass, molar_mass_len, scalar_input(inputs[2]), scalar_input(inputs[3]), scalar_input(inputs[4]), options, n, n_len, work, work_len, &out, &detail);
         raise_code(code, &detail);
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-        set_result(result, "t_chamber", numeric_result((double)out.t_chamber, narrow));
-        set_result(result, "t_throat", numeric_result((double)out.t_throat, narrow));
-        set_result(result, "pt_pc", numeric_result((double)out.pt_pc, narrow));
-        set_result(result, "t_exit", numeric_result((double)out.t_exit, narrow));
-        set_result(result, "velocity_exit", numeric_result((double)out.velocity_exit, narrow));
-        set_result(result, "area_ratio", numeric_result((double)out.area_ratio, narrow));
-        set_result(result, "cstar", numeric_result((double)out.cstar, narrow));
-        set_result(result, "cf", numeric_result((double)out.cf, narrow));
-        set_result(result, "isp_vacuum", numeric_result((double)out.isp_vacuum, narrow));
+        set_result(result, "t_chamber", numeric_result(out.t_chamber, narrow));
+        set_result(result, "t_throat", numeric_result(out.t_throat, narrow));
+        set_result(result, "pt_pc", numeric_result(out.pt_pc, narrow));
+        set_result(result, "t_exit", numeric_result(out.t_exit, narrow));
+        set_result(result, "velocity_exit", numeric_result(out.velocity_exit, narrow));
+        set_result(result, "area_ratio", numeric_result(out.area_ratio, narrow));
+        set_result(result, "cstar", numeric_result(out.cstar, narrow));
+        set_result(result, "cf", numeric_result(out.cf, narrow));
+        set_result(result, "isp_vacuum", numeric_result(out.isp_vacuum, narrow));
         set_result(result, "n", vector_result(n, n_len, narrow));
         return result;
     }

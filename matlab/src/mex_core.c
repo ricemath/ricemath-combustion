@@ -171,6 +171,12 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
     }
     return result == NULL ? arrays[0] : result;
 }
+static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+    if (nrhs != binding->inputs + 1) { bad_input("Wrong argument count"); }
+    bool narrow = false;
+    for (int arg = 1; arg < nrhs; ++arg) { narrow = narrow || has_single(prhs[arg]); }
+    return binding->slice(prhs + 1, narrow);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[100];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -193,10 +199,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     for (size_t idx = 0; idx < sizeof(bindings) / sizeof(bindings[0]); ++idx) {
         if (strcmp(name, bindings[idx].name) == 0) {
             if (bindings[idx].slice != NULL) {
-                if (nrhs != bindings[idx].inputs + 1) { bad_input("Wrong argument count"); }
-                bool narrow = false;
-                for (int arg = 1; arg < nrhs; ++arg) { narrow = narrow || has_single(prhs[arg]); }
-                plhs[0] = bindings[idx].slice(prhs + 1, narrow);
+                plhs[0] = evaluate_slice(&bindings[idx], nrhs, prhs);
                 return;
             }
             check_inputs(&bindings[idx], nrhs, prhs);

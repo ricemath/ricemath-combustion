@@ -22,10 +22,11 @@ def composite_argument(typ: str, var: str, source: str, scalar: str,
                 "mxGetNumberOfElements(fm), vector_input(bt, narrow), "
                 "mxGetNumberOfElements(bt)};")]
     if typ == "RmCombustionOptions":
+        cast = "(float)" if suffix else ""
         return [("        double limit = checked_integer(scalar_input("
                 f'required_field({source}, 0, "max_iter")), true);'),
                 '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
-                (f"        RmCombustionOptions{suffix} options = {{({scalar})scalar_input("
+                (f"        RmCombustionOptions{suffix} options = {{{cast}scalar_input("
                 f'required_field({source}, 0, "tol")), (uint32_t)limit}};')]
     count = ("        size_t work_len = 0;\n"
              "        raise_code(rm_combustion_equilibrium_work_len(system.b_len, "
@@ -60,7 +61,8 @@ def slice_argument(typ: str, raw: str, source: str,
     value = f"scalar_input({source})"
     if typ == "size_t":
         value = f"checked_integer({value}, true)"
-    return [], f"({typ.replace('double', scalar)}){value}", ""
+    cast = "" if typ == scalar == "double" else f"({typ.replace('double', scalar)})"
+    return [], f"{cast}{value}", ""
 
 
 def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]]
@@ -89,13 +91,16 @@ def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]
         fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
             lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
-            lines.extend(f'        set_result(result, "{f}", '
-                         f'numeric_result((double)out.{f}, narrow));' for f in fields)
+            for field in fields:
+                cast = "(double)" if narrow or field == "iterations" else ""
+                lines.append(f'        set_result(result, "{field}", '
+                             f'numeric_result({cast}out.{field}, narrow));')
             lines.extend(f'        set_result(result, "{b}", '
                          f'vector_result({b}, {b}_len, narrow));' for b in buffers)
         else:
+            cast = "(double)" if narrow else ""
             result = (f"vector_result({buffers[-1]}, {buffers[-1]}_len, narrow)"
-                      if buffers else "numeric_result((double)out, narrow)")
+                      if buffers else f"numeric_result({cast}out, narrow)")
             lines.append(f"        mxArray *result = {result};")
         lines.extend(["        return result;", "    }"])
     lines.append("}")
