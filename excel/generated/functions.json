@@ -1,0 +1,1308 @@
+{
+  "functions": [
+    {
+      "id": "SOLVE_DENSE",
+      "name": "SOLVE_DENSE",
+      "description": "Solve a dense square linear system.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Matrix order, integer 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite n by n matrix, no unit; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite right side of length n, no unit; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_WORK_LEN",
+      "name": "EQUILIBRIUM_WORK_LEN",
+      "description": "Count floating workspace values for equilibrium.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Element count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "species",
+          "description": "Species count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_TP",
+      "name": "EQUILIBRIUM_TP",
+      "description": "Compute gas-phase equilibrium at fixed temperature and pressure.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; positive finite starts are warm; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXTURE_CP_R",
+      "name": "MIXTURE_CP_R",
+      "description": "Compute mixture heat capacity divided by the gas constant.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "One row per NASA7 species: t_low, t_mid, t_high (K), low[7], high[7] coefficients; ordered positive bounds.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative value per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_H_R",
+      "name": "MIXTURE_H_R",
+      "description": "Compute mixture enthalpy divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative entry per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_S_R",
+      "name": "MIXTURE_S_R",
+      "description": "Compute mixture entropy including mixing, divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative entry per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by reference pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TEMPERATURE_FROM_ENTHALPY",
+      "name": "TEMPERATURE_FROM_ENTHALPY",
+      "description": "Find the temperature at a fixed mixture enthalpy.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative entry per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_r",
+          "description": "Finite enthalpy H/R in mol K, reachable in the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TEMPERATURE_FROM_ENTROPY",
+      "name": "TEMPERATURE_FROM_ENTROPY",
+      "description": "Find the temperature at a fixed mixture entropy.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative entry per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_r",
+          "description": "Finite entropy S/R in mol, reachable in the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by reference pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_U_R",
+      "name": "MIXTURE_U_R",
+      "description": "Compute mixture internal energy divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one finite nonnegative entry per species, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAME_TEMPERATURE_HP",
+      "name": "FLAME_TEMPERATURE_HP",
+      "description": "Find the constant-pressure flame temperature for fixed products.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reactants",
+          "description": "Reactant moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_reactants",
+          "description": "Reactant temperature in K, finite, positive, within the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "products",
+          "description": "Product moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAME_TEMPERATURE_UV",
+      "name": "FLAME_TEMPERATURE_UV",
+      "description": "Find the constant-volume flame temperature for fixed products.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reactants",
+          "description": "Reactant moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_reactants",
+          "description": "Reactant temperature in K, finite, positive, within the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "products",
+          "description": "Product moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPLOSION_PRESSURE_RATIO",
+      "name": "EXPLOSION_PRESSURE_RATIO",
+      "description": "Compute the closed-vessel pressure rise.",
+      "parameters": [
+        {
+          "name": "reactants",
+          "description": "Reactant moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_reactants",
+          "description": "Reactant temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "products",
+          "description": "Product moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_products",
+          "description": "Product temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAME_TEMPERATURE_HP_LOSS",
+      "name": "FLAME_TEMPERATURE_HP_LOSS",
+      "description": "Find the constant-pressure flame temperature with heat loss.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reactants",
+          "description": "Reactant moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_reactants",
+          "description": "Reactant temperature in K, finite, positive, within the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "products",
+          "description": "Product moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "heat_loss_r",
+          "description": "Finite heat removed divided by R in mol K; negative adds heat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PREHEAT_TEMPERATURE_HP",
+      "name": "PREHEAT_TEMPERATURE_HP",
+      "description": "Find the reactant preheat temperature for a given flame temperature.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reactants",
+          "description": "Reactant moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "products",
+          "description": "Product moles in species order, finite and nonnegative, positive sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_flame",
+          "description": "Flame temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CJ_DETONATION",
+      "name": "CJ_DETONATION",
+      "description": "Compute the Chapman-Jouguet detonation ratios.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_rt",
+          "description": "Heat release q/(R_specific T1), finite and nonnegative, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELEMENT_TOTALS",
+      "name": "ELEMENT_TOTALS",
+      "description": "Compute element totals from species amounts.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "Finite element counts, one row per element and column per species, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite nonnegative species moles, one per formula column; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Nonempty element totals workspace in mol of atoms; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOICHIOMETRIC_RATIO",
+      "name": "STOICHIOMETRIC_RATIO",
+      "description": "Compute the stoichiometric oxidizer-to-fuel ratio.",
+      "parameters": [
+        {
+          "name": "valence",
+          "description": "Finite signed valences, one per element, no unit; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fuel",
+          "description": "Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "oxidizer",
+          "description": "Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUIVALENCE_RATIO",
+      "name": "EQUIVALENCE_RATIO",
+      "description": "Compute the equivalence ratio of the supplied mixture.",
+      "parameters": [
+        {
+          "name": "valence",
+          "description": "Finite signed valences, one per element, no unit; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fuel",
+          "description": "Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "oxidizer",
+          "description": "Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ratio",
+          "description": "Oxidizer units per fuel unit, same mole or mass basis, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REACTION_H_R",
+      "name": "REACTION_H_R",
+      "description": "Compute reaction enthalpy divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed reaction coefficients, one per species, negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REACTION_LN_KP",
+      "name": "REACTION_LN_KP",
+      "description": "Compute the natural logarithm of the pressure equilibrium constant.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed reaction coefficients, one per species, negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_HP",
+      "name": "EQUILIBRIUM_HP",
+      "description": "Compute gas-phase equilibrium at fixed enthalpy and pressure.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_r",
+          "description": "Finite enthalpy H/R in mol K, in the moles of system element totals.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; positive finite starts are warm; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_SP",
+      "name": "EQUILIBRIUM_SP",
+      "description": "Compute gas-phase equilibrium at fixed entropy and pressure.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_r",
+          "description": "Finite entropy S/R in mol, in the moles of system element totals.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; positive finite starts are warm; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REACTION_S_R",
+      "name": "REACTION_S_R",
+      "description": "Compute reaction entropy divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed coefficients, one per species; negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REACTION_CP_R",
+      "name": "REACTION_CP_R",
+      "description": "Compute reaction heat capacity divided by R.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed coefficients, one per species; negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REACTION_LN_KC",
+      "name": "REACTION_LN_KC",
+      "description": "Compute the natural logarithm of the concentration equilibrium constant.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed coefficients, one per species; negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ref",
+          "description": "Finite positive species reference pressure in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARRHENIUS_RATE",
+      "name": "ARRHENIUS_RATE",
+      "description": "Compute the Arrhenius rate constant.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite positive prefactor; rate units divided by K^b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite temperature exponent, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ea_r",
+          "description": "Finite activation energy divided by R in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite positive temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REVERSE_RATE_CONSTANT",
+      "name": "REVERSE_RATE_CONSTANT",
+      "description": "Compute the reverse rate constant from ln Kc.",
+      "parameters": [
+        {
+          "name": "kf",
+          "description": "Finite nonnegative forward rate constant, reaction-dependent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ln_kc",
+          "description": "Finite logarithm of Kc in concentration units, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RATE_OF_PROGRESS",
+      "name": "RATE_OF_PROGRESS",
+      "description": "Compute forward minus reverse mass-action rate.",
+      "parameters": [
+        {
+          "name": "kf",
+          "description": "Finite nonnegative forward constant, units consistent with conc and nu.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kr",
+          "description": "Finite nonnegative reverse constant, units consistent with conc and nu.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "conc",
+          "description": "Finite nonnegative concentrations in a consistent concentration unit; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Finite signed coefficients, one per concentration, negative for reactants; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FROZEN_GAMMA",
+      "name": "FROZEN_GAMMA",
+      "description": "Compute the frozen heat capacity ratio.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite nonnegative moles, one per species, positive finite sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FROZEN_SOUND_SPEED",
+      "name": "FROZEN_SOUND_SPEED",
+      "description": "Compute the frozen speed of sound.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite nonnegative moles, one per species, positive finite sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Finite positive molar masses in kg/mol, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite, positive, within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROCKET_FROZEN",
+      "name": "ROCKET_FROZEN",
+      "description": "Compute ideal rocket performance with frozen composition.",
+      "parameters": [
+        {
+          "name": "thermo",
+          "description": "NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite nonnegative moles, one per species, positive finite sum; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Finite positive molar masses in kg/mol, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_c",
+          "description": "Finite positive chamber temperature in K. Within every species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_pe",
+          "description": "Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHARACTERISTIC_VELOCITY",
+      "name": "CHARACTERISTIC_VELOCITY",
+      "description": "Compute constant-gamma characteristic velocity.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_specific",
+          "description": "Finite positive specific gas constant in J/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c",
+          "description": "Finite positive chamber temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THRUST_COEFFICIENT",
+      "name": "THRUST_COEFFICIENT",
+      "description": "Compute constant-gamma thrust coefficient.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_pc",
+          "description": "Exit/chamber pressure ratio in (0, 1], finite, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_pc",
+          "description": "Finite nonnegative ambient/chamber pressure ratio, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_ratio",
+          "description": "Finite exit/throat area ratio at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXHAUST_VELOCITY",
+      "name": "EXHAUST_VELOCITY",
+      "description": "Compute constant-gamma exhaust velocity.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_specific",
+          "description": "Finite positive specific gas constant in J/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c",
+          "description": "Finite positive chamber temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_pc",
+          "description": "Exit/chamber pressure ratio in (0, 1], finite, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AREA_RATIO_FROM_MACH",
+      "name": "AREA_RATIO_FROM_MACH",
+      "description": "Compute the isentropic area ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Finite Mach number greater than 0, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE_RATIO_FROM_MACH",
+      "name": "PRESSURE_RATIO_FROM_MACH",
+      "description": "Compute the isentropic pressure ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Finite Mach number greater than 0, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK",
+      "name": "NORMAL_SHOCK",
+      "description": "Compute normal shock ratios.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Finite Mach number at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MACH_FROM_AREA_RATIO",
+      "name": "MACH_FROM_AREA_RATIO",
+      "description": "Find the Mach number at an isentropic area ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_ratio",
+          "description": "Finite area/throat area ratio at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supersonic",
+          "description": "TRUE selects the supersonic branch; FALSE selects subsonic, no unit.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_SHOCK_PRESSURE_RATIO",
+      "name": "MACH_FROM_SHOCK_PRESSURE_RATIO",
+      "description": "Find the upstream Mach number from shock pressure rise.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2_p1",
+          "description": "Finite downstream/upstream pressure ratio at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROCKET_SHIFTING",
+      "name": "ROCKET_SHIFTING",
+      "description": "Compute ideal rocket performance with shifting equilibrium.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; species rows: NASA7's 17 fields then finite element counts; nonempty species and totals.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Finite positive molar masses in kg/mol, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_r",
+          "description": "Finite reactant enthalpy H/R in mol K, reachable in the common species range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_ratio",
+          "description": "Finite positive chamber/reference pressure ratio, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pc_pe",
+          "description": "Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles workspace, one per species; positive finite starts are warm; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace of at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
