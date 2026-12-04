@@ -10,3 +10,4 @@ Reviewed actual gateway diagnostics and corrected the guide: numeric kind is dec
 README verified against initial snapshot: exactly one bullet added. All changed paths are authorized; no_std gate tests continue. The command-output shim had shortened git show content, so the exact comparison uses /usr/bin/git.
 The full gate passed Rust standard/no_std tests and documentation checks; cross-language checks are next. Final docs test and whitespace check pass.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in a task-owned temporary directory; no repository settings changed.
+Gate retry is passing the standard and no_std Rust suites with a temporary cache; waiting for the cross-language checks. No implementation changes are pending.
