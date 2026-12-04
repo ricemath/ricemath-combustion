@@ -12,7 +12,6 @@
 #include <winnt.h>
 #include <winnls.h>
 #include <stddef.h>
-#include <corecrt.h>
 static int failures;
 static unsigned registrations[40];
 static int frees;
