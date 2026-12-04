@@ -51,10 +51,10 @@ static int docs_compare(FILE *file, char lines[DOC_LINES][DOC_WIDTH], size_t *li
         ++*line_number;
         const char *want = i == DOC_LINES ? "```" : lines[i];
         if (!docs_line(file, line, sizeof line)) {
-            (void)printf("docs/excel-xll.md:%zu: missing line; expected: %s\n", *line_number, want); return 0;
+            (void)printf("docs/excel-xll.md:%lu: missing line; expected: %s\n", (unsigned long)*line_number, want); return 0;
         }
         if (strcmp(line, want) != 0) {
-            (void)printf("docs/excel-xll.md:%zu: first differing line\n  document: %s\n  XLL: %s\n", *line_number, line, want); return 0;
+            (void)printf("docs/excel-xll.md:%lu: first differing line\n  document: %s\n  XLL: %s\n", (unsigned long)*line_number, line, want); return 0;
         }
     }
     return 1;
