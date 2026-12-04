@@ -42,11 +42,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 cast = "float" if narrow and typ == "double" else typ
                 source = f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})" \
                     if typ in {"size_t", "int32_t"} else f"a[{idx}]"
-                params_c.append(f"({cast})({source})")
+                params_c.append(source if cast == "double" else f"({cast})({source})")
             table.extend([f"        {kind} result;", (f"        int32_t code = rm_combustion_{name}"
                           f"{suffix}({', '.join(params_c)}, &result, detail);"),
                           "        if (code != 0) { return code; }"])
-            table.extend(f"        v[{idx}] = (double)result{'.' + field if field else ''};"
+            convert = "(double)" if narrow or kind == "size_t" else ""
+            table.extend(f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
                          for idx, field in enumerate(fields or [""]))
             table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
         fields_c = ", ".join(f'"{field}"' for field in fields) or "NULL"

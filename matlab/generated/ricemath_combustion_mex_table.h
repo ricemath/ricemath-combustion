@@ -25,12 +25,12 @@ static int32_t call_cj_detonation(const double *a, bool narrow, double *v, RmCom
         return code;
     } else {
         RmCombustionDetonation result;
-        int32_t code = rm_combustion_cj_detonation((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_cj_detonation(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result.mach;
-        v[1] = (double)result.p_ratio;
-        v[2] = (double)result.rho_ratio;
-        v[3] = (double)result.t_ratio;
+        v[0] = result.mach;
+        v[1] = result.p_ratio;
+        v[2] = result.rho_ratio;
+        v[3] = result.t_ratio;
         return code;
     }
 }
@@ -43,9 +43,9 @@ static int32_t call_arrhenius_rate(const double *a, bool narrow, double *v, RmCo
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_arrhenius_rate((double)(a[0]), (double)(a[1]), (double)(a[2]), (double)(a[3]), &result, detail);
+        int32_t code = rm_combustion_arrhenius_rate(a[0], a[1], a[2], a[3], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -58,9 +58,9 @@ static int32_t call_reverse_rate_constant(const double *a, bool narrow, double *
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_reverse_rate_constant((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_reverse_rate_constant(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -73,9 +73,9 @@ static int32_t call_characteristic_velocity(const double *a, bool narrow, double
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_characteristic_velocity((double)(a[0]), (double)(a[1]), (double)(a[2]), &result, detail);
+        int32_t code = rm_combustion_characteristic_velocity(a[0], a[1], a[2], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -88,9 +88,9 @@ static int32_t call_thrust_coefficient(const double *a, bool narrow, double *v, 
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_thrust_coefficient((double)(a[0]), (double)(a[1]), (double)(a[2]), (double)(a[3]), &result, detail);
+        int32_t code = rm_combustion_thrust_coefficient(a[0], a[1], a[2], a[3], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -103,9 +103,9 @@ static int32_t call_exhaust_velocity(const double *a, bool narrow, double *v, Rm
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_exhaust_velocity((double)(a[0]), (double)(a[1]), (double)(a[2]), (double)(a[3]), &result, detail);
+        int32_t code = rm_combustion_exhaust_velocity(a[0], a[1], a[2], a[3], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -118,9 +118,9 @@ static int32_t call_area_ratio_from_mach(const double *a, bool narrow, double *v
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_area_ratio_from_mach((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_area_ratio_from_mach(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -133,9 +133,9 @@ static int32_t call_pressure_ratio_from_mach(const double *a, bool narrow, doubl
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_pressure_ratio_from_mach((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_pressure_ratio_from_mach(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -148,9 +148,9 @@ static int32_t call_mach_from_area_ratio(const double *a, bool narrow, double *v
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_mach_from_area_ratio((double)(a[0]), (double)(a[1]), (int32_t)(checked_integer(a[2], false)), &result, detail);
+        int32_t code = rm_combustion_mach_from_area_ratio(a[0], a[1], (int32_t)(checked_integer(a[2], false)), &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
@@ -167,13 +167,13 @@ static int32_t call_normal_shock(const double *a, bool narrow, double *v, RmComb
         return code;
     } else {
         RmCombustionShock result;
-        int32_t code = rm_combustion_normal_shock((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_normal_shock(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result.mach;
-        v[1] = (double)result.p_ratio;
-        v[2] = (double)result.rho_ratio;
-        v[3] = (double)result.t_ratio;
-        v[4] = (double)result.p0_ratio;
+        v[0] = result.mach;
+        v[1] = result.p_ratio;
+        v[2] = result.rho_ratio;
+        v[3] = result.t_ratio;
+        v[4] = result.p0_ratio;
         return code;
     }
 }
@@ -186,9 +186,9 @@ static int32_t call_mach_from_shock_pressure_ratio(const double *a, bool narrow,
         return code;
     } else {
         double result;
-        int32_t code = rm_combustion_mach_from_shock_pressure_ratio((double)(a[0]), (double)(a[1]), &result, detail);
+        int32_t code = rm_combustion_mach_from_shock_pressure_ratio(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = result;
         return code;
     }
 }
