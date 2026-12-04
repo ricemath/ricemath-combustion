@@ -69,9 +69,12 @@ await test("Given one changed document output line, when compared, then the diag
   for (const [index, line] of lines.entries()) {
     const changed = document.replace(line, `${line} changed`);
     assert.notEqual(changed, document);
-    assert.throws((): void => {
-      equalLines(expected, block(changed, "text", marker));
-    }, new RegExp(`example output line ${String(index + 1)}\\b`));
+    assert.throws(
+      (): void => {
+        equalLines(expected, block(changed, "text", marker));
+      },
+      new RegExp(`example output line ${String(index + 1)}\\b`),
+    );
   }
   assert.throws((): void => {
     equalLines("formula\nchanged\n", "formula\nvalue\n");
