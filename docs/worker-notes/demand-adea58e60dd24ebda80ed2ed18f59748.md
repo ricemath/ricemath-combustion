@@ -22,3 +22,4 @@ Clang AST identifies size_t as declared by MinGW corecrt.h. Added that direct pl
 19:07:37 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
 19:08:27 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
 19:08:46 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
+Final gate passed all checks through XLL build, clang-tidy, and cppcheck; Wine harness could not create its socket under read-only /run/user. Retry with a task-owned XDG_RUNTIME_DIR, preserving all checks.
