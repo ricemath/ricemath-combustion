@@ -2,17 +2,11 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 const require = createRequire(
-  resolve(
-    process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`,
-    "package.json",
-  ),
+  resolve(process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`, "package.json"),
 );
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");
-const config = ts.readConfigFile(
-  new URL("./tsconfig.json", import.meta.url).pathname,
-  ts.sys.readFile,
-).config;
+const config = ts.readConfigFile(new URL("./tsconfig.json", import.meta.url).pathname, ts.sys.readFile).config;
 const program = ts.createProgram({
   rootNames: ts.sys.readDirectory(new URL(".", import.meta.url).pathname, [".ts"], undefined, [
     "src/**/*.ts",
