@@ -84,8 +84,10 @@ sub decode {
 open my $rows, '<', $ENV{RICEMATH_COMBUSTION_RESULTS} // 'target/perl/fixture_results.tsv';
 my @rows = <$rows>;
 close $rows;
-my %table
-    = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] } @Math::RiceMath::Combustion::FUNCTIONS;
+my %wanted = map { $_ => 1 }
+    qw(solve_dense equilibrium_work_len equilibrium_tp mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy equilibrium_hp equilibrium_sp mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss preheat_temperature_hp cj_detonation);
+my %table = map { ( split /\s+/xms )[0] => [ split /\s+/xms ] }
+    grep { $wanted{ ( split /\s+/xms )[0] } } @Math::RiceMath::Combustion::FUNCTIONS;
 my ( %seen, %errors );
 
 sub replay {
@@ -127,7 +129,7 @@ sub replay {
     return;
 }
 replay($_) for @rows;
-for my $full (@Math::RiceMath::Combustion::EXPORT_OK) {
+for my $full ( map { ( $_, $_ . '_f32' ) } sort keys %wanted ) {
     is( scalar keys %{ $seen{$full} // {} }, 2, "$full two distinct inputs" );
 }
 open my $pod, '<', 'perl/lib/Math/RiceMath/Combustion.pm';

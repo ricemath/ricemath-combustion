@@ -50,7 +50,7 @@ pass('Math::RiceMath::Combustion loads');
 is( $Math::RiceMath::Combustion::VERSION, $version, 'Perl and Cargo versions agree' );
 is( [ sort @Math::RiceMath::Combustion::EXPORT_OK ],
     [   sort map { ( $_, $_ . '_f32' ) }
-            qw(solve_dense equilibrium_work_len equilibrium_tp mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy equilibrium_hp equilibrium_sp mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss preheat_temperature_hp cj_detonation)
+            qw(solve_dense equilibrium_work_len equilibrium_tp mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy temperature_from_entropy equilibrium_hp equilibrium_sp mixture_u_r flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss preheat_temperature_hp cj_detonation element_totals stoichiometric_ratio equivalence_ratio reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen characteristic_velocity thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach mach_from_area_ratio normal_shock mach_from_shock_pressure_ratio rocket_shifting)
     ],
     'Required export set'
 );
