@@ -6,6 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, ranges, records, slots } from "./lib/fixtures.ts";
 import type { Argument } from "./lib/fixtures.ts";
+type Wrapper = (...args: unknown[]) => number | Record<string, number | readonly number[]>;
 const layouts: Record<string, string> = {
   reaction_s_r: "T L N",
   reaction_cp_r: "T L N",
@@ -60,12 +61,7 @@ for (const [name, layout] of Object.entries(layouts)) {
     assert.ok(fn, `missing custom function ${name}`);
     const member = Object.keys(wasm.f64).find((key): boolean => normalize(key) === normalize(name));
     assert.ok(member, `missing wrapper member ${name}`);
-    const wrapper = (
-      wasm.f64 as unknown as Record<
-        string,
-        (...args: unknown[]) => number | Record<string, number | readonly number[]>
-      >
-    )[member];
+    const wrapper = (wasm.f64 as unknown as Record<string, Wrapper>)[member];
     assert.ok(wrapper);
     const seen = new Set<string>();
     for (const row of rows.filter((row): boolean => row[2] === name && row[6] === "0")) {
