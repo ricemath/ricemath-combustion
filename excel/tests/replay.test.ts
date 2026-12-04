@@ -6,30 +6,21 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, ranges, records, slots, table } from "./lib/fixtures.ts";
 import type { Argument } from "./lib/fixtures.ts";
-const layouts: Record<string, string> = {
-  solve_dense: "N L E",
-  equilibrium_work_len: "N N",
-  equilibrium_tp: "S N N O L E",
-  mixture_cp_r: "T L N",
-  mixture_h_r: "T L N",
-  mixture_s_r: "T L N N",
-  temperature_from_enthalpy: "T L N",
-  temperature_from_entropy: "T L N N",
-  equilibrium_hp: "S N N O L E",
-  equilibrium_sp: "S N N O L E",
-  mixture_u_r: "T L N",
-  flame_temperature_hp: "T L N E",
-  flame_temperature_uv: "T L N E",
-  explosion_pressure_ratio: "L N L N",
-  flame_temperature_hp_loss: "T L N L N",
-  preheat_temperature_hp: "T L L N",
-  cj_detonation: "N N",
-  element_totals: "L L E",
-  stoichiometric_ratio: "L L E",
-  equivalence_ratio: "L L L N",
-  reaction_h_r: "T L N",
-  reaction_ln_kp: "T L N",
-};
+const layouts: Record<string, string> = Object.fromEntries(
+  [
+    ["N L E", "solve_dense"], ["N N", "equilibrium_work_len cj_detonation"],
+    ["S N N O L E", "equilibrium_tp equilibrium_hp equilibrium_sp"],
+    ["T L N", "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy"],
+    ["T L N", "reaction_h_r reaction_ln_kp"],
+    ["T L N N", "mixture_s_r temperature_from_entropy"],
+    ["T L N E", "flame_temperature_hp flame_temperature_uv"],
+    ["L N L N", "explosion_pressure_ratio"], ["T L N L N", "flame_temperature_hp_loss"],
+    ["T L L N", "preheat_temperature_hp"], ["L L E", "element_totals stoichiometric_ratio"],
+    ["L L L N", "equivalence_ratio"],
+  ].flatMap(([layout = "", names = ""]): [string, string][] =>
+    names.split(" ").map((name): [string, string] => [name, layout]),
+  ),
+);
 await test("Given fixture replay, when bindings run, then bits and Excel errors match", async (): Promise<void> => {
   const path = process.env.RICEMATH_COMBUSTION_RESULTS;
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
