@@ -48,7 +48,7 @@ await test("Given valid ranges, when dispatched, then all four results equal f64
     work,
   );
   assert.deepEqual(
-    equilibrium_tp([[2], [...thermo[0]!, 2]], 1500, 1, [[1e-8, 200]], [[1]], [work]),
+    equilibrium_tp([[2], [...(thermo[0] ?? []), 2]], 1500, 1, [[1e-8, 200]], [[1]], [work]),
     [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]],
   );
 });
@@ -72,7 +72,16 @@ await test("Given an error factory, when mapped, then codes and diagnostics surv
     assert.throws(
       (): unknown =>
         call((): never => {
-          throw new CombustionError(status, "failure", "t", "reason");
+          throw new CombustionError(
+            status,
+            status === STATUS.INVALID_INPUT
+              ? "invalid_input"
+              : status === STATUS.OUT_OF_RANGE
+                ? "out_of_range"
+                : "failure",
+            "t",
+            "reason",
+          );
         }),
       new RegExp(`${code}.*t.*reason`),
     );
