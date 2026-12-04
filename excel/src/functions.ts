@@ -66,18 +66,7 @@ export function equilibrium_tp(
   n: Range,
   work: Range,
 ): Range {
-  return call(() => {
-    const opts = options.flat();
-    const result = engine().f64.equilibriumTp(
-      systemRange(system),
-      t,
-      p_ratio,
-      { tol: opts[0] ?? NaN, max_iter: integer(opts[1] ?? NaN, "max_iter") },
-      n.flat(),
-      work.flat(),
-    );
-    return [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]];
-  });
+  return equilibrium("equilibriumTp", system, t, p_ratio, options, n, work);
 }
 /**
  * Compute mixture heat capacity divided by the gas constant.
@@ -262,10 +251,7 @@ export function preheat_temperature_hp(
  * @returns One row: mach, p_ratio, rho_ratio, t_ratio, all dimensionless.
  */
 export function cj_detonation(gamma: number, q_rt: number): Range {
-  return call(() => {
-    const result = engine().f64.cjDetonation(gamma, q_rt);
-    return [[result.mach, result.p_ratio, result.rho_ratio, result.t_ratio]];
-  });
+  return call(() => [Object.values(engine().f64.cjDetonation(gamma, q_rt))]);
 }
 /** Compute element totals from species amounts.
  * @customfunction ELEMENT_TOTALS
@@ -369,7 +355,7 @@ export function equilibrium_sp(
   return equilibrium("equilibriumSp", system, s_r, p_ratio, options, n, work);
 }
 function equilibrium(
-  member: "equilibriumHp" | "equilibriumSp",
+  member: "equilibriumTp" | "equilibriumHp" | "equilibriumSp",
   system: Range,
   target: number,
   p_ratio: number,
