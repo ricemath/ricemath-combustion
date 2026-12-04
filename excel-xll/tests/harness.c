@@ -14,16 +14,15 @@
 #include <winnt.h>
 #include <winnls.h>
 static int failures;
-static unsigned registrations[4];
+static unsigned registrations[40];
 static int frees;
 static unsigned registered_rows;
 static int fail_coerce;
 static int fail_register;
 static const char *const expected[][3] = {
-    {"xll_solve_dense", "COMBUSTION.SOLVE_DENSE", "QBQQ$"},
-    {"xll_equilibrium_work_len", "COMBUSTION.EQUILIBRIUM_WORK_LEN", "QBB$"},
-    {"xll_equilibrium_tp", "COMBUSTION.EQUILIBRIUM_TP", "QQBBQQQ$"},
-    {"xll_mixture_cp_r", "COMBUSTION.MIXTURE_CP_R", "QQQB$"}
+#define UDF(fn, id, shape, help) {"xll_" #fn, "COMBUSTION." #id, TYPES_##shape},
+#include "udf_list.h"
+#undef UDF
 };
 static void check_at(int ok, int line) { if (!ok) { ++failures; (void)printf("FAILED assertion at line %d\n", line); } }
 #define check(ok) check_at((ok), __LINE__)
@@ -39,7 +38,7 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     if (fn == xlCoerce && count == 2) { if (fail_coerce) { return 1; } check(args[1]->xltype == xltypeInt && args[1]->val.integer == xltypeMulti); *out = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 10) { return 1; }
     ++registered_rows;
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < 40; ++i) {
         if (equals(args[1], expected[i][0])) { ++registrations[i]; check(equals(args[2], expected[i][2])); check(equals(args[3], expected[i][1])); check(equals(args[6], "ricemath combustion")); }
     }
     out->xltype = fail_register ? xltypeErr : xltypeNum; out->val.num = 1; return xlretSuccess;
@@ -57,7 +56,7 @@ int main(int argc, char **argv) {
     if (argc < 3) { return 1; } WCHAR path[1024]; if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void); FARPROC p = symbol(dll, "xlAutoOpen"); (void)memcpy((void *)&open_addin, (const void *)&p, sizeof p); check(open_addin() == 1);
     check(replay(dll, argv[2]) == 0);
-    check(registered_rows == 4); for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
+    check(registered_rows == 40); for (size_t i = 0; i < 40; ++i) { check(registrations[i] == 1); }
     XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
     size_t len = 0; check(rm_combustion_equilibrium_work_len(1, 1, &len, NULL) == 0); same(length(1, 1), (double)len); invalid(length(-1, 1)); invalid(length(1.5, 1));
     XLOPER12 cells[20] = {0}; for (size_t i = 0; i < 20; ++i) { number(&cells[i], 0); }
