@@ -61,7 +61,18 @@ await test("Given wasm, when the example runs, then its output equals the docume
   equalLines(result.stdout, block(document, "text", marker));
   equalLines(await example(path), result.stdout);
 });
-await test("Given one changed output line, when compared, then the diagnostic names that line", (): void => {
+await test("Given one changed document output line, when compared, then the diagnostic names that line", async (): Promise<void> => {
+  const document = await readFile(new URL("docs/excel.md", root), "utf8");
+  const expected = block(document, "text", marker);
+  const lines = expected.trimEnd().split("\n");
+  assert.equal(lines.length, 8, "one header, five results, and two error cells");
+  for (const [index, line] of lines.entries()) {
+    const changed = document.replace(line, `${line} changed`);
+    assert.notEqual(changed, document);
+    assert.throws((): void => {
+      equalLines(expected, block(changed, "text", marker));
+    }, new RegExp(`example output line ${String(index + 1)}\\b`));
+  }
   assert.throws((): void => {
     equalLines("formula\nchanged\n", "formula\nvalue\n");
   }, /example output line 2/);
