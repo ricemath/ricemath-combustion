@@ -140,8 +140,7 @@ function build(out) {
     ["-p", join(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", out],
     { stdio: "inherit" },
   );
-  const files = new Map([...assets, ["wasm/js/combustion.js", "wasm/js/combustion.js"]]);
-  for (const [dest, source] of files) {
+  for (const [dest, source] of [...assets, ["wasm/js/combustion.js", "wasm/js/combustion.js"]]) {
     fs.mkdirSync(dirname(join(out, dest)), { recursive: true });
     fs.copyFileSync(join(root, source), join(out, dest));
   }

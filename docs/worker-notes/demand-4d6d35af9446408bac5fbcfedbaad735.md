@@ -7,3 +7,4 @@ Tests first failed for the absent implementation; wrote generator, XML validator
 Focused metadata, manifest, and association tests pass; strict TypeScript passes. Checking the build and full gate next.
 Build preserves the import layout and correctly reports an absent wasm module; fixed the runtime lint and added an Office-ready integration test.
 The full gate is still compiling Rust tests; focused Excel checks pass. Added successful Office-ready initialization and error mapping coverage for the wasm-enabled gate.
+All focused checks and ESLint pass; metadata contains 40 entries. The full gate passed the workspace tests and is checking no_std.
