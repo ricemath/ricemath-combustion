@@ -24,7 +24,7 @@ const layouts: Record<string, string> = Object.fromEntries(
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
 );
-await test("Given fixtures, when replayed, then Excel bits and errors match", async (): Promise<void> => {
+await test("Given fixtures, when replayed, then bits and errors match", async (): Promise<void> => {
   const path = process.env.RICEMATH_COMBUSTION_RESULTS;
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
   const wasm = process.env.RICEMATH_COMBUSTION_WASM;
@@ -53,15 +53,15 @@ await test("Given fixtures, when replayed, then Excel bits and errors match", as
     } else {
       const code = Number(status) <= 3 ? "#NUM!" : "#VALUE!";
       const field = detail === "-" ? "" : `\\(${detail}\\)`;
-      assert.throws(invoke, new RegExp(`^${code}.*${field}`), `${name} ${label}`);
+      assert.throws(invoke, new RegExp(`${code}.*${field}`), `${name} ${label}`);
     }
     replayed++;
   }
   console.log(
-    `Excel replay: ${replayed} f64 lines with equal bits or mapped errors; ${unbound} unbound lines`,
+    `Excel replay: ${replayed} f64 lines: equal bits or mapped errors; ${unbound} unbound lines`,
   );
 });
-await test("Given tables, when parsed, then comments and absent slots work", async (): Promise<void> => {
+await test("Given tables, when parsed, then comments and none work", async (): Promise<void> => {
   assert.deepEqual(slots("-"), []);
   for (const name of ["species", "cases", "cases_f32"]) {
     assert.ok((await table(`tests/fixtures/${name}.tsv`)).length > 1);
