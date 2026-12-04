@@ -161,6 +161,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[],
             mxGetDimensions(prhs[1]), mxGetClassID(prhs[1]), mxREAL);
         if (result != NULL) { mxSetFieldByNumber(result, 0, field, arrays[field]); }
     }
+    result = result == NULL ? arrays[0] : result;
     for (size_t idx = 0; idx < mxGetNumberOfElements(prhs[1]); ++idx) {
         double args[8] = {0};
         double values[9] = {0};
@@ -170,8 +171,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[],
         }
         const int32_t code = binding->call(args, narrow, values, detail);
         if (code != 0) {
-            if (result != NULL) { mxDestroyArray(result); }
-            else { mxDestroyArray(arrays[0]); }
+            mxDestroyArray(result);
             return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         for (int field = 0; field < binding->outputs; ++field) {
@@ -179,7 +179,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[],
             else { ((double *)mxGetData(arrays[field]))[idx] = values[field]; }
         }
     }
-    return result == NULL ? arrays[0] : result;
+    return result;
 }
 static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *prhs[],
                                RmCombustionErrorDetail *detail) {
