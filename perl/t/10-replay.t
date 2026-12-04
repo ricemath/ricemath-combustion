@@ -17,7 +17,8 @@ die "RICEMATH_COMBUSTION_RESULTS is not set\n" if !defined $path || $path eq '';
 {
     local $ENV{RICEMATH_COMBUSTION_RESULTS} = undef;
     my $script = 'open STDERR, q{>&}, STDOUT or die; do shift; die $@ if $@;';
-    open my $child, '-|', $EXECUTABLE_NAME, '-Iperl/lib', '-e', $script, "$Bin/10-replay.t";
+    open my $child, '-|', $EXECUTABLE_NAME, '-Iperl/lib', "-I$Bin/lib", '-e', $script,
+        "$Bin/10-replay.t";
     my @messages = <$child>;
     my $closed   = close $child;
     ok( !$closed && $CHILD_ERROR != 0, 'unset results variable fails' );
