@@ -17,3 +17,4 @@ Full gate passed Rust workspace/no_std tests, documentation, embedded build, and
 Writable-cache gate reached Windows XLL build successfully, then clang-tidy rejected three transitive size_t declarations. Add direct stddef.h includes to the three C translation units and rerun affected lint/build/tests.
 The three XLL files already include stddef.h; tested a compiler-header override, which introduced incompatible intrinsics and was not retained. Checking clang-tidy resource-directory selection; no C source changes made.
 Clang AST identifies size_t as declared by MinGW corecrt.h. Added that direct platform-header include to the XLL implementation and its two C test translation units; focused clang-tidy rerun underway.
+- 2026-12-04T19:06:45Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: docs/worker-notes/demand-adea58e60dd24ebda80ed2ed18f59748.md, excel-xll/src/xll.c, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
