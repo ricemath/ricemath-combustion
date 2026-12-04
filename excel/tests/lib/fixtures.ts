@@ -23,10 +23,7 @@ export async function records(path: string): Promise<string[][]> {
   const rows = await table(path);
   const end = rows.pop();
   assert.deepEqual(end, [`END ${rows.length}`]);
-  for (const row of rows) {
-    assert.equal(row.length, 8);
-    assert.equal(row[0], "R");
-  }
+  assert.ok(rows.every((row): boolean => row.length === 8 && row[0] === "R"));
   return rows.filter((row): boolean => row[1] === "f64");
 }
 export type Argument = number | number[][];
