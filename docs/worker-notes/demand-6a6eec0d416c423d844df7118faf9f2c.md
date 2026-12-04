@@ -1,1 +1,0 @@
-- helper returns [result, err]; generator regenerated; replay test written; no cargo here, untested
