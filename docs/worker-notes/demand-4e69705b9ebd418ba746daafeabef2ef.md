@@ -16,3 +16,4 @@ The no_std tests, documentation checks and microcontroller build passed; the ful
 Full gate stopped at staticcheck because its default cache is outside writable roots. I will rerun with XDG_CACHE_HOME under /tmp.
 The rerun uses a writable temporary cache and has passed the fixture, formatting, lint and initial Rust checks again.
 The writable-cache rerun continues through the existing full test matrix; no additional source defects have appeared.
+The rerun has passed the standard tests and is completing no_std tests before retrying the language binding checks with the writable cache.
