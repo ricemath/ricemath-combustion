@@ -62,9 +62,10 @@ await test("Given wasm, when the example runs, then its output equals the docume
   equalLines(await example(path), result.stdout);
 });
 await test("Given one changed output line, when compared, then the diagnostic names that line", (): void => {
-  assert.throws(
-    (): void => { { { { { { { { { { equalLines("formula\nchanged\n", "; }fo; }rm; }ul; }a\; }nv; }al; }ue; }\n; }"); },
-    /example out { ut l { ne 2 { ,
-   { ;
-   { sser { .thr { w; }s(( { :; } vo { d; } => { e; }qualLin; }es("for; }mula\n"; }, "form; }ula\nex; }tra\n"); }, /example output line 2/);
+  assert.throws((): void => {
+    equalLines("formula\nchanged\n", "formula\nvalue\n");
+  }, /example output line 2/);
+  assert.throws((): void => {
+    equalLines("formula\n", "formula\nextra\n");
+  }, /example output line 2/);
 });
