@@ -128,7 +128,7 @@ static int replay_line(HMODULE dll, char **fields, unsigned *skipped, unsigned *
     for (size_t i = 0; i < sizeof replay_rows/sizeof replay_rows[0]; ++i) {
         if (strcmp(fields[2], replay_rows[i].name) != 0) { continue; }
         char export_name[128]; (void)snprintf(export_name, sizeof export_name, "xll_%s", fields[2]); FARPROC p = GetProcAddress(dll, export_name);
-        if (p == NULL) { (void)printf("missing rm_combustion_%s\n", fields[2]); return 0; }
+        if (p == NULL) { return 0; }
         size_t n = 0; XLOPER12 args[8] = {0};
         if (!hex_list(fields[4], replay_numbers, &n) || !decode(replay_rows[i].layout, n, args)) { return 0; }
         int status = (int)strtol(fields[6], NULL, 10); const XLOPER12 *got = replay_rows[i].invoke(p, args);

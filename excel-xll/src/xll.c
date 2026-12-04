@@ -43,7 +43,7 @@ static double zero_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)
 /* The core entropy pressure term provides the same libm logarithm as Rust. */
 static double core_log(double t) {
     RmCombustionThermo sp = {NULL, 1, 2, zero_thermo}; double n = 1; double out = 0;
-    (void)rm_combustion_mixture_s_r(&sp, 1, &n, 1, 1, t, &out, NULL); return -out;
+    (void)rm_combustion_mixture_s_r(&sp, 1, &n, 1, 1, t, &out, NULL); return out == 0 ? 0 : -out;
 }
 static double thermo_eval(void *ctx, int32_t kind, double t) {
     const double *r = ctx; const double *a = r + (t <= r[1] ? 3 : 10);
