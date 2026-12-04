@@ -12,3 +12,4 @@ The complete Rust workspace tests and doctests passed; the gate is continuing th
 No source changes remain planned; waiting for the full gate to reach binding and Excel checks.
 Gate stopped at Go staticcheck because its default cache directory is read-only; rerunning unchanged gate with XDG_CACHE_HOME under target.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
+The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
