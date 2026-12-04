@@ -2,7 +2,7 @@ function result = reverse_rate_constant(kf, ln_kc)
 % REVERSE_RATE_CONSTANT Reverse rate constant from the forward constant and ln Kc.
 % Usage: result = ricemath.combustion.reverse_rate_constant(kf, ln_kc)
 % Inputs: real arrays; singleton dimensions broadcast; single selects f32.
-% kf: dimensionless (double).
+% kf: caller rate units (double).
 % ln_kc: dimensionless (double).
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; C detail text.
