@@ -14,3 +14,4 @@ Gate retry is passing the standard and no_std Rust suites with a temporary cache
 Gate retry reached Go lint after passing Rust standard/no_std, documentation, and microcontroller checks. Temporary cache avoids the original read-only-cache error.
 Go staticcheck and golangci-lint report zero issues; Go race tests and benchmarks passed. Cross-platform Go builds are running before the binding checks.
 Go cross-platform builds and C smoke/example checks passed; gate is running the language binding replays. No source changes were needed for the cache workaround.
+Python package tests passed (2248); gate reported existing Ruff findings in unchanged python/tests/test_threads.py but continued. Perl checks are running before MATLAB; keep protected paths unchanged.
