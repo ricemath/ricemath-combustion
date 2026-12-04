@@ -45,7 +45,7 @@ int main(int argc, char **argv) {
     XLOPER12 cells[20] = {0}; for (size_t i = 0; i < 20; ++i) { number(&cells[i], 0); }
     number(&cells[0], 2); number(&cells[1], 6); XLOPER12 a = range(cells, 1, 1), b = range(cells + 1, 1, 1);
     XLOPER12 *(WINAPI *solve)(double, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_solve_dense"); (void)memcpy(&solve, &p, sizeof p);
-    double matrix = 2, rhs = 6; check(rm_combustion_solve_dense(1, &matrix, 1, &rhs, 1, NULL) == 0); XLOPER12 *r = solve(1, &a, &b); check(r->xltype == xltypeMulti); same(r->val.array.lparray, matrix); same(r->val.array.lparray + 1, rhs); invalid(solve(-1, &a, &b));
+    double matrix = 2, rhs = 6; check(rm_combustion_solve_dense(1, &matrix, 1, &rhs, 1, NULL) == 0); const XLOPER12 *r = solve(1, &a, &b); check(r->xltype == xltypeMulti); same(r->val.array.lparray, matrix); same(r->val.array.lparray + 1, rhs); invalid(solve(-1, &a, &b));
     number(&cells[0], 200); number(&cells[1], 1000); number(&cells[2], 6000); number(&cells[3], 3.5); number(&cells[10], 3.5);
     XLOPER12 thermo = range(cells, 1, 17); XLOPER12 mole; number(&mole, 1); XLOPER12 n = range(&mole, 1, 1);
     XLOPER12 *(WINAPI *cp)(XLOPER12 *, XLOPER12 *, double); p = symbol(dll, "xll_mixture_cp_r"); (void)memcpy(&cp, &p, sizeof p);

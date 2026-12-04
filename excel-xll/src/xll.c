@@ -1,6 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
 #include <math.h>
+#include <float.h>
 #include <string.h>
 #define CAPACITY 32768
 #define SPECIES 1024
@@ -14,7 +15,8 @@ static XLOPER12 *finish(int32_t code, double value) {
     if (code != 0) { int kind = code & 255; return error(kind == RM_COMBUSTION_INVALID_INPUT || kind == RM_COMBUSTION_NO_SOLUTION ? xlerrNum : xlerrValue); }
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
-static int integer(double x) { return isfinite(x) && x >= 0 && x <= UINT32_MAX && floor(x) == x; }
+static int finite_number(double x) { return x >= -DBL_MAX && x <= DBL_MAX; }
+static int integer(double x) { return finite_number(x) && x >= 0 && x <= UINT32_MAX && floor(x) == x; }
 static XLOPER12 *row(size_t count) {
     result.xltype = xltypeMulti; result.val.array.lparray = result_cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
 }
@@ -43,7 +45,7 @@ static int thermo_rows(const double *data, size_t count, size_t width) {
     if (width < 17 || count > SPECIES) { return 0; }
     for (size_t i = 0; i < count; ++i) {
         double *c = coefficients[i]; (void)memcpy(c, data + i * width, 17 * sizeof(double));
-        for (size_t j = 0; j < 17; ++j) { if (!isfinite(c[j])) { return 0; } }
+        for (size_t j = 0; j < 17; ++j) { if (!finite_number(c[j])) { return 0; } }
         if (!(c[0] > 0 && c[0] < c[1] && c[1] < c[2])) { return 0; }
         species[i] = (RmCombustionThermo){c, c[0], c[2], thermo_eval};
     } return 1;
@@ -108,7 +110,7 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR title[256]; if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error(xlerrValue); } result = string(title, "ricemath combustion"); return &result;
 }
