@@ -26,3 +26,9 @@ end
 %!     assert(err.identifier, 'ricemath:combustion:invalid_input');
 %!     assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
 %! end
+
+%!test
+%! [value, err] = ricemath.combustion.pressure_ratio_from_mach(1, 2);
+%! assert(isempty(value));
+%! assert(err.kind_name, 'invalid_input');
+%! assert(err.reason, 'must be finite and above the lower bound');

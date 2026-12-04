@@ -8,5 +8,9 @@ function [result, err] = stoichiometric_ratio(valence, fuel, oxidizer)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('stoichiometric_ratio', {valence, fuel, oxidizer});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('stoichiometric_ratio', {valence, fuel, oxidizer});
+else
+    result = ricemath_combustion_call('stoichiometric_ratio', {valence, fuel, oxidizer});
+end
 end

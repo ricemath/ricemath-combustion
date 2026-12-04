@@ -8,5 +8,9 @@ function [result, err] = reaction_h_r(thermo, nu, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('reaction_h_r', {thermo, nu, t});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('reaction_h_r', {thermo, nu, t});
+else
+    result = ricemath_combustion_call('reaction_h_r', {thermo, nu, t});
+end
 end

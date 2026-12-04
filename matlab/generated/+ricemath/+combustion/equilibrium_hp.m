@@ -8,5 +8,9 @@ function [result, err] = equilibrium_hp(system, h_r, p_ratio, options, n)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+else
+    result = ricemath_combustion_call('equilibrium_hp', {system, h_r, p_ratio, options, n});
+end
 end

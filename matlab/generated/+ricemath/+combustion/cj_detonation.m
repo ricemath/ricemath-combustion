@@ -7,5 +7,9 @@ function [result, err] = cj_detonation(gamma, q_rt)
 % Output: mach, p_ratio, rho_ratio, t_ratio.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('cj_detonation', gamma, q_rt);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('cj_detonation', gamma, q_rt);
+else
+    result = ricemath_combustion_call('cj_detonation', gamma, q_rt);
+end
 end

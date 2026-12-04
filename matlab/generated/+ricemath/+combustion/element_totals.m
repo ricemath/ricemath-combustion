@@ -8,5 +8,9 @@ function [result, err] = element_totals(formula, n, b_len)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('element_totals', {formula, n, b_len});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('element_totals', {formula, n, b_len});
+else
+    result = ricemath_combustion_call('element_totals', {formula, n, b_len});
+end
 end

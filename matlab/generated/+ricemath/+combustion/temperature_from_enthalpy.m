@@ -8,5 +8,9 @@ function [result, err] = temperature_from_enthalpy(thermo, n, h_r)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('temperature_from_enthalpy', {thermo, n, h_r});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('temperature_from_enthalpy', {thermo, n, h_r});
+else
+    result = ricemath_combustion_call('temperature_from_enthalpy', {thermo, n, h_r});
+end
 end

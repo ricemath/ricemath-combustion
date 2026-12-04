@@ -8,5 +8,9 @@ function [result, err] = equivalence_ratio(valence, fuel, oxidizer, ratio)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('equivalence_ratio', {valence, fuel, oxidizer, ratio});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('equivalence_ratio', {valence, fuel, oxidizer, ratio});
+else
+    result = ricemath_combustion_call('equivalence_ratio', {valence, fuel, oxidizer, ratio});
+end
 end

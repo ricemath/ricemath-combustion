@@ -135,7 +135,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                           "% Dense solve returns b; element_totals takes an output count b_len.",
                           "% Buffers return as columns; other outputs retain C field names.",
                           "% Errors: ricemath:combustion:<C kind name>.", f"% {COPYRIGHT}",
-                          f"[result, err] = ricemath_combustion_call('{name}', {{{usage}}});", "end", ""]
+                          "if nargout > 1", f"    [result, err] = ricemath_combustion_call('{name}', {{{usage}}});", "else",
+                          f"    result = ricemath_combustion_call('{name}', {{{usage}}});", "end", "end", ""]
             files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
             continue
         fields = structs.get(output[0], [])
@@ -173,7 +174,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         help_lines.extend([f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
                            "% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.",
                            f"% {COPYRIGHT}",
-                           f"[result, err] = ricemath_combustion_call('{name}', {usage});", "end", ""])
+                           "if nargout > 1", f"    [result, err] = ricemath_combustion_call('{name}', {usage});", "else",
+                          f"    result = ricemath_combustion_call('{name}', {usage});", "end", "end", ""])
         files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
     table.extend(["static const Binding bindings[] = {", *entries, "};", ""])
     files["ricemath_combustion_mex_table.h"] = "\n".join(table)

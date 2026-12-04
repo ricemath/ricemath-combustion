@@ -7,5 +7,9 @@ function [result, err] = mach_from_shock_pressure_ratio(gamma, p2_p1)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('mach_from_shock_pressure_ratio', gamma, p2_p1);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('mach_from_shock_pressure_ratio', gamma, p2_p1);
+else
+    result = ricemath_combustion_call('mach_from_shock_pressure_ratio', gamma, p2_p1);
+end
 end

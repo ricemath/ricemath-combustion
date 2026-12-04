@@ -7,5 +7,9 @@ function [result, err] = reverse_rate_constant(kf, ln_kc)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('reverse_rate_constant', kf, ln_kc);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('reverse_rate_constant', kf, ln_kc);
+else
+    result = ricemath_combustion_call('reverse_rate_constant', kf, ln_kc);
+end
 end

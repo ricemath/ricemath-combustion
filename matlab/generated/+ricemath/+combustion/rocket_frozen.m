@@ -8,5 +8,9 @@ function [result, err] = rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('rocket_frozen', {thermo, n, molar_mass, t_c, pc_pe});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('rocket_frozen', {thermo, n, molar_mass, t_c, pc_pe});
+else
+    result = ricemath_combustion_call('rocket_frozen', {thermo, n, molar_mass, t_c, pc_pe});
+end
 end

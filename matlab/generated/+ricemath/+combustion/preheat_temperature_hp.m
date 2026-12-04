@@ -8,5 +8,9 @@ function [result, err] = preheat_temperature_hp(thermo, reactants, products, t_f
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('preheat_temperature_hp', {thermo, reactants, products, t_flame});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('preheat_temperature_hp', {thermo, reactants, products, t_flame});
+else
+    result = ricemath_combustion_call('preheat_temperature_hp', {thermo, reactants, products, t_flame});
+end
 end

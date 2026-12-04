@@ -8,5 +8,9 @@ function [result, err] = frozen_sound_speed(thermo, n, molar_mass, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('frozen_sound_speed', {thermo, n, molar_mass, t});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('frozen_sound_speed', {thermo, n, molar_mass, t});
+else
+    result = ricemath_combustion_call('frozen_sound_speed', {thermo, n, molar_mass, t});
+end
 end

@@ -7,5 +7,9 @@ function [result, err] = normal_shock(gamma, mach)
 % Output: mach, p_ratio, rho_ratio, t_ratio, p0_ratio.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('normal_shock', gamma, mach);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('normal_shock', gamma, mach);
+else
+    result = ricemath_combustion_call('normal_shock', gamma, mach);
+end
 end

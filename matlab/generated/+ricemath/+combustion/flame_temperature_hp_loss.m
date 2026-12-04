@@ -8,5 +8,9 @@ function [result, err] = flame_temperature_hp_loss(thermo, reactants, t_reactant
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+else
+    result = ricemath_combustion_call('flame_temperature_hp_loss', {thermo, reactants, t_reactants, products, heat_loss_r});
+end
 end
