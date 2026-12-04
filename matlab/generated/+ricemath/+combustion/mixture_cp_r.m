@@ -8,5 +8,9 @@ function [result, err] = mixture_cp_r(thermo, n, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+else
+    result = ricemath_combustion_call('mixture_cp_r', {thermo, n, t});
+end
 end

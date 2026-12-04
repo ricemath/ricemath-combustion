@@ -8,5 +8,9 @@ function [result, err] = solve_dense(n, a, b)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('solve_dense', {n, a, b});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('solve_dense', {n, a, b});
+else
+    result = ricemath_combustion_call('solve_dense', {n, a, b});
+end
 end

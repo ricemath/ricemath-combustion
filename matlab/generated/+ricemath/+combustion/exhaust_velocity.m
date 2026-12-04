@@ -9,5 +9,9 @@ function [result, err] = exhaust_velocity(gamma, r_specific, t_c, pe_pc)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('exhaust_velocity', gamma, r_specific, t_c, pe_pc);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('exhaust_velocity', gamma, r_specific, t_c, pe_pc);
+else
+    result = ricemath_combustion_call('exhaust_velocity', gamma, r_specific, t_c, pe_pc);
+end
 end

@@ -8,5 +8,9 @@ function [result, err] = mach_from_area_ratio(gamma, area_ratio, supersonic)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('mach_from_area_ratio', gamma, area_ratio, supersonic);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('mach_from_area_ratio', gamma, area_ratio, supersonic);
+else
+    result = ricemath_combustion_call('mach_from_area_ratio', gamma, area_ratio, supersonic);
+end
 end

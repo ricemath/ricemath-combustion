@@ -7,5 +7,9 @@ function [result, err] = equilibrium_work_len(elements, species)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('equilibrium_work_len', elements, species);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('equilibrium_work_len', elements, species);
+else
+    result = ricemath_combustion_call('equilibrium_work_len', elements, species);
+end
 end

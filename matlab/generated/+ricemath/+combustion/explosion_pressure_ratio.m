@@ -8,5 +8,9 @@ function [result, err] = explosion_pressure_ratio(reactants, t_reactants, produc
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('explosion_pressure_ratio', {reactants, t_reactants, products, t_products});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('explosion_pressure_ratio', {reactants, t_reactants, products, t_products});
+else
+    result = ricemath_combustion_call('explosion_pressure_ratio', {reactants, t_reactants, products, t_products});
+end
 end

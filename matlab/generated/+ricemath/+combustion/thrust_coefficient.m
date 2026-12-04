@@ -9,5 +9,9 @@ function [result, err] = thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('thrust_coefficient', gamma, pe_pc, pa_pc, area_ratio);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('thrust_coefficient', gamma, pe_pc, pa_pc, area_ratio);
+else
+    result = ricemath_combustion_call('thrust_coefficient', gamma, pe_pc, pa_pc, area_ratio);
+end
 end

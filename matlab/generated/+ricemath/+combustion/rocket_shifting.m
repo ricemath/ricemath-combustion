@@ -8,5 +8,9 @@ function [result, err] = rocket_shifting(system, molar_mass, h_r, pc_ratio, pc_p
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('rocket_shifting', {system, molar_mass, h_r, pc_ratio, pc_pe, options, n});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('rocket_shifting', {system, molar_mass, h_r, pc_ratio, pc_pe, options, n});
+else
+    result = ricemath_combustion_call('rocket_shifting', {system, molar_mass, h_r, pc_ratio, pc_pe, options, n});
+end
 end

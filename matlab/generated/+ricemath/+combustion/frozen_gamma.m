@@ -8,5 +8,9 @@ function [result, err] = frozen_gamma(thermo, n, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('frozen_gamma', {thermo, n, t});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('frozen_gamma', {thermo, n, t});
+else
+    result = ricemath_combustion_call('frozen_gamma', {thermo, n, t});
+end
 end

@@ -8,5 +8,9 @@ function [result, err] = rate_of_progress(kf, kr, conc, nu)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('rate_of_progress', {kf, kr, conc, nu});
+if nargout > 1
+    [result, err] = ricemath_combustion_call('rate_of_progress', {kf, kr, conc, nu});
+else
+    result = ricemath_combustion_call('rate_of_progress', {kf, kr, conc, nu});
+end
 end

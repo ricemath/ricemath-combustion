@@ -9,5 +9,9 @@ function [result, err] = arrhenius_rate(a, b, ea_r, t)
 % Output: numeric array.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_combustion_call('arrhenius_rate', a, b, ea_r, t);
+if nargout > 1
+    [result, err] = ricemath_combustion_call('arrhenius_rate', a, b, ea_r, t);
+else
+    result = ricemath_combustion_call('arrhenius_rate', a, b, ea_r, t);
+end
 end
