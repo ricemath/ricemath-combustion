@@ -18,3 +18,4 @@ Gate stopped at staticcheck because its default cache is outside writable roots.
 The final MATLAB style, lint and metrics checks pass without pragmas; cumulative diff whitespace checks pass. Error-form tests include all five core kinds, successful calls, absent diagnostic fields, and a single-precision broadcast failure <<cut 1 chars by kit>>
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -22 bytes)
+The sandbox-compatible gate rerun remains in progress; all MATLAB focused checks remain green. Retained review issues are addressed by source-level diagnostic transport and generator line wrapping.
