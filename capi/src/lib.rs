@@ -743,9 +743,9 @@ mod tests {
         // Given a private adapter, when t is invalid, then its error matches core Thermo.
         macro_rules! check {
             ($t:ty) => {{
-                let coefficients = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+                let coefficients: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
                 let species = ricemath_combustion::Nasa7::new(
-                    200.0 as $t,
+                    200.0,
                     500.0,
                     1000.0,
                     coefficients,
@@ -758,13 +758,7 @@ mod tests {
                     t_high: 1000.0,
                     eval: None,
                 });
-                for t in [
-                    0.0 as $t,
-                    -1.0,
-                    <$t>::NEG_INFINITY,
-                    <$t>::INFINITY,
-                    <$t>::NAN,
-                ] {
+                for t in [0.0, -1.0, <$t>::NEG_INFINITY, <$t>::INFINITY, <$t>::NAN] {
                     assert_eq!(callback.evaluate(0, t), species.cp_r(t));
                 }
             }};
