@@ -22,3 +22,4 @@ The sandbox-compatible gate rerun remains in progress; all MATLAB focused checks
 Redirecting caches resolved the sandbox failure: Go staticcheck and golangci-lint report zero issues. Continuing the unchanged full gate through the remaining binding validation.
 - 2026-12-04T14:16:41Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: docs/worker-notes/demand-be3f2aee1c19425eb931c4115aa0a95c.md, matlab/generated/ricemath_combustion_mex_table.h, matlab/src/mex_core.c, matlab/src/ricemath_combustion_call.m, matlab/tests/test_errors.m, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
 The gate is still running its cross-platform and binding checks; no additional source changes or failures since the cache redirect.
+Go cross builds, C library checks and WebAssembly replay (2196 equal-bit rows) pass. The gate has reached Python and subsequent binding checks; no task-owned check has failed.
