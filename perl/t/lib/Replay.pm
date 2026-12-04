@@ -3,41 +3,55 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
-use Carp          qw(croak);
-use English       qw(-no_match_vars);
-use File::Temp    qw(tempdir);
+use Carp           qw(croak);
+use English        qw(-no_match_vars);
+use File::Temp     qw(tempdir);
 use File::Basename qw(dirname);
-use JSON::PP      qw(decode_json);
+use JSON::PP       qw(decode_json);
 use FFI::Platypus;
 use Math::RiceMath::Combustion ();
 
 # Public sub, argument layout, result layout, and zero-based integer argument positions.
-my %integers = ( equilibrium_work_len => [ 0, 1 ], solve_dense => [0],
-    mach_from_area_ratio => [2] );
+my %integers = (
+    equilibrium_work_len => [ 0, 1 ],
+    solve_dense          => [0],
+    mach_from_area_ratio => [2]
+);
 my %table;
 for my $row (@Math::RiceMath::Combustion::FUNCTIONS) {
     my ( $name, $result, @keys ) = split /\s+/xms, $row;
-    $table{$name} = { keys => \@keys, result => $result, integers => $integers{$name} // [],
-        calls => [ map { Math::RiceMath::Combustion->can( $name . $_ ) } ( '', '_f32' ) ] };
+    $table{$name} = {
+        keys     => \@keys,
+        result   => $result,
+        integers => $integers{$name} // [],
+        calls    => [ map { Math::RiceMath::Combustion->can( $name . $_ ) } ( '', '_f32' ) ]
+    };
 }
 my %fields = (
     Equilibrium => [qw(t n_total iterations)],
-    Detonation => [qw(mach p_ratio rho_ratio t_ratio)],
-    Shock => [qw(mach p_ratio rho_ratio t_ratio p0_ratio)],
+    Detonation  => [qw(mach p_ratio rho_ratio t_ratio)],
+    Shock       => [qw(mach p_ratio rho_ratio t_ratio p0_ratio)],
     Rocket => [qw(t_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum)],
 );
 my %slices = map { $_ => 1 }
     qw(a b n work reactants products formula valence fuel oxidizer nu conc molar_mass);
-my %final = ( solve_dense => 'b', element_totals => 'b', stoichiometric_ratio => 'oxidizer',
-    rate_of_progress => 'nu', flame_temperature_hp => 'products', flame_temperature_uv => 'products' );
+my %final = (
+    solve_dense          => 'b',
+    element_totals       => 'b',
+    stoichiometric_ratio => 'oxidizer',
+    rate_of_progress     => 'nu',
+    flame_temperature_hp => 'products',
+    flame_temperature_uv => 'products'
+);
 
 sub function_names { return keys %table; }
-sub bits_of { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0]; }
+sub bits_of        { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0]; }
+
 sub slots_of {
     my ($text) = @_;
-    return () if $text eq '-';
+    return ()                 if $text eq '-';
     croak 'invalid hex slots' if $text !~ /\A[0-9a-f]{16}(?:,[0-9a-f]{16})*\z/xms;
-    return map { unpack 'd<', pack 'Q<', hex $_ } split /,/xms, $text;
+    return map { unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H*', $_ } split /,/xms, $text;
 }
 sub single { return unpack 'f<', pack 'L<', unpack 'L<', pack 'f<', $_[0]; }
 
@@ -47,12 +61,12 @@ sub read_lines {
     my ( @records, $end );
     while ( my $line = <$file> ) {
         chomp $line;
-        next if $line eq '';
+        next                     if $line eq '';
         croak 'record after END' if defined $end;
         if ( $line =~ /\AEND ([0-9]+)\z/xms ) { $end = 0 + $1; next; }
         my @parts = split /\t/xms, $line, -1;
-        croak "bad replay line: $line" if @parts != 8 || shift @parts ne 'R';
-        croak 'unknown precision' if $parts[0] ne 'f64' && $parts[0] ne 'f32';
+        croak "bad replay line: $line"      if @parts != 8 || shift @parts ne 'R';
+        croak 'unknown precision'           if $parts[0] ne 'f64' && $parts[0] ne 'f32';
         croak "unknown function: $parts[1]" if !exists $table{ $parts[1] };
         push @records, \@parts;
     }
@@ -63,6 +77,7 @@ sub read_lines {
 
 sub new {
     my ($class) = @_;
+
     # Match the existing binding tests: caller-supplied thermo evaluates the Rust species.
     my $dir = tempdir( CLEANUP => 1 );
     open my $source, '>', "$dir/species.rs";
@@ -84,6 +99,7 @@ sub new {
     croak 'cannot build species callbacks' if system( @command, '-o', "$dir/species.so" ) != 0;
     my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
     my %evals;
+
     for my $precision (qw(f64 f32)) {
         my $type = $precision eq 'f32' ? 'float' : 'double';
         $evals{$precision} = $oracle->function( $precision eq 'f32' ? 'eval32' : 'eval64',
@@ -91,6 +107,7 @@ sub new {
     }
     return bless { dir => $dir, oracle => $oracle, evals => \%evals }, $class;
 }
+
 sub take {
     my ( $values, $count ) = @_;
     croak 'short argument record' if $count > @{$values};
@@ -102,12 +119,13 @@ sub thermo {
     my ( $self, $values, $precision ) = @_;
     my @thermo;
     for ( 1 .. shift @{$values} ) {
-        my @species = take( $values, 17 );
+        my @species  = take( $values, 17 );
         my $evaluate = sub { return $self->{evals}{$precision}->call( $_[1], $_[2], @species ); };
         push @thermo, { t_low => $species[0], t_high => $species[2], eval => $evaluate };
     }
     return \@thermo;
 }
+
 sub decode {
     my ( $self, $name, $values, $precision ) = @_;
     my @args;
@@ -116,14 +134,18 @@ sub decode {
         my $value;
         if ( $key eq 'thermo' || $key eq 'system' ) {
             my $thermo = $self->thermo( $values, $precision );
-            $value = $key eq 'thermo' ? $thermo
+            $value
+                = $key eq 'thermo'
+                ? $thermo
                 : { thermo => $thermo, formula => listed($values), b => listed($values) };
         }
         elsif ( $key eq 'options' ) {
             $value = { tol => shift @{$values}, max_iter => int shift @{$values} };
         }
-        elsif ( $slices{$key} && $name ne 'arrhenius_rate'
-            && !( $name eq 'solve_dense' && $key eq 'n' ) ) {
+        elsif ($slices{$key}
+            && $name ne 'arrhenius_rate'
+            && !( $name eq 'solve_dense' && $key eq 'n' ) )
+        {
             my $last = $key eq 'work' || ( $final{$name} // '' ) eq $key;
             $value = $last ? [ take( $values, scalar @{$values} ) ] : listed($values);
         }
@@ -135,16 +157,18 @@ sub decode {
     $args[$_] = int $args[$_] for @{ $table{$name}{integers} };
     return ( \@args, \%arguments );
 }
+
 sub values_of {
     my ( $name, $arguments, $value ) = @_;
     return ( @{ $arguments->{a} }, @{ $arguments->{b} } ) if $name eq 'solve_dense';
-    return @{ $arguments->{b} } if $name eq 'element_totals';
+    return @{ $arguments->{b} }                           if $name eq 'element_totals';
     my $result = $table{$name}{result};
-    my @out = $result eq 'scalar' ? ($value) : map { $value->{$_} } @{ $fields{$result} };
+    my @out    = $result eq 'scalar' ? ($value) : map { $value->{$_} } @{ $fields{$result} };
     push @out, @{ $arguments->{n} }, @{ $arguments->{work} }
         if $result eq 'Equilibrium' || $name eq 'rocket_shifting';
     return @out;
 }
+
 sub compare {
     my ( $self, $record ) = @_;
     my ( $precision, $name, $label, $input, $expected, $status, $detail ) = @{$record};
@@ -152,7 +176,10 @@ sub compare {
     my ( $args, $arguments ) = $self->decode( $name, \@slots, $precision );
     my $call = $table{$name}{calls}[ $precision eq 'f32' ? 1 : 0 ];
     my ( $value, $error );
-    { local $EVAL_ERROR; eval { $value = $call->( @{$args} ); 1; } or $error = $EVAL_ERROR; }
+    {
+        local $EVAL_ERROR;
+        eval { $value = $call->( @{$args} ); 1; } or $error = $EVAL_ERROR;
+    }
     my ( $have_status, $have_detail, $have_bits ) = ( 0, '-', '-' );
     if ($error) {
         croak $error if !ref $error || !$error->isa('Math::RiceMath::Combustion::Error');
@@ -168,10 +195,11 @@ sub compare {
     my $at = "$precision $name $label";
     push @differences, "$at: status $have_status, native $status" if $have_status != $status;
     push @differences, "$at: detail $have_detail, native $detail" if $have_detail ne $detail;
-    push @differences, "$at: bits $have_bits, native $expected" if $have_bits ne $expected;
+    push @differences, "$at: bits $have_bits, native $expected"   if $have_bits ne $expected;
     return @differences;
 }
 1;
+
 =head1 NAME
 
 Replay - Exact-bit fixture replay through the public Perl binding
