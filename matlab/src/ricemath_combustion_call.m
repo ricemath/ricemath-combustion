@@ -2,25 +2,19 @@ function [result, err] = ricemath_combustion_call(name, varargin)
     % RICEMATH_COMBUSTION_CALL Broadcast real inputs and call the MEX gateway.
     % One output throws on a C status; [result, err] returns the status in err.
     % Copyright (c) 2026 Kevin J. Rice
-    err = [];
-    try
-        result = call_gateway(name, varargin);
-    catch caught
-        if ~strncmp(caught.identifier, 'ricemath:combustion:', 20)
-            rethrow(caught);
-        end
-        result = [];
-        err = status_struct(caught.identifier(21:end), caught.message);
+    [result, err] = call_gateway(name, varargin);
+    if ~isempty(err)
+        err.message = error_message(err);
         if nargout < 2
-            error(caught.identifier, '%s', err.message);
+            error(['ricemath:combustion:' err.kind_name], '%s', err.message);
         end
     end
 end
 
-function result = call_gateway(name, args)
+function [result, err] = call_gateway(name, args)
     if numel(args) == 1 && iscell(args{1})
         inputs = args{1};
-        result = ricemath_combustion_mex(name, inputs{:});
+        [result, err] = ricemath_combustion_mex(name, inputs{:});
         return
     end
     shape = 0;
@@ -40,26 +34,31 @@ function result = call_gateway(name, args)
         end
         args{idx} = value;
     end
-    result = ricemath_combustion_mex(name, args{:});
+    [result, err] = ricemath_combustion_mex(name, args{:});
 end
 
-function err = status_struct(kind, message)
-    % Build the caller-visible error: status, kind_name, message and set detail fields.
-    kinds = {'invalid_input', 'out_of_range', 'no_solution', 'no_convergence', ...
-             'singular', 'null_pointer', 'panic', 'unknown_error'};
-    code = find(strcmp(kinds, kind));
-    if isempty(code)
-        code = 8;
+function message = error_message(err)
+    % Match the Rust Display words; C diagnostics remain separate struct fields.
+    field = '';
+    reason = '';
+    if isfield(err, 'field')
+        field = err.field;
     end
-    words = strrep(kind, '_', ' ');
-    if ~strncmp(message, words, numel(words))
-        message = [words ' ' message];
+    if isfield(err, 'reason')
+        reason = err.reason;
     end
-    err = struct('status', code, 'kind_name', kind, 'message', message);
-    split = strfind(message(numel(words) + 2:end), ': ');
-    if ~isempty(split)
-        text = message(numel(words) + 2:end);
-        err.field = text(1:split(1) - 1);
-        err.reason = text(split(1) + 2:end);
+    switch err.kind_name
+        case 'invalid_input'
+            message = ['invalid input ' field ': ' reason];
+        case 'out_of_range'
+            message = [field ' is outside the temperature range of the species data'];
+        case 'no_solution'
+            message = ['no solution: ' reason];
+        case 'no_convergence'
+            message = sprintf('no convergence after %.17g iterations', err.index);
+        case 'singular'
+            message = 'the linear system is singular';
+        otherwise
+            message = [strrep(err.kind_name, '_', ' ') ': ' reason];
     end
 end
