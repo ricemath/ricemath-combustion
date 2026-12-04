@@ -47,7 +47,15 @@ function resolved = canonicalize_file_name_parent(folder)
         if isempty(parent)
             parent = pwd();
         end
-        resolved = fullfile(canonicalize_file_name_parent(parent), [name extension]);
+        resolved_parent = canonicalize_file_name_parent(parent);
+        component = [name extension];
+        if strcmp(component, '..')
+            resolved = fileparts(resolved_parent);
+        elseif strcmp(component, '.')
+            resolved = resolved_parent;
+        else
+            resolved = fullfile(resolved_parent, component);
+        end
     end
 end
 
