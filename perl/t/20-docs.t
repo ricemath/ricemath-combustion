@@ -8,6 +8,7 @@ use English qw(-no_match_vars);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
+use Cwd                        qw(abs_path);
 use Math::RiceMath::Combustion ();
 
 sub contents {
@@ -32,7 +33,7 @@ for my $name (@Math::RiceMath::Combustion::EXPORT_OK) {
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $document =~ / \Q$marker\E \n\n ```text\n (.*?) ^```\n /xmsg;
 ok( defined $expected && length $expected, 'marked output block exists and is nonempty' );
-open my $child, '-|', $^X, '-I' . File::Spec->catdir( $Bin, '..', 'lib' ), $script
+open my $child, '-|', $^X, '-I' . abs_path( File::Spec->catdir( $Bin, '..', 'lib' ) ), $script
     or croak "Cannot run example: $!";
 my @actual = <$child>;
 ok( close($child), 'example exits successfully' );
