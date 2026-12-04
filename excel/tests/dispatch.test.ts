@@ -68,7 +68,7 @@ await test("Given an error factory, when mapped, then codes and diagnostics surv
     STATUS.NO_SOLUTION,
     STATUS.SINGULAR,
   ]) {
-    const code = status <= STATUS.OUT_OF_RANGE ? "#NUM!" : "#VALUE!";
+    const code = status <= STATUS.NO_SOLUTION ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): unknown =>
         call((): never => {
@@ -78,7 +78,9 @@ await test("Given an error factory, when mapped, then codes and diagnostics surv
               ? "invalid_input"
               : status === STATUS.OUT_OF_RANGE
                 ? "out_of_range"
-                : "failure",
+                : status === STATUS.NO_SOLUTION
+                  ? "no_solution"
+                  : "failure",
             "t",
             "reason",
           );
