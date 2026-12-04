@@ -3,6 +3,9 @@
 #include "ricemath_combustion.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 static int failures;
 static unsigned registrations[4];
 static int frees;
@@ -32,32 +35,32 @@ static XLOPER12 range(XLOPER12 *v, int rows, int columns) {
     XLOPER12 out = {.xltype = xltypeMulti}; out.val.array.lparray = v; out.val.array.rows = rows; out.val.array.columns = columns; return out;
 }
 static void number(XLOPER12 *v, double x) { v->xltype = xltypeNum; v->val.num = x; }
-static void same(const XLOPER12 *v, double x) { check(v->xltype == xltypeNum && memcmp(&v->val.num, &x, sizeof x) == 0); }
+static void same(const XLOPER12 *v, double x) { uint64_t actual = 0; uint64_t expected_bits = 0; (void)memcpy(&actual, &v->val.num, sizeof actual); (void)memcpy(&expected_bits, &x, sizeof expected_bits); check(v->xltype == xltypeNum && actual == expected_bits); }
 static void invalid(const XLOPER12 *v) { check(v->xltype == xltypeErr && v->val.err == xlerrNum); }
 static double constant_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)t; return kind == 0 ? 3.5 : 0; }
 static FARPROC symbol(HMODULE dll, const char *name) { FARPROC p = GetProcAddress(dll, name); check(p != NULL); return p; }
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; } HMODULE dll = LoadLibraryA(argv[1]); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    int (WINAPI *open_addin)(void); FARPROC p = symbol(dll, "xlAutoOpen"); (void)memcpy(&open_addin, &p, sizeof p); check(open_addin() == 1);
+    if (argc < 2) { return 1; } WCHAR path[1024]; if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
+    int (WINAPI *open_addin)(void); FARPROC p = symbol(dll, "xlAutoOpen"); (void)memcpy((void *)&open_addin, (const void *)&p, sizeof p); check(open_addin() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
-    XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy(&length, &p, sizeof p);
+    XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
     size_t len = 0; check(rm_combustion_equilibrium_work_len(1, 1, &len, NULL) == 0); same(length(1, 1), (double)len); invalid(length(-1, 1)); invalid(length(1.5, 1));
     XLOPER12 cells[20] = {0}; for (size_t i = 0; i < 20; ++i) { number(&cells[i], 0); }
-    number(&cells[0], 2); number(&cells[1], 6); XLOPER12 a = range(cells, 1, 1), b = range(cells + 1, 1, 1);
-    XLOPER12 *(WINAPI *solve)(double, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_solve_dense"); (void)memcpy(&solve, &p, sizeof p);
-    double matrix = 2, rhs = 6; check(rm_combustion_solve_dense(1, &matrix, 1, &rhs, 1, NULL) == 0); const XLOPER12 *r = solve(1, &a, &b); check(r->xltype == xltypeMulti); same(r->val.array.lparray, matrix); same(r->val.array.lparray + 1, rhs); invalid(solve(-1, &a, &b));
+    number(&cells[0], 2); number(&cells[1], 6); XLOPER12 a = range(cells, 1, 1); XLOPER12 b = range(cells + 1, 1, 1);
+    XLOPER12 *(WINAPI *solve)(double, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_solve_dense"); (void)memcpy((void *)&solve, (const void *)&p, sizeof p);
+    double matrix = 2; double rhs = 6; check(rm_combustion_solve_dense(1, &matrix, 1, &rhs, 1, NULL) == 0); const XLOPER12 *r = solve(1, &a, &b); check(r->xltype == xltypeMulti); same(r->val.array.lparray, matrix); same(r->val.array.lparray + 1, rhs); invalid(solve(-1, &a, &b));
     number(&cells[0], 200); number(&cells[1], 1000); number(&cells[2], 6000); number(&cells[3], 3.5); number(&cells[10], 3.5);
     XLOPER12 thermo = range(cells, 1, 17); XLOPER12 mole; number(&mole, 1); XLOPER12 n = range(&mole, 1, 1);
-    XLOPER12 *(WINAPI *cp)(XLOPER12 *, XLOPER12 *, double); p = symbol(dll, "xll_mixture_cp_r"); (void)memcpy(&cp, &p, sizeof p);
-    RmCombustionThermo sp = {NULL, 200, 6000, constant_thermo}; double moles = 1, value = 0; check(rm_combustion_mixture_cp_r(&sp, 1, &moles, 1, 300, &value, NULL) == 0); same(cp(&thermo, &n, 300), value); invalid(cp(&thermo, &n, -1));
+    XLOPER12 *(WINAPI *cp)(XLOPER12 *, XLOPER12 *, double); p = symbol(dll, "xll_mixture_cp_r"); (void)memcpy((void *)&cp, (const void *)&p, sizeof p);
+    RmCombustionThermo sp = {NULL, 200, 6000, constant_thermo}; double moles = 1; double value = 0; check(rm_combustion_mixture_cp_r(&sp, 1, &moles, 1, 300, &value, NULL) == 0); same(cp(&thermo, &n, 300), value); invalid(cp(&thermo, &n, -1));
     XLOPER12 syscells[36] = {0}; for (size_t i = 0; i < 36; ++i) { number(&syscells[i], 0); } number(syscells, 1); (void)memcpy(syscells + 18, cells, 17 * sizeof *cells); number(syscells + 35, 1);
-    XLOPER12 system = range(syscells, 2, 18), optcells[2]; number(optcells, 1e-8); number(optcells + 1, 200); XLOPER12 options = range(optcells, 1, 2);
+    XLOPER12 system = range(syscells, 2, 18); XLOPER12 optcells[2]; number(optcells, 1e-8); number(optcells + 1, 200); XLOPER12 options = range(optcells, 1, 2);
     XLOPER12 wcells[8]; for (size_t i = 0; i < 8; ++i) { number(wcells + i, 0); } XLOPER12 work = range(wcells, 1, 8);
-    XLOPER12 *(WINAPI *eq)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_equilibrium_tp"); (void)memcpy(&eq, &p, sizeof p);
-    /* At t=1 the constant-cp NASA7 species has g/(Rt)=cp/R. */
-    sp.t_low = 1; number(syscells + 18, 1); number(syscells + 19, 1); RmCombustionSystem sys = {&sp, 1, &moles, 1, &moles, 1}; RmCombustionOptions opts = {1e-8, 200}; RmCombustionEquilibrium state; double w[8] = {0};
+    XLOPER12 *(WINAPI *eq)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_equilibrium_tp"); (void)memcpy((void *)&eq, (const void *)&p, sizeof p);
+    /* At t=1 the zero NASA7 coefficients give an exactly zero Gibbs value. */
+    sp.t_low = 1; number(syscells + 18, 1); number(syscells + 19, 2); RmCombustionSystem sys = {&sp, 1, &moles, 1, &moles, 1}; RmCombustionOptions opts = {1e-8, 200}; RmCombustionEquilibrium state; double w[8] = {0};
     /* Use zero coefficients for an exactly zero Gibbs callback in both routes. */
     number(syscells + 21, 0); number(syscells + 28, 0); check(rm_combustion_equilibrium_tp(sys, 1, 1, opts, &moles, 1, w, 8, &state, NULL) == 0);
     r = eq(&system, 1, 1, &options, &n, &work); check(r->xltype == xltypeMulti); same(r->val.array.lparray, state.t); same(r->val.array.lparray + 1, state.n_total); same(r->val.array.lparray + 2, (double)state.iterations); same(r->val.array.lparray + 3, moles); for (size_t i = 0; i < 8; ++i) { same(r->val.array.lparray + 4 + i, w[i]); } invalid(eq(&system, -1, 1, &options, &n, &work));
-    check(frees > 1); int (WINAPI *close_addin)(void); p = symbol(dll, "xlAutoClose"); (void)memcpy(&close_addin, &p, sizeof p); check(close_addin() == 1); check(FreeLibrary(dll) != 0); (void)printf("XLL: 4 registrations, 4 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
+    check(frees > 1); int (WINAPI *close_addin)(void); p = symbol(dll, "xlAutoClose"); (void)memcpy((void *)&close_addin, (const void *)&p, sizeof p); check(close_addin() == 1); check(FreeLibrary(dll) != 0); (void)printf("XLL: 4 registrations, 4 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
 }
