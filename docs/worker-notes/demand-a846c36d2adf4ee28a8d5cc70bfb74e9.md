@@ -17,3 +17,4 @@ Scope review: only six Excel files, the gate block, the AGENTS item and required
 First full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in target/gate-cache; no existing gate step changed.
 Full gate rerun remains active with the writable cache; awaiting the final result.
 Full gate rerun remains active with the writable cache; awaiting the final result.
+Full gate rerun remains active with the writable cache; awaiting the final result.
