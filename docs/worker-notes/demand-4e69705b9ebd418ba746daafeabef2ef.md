@@ -12,3 +12,5 @@ Excel gate timings: functions JSON 0.000 s (deferred), TypeScript 10.608 s, esli
 A digest comparison confirms real Excel gate steps changed no Excel files. Full gate remains in the existing no_std checks.
 Final source review finds only prettier formatting changes in the three existing Excel files; the implementation and gate already match the packet.
 Standard Rust and C tests passed; full gate continues through no_std and remaining integrations.
+The no_std tests, documentation checks and microcontroller build passed; the full gate has reached Go bindings.
+Full gate stopped at staticcheck because its default cache is outside writable roots. I will rerun with XDG_CACHE_HOME under /tmp.
