@@ -16,3 +16,4 @@ Go staticcheck and golangci-lint report zero issues; Go race tests and benchmark
 Go cross-platform builds and C smoke/example checks passed; gate is running the language binding replays. No source changes were needed for the cache workaround.
 Python package tests passed (2248); gate reported existing Ruff findings in unchanged python/tests/test_threads.py but continued. Perl checks are running before MATLAB; keep protected paths unchanged.
 Perl tests and every MATLAB lint/build/test gate step passed, including both new tests. Existing replay summary reports 28 functions skipped; checking that wording before final handoff. Excel/XLL gate steps remain.
+Corrected Bits documentation to match existing replay coverage: 813/2196 records, 28 slice functions skipped. This pre-existing coverage gap is documented without editing protected tests. Excel tests passed; XLL checks remain.
