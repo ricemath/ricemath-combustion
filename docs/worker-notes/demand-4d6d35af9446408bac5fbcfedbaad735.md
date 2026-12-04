@@ -10,3 +10,4 @@ Excel lint, formatting, metadata freshness, and manifest checks are being checke
 Excel eslint and prettier passed, metadata freshness and manifest validation passed. Full gate has passed core lint and is running the Rust suite; the final scope is the five named files, generated metadata, and required worker notes.
 The complete Rust workspace tests and doctests passed; the gate is continuing through no_std and binding checks.
 No source changes remain planned; waiting for the full gate to reach binding and Excel checks.
+Gate stopped at Go staticcheck because its default cache directory is read-only; rerunning unchanged gate with XDG_CACHE_HOME under target.
