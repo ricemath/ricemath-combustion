@@ -24,10 +24,8 @@ const layouts: Record<string, string> = Object.fromEntries(
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
 );
-await test("Given the requested bindings, when exported, then all 22 functions exist", (): void => {
-  assert.deepEqual(Object.keys(functions).sort(), Object.keys(layouts).sort());
-});
 await test("Given fixtures, when replayed, then bits and errors match", async (): Promise<void> => {
+  assert.deepEqual(Object.keys(functions).sort(), Object.keys(layouts).sort());
   const path = process.env.RICEMATH_COMBUSTION_RESULTS;
   assert.ok(path, "RICEMATH_COMBUSTION_RESULTS must name native fixture results");
   const wasm = process.env.RICEMATH_COMBUSTION_WASM;
@@ -60,9 +58,7 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
     seen.add(name);
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  console.log(
-    `Excel replay: ${String(replayed)} f64 lines: equal bits or mapped errors; ${String(unbound)} unbound lines`,
-  );
+  console.log(`Excel replay: ${String(replayed)} f64; ${String(unbound)} unbound lines`);
 });
 await test("Given tables, when parsed, then comments and none work", async (): Promise<void> => {
   assert.deepEqual(slots("-"), []);
