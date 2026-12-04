@@ -2,6 +2,7 @@
 #include <libloaderapi.h>
 #include <minwindef.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdio.h>
 #include <string.h>
 /* Separate translation unit linked with the console harness. */
