@@ -15,3 +15,4 @@ Standard Rust and C tests passed; full gate continues through no_std and remaini
 The no_std tests, documentation checks and microcontroller build passed; the full gate has reached Go bindings.
 Full gate stopped at staticcheck because its default cache is outside writable roots. I will rerun with XDG_CACHE_HOME under /tmp.
 The rerun uses a writable temporary cache and has passed the fixture, formatting, lint and initial Rust checks again.
+The writable-cache rerun continues through the existing full test matrix; no additional source defects have appeared.
