@@ -74,8 +74,8 @@ def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]
               if not n.endswith("_len") and n not in {"*out", "*work"}]
     if name == "element_totals":
         inputs[-1] = ("size_t", "b_len")
-    lines = [f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow, "
-             "RmCombustionErrorDetail *detail) {"]
+    lines = [(f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow, "
+             "RmCombustionErrorDetail *detail) {")]
     for narrow in (True, False):
         suffix, scalar = ("_f32", "float") if narrow else ("", "double")
         lines.append("    if (narrow) {" if narrow else "    else {")
