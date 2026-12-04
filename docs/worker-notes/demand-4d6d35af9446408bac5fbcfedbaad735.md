@@ -13,3 +13,4 @@ No source changes remain planned; waiting for the full gate to reach binding and
 Gate stopped at Go staticcheck because its default cache directory is read-only; rerunning unchanged gate with XDG_CACHE_HOME under target.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
 The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
+The gate rerun is continuing with a writable workspace cache; waiting for all checks to finish.
