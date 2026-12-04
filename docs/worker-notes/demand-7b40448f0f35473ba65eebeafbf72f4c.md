@@ -2,3 +2,4 @@ This attempt addresses the author line-budget finding only.
 Inspect the existing MATLAB package and documentation tests, then reduce duplication.
 Preserve the documented behavior and verify the focused tests and project gate.
 - 2026-12-04T15:04:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-7b40448f0f35473ba65eebeafbf72f4c.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+The reported total includes the guide; shortened prose while preserving the API table, example, output and test coverage.
