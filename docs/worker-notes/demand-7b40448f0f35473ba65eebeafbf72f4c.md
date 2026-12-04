@@ -13,3 +13,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Gate retry is passing the standard and no_std Rust suites with a temporary cache; waiting for the cross-language checks. No implementation changes are pending.
 Gate retry reached Go lint after passing Rust standard/no_std, documentation, and microcontroller checks. Temporary cache avoids the original read-only-cache error.
 Go staticcheck and golangci-lint report zero issues; Go race tests and benchmarks passed. Cross-platform Go builds are running before the binding checks.
+Go cross-platform builds and C smoke/example checks passed; gate is running the language binding replays. No source changes were needed for the cache workaround.
