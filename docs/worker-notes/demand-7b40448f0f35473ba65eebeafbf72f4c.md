@@ -12,3 +12,4 @@ The gate retry is still running; no new source changes are needed, and the docum
 The gate passed MATLAB and Excel checks, then Wine could not create its server under the read-only runtime directory. Retrying with XDG_RUNTIME_DIR under /tmp.
 Final gate retry is running with temporary cache and runtime directories; no tracked configuration was changed.
 Final gate retry passed Go checks and reached WebAssembly validation. All requested files are complete and remain below 400 lines together.
+The final gate is progressing through language binding tests; no new failure has appeared.
