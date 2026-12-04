@@ -7,3 +7,4 @@ Focused Octave documentation and package tests passed; retained all API rows and
 Shortened explanatory prose only; all callable API rows and checked blocks remain. Full gate is still running.
 The task files now total 372 lines (379 including current notes). Focused tests pass. Gate stopped at a read-only staticcheck cache; retrying with writable temporary caches.
 README comparison against its task parent confirms exactly one MATLAB bullet; the earlier Excel bullet belongs to another change. Full MATLAB replay is running while the gate retries.
+All MATLAB tests passed, including replay (813 records, zero differences; 28 pre-existing skipped functions). The full gate reached Go lint with writable caches.
