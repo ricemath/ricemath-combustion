@@ -13,3 +13,4 @@ The first gate run hit a read-only staticcheck cache outside the checkout. Resta
 - 2026-12-04T05:57:26Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/worker-notes/demand-eb14d9fee0b740eeaa6be44b38f90fae.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
 Completed the compact adapters and replay decoder; final replay and both TypeScript checks are running again. All functional changes remain in the three named Excel files, with this mandatory progress record as the only other change.
 The final check caught a tuple-adapter call mismatch introduced during compacting; fixed all three equilibrium call sites immediately and reran the Excel suite and TypeScript checks.
+Adjusted the replay error regex to account for Node assert.throws matching Error.toString(), and reran the focused checks. The gate now reaches Go static analysis with writable caches.
