@@ -45,7 +45,7 @@ my %final = (
 );
 
 sub function_names { return keys %table; }
-sub bits_of        { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0]; }
+sub bits_of        { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
 
 sub slots_of {
     my ($text) = @_;
@@ -53,24 +53,25 @@ sub slots_of {
     croak 'invalid hex slots' if $text !~ /\A[0-9a-f]{16}(?:,[0-9a-f]{16})*\z/xms;
     return map { unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H*', $_ } split /,/xms, $text;
 }
-sub single { return unpack 'f<', pack 'L<', unpack 'L<', pack 'f<', $_[0]; }
+sub single { my ($value) = @_; return unpack 'f<', pack 'L<', unpack 'L<', pack 'f<', $value; }
 
 sub read_lines {
     my ($path) = @_;
     open my $file, '<', $path;
+    my @lines = <$file>;
+    close $file;
     my ( @records, $end );
-    while ( my $line = <$file> ) {
+    for my $line (@lines) {
         chomp $line;
         next                     if $line eq '';
         croak 'record after END' if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) { $end = 0 + $1; next; }
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) { $end = 0 + $1; next; }
         my @parts = split /\t/xms, $line, -1;
         croak "bad replay line: $line"      if @parts != 8 || shift @parts ne 'R';
         croak 'unknown precision'           if $parts[0] ne 'f64' && $parts[0] ne 'f32';
         croak "unknown function: $parts[1]" if !exists $table{ $parts[1] };
         push @records, \@parts;
     }
-    close $file;
     croak 'missing END' if !defined $end;
     return ( \@records, $end );
 }
@@ -121,7 +122,7 @@ sub thermo {
     for ( 1 .. shift @{$values} ) {
         my @species  = take( $values, 17 );
         my $evaluate = sub { return $self->{evals}{$precision}->call( $_[1], $_[2], @species ); };
-        push @thermo, { t_low => $species[0], t_high => $species[2], eval => $evaluate };
+        push @thermo, { t_low => $species[0], t_high => $species[2], 'eval' => $evaluate };
     }
     return \@thermo;
 }
@@ -146,8 +147,8 @@ sub decode {
             && $name ne 'arrhenius_rate'
             && !( $name eq 'solve_dense' && $key eq 'n' ) )
         {
-            my $last = $key eq 'work' || ( $final{$name} // '' ) eq $key;
-            $value = $last ? [ take( $values, scalar @{$values} ) ] : listed($values);
+            my $final_slice = $key eq 'work' || ( $final{$name} // '' ) eq $key;
+            $value = $final_slice ? [ take( $values, scalar @{$values} ) ] : listed($values);
         }
         else { $value = shift @{$values}; }
         $arguments{$key} = $value;
@@ -170,14 +171,14 @@ sub values_of {
 }
 
 sub compare {
-    my ( $self, $record ) = @_;
-    my ( $precision, $name, $label, $input, $expected, $status, $detail ) = @{$record};
+    my ( $self, $row ) = @_;
+    my ( $precision, $name, $label, $input, $expected, $status, $detail ) = @{$row};
     my @slots = slots_of($input);
     my ( $args, $arguments ) = $self->decode( $name, \@slots, $precision );
     my $call = $table{$name}{calls}[ $precision eq 'f32' ? 1 : 0 ];
     my ( $value, $error );
     {
-        local $EVAL_ERROR;
+        local $EVAL_ERROR = q{};
         eval { $value = $call->( @{$args} ); 1; } or $error = $EVAL_ERROR;
     }
     my ( $have_status, $have_detail, $have_bits ) = ( 0, '-', '-' );
