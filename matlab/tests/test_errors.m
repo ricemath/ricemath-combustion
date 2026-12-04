@@ -27,8 +27,8 @@ function test_errors()
     assert(err.status, 257);
     assert(err.field, 'gamma');
     assert(err.reason, 'must be finite and above the lower bound');
-    assert(err.expected_value, 1);
-    assert(err.found_value, 1);
+    assert(~isfield(err, 'expected_value'));
+    assert(~isfield(err, 'found_value'));
     assert(~isfield(err, 'index'));
     assert(err.message, 'invalid input gamma: must be finite and above the lower bound');
     [~, err] = cases{2}();
@@ -37,8 +37,9 @@ function test_errors()
     assert(err.index, uint64(1));
     assert(err.message, 'no convergence after 1 iterations');
     [~, err] = ricemath.combustion.solve_dense(2, [1, 2], [1, 2]);
-    assert(err.expected, uint64(4));
-    assert(err.found, uint64(2));
+    assert(err.field, 'a');
+    assert(~isfield(err, 'expected'));
+    assert(~isfield(err, 'found'));
     [value, err] = ricemath.combustion.pressure_ratio_from_mach(1.4, 2);
     assert(isempty(err));
     assert(value, ricemath.combustion.pressure_ratio_from_mach(1.4, 2));

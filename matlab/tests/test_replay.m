@@ -16,8 +16,8 @@ function test_replay()
         fields = strsplit(lines{idx}, "\t", 'CollapseDelimiters', false);
         if isempty(lines{idx})
             continue
-        elseif strcmp(fields{1}, 'END')
-            ended = str2double(fields{2});
+        elseif strncmp(lines{idx}, 'END ', 4)
+            ended = str2double(lines{idx}(5:end));
             continue
         elseif numel(fields) ~= 8 || ~strcmp(fields{1}, 'R')
             diffs{end + 1} = sprintf('line %d: bad line', idx); %#ok<AGROW>
