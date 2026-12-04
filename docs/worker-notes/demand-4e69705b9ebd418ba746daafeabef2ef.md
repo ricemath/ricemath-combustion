@@ -6,3 +6,5 @@ CodeGraph reports an empty checkout index, so I am reading the named source file
 Formatted the three failing files. Initial dispatch run fails because the wasm artifact is not built yet; building it offline.
 All five Node dispatch tests pass (186 ms total); all four Excel functions match the wasm f64 outputs.
 The full gate is running; focused strict TypeScript, eslint, and prettier checks are also running.
+Strict TypeScript, eslint and prettier pass. Missing-tool simulation ends GATE GREEN and changes no Excel files.
+Three malformed eslint-disable comments fail with file and line; a named rule with a reason passes.
