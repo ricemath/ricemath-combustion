@@ -64,9 +64,12 @@ for (const [name, layout] of Object.entries(layouts)) {
     assert.ok(fn, `missing custom function ${name}`);
     const member = Object.keys(wasm.f64).find((key): boolean => normalize(key) === normalize(name));
     assert.ok(member, `missing wrapper member ${name}`);
-    const wrapper = (wasm.f64 as unknown as Record<string, (...args: unknown[]) => unknown>)[
-      member
-    ];
+    const wrapper = (
+      wasm.f64 as unknown as Record<
+        string,
+        (...args: unknown[]) => number | Record<string, number | readonly number[]>
+      >
+    )[member];
     assert.ok(wrapper);
     const seen = new Set<string>();
     for (const row of rows.filter((row): boolean => row[2] === name && row[6] === "0")) {
@@ -75,10 +78,10 @@ for (const [name, layout] of Object.entries(layouts)) {
       const args: unknown[] = ranges(slots(record), layout);
       const direct = wrapperArgs(args as Argument[], layout);
       if (name === "mach_from_area_ratio") args[2] = direct[2] = args[2] !== 0;
-      const expected = wrapper(...direct);
-      const values =
-        typeof expected === "number" ? [expected] : Object.values(expected as object).flat();
-      const actual = fn(...args);
+      const expected: number | Record<string, number | readonly number[]> = wrapper(...direct);
+      const values: number[] =
+        typeof expected === "number" ? [expected] : Object.values(expected).flat();
+      const actual: Argument = fn(...args);
       assert.deepEqual(
         (typeof actual === "number" ? [actual] : actual.flat()).map(bits),
         values.map(bits),
