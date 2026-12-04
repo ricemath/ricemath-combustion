@@ -6,3 +6,4 @@ Confirmed all 18 methods exist in the wasm wrapper; replay will decode native AB
 Wrote replay tests and decoder first; verified missing results environment fails explicitly while all fixture tables parse. Building native results and wasm for the pre-implementation binding failure.
 The replay tests fail explicitly without the required results environment; native fixture generation is running before implementation so the missing-binding failure can be observed.
 Observed the expected missing-mixture_h_r failure before implementation. Added all 18 functions; seven Excel Node tests pass, replaying 635 f64 lines and reporting 470 unbound lines. Full gate started.
+Focused replay passes in under one second per test; production TypeScript check is being verified. This host lacks the configured JavaScript lint/format tool directory, so checking available local tools while the full gate continues.
