@@ -23,3 +23,5 @@ Clang AST identifies size_t as declared by MinGW corecrt.h. Added that direct pl
 19:08:27 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
 19:08:46 UTC: Focused XLL clang-tidy passed; final full gate is checking the three direct-header changes with a writable temporary cache.
 Final gate passed all checks through XLL build, clang-tidy, and cppcheck; Wine harness could not create its socket under read-only /run/user. Retry with a task-owned XDG_RUNTIME_DIR, preserving all checks.
+Stopped with three direct corecrt.h includes as the only source changes. The original Windows target requirement passes, all 69 prerequisite/release tests pass, and the full gate passes through XLL compilation and lint.
+Final validation limit: XLL UDF harness under Wine cannot start because wineserver writes /run/user/1001/wine on a read-only filesystem; temporary runtime environment overrides did not change that path. GATE GREEN was not reached. No checks were weakened and no external paths were changed.
