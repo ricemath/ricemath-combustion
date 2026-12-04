@@ -271,3 +271,38 @@ test("CI runs setup, prerequisite tests and the gate on push and pull request", 
   assert.equal(checkPins(workflow).status, 0);
   assert.equal([...workflow.matchAll(/uses:/g)].length, 4);
 });
+
+for (const [name, before, after] of [
+  ["cff-version", "cff-version: 1.2.0", "cff-version: 1.1.0"],
+  ["title", 'title: "ricemath-combustion"', 'title: "other"'],
+  ["license", 'license: "MIT OR Apache-2.0"', 'license: "other"'],
+])
+  test(`CITATION.cff rejects incorrect ${name}`, () => {
+    const result = checkRelease((root) => {
+      writeFileSync(join(root, "CITATION.cff"), citation.replace(before, after));
+    });
+    assert.equal(result.status, 1, result.stderr);
+  });
+
+test(".zenodo.json rejects invalid JSON", () => {
+  const result = checkRelease((root) => writeFileSync(join(root, ".zenodo.json"), "{"));
+  assert.equal(result.status, 1, result.stderr);
+});
+
+test("CI setup has valid shell syntax and installs every prerequisite", () => {
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const syntax = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8", timeout: 5000 });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  for (const target of targets) assert.ok(setup.includes(target), target);
+  for (const dependency of [
+    "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
+    "libffi-platypus-perl", "liboctave-dev", "libperl-critic-perl", "libtest2-suite-perl",
+    "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
+    "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
+    "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
+    "typescript-eslint@",
+  ]) assert.ok(setup.includes(dependency), dependency);
+  assert.match(setup, /^cargo fetch --locked$/m);
+  for (const match of gate.matchAll(/--manifest-path ([^\s]+)/g))
+    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`), match[1]);
+});
