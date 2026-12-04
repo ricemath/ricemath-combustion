@@ -1,11 +1,13 @@
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
+#include <corecrt.h>
+#include <libloaderapi.h>
 #include <math.h>
 #include <float.h>
+#include <minwindef.h>
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 #define CAPACITY 32768
 #define SPECIES 1024
 static Excel12vFn excel;
