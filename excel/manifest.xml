@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
-  <Id>96ba7510-fbd2-476e-b1cf-3ee6cdd27802</Id>
-  <Version>0.1.0.0</Version>
-  <ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ricemath combustion"/>
+  <Id>96ba7510-fbd2-476e-b1cf-3ee6cdd27802</Id><Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale><DisplayName DefaultValue="ricemath combustion"/>
   <Description DefaultValue="Ideal gas thermochemistry with caller supplied coefficients."/>
   <Hosts><Host Name="Workbook"/></Hosts>
   <Requirements><Sets DefaultMinVersion="1.1"><Set Name="CustomFunctionsRuntime"/><Set Name="SharedRuntime"/></Sets></Requirements>
@@ -23,11 +20,9 @@
       </ExtensionPoint></AllFormFactors>
     </Host></Hosts>
     <Resources>
-      <bt:Urls>
-        <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
+      <bt:Urls><bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
         <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
-        <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json"/>
-      </bt:Urls>
+        <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json"/></bt:Urls>
       <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="COMBUSTION"/></bt:ShortStrings>
     </Resources>
   </VersionOverrides>
