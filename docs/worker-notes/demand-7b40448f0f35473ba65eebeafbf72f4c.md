@@ -6,3 +6,4 @@ The reported total includes the guide; shortened prose while preserving the API 
 Focused Octave documentation and package tests passed; retained all API rows and example text. Checking the complete gate next.
 Shortened explanatory prose only; all callable API rows and checked blocks remain. Full gate is still running.
 The task files now total 372 lines (379 including current notes). Focused tests pass. Gate stopped at a read-only staticcheck cache; retrying with writable temporary caches.
+README comparison against its task parent confirms exactly one MATLAB bullet; the earlier Excel bullet belongs to another change. Full MATLAB replay is running while the gate retries.
