@@ -15,3 +15,4 @@ The gate dependency probe skips prove on this installation, so I generated nativ
 The full Perl suite passes: 6 files, 1164 assertions, 6 seconds. Both new tests pass and temporary dist builds leave no checkout files. The rerun passed staticcheck and golangci-lint using the writable cache.
 Go lint and race tests passed; cross-platform builds are running. No code changes remain; waiting for the unchanged gate to reach its final GATE GREEN line.
 Cross builds and C checks passed. The gate reports existing Python lint findings but continues under its declared control flow; Python tests are running. No protected files were changed.
+The gate passed 2248 Python tests, then failed because the launcher find shim truncates NUL-delimited output into a nonexistent filename. Confirmed with mapfile; rerunning with /usr/bin first in PATH and a writable XDG cache, without changing the gate.
