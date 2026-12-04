@@ -85,7 +85,7 @@ static double eval_thermo(void *ctx, int32_t kind, double t) {
     mxArray *trap = mexCallMATLABWithTrap(1, &out, 3, rhs, "feval");
     c->failed = trap != NULL || out == NULL || (!mxIsDouble(out) && !mxIsSingle(out)) ||
                 mxIsComplex(out) || mxGetNumberOfElements(out) != 1;
-    const double value = c->failed ? NAN : mxGetScalar(out);
+    const double value = c->failed ? (double)NAN : mxGetScalar(out);
     for (int i = 0; i < 3; ++i) { mxDestroyArray(rhs[i]); }
     if (out != NULL) { mxDestroyArray(out); }
     if (trap != NULL) { mxDestroyArray(trap); }
