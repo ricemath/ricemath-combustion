@@ -1,5 +1,8 @@
 #ifndef RICEMATH_XLL_DOCS_C
 #define RICEMATH_XLL_DOCS_C
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 /* Included by the harness because the gate builds one translation unit. */
 #define DOC_LINES 4
 #define DOC_WIDTH 160
