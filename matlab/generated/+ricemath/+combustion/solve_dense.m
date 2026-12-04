@@ -1,4 +1,4 @@
-function result = solve_dense(n, a, b)
+function [result, err] = solve_dense(n, a, b)
 % SOLVE_DENSE Solves a dimensionless dense system in place; b receives the solution.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = solve_dense(n, a, b)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('solve_dense', {n, a, b});
+[result, err] = ricemath_combustion_call('solve_dense', {n, a, b});
 end

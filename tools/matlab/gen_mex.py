@@ -127,7 +127,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             inputs, usage, adapter = slice_binding(name, args, structs)
             table.extend(adapter)
             entries.append(f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},')
-            help_lines = [f"function result = {name}({usage})", f"% {name.upper()} {description}",
+            help_lines = [f"function [result, err] = {name}({usage})", f"% {name.upper()} {description}",
                           "% Slice inputs: real vectors in C row order; single selects f32.",
                           "% Thermo: struct array with t_low, t_high, eval(kind, t).",
                           "% System: struct with thermo, formula, b; options: tol, max_iter.",
@@ -135,7 +135,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                           "% Dense solve returns b; element_totals takes an output count b_len.",
                           "% Buffers return as columns; other outputs retain C field names.",
                           "% Errors: ricemath:combustion:<C kind name>.", f"% {COPYRIGHT}",
-                          f"result = ricemath_combustion_call('{name}', {{{usage}}});", "end", ""]
+                          f"[result, err] = ricemath_combustion_call('{name}', {{{usage}}});", "end", ""]
             files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
             continue
         fields = structs.get(output[0], [])
@@ -163,7 +163,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         entries.append(f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
                        f'{{{fields_c}}}, call_{name}, NULL}},')
         usage = ", ".join(arg for _, arg in inputs)
-        help_lines = [f"function result = {name}({usage})", f"% {name.upper()} {description}",
+        help_lines = [f"function [result, err] = {name}({usage})", f"% {name.upper()} {description}",
                       f"% Usage: result = ricemath.combustion.{name}({usage})",
                       "% Inputs: real arrays; singleton dimensions broadcast; single selects f32."]
         units = {"r_specific": "J/(kg K)", "t_c": "K", "t": "K", "ea_r": "K",
@@ -171,9 +171,9 @@ def generate() -> tuple[dict[str, str], list[str]]:
         help_lines.extend(f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
                           for typ, arg in inputs)
         help_lines.extend([f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
-                           "% Errors: ricemath:combustion:<C kind name>; C detail text.",
+                           "% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.",
                            f"% {COPYRIGHT}",
-                           f"result = ricemath_combustion_call('{name}', {usage});", "end", ""])
+                           f"[result, err] = ricemath_combustion_call('{name}', {usage});", "end", ""])
         files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
     table.extend(["static const Binding bindings[] = {", *entries, "};", ""])
     files["ricemath_combustion_mex_table.h"] = "\n".join(table)

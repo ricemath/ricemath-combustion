@@ -1,4 +1,4 @@
-function result = flame_temperature_uv(thermo, reactants, t_reactants, products)
+function [result, err] = flame_temperature_uv(thermo, reactants, t_reactants, products)
 % FLAME_TEMPERATURE_UV Adiabatic flame temperature at constant volume.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = flame_temperature_uv(thermo, reactants, t_reactants, products)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('flame_temperature_uv', {thermo, reactants, t_reactants, products});
+[result, err] = ricemath_combustion_call('flame_temperature_uv', {thermo, reactants, t_reactants, products});
 end

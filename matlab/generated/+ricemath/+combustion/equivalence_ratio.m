@@ -1,4 +1,4 @@
-function result = equivalence_ratio(valence, fuel, oxidizer, ratio)
+function [result, err] = equivalence_ratio(valence, fuel, oxidizer, ratio)
 % EQUIVALENCE_RATIO Equivalence ratio of a fuel and oxidizer mixture.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = equivalence_ratio(valence, fuel, oxidizer, ratio)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('equivalence_ratio', {valence, fuel, oxidizer, ratio});
+[result, err] = ricemath_combustion_call('equivalence_ratio', {valence, fuel, oxidizer, ratio});
 end

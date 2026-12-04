@@ -1,4 +1,4 @@
-function result = temperature_from_enthalpy(thermo, n, h_r)
+function [result, err] = temperature_from_enthalpy(thermo, n, h_r)
 % TEMPERATURE_FROM_ENTHALPY Temperature at fixed mixture enthalpy.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = temperature_from_enthalpy(thermo, n, h_r)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('temperature_from_enthalpy', {thermo, n, h_r});
+[result, err] = ricemath_combustion_call('temperature_from_enthalpy', {thermo, n, h_r});
 end

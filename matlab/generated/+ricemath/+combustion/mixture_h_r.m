@@ -1,4 +1,4 @@
-function result = mixture_h_r(thermo, n, t)
+function [result, err] = mixture_h_r(thermo, n, t)
 % MIXTURE_H_R Mixture enthalpy divided by R.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = mixture_h_r(thermo, n, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('mixture_h_r', {thermo, n, t});
+[result, err] = ricemath_combustion_call('mixture_h_r', {thermo, n, t});
 end

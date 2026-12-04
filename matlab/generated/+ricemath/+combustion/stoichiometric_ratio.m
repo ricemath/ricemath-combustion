@@ -1,4 +1,4 @@
-function result = stoichiometric_ratio(valence, fuel, oxidizer)
+function [result, err] = stoichiometric_ratio(valence, fuel, oxidizer)
 % STOICHIOMETRIC_RATIO Stoichiometric fuel-to-oxidizer ratio.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = stoichiometric_ratio(valence, fuel, oxidizer)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('stoichiometric_ratio', {valence, fuel, oxidizer});
+[result, err] = ricemath_combustion_call('stoichiometric_ratio', {valence, fuel, oxidizer});
 end

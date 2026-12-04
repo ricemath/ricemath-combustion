@@ -1,4 +1,4 @@
-function result = frozen_gamma(thermo, n, t)
+function [result, err] = frozen_gamma(thermo, n, t)
 % FROZEN_GAMMA Frozen specific-heat ratio of a mixture.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = frozen_gamma(thermo, n, t)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('frozen_gamma', {thermo, n, t});
+[result, err] = ricemath_combustion_call('frozen_gamma', {thermo, n, t});
 end

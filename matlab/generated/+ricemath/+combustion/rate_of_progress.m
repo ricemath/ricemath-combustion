@@ -1,4 +1,4 @@
-function result = rate_of_progress(kf, kr, conc, nu)
+function [result, err] = rate_of_progress(kf, kr, conc, nu)
 % RATE_OF_PROGRESS Net rate of progress of one reaction.
 % Slice inputs: real vectors in C row order; single selects f32.
 % Thermo: struct array with t_low, t_high, eval(kind, t).
@@ -8,5 +8,5 @@ function result = rate_of_progress(kf, kr, conc, nu)
 % Buffers return as columns; other outputs retain C field names.
 % Errors: ricemath:combustion:<C kind name>.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_combustion_call('rate_of_progress', {kf, kr, conc, nu});
+[result, err] = ricemath_combustion_call('rate_of_progress', {kf, kr, conc, nu});
 end
