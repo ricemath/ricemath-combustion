@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -57,7 +57,6 @@ await test("Given the manifest, when validated, then namespace, resources and XM
       assert.match(cli("check-manifest"), expected);
     }
     writeFileSync(file, xml);
-    mkdirSync(join(dir, "excel/generated"), { recursive: true });
   });
 });
 await test("Given registration, when compared with metadata, then every id has its function", (): void => {
@@ -74,3 +73,50 @@ await test("Given registration, when compared with metadata, then every id has i
   );
   for (const pair of pairs) assert.equal(pair[1]?.toLowerCase(), pair[2]);
 });
+await test(
+  "Given Office and wasm, when ready, then loading precedes all associations and errors map",
+  { skip: !process.env.RICEMATH_COMBUSTION_WASM },
+  async (): Promise<void> => {
+    let ready: Promise<void> | undefined;
+    const ids: string[] = [];
+    const originalFetch = globalThis.fetch;
+    class OfficeError extends Error {
+      code: string;
+      constructor(code: string, message: string) {
+        super(message);
+        this.code = code;
+      }
+    }
+    Object.assign(globalThis, {
+      Office: {
+        onReady: (fn: () => Promise<void>): void => {
+          ready = fn();
+        },
+      },
+      CustomFunctions: {
+        associate: (id: string): void => {
+          ids.push(id);
+        },
+        Error: OfficeError,
+        ErrorCode: { invalidNumber: "num", notAvailable: "na", invalidValue: "value" },
+      },
+      fetch: (url: URL): Promise<Response> => {
+        assert.ok(url.href.endsWith("/excel/src/combustion.wasm"));
+        return Promise.resolve(
+          new Response(readFileSync(process.env.RICEMATH_COMBUSTION_WASM ?? "")),
+        );
+      },
+    });
+    try {
+      const { registrations } = await import("../src/register.ts");
+      await ready;
+      assert.deepEqual(ids, Object.keys(registrations));
+      assert.throws((): unknown => registrations.MIXTURE_CP_R([], [], -1), OfficeError);
+      assert.equal(new OfficeError("na", "diagnostic").message, "diagnostic");
+    } finally {
+      globalThis.fetch = originalFetch;
+      Reflect.deleteProperty(globalThis, "Office");
+      Reflect.deleteProperty(globalThis, "CustomFunctions");
+    }
+  },
+);
