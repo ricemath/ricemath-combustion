@@ -1,0 +1,4 @@
+Inspect the declared gate and existing release-file changes.
+Reproduce the missing Windows Rust target failure before choosing a repair.
+Preserve gate coverage, fixtures, branch, and project restrictions.
+Run the focused checks and full gate where the available toolchain permits.
