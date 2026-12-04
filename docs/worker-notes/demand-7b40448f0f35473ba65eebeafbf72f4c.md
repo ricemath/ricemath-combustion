@@ -4,3 +4,4 @@ Preserve the documented behavior and verify the focused tests and project gate.
 - 2026-12-04T15:04:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-7b40448f0f35473ba65eebeafbf72f4c.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The reported total includes the guide; shortened prose while preserving the API table, example, output and test coverage.
 Focused Octave documentation and package tests passed; retained all API rows and example text. Checking the complete gate next.
+Shortened explanatory prose only; all callable API rows and checked blocks remain. Full gate is still running.
