@@ -8,3 +8,5 @@ All five Node dispatch tests pass (186 ms total); all four Excel functions match
 The full gate is running; focused strict TypeScript, eslint, and prettier checks are also running.
 Strict TypeScript, eslint and prettier pass. Missing-tool simulation ends GATE GREEN and changes no Excel files.
 Three malformed eslint-disable comments fail with file and line; a named rule with a reason passes.
+Excel gate timings: functions JSON 0.000 s (deferred), TypeScript 10.608 s, eslint/prettier 5.747 s, manifest 0.000 s (deferred), Node 0.451 s, build 0.000 s (deferred).
+A digest comparison confirms real Excel gate steps changed no Excel files. Full gate remains in the existing no_std checks.
