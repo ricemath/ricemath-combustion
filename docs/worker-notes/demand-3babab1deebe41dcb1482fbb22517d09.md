@@ -8,3 +8,4 @@ The source-head object is unavailable in this checkout; reconstructed the compil
 
 Both negative checks now pass: compile-time loading is detected; a temporary documentation output mutation fails and identifies output line 1.
 The example prints the six documented lines, perltidy matches all changed Perl files, and git diff --check is clean. The gate has passed the standard Rust tests and is progressing through no_std validation; no dist artifacts appear in git status.
+README compared with dependency head 9541aad has exactly the required added Perl line. Rust, no_std, rustdoc and formatting checks passed; the full gate is now checking Go and the remaining bindings.
