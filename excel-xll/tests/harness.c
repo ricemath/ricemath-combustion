@@ -1,13 +1,13 @@
 /* The console host supplies Excel callbacks; no Excel installation is needed. */
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
-#include <stdio.h>
-#include <string.h>
-#include <stdint.h>
-#include <stddef.h>
 #include <stringapiset.h>
 #include <windows.h>
 #include <winnt.h>
