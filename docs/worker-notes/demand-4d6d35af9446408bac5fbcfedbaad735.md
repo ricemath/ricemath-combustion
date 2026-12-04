@@ -3,3 +3,4 @@ Start with Node tests for metadata drift, manifest validation, and complete func
 Read the plan and provenance rules; preserve the existing gate and generated-fixture rules.
 Run focused Excel checks and the full project gate before finishing.
 - 2026-12-04T12:47:17Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-4d6d35af9446408bac5fbcfedbaad735.md, excel/tests/addin.test.ts.
+Tests first failed for the absent implementation; wrote generator, XML validator, manifest, page and all 40 runtime associations.

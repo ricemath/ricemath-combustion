@@ -62,10 +62,15 @@ await test("Given the manifest, when validated, then namespace, resources and XM
 });
 await test("Given registration, when compared with metadata, then every id has its function", (): void => {
   const source = readFileSync(new URL("excel/src/register.ts", root), "utf8");
-  const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const pairs = [...source.matchAll(/^  ([A-Z_]+): functions\.([a-z_]+),$/gm)];
-  assert.deepEqual(pairs.map((pair): string | undefined => pair[1]).sort(), metadata.functions.map((fn): string => fn.id).sort());
+  assert.deepEqual(
+    pairs.map((pair): string | undefined => pair[1]).sort(),
+    metadata.functions.map((fn): string => fn.id).sort(),
+  );
   for (const pair of pairs) assert.equal(pair[1]?.toLowerCase(), pair[2]);
 });
