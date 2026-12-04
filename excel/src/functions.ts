@@ -2,14 +2,24 @@ import { call, engine, integer } from "./engine.ts";
 import type { Species, System } from "../../wasm/js/combustion.js";
 type Range = number[][];
 function species(rows: Range): Species[] {
-  return rows.map((row): Species => ({ t_low: row[0] ?? NaN, t_mid: row[1] ?? NaN,
-    t_high: row[2] ?? NaN, low: row.slice(3, 10), high: row.slice(10, 17) }));
+  return rows.map((row): Species => ({
+    t_low: row[0] ?? NaN,
+    t_mid: row[1] ?? NaN,
+    t_high: row[2] ?? NaN,
+    low: row.slice(3, 10),
+    high: row.slice(10, 17),
+  }));
 }
 function systemRange(rows: Range): System {
   const data = rows.slice(1);
   const elements = Math.max(0, (data[0]?.length ?? 17) - 17);
-  return { thermo: species(data), b: (rows[0] ?? []).slice(0, elements),
-    formula: Array.from({ length: elements }, (_, i): number[] => data.map((row): number => row[17 + i] ?? NaN)).flat() };
+  return {
+    thermo: species(data),
+    b: (rows[0] ?? []).slice(0, elements),
+    formula: Array.from({ length: elements }, (_, i): number[] =>
+      data.map((row): number => row[17 + i] ?? NaN),
+    ).flat(),
+  };
 }
 /**
  * Solve a dense square linear system.
@@ -20,7 +30,11 @@ function systemRange(rows: Range): System {
  * @returns Solution b as a column, no unit.
  */
 export function solve_dense(n: number, a: Range, b: Range): Range {
-  return call(() => engine().f64.solveDense(integer(n, "n"), a.flat(), b.flat()).b.map((v): number[] => [v]));
+  return call(() =>
+    engine()
+      .f64.solveDense(integer(n, "n"), a.flat(), b.flat())
+      .b.map((v): number[] => [v]),
+  );
 }
 /**
  * Count floating workspace values for equilibrium.
@@ -30,7 +44,9 @@ export function solve_dense(n: number, a: Range, b: Range): Range {
  * @returns Workspace length in floating values, no unit.
  */
 export function equilibrium_work_len(elements: number, species: number): number {
-  return call(() => engine().f64.equilibriumWorkLen(integer(elements, "elements"), integer(species, "species")));
+  return call(() =>
+    engine().f64.equilibriumWorkLen(integer(elements, "elements"), integer(species, "species")),
+  );
 }
 /**
  * Compute gas-phase equilibrium at fixed temperature and pressure.
@@ -43,11 +59,24 @@ export function equilibrium_work_len(elements: number, species: number): number 
  * @param work Workspace, at least equilibrium_work_len values; read row by row.
  * @returns One row: t (K), n_total (mol), iterations, then n (mol) and work values in wrapper field order.
  */
-export function equilibrium_tp(system: Range, t: number, p_ratio: number, options: Range, n: Range, work: Range): Range {
+export function equilibrium_tp(
+  system: Range,
+  t: number,
+  p_ratio: number,
+  options: Range,
+  n: Range,
+  work: Range,
+): Range {
   return call(() => {
     const opts = options.flat();
-    const result = engine().f64.equilibriumTp(systemRange(system), t, p_ratio,
-      { tol: opts[0] ?? NaN, max_iter: integer(opts[1] ?? NaN, "max_iter") }, n.flat(), work.flat());
+    const result = engine().f64.equilibriumTp(
+      systemRange(system),
+      t,
+      p_ratio,
+      { tol: opts[0] ?? NaN, max_iter: integer(opts[1] ?? NaN, "max_iter") },
+      n.flat(),
+      work.flat(),
+    );
     return [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]];
   });
 }

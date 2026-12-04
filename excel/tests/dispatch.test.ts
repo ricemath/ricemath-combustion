@@ -3,7 +3,12 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { CombustionError, load, STATUS } from "../../wasm/js/combustion.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
-import { solve_dense, equilibrium_work_len, equilibrium_tp, mixture_cp_r } from "../src/functions.ts";
+import {
+  solve_dense,
+  equilibrium_work_len,
+  equilibrium_tp,
+  mixture_cp_r,
+} from "../src/functions.ts";
 
 const path = process.env.RICEMATH_COMBUSTION_WASM;
 assert.ok(path, "RICEMATH_COMBUSTION_WASM must name the wasm module");
@@ -19,13 +24,33 @@ await test("Given no engine, when engine is read, then it throws", (): void => {
 });
 await test("Given valid ranges, when dispatched, then all four results equal f64 bit for bit", (): void => {
   const dense = wasm.f64.solveDense(2, [2, 1, 1, 3], [8, 9]);
-  assert.deepEqual(solve_dense(2, [[2, 1], [1, 3]], [[8], [9]]), dense.b.map((v: number): number[] => [v]));
+  assert.deepEqual(
+    solve_dense(
+      2,
+      [
+        [2, 1],
+        [1, 3],
+      ],
+      [[8], [9]],
+    ),
+    dense.b.map((v: number): number[] => [v]),
+  );
   assert.equal(equilibrium_work_len(1, 1), wasm.f64.equilibriumWorkLen(1, 1));
   assert.equal(mixture_cp_r(thermo, [[3]], 1200), wasm.f64.mixtureCpR([species], [3], 1200));
   const options = { tol: 1e-8, max_iter: 200 };
   const work = Array<number>(8).fill(0);
-  const result = wasm.f64.equilibriumTp({ thermo: [species], formula: [2], b: [2] }, 1500, 1, options, [1], work);
-  assert.deepEqual(equilibrium_tp([[2], [...thermo[0]!, 2]], 1500, 1, [[1e-8, 200]], [[1]], [work]), [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]]);
+  const result = wasm.f64.equilibriumTp(
+    { thermo: [species], formula: [2], b: [2] },
+    1500,
+    1,
+    options,
+    [1],
+    work,
+  );
+  assert.deepEqual(
+    equilibrium_tp([[2], [...thermo[0]!, 2]], 1500, 1, [[1e-8, 200]], [[1]], [work]),
+    [[result.t, result.n_total, result.iterations, ...result.n, ...result.work]],
+  );
 });
 await test("Given invalid input, when called, then NUM names the input", (): void => {
   assert.throws((): unknown => mixture_cp_r(thermo, [[3]], -1), /#NUM!.*t/);
@@ -37,10 +62,27 @@ await test("Given invalid input, when called, then NUM names the input", (): voi
 });
 await test("Given an error factory, when mapped, then codes and diagnostics survive", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-  for (const status of [STATUS.INVALID_INPUT, STATUS.OUT_OF_RANGE, STATUS.NO_SOLUTION, STATUS.SINGULAR]) {
+  for (const status of [
+    STATUS.INVALID_INPUT,
+    STATUS.OUT_OF_RANGE,
+    STATUS.NO_SOLUTION,
+    STATUS.SINGULAR,
+  ]) {
     const code = status <= STATUS.OUT_OF_RANGE ? "#NUM!" : "#VALUE!";
-    assert.throws((): unknown => call((): never => { throw new CombustionError(status, "failure", "t", "reason"); }), new RegExp(`${code}.*t.*reason`));
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new CombustionError(status, "failure", "t", "reason");
+        }),
+      new RegExp(`${code}.*t.*reason`),
+    );
   }
   const error = new TypeError("unchanged");
-  assert.throws((): unknown => call((): never => { throw error; }), (caught: unknown): boolean => caught === error);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw error;
+      }),
+    (caught: unknown): boolean => caught === error,
+  );
 });
