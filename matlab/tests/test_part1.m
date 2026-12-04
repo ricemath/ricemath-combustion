@@ -39,7 +39,7 @@ function values = decode_bits(text, precision)
     % Copyright (c) 2026 Kevin J. Rice
     words = strsplit(text, ',');
     raw = cellfun(@(x) bitor(bitshift(uint64(hex2dec(x(1:8))), 32), ...
-                            uint64(hex2dec(x(9:16)))), words);
+                             uint64(hex2dec(x(9:16)))), words);
     values = typecast(raw, 'double');
     if precision == 2
         values = single(values);
@@ -70,5 +70,6 @@ end
 %! assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
 %! for idx = 1:numel(names)
-%!     assert(exist(fullfile('matlab/generated/+ricemath/+combustion', [names{idx}, '.m']), 'file'), 2);
+%!     file = fullfile('matlab/generated/+ricemath/+combustion', [names{idx}, '.m']);
+%!     assert(exist(file, 'file'), 2);
 %! end
