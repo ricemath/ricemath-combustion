@@ -745,12 +745,26 @@ mod tests {
             ($t:ty) => {{
                 let coefficients = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
                 let species = ricemath_combustion::Nasa7::new(
-                    200.0 as $t, 500.0, 1000.0, coefficients, coefficients,
-                ).unwrap();
+                    200.0 as $t,
+                    500.0,
+                    1000.0,
+                    coefficients,
+                    coefficients,
+                )
+                .unwrap();
                 let callback = Callback(RmCombustionThermo {
-                    ctx: core::ptr::null_mut(), t_low: 200.0, t_high: 1000.0, eval: None,
+                    ctx: core::ptr::null_mut(),
+                    t_low: 200.0,
+                    t_high: 1000.0,
+                    eval: None,
                 });
-                for t in [0.0 as $t, -1.0, <$t>::NEG_INFINITY, <$t>::INFINITY, <$t>::NAN] {
+                for t in [
+                    0.0 as $t,
+                    -1.0,
+                    <$t>::NEG_INFINITY,
+                    <$t>::INFINITY,
+                    <$t>::NAN,
+                ] {
                     assert_eq!(callback.evaluate(0, t), species.cp_r(t));
                 }
             }};
@@ -768,8 +782,14 @@ mod tests {
         assert_eq!(text::<3>("abc").map(|c| c.to_ne_bytes()[0]), *b"ab\0");
         assert_eq!(text::<2>("é").map(|c| c.to_ne_bytes()[0]), *b"\0\0");
         assert_eq!(text::<3>("é").map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0]);
-        assert_eq!(text::<4>("éé").map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0, 0]);
-        assert_eq!(text::<5>("🦀").map(|c| c.to_ne_bytes()[0]), [0xf0, 0x9f, 0xa6, 0x80, 0]);
+        assert_eq!(
+            text::<4>("éé").map(|c| c.to_ne_bytes()[0]),
+            [0xc3, 0xa9, 0, 0]
+        );
+        assert_eq!(
+            text::<5>("🦀").map(|c| c.to_ne_bytes()[0]),
+            [0xf0, 0x9f, 0xa6, 0x80, 0]
+        );
     }
 
     // Given fixture species and state inputs, each ABI result must preserve core bits.
