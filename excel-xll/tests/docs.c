@@ -3,8 +3,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-/* Keep both harness test suites in the fixed gate's single translation unit. */
-#include "replay.c"
 /* Included by the harness because the gate builds one translation unit. */
 #define DOC_LINES 4
 #define DOC_WIDTH 160
