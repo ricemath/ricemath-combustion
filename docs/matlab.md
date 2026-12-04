@@ -153,8 +153,9 @@ errors can throw even in the two-output form.
 Error identifiers are `ricemath:combustion:<kind_name>`: `invalid_input`,
 `out_of_range`, `no_solution`, `no_convergence`, `singular`, `null_pointer`,
 `panic`, `unknown_error` (or `unknown` for an unrecognized code).
-The error struct contains `status` (full C code), `kind`, `kind_name`, `field`,
-`reason`, and `message`. Optional `expected`, `found`, `index`, `expected_value`,
+The error struct contains `status` (full C code), `kind_name`, and `message`.
+Use `bitand(err.status, 255)` for the numeric kind. `field` and `reason` are
+present when nonempty in the C detail. Optional `expected`, `found`, `index`, `expected_value`,
 and `found_value` exist only when the C detail marks them present; use `isfield`.
 `index` carries the iteration count for convergence errors. Status encodes C
 argument position as described in the C guide, including pointer/length slots.
