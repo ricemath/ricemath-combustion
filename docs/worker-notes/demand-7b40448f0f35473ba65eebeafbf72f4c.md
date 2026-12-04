@@ -6,3 +6,4 @@ New docs and package tests fail on missing deliverables as expected. Package-lis
 Added package metadata, builder, checked example, and the single README bullet. MEX builds successfully; next run package isolation and capture example output.
 Focused docs and package tests pass; example output was captured from Octave, not hand-entered. Added archive/licence/API checks and rejection of checkout output paths; next run full lint and gate.
 Mutation check confirmed a changed guide output fails with Example output line 1; restored the guide. Both new tests complete in 1.17 seconds. Full gate has passed initial Rust and lint checks and continues.
+Reviewed actual gateway diagnostics and corrected the guide: numeric kind is decoded from status; field and reason are optional. README baseline must include the pre-existing Excel bullet; checking against the initial launcher snapshot instead of the older dependency head.
