@@ -9,3 +9,5 @@ The documentation translation unit now passes clang-tidy and cppcheck. The full 
 Verified all 40 function table rows against udf_list.h and confirmed the original task diff adds exactly one README bullet. Standard Rust tests passed; the gate is now testing no_std before the remaining bindings and Wine harness.
 The gate passed no_std tests, documentation builds and the embedded-target build; it has reached the Go checks. No further source changes are needed at this point.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME inside target/, keeping all repository checks unchanged.
+The gate rerun uses the writable cache and retains every check. Awaiting its binding checks before the document-negative cases.
+The writable-cache rerun passed Rust and documentation checks again. The focused C lint checks remain green; I am waiting for the gate to finish building the Windows harness.
