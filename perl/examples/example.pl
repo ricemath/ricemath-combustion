@@ -2,9 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp                       qw(croak);
-use Math::RiceMath::Combustion qw(
-    solve_dense stoichiometric_ratio arrhenius_rate normal_shock area_ratio_from_mach
+use Carp qw(croak);
+require Math::RiceMath::Combustion;
+Math::RiceMath::Combustion->import(
+    qw(
+        solve_dense stoichiometric_ratio arrhenius_rate normal_shock area_ratio_from_mach
+    )
 );
 
 my @matrix = ( 2, 1, 1, 3 );
