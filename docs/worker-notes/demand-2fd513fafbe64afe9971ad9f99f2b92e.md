@@ -11,3 +11,4 @@ The gate passed no_std tests, documentation builds and the embedded-target build
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME inside target/, keeping all repository checks unchanged.
 The gate rerun uses the writable cache and retains every check. Awaiting its binding checks before the document-negative cases.
 The writable-cache rerun passed Rust and documentation checks again. The focused C lint checks remain green; I am waiting for the gate to finish building the Windows harness.
+Staticcheck now passes with the local cache, and Go race tests passed. The full gate is running Go cross builds; the sandbox cache issue is resolved.
