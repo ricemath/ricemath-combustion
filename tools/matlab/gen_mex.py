@@ -17,7 +17,7 @@ def slice_binding(name, args, structs):
     if name == "element_totals":
         inputs[-1] = ("size_t", "b_len")
     usage = ", ".join(n for _, n in inputs)
-    lines = [f"static mxArray *slice_{name}(const mxArray **a, bool narrow) {{"]
+    lines = [f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow) {{"]
     for narrow in (True, False):
         suffix, scalar = ("_f32", "float") if narrow else ("", "double")
         lines.append("    if (narrow) {" if narrow else "    else {")
@@ -25,7 +25,7 @@ def slice_binding(name, args, structs):
         for typ, raw in args[:-1]:
             var = raw.lstrip("*")
             idx = next((i for i, (_, n) in enumerate(inputs) if n == var), 0)
-            source = f"a[{idx}]"
+            source = f"inputs[{idx}]"
             if var.endswith("_len"):
                 params.append(var)
             elif var == "out":
