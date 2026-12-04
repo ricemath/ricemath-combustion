@@ -26,3 +26,4 @@ Go cross builds, C library checks and WebAssembly replay (2196 equal-bit rows) p
 The gate reached MEX C lint and rejected evaluate at cognitive complexity 23 (limit 20). Unified result ownership before evaluation, removing the nested cleanup branch without changing outputs; focused clang-tidy and Octave verification fol <<cut 4 chars by kit>>
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -19 bytes)
+Focused clang-tidy now passes after the result-ownership simplification. The full gate is rerunning with writable caches; the previously verified replay count is 813 and Octave suite time is 11.728 seconds.
