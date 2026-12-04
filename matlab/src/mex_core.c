@@ -42,9 +42,9 @@ static double scalar_input(const mxArray *v) {
 static bool has_single(const mxArray *v) {
     if (mxIsSingle(v)) { return true; }
     if (mxIsStruct(v)) {
-        for (mwIndex i = 0; i < mxGetNumberOfElements(v); ++i) {
+        for (size_t i = 0; i < mxGetNumberOfElements(v); ++i) {
             for (int f = 0; f < mxGetNumberOfFields(v); ++f) {
-                const mxArray *field = mxGetFieldByNumber(v, i, f);
+                const mxArray *field = mxGetFieldByNumber(v, (mwIndex)i, f);
                 if (field != NULL && has_single(field)) { return true; }
             }
         }
