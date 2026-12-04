@@ -20,9 +20,7 @@ export function call<T>(fn: () => T): T {
   } catch (error) {
     if (!(error instanceof CombustionError)) throw error;
     const code =
-      error.status === STATUS.INVALID_INPUT || error.status === STATUS.OUT_OF_RANGE
-        ? "#NUM!"
-        : "#VALUE!";
+      error.code === "invalid_input" || error.code === "out_of_range" ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }
