@@ -20,7 +20,7 @@ export async function table(path: string): Promise<string[][]> {
 }
 export async function records(path: string): Promise<string[][]> {
   const rows = await table(path);
-  assert.equal(rows.pop()?.[0], `END ${rows.length}`);
+  assert.equal(rows.pop()?.[0], `END ${String(rows.length)}`);
   assert.ok(rows.every((row): boolean => row.length === 8 && row[0] === "R"));
   return rows.filter((row): boolean => row[1] === "f64");
 }
@@ -28,7 +28,10 @@ export type Argument = number | number[][];
 export function ranges(record: number[], layout: string): Argument[] {
   let offset = 0;
   const take = (n: number): number[] => {
-    assert.ok(Number.isInteger(n) && n >= 0 && n <= record.length - offset, "invalid record length");
+    assert.ok(
+      Number.isInteger(n) && n >= 0 && n <= record.length - offset,
+      "invalid record length",
+    );
     return record.slice(offset, (offset += n));
   };
   const scalar = (): number => take(1)[0] ?? NaN;
