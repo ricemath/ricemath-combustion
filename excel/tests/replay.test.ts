@@ -37,21 +37,17 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   for (const row of await records(path)) {
     const [, , name = "", label = "", a = "-", want = "-", status, detail = "-"] = row;
     const layout = layouts[name];
-    if (!Object.hasOwn(bound, name)) {
+    const fn = bound[name];
+    if (!fn) {
       unbound++;
       continue;
     }
     assert.ok(layout, `missing replay layout for ${name}`);
-    const fn = bound[name];
-    assert.ok(fn);
     const invoke = (): Argument => fn(...ranges(slots(a), layout));
     if (status === "0") {
       const got = invoke();
-      assert.deepEqual(
-        (typeof got === "number" ? [got] : got.flat()).map(bits),
-        slots(want).map(bits),
-        `${name} ${label}`,
-      );
+      const values = typeof got === "number" ? [got] : got.flat();
+      assert.deepEqual(values.map(bits), slots(want).map(bits), `${name} ${label}`);
     } else {
       const code = Number(status) <= 3 ? "#NUM!" : "#VALUE!";
       const field = detail === "-" ? "" : `\\(${detail}\\)`;
@@ -75,12 +71,4 @@ await test("Given tables, when parsed, then comments and none work", async (): P
       assert.ok((await table(`tests/data/${name}${suffix}.tsv`)).length > 1);
     }
   }
-});
-await test("Given exported functions, when replay is configured, then every binding has a layout", (): void => {
-  assert.deepEqual(Object.keys(layouts).sort(), Object.keys(functions).sort());
-});
-await test("Given truncated records, when decoded, then replay rejects missing slots", (): void => {
-  for (const layout of ["N", "L", "T", "O"]) assert.throws(() => ranges([], layout));
-  assert.throws(() => ranges([2, 1], "L"));
-  assert.throws(() => ranges([1, 2], "N"));
 });

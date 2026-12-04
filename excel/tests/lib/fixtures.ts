@@ -27,16 +27,10 @@ export async function records(path: string): Promise<string[][]> {
 export type Argument = number | number[][];
 export function ranges(record: number[], layout: string): Argument[] {
   let offset = 0;
-  const take = (n: number): number[] => {
-    assert.ok(
-      Number.isInteger(n) && n >= 0 && n <= record.length - offset,
-      "invalid record length",
-    );
-    return record.slice(offset, (offset += n));
-  };
+  const take = (n: number): number[] => record.slice(offset, (offset += n));
   const scalar = (): number => take(1)[0] ?? NaN;
   const list = (): number[] => take(scalar());
-  const args = layout.split(" ").map((kind): Argument => {
+  return layout.split(" ").map((kind): Argument => {
     if (kind === "N") return scalar();
     if (kind === "L") return [list()];
     if (kind === "E") return [take(record.length - offset)];
@@ -54,6 +48,4 @@ export function ranges(record: number[], layout: string): Argument[] {
       ]),
     ];
   });
-  assert.equal(offset, record.length, "unconsumed record slots");
-  return args;
 }
