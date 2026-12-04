@@ -2,3 +2,4 @@ Implement the Excel metadata generator, manifest, registration runtime, and buil
 Start with Node tests for metadata drift, manifest validation, and complete function registration.
 Read the plan and provenance rules; preserve the existing gate and generated-fixture rules.
 Run focused Excel checks and the full project gate before finishing.
+- 2026-12-04T12:47:17Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-4d6d35af9446408bac5fbcfedbaad735.md, excel/tests/addin.test.ts.
