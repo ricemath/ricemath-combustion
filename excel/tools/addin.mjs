@@ -1,24 +1,18 @@
-import {
-  readFileSync,
-  writeFileSync,
-  readdirSync,
-  mkdirSync,
-  copyFileSync,
-  existsSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const read = (path) => readFileSync(join(root, path), "utf8");
+const read = (path) => fs.readFileSync(join(root, path), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
 const metadataPath = "excel/generated/functions.json";
 function functionsJson(check) {
   const functions = [];
-  for (const file of readdirSync(join(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(join(root, "excel/src"))
     .sort()
     .filter((f) => f.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
@@ -66,8 +60,8 @@ function functionsJson(check) {
       fail(`${id ?? "functions.json"}: differs at line ${index + 1}`);
     }
   } else {
-    mkdirSync(join(root, "excel/generated"), { recursive: true });
-    writeFileSync(join(root, metadataPath), output);
+    fs.mkdirSync(join(root, "excel/generated"), { recursive: true });
+    fs.writeFileSync(join(root, metadataPath), output);
   }
 }
 // Validate the manifest's XML subset without a parser dependency or external entities.
@@ -75,7 +69,9 @@ function xmlElements(xml) {
   const stack = [],
     elements = [];
   let roots = 0;
-  for (const token of xml.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = xml.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== xml) fail("XML: malformed markup");
+  for (const token of tokens) {
     if (token.startsWith("<!--") || token.startsWith("<?")) continue;
     if (!token.startsWith("<")) {
       if (!stack.length && token.trim()) fail("XML: text outside root");
@@ -89,6 +85,8 @@ function xmlElements(xml) {
     }
     const open = /^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*\/?>$/.exec(token);
     if (!open) fail("XML: malformed element");
+    if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(open[2]))
+      fail("XML: attribute entity");
     const attrs = [...open[2].matchAll(/([\w:.-]+)\s*=\s*["']([^"']*)["']/g)];
     if (new Set(attrs.map((a) => a[1])).size !== attrs.length) fail("XML: duplicate attribute");
     if (!stack.length && ++roots > 1) fail("XML: multiple roots");
@@ -124,7 +122,7 @@ function checkManifest() {
     const url = element.attrs.DefaultValue;
     if (element.name === "bt:Url" || (element.name === "SourceLocation" && !element.attrs.resid)) {
       const path = url?.replace(/^https:\/\/localhost:3000\//, "");
-      if (!assets.has(path) || !existsSync(join(root, assets.get(path))))
+      if (!assets.has(path) || !fs.existsSync(join(root, assets.get(path))))
         fail(`Missing manifest resource: ${url}`);
     }
     for (const [key, id] of Object.entries(element.attrs)) {
@@ -145,15 +143,15 @@ function build(out) {
   );
   const files = new Map([...assets, ["wasm/js/combustion.js", "wasm/js/combustion.js"]]);
   for (const [dest, source] of files) {
-    mkdirSync(dirname(join(out, dest)), { recursive: true });
-    copyFileSync(join(root, source), join(out, dest));
+    fs.mkdirSync(dirname(join(out, dest)), { recursive: true });
+    fs.copyFileSync(join(root, source), join(out, dest));
   }
   const wasm = join(root, "target/wasm/combustion.wasm");
-  if (existsSync(wasm)) copyFileSync(wasm, join(out, "excel/src/combustion.wasm"));
+  if (fs.existsSync(wasm)) fs.copyFileSync(wasm, join(out, "excel/src/combustion.wasm"));
   else console.log("SKIPPED: combustion.wasm is not built");
   // Keep the emitted JavaScript usable as ES modules under Node as well as Excel.
-  copyFileSync(join(root, "excel/package.json"), join(out, "excel/package.json"));
-  copyFileSync(join(root, "wasm/js/package.json"), join(out, "wasm/js/package.json"));
+  fs.copyFileSync(join(root, "excel/package.json"), join(out, "excel/package.json"));
+  fs.copyFileSync(join(root, "wasm/js/package.json"), join(out, "wasm/js/package.json"));
 }
 try {
   const [command, arg, extra] = process.argv.slice(2);
