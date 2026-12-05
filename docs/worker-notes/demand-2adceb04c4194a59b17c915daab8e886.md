@@ -32,3 +32,4 @@ Monitoring the full gate rerun with writable temporary lint caches; source chang
 Monitoring the full gate rerun with writable temporary lint caches; source changes remain unchanged after successful Rust, no_std, and rounding checks.
 Writable caches resolved Go lint failure. Node replay matched all 2196 rows; Python's 2248 tests, Perl's 1059 tests, and Excel's 38 tests passed. The gate reported pre-existing Python lint findings but continued; Octave replay reported zero differences in its covered subset. XLL checks remain.
 XLL analysis continues; final source inspection confirms no public signature changes, no extra libm call, no listed lint expectation, and only the float baseline entry removed.
+Gate reached XLL Wine tests after successful cross-build and analysis, then Wine could not write /run/user/1000. Rerunning unchanged gate with XDG_RUNTIME_DIR in a private /tmp directory as well as writable lint caches.
