@@ -94,7 +94,41 @@ impl Float for f32 {
 
     #[inline]
     fn from_f64(v: f64) -> Self {
-        v as Self
+        // Convert the IEEE 754 encoding with round-to-nearest, ties-to-even.
+        // Work in u64 until the result is a binary32 encoding, then extract its bytes.
+        let bits = v.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let magnitude = if exponent == 0x7ff {
+            // Retain the high payload bits and quiet NaNs, as in a narrowing cast.
+            0x7f80_0000
+                | if fraction == 0 {
+                    0
+                } else {
+                    (fraction >> 29) | 0x0040_0000
+                }
+        } else if exponent > 1150 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            0
+        } else {
+            // Binary64 exponents 897..=1150 yield normal binary32 values.
+            // Smaller exponents need extra shifts to yield binary32 subnormals.
+            let (shift, base) = if exponent < 897 {
+                (926 - exponent, 0)
+            } else {
+                (29, (exponent - 897) << 23)
+            };
+            let significand = fraction | (1 << 52);
+            let retained = significand >> shift;
+            let remainder = significand & ((1 << shift) - 1);
+            let halfway = 1 << (shift - 1);
+            let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            base + retained + u64::from(round_up)
+        };
+        let [a, b, c, d, _, _, _, _] = (sign | magnitude).to_le_bytes();
+        Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
     #[inline]
     fn to_f64(self) -> f64 {
