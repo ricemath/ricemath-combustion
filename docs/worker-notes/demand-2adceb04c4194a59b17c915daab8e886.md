@@ -12,3 +12,4 @@ Waiting for the gate's Cargo workspace compilation to finish; native conversion 
 The gate remains in workspace-test compilation with no failure output; continuing to wait for the existing run rather than restarting it or weakening checks.
 Workspace tests and doctests passed, including all Rust and C fixture replay tests and the enhanced conversion boundary assertions. Gate has reached no_std validation.
 - 2026-12-05T19:09:16Z launcher: no commit for 62 s; 501 s elapsed. Files changed so far: docs/worker-notes/demand-2adceb04c4194a59b17c915daab8e886.md, src/float.rs, tools/lint/baseline.txt.
+Focused float tests pass with the new assertions. Continuing the full gate through no_std and language bindings; no further code changes are needed from completed checks.
