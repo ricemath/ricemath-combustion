@@ -260,6 +260,31 @@ mod tests {
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
+        // Given rounding boundaries and special values, conversion retains the cast bits.
+        let half_subnormal = f64::from(f32::from_bits(1)) / 2.0;
+        let overflow = f64::from(f32::MAX) + f64::from(f32::from_bits(0x7300_0000));
+        for (value, expected) in [
+            (0.0, 0),
+            (half_subnormal, 0),
+            (f64::from_bits(half_subnormal.to_bits() + 1), 1),
+            (3.0 * half_subnormal, 2),
+            (f64::from(f32::MIN_POSITIVE) - half_subnormal, 0x0080_0000),
+            (1.0 + f64::from(f32::EPSILON) / 2.0, 0x3f80_0000),
+            (1.0 + 1.5 * f64::from(f32::EPSILON), 0x3f80_0002),
+            (f64::from(f32::MAX), f32::MAX.to_bits()),
+            (f64::from_bits(overflow.to_bits() - 1), f32::MAX.to_bits()),
+            (overflow, f32::INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+            (f64::from_bits(0x7ff8_2468_a000_0000), 0x7fc1_2345),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(value).to_bits(), expected);
+            assert_eq!(
+                <f32 as Float>::from_f64(-value).to_bits(),
+                expected | 0x8000_0000
+            );
+        }
         assert_eq!(<f64 as Float>::from_f64(0.1), 0.1_f64);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);
         assert!(Float::is_nan(<f64 as Float>::NAN));
