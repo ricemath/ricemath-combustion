@@ -93,10 +93,6 @@ impl Float for f32 {
     const MANTISSA_DIGITS: u32 = Self::MANTISSA_DIGITS;
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "rounding f64 to the nearest f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
         v as Self
     }
