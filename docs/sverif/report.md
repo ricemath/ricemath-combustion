@@ -104,22 +104,17 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D7.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 
 ## Findings
-
 ### F1 (grade B): statements not checked
-
 All statements marked SKIPPED above were not checked in this row: fresh points exist for 5 functions only (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity); the functions that need species data, equilibrium, kinetics and reaction oracles have none. Bindings (D5.3 to D5.12), doc examples (D6.2 to D6.5), signature-level compile (D1.17, D1.19, D1.20, D1.22) and the checks D7.x were not read in depth. Proof: no test in tests/sverif.rs for them.
 
 No finding of grade C, D or F was found in the statements that were checked: no test of tests/sverif.rs is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 
 ## Tools
-
 - mpmath, numpy and scipy were absent from the system python; they were put in `target/sverif-venv` (one install, from a local cache; no other download).
 - `cargo public-api` is not installed: SKIPPED; the `pub use` lines of src/lib.rs were read instead. D1.18 holds. The extension functions (flame loss, kinetics, shock, detonation, reaction thermo) are reachable by module path, not at the crate root, as D1.18 only needs D1.1 to D1.11.
 - `cargo llvm-cov` is installed; the summary run was stopped by the gate lint check of the new files and not repeated: coverage SKIPPED (not correctness evidence).
 - `python3 -I tools/lint/check_fn_docs.py` passes (section check only; no full read of each doc).
 
 ## Grade
-
 Grade B: every checked function is correct in its checked range; many statements lack a test in this row.
-
 SVERIF: B 2026-12-06 29b9662d
