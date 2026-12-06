@@ -62,3 +62,8 @@ The requested unfiltered command was invoked again after the test changes;
 its baseline passed (27 seconds build, 40 seconds test), then the sweep was
 interrupted to reserve time for the complete project gate. Neither unfiltered
 sweep completed all 537 mutations.
+
+The full project gate reached its final Wine UDF harness after all preceding
+stages completed. It did not finish with GATE GREEN: wineserver could not
+create its server directory under read-only `/run/user/1000`. The environment
+also reports pre-existing Python Ruff findings; protected files were unchanged.
