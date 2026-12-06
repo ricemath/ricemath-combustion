@@ -107,6 +107,18 @@ test must finish in under one minute. Tests use independent generated references
 identities; no board reads, logfile reads or Petri changes are part of this work.
 C/wasm/Go/ctypes/pyo3 rows follow core acceptance and preserve errors and units.
 
+## Verification of this proposal
+
+Document checks pass: 15 complete candidate rows, 15 ranked decisions, five YAML
+specs with the baseline fields, O/X/P routes, both types and honest citation metadata.
+The documents total fewer than 400 lines. The base diff contains only these documents
+and the separately mandated session worker note.
+The requested local-cache gate was run: it exited 2 at Perl syntax checks with
+`Can't open perl script` / `No such file or directory`; the same step fails alone.
+It did not reach `GATE GREEN`. Python Ruff also reported 21 findings in unchanged
+files; Python tests passed (2248), as did wasm fixture replay (2196 rows).
+These baseline gate issues are outside this docs-only row; no lint or code was changed.
+
 ## Ranked decisions before implementation (best first)
 
 1. **C1 mixture_cv_r** — [draft](proposed/mixture_cv_r.yaml); decide whether finite nonpositive Cv is returned or rejected; proposed behavior is return the thermodynamic sum.
