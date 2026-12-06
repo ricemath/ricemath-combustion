@@ -51,14 +51,7 @@ fn damped_total_correction_requires_another_iteration() {
     let mut options = Options::default();
     options.tol = 0.5;
     options.max_iter = 2;
-    let result = equilibrium_tp(
-        &system,
-        1.0,
-        1.0,
-        &options,
-        &mut n,
-        &mut work,
-    );
+    let result = equilibrium_tp(&system, 1.0, 1.0, &options, &mut n, &mut work);
     assert_eq!(result, Err(Error::NoConvergence { iterations: 2 }));
 }
 
