@@ -2,7 +2,6 @@
 //!
 //! Equivalent-mutant proofs are in `docs/mutants/5-equilibrium-hs-equilibrium-tp.md`.
 
-
 use ricemath_combustion::reaction::rate_of_progress;
 use ricemath_combustion::{Error, Float, Nasa7, Options, System, equilibrium_tp};
 
