@@ -1,3 +1,4 @@
+//! Boundary tests for the Mach inversion in the gamma module.
 use ricemath_combustion::rocket_gamma::{area_ratio_from_mach, mach_from_area_ratio};
 
 #[test]
