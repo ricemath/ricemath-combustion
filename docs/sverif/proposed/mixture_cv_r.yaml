@@ -18,7 +18,7 @@ validation:
     what: "Proposed mpmath 1.4.1 40-digit species sum; independent S differentiates U. Generate bounds from 32 eps times the absolute polynomial-and-subtraction term scale, including near-zero Cv."
     test: tests/mixture_cv.rs
   - route: X
-    what: "Proposed SciPy integration of independently evaluated cp-1 followed by a conditioned derivative; record derivative error separately; use S if no reliable X value survives."
+    what: "Proposed independent NumPy float64 power-loop evaluation of species Cp, followed by subtraction of total moles; retain cancellation exclusions explicitly and use S if X is unavailable."
     test: tests/mixture_cv.rs
   - route: P
     what: "Given synthetic species, when Cv is evaluated, then Cv=Cp-N and d(U/R)/dT agrees (cv_identity); Given scaled n, when evaluated, then Cv scales (cv_scaling); Given invalid n/t or a zero-mole out-of-range species, when called, then the ordered error is returned (cv_errors)."
