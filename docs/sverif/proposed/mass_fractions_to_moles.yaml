@@ -1,0 +1,26 @@
+name: mass_fractions_to_moles
+module: composition
+status: proposed
+row: POST-01-MASS-TO-MOLE
+items: [mass_fractions_to_moles]
+signatures: |
+  pub fn mass_fractions_to_moles<T: Float>(y: &[T], molar_mass: &[T], n: &mut [T]) -> Result<(), Error>
+summary: "Convert mass weights to normalized mole fractions; output sums to one within rounding, not absolute mole amounts."
+fixture: "proposed: generator-owned mass-to-mole conversion rows for both types; no real-species masses"
+formula: "n_j = (y_j/M_j) / sum_k(y_k/M_k); accept weights without a unit-sum requirement. Scale intermediate ratios to avoid avoidable overflow; fix operation order and representability policy before promotion."
+range_note: "Check nonempty matching y/molar_mass/n lengths first (InvalidInput y, molar_mass, n respectively), then finite y>=0 with at least one positive (InvalidInput y), then finite M>0 in kg/mol (InvalidInput molar_mass). NoSolution for an unrepresentable normalized result. Validate before output writes; failure during arithmetic leaves output unspecified."
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311; mathematical conversion lead from PLAN.md units and spec/rocket_frozen.yaml"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Proposed mpmath 1.4.1 40-digit ratio normalization with synthetic masses; derive a 32 eps absolute-term and normalization condition scale before generating rows, including zeros and extreme mass ratios."
+    test: tests/composition.rs
+  - route: X
+    what: "Proposed independent NumPy float64 normalized ratios; record over/underflow exclusions rather than treating absent X as agreement."
+    test: tests/composition.rs
+  - route: P
+    what: "Given finite mass weights, when converted, then sum(n) is one and inverse n*M normalization recovers y/sum(y) (mass_mole_round_trip); Given common rescaling, when converted, then n is invariant (mass_scale); Given zeros, mismatches or invalid masses, when called, then zeros are preserved or the ordered error occurs (composition_errors)."
+    test: tests/composition.rs
+types: [f32, f64]

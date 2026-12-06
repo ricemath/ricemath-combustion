@@ -1,0 +1,26 @@
+name: temperature_from_internal_energy
+module: mixture_energy
+status: proposed
+row: POST-01-TEMPERATURE-U
+items: [temperature_from_internal_energy]
+signatures: |
+  pub fn temperature_from_internal_energy<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], u_r: T) -> Result<T, Error>
+summary: "Temperature in K from extensive U/R in mol K at fixed composition."
+fixture: "proposed: generator-owned internal-energy inversion rows for both types; oracle preparation precedes core row"
+formula: "Solve t sum_j n_j (h_j/(R t)-1) = u_r on the common closed temperature interval; evaluate endpoints, return exact endpoint matches, then use the existing bracketed root helper."
+range_note: "Check nonempty matching thermo/n and finite nonnegative n with finite positive total, then finite u_r (InvalidInput u_r), then common interval (NoSolution if empty). Caller guarantees finite positive Cv throughout it; reject nonpositive Cv encountered as NoSolution. Outside endpoint energy range gives NoSolution; propagate species errors and root NoConvergence. No extrapolation."
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311; lead inherited from spec/flame.yaml and spec/mixture.yaml"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Proposed 40-digit mpmath energy root; S independent bisection with integrated Cv. Generate conditioned bounds analogous to mixture inversions: 32 eps (t + energy rounding scale/Cv), checking conditioning for each case."
+    test: tests/mixture_energy.rs
+  - route: X
+    what: "Proposed SciPy brentq on independently integrated Cv plus interval-start U, with recorded bracket and float64 uncertainty; use S explicitly if unavailable."
+    test: tests/mixture_energy.rs
+  - route: P
+    what: "Given positive-Cv synthetic mixtures, when U is inverted, then temperature round trips including endpoints (u_round_trip); Given scaled n and U, when inverted, then T is unchanged (u_scaling); Given unreachable U, invalid inputs or disjoint intervals, when called, then the named error occurs (u_errors)."
+    test: tests/mixture_energy.rs
+types: [f32, f64]

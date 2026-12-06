@@ -1,0 +1,26 @@
+name: mixture_cv_r
+module: mixture_cv
+status: proposed
+row: POST-01-MIXTURE-CV
+items: [mixture_cv_r]
+signatures: |
+  pub fn mixture_cv_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+summary: "Extensive frozen ideal-gas Cv/R for caller-supplied mole amounts."
+fixture: "proposed: generator-owned mixture_cv_r rows for both types; location requires oracle-row approval"
+formula: "Cv/R = sum_j n_j (cp_j/R - 1); species-order accumulation; evaluate every species including zero-mole entries."
+range_note: "Check matching nonempty thermo/n and finite n>=0 with finite positive total (InvalidInput n), then finite t>0 (InvalidInput t), then every species range (OutOfRange t). Return finite nonpositive Cv; NoSolution for nonfinite arithmetic."
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311; lead inherited from spec/mixture.yaml and PLAN.md ideal-gas scope"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Proposed mpmath 1.4.1 40-digit species sum; independent S differentiates U. Generate bounds from 32 eps times the absolute polynomial-and-subtraction term scale, including near-zero Cv."
+    test: tests/mixture_cv.rs
+  - route: X
+    what: "Proposed independent NumPy float64 power-loop evaluation of species Cp, followed by subtraction of total moles; retain cancellation exclusions explicitly and use S if X is unavailable."
+    test: tests/mixture_cv.rs
+  - route: P
+    what: "Given synthetic species, when Cv is evaluated, then Cv=Cp-N and d(U/R)/dT agrees (cv_identity); Given scaled n, when evaluated, then Cv scales (cv_scaling); Given invalid n/t or a zero-mole out-of-range species, when called, then the ordered error is returned (cv_errors)."
+    test: tests/mixture_cv.rs
+types: [f32, f64]
