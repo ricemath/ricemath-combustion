@@ -57,3 +57,8 @@ As a separate positive control, changing OR to AND at `src/float.rs:106:17`
 was caught using only `tests/mutants_5_equilibrium_hs_equilibrium_tp.rs`. This
 control is outside the original 23 and is excluded from the first-line counts.
 The four integration tests pass together in under 0.01 seconds.
+
+The requested unfiltered command was invoked again after the test changes;
+its baseline passed (27 seconds build, 40 seconds test), then the sweep was
+interrupted to reserve time for the complete project gate. Neither unfiltered
+sweep completed all 537 mutations.
