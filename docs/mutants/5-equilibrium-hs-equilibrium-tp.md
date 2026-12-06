@@ -52,3 +52,8 @@ The targeted run completed: 23 tested, 23 missed, zero caught, zero timeouts,
 and zero unviable mutations. All 23 misses have equivalence entries above.
 Cargo-mutants exits 2 for these surviving mutations; that result agrees with
 the equivalence audit and is not a failing unmutated test.
+
+As a separate positive control, changing OR to AND at `src/float.rs:106:17`
+was caught using only `tests/mutants_5_equilibrium_hs_equilibrium_tp.rs`. This
+control is outside the original 23 and is excluded from the first-line counts.
+The four integration tests pass together in under 0.01 seconds.
