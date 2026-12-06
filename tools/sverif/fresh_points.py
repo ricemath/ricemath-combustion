@@ -98,7 +98,7 @@ def main() -> None:
         sys.path.insert(0, args.upstream_src)
     sys.path.insert(0, str(ROOT / "tools" / "oracle"))
     mp = importlib.import_module("mpmath")
-    setattr(mp.mp, "dps", 40)
+    mp.mp.dps = 40
     rows, dropped = [], 0
     for function, points in inputs().items():
         held = fixture_lines(function)
