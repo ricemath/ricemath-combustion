@@ -1,0 +1,26 @@
+name: mach_from_pressure_ratio
+module: nozzle_inverse
+status: proposed
+row: POST-01-MACH-PRESSURE
+items: [mach_from_pressure_ratio]
+signatures: |
+  pub fn mach_from_pressure_ratio<T: Float>(gamma: T, p_pc: T) -> Result<T, Error>
+summary: "Nonnegative Mach number from static/stagnation pressure ratio for constant gamma."
+fixture: "proposed: generator-owned inverse pressure rows, including neighboring representable ratios below one, for both types"
+formula: "M = sqrt(2 expm1(-(gamma-1)/gamma * ln(p_pc))/(gamma-1)); use Float/libm operations; p_pc=1 returns zero exactly."
+range_note: "Check finite gamma>1 (InvalidInput gamma), then finite 0<p_pc<=1 (InvalidInput p_pc). NoSolution for nonfinite result. No subsonic/supersonic branch switch is needed: pressure decreases monotonically with nonnegative Mach."
+citations:
+  - source: "Sutton and Biblarz, Rocket Propulsion Elements; lead inherited from spec/rocket_gamma.yaml"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Proposed 40-digit mpmath inverse and independent S bisection of isentropic pressure; 32 eps times |M|+sum |input*dM/dinput| away from p_pc=1; exact zero at one; generate neighbor-case bounds from conditioning."
+    test: tests/nozzle_inverse.rs
+  - route: X
+    what: "Proposed SciPy brentq of independently evaluated pressure relation with expanded Mach bracket; exclude unrepresentable brackets explicitly."
+    test: tests/nozzle_inverse.rs
+  - route: P
+    what: "Given positive subsonic or supersonic M, when pressure and inverse are composed, then M round trips (pressure_mach_round_trip); Given p_pc=1, when inverted, then M=0 (stagnation_identity); Given near-one ratios, gamma near one or invalid values, when called, then results stay conditioned or return named errors (inverse_pressure_edges)."
+    test: tests/nozzle_inverse.rs
+types: [f32, f64]
