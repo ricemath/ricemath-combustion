@@ -59,7 +59,7 @@ func reactionSum[T Float](thermo []Thermo[T], nu []T, t T, kind int) (T, error) 
 		if err != nil {
 			return 0, err
 		}
-		sum = T(nu[j]*value) + sum
+		sum += T(nu[j] * value)
 	}
 	return choose(kind == 0, t, choose(kind == 1, T(-1), T(1))) * sum, nil
 }
