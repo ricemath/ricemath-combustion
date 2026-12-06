@@ -1,0 +1,195 @@
+#include <stddef.h>
+#include <math.h>
+#include <float.h>
+#include <string.h>
+#include <stdint.h>
+#include "xll_abi.h"
+#include "ricemath_combustion.h"
+#include <libloaderapi.h>
+#include <minwindef.h>
+/* Bounded per-thread scratch; larger ranges return invalid input. */
+#define CAPACITY 32768
+#define SPECIES 1024
+static Excel12vFn excel;
+static _Thread_local XLOPER12 result, result_cells[CAPACITY];
+static _Thread_local double values[8][CAPACITY];
+static _Thread_local RmCombustionThermo species[SPECIES];
+typedef struct { double c[17]; double t; double ln_t; } ThermoContext;
+static _Thread_local ThermoContext coefficients[SPECIES];
+static _Thread_local double formula[CAPACITY];
+static XLOPER12 *error(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
+static XLOPER12 *finish(int32_t code, double value) {
+    if (code != 0) { int kind = code & 255; return error(kind == RM_COMBUSTION_INVALID_INPUT || kind == RM_COMBUSTION_NO_SOLUTION ? xlerrNum : xlerrValue); }
+    result.xltype = xltypeNum; result.val.num = value; return &result;
+}
+static int finite_number(double x) { return x >= -DBL_MAX && x <= DBL_MAX; }
+static int integer(double x) { return finite_number(x) && x >= 0 && x <= UINT32_MAX && floor(x) == x; }
+static XLOPER12 *row(size_t count) {
+    result.xltype = xltypeMulti; result.val.array.lparray = result_cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
+}
+static void cell(size_t index, double x) { result_cells[index].xltype = xltypeNum; result_cells[index].val.num = x; }
+static int read_range(XLOPER12 *input, double *out, size_t *length, size_t *columns) {
+    XLOPER12 v = {0}; XLOPER12 type = {.xltype = xltypeInt}; type.val.integer = xltypeMulti; XLOPER12 *args[] = {input, &type};
+    if (excel == NULL || input == NULL || excel(xlCoerce, &v, 2, args) != xlretSuccess) { return 0; }
+    int ok = 0;
+    if ((v.xltype & 0xFFFU) == xltypeMulti && v.val.array.rows > 0 && v.val.array.columns > 0 && v.val.array.lparray != NULL) {
+        size_t n = (size_t)v.val.array.rows * (size_t)v.val.array.columns;
+        if (n <= CAPACITY) {
+            ok = 1; *length = n; *columns = (size_t)v.val.array.columns;
+            for (size_t i = 0; i < n; ++i) { XLOPER12 *c = v.val.array.lparray + i; if (c->xltype != xltypeNum) { ok = 0; break; } out[i] = c->val.num; }
+        }
+    }
+    XLOPER12 *free_args[] = {&v}; (void)excel(xlFree, NULL, 1, free_args); return ok;
+}
+static double zero_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (void)kind; (void)t; return 0; }
+/* The core entropy pressure term provides the same libm logarithm as Rust. */
+static double core_log(double t) {
+    RmCombustionThermo sp = {NULL, 1, 2, zero_thermo}; double n = 1; double out = 0;
+    (void)rm_combustion_mixture_s_r(&sp, 1, &n, 1, 1, t, &out, NULL); return out == 0 ? 0 : -out;
+}
+static double thermo_eval(void *ctx, int32_t kind, double t) {
+    ThermoContext *context = ctx; if (context->t != t) { context->t = t; context->ln_t = core_log(t); }
+    const double *r = context->c; const double *a = r + (t <= r[1] ? 3 : 10);
+    if (kind == 0) { return a[0] + t * (a[1] + t * (a[2] + t * (a[3] + t * a[4]))); }
+    if (kind == 1) { return a[0] + t * (a[1]/2 + t * (a[2]/3 + t * (a[3]/4 + t * a[4]/5))) + a[5]/t; }
+    if (kind == 2) { return a[0]*context->ln_t + t * (a[1] + t * (a[2]/2 + t * (a[3]/3 + t * a[4]/4))) + a[6]; }
+    return a[0]*(1-context->ln_t) - t * (a[1]/2 + t * (a[2]/6 + t * (a[3]/12 + t * a[4]/20))) + a[5]/t - a[6];
+}
+static int thermo_rows(const double *data, size_t count, size_t width) {
+    if (width < 17 || count > SPECIES) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        double *c = coefficients[i].c; (void)memcpy(c, data + i * width, 17 * sizeof(double));
+        for (size_t j = 0; j < 17; ++j) { if (!finite_number(c[j])) { return 0; } }
+        if (!(c[0] > 0 && c[0] < c[1] && c[1] < c[2])) { return 0; }
+        species[i] = (RmCombustionThermo){coefficients+i, c[0], c[2], thermo_eval};
+    } return 1;
+}
+static int system_rows(const double *data, size_t ns, size_t width, RmCombustionSystem *sys) {
+    if (width <= 17 || ns/width < 2) { return 0; } size_t count = ns/width-1; size_t elements = width-17;
+    if (!thermo_rows(data+width, count, width)) { return 0; }
+    for (size_t e = 0; e < elements; ++e) { for (size_t s = 0; s < count; ++s) { formula[e*count+s] = data[(s+1)*width+17+e]; } }
+    *sys = (RmCombustionSystem){species, count, formula, elements*count, data, elements}; return 1;
+}
+static XLOPER12 *counts(int32_t (*fn)(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail), double a0, double a1) {
+    if (!integer(a0)) { return error(xlerrNum); }
+    if (!integer(a1)) { return error(xlerrNum); }
+    size_t out = {0}; int32_t code = fn((size_t)a0, (size_t)a1, &out, NULL); return finish(code, (double)out);
+}
+static XLOPER12 *thermo_scalar(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(species, nt, values[1], n1, a2, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *thermo_two_scalars(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double p_ratio, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(species, nt, values[1], n1, a2, a3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *equilibrium_state(int32_t (*fn)(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); } size_t n3 = 0; size_t c3 = 0; if (!read_range(a3, values[3], &n3, &c3)) { return error(xlerrNum); }
+    if (n3 != 2 || !integer(values[3][1])) { return error(xlerrNum); } RmCombustionOptions opt = {values[3][0], (uint32_t)values[3][1]}; size_t n4 = 0; size_t c4 = 0; if (!read_range(a4, values[4], &n4, &c4)) { return error(xlerrNum); } size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); }
+    RmCombustionEquilibrium out = {0}; int32_t code = fn(sys, a1, a2, opt, values[4], n4, values[5], n5, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (3+n4+n5 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t); cell(1, out.n_total); cell(2, (double)out.iterations);
+    for (size_t j = 0; j < n4; ++j) { cell(3+j, values[4][j]); }
+    for (size_t j = 0; j < n5; ++j) { cell(3+n4+j, values[5][j]); } return row(3+n4+n5);
+}
+static XLOPER12 *linear_solve(int32_t (*fn)(size_t n, double *a, size_t a_len, double *b, size_t b_len, RmCombustionErrorDetail *detail), double a0, XLOPER12 *a1, XLOPER12 *a2) {
+    if (!integer(a0)) { return error(xlerrNum); } size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    int32_t code = fn((size_t)a0, values[1], n1, values[2], n2, NULL); if (code != 0) { return finish(code, 0); }
+    if (n1+n2 > CAPACITY) { return error(xlerrNum); } for (size_t i = 0; i < n1; ++i) { cell(i, values[1][i]); } for (size_t i = 0; i < n2; ++i) { cell(n1+i, values[2][i]); } return row(n1+n2);
+}
+static XLOPER12 *flame(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, XLOPER12 *a3) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n3 = 0; size_t c3 = 0; if (!read_range(a3, values[3], &n3, &c3)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(species, nt, values[1], n1, a2, values[3], n3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *pressure(int32_t (*fn)(const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double t_products, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, XLOPER12 *a2, double a3) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(values[0], n0, a1, values[2], n2, a3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *flame_loss(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double heat_loss_r, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, XLOPER12 *a3, double a4) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n3 = 0; size_t c3 = 0; if (!read_range(a3, values[3], &n3, &c3)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(species, nt, values[1], n1, a2, values[3], n3, a4, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *thermo_two_slices(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, const double *products, size_t products_len, double t_flame, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(species, nt, values[1], n1, values[2], n2, a3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *detonation(int32_t (*fn)(double gamma, double q_rt, RmCombustionDetonation *out, RmCombustionErrorDetail *detail), double a0, double a1) {
+    RmCombustionDetonation out = {0}; int32_t code = fn(a0, a1, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (4 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.mach); cell(1, out.p_ratio); cell(2, out.rho_ratio); cell(3, out.t_ratio); return row(4);
+}
+static XLOPER12 *totals(int32_t (*fn)(const double *formula, size_t formula_len, const double *n, size_t n_len, double *b, size_t b_len, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); } size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    int32_t code = fn(values[0], n0, values[1], n1, values[2], n2, NULL); if (code != 0) { return finish(code, 0); }
+    for (size_t i = 0; i < n2; ++i) { cell(i, values[2][i]); } return row(n2);
+}
+static XLOPER12 *three_slices(int32_t (*fn)(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); } size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(values[0], n0, values[1], n1, values[2], n2, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *ratio(int32_t (*fn)(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double ratio, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); } size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(values[0], n0, values[1], n1, values[2], n2, a3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *four_scalars(int32_t (*fn)(double a, double b, double ea_r, double t, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2, double a3) {
+    double out = {0}; int32_t code = fn(a0, a1, a2, a3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *two_scalars(int32_t (*fn)(double kf, double ln_kc, double *out, RmCombustionErrorDetail *detail), double a0, double a1) {
+    double out = {0}; int32_t code = fn(a0, a1, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *progress(int32_t (*fn)(double kf, double kr, const double *conc, size_t conc_len, const double *nu, size_t nu_len, double *out, RmCombustionErrorDetail *detail), double a0, double a1, XLOPER12 *a2, XLOPER12 *a3) { size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); } size_t n3 = 0; size_t c3 = 0; if (!read_range(a3, values[3], &n3, &c3)) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(a0, a1, values[2], n2, values[3], n3, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *frozen_rocket(int32_t (*fn)(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, const double *molar_mass, size_t molar_mass_len, double t_c, double pc_pe, RmCombustionRocket *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, XLOPER12 *a2, double a3, double a4) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    if (c0 != 17 || !thermo_rows(values[0], n0/17, 17)) { return error(xlerrNum); } size_t nt = n0/17; size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n2 = 0; size_t c2 = 0; if (!read_range(a2, values[2], &n2, &c2)) { return error(xlerrNum); }
+    RmCombustionRocket out = {0}; int32_t code = fn(species, nt, values[1], n1, values[2], n2, a3, a4, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (9 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t_chamber); cell(1, out.t_throat); cell(2, out.pt_pc); cell(3, out.t_exit); cell(4, out.velocity_exit); cell(5, out.area_ratio); cell(6, out.cstar); cell(7, out.cf); cell(8, out.isp_vacuum); return row(9);
+}
+static XLOPER12 *three_scalars(int32_t (*fn)(double gamma, double r_specific, double t_c, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2) {
+    double out = {0}; int32_t code = fn(a0, a1, a2, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *mach_branch(int32_t (*fn)(double gamma, double area_ratio, int32_t supersonic, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2) {
+    if (!integer(a2) || a2 > 1) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(a0, a1, (int32_t)a2, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *shock(int32_t (*fn)(double gamma, double mach, RmCombustionShock *out, RmCombustionErrorDetail *detail), double a0, double a1) {
+    RmCombustionShock out = {0}; int32_t code = fn(a0, a1, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (5 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.mach); cell(1, out.p_ratio); cell(2, out.rho_ratio); cell(3, out.t_ratio); cell(4, out.p0_ratio); return row(5);
+}
+static XLOPER12 *shifting_rocket(int32_t (*fn)(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, XLOPER12 *a5, XLOPER12 *a6, XLOPER12 *a7) { size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); } size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); } size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); }
+    if (n5 != 2 || !integer(values[5][1])) { return error(xlerrNum); } RmCombustionOptions opt = {values[5][0], (uint32_t)values[5][1]}; size_t n6 = 0; size_t c6 = 0; if (!read_range(a6, values[6], &n6, &c6)) { return error(xlerrNum); } size_t n7 = 0; size_t c7 = 0; if (!read_range(a7, values[7], &n7, &c7)) { return error(xlerrNum); }
+    RmCombustionRocket out = {0}; int32_t code = fn(sys, values[1], n1, a2, a3, a4, opt, values[6], n6, values[7], n7, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (9+n6+n7 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t_chamber); cell(1, out.t_throat); cell(2, out.pt_pc); cell(3, out.t_exit); cell(4, out.velocity_exit); cell(5, out.area_ratio); cell(6, out.cstar); cell(7, out.cf); cell(8, out.isp_vacuum);
+    for (size_t j = 0; j < n6; ++j) { cell(9+j, values[6][j]); }
+    for (size_t j = 0; j < n7; ++j) { cell(9+n6+j, values[7][j]); } return row(9+n6+n7);
+}
+#define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape; __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape { return shape(rm_combustion_##fn, ARGS_##shape); }
+#include "udf_list.h"
+#undef UDF
+static XLOPER12 string(XCHAR *buffer, const char *text) {
+    size_t n = strlen(text); if (n > 255) { n = 255; } buffer[0] = (XCHAR)n; for (size_t i = 0; i < n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)text[i]; } XLOPER12 out = {.xltype = xltypeStr}; out.val.str = buffer; return out;
+}
+__declspec(dllexport) int WINAPI xlAutoOpen(void);
+int WINAPI xlAutoOpen(void) {
+    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); if (proc == NULL) { return 0; } (void)memcpy((void *)&excel, (const void *)&proc, sizeof excel);
+    XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
+#define UDF(fn, id, shape, help) {"xll_" #fn, TYPES_##shape, "COMBUSTION." #id, help},
+    static const char *const rows[][4] = {
+#include "udf_list.h"
+    };
+#undef UDF
+    int ok = 1;
+    for (size_t i = 0; i < sizeof rows/sizeof rows[0]; ++i) {
+        XCHAR buffers[8][256]; XLOPER12 v[10] = {0}; v[0] = name;
+        v[1] = string(buffers[0], rows[i][0]); v[2] = string(buffers[1], rows[i][1]); v[3] = string(buffers[2], rows[i][2]); v[4] = string(buffers[3], ""); v[5].xltype = xltypeNum; v[5].val.num = 1;
+        v[6] = string(buffers[4], "ricemath combustion"); v[7] = string(buffers[5], ""); v[8] = string(buffers[6], ""); v[9] = string(buffers[7], rows[i][3]); XLOPER12 *args[10]; for (size_t j = 0; j < 10; ++j) { args[j] = &v[j]; }
+        XLOPER12 registered = {0}; if (excel(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; }
+    }
+    XLOPER12 *args[] = {&name}; (void)excel(xlFree, NULL, 1, args); return ok;
+}
+__declspec(dllexport) int WINAPI xlAutoClose(void);
+int WINAPI xlAutoClose(void) { return 1; }
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
+    static _Thread_local XCHAR title[256]; if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error(xlerrValue); } result = string(title, "ricemath combustion"); return &result;
+}
