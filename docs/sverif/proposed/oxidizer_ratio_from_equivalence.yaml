@@ -1,0 +1,26 @@
+name: oxidizer_ratio_from_equivalence
+module: equivalence_inverse
+status: proposed
+row: POST-01-RATIO-FROM-PHI
+items: [oxidizer_ratio_from_equivalence]
+signatures: |
+  pub fn oxidizer_ratio_from_equivalence<T: Float>(valence: &[T], fuel: &[T], oxidizer: &[T], phi: T) -> Result<T, Error>
+summary: "Oxidizer/fuel amount ratio from equivalence ratio, using the existing element-valence convention."
+fixture: "proposed: generator-owned inverse equivalence rows for both types; synthetic element vectors only"
+formula: "r_st = -sum_i valence_i*fuel_i / sum_i valence_i*oxidizer_i; ratio = r_st/phi; preserve species/element accumulation order of stoichiometric_ratio."
+range_note: "Check phi finite>0 first (InvalidInput phi), then delegate all vector validation and sign checks to stoichiometric_ratio in its existing order. Fuel must have positive and oxidizer negative net valence. NoSolution for nonfinite or nonpositive computed ratio; retain the existing restriction on mixed-sign propellant roles."
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311; Turns, An Introduction to Combustion; leads inherited from spec/reaction.yaml"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Proposed mpmath 1.4.1 40-digit dot products and division; S separately balances valence. Generate 32 eps bounds from dot-product absolute-term scales and division conditioning, including nearly cancelling valid sums."
+    test: tests/equivalence_inverse.rs
+  - route: X
+    what: "Proposed independent NumPy float64 elementwise sums and division; enumerate cancellation exclusions against O."
+    test: tests/equivalence_inverse.rs
+  - route: P
+    what: "Given valid separated fuel and oxidizer, when phi is inverted then passed to equivalence_ratio, then phi returns (phi_round_trip); Given phi=1, when inverted, then ratio equals stoichiometric_ratio (stoichiometric_identity); Given invalid phi, vector shapes or signs, when called, then validation order is preserved (phi_errors)."
+    test: tests/equivalence_inverse.rs
+types: [f32, f64]
