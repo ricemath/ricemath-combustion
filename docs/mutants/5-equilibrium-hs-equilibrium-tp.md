@@ -2,29 +2,29 @@
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|
-| HS `temperature_root` 73:21 | `>` to `>=` | Zero `fg` returns before the selected endpoint is used. |
-| HS `temperature_root` 86:41 | `>` to `>=` | The preceding zero check already accepts either signed zero `ft`. |
-| HS `temperature_root` 86:59 | `>` to `>=` | Zero `fg` has already returned at the loop head. |
-| HS `temperature_root` 105:49 | `>` to `>=` | The preceding zero check already accepts either signed zero `ft`. |
-| HS `temperature_root` 105:67 | `>` to `>=` | Refinement starts with nonzero `fg` and returns before assigning a zero `ft`. |
-| HS solve 193:29 | `>` to `>=` | Equal positive tolerances have identical bits in both branches. |
-| HS solve 201:29 | `>` to `>=` | Equal positive tolerances have identical bits in both branches. |
-| TP `equilibrium_tp` 189:25 | `>` to `>=` | Equal nonnegative magnitudes produce the same convergence size. |
-| TP `step_factor` 277:23 | `+` to `*` | The first operation gives four for both `2 + 2` and `2 * 2`, before adding one. |
-| TP `step_factor` 287:20 | `>` to `>=` | Assigning the same absolute magnitude leaves `big` unchanged. |
-| TP `step_factor` 290:22 | `-` to `+` | When predicates differ, the trace cap cannot beat the total-step cap, as shown below. |
-| TP `step_factor` 290:28 | `>` to `>=` | Equal steps divide the positive trace numerator by zero, yielding infinity that cannot lower `lam2`. |
-| TP `step_factor` 292:21 | `<` to `<=` | Assigning the same nonnegative step cap leaves `lam2` unchanged. |
-| float `from_f64` 106:17 | OR to XOR | The exponent mask and shifted fraction occupy disjoint bits. |
-| float `from_f64` 118:45 | `<` to `<=` | At exponent 897 both paths give shift 29 and base zero. |
-| float `from_f64` 123:40 | OR to XOR | The fraction mask excludes the inserted bit 52. |
-| float `from_f64` 130:46 | OR to XOR | The sign uses bit 31 and the magnitude never sets that bit. |
-| reaction `rate_of_progress` 470:14 | `<` to `<=` | Either signed zero exponent gives exactly one for every accepted finite nonnegative concentration. |
-| reaction `rate_of_progress` 473:14 | `>` to `>=` | Either signed zero exponent gives exactly one for every accepted finite nonnegative concentration. |
-| solver root 68:29 | `<` to `<=` | Equal endpoints give the same strict interior check and midpoint fallback. |
-| solver root 92:31 | `>` to `>=` | Equal absolute endpoint magnitudes give identical width tolerances. |
-| thermo `common_range` 56:14 | `>` to `>=` | Assigning an equal valid positive lower bound leaves the range unchanged. |
-| thermo `common_range` 59:14 | `<` to `<=` | Assigning an equal valid positive upper bound leaves the range unchanged. |
+| `src/equilibrium_hs.rs` `temperature_root` 73:21 | `>` to `>=` | Zero `fg` returns before the selected endpoint is used. |
+| `src/equilibrium_hs.rs` `temperature_root` 86:41 | `>` to `>=` | The preceding zero check already accepts either signed zero `ft`. |
+| `src/equilibrium_hs.rs` `temperature_root` 86:59 | `>` to `>=` | Zero `fg` has already returned at the loop head. |
+| `src/equilibrium_hs.rs` `temperature_root` 105:49 | `>` to `>=` | The preceding zero check already accepts either signed zero `ft`. |
+| `src/equilibrium_hs.rs` `temperature_root` 105:67 | `>` to `>=` | Refinement starts with nonzero `fg` and returns before assigning a zero `ft`. |
+| `src/equilibrium_hs.rs` solve 193:29 | `>` to `>=` | Equal positive tolerances have identical bits in both branches. |
+| `src/equilibrium_hs.rs` solve 201:29 | `>` to `>=` | Equal positive tolerances have identical bits in both branches. |
+| `src/equilibrium_tp.rs` `equilibrium_tp` 189:25 | `>` to `>=` | Equal nonnegative magnitudes produce the same convergence size. |
+| `src/equilibrium_tp.rs` `step_factor` 277:23 | `+` to `*` | The first operation gives four for both `2 + 2` and `2 * 2`, before adding one. |
+| `src/equilibrium_tp.rs` `step_factor` 287:20 | `>` to `>=` | Assigning the same absolute magnitude leaves `big` unchanged. |
+| `src/equilibrium_tp.rs` `step_factor` 290:22 | `-` to `+` | When predicates differ, the trace cap cannot beat the total-step cap, as shown below. |
+| `src/equilibrium_tp.rs` `step_factor` 290:28 | `>` to `>=` | Equal steps divide the positive trace numerator by zero, yielding infinity that cannot lower `lam2`. |
+| `src/equilibrium_tp.rs` `step_factor` 292:21 | `<` to `<=` | Assigning the same nonnegative step cap leaves `lam2` unchanged. |
+| `src/float.rs` `from_f64` 106:17 | OR to XOR | The exponent mask and shifted fraction occupy disjoint bits. |
+| `src/float.rs` `from_f64` 118:45 | `<` to `<=` | At exponent 897 both paths give shift 29 and base zero. |
+| `src/float.rs` `from_f64` 123:40 | OR to XOR | The fraction mask excludes the inserted bit 52. |
+| `src/float.rs` `from_f64` 130:46 | OR to XOR | The sign uses bit 31 and the magnitude never sets that bit. |
+| `src/reaction.rs` `rate_of_progress` 470:14 | `<` to `<=` | Either signed zero exponent gives exactly one for every accepted finite nonnegative concentration. |
+| `src/reaction.rs` `rate_of_progress` 473:14 | `>` to `>=` | Either signed zero exponent gives exactly one for every accepted finite nonnegative concentration. |
+| `src/solver.rs` root 68:29 | `<` to `<=` | Equal endpoints give the same strict interior check and midpoint fallback. |
+| `src/solver.rs` root 92:31 | `>` to `>=` | Equal absolute endpoint magnitudes give identical width tolerances. |
+| `src/thermo.rs` `common_range` 56:14 | `>` to `>=` | Assigning an equal valid positive lower bound leaves the range unchanged. |
+| `src/thermo.rs` `common_range` 59:14 | `<` to `<=` | Assigning an equal valid positive upper bound leaves the range unchanged. |
 
 For the trace predicate, write `D = dj - dln`. Where the two predicates
 disagree, `abs(D) <= 2 abs(dln)`. The trace numerator is at least about 9.21,
