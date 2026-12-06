@@ -38,3 +38,12 @@ Locations refer to the original packet; function names identify the current code
 The boundary tests cover rounding bits, zero reaction coefficients, damping,
 root evaluation counts, refinement and equal range bounds. Equivalent mutants
 are justified by the code facts above, rather than claimed as killed.
+
+Validation uses cargo-mutants 27.1.0. The requested unfiltered command selected
+537 mutations; it was interrupted after its baseline passed and three mutations
+were caught because its per-mutation rebuild cost exceeded the session budget.
+The follow-up run selects exactly the 23 packet locations and operators and runs
+`--lib --test mutants_5_equilibrium_hs_equilibrium_tp`. This checks the inherited
+private-helper tests and the public boundary tests without repeating all doctests
+for each equivalent mutation. It does not establish results for the other 514
+mutations in an uninterrupted full sweep.
