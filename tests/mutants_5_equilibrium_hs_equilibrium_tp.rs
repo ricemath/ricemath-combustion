@@ -12,14 +12,14 @@ fn damped_total_correction_requires_another_iteration() {
     let system = System::new(&species, &[1.0], &[1.5]).unwrap();
     let mut n = [1.0];
     let mut work = [0.0; 8];
+    let mut options = Options::default();
+    options.tol = 0.5;
+    options.max_iter = 2;
     let result = equilibrium_tp(
         &system,
         1.0,
         1.0,
-        &Options {
-            tol: 0.5,
-            max_iter: 2,
-        },
+        &options,
         &mut n,
         &mut work,
     );
