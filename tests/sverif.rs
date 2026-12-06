@@ -1,5 +1,5 @@
 //! SVERIF 2: fresh oracle points and edge checks of statements of docs/sverif/dod.md.
-//! The points come from tests/sverif/generated/fresh_points.tsv (made by tools/sverif/fresh_points.py).
+//! The points come from `tests/sverif/generated/fresh_points.tsv`, made by `tools/sverif/fresh_points.py`.
 
 use ricemath_combustion::flame::cj_detonation;
 use ricemath_combustion::rocket_gamma::{
