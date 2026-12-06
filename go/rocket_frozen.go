@@ -42,8 +42,8 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 	if !ok {
 		return result, &OutOfRangeError{Name: "t_c"}
 	}
-	if err := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); err != nil {
-		return result, err
+	if checkErr := cmp.Or(checkTemperature("t_c", tC, lo, hi), inputUnless(isFinite(pcPe) && pcPe > 1, "pc_pe", "must be finite and greater than 1")); checkErr != nil {
+		return result, checkErr
 	}
 	gas := T(GasConstant)
 	hc, err := MixtureHR(thermo, n, tC)
@@ -55,16 +55,16 @@ func RocketFrozen[T Float](thermo []Thermo[T], n, molarMass []T, tC, pcPe T) (Ro
 		return result, err
 	}
 	state := func(p T) (T, T, error) {
-		t, err := TemperatureFromEntropy(thermo, n, sc, p)
-		if err != nil {
-			return 0, 0, err
+		t, stateErr := TemperatureFromEntropy(thermo, n, sc, p)
+		if stateErr != nil {
+			return 0, 0, stateErr
 		}
-		h, err := MixtureHR(thermo, n, t)
-		return t, sqrt(2 * gas * (hc - h) / mass), err
+		h, stateErr := MixtureHR(thermo, n, t)
+		return t, sqrt(2 * gas * (hc - h) / mass), stateErr
 	}
 	pt, err := maxFlux(func(p T) (T, error) {
-		t, u, err := state(p)
-		return T(p/(total*t)) * u, err
+		t, u, fluxErr := state(p)
+		return T(p/(total*t)) * u, fluxErr
 	})
 	if err != nil {
 		return result, err
