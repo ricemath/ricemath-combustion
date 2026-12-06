@@ -14,11 +14,11 @@ type Thermo[T Float] interface {
 	GRt(t T) (T, error) // g/(R t) = HRt - SR; errors as described above.
 }
 
-func commonRange[T Float](thermo []Thermo[T]) (T, T, bool) {
+func commonRange[T Float](thermo []Thermo[T]) (lo, hi T, ok bool) {
 	if len(thermo) == 0 {
 		return 0, 0, false
 	}
-	lo, hi := thermo[0].TRange()
+	lo, hi = thermo[0].TRange()
 	for _, s := range thermo[1:] {
 		a, b := s.TRange()
 		if a > lo {
