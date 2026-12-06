@@ -43,7 +43,10 @@ fn replay(typ: &str, rel: f64) -> usize {
         .unwrap_or_else(|e| panic!("{line}: {e:?}"));
         assert_eq!(got.len(), o.len(), "{line}");
         for (g, w) in got.iter().zip(&o) {
-            assert!((g - w).abs() <= rel * w.abs(), "{line}: got {g:?} want {w:?}");
+            assert!(
+                (g - w).abs() <= rel * w.abs(),
+                "{line}: got {g:?} want {w:?}"
+            );
         }
         count += 1;
     }
@@ -81,7 +84,10 @@ fn normal_shock_sonic_is_exactly_one() {
 
 #[test]
 fn area_ratio_is_one_at_mach_one() {
-    assert_eq!(area_ratio_from_mach(1.3_f64, 1.0).unwrap().to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        area_ratio_from_mach(1.3_f64, 1.0).unwrap().to_bits(),
+        1.0_f64.to_bits()
+    );
 }
 
 #[test]
@@ -110,8 +116,17 @@ fn check_order_reports_first_invalid_argument() {
 
 #[test]
 fn rocket_gamma_rejects_bad_inputs() {
-    assert!(matches!(characteristic_velocity(1.2_f64, -1.0, 3000.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(exhaust_velocity(1.2_f64, 300.0, 3000.0, 1.5), Err(Error::InvalidInput { .. })));
-    assert!(matches!(normal_shock(1.2_f64, 0.0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        characteristic_velocity(1.2_f64, -1.0, 3000.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        exhaust_velocity(1.2_f64, 300.0, 3000.0, 1.5),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        normal_shock(1.2_f64, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(area_ratio_from_mach(1.2_f64, f64::NAN).is_err());
 }
