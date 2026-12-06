@@ -506,14 +506,15 @@ macro_rules! bridge {
         }
         call
     }};
-    ($(#[$attr:meta])* $core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
-        $(#[$attr])*
-        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut T) -> Result<(), Error> {
-            $(let $first = arg!($kind $first $($rest)*);)*
-            // SAFETY: checked non-null output, writable and disjoint by contract.
-            unsafe { store($core($($first),*), out) }
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
+        fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut T) -> Result<(), Error> {
+            |$($first $(, $rest)*,)* out| {
+                $(let $first = arg!($kind $first $($rest)*);)*
+                // SAFETY: checked non-null output, writable and disjoint by contract.
+                unsafe { store($core($($first),*), out) }
+            }
         }
-        call
+        adapter()
     }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
         fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut RmCombustionRocket<T>) -> Result<(), Error> {
@@ -546,7 +547,7 @@ export!("Mixture internal energy divided by R.", rm_combustion_mixture_u_r, rm_c
 export!("Adiabatic flame temperature at constant pressure.", rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
 export!("Adiabatic flame temperature at constant volume.", rm_combustion_flame_temperature_uv, rm_combustion_flame_temperature_uv_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_uv, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
 export!("Closed-vessel explosion pressure ratio.", rm_combustion_explosion_pressure_ratio, rm_combustion_explosion_pressure_ratio_f32, (reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, t_products: scalar, out: buffer), bridge!(ricemath_combustion::flame::explosion_pressure_ratio, (sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(t_products)), out));
-export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a scalar output")] ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
+export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
 export!("Reactant temperature for a given flame temperature.", rm_combustion_preheat_temperature_hp, rm_combustion_preheat_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, products: input, products_len: size, t_flame: scalar, out: buffer), bridge!(ricemath_combustion::flame::preheat_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sl(products, products_len), sc(t_flame)), out));
 export!("Chapman-Jouguet detonation state.", rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, (gamma: scalar, q_rt: scalar, out: detonation), bridge!(ricemath_combustion::flame::cj_detonation, (sc(gamma), sc(q_rt)), det));
 export!("Element totals of a species mixture; b receives the totals.", rm_combustion_element_totals, rm_combustion_element_totals_f32, (formula: input, formula_len: size, n: input, n_len: size, b: buffer, b_len: size), bridge!(ricemath_combustion::reaction::element_totals, (sl(formula, formula_len), sl(n, n_len), ou(b, b_len))));
