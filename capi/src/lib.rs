@@ -506,14 +506,15 @@ macro_rules! bridge {
         }
         call
     }};
-    ($(#[$attr:meta])* $core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
-        $(#[$attr])*
-        unsafe fn call<T: Float>($($first: ty!($kind) $(, $rest: usize)*,)* out: *mut T) -> Result<(), Error> {
-            $(let $first = arg!($kind $first $($rest)*);)*
-            // SAFETY: checked non-null output, writable and disjoint by contract.
-            unsafe { store($core($($first),*), out) }
+    ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), out) => {{
+        fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut T) -> Result<(), Error> {
+            |$($first $(, $rest)*,)* out| {
+                $(let $first = arg!($kind $first $($rest)*);)*
+                // SAFETY: checked non-null output, writable and disjoint by contract.
+                unsafe { store($core($($first),*), out) }
+            }
         }
-        call
+        adapter()
     }};
     ($core:path, ($($kind:ident ($first:ident $(, $rest:ident)*)),*), rk) => {{
         fn adapter<T: Float>() -> unsafe fn($(ty!($kind) $(, ty!(@size $rest))*,)* *mut RmCombustionRocket<T>) -> Result<(), Error> {
@@ -546,7 +547,7 @@ export!("Mixture internal energy divided by R.", rm_combustion_mixture_u_r, rm_c
 export!("Adiabatic flame temperature at constant pressure.", rm_combustion_flame_temperature_hp, rm_combustion_flame_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
 export!("Adiabatic flame temperature at constant volume.", rm_combustion_flame_temperature_uv, rm_combustion_flame_temperature_uv_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_uv, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len)), out));
 export!("Closed-vessel explosion pressure ratio.", rm_combustion_explosion_pressure_ratio, rm_combustion_explosion_pressure_ratio_f32, (reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, t_products: scalar, out: buffer), bridge!(ricemath_combustion::flame::explosion_pressure_ratio, (sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(t_products)), out));
-export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(#[expect(clippy::too_many_arguments, reason = "C ABI requires separate pointer/length pairs and a scalar output")] ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
+export!("Flame temperature at constant pressure with heat loss.", rm_combustion_flame_temperature_hp_loss, rm_combustion_flame_temperature_hp_loss_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, t_reactants: scalar, products: input, products_len: size, heat_loss_r: scalar, out: buffer), bridge!(ricemath_combustion::flame::flame_temperature_hp_loss, (th(thermo, thermo_len), sl(reactants, reactants_len), sc(t_reactants), sl(products, products_len), sc(heat_loss_r)), out));
 export!("Reactant temperature for a given flame temperature.", rm_combustion_preheat_temperature_hp, rm_combustion_preheat_temperature_hp_f32, (thermo: thermo, thermo_len: size, reactants: input, reactants_len: size, products: input, products_len: size, t_flame: scalar, out: buffer), bridge!(ricemath_combustion::flame::preheat_temperature_hp, (th(thermo, thermo_len), sl(reactants, reactants_len), sl(products, products_len), sc(t_flame)), out));
 export!("Chapman-Jouguet detonation state.", rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, (gamma: scalar, q_rt: scalar, out: detonation), bridge!(ricemath_combustion::flame::cj_detonation, (sc(gamma), sc(q_rt)), det));
 export!("Element totals of a species mixture; b receives the totals.", rm_combustion_element_totals, rm_combustion_element_totals_f32, (formula: input, formula_len: size, n: input, n_len: size, b: buffer, b_len: size), bridge!(ricemath_combustion::reaction::element_totals, (sl(formula, formula_len), sl(n, n_len), ou(b, b_len))));
@@ -737,6 +738,55 @@ pub extern "C" fn rm_combustion_version() -> *const c_char { VERSION.as_ptr().ca
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn callback_rejects_invalid_temperatures_before_range_checks() {
+        // Given a private adapter, when t is invalid, then its error matches core Thermo.
+        macro_rules! check {
+            ($t:ty) => {{
+                let coefficients: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+                let species = ricemath_combustion::Nasa7::new(
+                    200.0,
+                    500.0,
+                    1000.0,
+                    coefficients,
+                    coefficients,
+                )
+                .unwrap();
+                let callback = Callback(RmCombustionThermo {
+                    ctx: core::ptr::null_mut(),
+                    t_low: 200.0,
+                    t_high: 1000.0,
+                    eval: None,
+                });
+                for t in [0.0, -1.0, <$t>::NEG_INFINITY, <$t>::INFINITY, <$t>::NAN] {
+                    assert_eq!(callback.evaluate(0, t), species.cp_r(t));
+                }
+            }};
+        }
+        check!(f64);
+        check!(f32);
+    }
+
+    #[test]
+    fn copied_text_preserves_utf8_and_exact_nul_capacity() {
+        // Given short buffers, when text is copied, then truncation retains whole UTF-8 characters.
+        assert_eq!(text::<0>("abc"), []);
+        assert_eq!(text::<1>("abc"), [0]);
+        assert_eq!(text::<4>("abc").map(|c| c.to_ne_bytes()[0]), *b"abc\0");
+        assert_eq!(text::<3>("abc").map(|c| c.to_ne_bytes()[0]), *b"ab\0");
+        assert_eq!(text::<2>("é").map(|c| c.to_ne_bytes()[0]), *b"\0\0");
+        assert_eq!(text::<3>("é").map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0]);
+        assert_eq!(
+            text::<4>("éé").map(|c| c.to_ne_bytes()[0]),
+            [0xc3, 0xa9, 0, 0]
+        );
+        assert_eq!(
+            text::<5>("🦀").map(|c| c.to_ne_bytes()[0]),
+            [0xf0, 0x9f, 0xa6, 0x80, 0]
+        );
+    }
+
     // Given fixture species and state inputs, each ABI result must preserve core bits.
     #[rustfmt::skip]
     macro_rules! group_tests {
