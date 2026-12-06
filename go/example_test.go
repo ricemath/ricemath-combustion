@@ -74,10 +74,19 @@ func species(list []string) []combustion.Thermo[float64] {
 	out := make([]combustion.Thermo[float64], 0, len(list))
 	for _, name := range list {
 		r := speciesRow(name)
-		b, _ := fixture.Floats(r[4], ",")
+		b, err := fixture.Floats(r[4], ",")
+		if err != nil {
+			panic(err)
+		}
 		c := strings.Split(r[5], "|")
-		lo, _ := fixture.Floats(c[0], ",")
-		hi, _ := fixture.Floats(c[1], ",")
+		lo, err := fixture.Floats(c[0], ",")
+		if err != nil {
+			panic(err)
+		}
+		hi, err := fixture.Floats(c[1], ",")
+		if err != nil {
+			panic(err)
+		}
 		s, err := combustion.NewNasa7(b[0], b[1], b[2], [7]float64(lo), [7]float64(hi))
 		if err != nil {
 			panic(err)
@@ -125,7 +134,11 @@ func ExampleElementTotals() {
 			sym, count, _ := strings.Cut(part, ":")
 			for i, e := range el {
 				if e == sym {
-					formula[i*len(sp)+j], _, _ = fixture.Float(count)
+					v, _, err := fixture.Float(count)
+					if err != nil {
+						panic(err)
+					}
+					formula[i*len(sp)+j] = v
 				}
 			}
 		}
