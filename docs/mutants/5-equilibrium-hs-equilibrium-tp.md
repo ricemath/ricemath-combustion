@@ -47,3 +47,8 @@ The follow-up run selects exactly the 23 packet locations and operators and runs
 private-helper tests and the public boundary tests without repeating all doctests
 for each equivalent mutation. It does not establish results for the other 514
 mutations in an uninterrupted full sweep.
+
+The targeted run completed: 23 tested, 23 missed, zero caught, zero timeouts,
+and zero unviable mutations. All 23 misses have equivalence entries above.
+Cargo-mutants exits 2 for these surviving mutations; that result agrees with
+the equivalence audit and is not a failing unmutated test.
