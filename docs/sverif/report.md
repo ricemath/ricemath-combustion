@@ -82,26 +82,26 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D5.1 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
 | D5.2 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
 | D5.3 | yes | capi/tests/mutants_1_error_kind.rs: callback_boundaries_f64/f32 force InvalidInput=1 and OutOfRange=2 at argument 5 (packed 1281/1282); singular_and_no_solution_f64/f32 force Singular=5 and NoSolution=3 with zero position bits; no_convergence_f64/f32 force NoConvergence=4 through equilibrium_tp with max_iter=1, zero position bits and iteration index 1. no_convergence_and_argument_position_encoding also checks all five core variants, aliases and an unmatched name. |
-| D5.4 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D5.5 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D5.6 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
+| D5.4 | SKIPPED | missing tool: no C probe passes a null detail together with a fault and checks that the detail is written once (capi/tests has smoke.c, replay.rs and mutants_1_error_kind.rs only). Partial evidence: `grep -c 'NULL_POINTER\|null' capi/tests/smoke.c` gives 16 (smoke.c `nulls` and `nulls_more` check null pointers at their position); replay.rs `threads_match_serial_run` passes (4 threads, no shared error state seen). |
+| D5.5 | SKIPPED | missing tool: no Node probe compares the camelCase calls with `call(name,args)` for every mapped function (wasm/tests holds check-types.mjs and replay.mjs only; node is /usr/local/bin/node). This row may not add files under wasm/. |
+| D5.6 | SKIPPED | missing tool: no Node witness forces statuses 1 to 5 and BAD_CALL=100 through CombustionError (wasm/tests holds check-types.mjs and replay.mjs only). This row may not add files under wasm/. |
 | D5.7 | yes | All 40 mapped functions have Go calls in the module replay tests, in both precisions; see the binding replay audit below. go/options_part2_test.go checks constructors/options; go/nasa7_test.go and go/nasa9_test.go replay species methods. TestEveryRustFunctionHasAGoFunction checks declaration presence separately. |
 | D5.8 | yes | go/combustion_test.go TestErrors checks all five error types, diagnostics, Error strings and Is categories; replayError checks returned variants/names; go/equilibrium_tp_test.go TestEquilibriumTpFinishingIterationCountsTowardLimit forces NoConvergenceError{1} in both precisions. |
 | D5.9 | yes | python/tests/test_replay.py test_fixture_rows_replay compares native bits, in-place buffers, structured fields and errors; test_every_function_covered requires a record and callable f64/f32 exports for every one of the 40 mapped names. test_part1.py and test_part2.py also check native call records. |
-| D5.10 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D5.11 | no | Command `cd capi && cargo test --test replay` : `test replay_f32 ... ok`, `test replay_f64 ... ok`, `test threads_match_serial_run ... ok`, `3 passed; 0 failed; 0 ignored`. Three of the 29 missing functions are now replayed; 26 are not, so parity is not complete. Go module tests and Python replay cover all 40 mapped functions, but capi/tests/replay.rs has a restricted 11-function call table. The missing C replay names are listed below; selected C unit calls do not establish full fixture replay parity. |
-| D5.12 | SKIPPED | oracle tool mpmath missing, no fresh asymmetric probe written in this row. Species callbacks and structured results are exercised by binding tests, but a field-by-field audit across all four surfaces was not performed; no full convention/order parity claim is made. |
-| D6.1 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D6.2 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D6.3 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D6.4 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D6.5 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.1 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.2 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.3 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.4 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.5 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
-| D7.6 | SKIPPED | not checked: this row may change only capi/tests/replay.rs, tests/sverif.rs and this report, and no fresh probe was written; the python oracle tool mpmath is missing (`python3 -I -c 'import mpmath'` gives ModuleNotFoundError); see F1 |
+| D5.10 | SKIPPED | missing tool: no Python witness raises one error per core kind and reads all diagnostics. Partial evidence: `grep -n LibraryNotFoundError python/tests/test_part1.py` gives line 200 (`require(result.returncode != 0 and b"LibraryNotFoundError" in result.stderr)`), so the load failure is checked. |
+| D5.11 | no | Command `cd capi && cargo test --offline --test replay`: `test replay_f32 ... ok`, `test replay_f64 ... ok`, `test threads_match_serial_run ... ok`, `test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s`; the f64 run prints `replayed 483 rows`. The C table now replays 17 of the 40 mapped functions (solve_dense, element_totals and equilibrium_work_len are new). The other 23 need a species callback (RmCombustionThermo) and stay without a C replay call; each is named with its reason in the binding replay audit below. |
+| D5.12 | SKIPPED | missing tool: no probe with asymmetric synthetic coefficients that crosses the C callback, the wasm species descriptor, Go Thermo and Python ThermoKind exists; the C replay of this row has no species callback. |
+| D6.1 | SKIPPED | missing tool: no documentation inventory checker for units, domain, errors and citations; `tools/lint/check_fn_docs.py` checks the doc sections only. |
+| D6.2 | SKIPPED | missing tool: no inventory of examples per callable over all surfaces; tests/doc_examples.rs checks the Rust README and guide blocks only. |
+| D6.3 | SKIPPED | missing tool: no f32 rounding probe that tells one-rounding f64 formulas from caller-type algorithms. |
+| D6.4 | SKIPPED | missing tool: no dimensional audit tool for signatures, examples and fields. |
+| D6.5 | SKIPPED | missing tool: no citation-locator checker; `tools/check_specs.py` checks spec status, not the read and locator values. |
+| D7.1 | SKIPPED | missing tool: no checker of route independence (that the generator does not call the crate). Partial evidence: `python3 tools/check_fixtures.py` gives `check_fixtures: 5 files match tests/fixtures/MANIFEST`. |
+| D7.2 | SKIPPED | missing tool: no checker compares each test tolerance with its spec bound. |
+| D7.3 | SKIPPED | missing tool: no audit tool for retained and dropped X points. |
+| D7.4 | SKIPPED | missing tool: no assertion-perturbation (mutation) run over all tests. Partial evidence: `grep -rnE '#\[ignore|t\.Skip\(|pytest\.mark\.skip|test\.skip|skip' tests capi wasm go python` (ignore and skip markers) gives one line only, a println text in capi/tests/replay.rs:673; no test is ignored or skipped. |
+| D7.5 | yes | the new test code of this row is in capi/tests/replay.rs; `cargo test --offline --test replay` finishes in 0.06s; it reads only `include_str!` fixtures (tests/fixtures, tests/data), no task board, no logfile, and changes no Petri net. |
+| D7.6 | SKIPPED | missing tool: the gate command `bash tools/gate.sh` was not allowed to run in this session (the permission was refused), so no exit code or last line was seen by this row. |
 
 ## Binding replay audit
 
@@ -125,17 +125,19 @@ test_fixture_rows_replay calls the precision-specific export for every record.
 Its error comparison checks kind and field; full diagnostics for every error
 variant are not established by that test alone (D5.10 remains SKIPPED).
 
-The C replay call table (capi/tests/replay.rs) now also replays stoichiometric_ratio,
-equivalence_ratio and rate_of_progress (slice inputs, f64 and f32, bits and error codes
-compared with the core). The table still omits these mapped functions: equilibrium_work_len,
-mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy,
-temperature_from_entropy, equilibrium_tp, equilibrium_hp, equilibrium_sp,
-solve_dense, mixture_u_r, flame_temperature_hp, flame_temperature_uv,
-explosion_pressure_ratio, flame_temperature_hp_loss, preheat_temperature_hp,
-element_totals, reaction_h_r, reaction_ln_kp, reaction_s_r, reaction_cp_r,
-reaction_ln_kc, frozen_gamma, frozen_sound_speed, rocket_frozen and rocket_shifting
-(they need species callbacks, work buffers or structured outputs). All five
-core error kinds have real C witnesses in mutants_1_error_kind.rs.
+The C replay call table (capi/tests/replay.rs) replays 17 of the 40 mapped functions
+in f64 and f32 (bits, error codes, detail field and untouched outputs compared with the core):
+the 11 scalar functions, stoichiometric_ratio, equivalence_ratio, rate_of_progress, and
+(recheck 3 fix) solve_dense, element_totals and equilibrium_work_len. For solve_dense the
+in-place buffers on an error must hold the bits that the core leaves in its own buffers.
+The 23 other mapped functions have no C replay call, for one named reason: the C function
+takes the species as an RmCombustionThermo callback array, and this test has no callback
+adapter yet. They are mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r,
+temperature_from_enthalpy, temperature_from_entropy, equilibrium_tp, equilibrium_hp,
+equilibrium_sp, flame_temperature_hp, flame_temperature_uv, explosion_pressure_ratio,
+flame_temperature_hp_loss, preheat_temperature_hp, reaction_h_r, reaction_ln_kp,
+reaction_s_r, reaction_cp_r, reaction_ln_kc, frozen_gamma, frozen_sound_speed, rocket_frozen
+and rocket_shifting. All five core error kinds have real C witnesses in mutants_1_error_kind.rs.
 
 ## Findings
 ### F1 (grade B): statements not checked
@@ -195,5 +197,11 @@ Base commit `f6bcd492`. The fix rows R2-1 and R2-2 have merged. `python3 -I -c '
 - No check showed wrong code. No file outside the allowed set was changed.
 
 The grade is the lowest grade of the open findings: B.
+
+## Recheck 3 fix R3-2
+
+- C replay: solve_dense, element_totals and equilibrium_work_len added (f64 and f32). `cd capi && cargo test --offline --test replay`: `3 passed; 0 failed; 0 ignored`, `replayed 483 rows` (f64). 23 mapped functions remain without a C replay call; each needs a species callback (named above). D5.11 stays no.
+- D5.4 to D5.6, D5.10, D5.12, D6, D7.1 to D7.4 and D7.6 stay SKIPPED; each reason now names the missing tool. D7.5 is yes.
+- No line of src/, wasm/, go/ or python/ was changed.
 
 SVERIF: B 2026-12-06 f6bcd492
