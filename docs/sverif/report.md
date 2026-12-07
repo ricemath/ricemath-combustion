@@ -30,18 +30,18 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D1.22 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.3 | yes | fix R3-1: 3 fresh points each (f64 and f32) of mixture_cp_r, mixture_h_r, mixture_s_r in tests/sverif/generated/fresh_points.tsv pass 32 u scale in tests/sverif.rs fresh_points_f64/f32 (route O only) |
+| D2.4 | yes | fix R3-1: 3 fresh targets each (f64 and f32) of temperature_from_enthalpy, temperature_from_entropy pass 32 u (t + scale/Cp) in tests/sverif.rs fresh_points_f64/f32 (route O only) |
 | D2.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.8 | yes | fix R3-1: 3 fresh points each (f64 and f32) of mixture_u_r, flame_temperature_hp, flame_temperature_uv (and explosion_pressure_ratio, earlier) pass 32 u (t + scale/Cp or Cv) in tests/sverif.rs fresh_points_f64/f32 (route O only) |
 | D2.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: area_ratio_from_mach, characteristic_velocity, exhaust_velocity checked on fresh points; the other three not |
 | D2.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.12 | yes | fix R3-1: 3 fresh points each (f64 and f32) of flame_temperature_hp_loss (heat loss positive and negative) and preheat_temperature_hp pass 32 u (t + scale/Cp) in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
 | D2.13 | yes | tests/sverif.rs `fresh_points_f64` and `fresh_points_f32`: 6 cj_detonation points per type within 256 eps (f64) or 2e-3 (f32) of mpmath |
-| D2.14 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.14 | yes | fix R3-1: 4 fresh points each (f64 and f32) of reaction_s_r, reaction_cp_r, reaction_ln_kc (with the delta-n term, four p_ref values) pass 32 u times the absolute polynomial scale in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
 | D2.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.16 | yes | normal_shock (5 fresh points per type) and mach_from_shock_pressure_ratio (4 per type) pass in tests/sverif.rs against mpmath at 256 eps relative (f64) and 2e-3 (f32); the 32 eps condition-number bound was not applied, so the claim holds at the test bound only |
 | D3.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: first argument of cj_detonation only |
@@ -195,6 +195,14 @@ Base commit `f6bcd492`. The fix rows R2-1 and R2-2 have merged. `python3 -I -c '
 - F1 (grade B) stays open. `tests/sverif/generated/fresh_points.tsv` now holds 11 functions (area_ratio_from_mach, arrhenius_rate, characteristic_velocity, cj_detonation, equivalence_ratio, exhaust_velocity, explosion_pressure_ratio, mach_from_shock_pressure_ratio, normal_shock, rate_of_progress, reverse_rate_constant). Of the statements of D2 to D4 only those of these functions have fresh-point evidence (D2.13 and D2.16 stay yes). No fresh point exists for mixture, reaction thermo, rxthermo, flame and flameloss functions, so the other D1 to D4 statements stay SKIPPED: no fresh probe written yet.
 - D5.11 stays no: capi/tests/replay.rs still lacks 26 mapped functions (see the replay audit above). D5.4 to D5.6, D5.10, D5.12, D6 and D7 stay SKIPPED: no fresh probe or field-by-field audit exists; the oracle tool is no longer the reason.
 - No check showed wrong code. No file outside the allowed set was changed.
+
+## Fix R3-1 (fresh points for the species functions)
+
+`tools/sverif/fresh_points.py --date 2026-12-07` (python3 -I, mpmath 1.4.1) now also writes 3 or 4 fresh points per type for 15 functions that take the synthetic species X2, Y2, X2Y, XY of tests/fixtures/species.tsv (no caller species data): mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r, temperature_from_enthalpy, temperature_from_entropy, reaction_h_r, reaction_ln_kp, reaction_s_r, reaction_cp_r, reaction_ln_kc, flame_temperature_hp, flame_temperature_uv, flame_temperature_hp_loss, preheat_temperature_hp. The generator wrote 180 rows and dropped 2 (the earlier equivalence_ratio fixture row); no new point equals a fixture row after rounding. A new column `scale` gives the route O bound 32 u scale of tests/common/mod.rs. `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored (90 rows per type).
+
+- D2.3, D2.4, D2.8, D2.12 and D2.14 change from SKIPPED to yes (route O only; the S and X routes of the fixtures were not repeated for the fresh points).
+- reaction_h_r and reaction_ln_kp have fresh points too, but their statement (D2.5) also needs element_totals and stoichiometric_ratio, which have none: D2.5 stays SKIPPED.
+- F1 stays open for the other SKIPPED statements (D1, D3, D4 edge checks and D2 statements of other functions).
 
 The grade is the lowest grade of the open findings: B.
 
