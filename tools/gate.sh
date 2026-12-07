@@ -322,7 +322,7 @@ step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' || fail "required Python modules setuptools and wheel are missing"
 cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
 rm -rf target/wheels target/wheel-venv python/build python/pyrmcombustion.egg-info
-python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
 rm -rf python/build python/pyrmcombustion.egg-info
 mapfile -t wheels < <(find target/wheels -name 'pyrmcombustion-0.1.0-py3-none-*.whl' ! -name '*-any.whl')
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmcombustion-0.1.0-py3-none-<platform> wheel, found ${#wheels[@]}"
