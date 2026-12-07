@@ -3,7 +3,12 @@
 
 use ricemath_combustion::flame::cj_detonation;
 use ricemath_combustion::rocket_gamma::{
-    area_ratio_from_mach, characteristic_velocity, exhaust_velocity, normal_shock,
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
+    mach_from_shock_pressure_ratio, normal_shock,
+};
+use ricemath_combustion::flame::explosion_pressure_ratio;
+use ricemath_combustion::reaction::{
+    arrhenius_rate, equivalence_ratio, rate_of_progress, reverse_rate_constant,
 };
 use ricemath_combustion::{Error, Float};
 
@@ -22,6 +27,21 @@ fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
         "area_ratio_from_mach" => area_ratio_from_mach(a[0], a[1]).map(|v| out(&[v])),
         "characteristic_velocity" => characteristic_velocity(a[0], a[1], a[2]).map(|v| out(&[v])),
         "exhaust_velocity" => exhaust_velocity(a[0], a[1], a[2], a[3]).map(|v| out(&[v])),
+        "mach_from_shock_pressure_ratio" => {
+            mach_from_shock_pressure_ratio(a[0], a[1]).map(|v| out(&[v]))
+        }
+        "arrhenius_rate" => arrhenius_rate(a[0], a[1], a[2], a[3]).map(|v| out(&[v])),
+        "reverse_rate_constant" => reverse_rate_constant(a[0], a[1]).map(|v| out(&[v])),
+        "rate_of_progress" => {
+            rate_of_progress(a[0], a[1], &[a[2], a[3]], &[a[4], a[5]]).map(|v| out(&[v]))
+        }
+        "explosion_pressure_ratio" => {
+            explosion_pressure_ratio(&[a[0], a[1]], a[2], &[a[3], a[4]], a[5]).map(|v| out(&[v]))
+        }
+        "equivalence_ratio" => {
+            equivalence_ratio(&[a[0], a[1]], &[a[2], a[3]], &[a[4], a[5]], a[6])
+                .map(|v| out(&[v]))
+        }
         _ => panic!("unknown function {function}"),
     }
 }
