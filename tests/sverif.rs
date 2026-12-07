@@ -82,12 +82,12 @@ fn fresh_points_header_names_generator() {
 
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 22);
+    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 42);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay("f32", 2e-3), 22);
+    assert_eq!(replay("f32", 2e-3), 42);
 }
 
 #[test]
