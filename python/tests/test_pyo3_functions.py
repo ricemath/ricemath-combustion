@@ -81,7 +81,7 @@ def test_every_scenario_has_a_test() -> None:
     names = re.findall(r"^\s*Scenario: (.+)$", text, re.MULTILINE)
     require(len(names) == SCENARIOS, "feature file scenarios")
     for name in names:
-        test = "test_" + re.sub(r"\W+", "_", name).strip("_")
+        test = "test_" + re.sub(r"\W+", "_", name).strip("_").lower()
         require(callable(globals().get(test)), f"no test for scenario {name!r}")
 
 
