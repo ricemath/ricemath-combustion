@@ -83,10 +83,14 @@ def test_pyo3_errors_are_the_public_error_classes() -> None:
     """Given the pyo3 module, then its errors are instances of the public classes of that name."""
     installed()
     compiled = sys.modules[PYO3]
-    for kind, cls in compiled.ERRORS.items():
+    require(sorted(compiled.RAISES) == sorted(compiled.ERRORS), "RAISES status numbers")
+    for kind, cls in compiled.RAISES.items():
         public = api.errors.ERRORS[kind]
         require(issubclass(cls, public) and cls.__name__ == public.__name__, cls.__name__)
+        require(issubclass(cls, compiled.ERRORS[kind]), cls.__name__)
         require(issubclass(cls, api.CombustionError), cls.__name__)
+        # The table of the compiled module itself stays unchanged.
+        require(getattr(compiled, cls.__name__) is compiled.ERRORS[kind], cls.__name__)
 
 
 def test_pyproject_uses_maturin() -> None:
