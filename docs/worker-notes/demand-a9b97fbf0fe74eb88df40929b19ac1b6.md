@@ -4,3 +4,4 @@ Plan: npm package @ricemath/combustion.
 - wasm/build-npm.sh, .gitignore, README, .github/workflows/npm.yml, wasm/tests/package.mjs.
 - wrote load(), d.ts, README, npm.yml, package.mjs; running tests
 - package.mjs passes (12 s); docs updated; running gate
+- 2026-12-07T23:06:39Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/wasm.md, docs/worker-notes/demand-a9b97fbf0fe74eb88df40929b19ac1b6.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/combustion.d.ts, wasm/js/combustion.js, wasm/js/package.json, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
