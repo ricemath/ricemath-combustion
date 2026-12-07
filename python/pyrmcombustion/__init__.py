@@ -23,7 +23,9 @@ except ImportError:
 BACKEND = "pyrmcombustion._native" if _compiled is None else "pyrmcombustion._native_pyo3"
 # The source module of each public function, for tests and for the docs.
 SOURCES = {
-    name: BACKEND if _compiled is not None and hasattr(_compiled, name) else "pyrmcombustion._native"
+    name: BACKEND
+    if _compiled is not None and hasattr(_compiled, name)
+    else "pyrmcombustion._native"
     for name in FUNCTIONS
 }
 if _compiled is not None:
