@@ -11,16 +11,32 @@ class LibraryNotFoundError(OSError):
     """The selected native library is absent."""
 
 
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
+    if sys.platform == "win32":
+        return "ricemath_combustion_capi.dll"
+    suffix = "dylib" if sys.platform == "darwin" else "so"
+    return f"libricemath_combustion_capi.{suffix}"
+
+
 def load() -> ct.CDLL:
-    """Load the environment override or the repository release library."""
-    suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
-    default = Path(__file__).resolve().parents[2] / "target/release"
-    default /= f"libricemath_combustion_capi.{suffix}"
-    selected = Path(os.environ.get("RICEMATH_COMBUSTION_LIB", default))
-    if not selected.is_file():
-        message = f"Library not found: RICEMATH_COMBUSTION_LIB={selected}; default={default}"
-        raise LibraryNotFoundError(message)
-    return ct.CDLL(str(selected.resolve()))
+    """Load the environment override, the wheel library or the repository release library."""
+    name = library_name()
+    bundled = Path(__file__).resolve().parent / "_lib" / name
+    default = Path(__file__).resolve().parents[2] / "target/release" / name
+    override = os.environ.get("RICEMATH_COMBUSTION_LIB")
+    if override:
+        candidates = [Path(override)]
+    else:
+        candidates = [bundled, default]
+    for selected in candidates:
+        if selected.is_file():
+            return ct.CDLL(str(selected.resolve()))
+    message = (
+        f"Library not found: RICEMATH_COMBUSTION_LIB={override or '(unset)'}; "
+        f"wheel={bundled}; default={default}"
+    )
+    raise LibraryNotFoundError(message)
 
 
 LAYOUTS = """equilibrium_work_len elements:z species:z out:c
