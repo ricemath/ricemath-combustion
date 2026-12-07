@@ -151,3 +151,20 @@ No finding of grade C, D or F was found in the statements that were checked: no 
 ## Grade
 Grade B: every checked function is correct in its checked range; many statements lack a test in this row.
 SVERIF: B 2026-12-06 29b9662d
+
+## Binding replay follow-up validation
+
+The retained formatting and Clippy failures in mutants_1_error_kind.rs are fixed.
+Its eight tests, the three C replay tests and the nine tests/sverif.rs tests pass;
+the new NoConvergence witnesses run in both precisions. Workspace tests, no_std
+checks, Go tests, C/wasm replay, 2248 Python tests, Perl, MATLAB, Excel and XLL
+build/lint checks also ran in the gate.
+
+The gate did not reach GATE GREEN in this restricted checkout: its final XLL
+harness under Wine failed because wineserver tried to create a server directory
+under read-only /run/user/1000/wine. Runtime-directory overrides did not change
+that path. Earlier environment failures were avoided with a writable
+XDG_CACHE_HOME and PATH selecting /usr/local/bin/node (TypeScript support) and
+the system find (unaltered NUL-delimited output). The Python lint stage also
+prints existing diagnostics before continuing to its passing tests. No gate
+requirement or production code was changed.
