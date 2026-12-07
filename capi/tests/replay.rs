@@ -17,7 +17,10 @@ use ricemath_combustion_capi::{
     rm_combustion_rate_of_progress_f32, rm_combustion_reverse_rate_constant,
     rm_combustion_reverse_rate_constant_f32, rm_combustion_stoichiometric_ratio,
     rm_combustion_stoichiometric_ratio_f32, rm_combustion_thrust_coefficient,
-    rm_combustion_thrust_coefficient_f32,
+    rm_combustion_thrust_coefficient_f32, rm_combustion_element_totals,
+    rm_combustion_element_totals_f32, rm_combustion_equilibrium_work_len,
+    rm_combustion_equilibrium_work_len_f32, rm_combustion_solve_dense,
+    rm_combustion_solve_dense_f32,
 };
 use std::collections::BTreeMap;
 
@@ -197,7 +200,41 @@ const CODES: &[(&str, &str, i32)] = &[
     ("rate_of_progress", "InvalidInput:kr", code(INVALID, 1)),
     ("rate_of_progress", "InvalidInput:conc", code(INVALID, 2)),
     ("rate_of_progress", "InvalidInput:nu", code(INVALID, 4)),
+    ("solve_dense", "InvalidInput:a", code(INVALID, 1)),
+    ("solve_dense", "InvalidInput:b", code(INVALID, 3)),
+    ("solve_dense", "Singular", 5),
+    ("element_totals", "InvalidInput:n", code(INVALID, 2)),
 ];
+
+/// The synthetic species table of the fixtures: name and formula (`X:2,Y:1`).
+const SPECIES: &str = include_str!("../../tests/fixtures/species.tsv");
+
+/// The formula matrix of `species` over `elements`, one row per element (the layout of
+/// `element_totals`).
+fn formula_matrix(species: &str, elements: &str) -> Vec<f64> {
+    let table: BTreeMap<&str, &str> = SPECIES
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            Some((f.next()?, f.nth(1)?))
+        })
+        .collect();
+    let mut m = Vec::new();
+    for e in elements.split(',') {
+        for s in species.split(',') {
+            let formula = table.get(s).unwrap_or_else(|| panic!("no species {s}"));
+            let count = formula
+                .split(',')
+                .filter_map(|p| p.split_once(':'))
+                .find(|(name, _)| *name == e)
+                .map_or(0.0, |(_, c)| c.parse().unwrap_or(f64::NAN));
+            m.push(count);
+        }
+    }
+    m
+}
 
 /// Bits of an output as 64-bit words.
 trait Bits {
@@ -267,6 +304,8 @@ struct Row {
     lists: BTreeMap<String, Vec<f64>>,
     fixture_error: bool,
     at: String,
+    /// The text of each input (`species=X2,Y2`), for inputs that are not numbers.
+    text: BTreeMap<String, String>,
 }
 impl Row {
     fn get(&self, key: &str) -> f64 {
@@ -282,6 +321,15 @@ impl Row {
             .get(key)
             .unwrap_or_else(|| panic!("{}: no list input {key}", self.at))
             .clone()
+    }
+    /// A list input that may be empty (`a=`).
+    fn list_or_empty(&self, key: &str) -> Vec<f64> {
+        self.lists.get(key).cloned().unwrap_or_default()
+    }
+    fn text(&self, key: &str) -> &str {
+        self.text
+            .get(key)
+            .unwrap_or_else(|| panic!("{}: no input {key}", self.at))
     }
 }
 /// Both results of one row.
@@ -414,13 +462,85 @@ macro_rules! list_calls {
         }
     };
 }
+/// Functions with output buffers or a size output: `solve_dense` (in place), `element_totals`
+/// and `equilibrium_work_len`. On an error the C buffers must keep their values before the call.
+macro_rules! buffer_calls {
+    ($name:ident, $t:ident) => {
+        fn $name(row: &Row) -> Option<Pair> {
+            let ls = |k: &str| -> Vec<$t> {
+                row.list_or_empty(k).into_iter().map(<$t as Float>::from_f64).collect()
+            };
+            let words = |v: &[$t]| -> Vec<u64> { v.iter().map(|x| u64::from(x.to_bits())).collect() };
+            let mut detail = RmCombustionErrorDetail::default();
+            let (core, code, out, sentinel) = match row.func.as_str() {
+                "solve_dense" => {
+                    let n = usize::try_from(row.text("size").parse::<u64>().unwrap_or(0)).unwrap_or(0);
+                    let (mut a, mut b) = (ls("a"), ls("b"));
+                    let (mut ca, mut cb) = (a.clone(), b.clone());
+                    let sentinel = [words(&ca), words(&cb)].concat();
+                    let core = ricemath_combustion::linalg::solve_dense(n, &mut a, &mut b)
+                        .map(|()| [words(&a), words(&b)].concat());
+                    // SAFETY: every pointer is a live local vector with its length.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_solve_dense, rm_combustion_solve_dense_f32)(
+                            n, ca.as_mut_ptr(), ca.len(), cb.as_mut_ptr(), cb.len(), &raw mut detail)
+                    };
+                    (core, code, [words(&ca), words(&cb)].concat(), sentinel)
+                }
+                "element_totals" => {
+                    let elements = row.text("elements");
+                    let formula: Vec<$t> = formula_matrix(row.text("species"), elements)
+                        .into_iter().map(<$t as Float>::from_f64).collect();
+                    let n = ls("n");
+                    let width = elements.split(',').count();
+                    let mut b = vec![<$t as Float>::from_f64(0.0); width];
+                    let mut cb = vec![<$t as Sentinel>::sentinel(); width];
+                    let sentinel = words(&cb);
+                    let core = ricemath_combustion::reaction::element_totals(&formula, &n, &mut b)
+                        .map(|()| words(&b));
+                    // SAFETY: every pointer is a live local vector with its length.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_element_totals, rm_combustion_element_totals_f32)(
+                            formula.as_ptr(), formula.len(), n.as_ptr(), n.len(),
+                            cb.as_mut_ptr(), cb.len(), &raw mut detail)
+                    };
+                    (core, code, words(&cb), sentinel)
+                }
+                "equilibrium_work_len" => {
+                    let size = |k: &str| usize::try_from(row.text(k).parse::<u64>().unwrap_or(0)).unwrap_or(0);
+                    let (e, s) = (size("n_elements"), size("n_species"));
+                    let core = ricemath_combustion::equilibrium_tp::equilibrium_work_len(e, s);
+                    let mut out = usize::MAX;
+                    let sentinel = vec![u64::try_from(out).unwrap_or(u64::MAX)];
+                    // SAFETY: the pointers are live locals.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_equilibrium_work_len, rm_combustion_equilibrium_work_len_f32)(
+                            e, s, &raw mut out, &raw mut detail)
+                    };
+                    let word = |v: usize| vec![u64::try_from(v).unwrap_or(u64::MAX)];
+                    (Ok(word(core)), code, word(out), sentinel)
+                }
+                _ => return None,
+            };
+            let field = detail.field.iter().take_while(|c| **c != 0)
+                .map(|c| char::from(c.to_ne_bytes()[0])).collect();
+            Some(Pair { core: core.map_err(|e| core_name(&e)), code, out, sentinel, field })
+        }
+    };
+}
 list_calls!(list_f64, f64);
 list_calls!(list_f32, f32);
+buffer_calls!(buffer_f64, f64);
+buffer_calls!(buffer_f32, f32);
 fn both_f64(row: &Row) -> Option<Pair> {
-    call_f64(row).or_else(|| list_f64(row))
+    call_f64(row)
+        .or_else(|| list_f64(row))
+        .or_else(|| buffer_f64(row))
 }
 fn both_f32(row: &Row) -> Option<Pair> {
-    call_f32(row).or_else(|| list_f32(row))
+    call_f32(row)
+        .or_else(|| list_f32(row))
+        .or_else(|| buffer_f32(row))
 }
 with_table!(calls, call_f64, f64);
 with_table!(calls, call_f32, f32);
@@ -452,9 +572,11 @@ fn rows(file: &str, text: &str) -> Vec<Row> {
             let func = f[0].to_string();
             let mut map = BTreeMap::new();
             let mut lists = BTreeMap::new();
+            let mut text = BTreeMap::new();
             if let Some(i) = inputs {
                 for pair in f[i].split(';').filter(|p| p.contains('=')) {
                     let (k, v) = pair.split_once('=').unwrap_or_default();
+                    text.insert(k.to_string(), v.to_string());
                     let items: Vec<f64> = v.split(',').filter_map(|x| x.parse().ok()).collect();
                     if !items.is_empty() {
                         lists.insert(k.to_string(), items);
@@ -479,6 +601,7 @@ fn rows(file: &str, text: &str) -> Vec<Row> {
                 lists,
                 fixture_error,
                 at: format!("{file}:{}", n + 1),
+                text,
             }
         })
         .collect()
