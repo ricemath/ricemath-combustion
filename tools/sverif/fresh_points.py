@@ -62,18 +62,45 @@ def inputs() -> dict[str, list[tuple[float, ...]]]:
                                     (1.61, 2077.1, 330.2)],
         "exhaust_velocity": [(1.17, 287.3, 3010.0, 0.0123), (1.23, 411.9, 2480.5, 0.5),
                              (1.31, 361.7, 3500.0, 0.99)],
+        "mach_from_shock_pressure_ratio": [(1.13, 1.7), (1.27, 6.25), (1.4, 31.5),
+                                           (1.667, 1.0003)],
+        "arrhenius_rate": [(3.1e6, 0.7, 5200.0, 850.0), (1.9e-3, -1.3, 12000.0, 1900.0),
+                           (7.7e12, 0.0, 0.0, 410.0), (4.4e9, 1.9, 2300.0, 2750.0)],
+        "reverse_rate_constant": [(2.3e5, 1.7), (8.1e3, -4.2), (6.6e8, 11.5)],
+        # kf, kr, c1, c2, nu1, nu2: two species, reactant first, product second
+        "rate_of_progress": [(2.5e3, 1.1e-2, 0.37, 1.9, -1.0, 1.0),
+                             (7.1e4, 3.3, 1.6, 0.21, -2.0, 1.0),
+                             (9.7e2, 0.0, 0.45, 0.8, -1.5, 2.0)],
+        # n_r1, n_r2, t_r, n_p1, n_p2, t_p
+        "explosion_pressure_ratio": [(1.0, 3.76, 301.0, 1.0, 3.76, 2407.5),
+                                     (2.0, 0.5, 455.5, 0.3, 2.9, 3010.0),
+                                     (0.7, 1.9, 288.0, 1.3, 1.1, 1203.0)],
+        # valence 2, fuel 2, oxidizer 2, ratio
+        "equivalence_ratio": [(1.0, -2.0, 2.0, 0.0, 0.0, 2.0, 0.25),
+                              (4.0, -2.0, 1.0, 3.0, 0.0, 1.0, 17.2),
+                              (1.0, -2.0, 3.0, 0.5, 0.1, 1.9, 2.7)],
     }
 
 
 def oracle(function: str, m: list) -> list:
     """Call the oracle function of tools/oracle/ that belongs to the public function."""
     formulas = importlib.import_module("formulas")
+    mp = importlib.import_module("mpmath")
     table = {
         "cj_detonation": importlib.import_module("gen_cjdetonation").oracle,
         "normal_shock": lambda *a: list(importlib.import_module("gen_normalshock").shock(*a)),
         "area_ratio_from_mach": lambda *a: [formulas.area_from_mach(*a)],
         "characteristic_velocity": lambda *a: [formulas.cstar_gamma(*a)],
         "exhaust_velocity": lambda *a: [formulas.exhaust_velocity(*a)],
+        "mach_from_shock_pressure_ratio": lambda g, p: [
+            mp.sqrt(1 + (p - 1) * (g + 1) / (2 * g))],
+        "arrhenius_rate": lambda a, b, e, t: [mp.exp(mp.log(a) + b * mp.log(t) - e / t)],
+        "reverse_rate_constant": lambda kf, lk: [kf / mp.exp(lk)],
+        "rate_of_progress": lambda kf, kr, c1, c2, n1, n2: [
+            kf * c1 ** (-n1) - kr * c2 ** n2],
+        "explosion_pressure_ratio": lambda a, b, tr, c, d, tp: [(c + d) * tp / ((a + b) * tr)],
+        "equivalence_ratio": lambda v1, v2, f1, f2, o1, o2, r: [
+            -(v1 * f1 + v2 * f2) / (v1 * o1 + v2 * o2) / r],
     }
     return table[function](*m)
 
