@@ -94,4 +94,55 @@ mod tests {
         assert_eq!(common_range(&[inner, touching]), None);
         assert_eq!(common_range::<f64, Nasa7<f64>>(&[]), None);
     }
+
+    /// A species with only a temperature range, to reach bounds that `Nasa7::new` rejects.
+    #[derive(Clone, Copy)]
+    struct Range(f64, f64);
+
+    impl super::Thermo<f64> for Range {
+        fn t_range(&self) -> (f64, f64) {
+            (self.0, self.1)
+        }
+        fn cp_r(&self, _t: f64) -> Result<f64, crate::Error> {
+            Ok(1.0)
+        }
+        fn h_rt(&self, _t: f64) -> Result<f64, crate::Error> {
+            Ok(1.0)
+        }
+        fn s_r(&self, _t: f64) -> Result<f64, crate::Error> {
+            Ok(1.0)
+        }
+        fn g_rt(&self, _t: f64) -> Result<f64, crate::Error> {
+            Ok(0.0)
+        }
+    }
+
+    fn bits(r: Option<(f64, f64)>) -> Option<(u64, u64)> {
+        r.map(|(lo, hi)| (lo.to_bits(), hi.to_bits()))
+    }
+
+    #[test]
+    fn equal_bounds_keep_the_first_species_bound() {
+        // +0 and -0 compare equal; a bound that is only equal must not replace the first one.
+        let lows = [Range(0.0, 1.0), Range(-0.0, 1.0)];
+        assert_eq!(
+            bits(common_range(&lows)),
+            Some((0.0_f64.to_bits(), 1.0_f64.to_bits()))
+        );
+        let lows = [Range(-0.0, 1.0), Range(0.0, 1.0)];
+        assert_eq!(
+            bits(common_range(&lows)),
+            Some(((-0.0_f64).to_bits(), 1.0_f64.to_bits()))
+        );
+        let highs = [Range(-1.0, 0.0), Range(-1.0, -0.0)];
+        assert_eq!(
+            bits(common_range(&highs)),
+            Some(((-1.0_f64).to_bits(), 0.0_f64.to_bits()))
+        );
+        let highs = [Range(-1.0, -0.0), Range(-1.0, 0.0)];
+        assert_eq!(
+            bits(common_range(&highs)),
+            Some(((-1.0_f64).to_bits(), (-0.0_f64).to_bits()))
+        );
+    }
 }
