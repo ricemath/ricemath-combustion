@@ -7,13 +7,16 @@ use ricemath_combustion_capi::{
     rm_combustion_area_ratio_from_mach, rm_combustion_area_ratio_from_mach_f32,
     rm_combustion_arrhenius_rate, rm_combustion_arrhenius_rate_f32,
     rm_combustion_characteristic_velocity, rm_combustion_characteristic_velocity_f32,
-    rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, rm_combustion_exhaust_velocity,
+    rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, rm_combustion_equivalence_ratio,
+    rm_combustion_equivalence_ratio_f32, rm_combustion_exhaust_velocity,
     rm_combustion_exhaust_velocity_f32, rm_combustion_mach_from_area_ratio,
     rm_combustion_mach_from_area_ratio_f32, rm_combustion_mach_from_shock_pressure_ratio,
     rm_combustion_mach_from_shock_pressure_ratio_f32, rm_combustion_normal_shock,
     rm_combustion_normal_shock_f32, rm_combustion_pressure_ratio_from_mach,
-    rm_combustion_pressure_ratio_from_mach_f32, rm_combustion_reverse_rate_constant,
-    rm_combustion_reverse_rate_constant_f32, rm_combustion_thrust_coefficient,
+    rm_combustion_pressure_ratio_from_mach_f32, rm_combustion_rate_of_progress,
+    rm_combustion_rate_of_progress_f32, rm_combustion_reverse_rate_constant,
+    rm_combustion_reverse_rate_constant_f32, rm_combustion_stoichiometric_ratio,
+    rm_combustion_stoichiometric_ratio_f32, rm_combustion_thrust_coefficient,
     rm_combustion_thrust_coefficient_f32,
 };
 use std::collections::BTreeMap;
@@ -161,6 +164,17 @@ const CODES: &[(&str, &str, i32)] = &[
         "InvalidInput:ln_kc",
         code(INVALID, 1),
     ),
+    ("stoichiometric_ratio", "InvalidInput:valence", code(INVALID, 0)),
+    ("stoichiometric_ratio", "InvalidInput:fuel", code(INVALID, 2)),
+    ("stoichiometric_ratio", "InvalidInput:oxidizer", code(INVALID, 4)),
+    ("equivalence_ratio", "InvalidInput:valence", code(INVALID, 0)),
+    ("equivalence_ratio", "InvalidInput:fuel", code(INVALID, 2)),
+    ("equivalence_ratio", "InvalidInput:oxidizer", code(INVALID, 4)),
+    ("equivalence_ratio", "InvalidInput:ratio", code(INVALID, 6)),
+    ("rate_of_progress", "InvalidInput:kf", code(INVALID, 0)),
+    ("rate_of_progress", "InvalidInput:kr", code(INVALID, 1)),
+    ("rate_of_progress", "InvalidInput:conc", code(INVALID, 2)),
+    ("rate_of_progress", "InvalidInput:nu", code(INVALID, 4)),
 ];
 
 /// Bits of an output as 64-bit words.
@@ -227,6 +241,8 @@ macro_rules! out_ty {
 struct Row {
     func: String,
     inputs: BTreeMap<String, f64>,
+    /// Comma separated list inputs (`valence=1.0,-2.0`); a single number is a list of one.
+    lists: BTreeMap<String, Vec<f64>>,
     fixture_error: bool,
     at: String,
 }
@@ -236,6 +252,14 @@ impl Row {
             .inputs
             .get(key)
             .unwrap_or_else(|| panic!("{}: no input {key}", self.at))
+    }
+}
+impl Row {
+    fn list(&self, key: &str) -> Vec<f64> {
+        self.lists
+            .get(key)
+            .unwrap_or_else(|| panic!("{}: no list input {key}", self.at))
+            .clone()
     }
 }
 /// Both results of one row.
@@ -312,6 +336,70 @@ macro_rules! calls {
         }
     };
 }
+/// Functions with slice inputs: the core call and the C call of each, in C argument order.
+macro_rules! list_calls {
+    ($name:ident, $t:ident) => {
+        fn $name(row: &Row) -> Option<Pair> {
+            let sc = |k: &str| <$t as Float>::from_f64(row.get(k));
+            let ls = |k: &str| -> Vec<$t> {
+                row.list(k).into_iter().map(<$t as Float>::from_f64).collect()
+            };
+            let mut out: $t = Sentinel::sentinel();
+            let sentinel = out.bits();
+            let mut detail = RmCombustionErrorDetail::default();
+            let (core, code) = match row.func.as_str() {
+                "stoichiometric_ratio" => {
+                    let (v, f, o) = (ls("valence"), ls("fuel"), ls("oxidizer"));
+                    let core = ricemath_combustion::reaction::stoichiometric_ratio(&v, &f, &o);
+                    // SAFETY: every pointer is a live local or a slice of one, with its length.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_stoichiometric_ratio, rm_combustion_stoichiometric_ratio_f32)(
+                            v.as_ptr(), v.len(), f.as_ptr(), f.len(), o.as_ptr(), o.len(), &raw mut out, &raw mut detail)
+                    };
+                    (core, code)
+                }
+                "equivalence_ratio" => {
+                    let (v, f, o, r) = (ls("valence"), ls("fuel"), ls("oxidizer"), sc("ratio"));
+                    let core = ricemath_combustion::reaction::equivalence_ratio(&v, &f, &o, r);
+                    // SAFETY: every pointer is a live local or a slice of one, with its length.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_equivalence_ratio, rm_combustion_equivalence_ratio_f32)(
+                            v.as_ptr(), v.len(), f.as_ptr(), f.len(), o.as_ptr(), o.len(), r, &raw mut out, &raw mut detail)
+                    };
+                    (core, code)
+                }
+                "rate_of_progress" => {
+                    let (kf, kr, c, n) = (sc("kf"), sc("kr"), ls("conc"), ls("nu"));
+                    let core = ricemath_combustion::reaction::rate_of_progress(kf, kr, &c, &n);
+                    // SAFETY: every pointer is a live local or a slice of one, with its length.
+                    let code = unsafe {
+                        sel!($t; rm_combustion_rate_of_progress, rm_combustion_rate_of_progress_f32)(
+                            kf, kr, c.as_ptr(), c.len(), n.as_ptr(), n.len(), &raw mut out, &raw mut detail)
+                    };
+                    (core, code)
+                }
+                _ => return None,
+            };
+            let field = detail.field.iter().take_while(|c| **c != 0)
+                .map(|c| char::from(c.to_ne_bytes()[0])).collect();
+            Some(Pair {
+                core: core.map(|v| v.bits()).map_err(|e| core_name(&e)),
+                code,
+                out: out.bits(),
+                sentinel,
+                field,
+            })
+        }
+    };
+}
+list_calls!(list_f64, f64);
+list_calls!(list_f32, f32);
+fn both_f64(row: &Row) -> Option<Pair> {
+    call_f64(row).or_else(|| list_f64(row))
+}
+fn both_f32(row: &Row) -> Option<Pair> {
+    call_f32(row).or_else(|| list_f32(row))
+}
 with_table!(calls, call_f64, f64);
 with_table!(calls, call_f32, f32);
 
@@ -340,9 +428,14 @@ fn rows(file: &str, text: &str) -> Vec<Row> {
             let f: Vec<&str> = line.split('\t').collect();
             let func = f[0].to_string();
             let mut map = BTreeMap::new();
+            let mut lists = BTreeMap::new();
             if let Some(i) = inputs {
                 for pair in f[i].split(';').filter(|p| p.contains('=')) {
                     let (k, v) = pair.split_once('=').unwrap_or_default();
+                    let items: Vec<f64> = v.split(',').filter_map(|x| x.parse().ok()).collect();
+                    if !items.is_empty() {
+                        lists.insert(k.to_string(), items);
+                    }
                     if let Ok(v) = v.parse::<f64>() {
                         map.insert(k.to_string(), v);
                     }
@@ -360,6 +453,7 @@ fn rows(file: &str, text: &str) -> Vec<Row> {
             Row {
                 func,
                 inputs: map,
+                lists,
                 fixture_error,
                 at: format!("{file}:{}", n + 1),
             }
@@ -449,13 +543,13 @@ fn replay(
 
 #[test]
 fn replay_f64() {
-    let (done, _) = replay(&F64_FILES, call_f64);
+    let (done, _) = replay(&F64_FILES, both_f64);
     assert!(done > 0);
 }
 
 #[test]
 fn replay_f32() {
-    let (done, _) = replay(&F32_FILES, call_f32);
+    let (done, _) = replay(&F32_FILES, both_f32);
     assert!(done > 0);
 }
 
