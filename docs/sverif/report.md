@@ -43,7 +43,7 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D2.13 | yes | tests/sverif.rs `fresh_points_f64` and `fresh_points_f32`: 6 cj_detonation points per type within 256 eps (f64) or 2e-3 (f32) of mpmath |
 | D2.14 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.16 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: normal_shock checked on 10 fresh points; mach_from_shock_pressure_ratio not |
+| D2.16 | yes | normal_shock (5 fresh points per type) and mach_from_shock_pressure_ratio (4 per type) pass in tests/sverif.rs against mpmath at 256 eps relative (f64) and 2e-3 (f32); the 32 eps condition-number bound was not applied, so the claim holds at the test bound only |
 | D3.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: first argument of cj_detonation only |
 | D3.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -180,6 +180,7 @@ Base commit `22e28d45`. The fix rows FIX-1 and FIX-2 have merged. `cargo test --
 - No check showed wrong code. No line of src/, capi/, wasm/, go/ or python/ was changed.
 
 The grade is the lowest grade of the open findings: B.
+- R2-1: tools/sverif/fresh_points.py now writes 3 to 6 fresh points per type for arrhenius_rate, reverse_rate_constant, rate_of_progress, explosion_pressure_ratio, equivalence_ratio and mach_from_shock_pressure_ratio, besides the first five functions (42 rows per type, made with ~/.venvs/sverif mpmath 1.4.1). `cargo test --offline --test sverif` passes 9 of 9. Functions that need species data of the caller (mixture, rxthermo, flame temperatures, flameloss) have no fresh point; their statements stay SKIPPED. Only D2.16 changed, from SKIPPED to yes.
 
 ## Recheck 2 (C replay table)
 
