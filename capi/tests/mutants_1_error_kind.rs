@@ -132,3 +132,94 @@ macro_rules! boundary_tests {
 }
 boundary_tests!(callback_boundaries_f64, f64, rm_combustion_mixture_cp_r);
 boundary_tests!(callback_boundaries_f32, f32, rm_combustion_mixture_cp_r_f32);
+
+macro_rules! other_kind_tests {
+    ($name:ident, $t:ty, $solve:ident, $temperature:ident) => {
+        #[test]
+        fn $name() {
+            // Given a singular matrix and an unreachable enthalpy, when C calls fail,
+            // then Singular is 5 and NoSolution is 3, with unchanged outputs.
+            let mut a: [$t; 4] = [0.0; 4];
+            let mut b: [$t; 2] = [1.0, 2.0];
+            let mut detail = capi::RmCombustionErrorDetail::default();
+            // SAFETY: live aligned buffers of the stated lengths and a writable detail.
+            let code = unsafe {
+                capi::$solve(2, a.as_mut_ptr(), 4, b.as_mut_ptr(), 2, &raw mut detail)
+            };
+            assert_eq!(code, 5);
+            assert_eq!(capi::rm_combustion_error_kind(code), 5);
+            assert_eq!(detail.code, 5);
+            assert_eq!(b, [1.0, 2.0]);
+            // SAFETY: the exported helper returns a static nul-terminated string.
+            let kind = unsafe { CStr::from_ptr(capi::rm_combustion_error_kind_name(code)) };
+            assert_eq!(kind, c"singular");
+
+            unsafe extern "C" fn eval(_: *mut core::ffi::c_void, _: i32, _: $t) -> $t {
+                3.5
+            }
+            let thermo = [capi::RmCombustionThermo {
+                ctx: core::ptr::null_mut(),
+                t_low: 200.0,
+                t_high: 1000.0,
+                eval: Some(eval),
+            }];
+            let n: [$t; 1] = [2.0];
+            let before: $t = -17.0;
+            let mut out = before;
+            let mut detail = capi::RmCombustionErrorDetail::default();
+            // SAFETY: live aligned input slices and disjoint writable outputs.
+            let code = unsafe {
+                capi::$temperature(
+                    thermo.as_ptr(),
+                    1,
+                    n.as_ptr(),
+                    1,
+                    <$t>::MAX,
+                    &raw mut out,
+                    &raw mut detail,
+                )
+            };
+            assert_eq!(code, 3);
+            assert_eq!(detail.code, 3);
+            assert_eq!(out.to_bits(), before.to_bits());
+            // SAFETY: the exported helper returns a static nul-terminated string.
+            let kind = unsafe { CStr::from_ptr(capi::rm_combustion_error_kind_name(code)) };
+            assert_eq!(kind, c"no_solution");
+        }
+    };
+}
+other_kind_tests!(
+    singular_and_no_solution_f64,
+    f64,
+    rm_combustion_solve_dense,
+    rm_combustion_temperature_from_enthalpy
+);
+other_kind_tests!(
+    singular_and_no_solution_f32,
+    f32,
+    rm_combustion_solve_dense_f32,
+    rm_combustion_temperature_from_enthalpy_f32
+);
+
+#[test]
+fn no_convergence_and_argument_position_encoding() {
+    // Given each core variant and a parameter list, when it is encoded, then the kind is
+    // the low byte and the 1-based argument position of the first match is above it.
+    // NoConvergence has no C witness input: the bracketing search always shrinks.
+    let params: &[&[&str]] = &[&["a"], &["b", "t"]];
+    let cases = [
+        (Error::InvalidInput { name: "t", reason: "r" }, 2 * 256 + 1),
+        (Error::InvalidInput { name: "zz", reason: "r" }, 1),
+        (Error::OutOfRange { name: "b" }, 2 * 256 + 2),
+        (Error::NoSolution { reason: "r" }, 3),
+        (Error::NoConvergence { iterations: 200 }, 4),
+        (Error::Singular, 5),
+    ];
+    for (error, code) in cases {
+        assert_eq!(capi::error_code(&error, params), code);
+        assert_eq!(capi::fault_of(&error, params).detail().code, code);
+    }
+    let detail = capi::fault_of(&Error::NoConvergence { iterations: 200 }, params).detail();
+    assert_eq!(detail.set, capi::RM_COMBUSTION_DETAIL_INDEX);
+    assert_eq!(detail.index, 200);
+}
