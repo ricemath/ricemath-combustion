@@ -171,6 +171,8 @@ const CODES: &[(&str, &str, i32)] = &[
     ("equivalence_ratio", "InvalidInput:fuel", code(INVALID, 2)),
     ("equivalence_ratio", "InvalidInput:oxidizer", code(INVALID, 4)),
     ("equivalence_ratio", "InvalidInput:ratio", code(INVALID, 6)),
+    ("stoichiometric_ratio", "NoSolution", 3),
+    ("equivalence_ratio", "NoSolution", 3),
     ("rate_of_progress", "InvalidInput:kf", code(INVALID, 0)),
     ("rate_of_progress", "InvalidInput:kr", code(INVALID, 1)),
     ("rate_of_progress", "InvalidInput:conc", code(INVALID, 2)),
@@ -407,6 +409,7 @@ fn core_name(e: &Error) -> String {
     match e {
         Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
         Error::OutOfRange { name } => format!("OutOfRange:{name}"),
+        Error::NoSolution { .. } => "NoSolution".to_string(),
         other => format!("{other:?}"),
     }
 }
