@@ -35,5 +35,5 @@ Only a test module (`src/thermo.rs`) and the new test file
 | solver.rs:92 (root) | `>` to `>=` | Equal absolute values give the same `size`. |
 
 The test file `tests/mutants_7_equilibrium_hs_equilibrium_tp.rs` checks `from_f64` against the
-narrowing cast at the exponent limits 873 and 897. These are the limits of the float.rs:118 mutant,
+correctly rounded parse of the exact decimal value at the exponent limits 873 and 897. These are the limits of the float.rs:118 mutant,
 and the checks show that both sides of each limit give the cast result.
