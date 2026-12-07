@@ -20,7 +20,11 @@ pub struct Class {
 }
 
 const fn class(status: i32, name: &'static str, value_error: bool) -> Class {
-    Class { status, name, value_error }
+    Class {
+        status,
+        name,
+        value_error,
+    }
 }
 
 /// The exception classes in the order of their C status numbers 1 to 8.
@@ -146,15 +150,18 @@ mod tests {
         let fallback: i32 = between(&source, "ERRORS.get(code & 255, ERRORS[", "]")
             .and_then(|kind| kind.parse().ok())
             .unwrap_or_default();
-        let expected: Vec<Class> = names
+        let expected: Vec<(i32, &str, bool)> = names
             .split_whitespace()
             .zip(1..)
-            .map(|(name, status)| Class { status, name, value_error: value_kinds.contains(&status) })
+            .map(|(name, status)| (status, name, value_kinds.contains(&status)))
             .collect();
-        assert_eq!(expected, CLASSES);
+        let rust: Vec<(i32, &str, bool)> = CLASSES
+            .iter()
+            .map(|class| (class.status, class.name, class.value_error))
+            .collect();
+        assert_eq!(expected, rust);
         assert_eq!(fallback, FALLBACK.status);
-        let fallback_class = expected.iter().find(|class| class.status == fallback);
-        assert_eq!(fallback_class, Some(&FALLBACK));
+        assert!(CLASSES.contains(&FALLBACK));
         for class in CLASSES {
             assert_eq!(class_for_status(class.status), class);
             assert_eq!(class_for_status(class.status | (3 << 8)), class);
@@ -163,7 +170,13 @@ mod tests {
             assert_eq!(class_for_status(status), FALLBACK);
         }
         let errors = [
-            (Error::InvalidInput { name: "t", reason: "r" }, "InvalidInput"),
+            (
+                Error::InvalidInput {
+                    name: "t",
+                    reason: "r",
+                },
+                "InvalidInput",
+            ),
             (Error::OutOfRange { name: "t" }, "OutOfRange"),
             (Error::NoSolution { reason: "r" }, "NoSolution"),
             (Error::NoConvergence { iterations: 3 }, "NoConvergence"),
