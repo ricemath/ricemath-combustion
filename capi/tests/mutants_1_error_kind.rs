@@ -139,23 +139,31 @@ macro_rules! other_kind_tests {
         fn $name() {
             // Given a singular matrix and an unreachable enthalpy, when C calls fail,
             // then Singular is 5 and NoSolution is 3, with unchanged outputs.
-            let mut a: [$t; 4] = [0.0; 4];
-            let mut b: [$t; 2] = [1.0, 2.0];
+            unsafe extern "C" fn eval(_: *mut core::ffi::c_void, _: i32, _: $t) -> $t {
+                3.5
+            }
+            let mut matrix: [$t; 4] = [0.0; 4];
+            let mut rhs: [$t; 2] = [1.0, 2.0];
             let mut detail = capi::RmCombustionErrorDetail::default();
             // SAFETY: live aligned buffers of the stated lengths and a writable detail.
-            let code =
-                unsafe { capi::$solve(2, a.as_mut_ptr(), 4, b.as_mut_ptr(), 2, &raw mut detail) };
+            let code = unsafe {
+                capi::$solve(
+                    2,
+                    matrix.as_mut_ptr(),
+                    4,
+                    rhs.as_mut_ptr(),
+                    2,
+                    &raw mut detail,
+                )
+            };
             assert_eq!(code, 5);
             assert_eq!(capi::rm_combustion_error_kind(code), 5);
             assert_eq!(detail.code, 5);
-            assert_eq!(b, [1.0, 2.0]);
+            assert_eq!(rhs, [1.0, 2.0]);
             // SAFETY: the exported helper returns a static nul-terminated string.
             let kind = unsafe { CStr::from_ptr(capi::rm_combustion_error_kind_name(code)) };
             assert_eq!(kind, c"singular");
 
-            unsafe extern "C" fn eval(_: *mut core::ffi::c_void, _: i32, _: $t) -> $t {
-                3.5
-            }
             let thermo = [capi::RmCombustionThermo {
                 ctx: core::ptr::null_mut(),
                 t_low: 200.0,
