@@ -41,20 +41,24 @@ fn check_detail(detail: &capi::RmCombustionErrorDetail, code: i32, reason: &str)
     assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
     assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
     assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
-    assert!(detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
-        .iter()
-        .copied()
-        .chain(core::iter::repeat(0))
-        .take(32)));
+    assert!(
+        detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
+            .iter()
+            .copied()
+            .chain(core::iter::repeat(0))
+            .take(32))
+    );
     let mut expected_reason = [0_u8; 128];
     for (slot, byte) in expected_reason.iter_mut().zip(reason.bytes()) {
         *slot = byte;
     }
-    assert!(detail
-        .reason
-        .iter()
-        .map(|c| c.to_ne_bytes()[0])
-        .eq(expected_reason));
+    assert!(
+        detail
+            .reason
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .eq(expected_reason)
+    );
 }
 
 macro_rules! boundary_tests {
@@ -200,7 +204,6 @@ other_kind_tests!(
 fn no_convergence_and_argument_position_encoding() {
     // Given each core variant and a parameter list, when it is encoded, then the kind is
     // the low byte and the 1-based argument position of the first match is above it.
-    // NoConvergence has no C witness input: the bracketing search always shrinks.
     let params: &[&[&str]] = &[&["a"], &["b", "t"]];
     let cases = [
         (
@@ -230,3 +233,70 @@ fn no_convergence_and_argument_position_encoding() {
     assert_eq!(detail.set, capi::RM_COMBUSTION_DETAIL_INDEX);
     assert_eq!(detail.index, 200);
 }
+
+macro_rules! convergence_tests {
+    ($name:ident, $t:ty, $call:ident) => {
+        #[test]
+        fn $name() {
+            // Given a balanced one-species warm start, when only one iteration is allowed,
+            // then the C ABI returns NoConvergence without an argument position.
+            unsafe extern "C" fn eval(_: *mut core::ffi::c_void, _: i32, _: $t) -> $t {
+                3.5
+            }
+            let thermo = [capi::RmCombustionThermo {
+                ctx: core::ptr::null_mut(),
+                t_low: 200.0,
+                t_high: 1000.0,
+                eval: Some(eval),
+            }];
+            let formula: [$t; 1] = [2.0];
+            let totals: [$t; 1] = [2.0];
+            let system = capi::RmCombustionSystem {
+                thermo: thermo.as_ptr(),
+                thermo_len: 1,
+                formula: formula.as_ptr(),
+                formula_len: 1,
+                b: totals.as_ptr(),
+                b_len: 1,
+            };
+            let mut n: [$t; 1] = [1.0];
+            let mut work: [$t; 8] = [0.0; 8];
+            let before = capi::RmCombustionEquilibrium {
+                t: -17.0,
+                n_total: -19.0,
+                iterations: 23,
+            };
+            let mut out = before;
+            let mut detail = capi::RmCombustionErrorDetail::default();
+            let options = ricemath_combustion::Options::<$t>::default();
+            // SAFETY: all descriptors and disjoint buffers live through the call.
+            let code = unsafe {
+                capi::$call(
+                    system,
+                    500.0,
+                    1.0,
+                    capi::RmCombustionOptions {
+                        tol: options.tol,
+                        max_iter: 1,
+                    },
+                    n.as_mut_ptr(),
+                    n.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    &raw mut detail,
+                )
+            };
+            assert_eq!(code, 4);
+            assert_eq!(code >> 8, 0);
+            assert_eq!(capi::rm_combustion_error_kind(code), 4);
+            assert_eq!(detail.code, code);
+            assert_eq!(detail.set, capi::RM_COMBUSTION_DETAIL_INDEX);
+            assert_eq!(detail.index, 1);
+            assert!(detail.field.iter().all(|byte| *byte == 0));
+            assert_eq!(out, before);
+        }
+    };
+}
+convergence_tests!(no_convergence_f64, f64, rm_combustion_equilibrium_tp);
+convergence_tests!(no_convergence_f32, f32, rm_combustion_equilibrium_tp_f32);
