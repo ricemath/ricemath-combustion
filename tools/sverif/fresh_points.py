@@ -272,7 +272,7 @@ def upstream_version() -> str:
     return f"numpy {np.__version__} scipy {sp.__version__}"
 
 
-def plain_rows(mp: object) -> tuple[list, int]:
+def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
     """Return the rows of the functions that need no species data, and the dropped count."""
     rows, dropped = [], 0
     for function, points in inputs().items():
@@ -293,7 +293,7 @@ def plain_rows(mp: object) -> tuple[list, int]:
     return rows, dropped
 
 
-def species_rows(mp: object) -> tuple[list, int]:
+def species_rows(mp: types.ModuleType) -> tuple[list, int]:
     """Return the rows of the species functions, and the dropped count."""
     rows, dropped = [], 0
     for function, points in species_inputs().items():
