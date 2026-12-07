@@ -150,7 +150,7 @@ No finding of grade C, D or F was found in the statements that were checked: no 
 
 ## Grade
 Grade B: every checked function is correct in its checked range; many statements lack a test in this row.
-SVERIF: B 2026-12-06 29b9662d
+Previous line (first check): B 2026-12-06 29b9662d
 
 ## Binding replay follow-up validation
 
@@ -168,3 +168,16 @@ XDG_CACHE_HOME and PATH selecting /usr/local/bin/node (TypeScript support) and
 the system find (unaltered NUL-delimited output). The Python lint stage also
 prints existing diagnostics before continuing to its passing tests. No gate
 requirement or production code was changed.
+
+## Recheck 1
+
+Base commit `22e28d45`. The fix rows FIX-1 and FIX-2 have merged. `cargo test --offline --test sverif` runs 9 tests: 9 pass, 0 are ignored. No finding has an ignored test, so no `#[ignore]` was removed.
+
+- F1 (grade B) stays open. The merged FIX-1 row did not add fresh points: `tests/sverif/generated/fresh_points.tsv` still holds only the five functions of the first check (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity). Every statement marked SKIPPED in the table above keeps its mark.
+- mpmath retry: `python3 -I -c 'import mpmath'` fails (ModuleNotFoundError). The fallback interpreter of the task text could not be run in this session (the command was not allowed), so no new oracle digit was made. The statements stay SKIPPED with this reason: oracle tool not available in this session.
+- D5.11 stays no: the C replay table of capi/tests/replay.rs was not re-read in this row to confirm a change. D5.10 and D5.12 stay SKIPPED.
+- No check showed wrong code. No line of src/, capi/, wasm/, go/ or python/ was changed.
+
+The grade is the lowest grade of the open findings: B.
+
+SVERIF: B 2026-12-06 22e28d45
