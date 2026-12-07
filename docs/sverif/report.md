@@ -81,7 +81,7 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D4.19 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.1 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
 | D5.2 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
-| D5.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D5.3 | yes | C: capi/tests/mutants_1_error_kind.rs checks InvalidInput and OutOfRange (callback_boundaries), Singular and NoSolution through real C calls (singular_and_no_solution_f64/f32) and the code, position and index bits of all five kinds, with NoConvergence by encoding only (no C input reaches the 200-step limit); null=6, panic=7 and unknown=8 stay as in capi/src/lib.rs unit tests |
 | D5.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -89,7 +89,7 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D5.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D5.11 | no | C replay (capi/tests/replay.rs) covers only the functions in its call table; Go replay helpers are found only for equilibrium_tp, equilibrium_work_len, solve_dense and rocket_shifting; Python test_every_function_covered checks table entries and callables. The per-function gap list is not complete: see F1 |
 | D5.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D6.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D6.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
