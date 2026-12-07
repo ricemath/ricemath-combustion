@@ -41,24 +41,20 @@ fn check_detail(detail: &capi::RmCombustionErrorDetail, code: i32, reason: &str)
     assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
     assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
     assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
-    assert!(
-        detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
-            .iter()
-            .copied()
-            .chain(core::iter::repeat(0))
-            .take(32))
-    );
+    assert!(detail.field.iter().map(|c| c.to_ne_bytes()[0]).eq(b"t\0"
+        .iter()
+        .copied()
+        .chain(core::iter::repeat(0))
+        .take(32)));
     let mut expected_reason = [0_u8; 128];
     for (slot, byte) in expected_reason.iter_mut().zip(reason.bytes()) {
         *slot = byte;
     }
-    assert!(
-        detail
-            .reason
-            .iter()
-            .map(|c| c.to_ne_bytes()[0])
-            .eq(expected_reason)
-    );
+    assert!(detail
+        .reason
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .eq(expected_reason));
 }
 
 macro_rules! boundary_tests {
@@ -143,9 +139,8 @@ macro_rules! other_kind_tests {
             let mut b: [$t; 2] = [1.0, 2.0];
             let mut detail = capi::RmCombustionErrorDetail::default();
             // SAFETY: live aligned buffers of the stated lengths and a writable detail.
-            let code = unsafe {
-                capi::$solve(2, a.as_mut_ptr(), 4, b.as_mut_ptr(), 2, &raw mut detail)
-            };
+            let code =
+                unsafe { capi::$solve(2, a.as_mut_ptr(), 4, b.as_mut_ptr(), 2, &raw mut detail) };
             assert_eq!(code, 5);
             assert_eq!(capi::rm_combustion_error_kind(code), 5);
             assert_eq!(detail.code, 5);
@@ -208,8 +203,20 @@ fn no_convergence_and_argument_position_encoding() {
     // NoConvergence has no C witness input: the bracketing search always shrinks.
     let params: &[&[&str]] = &[&["a"], &["b", "t"]];
     let cases = [
-        (Error::InvalidInput { name: "t", reason: "r" }, 2 * 256 + 1),
-        (Error::InvalidInput { name: "zz", reason: "r" }, 1),
+        (
+            Error::InvalidInput {
+                name: "t",
+                reason: "r",
+            },
+            2 * 256 + 1,
+        ),
+        (
+            Error::InvalidInput {
+                name: "zz",
+                reason: "r",
+            },
+            1,
+        ),
         (Error::OutOfRange { name: "b" }, 2 * 256 + 2),
         (Error::NoSolution { reason: "r" }, 3),
         (Error::NoConvergence { iterations: 200 }, 4),
