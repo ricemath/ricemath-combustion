@@ -52,10 +52,7 @@ def module() -> ModuleType:
 
 def parameters(function: Callable[..., object]) -> list[tuple[str, object, object]]:
     """Return the name, kind and default of each parameter."""
-    return [
-        (p.name, p.kind, p.default)
-        for p in inspect.signature(function).parameters.values()
-    ]
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
 def outcome(function: Callable[..., object], *args: object) -> tuple[object, ...]:
@@ -87,9 +84,7 @@ def test_every_scenario_has_a_test() -> None:
 
 def test_public_names_and_signatures_match(module: ModuleType) -> None:
     """Scenario: public names and signatures match."""
-    require(
-        EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes"
-    )
+    require(EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes")
     for name in sorted(FUNCTIONS):
         present = callable(getattr(module, name, None))
         require(present != (name in EXPECTED_MISSING), f"presence of {name}")
@@ -238,9 +233,7 @@ def test_gil_released_around_pure_math(module: ModuleType) -> None:
         stop.set()
         worker.join()
         sys.setswitchinterval(interval)
-    require(
-        after > before, f"counter did not advance during the call: {before} {after}"
-    )
+    require(after > before, f"counter did not advance during the call: {before} {after}")
 
 
 def test_stubs_match_the_module(module: ModuleType) -> None:
@@ -255,9 +248,7 @@ def test_stubs_match_the_module(module: ModuleType) -> None:
     require(sorted(stubs) == public, f"stubs {sorted(stubs)} != module {public}")
     for name in public:
         arguments = stubs[name].args
-        defaults = [None] * (
-            len(arguments.args) - len(arguments.defaults)
-        ) + arguments.defaults
+        defaults = [None] * (len(arguments.args) - len(arguments.defaults)) + arguments.defaults
         stub = [
             (arg.arg, inspect.Parameter.empty if d is None else ast.literal_eval(d))
             for arg, d in zip(arguments.args, defaults, strict=True)

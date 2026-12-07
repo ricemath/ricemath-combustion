@@ -78,9 +78,13 @@ pub fn raise_kind(
         .copied()
         .unwrap_or("unknown");
     let build = || -> PyResult<PyErr> {
-        let errors = py
-            .import("pyrmcombustion._native_pyo3")?
-            .getattr("ERRORS")?;
+        // `RAISES` is the table that `pyrmcombustion/__init__.py` sets (subclasses of the ctypes
+        // classes too); without it the module raises the classes of its own `ERRORS` table.
+        let module = py.import("pyrmcombustion._native_pyo3")?;
+        let errors = match module.getattr("RAISES") {
+            Ok(table) => table,
+            Err(_) => module.getattr("ERRORS")?,
+        };
         let class = errors.get_item(crate::errors::class_for_status(status).status)?;
         let present = PyDict::new(py);
         if let Some(index) = index {

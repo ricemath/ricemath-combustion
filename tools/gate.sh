@@ -330,23 +330,26 @@ cp -R python/pyrmcombustion target/pyo3/site/pyrmcombustion
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/site/pyrmcombustion/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py python/tests/test_pyo3_functions.py
 
-step "Python: wheel build, install and replay"
-# setuptools and wheel are gate prerequisites (checked at the start), so this step never skips.
-python3 -c 'import setuptools, wheel' || fail "required Python modules setuptools and wheel are missing"
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
+# maturin is a gate prerequisite, so this step never skips.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
-rm -rf target/wheels target/wheel-venv python/build python/pyrmcombustion.egg-info
-python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-rm -rf python/build python/pyrmcombustion.egg-info
-mapfile -t wheels < <(find target/wheels -name 'pyrmcombustion-0.1.0-py3-none-*.whl' ! -name '*-any.whl')
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmcombustion-0.1.0-py3-none-<platform> wheel, found ${#wheels[@]}"
+rm -rf target/wheels target/wheel-venv python/pyrmcombustion/_lib
+# The ctypes layer of the wheel loads the C library of capi/ from pyrmcombustion/_lib/.
+mkdir -p python/pyrmcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmcombustion/_lib/
+(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
+  --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmcombustion/_lib; fail "maturin build failed"; }
+rm -rf python/pyrmcombustion/_lib
+mapfile -t wheels < <(find target/wheels -name 'pyrmcombustion-0.1.0-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
-python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmcombustion/_lib/libricemath_combustion_capi") for n in names))' "${wheels[0]}" \
-  || fail "the wheel holds no pyrmcombustion/_lib/ C library"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+# The replay and the wheel tests run with the installed wheel; the probe requires the pyo3 module.
 env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" \
-  target/wheel-venv/bin/python -I python/ci/replay_installed.py
+  RICEMATH_COMBUSTION_WHEEL="$PWD/${wheels[0]}" target/wheel-venv/bin/python -I python/ci/replay_installed.py
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
