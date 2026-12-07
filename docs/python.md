@@ -3,7 +3,9 @@
 ## Status
 
 `python/pyrmcombustion` is the source of the PyPI package `pyrmcombustion`: a platform wheel
-(`py3-none-<platform>`) with the C library of `capi/` in `pyrmcombustion/_lib/`.
+(`cp311-abi3-<platform>`, CPython 3.11 and later) that maturin builds. The wheel uses the compiled
+pyo3 module `pyrmcombustion._native_pyo3` (the Cargo package `python/pyo3`) and also holds the
+ctypes layer with the C library of `capi/` in `pyrmcombustion/_lib/`.
 It uses the standard library only at runtime; the repository checks use pytest
 and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
@@ -12,6 +14,22 @@ and ruff when installed. No species database is bundled: callers supply their th
 ctypes calls the existing C ABI without a Python extension build or another
 numerical implementation. Both precisions use the Rust core and its libm math.
 Python owns the argument buffers and each call's error detail structure. See [the C interface](c-api.md) for units, input checks and the ABI contract.
+
+## Compiled module and ctypes layer
+
+`import pyrmcombustion` imports `pyrmcombustion._native_pyo3` when it is present; else it uses the
+ctypes layer `pyrmcombustion._native` alone. `pyrmcombustion.BACKEND` names the module in use, and
+`pyrmcombustion.SOURCES` names the module of each public function: a function that the compiled
+module does not wrap yet comes from the ctypes layer. The public names, the signatures and the
+error classes are the same for both: each error class of the compiled module is a subclass of the
+ctypes class of the same name, so `except pyrmcombustion.CombustionError` catches both. A checkout
+with no compiled module (`PYTHONPATH=python`) uses the ctypes layer.
+
+Call overhead: a ctypes call converts each argument and the error detail structure in Python, and
+a pyo3 call converts them in compiled code. For the short scalar functions (for example
+`normal_shock` or `pressure_ratio_from_mach`) the pyo3 call is several times faster; for the long
+equilibrium functions the time of the solver is much larger than the call overhead. Both give the
+same bits (see Equal bits).
 
 ## Install
 
@@ -23,12 +41,16 @@ pip install pyrmcombustion
 import pyrmcombustion
 ```
 
-The wheel holds the C library, so an installed package needs no `PYTHONPATH` and no
-`RICEMATH_COMBUSTION_LIB`. To build a wheel from the checkout (this runs
-`cargo build --release --locked -p ricemath-combustion-capi`):
+The wheel holds the compiled module and the C library, so an installed package needs no
+`PYTHONPATH` and no `RICEMATH_COMBUSTION_LIB`. To build a wheel from the checkout, copy the C
+library into `python/pyrmcombustion/_lib/` (ignored by git), then run maturin (the wheel step of
+`tools/gate.sh` does the same):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+cargo build --offline --locked --release -p ricemath-combustion-capi
+mkdir -p python/pyrmcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmcombustion/_lib/
+(cd python && maturin build --release --offline --locked --compatibility linux -o ../target/wheels)
 ```
 
 ## Setup
