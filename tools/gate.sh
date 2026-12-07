@@ -328,7 +328,7 @@ rm -rf target/pyo3/site
 mkdir -p target/pyo3/site
 cp -R python/pyrmcombustion target/pyo3/site/pyrmcombustion
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/site/pyrmcombustion/_native_pyo3.abi3.so
-PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py
+PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py python/tests/test_pyo3_functions.py
 
 step "Python: wheel build, install and replay"
 # setuptools and wheel are gate prerequisites (checked at the start), so this step never skips.
