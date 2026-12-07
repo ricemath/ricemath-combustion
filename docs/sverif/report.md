@@ -186,4 +186,14 @@ The grade is the lowest grade of the open findings: B.
 
 `cargo test --test replay` in capi: 3 passed, 0 failed, 0 ignored. Added C replay calls for stoichiometric_ratio, equivalence_ratio and rate_of_progress; 26 mapped functions remain without a C replay call, so D5.11 stays no. D5.4 to D5.6, D5.10, D5.12, D6 and D7 stay SKIPPED with the reason above. The grade stays B.
 
-SVERIF: B 2026-12-06 22e28d45
+## Recheck 3
+
+Base commit `f6bcd492`. The fix rows R2-1 and R2-2 have merged. `python3 -I -c 'import mpmath'` fails; `~/.venvs/sverif/bin/python -I` gives mpmath 1.4.1, so the oracle tool is available. `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored. No test is ignored, so no `#[ignore]` was removed.
+
+- F1 (grade B) stays open. `tests/sverif/generated/fresh_points.tsv` now holds 10 functions (area_ratio_from_mach, arrhenius_rate, characteristic_velocity, cj_detonation, equivalence_ratio, exhaust_velocity, explosion_pressure_ratio, mach_from_shock_pressure_ratio, normal_shock, rate_of_progress, reverse_rate_constant). Of the statements of D2 to D4 only those of these functions have fresh-point evidence (D2.13 and D2.16 stay yes). No fresh point exists for mixture, reaction thermo, rxthermo, flame and flameloss functions, so the other D1 to D4 statements stay SKIPPED: no fresh probe written yet.
+- D5.11 stays no: capi/tests/replay.rs still lacks 26 mapped functions (see the replay audit above). D5.4 to D5.6, D5.10, D5.12, D6 and D7 stay SKIPPED: no fresh probe or field-by-field audit exists; the oracle tool is no longer the reason.
+- No check showed wrong code. No file outside the allowed set was changed.
+
+The grade is the lowest grade of the open findings: B.
+
+SVERIF: B 2026-12-06 f6bcd492
