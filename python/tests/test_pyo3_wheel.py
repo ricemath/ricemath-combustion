@@ -63,7 +63,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
     output = subprocess.run(
         [sys.executable, "-c", FALLBACK],
         env=os.environ.copy(),
-        cwd=HERE,
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
@@ -137,7 +137,7 @@ def test_workflow_builds_without_publish() -> None:
 
 def test_docs_describe_the_compiled_module() -> None:
     """Scenario 'docs describe the compiled module'."""
-    text = (ROOT / "docs/python.md").read_text()
+    text = " ".join((ROOT / "docs/python.md").read_text().split())
     require("pyrmcombustion._native_pyo3" in text, "no module name")
     require("the wheel uses the compiled pyo3 module" in text.lower(), "no wheel statement")
     require("call overhead" in text.lower(), "no call-overhead note")
