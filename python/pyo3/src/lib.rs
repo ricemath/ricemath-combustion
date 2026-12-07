@@ -4,7 +4,7 @@
 //! numbers of the ctypes layer (`python/pyrmcombustion/_errors.py`).
 #![forbid(unsafe_code)]
 
-mod errors;
+pub mod errors;
 
 use pyo3::prelude::*;
 
