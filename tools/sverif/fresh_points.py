@@ -83,6 +83,141 @@ def inputs() -> dict[str, list[tuple[float, ...]]]:
     }
 
 
+SPECIES = ["X2", "Y2", "X2Y", "XY"]  # synthetic species of tests/fixtures/species.tsv
+
+
+def species_inputs() -> dict[str, list[tuple[float, ...]]]:
+    """Return the inputs of the functions that take the synthetic species (SPECIES order).
+
+    Mixture: n1..n4, t (and p_ratio). Reaction: nu1..nu4, t (and p_ref). Flame: reactants
+    n1..n4, t_reactants, products n1..n4 (and heat_loss_r). Preheat: reactants, products, t_flame.
+    """
+    rxn = [(-1.0, -0.5, 1.0, 0.0, 730.0), (-0.5, -0.5, 0.0, 1.0, 1715.0),
+           (0.0, -0.5, 1.0, -1.0, 3310.0), (-1.0, -0.5, 1.0, 0.0, 5420.0)]
+    reac, prod = (1.0, 2.5, 0.0, 0.0), (0.0, 2.0, 1.0, 0.0)
+    reac2, prod2 = (0.7, 0.9, 0.3, 0.1), (0.2, 0.65, 0.5, 0.3)
+    return {
+        "mixture_cp_r": [(0.3, 1.7, 0.0, 0.25, 455.0), (2.1, 0.4, 0.9, 0.0, 1333.0),
+                         (0.5, 0.5, 0.5, 0.5, 4870.0)],
+        "mixture_h_r": [(0.3, 1.7, 0.0, 0.25, 455.0), (2.1, 0.4, 0.9, 0.0, 1333.0),
+                        (0.5, 0.5, 0.5, 0.5, 4870.0)],
+        "mixture_u_r": [(0.3, 1.7, 0.0, 0.25, 455.0), (2.1, 0.4, 0.9, 0.0, 1333.0),
+                        (0.5, 0.5, 0.5, 0.5, 4870.0)],
+        "mixture_s_r": [(0.3, 1.7, 0.0, 0.25, 455.0, 0.37), (2.1, 0.4, 0.9, 0.0, 1333.0, 7.5),
+                        (0.5, 0.5, 0.5, 0.5, 4870.0, 1.0)],
+        "temperature_from_enthalpy": [(0.3, 1.7, 0.0, 0.25, 455.0), (2.1, 0.4, 0.9, 0.0, 1333.0),
+                                      (0.5, 0.5, 0.5, 0.5, 4870.0)],
+        "temperature_from_entropy": [(0.3, 1.7, 0.0, 0.25, 455.0, 0.37),
+                                     (2.1, 0.4, 0.9, 0.0, 1333.0, 7.5),
+                                     (0.5, 0.5, 0.5, 0.5, 4870.0, 1.0)],
+        "reaction_h_r": rxn[:3],
+        "reaction_ln_kp": rxn[:3],
+        "reaction_s_r": rxn,
+        "reaction_cp_r": rxn,
+        "reaction_ln_kc": [(*r, p) for r, p in zip(rxn, (1e5, 101325.0, 2.5e6, 750.0),
+                                                   strict=True)],
+        "flame_temperature_hp": [(*reac, 300.0, *prod), (*reac2, 410.0, *prod2),
+                                 (*reac, 820.0, *prod)],
+        "flame_temperature_uv": [(*reac, 300.0, *prod), (*reac2, 410.0, *prod2),
+                                 (*reac, 820.0, *prod)],
+        "flame_temperature_hp_loss": [(*reac, 300.0, *prod, 1500.0),
+                                      (*reac2, 410.0, *prod2, 250.5),
+                                      (*reac, 820.0, *prod, -730.0)],
+        "preheat_temperature_hp": [(*reac, *prod, 2950.0), (*reac2, *prod2, 1120.0),
+                                   (*reac, *prod, 4430.0)],
+    }
+
+
+def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list, object]:
+    """Return the oracle value and its rounding scale (route O bound: 32 u scale)."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    mp = importlib.import_module("mpmath")
+    sps_all = gen.species_of(typ)
+    sps = [sps_all[s] for s in SPECIES]
+    v = [mp.mpf(x) for x in q]
+
+    def h_sc(n: list, t: object) -> object:
+        return t * mp.fsum(abs(a) * fm.h_scale(sp, t) for sp, a in zip(sps, n, strict=True))
+
+    def s_sc(n: list, t: object, p: object) -> object:
+        tot = mp.fsum(n)
+        return mp.fsum(a * (fm.s_scale(sp, t) + abs(mp.log(a / tot)) + abs(mp.log(p)))
+                       for sp, a in zip(sps, n, strict=True) if a > 0)
+
+    lo, hi = fm.common_range(sps)
+    n, t = v[:4], v[4] if len(v) > 4 else None
+    if function == "mixture_cp_r":
+        sc = mp.fsum(a * fm.cp_scale(sp, t) for sp, a in zip(sps, n, strict=True))
+        return [fm.mix_cp(sps, n, t)], sc
+    if function == "mixture_h_r":
+        return [fm.mix_h(sps, n, t)], h_sc(n, t)
+    if function == "mixture_u_r":
+        return [fm.mix_h(sps, n, t) - mp.fsum(n) * t], h_sc(n, t) + mp.fsum(n) * t
+    if function == "mixture_s_r":
+        return [fm.mix_s(sps, n, t, v[5])], s_sc(n, t, v[5])
+    if function in ("temperature_from_enthalpy", "temperature_from_entropy"):
+        return [], None  # handled in species_points: the target is made from t first
+    if function.startswith("reaction_"):
+        pairs = list(zip(sps, n, strict=True))
+        sch = mp.fsum(abs(a) * fm.h_scale(sp, t) for sp, a in pairs)
+        scs = mp.fsum(abs(a) * fm.s_scale(sp, t) for sp, a in pairs)
+        if function == "reaction_h_r":
+            return [t * mp.fsum(a * fm.h_rt(sp, t) for sp, a in pairs)], t * sch
+        if function == "reaction_ln_kp":
+            return [-mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs)], sch + scs
+        if function == "reaction_s_r":
+            return [mp.fsum(a * fm.s_r(sp, t) for sp, a in pairs)], scs
+        if function == "reaction_cp_r":
+            scc = mp.fsum(abs(a) * fm.cp_scale(sp, t) for sp, a in pairs)
+            return [mp.fsum(a * fm.cp_r(sp, t) for sp, a in pairs)], scc
+        gas = mp.mpf(gen.rnd(8.31446261815324, typ))
+        dn = mp.fsum(n)
+        factor = mp.log(gas * t / v[5])
+        value = -mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs) - dn * factor
+        return [value], sch + scs + abs(dn) * (abs(factor) + 2)
+    if function == "preheat_temperature_hp":
+        r, p, tf = v[:4], v[4:8], v[8]
+        target = fm.mix_h(sps, p, tf)
+        to = fm.secant_root(lambda x: fm.mix_h(sps, r, x) - target, lo, hi)
+        return [to], to + (h_sc(r, to) + h_sc(p, tf)) / fm.mix_cp(sps, r, to)
+    r, tr, p = v[:4], v[4], v[5:9]
+    uv = function == "flame_temperature_uv"
+    loss = v[9] if function == "flame_temperature_hp_loss" else mp.mpf(0)
+    target = fm.mix_h(sps, r, tr) - loss - (mp.fsum(r) * tr if uv else 0)
+
+    def f(x: object) -> object:
+        return fm.mix_h(sps, p, x) - (mp.fsum(p) * x if uv else 0) - target
+
+    to = fm.secant_root(f, lo, hi)
+    cp = fm.mix_cp(sps, p, to) - (mp.fsum(p) if uv else 0)
+    extra = mp.fsum(r) * tr + mp.fsum(p) * to if uv else 0
+    return [to], to + (h_sc(r, tr) + h_sc(p, to) + abs(loss) + extra) / cp
+
+
+def inverse_point(function: str, typ: str, q: tuple[float, ...]) -> tuple[tuple, list, object]:
+    """Return the inputs (target rounded to the type), the temperature and its scale."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    mp = importlib.import_module("mpmath")
+    sps_all = gen.species_of(typ)
+    sps = [sps_all[s] for s in SPECIES]
+    n = [mp.mpf(x) for x in q[:4]]
+    lo, hi = fm.common_range(sps)
+    if function == "temperature_from_enthalpy":
+        h = round_to(float(fm.mix_h(sps, n, mp.mpf(q[4]))), typ)
+        to = fm.secant_root(lambda x: fm.mix_h(sps, n, x) - mp.mpf(h), lo, hi)
+        hs = to * mp.fsum(a * fm.h_scale(sp, to) for sp, a in zip(sps, n, strict=True))
+        return (*q[:4], h), [to], to + hs / fm.mix_cp(sps, n, to)
+    pm = mp.mpf(q[5])
+    s = round_to(float(fm.mix_s(sps, n, mp.mpf(q[4]), pm)), typ)
+    to = fm.secant_root(lambda x: fm.mix_s(sps, n, x, pm) - mp.mpf(s), lo, hi)
+    tot = mp.fsum(n)
+    ss = mp.fsum(a * (fm.s_scale(sp, to) + abs(mp.log(a / tot)) + abs(mp.log(pm)))
+                 for sp, a in zip(sps, n, strict=True) if a > 0)
+    return (*q[:4], s, q[5]), [to], to + ss / fm.mix_cp(sps, n, to) * to
+
+
 def oracle(function: str, m: list) -> list:
     """Call the oracle function of tools/oracle/ that belongs to the public function."""
     formulas = importlib.import_module("formulas")
@@ -142,12 +277,29 @@ def main() -> None:
                     shock = importlib.import_module("gen_normalshock")
                     x = ",".join(repr(float(v)) for v in shock.independent(*q))
                 rows.append((function, typ, ",".join(repr(v) for v in q),
-                             ",".join(mp.nstr(v, 17) for v in o), x))
+                             ",".join(mp.nstr(v, 17) for v in o), x, "-"))
+    for function, points in species_inputs().items():
+        held = fixture_lines(function)
+        for typ in ("f64", "f32"):
+            for p in points:
+                q = tuple(round_to(x, typ) for x in p)
+                if function.startswith("temperature_from_"):
+                    q, o, sc = inverse_point(function, typ, q)
+                else:
+                    o, sc = species_oracle(function, typ, q)
+                if in_fixtures(held, q, typ):
+                    dropped += 1
+                    continue
+                rows.append((function, typ, ",".join(repr(v) for v in q),
+                             ",".join(mp.nstr(v, 17) for v in o), "-", mp.nstr(sc, 6)))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "
-            f"mpmath {mp.__version__} upstream {upstream_version()}\n")
+            f"mpmath {mp.__version__} upstream {upstream_version()}\n"
+            f"# scale: `-` gives the bound rel |oracle|; a number gives the route O bound "
+            f"32 u scale of tests/common/mod.rs (species {','.join(SPECIES)} of "
+            f"tests/fixtures/species.tsv)\n")
     with out.open("w") as f:
-        f.write(head + "function\ttype\tinputs\toracle\tupstream\n")
+        f.write(head + "function\ttype\tinputs\toracle\tupstream\tscale\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
     print(f"{len(rows)} rows, {dropped} dropped as fixture rows")
