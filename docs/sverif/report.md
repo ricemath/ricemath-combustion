@@ -212,4 +212,21 @@ The grade is the lowest grade of the open findings: B.
 - D5.4 to D5.6, D5.10, D5.12, D6 and D7.1 to D7.4 stay SKIPPED; each reason now names the missing tool. D7.5 and D7.6 are yes (`tools/gate.sh` exit 0, last line `GATE GREEN`).
 - No line of src/, wasm/, go/ or python/ was changed.
 
-SVERIF: B 2026-12-06 f6bcd492
+## Recheck 4 (after fix rows R3-1 and R3-2)
+
+Base commit `557291fa`. The fix rows COMBUST-SVERIF-FIX-R3-1-FRESH-POINTS-REST and COMBUST-SVERIF-FIX-R3-2-C-REPLAY-REST-D5 have merged.
+
+- Tools: `python3 -I -c 'import mpmath; print(mpmath.__version__)'` gives `1.3.0`; the fallback interpreter gives mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1. The oracle tool is available; it is not the reason for any SKIPPED mark.
+- `cargo test --offline --test sverif`: `test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`. `cargo test --offline --test sverif -- --ignored`: `0 passed; 0 failed; 0 ignored; ... 9 filtered out`. `grep -n '#\[ignore' tests/sverif.rs` prints nothing. No finding has an ignored test, so no `#[ignore]` was removed.
+- `tests/sverif/generated/fresh_points.tsv` holds 26 functions (180 data rows, f64 and f32). Functions with no fresh point: element_totals, stoichiometric_ratio, solve_dense, equilibrium_work_len, equilibrium_tp, equilibrium_hp, equilibrium_sp, frozen_gamma, frozen_sound_speed, rocket_frozen, rocket_shifting, thrust_coefficient, pressure_ratio_from_mach, mach_from_area_ratio (`cut -f1 tests/sverif/generated/fresh_points.tsv | sort | uniq -c`).
+- `cd capi && cargo test --offline --test replay`: `3 passed; 0 failed; 0 ignored`. 23 mapped functions still have no C replay call (species callback, see the replay audit), so D5.11 stays no.
+- Statement table: no mark changes in this row. D2.3, D2.4, D2.8, D2.12, D2.13, D2.14 and D2.16 stay yes. D1.17, D1.19, D1.20, D1.22, D2.1, D2.2, D2.5 to D2.7, D2.9 to D2.11, D2.15, D3.1 to D3.16 and D4.1 to D4.19 stay SKIPPED: no fresh point or statement-level probe exists for them. D5.4 to D5.6, D5.10, D5.12, D6.1 to D6.5 and D7.1 to D7.4 stay SKIPPED with the missing tool named in the table.
+- No check showed wrong code. No line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/ or tools/oracle/ was changed.
+
+### Findings after recheck 4
+- F1 (grade B): open. Statements of D1 to D7 marked SKIPPED, and D5.11 (no), are not proved. No test is ignored for it.
+- No finding is closed in this row. No finding of grade C, D or F exists.
+
+The grade is the lowest grade of the open findings: B. The follow-up rows are in docs/sverif/followups.md (R4-1 to R4-6).
+
+SVERIF: B 2026-12-07 557291fa
