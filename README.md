@@ -193,7 +193,7 @@ See [docs/wasm.md](docs/wasm.md) for building, calling from Node and a gate-chec
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md)
 ## Python
 
-The unpublished `python/ricemath_combustion` package uses ctypes to call the C library.
+The PyPI package `pyrmcombustion` (source `python/pyrmcombustion`) uses ctypes to call the C library.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 

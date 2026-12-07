@@ -2,7 +2,8 @@
 
 ## Status
 
-`python/ricemath_combustion` is a local, unpublished package. There is no wheel.
+`python/pyrmcombustion` is the source of the PyPI package `pyrmcombustion`: a platform wheel
+(`py3-none-<platform>`) with the C library of `capi/` in `pyrmcombustion/_lib/`.
 It uses the standard library only at runtime; the repository checks use pytest
 and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
@@ -11,6 +12,24 @@ and ruff when installed. No species database is bundled: callers supply their th
 ctypes calls the existing C ABI without a Python extension build or another
 numerical implementation. Both precisions use the Rust core and its libm math.
 Python owns the argument buffers and each call's error detail structure. See [the C interface](c-api.md) for units, input checks and the ABI contract.
+
+## Install
+
+```sh
+pip install pyrmcombustion
+```
+
+```python
+import pyrmcombustion
+```
+
+The wheel holds the C library, so an installed package needs no `PYTHONPATH` and no
+`RICEMATH_COMBUSTION_LIB`. To build a wheel from the checkout (this runs
+`cargo build --release --locked -p ricemath-combustion-capi`):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
 
 ## Setup
 
@@ -21,12 +40,13 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-combustion-
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to import the local package. The loader defaults to
-`target/release/libricemath_combustion_capi.so` on Linux, `.dylib` on macOS,
-and `.dll` on Windows. To select a library elsewhere, also set
+Set `PYTHONPATH=python` to import the local package. The loader tries, in this order,
+`RICEMATH_COMBUSTION_LIB`, then `_lib/` next to `_native.py` (an installed wheel), then
+`target/release/libricemath_combustion_capi.so` on Linux (`.dylib` on macOS,
+`ricemath_combustion_capi.dll` on Windows). To select a library elsewhere, also set
 `RICEMATH_COMBUSTION_LIB` to its path. The library must match the package ABI.
 A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
-`ricemath_combustion.__version__` comes from the loaded C library.
+`pyrmcombustion.__version__` comes from the loaded C library.
 
 ## API
 
@@ -41,7 +61,7 @@ slice assignment: `solve_dense` updates `a` and `b`, `element_totals` updates
 These updates also occur when the native call returns an error. Allocate each workspace using `equilibrium_work_len(elements, species)`.
 
 For species, options and systems, the current low-level interface accepts ctypes
-records from `ricemath_combustion._native.TYPES`: use key `""` for binary64 or
+records from `pyrmcombustion._native.TYPES`: use key `""` for binary64 or
 `"_f32"` for binary32. Within that mapping, `"t"` is a pointer to `Thermo`,
 `"o"` is `Options(tol, max_iter)`, `"y"` is `System`, `"s"` is the scalar and
 `"f"` is the callback type. These are internal ABI mirrors, not stable public
