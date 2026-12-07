@@ -19,3 +19,4 @@ npm install --prefix "$JS_TOOLS" --no-package-lock --no-save \
   typescript@5.9.3 eslint@9.39.5 prettier@3.10.1 @types/node@22.20.7 typescript-eslint@8.74.0
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
