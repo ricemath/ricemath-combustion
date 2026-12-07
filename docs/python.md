@@ -2,7 +2,7 @@
 
 ## Status
 
-`python/ricemath_combustion` is a local, unpublished package. There is no wheel.
+`python/pyrmcombustion` is a local, unpublished package. There is no wheel.
 It uses the standard library only at runtime; the repository checks use pytest
 and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
@@ -26,7 +26,7 @@ Set `PYTHONPATH=python` to import the local package. The loader defaults to
 and `.dll` on Windows. To select a library elsewhere, also set
 `RICEMATH_COMBUSTION_LIB` to its path. The library must match the package ABI.
 A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
-`ricemath_combustion.__version__` comes from the loaded C library.
+`pyrmcombustion.__version__` comes from the loaded C library.
 
 ## API
 
@@ -41,7 +41,7 @@ slice assignment: `solve_dense` updates `a` and `b`, `element_totals` updates
 These updates also occur when the native call returns an error. Allocate each workspace using `equilibrium_work_len(elements, species)`.
 
 For species, options and systems, the current low-level interface accepts ctypes
-records from `ricemath_combustion._native.TYPES`: use key `""` for binary64 or
+records from `pyrmcombustion._native.TYPES`: use key `""` for binary64 or
 `"_f32"` for binary32. Within that mapping, `"t"` is a pointer to `Thermo`,
 `"o"` is `Options(tol, max_iter)`, `"y"` is `System`, `"s"` is the scalar and
 `"f"` is the callback type. These are internal ABI mirrors, not stable public

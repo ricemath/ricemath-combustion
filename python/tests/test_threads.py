@@ -7,10 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import pytest
-import ricemath_combustion as api
+import pyrmcombustion as api
 import test_replay as replay
-from ricemath_combustion import _native as native
-from ricemath_combustion._errors import CombustionError
+from pyrmcombustion import _native as native
+from pyrmcombustion._errors import CombustionError
 
 oracle = replay.oracle
 
