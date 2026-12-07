@@ -7,8 +7,8 @@ import struct
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmcombustion as api
+import pytest
 import test_part1 as part1
 from pyrmcombustion import _native as native
 from pyrmcombustion._errors import CombustionError

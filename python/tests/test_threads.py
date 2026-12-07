@@ -6,8 +6,8 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pytest
 import pyrmcombustion as api
+import pytest
 import test_replay as replay
 from pyrmcombustion import _native as native
 from pyrmcombustion._errors import CombustionError

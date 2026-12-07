@@ -33,11 +33,7 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files and the C library."""
         super().run()
-        cargo = shutil.which("cargo")
-        if cargo is None:
-            message = "cargo is not on PATH: it builds the C library of the wheel"
-            raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-combustion-capi"]
+        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-combustion-capi"]
         subprocess.run(command, cwd=ROOT, check=True)
         release = ROOT / "target"
         triple = os.environ.get("CARGO_BUILD_TARGET")

@@ -25,10 +25,7 @@ def load() -> ct.CDLL:
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = Path(__file__).resolve().parents[2] / "target/release" / name
     override = os.environ.get("RICEMATH_COMBUSTION_LIB")
-    if override:
-        candidates = [Path(override)]
-    else:
-        candidates = [bundled, default]
+    candidates = [Path(override)] if override else [bundled, default]
     for selected in candidates:
         if selected.is_file():
             return ct.CDLL(str(selected.resolve()))

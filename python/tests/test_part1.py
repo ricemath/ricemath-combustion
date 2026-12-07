@@ -13,8 +13,8 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 
-import pytest
 import pyrmcombustion as api
+import pytest
 from pyrmcombustion import _native as native
 from pyrmcombustion._errors import ERRORS
 
