@@ -50,7 +50,13 @@ scalar!(
     thrust_coefficient_f32,
     rg::thrust_coefficient,
     (gamma, pe_pc, ambient_pc, area_ratio),
-    &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]]
+    &[
+        &["gamma"],
+        &["pe_pc"],
+        &["pa_pc"],
+        &["area_ratio"],
+        &["out"]
+    ]
 );
 scalar!(
     "Exhaust velocity.",
@@ -145,10 +151,10 @@ const SHOCK: &[&[&str]] = &[&["gamma"], &["mach"], &["out"]];
 
 /// A `Shock` result of the module from the five ratios.
 fn shock(py: Python<'_>, values: [f64; 5]) -> PyResult<Py<PyAny>> {
-    let class = py
-        .import("pyrmcombustion._native_pyo3")?
-        .getattr("Shock")?;
-    Ok(class.call1((values[0], values[1], values[2], values[3], values[4]))?.unbind())
+    let class = py.import("pyrmcombustion._native_pyo3")?.getattr("Shock")?;
+    Ok(class
+        .call1((values[0], values[1], values[2], values[3], values[4]))?
+        .unbind())
 }
 
 /// Normal-shock state across a shock.
@@ -201,5 +207,8 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(normal_shock, module)?)?;
     module.add_function(wrap_pyfunction!(normal_shock_f32, module)?)?;
     module.add_function(wrap_pyfunction!(mach_from_shock_pressure_ratio, module)?)?;
-    module.add_function(wrap_pyfunction!(mach_from_shock_pressure_ratio_f32, module)?)
+    module.add_function(wrap_pyfunction!(
+        mach_from_shock_pressure_ratio_f32,
+        module
+    )?)
 }

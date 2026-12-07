@@ -78,7 +78,9 @@ pub fn raise_kind(
         .copied()
         .unwrap_or("unknown");
     let build = || -> PyResult<PyErr> {
-        let errors = py.import("pyrmcombustion._native_pyo3")?.getattr("ERRORS")?;
+        let errors = py
+            .import("pyrmcombustion._native_pyo3")?
+            .getattr("ERRORS")?;
         let class = errors.get_item(crate::errors::class_for_status(status).status)?;
         let present = PyDict::new(py);
         if let Some(index) = index {
