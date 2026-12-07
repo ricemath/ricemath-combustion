@@ -2,13 +2,13 @@
 //! The points come from `tests/sverif/generated/fresh_points.tsv`, made by `tools/sverif/fresh_points.py`.
 
 use ricemath_combustion::flame::cj_detonation;
-use ricemath_combustion::rocket_gamma::{
-    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
-    mach_from_shock_pressure_ratio, normal_shock,
-};
 use ricemath_combustion::flame::explosion_pressure_ratio;
 use ricemath_combustion::reaction::{
     arrhenius_rate, equivalence_ratio, rate_of_progress, reverse_rate_constant,
+};
+use ricemath_combustion::rocket_gamma::{
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
+    mach_from_shock_pressure_ratio, normal_shock,
 };
 use ricemath_combustion::{Error, Float};
 
@@ -39,8 +39,7 @@ fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
             explosion_pressure_ratio(&[a[0], a[1]], a[2], &[a[3], a[4]], a[5]).map(|v| out(&[v]))
         }
         "equivalence_ratio" => {
-            equivalence_ratio(&[a[0], a[1]], &[a[2], a[3]], &[a[4], a[5]], a[6])
-                .map(|v| out(&[v]))
+            equivalence_ratio(&[a[0], a[1]], &[a[2], a[3]], &[a[4], a[5]], a[6]).map(|v| out(&[v]))
         }
         _ => panic!("unknown function {function}"),
     }
