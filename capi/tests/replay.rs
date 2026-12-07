@@ -463,7 +463,8 @@ macro_rules! list_calls {
     };
 }
 /// Functions with output buffers or a size output: `solve_dense` (in place), `element_totals`
-/// and `equilibrium_work_len`. On an error the C buffers must keep their values before the call.
+/// and `equilibrium_work_len`. On an error the output buffer of `element_totals` keeps its
+/// sentinel; the in-place buffers of `solve_dense` hold what the core leaves in its own.
 macro_rules! buffer_calls {
     ($name:ident, $t:ident) => {
         fn $name(row: &Row) -> Option<Pair> {
@@ -477,9 +478,11 @@ macro_rules! buffer_calls {
                     let n = usize::try_from(row.text("size").parse::<u64>().unwrap_or(0)).unwrap_or(0);
                     let (mut a, mut b) = (ls("a"), ls("b"));
                     let (mut ca, mut cb) = (a.clone(), b.clone());
-                    let sentinel = [words(&ca), words(&cb)].concat();
                     let core = ricemath_combustion::linalg::solve_dense(n, &mut a, &mut b)
                         .map(|()| [words(&a), words(&b)].concat());
+                    // `a` and `b` are work memory of the elimination: on an error the C call
+                    // must leave the bits that the core call leaves, not the input.
+                    let sentinel = [words(&a), words(&b)].concat();
                     // SAFETY: every pointer is a live local vector with its length.
                     let code = unsafe {
                         sel!($t; rm_combustion_solve_dense, rm_combustion_solve_dense_f32)(
