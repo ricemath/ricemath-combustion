@@ -125,12 +125,24 @@ mod tests {
     fn equal_bounds_keep_the_first_species_bound() {
         // +0 and -0 compare equal; a bound that is only equal must not replace the first one.
         let lows = [Range(0.0, 1.0), Range(-0.0, 1.0)];
-        assert_eq!(bits(common_range(&lows)), Some((0.0_f64.to_bits(), 1.0_f64.to_bits())));
+        assert_eq!(
+            bits(common_range(&lows)),
+            Some((0.0_f64.to_bits(), 1.0_f64.to_bits()))
+        );
         let lows = [Range(-0.0, 1.0), Range(0.0, 1.0)];
-        assert_eq!(bits(common_range(&lows)), Some(((-0.0_f64).to_bits(), 1.0_f64.to_bits())));
+        assert_eq!(
+            bits(common_range(&lows)),
+            Some(((-0.0_f64).to_bits(), 1.0_f64.to_bits()))
+        );
         let highs = [Range(-1.0, 0.0), Range(-1.0, -0.0)];
-        assert_eq!(bits(common_range(&highs)), Some(((-1.0_f64).to_bits(), 0.0_f64.to_bits())));
+        assert_eq!(
+            bits(common_range(&highs)),
+            Some(((-1.0_f64).to_bits(), 0.0_f64.to_bits()))
+        );
         let highs = [Range(-1.0, -0.0), Range(-1.0, 0.0)];
-        assert_eq!(bits(common_range(&highs)), Some(((-1.0_f64).to_bits(), (-0.0_f64).to_bits())));
+        assert_eq!(
+            bits(common_range(&highs)),
+            Some(((-1.0_f64).to_bits(), (-0.0_f64).to_bits()))
+        );
     }
 }
