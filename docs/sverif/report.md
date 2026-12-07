@@ -138,7 +138,7 @@ NoConvergence was tested only by constructing an Error for the encoder.
 
 ## Findings
 ### F1 (grade B): statements not checked
-All statements marked SKIPPED above were not checked in this row: fresh points exist for 5 functions only (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity); the functions that need species data, equilibrium, kinetics and reaction oracles have none. Bindings (D5.3 to D5.12), doc examples (D6.2 to D6.5), signature-level compile (D1.17, D1.19, D1.20, D1.22) and the checks D7.x were not read in depth. Proof: no test in tests/sverif.rs for them.
+Statements still marked SKIPPED lack a complete statement-level audit. Fresh independent points cover five functions only (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity). The binding replay audit above supersedes the earlier blanket gap for D5.3 to D5.12: C error witnesses and Go/Python function calls are now checked, while the remaining skipped binding statements and the C fixture replay omissions remain explicit.
 
 No finding of grade C, D or F was found in the statements that were checked: no test of tests/sverif.rs is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 
