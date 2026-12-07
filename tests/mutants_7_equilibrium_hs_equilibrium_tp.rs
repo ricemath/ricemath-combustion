@@ -12,13 +12,25 @@ fn f64_of(e: u64, f: u64) -> f64 {
 fn conversion_matches_the_cast_at_the_subnormal_and_normal_edges() {
     // Exponents at and next to the two limits of the subnormal path (873 and 897), with no
     // fraction, a half-way fraction, a fraction just above and the largest fraction.
-    let fractions = [0, 1, 1 << 51, (1 << 51) + 1, (1 << 52) - 1, 1 << 28, 3 << 28];
+    let fractions = [
+        0,
+        1,
+        1 << 51,
+        (1 << 51) + 1,
+        (1 << 52) - 1,
+        1 << 28,
+        3 << 28,
+    ];
     for e in [871, 872, 873, 874, 895, 896, 897, 898, 1149, 1150, 1151] {
         for f in fractions {
             for sign in [0_u64, 1 << 63] {
                 let v = f64::from_bits(f64_of(e, f).to_bits() | sign);
                 let got: f32 = Float::from_f64(v);
-                assert_eq!(got.to_bits(), (v as f32).to_bits(), "exponent {e} fraction {f}");
+                assert_eq!(
+                    got.to_bits(),
+                    (v as f32).to_bits(),
+                    "exponent {e} fraction {f}"
+                );
             }
         }
     }
