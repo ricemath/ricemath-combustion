@@ -4,7 +4,13 @@
 //! numbers of the ctypes layer (`python/pyrmcombustion/_errors.py`).
 #![forbid(unsafe_code)]
 
+//! The functions follow, one Rust file for each source module of the crate, with the names,
+//! parameters and f64 and f32 forms of the ctypes layer (`python/pyrmcombustion/_functions.py`).
+
+pub mod call;
 pub mod errors;
+pub mod linalg;
+pub mod rocket_gamma;
 
 use pyo3::prelude::*;
 
@@ -12,5 +18,8 @@ use pyo3::prelude::*;
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    errors::register(module)
+    errors::register(module)?;
+    call::register(module)?;
+    rocket_gamma::register(module)?;
+    linalg::register(module)
 }
