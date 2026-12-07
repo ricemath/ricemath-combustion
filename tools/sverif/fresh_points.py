@@ -15,6 +15,7 @@ import pathlib
 import re
 import struct
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -134,53 +135,73 @@ def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list,
     gen = importlib.import_module("gen_fixtures")
     mp = importlib.import_module("mpmath")
     sps_all = gen.species_of(typ)
-    sps = [sps_all[s] for s in SPECIES]
-    v = [mp.mpf(x) for x in q]
+    c = types.SimpleNamespace(fm=fm, gen=gen, mp=mp, typ=typ,
+                              sps=[sps_all[s] for s in SPECIES],
+                              v=[mp.mpf(x) for x in q])
+    c.n, c.t = c.v[:4], c.v[4] if len(c.v) > 4 else None
+    if function in ("temperature_from_enthalpy", "temperature_from_entropy"):
+        return [], None  # handled in species_points: the target is made from t first
+    if function.startswith("mixture_"):
+        return _mixture_oracle(function, c)
+    if function.startswith("reaction_"):
+        return _reaction_oracle(function, c)
+    return _flame_oracle(function, c)
 
-    def h_sc(n: list, t: object) -> object:
-        return t * mp.fsum(abs(a) * fm.h_scale(sp, t) for sp, a in zip(sps, n, strict=True))
 
-    def s_sc(n: list, t: object, p: object) -> object:
-        tot = mp.fsum(n)
-        return mp.fsum(a * (fm.s_scale(sp, t) + abs(mp.log(a / tot)) + abs(mp.log(p)))
-                       for sp, a in zip(sps, n, strict=True) if a > 0)
+def _h_sc(c: types.SimpleNamespace, n: list, t: object) -> object:
+    """Return the enthalpy rounding scale of the amounts n at t."""
+    return t * c.mp.fsum(abs(a) * c.fm.h_scale(sp, t) for sp, a in zip(c.sps, n, strict=True))
 
-    lo, hi = fm.common_range(sps)
-    n, t = v[:4], v[4] if len(v) > 4 else None
+
+def _mixture_oracle(function: str, c: types.SimpleNamespace) -> tuple[list, object]:
+    """Return the oracle value and scale of a mixture_ function."""
+    fm, mp, sps, n, t, v = c.fm, c.mp, c.sps, c.n, c.t, c.v
     if function == "mixture_cp_r":
         sc = mp.fsum(a * fm.cp_scale(sp, t) for sp, a in zip(sps, n, strict=True))
         return [fm.mix_cp(sps, n, t)], sc
     if function == "mixture_h_r":
-        return [fm.mix_h(sps, n, t)], h_sc(n, t)
+        return [fm.mix_h(sps, n, t)], _h_sc(c, n, t)
     if function == "mixture_u_r":
-        return [fm.mix_h(sps, n, t) - mp.fsum(n) * t], h_sc(n, t) + mp.fsum(n) * t
-    if function == "mixture_s_r":
-        return [fm.mix_s(sps, n, t, v[5])], s_sc(n, t, v[5])
-    if function in ("temperature_from_enthalpy", "temperature_from_entropy"):
-        return [], None  # handled in species_points: the target is made from t first
-    if function.startswith("reaction_"):
-        pairs = list(zip(sps, n, strict=True))
-        sch = mp.fsum(abs(a) * fm.h_scale(sp, t) for sp, a in pairs)
-        scs = mp.fsum(abs(a) * fm.s_scale(sp, t) for sp, a in pairs)
-        if function == "reaction_h_r":
-            return [t * mp.fsum(a * fm.h_rt(sp, t) for sp, a in pairs)], t * sch
-        if function == "reaction_ln_kp":
-            return [-mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs)], sch + scs
-        if function == "reaction_s_r":
-            return [mp.fsum(a * fm.s_r(sp, t) for sp, a in pairs)], scs
-        if function == "reaction_cp_r":
-            scc = mp.fsum(abs(a) * fm.cp_scale(sp, t) for sp, a in pairs)
-            return [mp.fsum(a * fm.cp_r(sp, t) for sp, a in pairs)], scc
-        gas = mp.mpf(gen.rnd(8.31446261815324, typ))
-        dn = mp.fsum(n)
-        factor = mp.log(gas * t / v[5])
-        value = -mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs) - dn * factor
-        return [value], sch + scs + abs(dn) * (abs(factor) + 2)
+        return [fm.mix_h(sps, n, t) - mp.fsum(n) * t], _h_sc(c, n, t) + mp.fsum(n) * t
+    tot = mp.fsum(n)
+    sc = mp.fsum(a * (fm.s_scale(sp, t) + abs(mp.log(a / tot)) + abs(mp.log(v[5])))
+                 for sp, a in zip(sps, n, strict=True) if a > 0)
+    return [fm.mix_s(sps, n, t, v[5])], sc
+
+
+def _reaction_oracle(function: str, c: types.SimpleNamespace) -> tuple[list, object]:
+    """Return the oracle value and scale of a reaction_ function."""
+    fm, mp, n, t, v = c.fm, c.mp, c.n, c.t, c.v
+    pairs = list(zip(c.sps, n, strict=True))
+    sch = mp.fsum(abs(a) * fm.h_scale(sp, t) for sp, a in pairs)
+    scs = mp.fsum(abs(a) * fm.s_scale(sp, t) for sp, a in pairs)
+    table = {
+        "reaction_h_r": lambda: ([t * mp.fsum(a * fm.h_rt(sp, t) for sp, a in pairs)],
+                                 t * sch),
+        "reaction_ln_kp": lambda: ([-mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs)],
+                                   sch + scs),
+        "reaction_s_r": lambda: ([mp.fsum(a * fm.s_r(sp, t) for sp, a in pairs)], scs),
+        "reaction_cp_r": lambda: ([mp.fsum(a * fm.cp_r(sp, t) for sp, a in pairs)],
+                                  mp.fsum(abs(a) * fm.cp_scale(sp, t) for sp, a in pairs)),
+    }
+    if function in table:
+        return table[function]()
+    gas = mp.mpf(c.gen.rnd(8.31446261815324, c.typ))
+    dn = mp.fsum(n)
+    factor = mp.log(gas * t / v[5])
+    value = -mp.fsum(a * fm.g_rt(sp, t) for sp, a in pairs) - dn * factor
+    return [value], sch + scs + abs(dn) * (abs(factor) + 2)
+
+
+def _flame_oracle(function: str, c: types.SimpleNamespace) -> tuple[list, object]:
+    """Return the oracle value and scale of a flame or preheat temperature function."""
+    fm, mp, sps, v = c.fm, c.mp, c.sps, c.v
+    lo, hi = fm.common_range(sps)
     if function == "preheat_temperature_hp":
         r, p, tf = v[:4], v[4:8], v[8]
         target = fm.mix_h(sps, p, tf)
         to = fm.secant_root(lambda x: fm.mix_h(sps, r, x) - target, lo, hi)
-        return [to], to + (h_sc(r, to) + h_sc(p, tf)) / fm.mix_cp(sps, r, to)
+        return [to], to + (_h_sc(c, r, to) + _h_sc(c, p, tf)) / fm.mix_cp(sps, r, to)
     r, tr, p = v[:4], v[4], v[5:9]
     uv = function == "flame_temperature_uv"
     loss = v[9] if function == "flame_temperature_hp_loss" else mp.mpf(0)
@@ -192,7 +213,7 @@ def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list,
     to = fm.secant_root(f, lo, hi)
     cp = fm.mix_cp(sps, p, to) - (mp.fsum(p) if uv else 0)
     extra = mp.fsum(r) * tr + mp.fsum(p) * to if uv else 0
-    return [to], to + (h_sc(r, tr) + h_sc(p, to) + abs(loss) + extra) / cp
+    return [to], to + (_h_sc(c, r, tr) + _h_sc(c, p, to) + abs(loss) + extra) / cp
 
 
 def inverse_point(function: str, typ: str, q: tuple[float, ...]) -> tuple[tuple, list, object]:
@@ -251,17 +272,8 @@ def upstream_version() -> str:
     return f"numpy {np.__version__} scipy {sp.__version__}"
 
 
-def main() -> None:
-    """Draw inputs, drop any that a fixture holds, write the tsv."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--upstream-src", default=None)
-    parser.add_argument("--date", default="2026-12-06")
-    args = parser.parse_args()
-    if args.upstream_src:
-        sys.path.insert(0, args.upstream_src)
-    sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-    mp = importlib.import_module("mpmath")
-    mp.mp.dps = 40
+def plain_rows(mp: object) -> tuple[list, int]:
+    """Return the rows of the functions that need no species data, and the dropped count."""
     rows, dropped = [], 0
     for function, points in inputs().items():
         held = fixture_lines(function)
@@ -278,6 +290,12 @@ def main() -> None:
                     x = ",".join(repr(float(v)) for v in shock.independent(*q))
                 rows.append((function, typ, ",".join(repr(v) for v in q),
                              ",".join(mp.nstr(v, 17) for v in o), x, "-"))
+    return rows, dropped
+
+
+def species_rows(mp: object) -> tuple[list, int]:
+    """Return the rows of the species functions, and the dropped count."""
+    rows, dropped = [], 0
     for function, points in species_inputs().items():
         held = fixture_lines(function)
         for typ in ("f64", "f32"):
@@ -292,6 +310,24 @@ def main() -> None:
                     continue
                 rows.append((function, typ, ",".join(repr(v) for v in q),
                              ",".join(mp.nstr(v, 17) for v in o), "-", mp.nstr(sc, 6)))
+    return rows, dropped
+
+
+def main() -> None:
+    """Draw inputs, drop any that a fixture holds, write the tsv."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--date", default="2026-12-06")
+    args = parser.parse_args()
+    if args.upstream_src:
+        sys.path.insert(0, args.upstream_src)
+    sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+    mp = importlib.import_module("mpmath")
+    mp.mp.dps = 40
+    rows, d1 = plain_rows(mp)
+    srows, d2 = species_rows(mp)
+    rows += srows
+    dropped = d1 + d2
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "
             f"mpmath {mp.__version__} upstream {upstream_version()}\n"
