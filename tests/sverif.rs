@@ -10,17 +10,85 @@ use ricemath_combustion::rocket_gamma::{
     area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
     mach_from_shock_pressure_ratio, normal_shock,
 };
-use ricemath_combustion::{Error, Float};
+use ricemath_combustion::flame::{
+    flame_temperature_hp, flame_temperature_hp_loss, flame_temperature_uv, mixture_u_r,
+    preheat_temperature_hp,
+};
+use ricemath_combustion::mixture::{
+    mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy,
+};
+use ricemath_combustion::reaction::{
+    reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r,
+};
+use ricemath_combustion::{Error, Float, Nasa7};
 
 const POINTS: &str = include_str!("sverif/generated/fresh_points.tsv");
+const SPECIES_TSV: &str = include_str!("fixtures/species.tsv");
+/// The species of the species rows, in the order of the generator (`SPECIES`).
+const SPECIES: [&str; 4] = ["X2", "Y2", "X2Y", "XY"];
 
 fn nums(field: &str) -> Vec<f64> {
     field.split(',').map(|s| s.parse().unwrap()).collect()
 }
 
+/// The NASA 7-term data of `SPECIES` from `tests/fixtures/species.tsv`, rounded to `T`.
+fn species<T: Float>() -> Vec<Nasa7<T>> {
+    SPECIES
+        .iter()
+        .map(|name| {
+            let row = SPECIES_TSV
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .map(|l| l.split('\t').collect::<Vec<_>>())
+                .find(|f| f[0] == *name && f[1] == "nasa7")
+                .unwrap_or_else(|| panic!("species.tsv: no nasa7 {name}"));
+            let t: Vec<T> = nums(row[4]).iter().map(|v| T::from_f64(*v)).collect();
+            let c: Vec<[T; 7]> = row[5]
+                .split('|')
+                .map(|part| {
+                    let mut a = [T::ZERO; 7];
+                    for (x, y) in a.iter_mut().zip(nums(part)) {
+                        *x = T::from_f64(y);
+                    }
+                    a
+                })
+                .collect();
+            Nasa7::new(t[0], t[1], t[2], c[0], c[1]).expect("valid nasa7 data")
+        })
+        .collect()
+}
+
+/// The functions that take the species of `SPECIES` (`None` for other functions).
+fn call_species<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let sp = species::<T>();
+    let (n, r) = (a.get(..4).unwrap_or(&[]), a.get(..4).unwrap_or(&[]));
+    let p = a.get(5..9).unwrap_or(&[]);
+    Some(match function {
+        "mixture_cp_r" => mixture_cp_r(&sp, n, a[4]),
+        "mixture_h_r" => mixture_h_r(&sp, n, a[4]),
+        "mixture_u_r" => mixture_u_r(&sp, n, a[4]),
+        "mixture_s_r" => mixture_s_r(&sp, n, a[4], a[5]),
+        "temperature_from_enthalpy" => temperature_from_enthalpy(&sp, n, a[4]),
+        "temperature_from_entropy" => temperature_from_entropy(&sp, n, a[4], a[5]),
+        "reaction_h_r" => reaction_h_r(&sp, n, a[4]),
+        "reaction_ln_kp" => reaction_ln_kp(&sp, n, a[4]),
+        "reaction_s_r" => reaction_s_r(&sp, n, a[4]),
+        "reaction_cp_r" => reaction_cp_r(&sp, n, a[4]),
+        "reaction_ln_kc" => reaction_ln_kc(&sp, n, a[4], a[5]),
+        "flame_temperature_hp" => flame_temperature_hp(&sp, r, a[4], p),
+        "flame_temperature_uv" => flame_temperature_uv(&sp, r, a[4], p),
+        "flame_temperature_hp_loss" => flame_temperature_hp_loss(&sp, r, a[4], p, a[9]),
+        "preheat_temperature_hp" => preheat_temperature_hp(&sp, r, &a[4..8], a[8]),
+        _ => return None,
+    })
+}
+
 fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
     let a: Vec<T> = x.iter().map(|v| T::from_f64(*v)).collect();
     let out = |v: &[T]| v.iter().map(|y| y.to_f64()).collect::<Vec<f64>>();
+    if let Some(got) = call_species(function, &a) {
+        return got.map(|v| out(&[v]));
+    }
     match function {
         "cj_detonation" => cj_detonation(a[0], a[1]).map(|v| out(&v)),
         "normal_shock" => normal_shock(a[0], a[1]).map(|v| out(&v)),
@@ -45,8 +113,14 @@ fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
     }
 }
 
-/// Compare every row of one type with the oracle; `rel` is the relative bound.
+/// Compare every row of one type with the oracle. Column `scale` `-`: the bound is
+/// `rel |oracle|`; a number: the route O bound `32 u scale` of `tests/common/mod.rs`.
 fn replay(typ: &str, rel: f64) -> usize {
+    let u = if typ == "f32" {
+        f64::from(f32::EPSILON)
+    } else {
+        f64::EPSILON
+    };
     let mut count = 0;
     for line in POINTS.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
@@ -62,9 +136,13 @@ fn replay(typ: &str, rel: f64) -> usize {
         .unwrap_or_else(|e| panic!("{line}: {e:?}"));
         assert_eq!(got.len(), o.len(), "{line}");
         for (g, w) in got.iter().zip(&o) {
+            let bound = match c[5] {
+                "-" => rel * w.abs(),
+                s => 32.0 * u * s.parse::<f64>().unwrap(),
+            };
             assert!(
-                (g - w).abs() <= rel * w.abs(),
-                "{line}: got {g:?} want {w:?}"
+                (g - w).abs() <= bound,
+                "{line}: got {g:?} want {w:?} bound {bound:e}"
             );
         }
         count += 1;
@@ -81,12 +159,12 @@ fn fresh_points_header_names_generator() {
 
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 42);
+    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 90);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay("f32", 2e-3), 42);
+    assert_eq!(replay("f32", 2e-3), 90);
 }
 
 #[test]
