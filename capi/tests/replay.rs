@@ -7,7 +7,9 @@ use ricemath_combustion_capi::{
     rm_combustion_area_ratio_from_mach, rm_combustion_area_ratio_from_mach_f32,
     rm_combustion_arrhenius_rate, rm_combustion_arrhenius_rate_f32,
     rm_combustion_characteristic_velocity, rm_combustion_characteristic_velocity_f32,
-    rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, rm_combustion_equivalence_ratio,
+    rm_combustion_cj_detonation, rm_combustion_cj_detonation_f32, rm_combustion_element_totals,
+    rm_combustion_element_totals_f32, rm_combustion_equilibrium_work_len,
+    rm_combustion_equilibrium_work_len_f32, rm_combustion_equivalence_ratio,
     rm_combustion_equivalence_ratio_f32, rm_combustion_exhaust_velocity,
     rm_combustion_exhaust_velocity_f32, rm_combustion_mach_from_area_ratio,
     rm_combustion_mach_from_area_ratio_f32, rm_combustion_mach_from_shock_pressure_ratio,
@@ -15,12 +17,10 @@ use ricemath_combustion_capi::{
     rm_combustion_normal_shock_f32, rm_combustion_pressure_ratio_from_mach,
     rm_combustion_pressure_ratio_from_mach_f32, rm_combustion_rate_of_progress,
     rm_combustion_rate_of_progress_f32, rm_combustion_reverse_rate_constant,
-    rm_combustion_reverse_rate_constant_f32, rm_combustion_stoichiometric_ratio,
+    rm_combustion_reverse_rate_constant_f32, rm_combustion_solve_dense,
+    rm_combustion_solve_dense_f32, rm_combustion_stoichiometric_ratio,
     rm_combustion_stoichiometric_ratio_f32, rm_combustion_thrust_coefficient,
-    rm_combustion_thrust_coefficient_f32, rm_combustion_element_totals,
-    rm_combustion_element_totals_f32, rm_combustion_equilibrium_work_len,
-    rm_combustion_equilibrium_work_len_f32, rm_combustion_solve_dense,
-    rm_combustion_solve_dense_f32,
+    rm_combustion_thrust_coefficient_f32,
 };
 use std::collections::BTreeMap;
 
