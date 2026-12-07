@@ -110,6 +110,70 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I <<'PYPACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the include list of Cargo.toml that tests read (a "/" ending is a folder).
+EXTRA = (
+    "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.exit("gate: ERROR: crates.io package: " + message)
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail("cannot run cargo package --list: " + str(error))
+if listing.returncode != 0:
+    fail("cargo package --list failed: " + listing.stderr.strip())
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail("path is not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        fail("required file is not in the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
