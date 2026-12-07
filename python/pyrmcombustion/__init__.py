@@ -29,10 +29,11 @@ SOURCES = {
     for name in FUNCTIONS
 }
 if _compiled is not None:
-    # The compiled module raises the classes of its `RAISES` table when it is set, else those of
-    # its own `ERRORS` table (which stays unchanged). Each class of `RAISES` is a subclass of the
-    # ctypes class and of the pyo3 class of the same name, so `except pyrmcombustion.CombustionError`
-    # (and each named class) catches the errors of both layers. Message and fields stay those of pyo3.
+    # The compiled module raises the classes of its `RAISES` table when it is set, else those
+    # of its own `ERRORS` table (which stays unchanged). Each class of `RAISES` is a subclass
+    # of the ctypes class and of the pyo3 class of the same name, so `except
+    # pyrmcombustion.CombustionError` (and each named class) catches the errors of both
+    # layers. Message and fields stay those of pyo3.
     _compiled.RAISES = {
         kind: type(
             cls.__name__,
