@@ -194,6 +194,14 @@ Base commit `f6bcd492`. The fix rows R2-1 and R2-2 have merged. `python3 -I -c '
 - D5.11 stays no: capi/tests/replay.rs still lacks 26 mapped functions (see the replay audit above). D5.4 to D5.6, D5.10, D5.12, D6 and D7 stay SKIPPED: no fresh probe or field-by-field audit exists; the oracle tool is no longer the reason.
 - No check showed wrong code. No file outside the allowed set was changed.
 
+## Fix R3-1 (fresh points for the species functions)
+
+`tools/sverif/fresh_points.py --date 2026-12-07` (python3 -I, mpmath 1.4.1) now also writes 3 or 4 fresh points per type for 15 functions that take the synthetic species X2, Y2, X2Y, XY of tests/fixtures/species.tsv (no caller species data): mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r, temperature_from_enthalpy, temperature_from_entropy, reaction_h_r, reaction_ln_kp, reaction_s_r, reaction_cp_r, reaction_ln_kc, flame_temperature_hp, flame_temperature_uv, flame_temperature_hp_loss, preheat_temperature_hp. The generator wrote 180 rows and dropped 2 (the earlier equivalence_ratio fixture row); no new point equals a fixture row after rounding. A new column `scale` gives the route O bound 32 u scale of tests/common/mod.rs. `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored (90 rows per type).
+
+- D2.3, D2.4, D2.8, D2.12 and D2.14 change from SKIPPED to yes (route O only; the S and X routes of the fixtures were not repeated for the fresh points).
+- reaction_h_r and reaction_ln_kp have fresh points too, but their statement (D2.5) also needs element_totals and stoichiometric_ratio, which have none: D2.5 stays SKIPPED.
+- F1 stays open for the other SKIPPED statements (D1, D3, D4 edge checks and D2 statements of other functions).
+
 The grade is the lowest grade of the open findings: B.
 
 SVERIF: B 2026-12-06 f6bcd492

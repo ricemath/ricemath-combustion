@@ -3,13 +3,6 @@
 
 use ricemath_combustion::flame::cj_detonation;
 use ricemath_combustion::flame::explosion_pressure_ratio;
-use ricemath_combustion::reaction::{
-    arrhenius_rate, equivalence_ratio, rate_of_progress, reverse_rate_constant,
-};
-use ricemath_combustion::rocket_gamma::{
-    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
-    mach_from_shock_pressure_ratio, normal_shock,
-};
 use ricemath_combustion::flame::{
     flame_temperature_hp, flame_temperature_hp_loss, flame_temperature_uv, mixture_u_r,
     preheat_temperature_hp,
@@ -18,7 +11,14 @@ use ricemath_combustion::mixture::{
     mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy,
 };
 use ricemath_combustion::reaction::{
+    arrhenius_rate, equivalence_ratio, rate_of_progress, reverse_rate_constant,
+};
+use ricemath_combustion::reaction::{
     reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r,
+};
+use ricemath_combustion::rocket_gamma::{
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
+    mach_from_shock_pressure_ratio, normal_shock,
 };
 use ricemath_combustion::{Error, Float, Nasa7};
 
