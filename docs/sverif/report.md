@@ -81,16 +81,16 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D4.19 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.1 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
 | D5.2 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
-| D5.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D5.3 | yes | capi/tests/mutants_1_error_kind.rs: callback_boundaries_f64/f32 force InvalidInput=1 and OutOfRange=2 at argument 5 (packed 1281/1282); singular_and_no_solution_f64/f32 force Singular=5 and NoSolution=3 with zero position bits; no_convergence_f64/f32 force NoConvergence=4 through equilibrium_tp with max_iter=1, zero position bits and iteration index 1. no_convergence_and_argument_position_encoding also checks all five core variants, aliases and an unmatched name. |
 | D5.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D5.7 | yes | All 40 mapped functions have Go calls in the module replay tests, in both precisions; see the binding replay audit below. go/options_part2_test.go checks constructors/options; go/nasa7_test.go and go/nasa9_test.go replay species methods. TestEveryRustFunctionHasAGoFunction checks declaration presence separately. |
+| D5.8 | yes | go/combustion_test.go TestErrors checks all five error types, diagnostics, Error strings and Is categories; replayError checks returned variants/names; go/equilibrium_tp_test.go TestEquilibriumTpFinishingIterationCountsTowardLimit forces NoConvergenceError{1} in both precisions. |
+| D5.9 | yes | python/tests/test_replay.py test_fixture_rows_replay compares native bits, in-place buffers, structured fields and errors; test_every_function_covered requires a record and callable f64/f32 exports for every one of the 40 mapped names. test_part1.py and test_part2.py also check native call records. |
 | D5.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D5.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D5.11 | no | Go module tests and Python replay cover all 40 mapped functions, but capi/tests/replay.rs has a restricted 11-function call table. The missing C replay names are listed below; selected C unit calls do not establish full fixture replay parity. |
+| D5.12 | SKIPPED | Species callbacks and structured results are exercised by binding tests, but a field-by-field audit across all four surfaces was not performed; no full convention/order parity claim is made. |
 | D6.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D6.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D6.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -103,9 +103,42 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D7.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D7.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 
+## Binding replay audit
+
+The function inventory is the 40-name mapping in docs/sverif/dod.md. Reading only
+go/replay_test.go misses the callers in the Go module test files. No mapped Go or
+Python function lacks a replay or call test on this base:
+
+| Functions | Go evidence (each helper runs float64 and float32) |
+|---|---|
+| mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy, temperature_from_entropy | go/mixture_test.go: mixtureReplay |
+| equilibrium_work_len, equilibrium_tp | go/equilibrium_tp_test.go: tpReplay and finishingLimit; work length is called to allocate the replay workspace |
+| equilibrium_hp, equilibrium_sp | go/equilibrium_hs_test.go: hsReplay |
+| solve_dense | go/linalg_test.go: TestSolveDenseReplay |
+| mixture_u_r, flame_temperature_hp, flame_temperature_uv, explosion_pressure_ratio, flame_temperature_hp_loss, preheat_temperature_hp, cj_detonation | go/flame_test.go: flameReplay, flameRow |
+| element_totals, stoichiometric_ratio, equivalence_ratio, reaction_h_r, reaction_ln_kp, reaction_s_r, reaction_cp_r, reaction_ln_kc, arrhenius_rate, reverse_rate_constant, rate_of_progress, frozen_gamma, frozen_sound_speed, rocket_frozen | go/reaction_test.go: reactionReplay, reactionData, reactionRow; frozenRow in go/rocket_frozen_test.go |
+| characteristic_velocity, thrust_coefficient, exhaust_velocity, area_ratio_from_mach, pressure_ratio_from_mach, mach_from_area_ratio, normal_shock, mach_from_shock_pressure_ratio | go/rocket_gamma_test.go: gammaReplay and shock replay |
+| rocket_shifting | go/rocket_shifting_test.go: shiftingReplay |
+
+Python's TABLE in python/tests/test_replay.py contains all 40 mapped names;
+test_fixture_rows_replay calls the precision-specific export for every record.
+Its error comparison checks kind and field; full diagnostics for every error
+variant are not established by that test alone (D5.10 remains SKIPPED).
+
+The C replay call table omits these mapped functions: equilibrium_work_len,
+mixture_cp_r, mixture_h_r, mixture_s_r, temperature_from_enthalpy,
+temperature_from_entropy, equilibrium_tp, equilibrium_hp, equilibrium_sp,
+solve_dense, mixture_u_r, flame_temperature_hp, flame_temperature_uv,
+explosion_pressure_ratio, flame_temperature_hp_loss, preheat_temperature_hp,
+element_totals, stoichiometric_ratio, equivalence_ratio, reaction_h_r,
+reaction_ln_kp, reaction_s_r, reaction_cp_r, reaction_ln_kc, rate_of_progress,
+frozen_gamma, frozen_sound_speed, rocket_frozen and rocket_shifting. All five
+core error kinds now have real C witnesses in mutants_1_error_kind.rs; previously
+NoConvergence was tested only by constructing an Error for the encoder.
+
 ## Findings
 ### F1 (grade B): statements not checked
-All statements marked SKIPPED above were not checked in this row: fresh points exist for 5 functions only (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity); the functions that need species data, equilibrium, kinetics and reaction oracles have none. Bindings (D5.3 to D5.12), doc examples (D6.2 to D6.5), signature-level compile (D1.17, D1.19, D1.20, D1.22) and the checks D7.x were not read in depth. Proof: no test in tests/sverif.rs for them.
+Statements still marked SKIPPED lack a complete statement-level audit. Fresh independent points cover five functions only (cj_detonation, normal_shock, area_ratio_from_mach, characteristic_velocity, exhaust_velocity). The binding replay audit above supersedes the earlier blanket gap for D5.3 to D5.12: C error witnesses and Go/Python function calls are now checked, while the remaining skipped binding statements and the C fixture replay omissions remain explicit.
 
 No finding of grade C, D or F was found in the statements that were checked: no test of tests/sverif.rs is ignored; `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 
@@ -118,3 +151,20 @@ No finding of grade C, D or F was found in the statements that were checked: no 
 ## Grade
 Grade B: every checked function is correct in its checked range; many statements lack a test in this row.
 SVERIF: B 2026-12-06 29b9662d
+
+## Binding replay follow-up validation
+
+The retained formatting and Clippy failures in mutants_1_error_kind.rs are fixed.
+Its eight tests, the three C replay tests and the nine tests/sverif.rs tests pass;
+the new NoConvergence witnesses run in both precisions. Workspace tests, no_std
+checks, Go tests, C/wasm replay, 2248 Python tests, Perl, MATLAB, Excel and XLL
+build/lint checks also ran in the gate.
+
+The gate did not reach GATE GREEN in this restricted checkout: its final XLL
+harness under Wine failed because wineserver tried to create a server directory
+under read-only /run/user/1000/wine. Runtime-directory overrides did not change
+that path. Earlier environment failures were avoided with a writable
+XDG_CACHE_HOME and PATH selecting /usr/local/bin/node (TypeScript support) and
+the system find (unaltered NUL-delimited output). The Python lint stage also
+prints existing diagnostics before continuing to its passing tests. No gate
+requirement or production code was changed.
