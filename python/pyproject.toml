@@ -1,16 +1,17 @@
 [build-system]
-# setuptools 77 is the first version that reads a licence expression (PEP 639) in `license`.
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module of python/pyo3 into the wheel (owner decision: Python route 1).
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmcombustion"
 version = "0.1.0"
-description = "Combustion equilibrium, flame and rocket functions over the ricemath-combustion C library."
+description = "Combustion equilibrium, flame and rocket functions over the ricemath-combustion crate."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+# The pyo3 module is abi3 for CPython 3.11 and later (feature abi3-py311 in python/pyo3).
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -28,9 +29,15 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-combustion-rust"
 
-[tool.setuptools]
-packages = ["pyrmcombustion"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmcombustion = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmcombustion._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmcombustion"]
+features = ["pyo3/abi3-py311"]
+locked = true
+# The ctypes layer is in the wheel too: its Python files (python-source above) and the C library
+# of capi/, which the build copies into pyrmcombustion/_lib/ before maturin runs.
+include = [{ path = "pyrmcombustion/_lib/*", format = "wheel" }]
+exclude = ["pyrmcombustion/__pycache__/**"]

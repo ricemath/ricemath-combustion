@@ -26,6 +26,18 @@ SOURCES = {
     name: BACKEND if _compiled is not None and hasattr(_compiled, name) else "pyrmcombustion._native"
     for name in FUNCTIONS
 }
+if _compiled is not None:
+    # The compiled module raises the classes of its `ERRORS` table. Each class becomes a subclass
+    # of the ctypes class of the same name too, so `except pyrmcombustion.CombustionError` (and
+    # each named class) catches the errors of both layers. Message and fields stay those of pyo3.
+    _compiled.ERRORS = {
+        kind: type(
+            cls.__name__,
+            (errors.ERRORS[kind], cls),
+            {"__init__": cls.__init__, "__str__": cls.__str__, "__doc__": cls.__doc__},
+        )
+        for kind, cls in _compiled.ERRORS.items()
+    }
 _SELECTED = {
     name: getattr(_compiled, name) if SOURCES[name] != "pyrmcombustion._native" else function
     for name, function in FUNCTIONS.items()
