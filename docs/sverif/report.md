@@ -101,7 +101,7 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D7.3 | SKIPPED | missing tool: no audit tool for retained and dropped X points. |
 | D7.4 | SKIPPED | missing tool: no assertion-perturbation (mutation) run over all tests. Partial evidence: `grep -rnE '#\[ignore|t\.Skip\(|pytest\.mark\.skip|test\.skip|skip' tests capi wasm go python` (ignore and skip markers) gives one line only, a println text in capi/tests/replay.rs:673; no test is ignored or skipped. |
 | D7.5 | yes | the new test code of this row is in capi/tests/replay.rs; `cargo test --offline --test replay` finishes in 0.06s; it reads only `include_str!` fixtures (tests/fixtures, tests/data), no task board, no logfile, and changes no Petri net. |
-| D7.6 | SKIPPED | missing tool: the gate command `bash tools/gate.sh` was not allowed to run in this session (the permission was refused), so no exit code or last line was seen by this row. |
+| D7.6 | yes | Command `tools/gate.sh` (run after `cargo fmt --all` on capi/tests/replay.rs): exit 0; its last lines are `XLL replay: 1105 f64 rows, 2196 total lines, 0 unregistered, 0 differences`, `XLL: 40 registrations, 40 UDFs, 0 failures` and `GATE GREEN`. |
 
 ## Binding replay audit
 
@@ -201,7 +201,7 @@ The grade is the lowest grade of the open findings: B.
 ## Recheck 3 fix R3-2
 
 - C replay: solve_dense, element_totals and equilibrium_work_len added (f64 and f32). `cd capi && cargo test --offline --test replay`: `3 passed; 0 failed; 0 ignored`, `replayed 483 rows` (f64). 23 mapped functions remain without a C replay call; each needs a species callback (named above). D5.11 stays no.
-- D5.4 to D5.6, D5.10, D5.12, D6, D7.1 to D7.4 and D7.6 stay SKIPPED; each reason now names the missing tool. D7.5 is yes.
+- D5.4 to D5.6, D5.10, D5.12, D6 and D7.1 to D7.4 stay SKIPPED; each reason now names the missing tool. D7.5 and D7.6 are yes (`tools/gate.sh` exit 0, last line `GATE GREEN`).
 - No line of src/, wasm/, go/ or python/ was changed.
 
 SVERIF: B 2026-12-06 f6bcd492
