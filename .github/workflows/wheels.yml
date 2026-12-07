@@ -1,6 +1,8 @@
 name: wheels
-# Builds the platform wheels of the Python package `pyrmcombustion` (C library of capi/ inside).
-# The wheels are uploaded as workflow artifacts only: no publish step and no secret.
+# Builds the platform wheels of the Python package `pyrmcombustion` with maturin: the pyo3 module
+# `pyrmcombustion._native_pyo3` (abi3, CPython 3.11 and later) and the ctypes layer with the C
+# library of capi/. The wheels are uploaded as workflow artifacts only: no publish step and no
+# secret.
 on:
   push:
     tags: ["v*"]
@@ -17,31 +19,48 @@ jobs:
         # Native runners: Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64, Windows AMD64.
         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-13, macos-14, windows-2022]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          # The wheel is py3-none-<platform>: one CPython build per platform is enough.
-          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
-          CIBW_ARCHS: native
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
-            | sh -s -- -y --profile minimal --default-toolchain stable
-          CIBW_BEFORE_ALL_MACOS: rustup show
-          CIBW_BEFORE_ALL_WINDOWS: rustup show
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RUSTFLAGS="-C target-feature=-crt-static"
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test of the installed wheel, run outside python/ with
-          # RICEMATH_COMBUSTION_LIB and PYTHONPATH unset.
-          CIBW_TEST_COMMAND: python {project}/python/ci/replay_installed.py
-          # test_part1.oracle compiles its species callbacks with /usr/bin/env and
-          # os.posix_spawn, which Windows does not have: Windows checks the import only.
-          CIBW_TEST_COMMAND_WINDOWS: >-
-            python -c "import pyrmcombustion; print(pyrmcombustion.__version__)"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          python-version: "3.12"
+      # The ctypes layer of the wheel loads the C library from pyrmcombustion/_lib/.
+      - name: C library into the package
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-combustion-capi
+          mkdir -p python/pyrmcombustion/_lib
+          cp target/release/libricemath_combustion_capi.so \
+             target/release/libricemath_combustion_capi.dylib \
+             target/release/ricemath_combustion_capi.dll \
+             python/pyrmcombustion/_lib/ 2>/dev/null || true
+          ls python/pyrmcombustion/_lib/* >/dev/null
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          # The host toolchain links against the C library built above (glibc of the runner).
+          manylinux: "off"
+          env:
+            MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # The replay test of the installed wheel, run outside python/ with
+      # RICEMATH_COMBUSTION_LIB and PYTHONPATH unset; it requires the pyo3 module in use.
+      - name: Install the wheel and replay
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmcombustion
+          RICEMATH_COMBUSTION_WHEEL="$(ls "$PWD"/wheelhouse/*.whl)" python python/ci/replay_installed.py
+      # test_part1.oracle compiles its species callbacks with /usr/bin/env and os.posix_spawn,
+      # which Windows does not have: Windows checks the import and the module in use only.
+      - name: Install the wheel and check the module
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmcombustion
+          python -c "import pyrmcombustion as p; assert p.BACKEND == 'pyrmcombustion._native_pyo3'"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
