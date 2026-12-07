@@ -1,0 +1,38 @@
+Metadata-Version: 2.4
+Name: pyrmcombustion
+Version: 0.1.0
+Summary: Combustion equilibrium, flame and rocket functions over the ricemath-combustion C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-combustion-rust
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Physics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmcombustion
+
+Python package of [ricemath-combustion](https://github.com/ricemath/ricemath-combustion-rust):
+combustion equilibrium, flame, reaction and rocket functions. The wheel holds the C library of the
+Rust crate and calls it with ctypes. No species database is bundled: the caller gives the
+thermodynamic coefficients.
+
+```sh
+pip install pyrmcombustion
+```
+
+```python
+import pyrmcombustion
+```
+
+See `docs/python.md` of the repository for the API.
