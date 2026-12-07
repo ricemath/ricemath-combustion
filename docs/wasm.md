@@ -55,7 +55,9 @@ failure and inspect `status`, `code`, `input` and `reason`.
 - An argument record is limited to 16,777,216 values, including length slots.
   Oversized records fail with `bad_call` (status 100).
 - A panic traps as a `WebAssembly.RuntimeError`.
-- The JavaScript package is private (`private: true`) and is not published.
+- The JavaScript package `@ricemath/combustion` (`npm install @ricemath/combustion`) holds the
+  module as `combustion.wasm`; `load()` with no argument loads it. `wasm/build-npm.sh` builds and
+  copies it, and `.github/workflows/npm.yml` publishes on a tag `npm-v*` (trusted publishing).
   The caller supplies species coefficients; no species database is included.
 
 ## Module ABI
@@ -108,7 +110,7 @@ Zero is success. Core errors use the C code, including its C parameter position 
 | 38 | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` | scalar |
 | 39 | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` | rocket, n, work |
 ## JavaScript wrapper
-`wasm/js/combustion.js` exports `STATUS` (frozen C error kinds and `BAD_CALL: 100`), `CombustionError`, and async `load(source)`. No imports, network access, or dependencies are required. Node 22 and browsers supply WebAssembly and TextDecoder. `load` accepts an ArrayBuffer, an ArrayBuffer view (including its offset and length), or a WebAssembly.Module. It creates a separate instance and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`. `exports` gives access to the raw module exports. Function numbers are resolved from the module's names when loaded.
+`wasm/js/combustion.js` exports `STATUS` (frozen C error kinds and `BAD_CALL: 100`), `CombustionError`, and async `load(source)`. No dependencies are required; `load()` with no argument reads the packaged `combustion.wasm` (Node: `readFile`, browser: `fetch`). Node 22 and browsers supply WebAssembly and TextDecoder. `load` accepts an ArrayBuffer, an ArrayBuffer view (including its offset and length), or a WebAssembly.Module. It creates a separate instance and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`. `exports` gives access to the raw module exports. Function numbers are resolved from the module's names when loaded.
 Both precision objects have the following positional methods, generated from one table. Arguments retain the Rust names and order. `Numbers` means an array of numbers, Float32Array, or Float64Array. `thermo` is an array of NASA7 objects `{t_low, t_mid, t_high, low, high}`; `low` and `high` each contain seven coefficients. `system` is `{thermo, formula, b}` and `options` is `{tol, max_iter}`. Supply every argument; no numerical defaults are computed.
 | Member | Module function | Arguments |
 |---|---|---|
@@ -153,7 +155,7 @@ Both precision objects have the following positional methods, generated from one
 | `machFromShockPressureRatio` | `mach_from_shock_pressure_ratio` | `gamma, p2_p1` |
 | `rocketShifting` | `rocket_shifting` | `system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work` |
 `call(name, args)` accepts a flat ABI record as Numbers and returns a frozen array of all result slots. Unknown names throw status 100 before calling any export. Named methods return numbers for scalar results, or frozen objects with the result field names listed above. `solveDense` returns `{a, b}` and `elementTotals` returns `{b}`. Equilibrium results and `rocketShifting` include returned `n` and `work` arrays. Arrays are frozen copies; input arrays are unchanged. All memory views are made after export calls to handle memory growth. Both precisions use JavaScript numbers; the f32 core rounds floating inputs inside the module.
-`CombustionError extends Error` has `status` (the full C return code), `code` (the module's status name such as `invalid_input`), `input` (the detail field), and `reason`. Compare `error.status & 255` with `STATUS` for core error kinds; `BAD_CALL` is exactly 100. The hand-written `combustion.d.ts` declares all methods and exports result types. The private ES-module package is named `@ricemath/combustion`; nothing is published.
+`CombustionError extends Error` has `status` (the full C return code), `code` (the module's status name such as `invalid_input`), `input` (the detail field), and `reason`. Compare `error.status & 255` with `STATUS` for core error kinds; `BAD_CALL` is exactly 100. The hand-written `combustion.d.ts` declares all methods and exports result types. The ES-module package is named `@ricemath/combustion`; only `.github/workflows/npm.yml` publishes it.
 ```js
 import { load, CombustionError } from './wasm/js/combustion.js';
 // bytes are supplied by the caller, for example a Node Buffer or an ArrayBuffer.
@@ -194,8 +196,10 @@ nice -n 10 tools/gate.sh
 `tools/gate.sh` builds the release module and runs `wasm/tests/check-types.mjs`
 and `wasm/tests/replay.mjs` when Node and `wasm32-unknown-unknown` are available.
 Otherwise, the step prints `SKIPPED:`. The type check compares JavaScript exports,
-TypeScript declarations, and both precision interfaces, and checks the private
-package has no dependencies.
+TypeScript declarations, and both precision interfaces, and checks the
+package is not private and has no dependencies. `node --test wasm/tests/package.mjs` packs the
+npm package, installs the tarball offline, and checks `load()` and `load(bytes)` against a recorded
+result.
 
 The native `wasm/examples/fixture_results.rs` includes the generated fixture files
 and writes an `R` record for each supported function row, followed by `END <count>`.

@@ -79,10 +79,28 @@ function species(thermo, slots) {
     slots.push(s.t_low, s.t_mid, s.t_high, ...s.low, ...s.high);
   }
 }
-/** Load caller-provided bytes or a compiled module; performs no I/O.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** The packaged module file next to this file. @returns {Promise<ArrayBuffer | ArrayBufferView>} */
+async function packaged() {
+  const url = new URL('combustion.wasm', import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: the browser build of the type check has no Node types.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    /** @type {{readFile(path: string): Promise<Uint8Array>}} */
+    const fs = await import(fsName);
+    /** @type {{fileURLToPath(url: URL): string}} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) bad(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+/** Load caller-provided bytes or a compiled module; with no argument, load the packaged
+ * combustion.wasm next to this file (Node: readFile, browser: fetch).
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  */
-export async function load(source) {
+export async function load(given) {
+  const source = given === undefined ? await packaged() : given;
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     ArrayBuffer.isView(source) ? new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength) : source);
   const instance = await WebAssembly.instantiate(module, {});

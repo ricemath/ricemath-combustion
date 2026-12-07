@@ -40,7 +40,7 @@ equal('members of the interface Functions and Object.keys(f64)', members, Object
 equal('Object.keys(f32) and Object.keys(f64)', Object.keys(m.f32), Object.keys(m.f64));
 
 const manifest = JSON.parse(await readFile(pkg, 'utf8'));
-if (manifest.private !== true) errors.push('package.json is not private');
+if ('private' in manifest) errors.push('package.json has "private"; the npm package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (key in manifest) errors.push(`package.json has ${key}`);
 }
