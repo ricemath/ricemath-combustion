@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/combustion",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Combustion thermochemistry in WebAssembly: equilibrium, flame temperature, rocket performance. The caller supplies species data.",
   "type": "module",
   "main": "./combustion.js",
   "types": "./combustion.d.ts",
   "exports": { ".": { "types": "./combustion.d.ts", "import": "./combustion.js" } },
+  "files": ["combustion.js", "combustion.d.ts", "combustion.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-combustion-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

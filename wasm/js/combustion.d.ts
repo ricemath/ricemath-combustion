@@ -62,4 +62,5 @@ export interface Functions {
   rocketShifting(system: System, molar_mass: Numbers, h_r: number, pc_ratio: number, pc_pe: number, options: Options, n: Numbers, work: Numbers): ShiftingRocket;
 }
 export type Combustion = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: readonly string[]; f64: Functions; f32: Functions }>;
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Combustion>;
+/** With no argument, loads the packaged combustion.wasm next to combustion.js. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Combustion>;
