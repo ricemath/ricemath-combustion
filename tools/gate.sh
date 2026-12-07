@@ -316,6 +316,25 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
+  rm -rf target/wheels target/wheel-venv python/build python/pyrmcombustion.egg-info
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  rm -rf python/build python/pyrmcombustion.egg-info
+  mapfile -t wheels < <(find target/wheels -name 'pyrmcombustion-0.1.0-py3-none-*.whl' ! -name '*-any.whl')
+  [[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmcombustion-0.1.0-py3-none-<platform> wheel, found ${#wheels[@]}"
+  [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmcombustion/_lib/libricemath_combustion_capi") for n in names))' "${wheels[0]}" \
+    || fail "the wheel holds no pyrmcombustion/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" \
+    target/wheel-venv/bin/python -I python/ci/replay_installed.py
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 for f in "${perl_files[@]}"; do
