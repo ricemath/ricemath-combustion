@@ -320,7 +320,8 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target
 step "Python: wheel build, install and replay"
 # setuptools and wheel are gate prerequisites (checked at the start), so this step never skips.
 python3 -c 'import setuptools, wheel' || fail "required Python modules setuptools and wheel are missing"
-cmp LICENSE-MIT python/LICENSE-MIT && cmp LICENSE-APACHE python/LICENSE-APACHE
+cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 rm -rf target/wheels target/wheel-venv python/build python/pyrmcombustion.egg-info
 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
 rm -rf python/build python/pyrmcombustion.egg-info
