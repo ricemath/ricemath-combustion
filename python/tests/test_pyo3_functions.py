@@ -52,14 +52,17 @@ def module() -> ModuleType:
 
 def parameters(function: Callable[..., object]) -> list[tuple[str, object, object]]:
     """Return the name, kind and default of each parameter."""
-    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
+    return [
+        (p.name, p.kind, p.default)
+        for p in inspect.signature(function).parameters.values()
+    ]
 
 
 def outcome(function: Callable[..., object], *args: object) -> tuple[object, ...]:
     """Return the value, or the class name, status, message and fields of the raised error."""
     try:
         value = function(*args)
-    except Exception as error:  # noqa: BLE001 - the parity check compares any raised class
+    except (ArithmeticError, ValueError, TypeError, NotImplementedError) as error:
         fields = {k: v for k, v in vars(error).items() if not k.startswith("_")}
         return ("raise", type(error).__name__, str(error), fields)
     if hasattr(value, "__dataclass_fields__"):
@@ -84,7 +87,9 @@ def test_every_scenario_has_a_test() -> None:
 
 def test_public_names_and_signatures_match(module: ModuleType) -> None:
     """Scenario: public names and signatures match."""
-    require(EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes")
+    require(
+        EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes"
+    )
     for name in sorted(FUNCTIONS):
         present = callable(getattr(module, name, None))
         require(present != (name in EXPECTED_MISSING), f"presence of {name}")
@@ -94,12 +99,25 @@ def test_public_names_and_signatures_match(module: ModuleType) -> None:
 
 
 SCALARS = {
-    "characteristic_velocity": [(1.2, 300.0, 3000.0), (0.5, 300.0, 3000.0), (1.2, -1.0, 1.0)],
-    "thrust_coefficient": [(1.2, 0.01, 0.0, 10.0), (1.2, 2.0, 0.0, 10.0), (1.2, 0.01, -1.0, 1.0)],
+    "characteristic_velocity": [
+        (1.2, 300.0, 3000.0),
+        (0.5, 300.0, 3000.0),
+        (1.2, -1.0, 1.0),
+    ],
+    "thrust_coefficient": [
+        (1.2, 0.01, 0.0, 10.0),
+        (1.2, 2.0, 0.0, 10.0),
+        (1.2, 0.01, -1.0, 1.0),
+    ],
     "exhaust_velocity": [(1.2, 300.0, 3000.0, 0.01), (1.2, 300.0, math.nan, 0.01)],
     "area_ratio_from_mach": [(1.4, 2.0), (1.4, 0.0), (math.nan, 2.0)],
     "pressure_ratio_from_mach": [(1.4, 2.0), (1.4, -2.0), (1.0, 2.0)],
-    "mach_from_area_ratio": [(1.4, 4.0, 1), (1.4, 4.0, 0), (1.4, 4.0, 2), (1.4, 0.5, 1)],
+    "mach_from_area_ratio": [
+        (1.4, 4.0, 1),
+        (1.4, 4.0, 0),
+        (1.4, 4.0, 2),
+        (1.4, 0.5, 1),
+    ],
     "normal_shock": [(1.4, 2.0), (1.4, 0.5), (math.inf, 2.0)],
     "mach_from_shock_pressure_ratio": [(1.4, 4.5), (1.4, 0.5), (1.4, math.nan)],
 }
@@ -115,7 +133,10 @@ def test_f64_and_f32_forms_exist(module: ModuleType) -> None:
             args = cases[0]
             got = outcome(getattr(module, base + suffix), *args)
             want = outcome(FUNCTIONS[base + suffix], *args)
-            require(got[0] == "value" and same(got, want), f"{base}{suffix}: {got} != {want}")
+            require(
+                got[0] == "value" and same(got, want),
+                f"{base}{suffix}: {got} != {want}",
+            )
     single = module.characteristic_velocity_f32(1.2, 300.0, 3000.0)
     require(single == float(array.array("f", [single])[0]), "f32 precision")
 
@@ -141,7 +162,10 @@ def test_same_error_class_for_the_same_bad_input(module: ModuleType) -> None:
             pa, pb, ca, cb = list(a), list(b), list(a), list(b)
             got = outcome(getattr(module, "solve_dense" + suffix), n, pa, pb)
             want = outcome(FUNCTIONS["solve_dense" + suffix], n, ca, cb)
-            require(same(got, want) and repr((pa, pb)) == repr((ca, cb)), f"solve_dense {got}")
+            require(
+                same(got, want) and repr((pa, pb)) == repr((ca, cb)),
+                f"solve_dense {got}",
+            )
             raised += got[0] == "raise"
     require(raised >= 20, f"bad inputs raised {raised}")
 
@@ -155,14 +179,22 @@ def buffers() -> list[tuple[str, Callable[[list[float]], object]]]:
         ("array f", lambda v: array.array("f", v)),
         ("memoryview", lambda v: memoryview(array.array("d", v))),
         ("bytes memoryview", lambda v: memoryview(bytes(int(x) for x in v))),
-        ("non-contiguous", lambda v: memoryview(array.array("d", [y for x in v for y in (x, 0)]))[::2]),
+        (
+            "non-contiguous",
+            lambda v: memoryview(array.array("d", [y for x in v for y in (x, 0)]))[::2],
+        ),
     ]
     try:
-        import numpy as np  # noqa: PLC0415 - numpy is optional
+        np = importlib.import_module("numpy")
     except ImportError:
         return kinds
     kinds.append(("numpy", lambda v: np.array(v, dtype=float)))
-    kinds.append(("numpy strided", lambda v: np.array([y for x in v for y in (x, 0)], float)[::2]))
+    kinds.append(
+        (
+            "numpy strided",
+            lambda v: np.array([y for x in v for y in (x, 0)], float)[::2],
+        )
+    )
     return kinds
 
 
@@ -175,7 +207,10 @@ def test_slice_inputs_through_the_buffer_protocol(module: ModuleType) -> None:
                 got = outcome(getattr(module, "solve_dense" + suffix), n, pa, pb)
                 want = outcome(FUNCTIONS["solve_dense" + suffix], n, ca, cb)
                 require(same(got, want), f"{kind}{suffix} n={n}: {got} != {want}")
-                require(list(pa) == list(ca) and list(pb) == list(cb), f"{kind}{suffix} values")
+                require(
+                    list(pa) == list(ca) and list(pb) == list(cb),
+                    f"{kind}{suffix} values",
+                )
 
 
 def test_gil_released_around_pure_math(module: ModuleType) -> None:
@@ -203,7 +238,9 @@ def test_gil_released_around_pure_math(module: ModuleType) -> None:
         stop.set()
         worker.join()
         sys.setswitchinterval(interval)
-    require(after > before, f"counter did not advance during the call: {before} {after}")
+    require(
+        after > before, f"counter did not advance during the call: {before} {after}"
+    )
 
 
 def test_stubs_match_the_module(module: ModuleType) -> None:
@@ -211,16 +248,22 @@ def test_stubs_match_the_module(module: ModuleType) -> None:
     tree = ast.parse(STUBS.read_text(encoding="utf-8"))
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     public = sorted(
-        name for name, value in vars(module).items()
+        name
+        for name, value in vars(module).items()
         if not name.startswith("_") and inspect.isbuiltin(value)
     )
     require(sorted(stubs) == public, f"stubs {sorted(stubs)} != module {public}")
     for name in public:
         arguments = stubs[name].args
-        defaults = [None] * (len(arguments.args) - len(arguments.defaults)) + arguments.defaults
+        defaults = [None] * (
+            len(arguments.args) - len(arguments.defaults)
+        ) + arguments.defaults
         stub = [
             (arg.arg, inspect.Parameter.empty if d is None else ast.literal_eval(d))
             for arg, d in zip(arguments.args, defaults, strict=True)
         ]
-        live = [(p.name, p.default) for p in inspect.signature(getattr(module, name)).parameters.values()]
+        live = [
+            (p.name, p.default)
+            for p in inspect.signature(getattr(module, name)).parameters.values()
+        ]
         require(stub == live, f"stub of {name}: {stub} != {live}")

@@ -152,14 +152,10 @@ pub fn write_back<T: Copy + Into<f64>>(object: &Bound<'_, PyAny>, values: &[T]) 
     object.set_item(PySlice::full(py), list)
 }
 
-/// A Python float as a ctypes `c_float` holds it.
+/// A Python float as a ctypes `c_float` holds it: the nearest f32.
 #[must_use]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "ctypes c_float rounds the f64 to the nearest f32 in the same way"
-)]
-pub const fn narrow(value: f64) -> f32 {
-    value as f32
+pub fn narrow(value: f64) -> f32 {
+    <f32 as ricemath_combustion::Float>::from_f64(value)
 }
 
 #[cfg(test)]
