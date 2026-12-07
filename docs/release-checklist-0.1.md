@@ -4,7 +4,7 @@
 
 Output line of the gate step `crates.io package: file list and size`:
 
-    GATE_STEP_LINE
+    crates.io package: 120 files, archive 292527 bytes
 
 Extra paths in the `include` list of `Cargo.toml` (also in the tuple `EXTRA` of the gate step),
 and the test that reads each:
