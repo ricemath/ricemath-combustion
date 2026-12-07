@@ -35,7 +35,6 @@ module-name = "pyrmcombustion._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmcombustion"]
-features = ["pyo3/abi3-py311"]
 locked = true
 # The ctypes layer is in the wheel too: its Python files (python-source above) and the C library
 # of capi/, which the build copies into pyrmcombustion/_lib/ before maturin runs.
