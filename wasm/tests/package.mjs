@@ -14,7 +14,7 @@ const js = join(root, 'wasm/js');
 const manifest = JSON.parse(await readFile(join(js, 'package.json'), 'utf8'));
 const files = ['combustion.js', 'combustion.d.ts', 'combustion.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
 /** @param {string} file @param {string[]} args @param {string} cwd */
-const run = (file, args, cwd) => execFileSync(file, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+const run = (file, args, cwd) => execFileSync(file, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'] });
 
 const view = new DataView(new ArrayBuffer(8));
 /** @param {number} value */
