@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Keep the PyPI readme of the Python package runnable, absolute and free of repository work text."""
+"""Keep the PyPI readme runnable, with absolute links and no repository work text."""
 
 import re
 import subprocess
@@ -9,6 +9,7 @@ from pathlib import Path
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
+DESCRIPTION_LIMIT = 120
 
 
 def fenced_blocks(text: str) -> list[tuple[str, str]]:
@@ -17,7 +18,7 @@ def fenced_blocks(text: str) -> list[tuple[str, str]]:
 
 
 def test_readme_example_output() -> None:
-    """Given the readme, when its first Python block runs, then stdout equals the next text block."""
+    """Given the readme, when its first Python block runs, then stdout equals the text block."""
     blocks = fenced_blocks(README)
     languages = [language for language, _ in blocks]
     first = languages.index("python")
@@ -59,7 +60,7 @@ def test_pyproject_readme_and_urls() -> None:
     assert re.search(r'^readme = "README\.md"$', text, re.MULTILINE)
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
-    assert len(project["description"]) <= 120
+    assert len(project["description"]) <= DESCRIPTION_LIMIT
     urls = project["urls"]
     assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
     assert all(url.startswith("https://") for url in urls.values())
