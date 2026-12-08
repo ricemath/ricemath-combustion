@@ -24,14 +24,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # The ctypes layer of the wheel loads the C library from pyrmathcombustion/_lib/.
-      - name: C library into the package
+      # The ctypes layer of the wheel loads the C library from pyrmathcombustion/_lib/. On Linux the
+      # library is built inside the manylinux container (before-script-linux below) so that it links
+      # against the same old glibc as the pyo3 module.
+      - name: C library into the package (macOS, Windows)
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-combustion-capi
           mkdir -p python/pyrmathcombustion/_lib
-          cp target/release/libricemath_combustion_capi.so \
-             target/release/libricemath_combustion_capi.dylib \
+          cp target/release/libricemath_combustion_capi.dylib \
              target/release/ricemath_combustion_capi.dll \
              python/pyrmathcombustion/_lib/ 2>/dev/null || true
           ls python/pyrmathcombustion/_lib/* >/dev/null
@@ -40,8 +42,11 @@ jobs:
           working-directory: python
           command: build
           args: --release --locked --out ../wheelhouse
-          # The host toolchain links against the C library built above (glibc of the runner).
-          manylinux: "off"
+          manylinux: auto
+          before-script-linux: |
+            cargo build --release --locked -p ricemath-combustion-capi --manifest-path ../Cargo.toml
+            mkdir -p pyrmathcombustion/_lib
+            cp ../target/release/libricemath_combustion_capi.so pyrmathcombustion/_lib/
           env:
             MACOSX_DEPLOYMENT_TARGET: "11.0"
       # The replay test of the installed wheel, run outside python/ with
