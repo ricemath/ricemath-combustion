@@ -28,10 +28,9 @@ fn only_zero_coefficients_give_kf_minus_kr() {
             rate_of_progress(5.0_f64, 3.0, &[c, c], &[0.0, -0.0]),
             Ok(2.0)
         );
-        assert_eq!(
-            rate_of_progress(5.0_f32, 3.0, &[c as f32], &[-0.0]),
-            Ok(2.0)
-        );
+    }
+    for c in [0.0_f32, 1.0, 4.0] {
+        assert_eq!(rate_of_progress(5.0_f32, 3.0, &[c], &[-0.0]), Ok(2.0));
     }
     // A zero kf with a zero coefficient keeps the sign of zero minus zero.
     let got = rate_of_progress(0.0_f64, 0.0, &[0.0], &[0.0]).unwrap();
