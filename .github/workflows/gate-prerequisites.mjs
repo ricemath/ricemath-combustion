@@ -296,7 +296,7 @@ test("CI setup has valid shell syntax and installs every prerequisite", () => {
   for (const target of targets) assert.ok(setup.includes(target), target);
   for (const dependency of [
     "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
-    "libffi-platypus-perl", "liboctave-dev", "libperl-critic-perl", "libtest2-suite-perl",
+    "libffi-platypus-perl", "octave-dev", "libperl-critic-perl", "libtest2-suite-perl",
     "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
     "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
     "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
