@@ -65,6 +65,11 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "workflows: no retired macOS runner (macos-13 or macos-14)"
+if git grep -n -E 'macos-1[34]([^0-9]|$)' -- .github/workflows; then
+  fail "a workflow names a retired macOS runner: use macos-15-intel or macos-15"
+fi
+
 step "wheels.yml: publish job on py-v tags only, pinned actions, id-token only in publish"
 python3 -I <<'PYPUBLISH'
 import re
