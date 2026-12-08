@@ -151,7 +151,9 @@ const SHOCK: &[&[&str]] = &[&["gamma"], &["mach"], &["out"]];
 
 /// A `Shock` result of the module from the five ratios.
 fn shock(py: Python<'_>, values: [f64; 5]) -> PyResult<Py<PyAny>> {
-    let class = py.import("pyrmcombustion._native_pyo3")?.getattr("Shock")?;
+    let class = py
+        .import("pyrmathcombustion._native_pyo3")?
+        .getattr("Shock")?;
     Ok(class
         .call1((values[0], values[1], values[2], values[3], values[4]))?
         .unbind())

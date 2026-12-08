@@ -1,6 +1,6 @@
-Feature: pyo3 module pyrmcombustion._native_pyo3 and its exception classes
+Feature: pyo3 module pyrmathcombustion._native_pyo3 and its exception classes
   The pyo3 module has the exception classes of the ctypes layer
-  (python/pyrmcombustion/_errors.py). Each scenario is proved by the pytest
+  (python/pyrmathcombustion/_errors.py). Each scenario is proved by the pytest
   test of the same name (spaces and quotes as underscores) in
   python/tests/test_pyo3_errors.py.
 
@@ -12,12 +12,12 @@ Feature: pyo3 module pyrmcombustion._native_pyo3 and its exception classes
 
   Scenario: compiled module imports
     Given the python/pyo3 package built into the test environment
-    When import pyrmcombustion._native_pyo3 runs
+    When import pyrmathcombustion._native_pyo3 runs
     Then the import succeeds
-    And the module name is pyrmcombustion._native_pyo3
+    And the module name is pyrmathcombustion._native_pyo3
 
   Scenario: exception classes match the ctypes layer
-    Given each exception class in python/pyrmcombustion/_errors.py
+    Given each exception class in python/pyrmathcombustion/_errors.py
     When the pyo3 module is examined
     Then a class with the same name exists
     And it has the same base class names, the same fields and the same status number

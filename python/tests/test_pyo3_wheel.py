@@ -13,19 +13,19 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmcombustion as api
+import pyrmathcombustion as api
 import pytest
-from pyrmcombustion._functions import FUNCTIONS
+from pyrmathcombustion._functions import FUNCTIONS
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WHEEL = os.environ.get("RICEMATH_COMBUSTION_WHEEL")
-PYO3 = "pyrmcombustion._native_pyo3"
-CTYPES = "pyrmcombustion._native"
+PYO3 = "pyrmathcombustion._native_pyo3"
+CTYPES = "pyrmathcombustion._native"
 FALLBACK = f"""
 import sys
 sys.modules[{PYO3!r}] = None
-import pyrmcombustion as p
+import pyrmathcombustion as p
 print(p.BACKEND)
 print(sorted(set(p.SOURCES.values())))
 print(sorted(p.__all__) == sorted({sorted(FUNCTIONS)!r}))
@@ -108,19 +108,19 @@ def test_pyproject_uses_maturin() -> None:
 def test_wheel_contents() -> None:
     """Scenario 'wheel contents', part 2: the pyo3 module and the ctypes layer files."""
     wheel = installed()
-    require(re.fullmatch(r"pyrmcombustion-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name)
+    require(re.fullmatch(r"pyrmathcombustion-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name)
     names = zipfile.ZipFile(wheel).namelist()
     needed = [
-        "pyrmcombustion/__init__.py",
-        "pyrmcombustion/_native.py",
-        "pyrmcombustion/_functions.py",
-        "pyrmcombustion/_errors.py",
-        "pyrmcombustion/py.typed",
+        "pyrmathcombustion/__init__.py",
+        "pyrmathcombustion/_native.py",
+        "pyrmathcombustion/_functions.py",
+        "pyrmathcombustion/_errors.py",
+        "pyrmathcombustion/py.typed",
     ]
     for name in needed:
         require(name in names, f"wheel has no {name}")
-    require(any(n.startswith("pyrmcombustion/_native_pyo3.") for n in names), "no pyo3 module")
-    library = "pyrmcombustion/_lib/libricemath_combustion_capi"
+    require(any(n.startswith("pyrmathcombustion/_native_pyo3.") for n in names), "no pyo3 module")
+    library = "pyrmathcombustion/_lib/libricemath_combustion_capi"
     require(any(n.startswith(library) for n in names), "no C library")
 
 
@@ -142,6 +142,6 @@ def test_workflow_builds_without_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Scenario 'docs describe the compiled module'."""
     text = " ".join((ROOT / "docs/python.md").read_text().split())
-    require("pyrmcombustion._native_pyo3" in text, "no module name")
+    require("pyrmathcombustion._native_pyo3" in text, "no module name")
     require("the wheel uses the compiled pyo3 module" in text.lower(), "no wheel statement")
     require("call overhead" in text.lower(), "no call-overhead note")

@@ -2,10 +2,10 @@
 
 ## Status
 
-`python/pyrmcombustion` is the source of the PyPI package `pyrmcombustion`: a platform wheel
+`python/pyrmathcombustion` is the source of the PyPI package `pyrmathcombustion`: a platform wheel
 (`cp311-abi3-<platform>`, CPython 3.11 and later) that maturin builds. The wheel uses the compiled
-pyo3 module `pyrmcombustion._native_pyo3` (the Cargo package `python/pyo3`) and also holds the
-ctypes layer with the C library of `capi/` in `pyrmcombustion/_lib/`.
+pyo3 module `pyrmathcombustion._native_pyo3` (the Cargo package `python/pyo3`) and also holds the
+ctypes layer with the C library of `capi/` in `pyrmathcombustion/_lib/`.
 It uses the standard library only at runtime; the repository checks use pytest
 and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
@@ -17,12 +17,12 @@ Python owns the argument buffers and each call's error detail structure. See [th
 
 ## Compiled module and ctypes layer
 
-`import pyrmcombustion` imports `pyrmcombustion._native_pyo3` when it is present; else it uses the
-ctypes layer `pyrmcombustion._native` alone. `pyrmcombustion.BACKEND` names the module in use, and
-`pyrmcombustion.SOURCES` names the module of each public function: a function that the compiled
+`import pyrmathcombustion` imports `pyrmathcombustion._native_pyo3` when it is present; else it uses the
+ctypes layer `pyrmathcombustion._native` alone. `pyrmathcombustion.BACKEND` names the module in use, and
+`pyrmathcombustion.SOURCES` names the module of each public function: a function that the compiled
 module does not wrap yet comes from the ctypes layer. The public names, the signatures and the
 error classes are the same for both: each error class of the compiled module is a subclass of the
-ctypes class of the same name, so `except pyrmcombustion.CombustionError` catches both. A checkout
+ctypes class of the same name, so `except pyrmathcombustion.CombustionError` catches both. A checkout
 with no compiled module (`PYTHONPATH=python`) uses the ctypes layer.
 
 Call overhead: a ctypes call converts each argument and the error detail structure in Python, and
@@ -34,22 +34,22 @@ same bits (see Equal bits).
 ## Install
 
 ```sh
-pip install pyrmcombustion
+pip install pyrmathcombustion
 ```
 
 ```python
-import pyrmcombustion
+import pyrmathcombustion
 ```
 
 The wheel holds the compiled module and the C library, so an installed package needs no
 `PYTHONPATH` and no `RICEMATH_COMBUSTION_LIB`. To build a wheel from the checkout, copy the C
-library into `python/pyrmcombustion/_lib/` (ignored by git), then run maturin (the wheel step of
+library into `python/pyrmathcombustion/_lib/` (ignored by git), then run maturin (the wheel step of
 `tools/gate.sh` does the same):
 
 ```sh
 cargo build --offline --locked --release -p ricemath-combustion-capi
-mkdir -p python/pyrmcombustion/_lib
-cp target/release/libricemath_combustion_capi.so python/pyrmcombustion/_lib/
+mkdir -p python/pyrmathcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && maturin build --release --offline --locked --compatibility linux -o ../target/wheels)
 ```
 
@@ -68,7 +68,7 @@ Set `PYTHONPATH=python` to import the local package. The loader tries, in this o
 `ricemath_combustion_capi.dll` on Windows). To select a library elsewhere, also set
 `RICEMATH_COMBUSTION_LIB` to its path. The library must match the package ABI.
 A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
-`pyrmcombustion.__version__` comes from the loaded C library.
+`pyrmathcombustion.__version__` comes from the loaded C library.
 
 ## API
 
@@ -83,7 +83,7 @@ slice assignment: `solve_dense` updates `a` and `b`, `element_totals` updates
 These updates also occur when the native call returns an error. Allocate each workspace using `equilibrium_work_len(elements, species)`.
 
 For species, options and systems, the current low-level interface accepts ctypes
-records from `pyrmcombustion._native.TYPES`: use key `""` for binary64 or
+records from `pyrmathcombustion._native.TYPES`: use key `""` for binary64 or
 `"_f32"` for binary32. Within that mapping, `"t"` is a pointer to `Thermo`,
 `"o"` is `Options(tol, max_iter)`, `"y"` is `System`, `"s"` is the scalar and
 `"f"` is the callback type. These are internal ABI mirrors, not stable public

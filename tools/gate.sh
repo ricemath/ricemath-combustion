@@ -212,6 +212,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -317,7 +323,7 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: pyo3 module pyrmcombustion._native_pyo3 (python/pyo3)"
+step "Python: pyo3 module pyrmathcombustion._native_pyo3 (python/pyo3)"
 # Its own package and Cargo.lock, outside the root workspace; built into target/pyo3/site.
 PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
@@ -326,8 +332,8 @@ cargo test "${PYO3_CARGO[@]}"
 cargo build "${PYO3_CARGO[@]}" --release
 rm -rf target/pyo3/site
 mkdir -p target/pyo3/site
-cp -R python/pyrmcombustion target/pyo3/site/pyrmcombustion
-cp target/pyo3/release/lib_native_pyo3.so target/pyo3/site/pyrmcombustion/_native_pyo3.abi3.so
+cp -R python/pyrmathcombustion target/pyo3/site/pyrmathcombustion
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/site/pyrmathcombustion/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py python/tests/test_pyo3_functions.py
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
@@ -335,15 +341,15 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
-rm -rf target/wheels target/wheel-venv python/pyrmcombustion/_lib
-# The ctypes layer of the wheel loads the C library of capi/ from pyrmcombustion/_lib/.
-mkdir -p python/pyrmcombustion/_lib
-cp target/release/libricemath_combustion_capi.so python/pyrmcombustion/_lib/
+rm -rf target/wheels target/wheel-venv python/pyrmathcombustion/_lib
+# The ctypes layer of the wheel loads the C library of capi/ from pyrmathcombustion/_lib/.
+mkdir -p python/pyrmathcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
-  --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmcombustion/_lib; fail "maturin build failed"; }
-rm -rf python/pyrmcombustion/_lib
-mapfile -t wheels < <(find target/wheels -name 'pyrmcombustion-0.1.0-cp311-abi3-*.whl')
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
+  --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
+rm -rf python/pyrmathcombustion/_lib
+mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.0-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"

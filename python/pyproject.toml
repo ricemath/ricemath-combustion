@@ -4,7 +4,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmcombustion"
+name = "pyrmathcombustion"
 version = "0.1.0"
 description = "Combustion equilibrium, flame and rocket functions over the ricemath-combustion crate."
 readme = "README.md"
@@ -31,12 +31,12 @@ Repository = "https://github.com/ricemath/ricemath-combustion-rust"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmcombustion._native_pyo3"
+module-name = "pyrmathcombustion._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmcombustion"]
+python-packages = ["pyrmathcombustion"]
 locked = true
 # The ctypes layer is in the wheel too: its Python files (python-source above) and the C library
-# of capi/, which the build copies into pyrmcombustion/_lib/ before maturin runs.
-include = [{ path = "pyrmcombustion/_lib/*", format = "wheel" }]
-exclude = ["pyrmcombustion/__pycache__/**"]
+# of capi/, which the build copies into pyrmathcombustion/_lib/ before maturin runs.
+include = [{ path = "pyrmathcombustion/_lib/*", format = "wheel" }]
+exclude = ["pyrmathcombustion/__pycache__/**"]

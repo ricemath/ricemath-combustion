@@ -196,6 +196,9 @@ The repository of this crate also contains a binding over the C library for Pyth
 
 The repository of this crate also contains a C library over the Rust core, with 83 exported functions for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
+The PyPI package `pyrmathcombustion` (source `python/pyrmathcombustion`) uses ctypes to call the C library.
+See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
@@ -206,7 +209,7 @@ The repository of this crate also contains a complete port for Go. Status: compl
 
 ### Perl
 
-The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. The Perl binding uses FFI::Platypus over the C library. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
 

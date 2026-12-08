@@ -1,11 +1,11 @@
 [package]
-name = "pyrmcombustion-pyo3"
+name = "pyrmathcombustion-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "The pyo3 extension module pyrmcombustion._native_pyo3 over the combustion crate."
+description = "The pyo3 extension module pyrmathcombustion._native_pyo3 over the combustion crate."
 
 [lib]
 name = "_native_pyo3"

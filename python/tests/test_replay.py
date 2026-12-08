@@ -7,11 +7,11 @@ import struct
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
-import pyrmcombustion as api
+import pyrmathcombustion as api
 import pytest
 import test_part1 as part1
-from pyrmcombustion import _native as native
-from pyrmcombustion._errors import CombustionError
+from pyrmathcombustion import _native as native
+from pyrmathcombustion._errors import CombustionError
 
 oracle = part1.oracle
 VARIABLE = "RICEMATH_COMBUSTION_RESULTS"
