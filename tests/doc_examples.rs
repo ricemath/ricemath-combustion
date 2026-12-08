@@ -43,11 +43,13 @@ fn readme_sections_and_rust_blocks_match() {
     let mut previous = 0;
     for heading in [
         "# ricemath-combustion\n",
-        "## What you can compute",
-        "## Install and compute a mixture temperature",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
+        "## Errors and number types",
+        "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         let position = readme.find(heading).unwrap();
