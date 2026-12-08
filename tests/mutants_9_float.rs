@@ -5,7 +5,7 @@
 //! smallest binary32 normal exponent), NaN payloads with every bit set, and negative values at
 //! the overflow edge. The expected bits come from the `as` cast of the standard library, which
 //! rounds to nearest, ties to even.
-use ricemath_combustion::float::Float;
+use ricemath_combustion::Float;
 
 fn convert(v: f64) -> u32 {
     <f32 as Float>::from_f64(v).to_bits()
@@ -18,9 +18,15 @@ fn exponent_at_the_normal_boundary_matches_the_cast() {
     let min_normal = f64::from(f32::MIN_POSITIVE);
     for scale in [0.5_f64, 1.0, 2.0] {
         let base = min_normal * scale;
-        for step in [0_u64, 1, 0x1000_0000, 0x2000_0000, 0x3000_0000, 0x000f_ffff_ffff_ffff] {
+        for step in [
+            0_u64,
+            1,
+            0x1000_0000,
+            0x2000_0000,
+            0x3000_0000,
+            0x000f_ffff_ffff_ffff,
+        ] {
             let v = f64::from_bits(base.to_bits() + step);
-            #[expect(clippy::cast_possible_truncation, reason = "the cast is the reference")]
             let cast = v as f32;
             assert_eq!(convert(v), cast.to_bits(), "value {v:e}");
             assert_eq!(convert(-v), (-cast).to_bits(), "value {:e}", -v);
@@ -45,8 +51,11 @@ fn full_payload_nan_and_infinities_keep_their_bits() {
 #[test]
 fn negative_values_at_the_overflow_edge_keep_the_sign() {
     let top = f64::from(f32::MAX);
-    for v in [top, f64::from_bits(top.to_bits() + 0x0fff_ffff), f64::from_bits(top.to_bits() + 0x1000_0000)] {
-        #[expect(clippy::cast_possible_truncation, reason = "the cast is the reference")]
+    for v in [
+        top,
+        f64::from_bits(top.to_bits() + 0x0fff_ffff),
+        f64::from_bits(top.to_bits() + 0x1000_0000),
+    ] {
         let cast = (-v) as f32;
         assert_eq!(convert(-v), cast.to_bits(), "value {:e}", -v);
     }
