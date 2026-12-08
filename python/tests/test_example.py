@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_combustion as api
+import pyrmathcombustion as api
 
 ROOT = Path(__file__).resolve().parents[2]
 

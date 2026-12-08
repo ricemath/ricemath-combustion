@@ -1,0 +1,49 @@
+[build-system]
+# maturin builds the pyo3 module of python/pyo3 into the wheel (owner decision: Python route 1).
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathcombustion"
+version = "0.1.0"
+description = "Calculate combustion equilibrium, flame temperatures, reactions and rocket performance in Python."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# The pyo3 module is abi3 for CPython 3.11 and later (feature abi3-py311 in python/pyo3).
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-combustion"
+Documentation = "https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-combustion"
+Issues = "https://github.com/ricemath/ricemath-combustion/issues"
+Install = "https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathcombustion._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmathcombustion"]
+locked = true
+# The ctypes layer is in the wheel too: its Python files (python-source above) and the C library
+# of capi/, which the build copies into pyrmathcombustion/_lib/ before maturin runs.
+include = [{ path = "pyrmathcombustion/_lib/*", format = "wheel" }]
+exclude = ["pyrmathcombustion/__pycache__/**"]

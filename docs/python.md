@@ -1,8 +1,38 @@
 # Python interface
 
+## Install
+
+```sh
+pip install pyrmathcombustion
+```
+
+```python
+import pyrmathcombustion
+```
+
+The package supports CPython 3.11 and later (`requires-python = ">=3.11"`, one `abi3` wheel for
+each platform). The wheels are for Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64 and
+Windows AMD64. A wheel has no runtime dependency.
+
+The wheel holds the compiled module and the C library. An installed package needs no
+`PYTHONPATH` and no `RICEMATH_COMBUSTION_LIB`.
+
+To build a wheel from source, copy the C library into `python/pyrmathcombustion/_lib/` (ignored
+by git). Then run maturin. The wheel step of `tools/gate.sh` does the same:
+
+```sh
+cargo build --offline --locked --release -p ricemath-combustion-capi
+mkdir -p python/pyrmathcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
+(cd python && maturin build --release --offline --locked --compatibility linux -o ../target/wheels)
+```
+
 ## Status
 
-`python/ricemath_combustion` is a local, unpublished package. There is no wheel.
+`python/pyrmathcombustion` is the source of the PyPI package `pyrmathcombustion`: a platform wheel
+(`cp311-abi3-<platform>`, CPython 3.11 and later) that maturin builds. The wheel uses the compiled
+pyo3 module `pyrmathcombustion._native_pyo3` (the Cargo package `python/pyo3`) and also holds the
+ctypes layer with the C library of `capi/` in `pyrmathcombustion/_lib/`.
 It uses the standard library only at runtime; the repository checks use pytest
 and ruff when installed. No species database is bundled: callers supply their thermodynamic coefficients or callbacks.
 
@@ -11,6 +41,22 @@ and ruff when installed. No species database is bundled: callers supply their th
 ctypes calls the existing C ABI without a Python extension build or another
 numerical implementation. Both precisions use the Rust core and its libm math.
 Python owns the argument buffers and each call's error detail structure. See [the C interface](c-api.md) for units, input checks and the ABI contract.
+
+## Compiled module and ctypes layer
+
+`import pyrmathcombustion` imports `pyrmathcombustion._native_pyo3` when it is present; else it uses the
+ctypes layer `pyrmathcombustion._native` alone. `pyrmathcombustion.BACKEND` names the module in use, and
+`pyrmathcombustion.SOURCES` names the module of each public function: a function that the compiled
+module does not wrap yet comes from the ctypes layer. The public names, the signatures and the
+error classes are the same for both: each error class of the compiled module is a subclass of the
+ctypes class of the same name, so `except pyrmathcombustion.CombustionError` catches both. A checkout
+with no compiled module (`PYTHONPATH=python`) uses the ctypes layer.
+
+Call overhead: a ctypes call converts each argument and the error detail structure in Python, and
+a pyo3 call converts them in compiled code. For the short scalar functions (for example
+`normal_shock` or `pressure_ratio_from_mach`) the pyo3 call is several times faster; for the long
+equilibrium functions the time of the solver is much larger than the call overhead. Both give the
+same bits (see Equal bits).
 
 ## Setup
 
@@ -21,12 +67,13 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-combustion-
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to import the local package. The loader defaults to
-`target/release/libricemath_combustion_capi.so` on Linux, `.dylib` on macOS,
-and `.dll` on Windows. To select a library elsewhere, also set
+Set `PYTHONPATH=python` to import the local package. The loader tries, in this order,
+`RICEMATH_COMBUSTION_LIB`, then `_lib/` next to `_native.py` (an installed wheel), then
+`target/release/libricemath_combustion_capi.so` on Linux (`.dylib` on macOS,
+`ricemath_combustion_capi.dll` on Windows). To select a library elsewhere, also set
 `RICEMATH_COMBUSTION_LIB` to its path. The library must match the package ABI.
 A missing file raises `LibraryNotFoundError` (an `OSError`) on import.
-`ricemath_combustion.__version__` comes from the loaded C library.
+`pyrmathcombustion.__version__` comes from the loaded C library.
 
 ## API
 
@@ -41,7 +88,7 @@ slice assignment: `solve_dense` updates `a` and `b`, `element_totals` updates
 These updates also occur when the native call returns an error. Allocate each workspace using `equilibrium_work_len(elements, species)`.
 
 For species, options and systems, the current low-level interface accepts ctypes
-records from `ricemath_combustion._native.TYPES`: use key `""` for binary64 or
+records from `pyrmathcombustion._native.TYPES`: use key `""` for binary64 or
 `"_f32"` for binary32. Within that mapping, `"t"` is a pointer to `Thermo`,
 `"o"` is `Options(tol, max_iter)`, `"y"` is `System`, `"s"` is the scalar and
 `"f"` is the callback type. These are internal ABI mirrors, not stable public

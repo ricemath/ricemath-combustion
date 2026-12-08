@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
-  gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev \
+  gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev \
   libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
@@ -19,3 +19,4 @@ npm install --prefix "$JS_TOOLS" --no-package-lock --no-save \
   typescript@5.9.3 eslint@9.39.5 prettier@3.10.1 @types/node@22.20.7 typescript-eslint@8.74.0
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml

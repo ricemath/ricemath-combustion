@@ -1,0 +1,67 @@
+name: wheels
+# Builds the platform wheels of the Python package `pyrmathcombustion` with maturin: the pyo3 module
+# `pyrmathcombustion._native_pyo3` (abi3, CPython 3.11 and later) and the ctypes layer with the C
+# library of capi/. The wheels are uploaded as workflow artifacts only: no publish step and no
+# secret.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Native runners: Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64, Windows AMD64.
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-13, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The ctypes layer of the wheel loads the C library from pyrmathcombustion/_lib/.
+      - name: C library into the package
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-combustion-capi
+          mkdir -p python/pyrmathcombustion/_lib
+          cp target/release/libricemath_combustion_capi.so \
+             target/release/libricemath_combustion_capi.dylib \
+             target/release/ricemath_combustion_capi.dll \
+             python/pyrmathcombustion/_lib/ 2>/dev/null || true
+          ls python/pyrmathcombustion/_lib/* >/dev/null
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          # The host toolchain links against the C library built above (glibc of the runner).
+          manylinux: "off"
+          env:
+            MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # The replay test of the installed wheel, run outside python/ with
+      # RICEMATH_COMBUSTION_LIB and PYTHONPATH unset; it requires the pyo3 module in use.
+      - name: Install the wheel and replay
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathcombustion
+          RICEMATH_COMBUSTION_WHEEL="$(ls "$PWD"/wheelhouse/*.whl)" python python/ci/replay_installed.py
+      # test_part1.oracle compiles its species callbacks with /usr/bin/env and os.posix_spawn,
+      # which Windows does not have: Windows checks the import and the module in use only.
+      - name: Install the wheel and check the module
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathcombustion
+          python -c "import pyrmathcombustion as p; assert p.BACKEND == 'pyrmathcombustion._native_pyo3'"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

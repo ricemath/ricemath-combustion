@@ -296,7 +296,7 @@ test("CI setup has valid shell syntax and installs every prerequisite", () => {
   for (const target of targets) assert.ok(setup.includes(target), target);
   for (const dependency of [
     "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
-    "libffi-platypus-perl", "liboctave-dev", "libperl-critic-perl", "libtest2-suite-perl",
+    "libffi-platypus-perl", "octave-dev", "libperl-critic-perl", "libtest2-suite-perl",
     "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
     "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
     "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
@@ -305,4 +305,98 @@ test("CI setup has valid shell syntax and installs every prerequisite", () => {
   assert.match(setup, /^cargo fetch --locked$/m);
   for (const match of gate.matchAll(/--manifest-path ([^\s]+)/g))
     assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`), match[1]);
+});
+
+const packageStep = 'step "crates.io package: file list and size"';
+let repositoryList;
+
+function packageList() {
+  if (repositoryList === undefined) {
+    const result = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
+      cwd: new URL("../..", import.meta.url),
+      encoding: "utf8",
+      timeout: 60000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    repositoryList = result.stdout;
+  }
+  return repositoryList;
+}
+
+function checkPackage(list, status = 0) {
+  let result;
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(root, "list.txt"), list);
+    writeFileSync(join(bin, "cargo"), `#!/bin/sh\ncat "${join(root, "list.txt")}"\nexit ${status}\n`);
+    chmodSync(join(bin, "cargo"), 0o755);
+    const start = gate.indexOf(packageStep);
+    assert.notEqual(start, -1, "package step exists");
+    const end = gate.indexOf("\nstep ", start + 1);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+test("crates.io package step passes the file list of this repository", () => {
+  const result = checkPackage(packageList());
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test("crates.io package step rejects an extra path and names it", () => {
+  const result = checkPackage(`${packageList()}tools/oracle/gen_fixtures.py\n`);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /path is not allowed in the package: tools\/oracle\/gen_fixtures\.py/);
+});
+
+test("crates.io package step rejects a list without LICENSE-MIT", () => {
+  const list = packageList().split("\n").filter((line) => line !== "LICENSE-MIT").join("\n");
+  const result = checkPackage(list);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /required file is not in the package: LICENSE-MIT/);
+});
+
+test("crates.io package step fails when cargo fails", () => {
+  const result = checkPackage(packageList(), 1);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+
+test("release workflow publishes by trusted publishing from a version tag only", () => {
+  const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
+  assert.equal([...workflow.matchAll(/id-token: write/g)].length, 1);
+  const split = workflow.indexOf("\n  publish-crate:\n");
+  const check = workflow.slice(workflow.indexOf("\n  check:\n"), split);
+  const publish = workflow.slice(split);
+  assert.ok(split > 0 && check.length > 0);
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /needs: check/);
+  assert.match(publish, /environment: crates-io/);
+  assert.match(publish, /id: exists/);
+  assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-combustion/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /run: cargo publish --locked/);
+  assert.equal([...publish.matchAll(/if: steps\.exists\.outputs\.found == 'false'/g)].length, 2);
+  assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  const ci = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  for (const line of ci.split("\n").filter((line) => /uses:/.test(line))) assert.ok(check.includes(line), line);
+  for (const line of workflow.split("\n").filter((line) => /uses:/.test(line)))
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  assert.equal(checkPins(workflow).status, 0);
 });

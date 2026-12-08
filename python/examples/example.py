@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_combustion as api
+import pyrmathcombustion as api
 
 a = [2.0, 0.0, 0.0, 4.0]
 b = [6.0, 8.0]

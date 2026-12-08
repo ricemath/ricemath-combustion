@@ -9,11 +9,11 @@ import struct
 from dataclasses import astuple
 from pathlib import Path
 
+import pyrmathcombustion as api
 import pytest
-import ricemath_combustion as api
 import test_part1 as part1
-from ricemath_combustion import _native as native
-from ricemath_combustion._errors import ERRORS
+from pyrmathcombustion import _native as native
+from pyrmathcombustion._errors import ERRORS
 
 oracle = part1.oracle
 NAMES = tuple(native.PROTOTYPES)[34:-3]

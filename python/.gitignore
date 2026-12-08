@@ -1,0 +1,2 @@
+# The build copies the C library of capi/ here before maturin runs (tools/gate.sh wheel step).
+pyrmathcombustion/_lib/

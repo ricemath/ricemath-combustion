@@ -1,41 +1,38 @@
 # ricemath-combustion
 
-Compute ideal-gas combustion thermochemistry and rocket performance in Rust for engineering and science with NASA 7-term and 9-term polynomials, Gordon-McBride Gibbs-energy minimization, and isentropic nozzle relations.
+This crate calculates ideal-gas combustion thermochemistry and rocket performance in Rust.
+It is for engineers and scientists who need flame temperatures, gas-phase equilibrium or ideal rocket data.
+It uses NASA 7-term and 9-term polynomials, Gordon-McBride Gibbs-energy minimization and isentropic nozzle relations.
+You supply the species coefficients and the composition. The crate contains no species database.
 
-A pure Go port of every function is in `go/` (package `combustion`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- `no_std`: the crate works without the standard library.
+- No allocation: you supply the output slices and the work slices.
+- No unsafe code.
+- Each function accepts `f32` or `f64`.
+- The same bits on every platform: all transcendental operations use `libm`.
 
-## Status: release 0.1 prepared, nothing published
+The model covers gas-phase equilibrium, flames with fixed composition and ideal rocket expansion from a chamber at rest.
+It does not cover condensed phases, ions, transport properties or chemical kinetics. See [release scope](PLAN.md).
 
-All planned 0.1 rows are complete. Nothing is published; the crate has `publish = false`.
+## Install
 
-The caller supplies species coefficients and composition; this crate includes no species database.
-All function modules are implemented. The package is unpublished (`publish = false`).
-The model covers gas-phase equilibrium, fixed-composition flames, and ideal rocket expansion from a chamber at rest.
-It excludes condensed phases, ions, transport properties, and chemical kinetics. See [release scope](PLAN.md).
-
-## What you can compute
-
-Each task has a page; the [guide index](docs/guide/index.md) maps questions to functions.
-
-- [Evaluate NASA species polynomials](docs/guide/nasa-species-polynomials.md): heat capacity, enthalpy, entropy, and Gibbs energy.
-- [Compute mixture properties and temperature](docs/guide/mixture-properties-and-temperature.md): fixed-composition sums and enthalpy or entropy inversions.
-- [Compute reaction enthalpy and stoichiometry](docs/guide/reaction-enthalpy-and-stoichiometry.md): element totals, oxidizer-to-fuel ratio, equivalence ratio, and equilibrium constants.
-- [Solve gas-phase chemical equilibrium](docs/guide/gas-phase-chemical-equilibrium.md): composition at fixed temperature, enthalpy, or entropy and pressure.
-- [Compute adiabatic flame temperature](docs/guide/adiabatic-flame-temperature.md): constant pressure or volume, with specified products; use HP equilibrium for dissociation.
-- [Compute ideal rocket performance](docs/guide/ideal-rocket-performance.md): constant gamma, frozen composition, or shifting equilibrium.
-
-## Install and compute a mixture temperature
-
-Nothing is published on crates.io yet. For a local checkout, add this dependency to your application's `Cargo.toml` and replace the path:
-
-```toml
-[dependencies]
-ricemath-combustion = { path = "../ricemath-combustion" }
+```sh
+cargo add ricemath-combustion
 ```
 
-This synthetic example computes enthalpy divided by the gas constant and recovers the temperature.
-The coefficients and temperature bounds are illustrative inputs, not data for a real substance.
-The block runs in a function returning `Result<(), Error>`; [its test](tests/doc_examples.rs) supplies that wrapper.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-combustion = "0.1"
+```
+
+For `no_std`, use `ricemath-combustion = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates the enthalpy divided by the gas constant and then recovers the temperature.
+The coefficients and temperature bounds are synthetic inputs. They are not data for a real substance.
+The block runs in a function that returns `Result<(), Error>`. [Its test](tests/doc_examples.rs) supplies that function.
 
 ```rust
 use ricemath_combustion::{Error, Nasa7, mixture_h_r, temperature_from_enthalpy};
@@ -49,6 +46,17 @@ let temperature = temperature_from_enthalpy(&species, &moles, h_r)?;
 assert!((temperature - target_temperature).abs() < 1e-9);
 Ok::<(), Error>(())
 ```
+
+## What you can calculate
+
+Each task has a guide page. The [guide index](docs/guide/index.md) maps questions to functions.
+
+- [Evaluate NASA species polynomials](docs/guide/nasa-species-polynomials.md): heat capacity, enthalpy, entropy and Gibbs energy.
+- [Calculate mixture properties and temperature](docs/guide/mixture-properties-and-temperature.md): sums at fixed composition and inversions of enthalpy or entropy.
+- [Calculate reaction enthalpy and stoichiometry](docs/guide/reaction-enthalpy-and-stoichiometry.md): element totals, oxidizer-to-fuel ratio, equivalence ratio and equilibrium constants.
+- [Solve gas-phase chemical equilibrium](docs/guide/gas-phase-chemical-equilibrium.md): composition at fixed temperature, enthalpy or entropy, and pressure.
+- [Calculate adiabatic flame temperature](docs/guide/adiabatic-flame-temperature.md): constant pressure or volume, with specified products. Use HP equilibrium for dissociation.
+- [Calculate ideal rocket performance](docs/guide/ideal-rocket-performance.md): constant gamma, frozen composition or shifting equilibrium.
 
 ## Find a function
 
@@ -104,7 +112,7 @@ Through `Thermo`, both expose `t_range` (K), `cp_r`, `h_rt`, `s_r`, and `g_rt` (
 `Equilibrium::new` and `Rocket::from_array` construct result values. `Float` supplies generic arithmetic and `libm` operations for the two float types.
 `GAS_CONSTANT` is in J/(mol K); `VERSION` is the package version string.
 
-## Handle errors and choose a float type
+## Errors and number types
 
 Fallible computations return `Result<_, Error>`. `Error` is non-exhaustive; include a fallback arm when matching it.
 See each function's rustdoc or spec for the exact check order and argument names.
@@ -127,10 +135,10 @@ Use an `f32` or `f64` suffix on an input to choose the calculation type; use the
 Both types implement the sealed `Float` trait. No library operation allocates; callers provide mutable output and work slices.
 Equilibrium uses `equilibrium_work_len(elements, species)` work values. All-positive finite initial moles request a warm start.
 
-For `no_std`, set `default-features = false` in the dependency entry above.
+For `no_std`, see [Install](#install).
 All transcendental operations use `libm` through `Float`, including when the default `std` feature is enabled.
 
-## Check accuracy and validation
+## Accuracy and validation
 
 [The validation report](docs/validation-report.json) records 39 fixture groups per type: 1,258 rows for `f64` and 1,245 for `f32`, including 112 error rows each.
 Route O uses mpmath at 40 digits (30 for shifting rockets); route S independently checks the mathematics in mpmath. Route P checks properties such as derivatives, round trips, and element balance.
@@ -178,24 +186,44 @@ Worst agreement is the maximum fixture error divided by `u * scale`, shown as f6
 | `rocket_frozen` | Frozen rocket performance | Common species temperature range; positive chamber pressure ratio | 0.047 / 0.143 |
 | `rocket_shifting` | Shifting-equilibrium rocket performance | Equilibrium chamber and expansion states in common species range | 0.421 / 0.647 |
 
-## C library
+## Other languages
 
-The unpublished `capi/` library exports 83 C functions, including paired `double` and `float` computations.
-See [docs/c-api.md](docs/c-api.md) for building, linking, function contracts and a gate-checked example.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The unpublished WebAssembly module has a private JavaScript wrapper with `f32` and `f64` interfaces.
-See [docs/wasm.md](docs/wasm.md) for building, calling from Node and a gate-checked example.
+### C
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md)
-## Python
+The repository of this crate also contains a C library over the Rust core, with 83 exported functions for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The unpublished `python/ricemath_combustion` package uses ctypes to call the C library.
+The PyPI package `pyrmathcombustion` (source `python/pyrmathcombustion`) uses ctypes to call the C library.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
-The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. The Perl binding uses FFI::Platypus over the C library. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office add-in over the WebAssembly module for Excel (Office add-in). Status: partial. See [docs/excel.md](docs/excel.md).
+NASA 9-term species records are not available in this add-in.
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
+NASA 9-term species records are not available in this add-in.
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
@@ -208,6 +236,6 @@ The [specs](spec/) record every method citation below as `read: none`, `locator:
 - Golub, G. H. and Van Loan, C. F., *Matrix Computations*: Gaussian elimination with partial pivoting.
 
 [Provenance](PROVENANCE.md) records mpmath, numpy, and scipy as validation tools; their source code was not read or ported.
-The formulas and Rust implementation were written from the mathematics. No upstream equilibrium code or species database is bundled.
+The formulas and the Rust code were written from the mathematics. The crate contains no upstream equilibrium code and no species database.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.

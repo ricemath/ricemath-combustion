@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-combustion"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Ideal-gas combustion thermochemistry: NASA polynomials, Gibbs chemical equilibrium, adiabatic flame temperature and ideal rocket performance for f32/f64, with no_std and no allocation."
@@ -9,19 +9,16 @@ readme = "README.md"
 keywords = ["combustion", "equilibrium", "thermochemistry", "rocket", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-combustion-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by tests/doc_examples.rs (metadata, guide pages and the links of README.md and the guide).
+    "/PLAN.md", "/spec/", "/docs/guide/", "/docs/metadata.toml", "/docs/validation-report.json",
+    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    # Read by tests/lint_standard.rs and tests/fn_docs.rs.
+    "/tools/gate.sh", "/tools/lint/",
 ]
 [lib]
 name = "ricemath_combustion"
@@ -41,6 +38,7 @@ workspace = true
 # Lint standard v1 (ricemathplan file 29, section 1.3). Rows do not change these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

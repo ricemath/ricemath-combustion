@@ -37,6 +37,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
 done
@@ -110,6 +111,70 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I <<'PYPACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the include list of Cargo.toml that tests read (a "/" ending is a folder).
+EXTRA = (
+    "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.exit("gate: ERROR: crates.io package: " + message)
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail("cannot run cargo package --list: " + str(error))
+if listing.returncode != 0:
+    fail("cargo package --list failed: " + listing.stderr.strip())
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail("path is not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        fail("required file is not in the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -147,6 +212,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -251,6 +322,40 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 module pyrmathcombustion._native_pyo3 (python/pyo3)"
+# Its own package and Cargo.lock, outside the root workspace; built into target/pyo3/site.
+PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy "${PYO3_CARGO[@]}" --all-targets -- -D warnings
+cargo test "${PYO3_CARGO[@]}"
+cargo build "${PYO3_CARGO[@]}" --release
+rm -rf target/pyo3/site
+mkdir -p target/pyo3/site
+cp -R python/pyrmathcombustion target/pyo3/site/pyrmathcombustion
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/site/pyrmathcombustion/_native_pyo3.abi3.so
+PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py python/tests/test_pyo3_functions.py
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
+# maturin is a gate prerequisite, so this step never skips.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+rm -rf target/wheels target/wheel-venv python/pyrmathcombustion/_lib
+# The ctypes layer of the wheel loads the C library of capi/ from pyrmathcombustion/_lib/.
+mkdir -p python/pyrmathcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
+(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
+  --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
+rm -rf python/pyrmathcombustion/_lib
+mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.0-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
+[[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+# The replay and the wheel tests run with the installed wheel; the probe requires the pyo3 module.
+env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" \
+  RICEMATH_COMBUSTION_WHEEL="$PWD/${wheels[0]}" target/wheel-venv/bin/python -I python/ci/replay_installed.py
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
