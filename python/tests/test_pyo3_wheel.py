@@ -129,7 +129,7 @@ def test_workflow_builds_and_publishes_on_py_tags() -> None:
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     require("PyO3/maturin-action@" in text, "no maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is still in use")
-    platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"]
+    platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"]
     require(f"os: [{', '.join(platforms)}]" in text, "the platforms changed")
     require("secrets." not in text, "the workflow references a secret")
     require('tags: ["py-v*"]' in text, "the trigger is not py-v* tags")
