@@ -47,8 +47,8 @@ jobs:
             cargo build --release --locked -p ricemath-combustion-capi --manifest-path ../Cargo.toml
             mkdir -p pyrmathcombustion/_lib
             cp ../target/release/libricemath_combustion_capi.so pyrmathcombustion/_lib/
-          env:
-            MACOSX_DEPLOYMENT_TARGET: "11.0"
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
       # The replay test of the installed wheel, run outside python/ with
       # RICEMATH_COMBUSTION_LIB and PYTHONPATH unset; it requires the pyo3 module in use.
       - name: Install the wheel and replay
