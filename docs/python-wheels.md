@@ -8,8 +8,8 @@ The [wheel workflow](../.github/workflows/wheels.yml) builds these wheels:
 |---|---|---|---|---|
 | Linux (glibc) | x86_64 | `ubuntu-24.04` | Linux x86_64 tag that maturin selects | `cp311-abi3` |
 | Linux (glibc) | aarch64 | `ubuntu-24.04-arm` | Linux aarch64 tag that maturin selects | `cp311-abi3` |
-| macOS | x86_64 | `macos-13` | `macosx_*_x86_64` | `cp311-abi3` |
-| macOS | arm64 | `macos-14` | `macosx_*_arm64` | `cp311-abi3` |
+| macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` | `cp311-abi3` |
+| macOS | arm64 | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` | `cp311-abi3` |
 
 The workflow builds no musllinux wheel.
