@@ -289,9 +289,9 @@ mod tests {
         let s = f32::EPSILON.sqrt();
         let g = 0.381_966_011_250_105_1_f64 as f32;
         let mut hits = 0;
-        for k in 0..700_000u32 {
-            let p0 = 0.25_f32 + k as f32 * 1e-6;
-            let fl = |x: f32| -(x - p0) * (x - p0);
+        for k in 0..200_000u32 {
+            let p0 = k;
+            let fl = |x: f32| (((x.to_bits() ^ k).wrapping_mul(0x9E37_79B1)) >> 8) as f32;
             let (mut lo, mut hi) = (0.25_f32, 0.95_f32);
             let mut x1 = lo + g * (hi - lo);
             let mut x2 = hi - g * (hi - lo);
@@ -300,7 +300,7 @@ mod tests {
             loop {
                 if hi - lo == s * hi {
                     if hits < 10 {
-                        println!("HIT k={k} p0bits={:#x} lo={lo} hi={hi}", p0.to_bits());
+                        println!("HIT k={k} p0={p0} lo={lo} hi={hi}");
                     }
                     hits += 1;
                 }
