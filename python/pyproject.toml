@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathcombustion"
 version = "0.1.0"
-description = "Combustion equilibrium, flame and rocket functions over the ricemath-combustion crate."
+description = "Calculate combustion equilibrium, flame temperatures, reactions and rocket performance in Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -27,7 +27,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-combustion-rust"
+Homepage = "https://github.com/ricemath/ricemath-combustion"
+Documentation = "https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-combustion"
+Issues = "https://github.com/ricemath/ricemath-combustion/issues"
 
 [tool.maturin]
 bindings = "pyo3"
