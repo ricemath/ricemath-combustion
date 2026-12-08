@@ -1,0 +1,8 @@
+COMBUST-TRACKED-FILES-NAME-NO-MACHINE-OR-HOME-PATH: replace home path in gen_fixtures.py docstring
+
+tools/oracle/gen_fixtures.py:4 named a home folder and user. It now names
+<oracle-venv>. No other line changed. The gate's MANIFEST check still fails
+because MANIFEST holds the generator's sha256; the owner must decide how to
+regenerate it.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

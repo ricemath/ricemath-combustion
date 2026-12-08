@@ -1,7 +1,7 @@
 """Make the fixtures of ricemath-combustion.
 
 Run from the repository root with the oracle environment:
-    nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I \
+    nice -n 10 <oracle-venv>/bin/python -I \
         tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
 Writes tests/fixtures/species.tsv (the synthetic species), cases.tsv (f64), cases_f32.tsv (f32)
