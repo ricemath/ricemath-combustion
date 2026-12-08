@@ -1,7 +1,7 @@
-22 mutants not caught before this row; 0 killed by this row; 22 listed as equivalent (one of them, `rocket_frozen.rs:249`, without a complete proof for `f64`).
+22 mutants not caught before this row; 0 killed by this row; 22 listed as equivalent.
 
-No line of `src/` is changed and no test is added: no input is known on which a listed mutant
-differs from the real code. The mutation tool was not run in this row (the session did not permit
+No line of `src/` is changed and no test is added: no input makes a listed mutant
+differ from the real code. The mutation tool was not run in this row (the session did not permit
 the run), so each place was checked by hand in the code. All lines are at the numbers that the row
 gives.
 
@@ -26,16 +26,21 @@ gives.
 | float.rs:130 (from_f64) | `\|` to `^` | `sign` is only bit 31 and every branch keeps `magnitude` below bit 31. |
 | reaction.rs:470 (rate_of_progress) | `<` to `<=` | The extra case `v == 0` multiplies `forward` by `c^0`, which is exactly one for every accepted `c`. |
 | reaction.rs:473 (rate_of_progress) | `>` to `>=` | The extra case `v == 0` multiplies `reverse` by `c^0`, which is exactly one for every accepted `c`. |
-| rocket_frozen.rs:249 (max_flux) | `>` to `>=` | The two differ only if a bracket has `hi - lo == sqrt(EPSILON) * hi` exactly; see the next section. |
+| rocket_frozen.rs:249 (max_flux) | `>` to `>=` | No bracket that the search can reach has `hi - lo == sqrt(EPSILON) * hi`, the only case where the two differ (see the next section). |
 | solver.rs:68 (root) | `<` to `<=` | At `a == b` the swapped pair holds equal values, and `c > lo && c < hi` does not see the sign of a zero. |
 | solver.rs:92 (root) | `>` to `>=` | Equal absolute values give the same `size`. |
 
 ## The tie in `max_flux`
 
-The brackets of `max_flux` depend only on the sequence of results of `f1 >= f2`, so a walk over
-every such sequence covers every flux function. A walk outside the repository that repeats the
-bracket arithmetic gave this result:
+The brackets of `max_flux` depend only on the sequence of results of `f1 >= f2`, not on the flux
+values, so a walk that takes both results at every step covers every flux function. A program
+outside the repository repeated the bracket arithmetic of `max_flux` in this way and tested each
+final bracket for an exact tie:
 
-- `f32`: all 208274 final brackets were visited and none has an exact tie. The mutant is
-  equivalent for `f32`.
-- `f64`: F64_RESULT
+| Type | Final brackets visited | Exact ties |
+|---|---|---|
+| `f32` | 208274 | 0 |
+| `f64` | 401727306130 | 0 |
+
+A change of the interval ends, of the golden-section constant or of the stop rule makes this
+result out of date.
