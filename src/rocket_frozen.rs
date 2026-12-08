@@ -286,13 +286,13 @@ mod tests {
 
     #[test]
     fn tmp_search_equal_width() {
-        let s = f32::EPSILON.sqrt();
-        let g = 0.381_966_011_250_105_1_f64 as f32;
+        let s = f64::EPSILON.sqrt();
+        let g = 0.381_966_011_250_105_1_f64;
         let mut hits = 0;
-        for k in 0..200_000u32 {
-            let p0 = k;
-            let fl = |x: f32| (((x.to_bits() ^ k).wrapping_mul(0x9E37_79B1)) >> 8) as f32;
-            let (mut lo, mut hi) = (0.25_f32, 0.95_f32);
+        for k in 0..175_000_000u64 {
+            let p0 = 0.25 + k as f64 * 4e-9;
+            let fl = |x: f64| -(x - p0) * (x - p0);
+            let (mut lo, mut hi) = (0.25_f64, 0.95_f64);
             let mut x1 = lo + g * (hi - lo);
             let mut x2 = hi - g * (hi - lo);
             let mut f1 = fl(x1);
