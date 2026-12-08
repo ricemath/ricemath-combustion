@@ -146,7 +146,7 @@ Route X has 198 `f64` and 190 `f32` rows: numpy dense solves and scipy TP-equili
 Report `worst` is error divided by the row's `u * scale`, compared with its bound `k`; it is neither relative error nor a fraction of the full tolerance. The largest values are 1.736 (`f64`) and 2.562 (`f32`), both for Mach inversion.
 These checks use synthetic species and row-specific bounds, not measured accuracy for real substances or a comparison with CEA. See [validation design and limits](PLAN.md) and [the replay helper](tests/common/mod.rs).
 
-## Accuracy of each function
+## Functions
 
 Worst agreement is the maximum fixture error divided by `u * scale`, shown as f64 / f32; compare it with the row bound `k`.
 
