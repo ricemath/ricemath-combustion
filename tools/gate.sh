@@ -65,6 +65,74 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "wheels.yml: publish job on py-v tags only, pinned actions, id-token only in publish"
+python3 -I <<'PYPUBLISH'
+import re
+import sys
+from pathlib import Path
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+
+
+def fail(message):
+    sys.exit("gate: ERROR: wheels.yml: " + message)
+
+
+def top_level(name):
+    starts = [i for i, line in enumerate(lines) if line == name + ":"]
+    if len(starts) != 1:
+        fail("needs one top-level " + name + " key")
+    end = len(lines)
+    for j in range(starts[0] + 1, len(lines)):
+        if lines[j] and not lines[j].startswith((" ", "#")):
+            end = j
+            break
+    return lines[starts[0] + 1:end]
+
+
+on_block = "\n".join(top_level("on"))
+tags = re.findall(r'tags:\s*\[([^\]]*)\]', on_block)
+if len(tags) != 1 or [t.strip().strip('"') for t in tags[0].split(",")] != ["py-v*"]:
+    fail("push must trigger on tags py-v* only")
+if "workflow_dispatch" not in on_block:
+    fail("workflow_dispatch trigger is missing")
+
+jobs = top_level("jobs")
+job_starts = [i for i, line in enumerate(jobs) if re.fullmatch(r"  [A-Za-z_][\w-]*:", line)]
+names = [jobs[i].strip()[:-1] for i in job_starts]
+job_blocks = {}
+for k, start in enumerate(job_starts):
+    end = job_starts[k + 1] if k + 1 < len(job_starts) else len(jobs)
+    job_blocks[names[k]] = jobs[start:end]
+if "publish" not in job_blocks:
+    fail("job publish is missing")
+pub = "\n".join(job_blocks["publish"])
+build_jobs = [n for n in names if n != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+)$", pub, re.M)
+if not needs:
+    fail("publish has no needs")
+needed = set(re.findall(r"[A-Za-z_][\w-]*", needs.group(1)))
+if not set(build_jobs) <= needed:
+    fail("publish must need the build jobs")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in pub:
+    fail("publish must run only for refs/tags/py-v")
+if "name: pypi" not in pub or "url: https://pypi.org/p/pyrmathcombustion" not in pub:
+    fail("publish environment must be pypi with the pyrmathcombustion url")
+if "pypa/gh-action-pypi-publish@" not in pub:
+    fail("publish must use pypa/gh-action-pypi-publish")
+if "python/pyproject.toml" not in pub or "GITHUB_REF_NAME" not in pub:
+    fail("publish must check the version against the tag")
+for name, block in job_blocks.items():
+    has = "id-token: write" in "\n".join(block)
+    if has != (name == "publish"):
+        fail("id-token: write is allowed only in job publish (job " + name + ")")
+if re.search(r"^\s*id-token:\s*write", text, re.M) is None:
+    fail("publish needs id-token: write")
+PYPUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PYRELEASE'
 import json
