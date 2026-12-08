@@ -81,7 +81,10 @@ fn other_languages_follow_the_example() {
         previous = start;
         let section = README[start..].split("\n### ").next().unwrap();
         let section = section.split("\n## ").next().unwrap();
-        assert!(section.contains(&format!("]({document})")), "{header} has no link");
+        assert!(
+            section.contains(&format!("]({document})")),
+            "{header} has no link"
+        );
         assert!(
             section.contains("Status: complete, not yet published.")
                 || section.contains("Status: partial."),
