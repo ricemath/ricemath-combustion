@@ -139,7 +139,10 @@ mod tests {
 
     #[test]
     fn status_to_class_matches_ctypes_table() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../pyrmathcombustion/_errors.py");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../pyrmathcombustion/_errors.py"
+        );
         let source = std::fs::read_to_string(path).unwrap_or_default();
         let names = between(&source, "ERROR_NAMES = (\n    \"", "\"").unwrap_or_default();
         let value_kinds: Vec<i32> = between(&source, "if kind in {", "}")
