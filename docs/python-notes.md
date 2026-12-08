@@ -74,16 +74,6 @@ The low byte of the C status selects the class.
 Each error has `status`, `kind`, `kind_name`, `name`, `reason` and `position`.
 A missing C library raises `LibraryNotFoundError`, which is an `OSError`.
 
-```python
-import pyrmathcombustion as api
-
-try:
-    api.characteristic_velocity(1.0, 287.0, 3000.0)
-except ValueError as error:
-    assert isinstance(error, api.CombustionError)
-    assert (error.kind, error.name) == (1, "gamma")
-```
-
 ## Keyword arguments
 
 You can give each argument by position or by name.
@@ -111,6 +101,8 @@ The compiled module does not wrap all functions.
 The other functions use the ctypes layer over the C library.
 `BACKEND` names the module that the package found.
 `SOURCES` names the module of each function.
+`__version__` comes from the loaded C library.
+The compiled module and the ctypes layer give the same bits as the Rust functions.
 
 ```python
 import pyrmathcombustion as api
@@ -149,12 +141,3 @@ These records are internal, so they are not stable.
 Keep each callback and buffer alive until the call returns.
 A callback must not raise an exception.
 The [Python guide](python.md) gives the record layout.
-
-## Version
-
-`pyrmathcombustion.__version__` comes from the loaded C library.
-
-## Equal results
-
-The compiled module and the ctypes layer give the same bits.
-The Python results also have the same bits as the Rust results.

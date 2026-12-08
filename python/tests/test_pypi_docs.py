@@ -8,6 +8,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from test_readme import fenced_blocks
 
 PYTHON = Path(__file__).resolve().parents[1]
 DOCS = PYTHON.parent / "docs"
@@ -25,28 +26,21 @@ def python_blocks() -> list:
     return [
         pytest.param(body, id=f"{name}-{index}")
         for name in ("python-install.md", "python-notes.md")
-        for index, body in enumerate(
-            re.findall(r"^```python\n(.*?)^```$", read(name), re.MULTILINE | re.DOTALL)
-        )
-        if body.splitlines()[0] != "# not run"
+        for index, (language, body) in enumerate(fenced_blocks(read(name)))
+        if language == "python" and body.splitlines()[0] != "# not run"
     ]
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_document_title_and_links(name: str) -> None:
-    """Given a document, when read, then it has a title and its relative links resolve."""
+def test_document_text(name: str) -> None:
+    """Given a document, when read, then title and links are good and no work text occurs."""
     text = read(name)
     assert text.startswith("# ")
     for link in re.findall(r"\]\(([^)\s]+)\)", text):
         if not link.startswith(("https://", "#")):
             assert (DOCS / link.split("#")[0]).is_file(), link
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_document_has_no_work_text(name: str) -> None:
-    """Given a document, when searched, then no repository work text occurs."""
-    for text in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert text not in read(name), text
+    for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
+        assert banned not in text, banned
 
 
 def test_install_guide_content() -> None:
