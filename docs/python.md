@@ -1,5 +1,32 @@
 # Python interface
 
+## Install
+
+```sh
+pip install pyrmathcombustion
+```
+
+```python
+import pyrmathcombustion
+```
+
+The package supports CPython 3.11 and later (`requires-python = ">=3.11"`, one `abi3` wheel for
+each platform). The wheels are for Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64 and
+Windows AMD64. A wheel has no runtime dependency.
+
+The wheel holds the compiled module and the C library. An installed package needs no
+`PYTHONPATH` and no `RICEMATH_COMBUSTION_LIB`.
+
+To build a wheel from source, copy the C library into `python/pyrmathcombustion/_lib/` (ignored
+by git). Then run maturin. The wheel step of `tools/gate.sh` does the same:
+
+```sh
+cargo build --offline --locked --release -p ricemath-combustion-capi
+mkdir -p python/pyrmathcombustion/_lib
+cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
+(cd python && maturin build --release --offline --locked --compatibility linux -o ../target/wheels)
+```
+
 ## Status
 
 `python/pyrmathcombustion` is the source of the PyPI package `pyrmathcombustion`: a platform wheel
@@ -30,28 +57,6 @@ a pyo3 call converts them in compiled code. For the short scalar functions (for 
 `normal_shock` or `pressure_ratio_from_mach`) the pyo3 call is several times faster; for the long
 equilibrium functions the time of the solver is much larger than the call overhead. Both give the
 same bits (see Equal bits).
-
-## Install
-
-```sh
-pip install pyrmathcombustion
-```
-
-```python
-import pyrmathcombustion
-```
-
-The wheel holds the compiled module and the C library, so an installed package needs no
-`PYTHONPATH` and no `RICEMATH_COMBUSTION_LIB`. To build a wheel from the checkout, copy the C
-library into `python/pyrmathcombustion/_lib/` (ignored by git), then run maturin (the wheel step of
-`tools/gate.sh` does the same):
-
-```sh
-cargo build --offline --locked --release -p ricemath-combustion-capi
-mkdir -p python/pyrmathcombustion/_lib
-cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
-(cd python && maturin build --release --offline --locked --compatibility linux -o ../target/wheels)
-```
 
 ## Setup
 
