@@ -5,3 +5,4 @@
 - 2026-12-08T11:51:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b9c5cfd06b6b47b7b6b3a4bf300ce7e0.md.
 - 2026-12-08T11:52:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b9c5cfd06b6b47b7b6b3a4bf300ce7e0.md.
 - 2026-12-08T11:53:30Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-b9c5cfd06b6b47b7b6b3a4bf300ce7e0.md.
+- cargo mutants confirmed the same 4 MISSED (88 tested, 84 caught); wrote docs/mutants/9-float.md (4 equivalent) and tests/mutants_9_float.rs (boundary pins, 3 pass). Next: gate.
