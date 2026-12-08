@@ -10,3 +10,4 @@ Keep the sections that python/tests/test_example.py requires in docs/python.md.
   test_readme.py. Kept Status/Setup/... sections that test_example.py needs.
 - Ruff through the rtk wrapper ignored the config; running full tools/gate.sh to check instead.
 - 2026-12-08T16:27:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0c718e7695a14bb0a9e5bf9a97ecd6a0.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- 2026-12-08T16:28:20Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0c718e7695a14bb0a9e5bf9a97ecd6a0.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
