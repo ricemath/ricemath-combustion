@@ -16,6 +16,10 @@ The package supports CPython 3.11 and later (one `abi3` wheel for each platform)
 built for Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64 and Windows AMD64. A wheel has
 no runtime dependency: it uses the Python standard library only.
 
+For more, read the [install guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-install.md), the
+[wheel notes](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-wheels.md) and the
+[notes for Python users](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
