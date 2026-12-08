@@ -10,8 +10,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmcombustion import _native as native
-from pyrmcombustion._errors import ERRORS
+from pyrmathcombustion import _native as native
+from pyrmathcombustion._errors import ERRORS
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).resolve().parent / "features" / "pyo3_errors.feature"
@@ -33,7 +33,7 @@ def module() -> ModuleType:
     """Import the compiled module; skip only outside the pyo3 step of the gate."""
     if not BUILT:
         pytest.skip("the pyo3 step of tools/gate.sh builds and tests the module")
-    return importlib.import_module("pyrmcombustion._native_pyo3")
+    return importlib.import_module("pyrmathcombustion._native_pyo3")
 
 
 def test_every_scenario_has_a_test() -> None:
@@ -61,7 +61,7 @@ def test_pyo3_package_is_outside_the_root_workspace() -> None:
 
 def test_compiled_module_imports(module: ModuleType) -> None:
     """Scenario: compiled module imports."""
-    require(module.__name__ == "pyrmcombustion._native_pyo3", module.__name__)
+    require(module.__name__ == "pyrmathcombustion._native_pyo3", module.__name__)
 
 
 def present_fields(error: Exception) -> dict[str, object]:

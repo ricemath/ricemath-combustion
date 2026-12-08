@@ -26,7 +26,7 @@ const KIND_NAMES: [&str; 9] = [
 ];
 
 /// The Python source of the result classes; they have the names and fields of the ctypes layer
-/// (`python/pyrmcombustion/_functions.py`, `RESULTS`).
+/// (`python/pyrmathcombustion/_functions.py`, `RESULTS`).
 const SOURCE: &core::ffi::CStr = cr#"
 from dataclasses import make_dataclass as _make
 
@@ -78,9 +78,9 @@ pub fn raise_kind(
         .copied()
         .unwrap_or("unknown");
     let build = || -> PyResult<PyErr> {
-        // `RAISES` is the table that `pyrmcombustion/__init__.py` sets (subclasses of the ctypes
+        // `RAISES` is the table that `pyrmathcombustion/__init__.py` sets (subclasses of the ctypes
         // classes too); without it the module raises the classes of its own `ERRORS` table.
-        let module = py.import("pyrmcombustion._native_pyo3")?;
+        let module = py.import("pyrmathcombustion._native_pyo3")?;
         let errors = match module.getattr("RAISES") {
             Ok(table) => table,
             Err(_) => module.getattr("ERRORS")?,

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Run the replay and the wheel tests against the installed wheel of `pyrmcombustion`.
+"""Run the replay and the wheel tests against the installed wheel of `pyrmathcombustion`.
 
 The running Python must have the wheel installed, and the package must use the compiled
-module `pyrmcombustion._native_pyo3`. The test runs from `target/wheel-replay/`
+module `pyrmathcombustion._native_pyo3`. The test runs from `target/wheel-replay/`
 (outside `python/`) with `RICEMATH_COMBUSTION_LIB` and `PYTHONPATH` unset, so the package and
 its C library come from the wheel and not from the checkout.
 """
@@ -43,7 +43,7 @@ def main() -> int:
         )
         Path(results).write_bytes(output.stdout)
         env["RICEMATH_COMBUSTION_RESULTS"] = results
-    probe = "import pyrmcombustion as p; print(p.BACKEND); print(p.__file__)"
+    probe = "import pyrmathcombustion as p; print(p.BACKEND); print(p.__file__)"
     probe_lines = subprocess.run(
         [sys.executable, "-c", probe],
         cwd=work,
@@ -55,12 +55,12 @@ def main() -> int:
     backend, found = probe_lines
     library = Path(found).parent / "_lib"
     if Path(found).is_relative_to(ROOT / "python") or not any(library.glob("*")):
-        sys.stdout.write(f"pyrmcombustion does not load from an installed wheel: {found}\n")
+        sys.stdout.write(f"pyrmathcombustion does not load from an installed wheel: {found}\n")
         return 1
-    if backend != "pyrmcombustion._native_pyo3":
-        sys.stdout.write(f"the installed wheel uses {backend}, not pyrmcombustion._native_pyo3\n")
+    if backend != "pyrmathcombustion._native_pyo3":
+        sys.stdout.write(f"the installed wheel uses {backend}, not pyrmathcombustion._native_pyo3\n")
         return 1
-    sys.stdout.write(f"pyrmcombustion loads from {found} and uses {backend}\n")
+    sys.stdout.write(f"pyrmathcombustion loads from {found} and uses {backend}\n")
     tests = [str(ROOT / "python/tests" / name) for name in ("test_replay.py", "test_pyo3_wheel.py")]
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *tests],

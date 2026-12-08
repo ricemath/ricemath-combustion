@@ -1,7 +1,7 @@
 //! The exception classes of the module and the one mapping from a crate error to a class.
 //!
 //! The classes have the names, bases, fields and status numbers of the ctypes layer
-//! (`python/pyrmcombustion/_errors.py`). The table [`CLASSES`] is the only source of the names
+//! (`python/pyrmathcombustion/_errors.py`). The table [`CLASSES`] is the only source of the names
 //! and the status numbers in this module.
 
 use pyo3::prelude::*;
@@ -139,7 +139,7 @@ mod tests {
 
     #[test]
     fn status_to_class_matches_ctypes_table() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../pyrmcombustion/_errors.py");
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../pyrmathcombustion/_errors.py");
         let source = std::fs::read_to_string(path).unwrap_or_default();
         let names = between(&source, "ERROR_NAMES = (\n    \"", "\"").unwrap_or_default();
         let value_kinds: Vec<i32> = between(&source, "if kind in {", "}")

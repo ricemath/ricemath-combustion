@@ -13,10 +13,10 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 
-import pyrmcombustion as api
+import pyrmathcombustion as api
 import pytest
-from pyrmcombustion import _native as native
-from pyrmcombustion._errors import ERRORS
+from pyrmathcombustion import _native as native
+from pyrmathcombustion._errors import ERRORS
 
 REQUIRED = 2
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,7 +174,7 @@ def test_native_bits(row: tuple, oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatc
 
 def test_package_contract() -> None:
     """Given the package, when inspected, then stubs, version and missing-library errors match."""
-    tree = ast.parse((ROOT / "python/pyrmcombustion/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathcombustion/__init__.pyi").read_text())
     signatures = {
         node.name: [arg.arg for arg in node.args.args]
         for node in tree.body
@@ -192,7 +192,7 @@ def test_package_contract() -> None:
     require(f'version = "{api.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = os.environ | {"RICEMATH_COMBUSTION_LIB": str(ROOT / "target/nonexistent-library")}
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmcombustion"],
+        [sys.executable, "-c", "import pyrmathcombustion"],
         env=env,
         capture_output=True,
         check=False,

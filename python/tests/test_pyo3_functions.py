@@ -15,11 +15,11 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmcombustion._functions import FUNCTIONS
+from pyrmathcombustion._functions import FUNCTIONS
 
 HERE = Path(__file__).resolve().parent
 FEATURE = HERE / "features" / "pyo3_functions.feature"
-STUBS = HERE.parent / "pyrmcombustion" / "_native_pyo3.pyi"
+STUBS = HERE.parent / "pyrmathcombustion" / "_native_pyo3.pyi"
 SCENARIOS = 6
 BUILT = os.environ.get("RICEMATH_COMBUSTION_PYO3") == "1"
 # Source modules of the crate that the continuation task still wraps; their names are the only
@@ -47,7 +47,7 @@ def module() -> ModuleType:
     """Import the compiled module; skip only outside the pyo3 step of the gate."""
     if not BUILT:
         pytest.skip("the pyo3 step of tools/gate.sh builds and tests the module")
-    return importlib.import_module("pyrmcombustion._native_pyo3")
+    return importlib.import_module("pyrmathcombustion._native_pyo3")
 
 
 def parameters(function: Callable[..., object]) -> list[tuple[str, object, object]]:
