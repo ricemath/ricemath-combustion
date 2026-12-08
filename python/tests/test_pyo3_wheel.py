@@ -124,17 +124,18 @@ def test_wheel_contents() -> None:
     require(any(n.startswith(library) for n in names), "no C library")
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Scenario 'workflow builds without publish'."""
+def test_workflow_builds_and_publishes_on_py_tags() -> None:
+    """Scenario 'workflow builds and publishes on py-v tags'."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     require("PyO3/maturin-action@" in text, "no maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is still in use")
     platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"]
     require(f"os: [{', '.join(platforms)}]" in text, "the platforms changed")
     require("secrets." not in text, "the workflow references a secret")
-    lowered = text.lower()
-    for word in ("publish", "pypi", "twine", "upload --repository"):
-        require(word not in lowered.replace("no publish step", ""), f"the workflow has {word}")
+    require('tags: ["py-v*"]' in text, "the trigger is not py-v* tags")
+    require("  publish:" in text, "no publish job")
+    require("pypa/gh-action-pypi-publish@" in text, "no trusted publisher action")
+    require("url: https://pypi.org/p/pyrmathcombustion" in text, "no pypi environment url")
     for use in re.findall(r"uses: (\S+)", text):
         require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use), f"unpinned action {use}")
 
