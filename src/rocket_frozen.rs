@@ -285,6 +285,39 @@ mod tests {
     }
 
     #[test]
+    fn tmp_search_equal_width() {
+        let s = f32::EPSILON.sqrt();
+        let g = 0.381_966_011_250_105_1_f64 as f32;
+        let mut hits = 0;
+        for k in 0..700_000u32 {
+            let p0 = 0.25_f32 + k as f32 * 1e-6;
+            let fl = |x: f32| -(x - p0) * (x - p0);
+            let (mut lo, mut hi) = (0.25_f32, 0.95_f32);
+            let mut x1 = lo + g * (hi - lo);
+            let mut x2 = hi - g * (hi - lo);
+            let mut f1 = fl(x1);
+            let mut f2 = fl(x2);
+            loop {
+                if hi - lo == s * hi {
+                    if hits < 10 {
+                        println!("HIT k={k} p0bits={:#x} lo={lo} hi={hi}", p0.to_bits());
+                    }
+                    hits += 1;
+                }
+                if !(hi - lo > s * hi) {
+                    break;
+                }
+                if f1 >= f2 {
+                    hi = x2; x2 = x1; f2 = f1; x1 = lo + g * (hi - lo); f1 = fl(x1);
+                } else {
+                    lo = x1; x1 = x2; f1 = f2; x2 = hi - g * (hi - lo); f2 = fl(x2);
+                }
+            }
+        }
+        println!("HITS {hits}");
+    }
+
+    #[test]
     fn quadratic_maximum_and_error() {
         let mut calls = 0;
         let p = max_flux(|p: f64| {
