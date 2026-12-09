@@ -2307,4 +2307,41 @@ Found 76 errors.
 ........................................................................ [ 91%]
 ........................................................................ [ 94%]
 ........................................................................ [ 97%]
-...............ss..sssssss..s.s......................
+...............ss..sssssss..s.s.......................                   [100%]
+2275 passed, 11 skipped in 26.41s
+
+== Python: pyo3 module pyrmathcombustion._native_pyo3 (python/pyo3)
+   Compiling pyo3-macros v0.30.1
+    Checking pyo3 v0.30.1
+    Checking pyrmathcombustion-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling pyo3-ffi v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-combustion v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work)
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathcombustion-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.98s
+     Running unittests src/lib.rs (target/pyo3/debug/build/pyrmathcombustion-pyo3/89eb7efab160b528/out/_native_pyo3-89eb7efab160b528)
+
+running 2 tests
+test call::tests::positions_match_the_c_library ... ok
+test errors::tests::status_to_class_matches_ctypes_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-combustion v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work)
