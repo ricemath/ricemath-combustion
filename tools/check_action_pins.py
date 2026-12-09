@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the action pins of the GitHub workflow files (standard library only).
 
 Fails when a workflow pins pypa/gh-action-pypi-publish to the commit that does not exist
@@ -17,10 +16,11 @@ BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)")
 SHA_LIKE = re.compile(r"[0-9a-fA-F]{7,40}")
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
+SKIPPED_PREFIXES = ("./", "docker://")
 
 
-def check_text(name, text):
-    """Return a list of 'file:line: message' strings for one workflow file."""
+def check_text(name: str, text: str) -> list[str]:
+    """Return one 'file:line: message' string per bad pin in one workflow file."""
     errors = []
     for number, line in enumerate(text.splitlines(), start=1):
         if BAD_PUBLISH_PIN in line:
@@ -29,15 +29,16 @@ def check_text(name, text):
         if not match:
             continue
         target = match.group(1)
-        if target.startswith("./") or target.startswith("docker://") or "@" not in target:
+        if target.startswith(SKIPPED_PREFIXES) or "@" not in target:
             continue
         ref = target.split("@", 1)[1]
         if SHA_LIKE.fullmatch(ref) and not FULL_SHA.fullmatch(ref):
-            errors.append(f"{name}:{number}: action sha '{ref}' is not 40 lowercase hex characters")
+            errors.append(f"{name}:{number}: sha '{ref}' is not 40 lowercase hex characters")
     return errors
 
 
-def self_test():
+def self_test() -> int:
+    """Run the three self-test cases: the bad pin, a short sha, and a correct file."""
     bad = (
         "jobs:\n"
         "  publish:\n"
@@ -55,7 +56,8 @@ def self_test():
         "  build:\n"
         "    steps:\n"
         "      - uses: actions/checkout@v4\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@"
+        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     failures = []
     got = check_text("bad.yml", bad)
@@ -75,16 +77,17 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check every workflow file in the directory, or run the self-test."""
     if argv[:1] == ["--self-test"]:
         return self_test()
     root = pathlib.Path(__file__).resolve().parent.parent
     directory = pathlib.Path(argv[0]) if argv else root / ".github" / "workflows"
-    errors = []
     files = sorted(directory.glob("*.yml")) + sorted(directory.glob("*.yaml"))
+    errors = []
     for path in files:
         text = path.read_text(encoding="utf-8")
-        errors.extend(check_text(str(path.relative_to(root)) if path.is_relative_to(root) else str(path), text))
+        errors.extend(check_text(str(path), text))
     if errors:
         for error in errors:
             print("check_action_pins: " + error, file=sys.stderr)
