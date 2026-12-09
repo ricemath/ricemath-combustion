@@ -17,17 +17,20 @@ def fenced_blocks(text: str) -> list[tuple[str, str]]:
     return re.findall(r"^```(\w*)\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
 
 
-async def run_python(code: str) -> tuple[int | None, str, str]:
+async def run_python(
+    code: str, *, cwd: Path | None = None, wait_s: float = 10
+) -> tuple[int | None, str, str]:
     """Run code with this interpreter; return the exit code, stdout and stderr."""
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-c",
         code,
+        cwd=cwd,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
     try:
-        out, err = await asyncio.wait_for(process.communicate(), timeout=10)
+        out, err = await asyncio.wait_for(process.communicate(), timeout=wait_s)
     finally:
         if process.returncode is None:
             process.kill()
