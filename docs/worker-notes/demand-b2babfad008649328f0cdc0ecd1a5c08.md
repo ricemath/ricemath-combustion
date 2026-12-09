@@ -1,1 +1,0 @@
-Wrote npm README, wasm/tests/readme.mjs, gate call, docs/wasm.md, README.md; tests pass. README.md keeps 'Status: complete, not yet published.' because tests/readme_for_users.rs requires it. No byte-copy of README.md was needed.
