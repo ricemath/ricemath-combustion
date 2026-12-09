@@ -2356,3 +2356,45 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathcombustion/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathcombustion-0.1.1-cp311-abi3-linux_x86_64.whl
+..........                                                               [100%]
+10 passed in 5.70s
+pyrmathcombustion loads from /home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathcombustion/__init__.py and uses pyrmathcombustion._native_pyo3
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Combustion/Error.pm syntax OK
+perl/lib/Math/RiceMath/Combustion/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Combustion/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Combustion/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Combustion.pm syntax OK
+perl/lib/Math/RiceMath/Combustion.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Combustion/Error.pm source OK
+perl/lib/Math/RiceMath/Combustion/FFI.pm source OK
+perl/lib/Math/RiceMath/Combustion.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
