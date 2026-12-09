@@ -46,16 +46,34 @@ def job_spans(lines: list[str]) -> dict[int, str]:
     return owner
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one 'file:line: rule' string per broken rule in one workflow file."""
+def publish_errors(name: str, number: int, body: str) -> list[str]:
+    """Return the rule failures for one `npm publish` line inside its job body."""
     errors = []
-    lines = text.splitlines()
-    owners = job_spans(lines)
+    if not re.search(r"^\s*if:.*github\.ref_type == 'tag'", body, re.MULTILINE):
+        errors.append(
+            f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
+            "(the job needs if: github.ref_type == 'tag')"
+        )
+    if not re.search(r"^\s*environment:\s*npm\s*$", body, re.MULTILINE):
+        errors.append(f"{name}:{number}: the publish has no environment: npm")
+    return errors
 
+
+def pin_error(name: str, number: int, target: str) -> list[str]:
+    """Return a failure when an action reference is not pinned by a 40-character sha."""
+    ref = target.split("@", 1)[-1] if "@" in target else ""
+    if FULL_SHA.fullmatch(ref):
+        return []
+    return [f"{name}:{number}: action is not pinned by a 40-character sha"]
+
+
+def line_errors(name: str, lines: list[str], owners: dict[int, str]) -> tuple[list[str], bool]:
+    """Return the per-line failures and whether a tag trigger line was seen."""
     job_text: dict[str, str] = {}
     for index, job in owners.items():
         job_text[job] = job_text.get(job, "") + lines[index] + "\n"
 
+    errors: list[str] = []
     saw_tag_pattern = False
     for number, line in enumerate(lines, start=1):
         tags = TAG_LINE.match(line)
@@ -63,24 +81,19 @@ def check_text(name: str, text: str) -> list[str]:
             saw_tag_pattern = True
             if "'npm-v*'" not in line and '"npm-v*"' not in line:
                 errors.append(f"{name}:{number}: the tag pattern is not npm-v*")
-
         if "npm publish" in line and "--dry-run" not in line:
-            job = owners.get(number - 1, "")
-            body = job_text.get(job, "")
-            if not re.search(r"^\s*if:.*github\.ref_type == 'tag'", body, re.M):
-                errors.append(
-                    f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
-                    "(the job needs if: github.ref_type == 'tag')"
-                )
-            if not re.search(r"^\s*environment:\s*npm\s*$", body, re.M):
-                errors.append(f"{name}:{number}: the publish has no environment: npm")
-
+            body = job_text.get(owners.get(number - 1, ""), "")
+            errors.extend(publish_errors(name, number, body))
         match = USES.match(line)
         if match:
-            ref = match.group(1).split("@", 1)[-1] if "@" in match.group(1) else ""
-            if not FULL_SHA.fullmatch(ref):
-                errors.append(f"{name}:{number}: action is not pinned by a 40-character sha")
+            errors.extend(pin_error(name, number, match.group(1)))
+    return errors, saw_tag_pattern
 
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one 'file:line: rule' string per broken rule in one workflow file."""
+    lines = text.splitlines()
+    errors, saw_tag_pattern = line_errors(name, lines, job_spans(lines))
     if not saw_tag_pattern:
         errors.append(f"{name}: the tag trigger is missing (tags: npm-v*)")
     if not re.search(r"npm publish --dry-run", text):
@@ -127,7 +140,9 @@ def self_test() -> None:
     name = "sample.yml"
     cases = {
         "dispatch publish": (
-            GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+            GOOD.replace(
+                "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""
+            ),
             "can run on workflow_dispatch",
         ),
         "no environment": (
@@ -139,7 +154,9 @@ def self_test() -> None:
             "the tag pattern is not npm-v*",
         ),
         "no version check": (
-            GOOD.replace('expected="npm-v${version}"', 'expected="x"').replace("package.json", "pkg.json"),
+            GOOD.replace('expected="npm-v${version}"', 'expected="x"').replace(
+                "package.json", "pkg.json"
+            ),
             "tag/version check",
         ),
         "tag pin": (
@@ -154,14 +171,17 @@ def self_test() -> None:
     for label, (text, expected) in cases.items():
         errors = check_text(name, text)
         if not any(expected in error for error in errors):
-            raise SystemExit(f"self-test: {label} was not caught; got {errors}")
+            msg = f"self-test: {label} was not caught; got {errors}"
+            raise SystemExit(msg)
     good = check_text(name, GOOD)
     if good:
-        raise SystemExit(f"self-test: the good file failed: {good}")
+        msg = f"self-test: the good file failed: {good}"
+        raise SystemExit(msg)
     print("check_npm_workflow self-test: ok")
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test when asked, then check the workflow file; return the exit code."""
     if "--self-test" in argv:
         self_test()
         argv = [arg for arg in argv if arg != "--self-test"]

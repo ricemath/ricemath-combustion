@@ -1,0 +1,1 @@
+- Task npm-job-safe, review fix: gate failed on ruff lint of tools/check_npm_workflow.py (C901, D103, E501, EM102, FURB167). npm.yml already done. Plan: split check_text, add docstring, fix messages, rerun gate.
