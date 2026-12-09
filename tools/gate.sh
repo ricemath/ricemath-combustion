@@ -142,6 +142,185 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "wheels.yml: no Linux build has manylinux off (standard-library check with self-test)"
+python3 -I - <<'WHEELS_MANYLINUX'
+import pathlib
+import re
+import sys
+
+# PyPI refuses linux_* wheel tags. A maturin step with manylinux off tags the Linux wheels
+# linux_x86_64 and linux_aarch64, so no ubuntu-* build may turn the manylinux container off.
+OFF = re.compile(r"""^\s*(?:-\s*)?manylinux:\s*["']?off["']?\s*$""", re.I)
+OFF_INLINE = re.compile(r"""\bmanylinux:\s*["']?off["']?\s*[,}]""", re.I)
+UBUNTU = re.compile(r"ubuntu-[0-9A-Za-z.\-]+")
+
+
+def faults(text):
+    """Return the ubuntu-* runners that a maturin build builds with manylinux off."""
+    found = []
+    _, _, jobs = ("\n" + text).partition("\njobs:\n")
+    for block in re.split(r"(?m)^  (?=[A-Za-z_][\w-]*:\s*$)", jobs):
+        if "PyO3/maturin-action" not in block:
+            continue
+        runners = UBUNTU.findall(block)
+        bl = block.splitlines()
+        for i, line in enumerate(bl):
+            if line.lstrip().startswith("#"):
+                continue
+            if OFF_INLINE.search(line):
+                # Matrix entry on one line: { os: ubuntu-24.04, manylinux: "off", ... }
+                found.extend(UBUNTU.findall(line))
+            elif OFF.match(line):
+                # Matrix entry in block form, or the literal setting of the maturin step.
+                start = i
+                while start > 0 and not bl[start].lstrip().startswith("- "):
+                    start -= 1
+                end = i + 1
+                while end < len(bl) and not bl[end].lstrip().startswith("- "):
+                    end += 1
+                first = bl[start].lstrip()
+                in_matrix = first.startswith("- ") and "uses:" not in first and "name:" not in first
+                if in_matrix:
+                    found.extend(UBUNTU.findall("\n".join(bl[start:end])))
+                else:
+                    found.extend(runners)
+    return sorted(set(found))
+
+
+GOOD = """jobs:
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: macos-15, arch: arm64 }
+    steps:
+      - uses: PyO3/maturin-action@abc
+        with:
+          manylinux: auto
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo
+"""
+LITERAL = GOOD.replace("manylinux: auto", 'manylinux: "off"')
+MATRIX = GOOD.replace("arch: x86_64 }", 'arch: x86_64, manylinux: "off" }')
+BLOCK = GOOD.replace("          - { os: ubuntu-24.04, arch: x86_64 }\n",
+                     "          - os: ubuntu-24.04\n            manylinux: off\n")
+MAC_ONLY = GOOD.replace("arch: arm64 }", 'arch: arm64, manylinux: "off" }')
+if faults(GOOD):
+    sys.exit("manylinux check self-test: a correct file is rejected")
+for name, sample in (("literal", LITERAL), ("matrix entry", MATRIX), ("block matrix entry", BLOCK)):
+    if faults(sample) != ["ubuntu-24.04"]:
+        sys.exit(f"manylinux check self-test: {name} with manylinux off is not rejected")
+if faults(MAC_ONLY):
+    sys.exit("manylinux check self-test: manylinux off on a macOS entry is rejected")
+
+bad = faults(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"))
+if bad:
+    for runner in bad:
+        print(f".github/workflows/wheels.yml: runner {runner} builds with manylinux off", file=sys.stderr)
+    sys.exit(1)
+WHEELS_MANYLINUX
+
+step "wheels.yml: no step has a mapping or list under with: (GitHub refuses the file; self-test)"
+python3 -I - <<'WHEELS_WITH'
+import pathlib
+import re
+import sys
+
+# A value under a step's `with:` must be a string. A mapping (for example `env:`) or a list makes
+# GitHub refuse the whole file with HTTP 422 "A mapping was not expected". The check parses the
+# file with PyYAML when it is installed and with an indentation scan of the text when it is not.
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
+KEY_EMPTY = re.compile(r"^\s*[\w.-]+:\s*(#.*)?$")
+
+
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def faults_yaml(text):
+    found = []
+    for job_name, job in (yaml.safe_load(text).get("jobs") or {}).items():
+        for number, step in enumerate(job.get("steps") or [], 1):
+            for key, value in (step.get("with") or {}).items():
+                if isinstance(value, (dict, list)):
+                    label = step.get("name") or step.get("uses") or "step " + str(number)
+                    found.append(f"job {job_name}, step {label}: with.{key} is not a string")
+    return found
+
+
+def faults_text(text):
+    found = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        match = re.match(r"^(\s*)with:\s*(#.*)?$", line)
+        if not match:
+            continue
+        width = len(match.group(1))
+        label = "line " + str(i + 1)
+        for j in range(i, -1, -1):
+            head = re.match(r"^(\s*)- (?:name|uses):\s*(.+?)\s*$", lines[j])
+            if head and len(head.group(1)) < width:
+                label = head.group(2)
+                break
+        children = []
+        for j in range(i + 1, len(lines)):
+            if not lines[j].strip() or lines[j].lstrip().startswith("#"):
+                continue
+            if indent(lines[j]) <= width:
+                break
+            children.append(lines[j])
+        if not children:
+            continue
+        top = indent(children[0])
+        for k, child in enumerate(children):
+            if indent(child) != top:
+                continue
+            nested = k + 1 < len(children) and indent(children[k + 1]) > top
+            if child.lstrip().startswith("- ") or (KEY_EMPTY.match(child) and nested):
+                found.append(f"step {label}: with: holds a mapping or list ({child.strip()})")
+    return found
+
+
+GOOD = """jobs:
+  wheels:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: PyO3/maturin-action@abc
+        with:
+          command: build
+          before-script-linux: |
+            cargo build
+            ls
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+"""
+OLD = GOOD.replace('        env:\n          MACOSX_DEPLOYMENT_TARGET: "11.0"\n', "").replace(
+    "            ls\n", '            ls\n          env:\n            MACOSX_DEPLOYMENT_TARGET: "11.0"\n')
+LIST = GOOD.replace("          command: build\n", "          command:\n            - build\n")
+impls = [faults_text] + ([faults_yaml] if yaml else [])
+for impl in impls:
+    if impl(GOOD):
+        sys.exit("with-mapping check self-test: a correct file is rejected")
+    for name, sample in (("old text with env under with", OLD), ("list under with", LIST)):
+        found = impl(sample)
+        if len(found) != 1 or "maturin-action" not in found[0]:
+            sys.exit(f"with-mapping check self-test: {name} is not rejected by name ({found})")
+
+bad = impls[-1](pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"))
+if bad:
+    for message in bad:
+        print(".github/workflows/wheels.yml: " + message, file=sys.stderr)
+    sys.exit(1)
+WHEELS_WITH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PYRELEASE'
 import json
