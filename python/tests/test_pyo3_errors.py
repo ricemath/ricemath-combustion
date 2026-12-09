@@ -48,8 +48,13 @@ def test_every_scenario_has_a_test() -> None:
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
     """Scenario: pyo3 package is outside the root workspace."""
-    command = ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        ["/usr/bin/env", "cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     metadata = json.loads(result.stdout)
     manifests = sorted(
         Path(package["manifest_path"]).relative_to(ROOT).as_posix()

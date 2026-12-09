@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the documents that the PyPI sidebar links to complete and runnable."""
 
+import asyncio
 import re
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -83,14 +83,26 @@ def test_project_urls_and_readme_links() -> None:
     assert all(url.startswith("https://") for url in urls.values())
 
 
+async def run_python(code: str) -> tuple[int | None, str, str]:
+    """Run code with this interpreter; return the exit code, stdout and stderr."""
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        code,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(process.communicate(), timeout=10)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    return process.returncode, out.decode(), err.decode()
+
+
 @pytest.mark.parametrize("code", python_blocks())
 def test_python_block_runs(code: str) -> None:
     """Given a Python block, when it runs, then it ends without an error."""
-    result = subprocess.run(  # Run only the document examples with this interpreter.
-        [sys.executable, "-c", code],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    assert result.returncode == 0, result.stderr
+    returncode, _, stderr = asyncio.run(run_python(code))
+    assert returncode == 0, stderr

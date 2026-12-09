@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the PyPI readme runnable, with absolute links and no repository work text."""
 
+import asyncio
 import re
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -17,6 +17,24 @@ def fenced_blocks(text: str) -> list[tuple[str, str]]:
     return re.findall(r"^```(\w*)\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
 
 
+async def run_python(code: str) -> tuple[int | None, str, str]:
+    """Run code with this interpreter; return the exit code, stdout and stderr."""
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        code,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(process.communicate(), timeout=10)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    return process.returncode, out.decode(), err.decode()
+
+
 def test_readme_example_output() -> None:
     """Given the readme, when its first Python block runs, then stdout equals the text block."""
     blocks = fenced_blocks(README)
@@ -24,16 +42,11 @@ def test_readme_example_output() -> None:
     first = languages.index("python")
     code = blocks[first][1]
     expected = next(body for language, body in blocks[first + 1 :] if language == "text")
-    result = subprocess.run(  # Execute only the readme example using this interpreter.
-        [sys.executable, "-c", code],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
+    returncode, stdout, stderr = asyncio.run(run_python(code))
+    assert returncode == 0, stderr
     assert expected.strip()
-    assert result.stdout == expected
-    assert not result.stderr
+    assert stdout == expected
+    assert not stderr
 
 
 def test_readme_sections() -> None:

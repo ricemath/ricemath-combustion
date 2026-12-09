@@ -5,9 +5,9 @@ The scenarios of `features/pyo3_wheel.feature`. The tests of the installed wheel
 step of `tools/gate.sh` (`RICEMATH_COMBUSTION_WHEEL` names the wheel); elsewhere they skip.
 """
 
+import asyncio
 import os
 import re
-import subprocess
 import sys
 import tomllib
 import zipfile
@@ -38,6 +38,25 @@ def require(condition: object, label: str) -> None:
         pytest.fail(label)
 
 
+async def run_python(code: str) -> tuple[int | None, str, str]:
+    """Run code with this interpreter; return the exit code, stdout and stderr."""
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        code,
+        cwd=ROOT,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(process.communicate(), timeout=50)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    return process.returncode, out.decode(), err.decode()
+
+
 def installed() -> Path:
     """Return the installed wheel, or skip outside the wheel step of the gate."""
     if not WHEEL:
@@ -60,15 +79,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Scenario 'fallback to the ctypes layer': no `_native_pyo3`, the same public names."""
-    output = subprocess.run(
-        [sys.executable, "-c", FALLBACK],
-        env=os.environ.copy(),
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=50,
-    ).stdout.splitlines()
+    returncode, stdout, stderr = asyncio.run(run_python(FALLBACK))
+    require(returncode == 0, stderr)
+    output = stdout.splitlines()
     require(output == [CTYPES, repr([CTYPES]), "True"], f"fallback output {output}")
 
 
