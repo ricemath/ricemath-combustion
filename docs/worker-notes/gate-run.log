@@ -2620,3 +2620,18 @@ ok 38 - Given tables, when parsed, then comments and none work
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/excel-xll/src/xll.c.
+78582 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/excel-xll/tests/harness.c.
+159497 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/excel-xll/tests/docs.c.
+240405 warnings generated.
+
+== XLL: UDF harness under wine
+COMBUSTION.EQUILIBRIUM_WORK_LEN(1,1) = 8
+COMBUSTION.ARRHENIUS_RATE(2,0,0,300) = 2
+COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) = 1.6875
+COMBUSTION.AREA_RATIO_FROM_MACH(1,2) = #NUM!
+XLL replay: 1105 f64 rows, 2196 total lines, 0 unregistered, 0 differences
+XLL: 40 registrations, 40 UDFs, 0 failures
+
+GATE GREEN
