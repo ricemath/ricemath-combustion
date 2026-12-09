@@ -57,7 +57,7 @@ await test("Given the manifest, when validated, then namespace, resources and XM
       [xml.replace("COMBUSTION", "WRONG"), /namespace/i],
       [xml.replace("functions.json", "missing.json"), /missing.json/],
       [xml.replace("</OfficeApp>", "</Wrong>"), /XML/],
-      [xml.replace("0.1.0.0", "0.2.0.0"), /Version/],
+      [xml.replace("0.1.1.0", "0.2.0.0"), /Version/],
     ] as const) {
       writeFileSync(file, changed);
       assert.match(cli("check-manifest"), /^1 /);

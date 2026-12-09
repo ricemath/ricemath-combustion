@@ -5,7 +5,7 @@ use warnings;
 use Exporter qw(import);
 use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Combustion::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 our @FUNCTIONS = (
     'solve_dense void n a b',

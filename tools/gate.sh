@@ -65,6 +65,262 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "workflows: no retired macOS runner (macos-13 or macos-14)"
+if git grep -n -E 'macos-1[34]([^0-9]|$)' -- .github/workflows; then
+  fail "a workflow names a retired macOS runner: use macos-15-intel or macos-15"
+fi
+
+step "wheels.yml: publish job on py-v tags only, pinned actions, id-token only in publish"
+python3 -I <<'PYPUBLISH'
+import re
+import sys
+from pathlib import Path
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+
+
+def fail(message):
+    sys.exit("gate: ERROR: wheels.yml: " + message)
+
+
+def top_level(name):
+    starts = [i for i, line in enumerate(lines) if line == name + ":"]
+    if len(starts) != 1:
+        fail("needs one top-level " + name + " key")
+    end = len(lines)
+    for j in range(starts[0] + 1, len(lines)):
+        if lines[j] and not lines[j].startswith((" ", "#")):
+            end = j
+            break
+    return lines[starts[0] + 1:end]
+
+
+on_block = "\n".join(top_level("on"))
+tags = re.findall(r'tags:\s*\[([^\]]*)\]', on_block)
+if len(tags) != 1 or [t.strip().strip('"') for t in tags[0].split(",")] != ["py-v*"]:
+    fail("push must trigger on tags py-v* only")
+if "workflow_dispatch" not in on_block:
+    fail("workflow_dispatch trigger is missing")
+
+jobs = top_level("jobs")
+job_starts = [i for i, line in enumerate(jobs) if re.fullmatch(r"  [A-Za-z_][\w-]*:", line)]
+names = [jobs[i].strip()[:-1] for i in job_starts]
+job_blocks = {}
+for k, start in enumerate(job_starts):
+    end = job_starts[k + 1] if k + 1 < len(job_starts) else len(jobs)
+    job_blocks[names[k]] = jobs[start:end]
+if "publish" not in job_blocks:
+    fail("job publish is missing")
+pub = "\n".join(job_blocks["publish"])
+build_jobs = [n for n in names if n != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+)$", pub, re.M)
+if not needs:
+    fail("publish has no needs")
+needed = set(re.findall(r"[A-Za-z_][\w-]*", needs.group(1)))
+if not set(build_jobs) <= needed:
+    fail("publish must need the build jobs")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in pub:
+    fail("publish must run only for refs/tags/py-v")
+if "name: pypi" not in pub or "url: https://pypi.org/p/pyrmathcombustion" not in pub:
+    fail("publish environment must be pypi with the pyrmathcombustion url")
+if "pypa/gh-action-pypi-publish@" not in pub:
+    fail("publish must use pypa/gh-action-pypi-publish")
+if "python/pyproject.toml" not in pub or "GITHUB_REF_NAME" not in pub:
+    fail("publish must check the version against the tag")
+for name, block in job_blocks.items():
+    has = "id-token: write" in "\n".join(block)
+    if has != (name == "publish"):
+        fail("id-token: write is allowed only in job publish (job " + name + ")")
+if re.search(r"^\s*id-token:\s*write", text, re.M) is None:
+    fail("publish needs id-token: write")
+PYPUBLISH
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
+step "wheels.yml: no Linux build has manylinux off (standard-library check with self-test)"
+python3 -I - <<'WHEELS_MANYLINUX'
+import pathlib
+import re
+import sys
+
+# PyPI refuses linux_* wheel tags. A maturin step with manylinux off tags the Linux wheels
+# linux_x86_64 and linux_aarch64, so no ubuntu-* build may turn the manylinux container off.
+OFF = re.compile(r"""^\s*(?:-\s*)?manylinux:\s*["']?off["']?\s*$""", re.I)
+OFF_INLINE = re.compile(r"""\bmanylinux:\s*["']?off["']?\s*[,}]""", re.I)
+UBUNTU = re.compile(r"ubuntu-[0-9A-Za-z.\-]+")
+
+
+def faults(text):
+    """Return the ubuntu-* runners that a maturin build builds with manylinux off."""
+    found = []
+    _, _, jobs = ("\n" + text).partition("\njobs:\n")
+    for block in re.split(r"(?m)^  (?=[A-Za-z_][\w-]*:\s*$)", jobs):
+        if "PyO3/maturin-action" not in block:
+            continue
+        runners = UBUNTU.findall(block)
+        bl = block.splitlines()
+        for i, line in enumerate(bl):
+            if line.lstrip().startswith("#"):
+                continue
+            if OFF_INLINE.search(line):
+                # Matrix entry on one line: { os: ubuntu-24.04, manylinux: "off", ... }
+                found.extend(UBUNTU.findall(line))
+            elif OFF.match(line):
+                # Matrix entry in block form, or the literal setting of the maturin step.
+                start = i
+                while start > 0 and not bl[start].lstrip().startswith("- "):
+                    start -= 1
+                end = i + 1
+                while end < len(bl) and not bl[end].lstrip().startswith("- "):
+                    end += 1
+                first = bl[start].lstrip()
+                in_matrix = first.startswith("- ") and "uses:" not in first and "name:" not in first
+                if in_matrix:
+                    found.extend(UBUNTU.findall("\n".join(bl[start:end])))
+                else:
+                    found.extend(runners)
+    return sorted(set(found))
+
+
+GOOD = """jobs:
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: macos-15, arch: arm64 }
+    steps:
+      - uses: PyO3/maturin-action@abc
+        with:
+          manylinux: auto
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo
+"""
+LITERAL = GOOD.replace("manylinux: auto", 'manylinux: "off"')
+MATRIX = GOOD.replace("arch: x86_64 }", 'arch: x86_64, manylinux: "off" }')
+BLOCK = GOOD.replace("          - { os: ubuntu-24.04, arch: x86_64 }\n",
+                     "          - os: ubuntu-24.04\n            manylinux: off\n")
+MAC_ONLY = GOOD.replace("arch: arm64 }", 'arch: arm64, manylinux: "off" }')
+if faults(GOOD):
+    sys.exit("manylinux check self-test: a correct file is rejected")
+for name, sample in (("literal", LITERAL), ("matrix entry", MATRIX), ("block matrix entry", BLOCK)):
+    if faults(sample) != ["ubuntu-24.04"]:
+        sys.exit(f"manylinux check self-test: {name} with manylinux off is not rejected")
+if faults(MAC_ONLY):
+    sys.exit("manylinux check self-test: manylinux off on a macOS entry is rejected")
+
+bad = faults(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"))
+if bad:
+    for runner in bad:
+        print(f".github/workflows/wheels.yml: runner {runner} builds with manylinux off", file=sys.stderr)
+    sys.exit(1)
+WHEELS_MANYLINUX
+
+step "wheels.yml: no step has a mapping or list under with: (GitHub refuses the file; self-test)"
+python3 -I - <<'WHEELS_WITH'
+import pathlib
+import re
+import sys
+
+# A value under a step's `with:` must be a string. A mapping (for example `env:`) or a list makes
+# GitHub refuse the whole file with HTTP 422 "A mapping was not expected". The check parses the
+# file with PyYAML when it is installed and with an indentation scan of the text when it is not.
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
+KEY_EMPTY = re.compile(r"^\s*[\w.-]+:\s*(#.*)?$")
+
+
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def faults_yaml(text):
+    found = []
+    for job_name, job in (yaml.safe_load(text).get("jobs") or {}).items():
+        for number, step in enumerate(job.get("steps") or [], 1):
+            for key, value in (step.get("with") or {}).items():
+                if isinstance(value, (dict, list)):
+                    label = step.get("name") or step.get("uses") or "step " + str(number)
+                    found.append(f"job {job_name}, step {label}: with.{key} is not a string")
+    return found
+
+
+def faults_text(text):
+    found = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        match = re.match(r"^(\s*)with:\s*(#.*)?$", line)
+        if not match:
+            continue
+        width = len(match.group(1))
+        label = "line " + str(i + 1)
+        for j in range(i, -1, -1):
+            head = re.match(r"^(\s*)- (?:name|uses):\s*(.+?)\s*$", lines[j])
+            if head and len(head.group(1)) < width:
+                label = head.group(2)
+                break
+        children = []
+        for j in range(i + 1, len(lines)):
+            if not lines[j].strip() or lines[j].lstrip().startswith("#"):
+                continue
+            if indent(lines[j]) <= width:
+                break
+            children.append(lines[j])
+        if not children:
+            continue
+        top = indent(children[0])
+        for k, child in enumerate(children):
+            if indent(child) != top:
+                continue
+            nested = k + 1 < len(children) and indent(children[k + 1]) > top
+            if child.lstrip().startswith("- ") or (KEY_EMPTY.match(child) and nested):
+                found.append(f"step {label}: with: holds a mapping or list ({child.strip()})")
+    return found
+
+
+GOOD = """jobs:
+  wheels:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: PyO3/maturin-action@abc
+        with:
+          command: build
+          before-script-linux: |
+            cargo build
+            ls
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+"""
+OLD = GOOD.replace('        env:\n          MACOSX_DEPLOYMENT_TARGET: "11.0"\n', "").replace(
+    "            ls\n", '            ls\n          env:\n            MACOSX_DEPLOYMENT_TARGET: "11.0"\n')
+LIST = GOOD.replace("          command: build\n", "          command:\n            - build\n")
+impls = [faults_text] + ([faults_yaml] if yaml else [])
+for impl in impls:
+    if impl(GOOD):
+        sys.exit("with-mapping check self-test: a correct file is rejected")
+    for name, sample in (("old text with env under with", OLD), ("list under with", LIST)):
+        found = impl(sample)
+        if len(found) != 1 or "maturin-action" not in found[0]:
+            sys.exit(f"with-mapping check self-test: {name} is not rejected by name ({found})")
+
+bad = impls[-1](pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"))
+if bad:
+    for message in bad:
+        print(".github/workflows/wheels.yml: " + message, file=sys.stderr)
+    sys.exit(1)
+WHEELS_WITH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PYRELEASE'
 import json
@@ -348,8 +604,8 @@ cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
   --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
 rm -rf python/pyrmathcombustion/_lib
-mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.0-cp311-abi3-*.whl')
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
+mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.1-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.1-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"

@@ -95,14 +95,20 @@ async function packaged() {
   if (!response.ok) bad(`cannot fetch ${url.href}: ${response.status}`);
   return response.arrayBuffer();
 }
+/** Compile module bytes; of a view, only the bytes that it covers.
+ * @param {ArrayBuffer | ArrayBufferView} source
+ */
+function compile(source) {
+  return WebAssembly.compile(
+    ArrayBuffer.isView(source) ? new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength) : source);
+}
 /** Load caller-provided bytes or a compiled module; with no argument, load the packaged
  * combustion.wasm next to this file (Node: readFile, browser: fetch).
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  */
 export async function load(given) {
   const source = given === undefined ? await packaged() : given;
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    ArrayBuffer.isView(source) ? new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength) : source);
+  const module = source instanceof WebAssembly.Module ? source : await compile(source);
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);

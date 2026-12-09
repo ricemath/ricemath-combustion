@@ -1,11 +1,12 @@
 name: wheels
 # Builds the platform wheels of the Python package `pyrmathcombustion` with maturin: the pyo3 module
 # `pyrmathcombustion._native_pyo3` (abi3, CPython 3.11 and later) and the ctypes layer with the C
-# library of capi/. The wheels are uploaded as workflow artifacts only: no publish step and no
-# secret.
+# library of capi/. The wheels are built on every `py-v*` tag and published to PyPI by the job
+# `publish` (trusted publishing: no token and no secret). Only the tag `py-v<version>` publishes;
+# the Rust tag `v*` does not start this workflow.
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,20 +18,22 @@ jobs:
       fail-fast: false
       matrix:
         # Native runners: Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64, Windows AMD64.
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-13, macos-14, windows-2022]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2022]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # The ctypes layer of the wheel loads the C library from pyrmathcombustion/_lib/.
-      - name: C library into the package
+      # The ctypes layer of the wheel loads the C library from pyrmathcombustion/_lib/. On Linux the
+      # library is built inside the manylinux container (before-script-linux below) so that it links
+      # against the same old glibc as the pyo3 module.
+      - name: C library into the package (macOS, Windows)
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-combustion-capi
           mkdir -p python/pyrmathcombustion/_lib
-          cp target/release/libricemath_combustion_capi.so \
-             target/release/libricemath_combustion_capi.dylib \
+          cp target/release/libricemath_combustion_capi.dylib \
              target/release/ricemath_combustion_capi.dll \
              python/pyrmathcombustion/_lib/ 2>/dev/null || true
           ls python/pyrmathcombustion/_lib/* >/dev/null
@@ -39,10 +42,13 @@ jobs:
           working-directory: python
           command: build
           args: --release --locked --out ../wheelhouse
-          # The host toolchain links against the C library built above (glibc of the runner).
-          manylinux: "off"
-          env:
-            MACOSX_DEPLOYMENT_TARGET: "11.0"
+          manylinux: auto
+          before-script-linux: |
+            cargo build --release --locked -p ricemath-combustion-capi --manifest-path ../Cargo.toml
+            mkdir -p pyrmathcombustion/_lib
+            cp ../target/release/libricemath_combustion_capi.so pyrmathcombustion/_lib/
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
       # The replay test of the installed wheel, run outside python/ with
       # RICEMATH_COMBUSTION_LIB and PYTHONPATH unset; it requires the pyo3 module in use.
       - name: Install the wheel and replay
@@ -65,3 +71,48 @@ jobs:
           name: wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathcombustion
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: check the version against the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)"
+          if [ -z "$version" ] || [ "$version" != "$tag" ]; then
+            echo "version $version in python/pyproject.toml does not match tag $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+      - name: check the file names of dist
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "dist is empty" >&2
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            case "$(basename "$file")" in
+              pyrmathcombustion-*) ;;
+              *) echo "unexpected file in dist: $file" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist

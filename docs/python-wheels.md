@@ -6,19 +6,19 @@ The [wheel workflow](../.github/workflows/wheels.yml) builds these wheels:
 
 | Operating system | CPU | Build runner | Wheel platform tag | Python and ABI tag |
 |---|---|---|---|---|
-| Linux (glibc) | x86_64 | `ubuntu-24.04` | Linux x86_64 tag that maturin selects | `cp311-abi3` |
-| Linux (glibc) | aarch64 | `ubuntu-24.04-arm` | Linux aarch64 tag that maturin selects | `cp311-abi3` |
-| macOS | x86_64 | `macos-13` | `macosx_*_x86_64` | `cp311-abi3` |
-| macOS | arm64 | `macos-14` | `macosx_*_arm64` | `cp311-abi3` |
+| Linux (glibc) | x86_64 | `ubuntu-24.04` | `manylinux_*_x86_64` | `cp311-abi3` |
+| Linux (glibc) | aarch64 | `ubuntu-24.04-arm` | `manylinux_*_aarch64` | `cp311-abi3` |
+| macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` | `cp311-abi3` |
+| macOS | arm64 | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` | `cp311-abi3` |
 
 The workflow builds no musllinux wheel.
 
 ## Minimum system versions
 
-The workflow turns the manylinux container off (`manylinux: "off"`).
-The Linux wheels link against the glibc of the build runner.
-The workflow states no minimum glibc version.
+The workflow sets `manylinux: auto` for the Linux builds, so the Linux wheels carry a `manylinux_*` platform tag that PyPI accepts.
+The workflow builds the C library of the Linux wheels inside the manylinux container (`before-script-linux`).
+The gate fails when a Linux (`ubuntu-*`) build sets `manylinux: "off"`.
 For macOS, the workflow sets `MACOSX_DEPLOYMENT_TARGET` to `11.0`.
 
 ## Contents of a wheel

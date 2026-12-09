@@ -20,6 +20,9 @@ include = [
     # Read by tests/lint_standard.rs and tests/fn_docs.rs.
     "/tools/gate.sh", "/tools/lint/",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_combustion"
 
