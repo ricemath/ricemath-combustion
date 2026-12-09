@@ -21,55 +21,44 @@ import sys
 JOB_HEADER = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)")
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
-TAG_LINE = re.compile(r"^\s*tags:")
 DEFAULT_FILE = ".github/workflows/npm.yml"
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one 'file:line: rule' string per broken rule in one workflow file."""
-    lines = text.splitlines()
-    # Name the job that owns each line (lines outside `jobs:` get the empty name).
-    owners: list[str] = []
-    job = ""
-    in_jobs = False
-    for line in lines:
-        if line.startswith("jobs:"):
-            in_jobs = True
-        elif line and not line.startswith(" "):
-            in_jobs = False
-        header = JOB_HEADER.match(line) if in_jobs else None
-        if header:
-            job = header.group(1)
-        owners.append(job if in_jobs else "")
-    bodies: dict[str, str] = {}
-    for owner, line in zip(owners, lines):
-        bodies[owner] = bodies.get(owner, "") + line + "\n"
-
+def job_errors(name: str, base: int, block: str) -> list[str]:
+    """Return the publish rule failures in one job block; base is the block's line offset."""
     errors: list[str] = []
-    saw_tag = False
-    for number, line in enumerate(lines, start=1):
-        if TAG_LINE.match(line):
-            saw_tag = True
-            if "npm-v*" not in line:
-                errors.append(f"{name}:{number}: the tag pattern is not npm-v*")
+    for number, line in enumerate(block.splitlines(), start=base + 1):
         if "npm publish" in line and "--dry-run" not in line:
-            body = bodies[owners[number - 1]]
-            if not re.search(r"^\s*if:.*github\.ref_type == 'tag'", body, re.MULTILINE):
+            if not re.search(r"^\s*if:.*github\.ref_type == 'tag'", block, re.MULTILINE):
                 errors.append(
                     f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
                     "(the job needs if: github.ref_type == 'tag')"
                 )
-            if not re.search(r"^\s*environment:\s*npm\s*$", body, re.MULTILINE):
+            if not re.search(r"^\s*environment:\s*npm\s*$", block, re.MULTILINE):
                 errors.append(f"{name}:{number}: the publish has no environment: npm")
+    return errors
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one 'file:line: rule' string per broken rule in one workflow file."""
+    errors: list[str] = []
+    # Each job starts at a two-space key; the split keeps the header with its job.
+    base = 0
+    for block in re.split(r"(?m)^(?=  [A-Za-z0-9_-]+:\s*$)", text):
+        errors += job_errors(name, base, block)
+        base += block.count("\n")
+    for number, line in enumerate(text.splitlines(), start=1):
         match = USES.match(line)
         if match and not FULL_SHA.fullmatch(match.group(1).split("@", 1)[-1]):
             errors.append(f"{name}:{number}: action is not pinned by a 40-character sha")
-    if not saw_tag:
-        errors.append(f"{name}: the tag trigger is missing (tags: npm-v*)")
-    if not re.search(r"npm publish --dry-run", text):
-        errors.append(f"{name}: no npm publish --dry-run step for a manual run")
-    if "package.json" not in text or "npm-v${" not in text:
-        errors.append(f"{name}: the tag/version check against wasm/js/package.json is missing")
+    checks = (
+        (re.search(r"(?m)^\s*tags:.*npm-v\*", text), "the tag trigger is not npm-v* (tags: npm-v*)"),
+        (re.search(r"npm publish --dry-run", text), "no npm publish --dry-run step for a manual run"),
+        ("package.json" in text and "npm-v${" in text, "the tag/version check against wasm/js/package.json is missing"),
+    )
+    for ok, message in checks:
+        if not ok:
+            errors.append(f"{name}: {message}")
     return errors
 
 
@@ -121,7 +110,7 @@ def self_test() -> None:
         ),
         "wrong tag pattern": (
             GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
-            "the tag pattern is not npm-v*",
+            "the tag trigger is not npm-v*",
         ),
         "no version check": (
             GOOD.replace('expected="npm-v${version}"', 'expected="x"').replace(
@@ -150,17 +139,13 @@ def self_test() -> None:
     print("check_npm_workflow self-test: ok")
 
 
-def main(argv: list[str]) -> int:
-    """Run the self-test when asked, then check the workflow file; return the exit code."""
-    if "--self-test" in argv:
-        self_test()
-        argv = [arg for arg in argv if arg != "--self-test"]
-    path = argv[0] if argv else DEFAULT_FILE
-    errors = check_text(path, pathlib.Path(path).read_text(encoding="utf-8"))
-    for error in errors:
-        print(error, file=sys.stderr)
-    return 1 if errors else 0
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    ARGS = sys.argv[1:]
+    if "--self-test" in ARGS:
+        self_test()
+        ARGS = [arg for arg in ARGS if arg != "--self-test"]
+    PATH = ARGS[0] if ARGS else DEFAULT_FILE
+    FOUND = check_text(PATH, pathlib.Path(PATH).read_text(encoding="utf-8"))
+    for FOUND_ERROR in FOUND:
+        print(FOUND_ERROR, file=sys.stderr)
+    sys.exit(1 if FOUND else 0)
