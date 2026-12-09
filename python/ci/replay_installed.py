@@ -25,7 +25,7 @@ async def run(
         *command, cwd=cwd, env=env, stdout=pipe, stderr=pipe
     )
     stdout, _ = await process.communicate()
-    return await process.wait(), stdout or b""
+    return await process.wait(), stdout
 
 
 def output_of(command: list[str], cwd: Path, env: dict[str, str] | None = None) -> bytes:
@@ -57,12 +57,10 @@ def main() -> int:
             "--example",
             "fixture_results",
         ]
-        output = output_of(command, ROOT)
-        Path(results).write_bytes(output)
+        Path(results).write_bytes(output_of(command, ROOT))
         env["RICEMATH_COMBUSTION_RESULTS"] = results
     probe = "import pyrmathcombustion as p; print(p.BACKEND); print(p.__file__)"
-    probe_lines = output_of([sys.executable, "-c", probe], work, env).decode().split()
-    backend, found = probe_lines
+    backend, found = output_of([sys.executable, "-c", probe], work, env).decode().split()
     library = Path(found).parent / "_lib"
     if Path(found).is_relative_to(ROOT / "python") or not any(library.glob("*")):
         sys.stdout.write(f"pyrmathcombustion does not load from an installed wheel: {found}\n")
