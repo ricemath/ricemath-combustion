@@ -27,7 +27,7 @@ try {
 `WebAssembly.Module`. In a browser, `load()` fetches `combustion.wasm` next to `combustion.js`.
 
 All functions, arguments and results:
-[docs/wasm.md](https://github.com/ricemath/ricemath-combustion-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-combustion/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
