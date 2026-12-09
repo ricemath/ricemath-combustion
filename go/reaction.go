@@ -39,8 +39,8 @@ func StoichiometricRatio[T Float](valence, fuel, oxidizer []T) (T, error) {
 // EquivalenceRatio returns stoichiometric oxidizer/fuel divided by ratio, dimensionless. Errors: StoichiometricRatio errors first, then InvalidInputError for nonpositive or nonfinite ratio.
 func EquivalenceRatio[T Float](valence, fuel, oxidizer []T, ratio T) (T, error) {
 	stoich, err := StoichiometricRatio(valence, fuel, oxidizer)
-	if err = cmp.Or(err, checkPositive("ratio", ratio)); err != nil {
-		return 0, err
+	if checkErr := cmp.Or(err, checkPositive("ratio", ratio)); checkErr != nil {
+		return 0, checkErr
 	}
 	return stoich / ratio, nil
 }
