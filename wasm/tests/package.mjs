@@ -36,8 +36,41 @@ test('package.json is a public package of the crate version', async () => {
   assert.deepEqual([...manifest.files].sort(), [...files].sort());
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
   assert.equal(manifest.repository.directory, 'wasm/js');
-  assert.ok(manifest.repository.url.includes(/^repository = "https:\/\/([^"]+)"/m.exec(cargo)?.[1]));
   assert.equal(manifest.engines.node, '>=22');
+});
+
+/** @param {string} cargo the root Cargo.toml text */
+const cargoRepository = (cargo) => /^repository = "([^"]+)"/m.exec(cargo)?.[1];
+
+/**
+ * Lists the repository fields of a manifest that do not name the root Cargo.toml repository.
+ * @param {any} m the parsed package.json
+ * @param {string} repo the root Cargo.toml repository URL
+ * @returns {string[]} one message per wrong field; empty when all match
+ */
+const repositoryProblems = (m, repo) => {
+  const problems = [];
+  if (m.repository?.url !== `git+${repo}.git`) problems.push(`repository.url must be "git+${repo}.git"`);
+  if (typeof m.homepage !== 'string' || !m.homepage.startsWith(repo)) problems.push(`homepage must start with "${repo}"`);
+  if (typeof m.bugs?.url !== 'string' || !m.bugs.url.startsWith(repo)) problems.push(`bugs.url must start with "${repo}"`);
+  return problems;
+};
+
+test('package.json names the root Cargo.toml repository and has the page fields', async () => {
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargoRepository(cargo);
+  assert.equal(repo, 'https://github.com/ricemath/ricemath-combustion');
+  assert.deepEqual(repositoryProblems(manifest, repo), []);
+  assert.equal(manifest.repository.directory, 'wasm/js');
+  assert.equal(manifest.version, /^version = "([^"]+)"/m.exec(cargo)?.[1], 'version equals the root Cargo.toml version');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.includes('webassembly') && manifest.keywords.includes('wasm'), 'keywords has webassembly and wasm');
+});
+
+test('a manifest with the old repository URL fails and names the field', () => {
+  const repo = 'https://github.com/ricemath/ricemath-combustion';
+  const old = { ...manifest, repository: { ...manifest.repository, url: 'git+https://github.com/ricemath/ricemath-combustion-rust.git' } };
+  const problems = repositoryProblems(old, repo);
+  assert.ok(problems.some((p) => p.startsWith('repository.url')), `names repository.url: ${problems.join('; ')}`);
 });
 
 test('the packed tarball loads with load() and load(bytes)', async () => {
@@ -52,6 +85,13 @@ test('the packed tarball loads with load() and load(bytes)', async () => {
     const listed = packed[0].files.map((/** @type {{path: string}} */ f) => f.path).sort();
     assert.deepEqual(listed, [...files, 'package.json'].sort(), 'the tarball holds the "files" list only');
     const tarball = join(temp, packed[0].filename);
+    const extract = join(temp, 'extract');
+    await mkdir(extract);
+    run('tar', ['-xzf', tarball, '-C', extract], temp);
+    for (const f of listed) {
+      const bytes = await readFile(join(extract, 'package', f));
+      assert.equal(bytes.includes(Buffer.from('ricemath-combustion-rust')), false, `${f} does not name ricemath-combustion-rust`);
+    }
     const app = join(temp, 'app');
     run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', '--prefix', app, tarball], temp);
     const entry = join(app, 'node_modules/@ricemath/combustion/combustion.js');
