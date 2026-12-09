@@ -55,7 +55,7 @@ func TestEquilibriumRocketConstructors(t *testing.T) {
 
 type rangePart2[T Float] struct{ lo, hi T }
 
-func (s rangePart2[T]) TRange() (T, T)     { return s.lo, s.hi }
+func (s rangePart2[T]) TRange() (low, high T)     { return s.lo, s.hi }
 func (s rangePart2[T]) CpR(v T) (T, error) { return v, checkTemperature("t", v, s.lo, s.hi) }
 func (s rangePart2[T]) HRt(v T) (T, error) { return s.CpR(v) }
 func (s rangePart2[T]) SR(v T) (T, error)  { return s.CpR(v) }

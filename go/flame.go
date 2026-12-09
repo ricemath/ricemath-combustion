@@ -44,7 +44,8 @@ func flameSolve[T Float](s []Thermo[T], r []T, tr T, p []T, loss T, mode int) (T
 		e = cmp.Or(pe, e)
 		r, p = p, r
 	}
-	if e = cmp.Or(e, checkTemperature(choose(mode == 2, "t_flame", "t_reactants"), tr, lo, hi), pe, checkFinite("heat_loss_r", loss)); e != nil {
+	e = cmp.Or(e, checkTemperature(choose(mode == 2, "t_flame", "t_reactants"), tr, lo, hi), pe, checkFinite("heat_loss_r", loss))
+	if e != nil {
 		return 0, e
 	}
 	f := choose(mode == 1, MixtureUR[T], MixtureHR[T])

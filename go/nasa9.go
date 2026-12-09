@@ -37,7 +37,7 @@ func NewNasa9[T Float](bounds []T, coefficients [][9]T) (Nasa9[T], error) {
 }
 
 // TRange returns inclusive temperature bounds in K; it returns no error.
-func (s Nasa9[T]) TRange() (T, T) { return s.bounds[0], s.bounds[s.count] }
+func (s Nasa9[T]) TRange() (low, high T) { return s.bounds[0], s.bounds[s.count] }
 
 func (s Nasa9[T]) coefficients(t T) ([9]T, error) {
 	i := 0
