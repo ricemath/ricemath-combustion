@@ -1,0 +1,1 @@
+- Plan: drop unused JOB_HEADER, cut functions in check_npm_workflow.py to budget, fix ruff baseline pairs, run gate.
