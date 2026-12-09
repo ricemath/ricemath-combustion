@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/combustion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Combustion thermochemistry in WebAssembly: equilibrium, flame temperature, rocket performance. The caller supplies species data.",
   "type": "module",
   "main": "./combustion.js",

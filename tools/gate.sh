@@ -138,6 +138,10 @@ if re.search(r"^\s*id-token:\s*write", text, re.M) is None:
     fail("publish needs id-token: write")
 PYPUBLISH
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "wheels.yml: no Linux build has manylinux off (standard-library check with self-test)"
 python3 -I - <<'WHEELS_MANYLINUX'
 import pathlib
@@ -600,8 +604,8 @@ cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
   --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
 rm -rf python/pyrmathcombustion/_lib
-mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.0-cp311-abi3-*.whl')
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.0-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
+mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.1-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.1-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
