@@ -53,7 +53,7 @@ func nasa7[T Float](r []string) replayNasa7[T] {
 	c := strings.Split(r[5], "|")
 	return replayNasa7[T]{replayList[T](r[4]), replayList[T](c[0]), replayList[T](c[1])}
 }
-func (s replayNasa7[T]) TRange() (T, T) { return s.bounds[0], s.bounds[2] }
+func (s replayNasa7[T]) TRange() (low, high T) { return s.bounds[0], s.bounds[2] }
 func (s replayNasa7[T]) value(t T, kind int) (T, error) {
 	if err := checkTemperature("t", t, s.bounds[0], s.bounds[2]); err != nil {
 		return 0, err
@@ -74,7 +74,7 @@ func (s replayNasa7[T]) CpR(t T) (T, error) { return s.value(t, 0) }
 func (s replayNasa7[T]) HRt(t T) (T, error) { return s.value(t, 1) }
 func (s replayNasa7[T]) SR(t T) (T, error)  { return s.value(t, 2) }
 func (s replayNasa7[T]) GRt(t T) (T, error) { return s.value(t, 3) }
-func replaySpecies[T Float](names, elements []string) ([]Thermo[T], []T) {
+func replaySpecies[T Float](names, elements []string) (species []Thermo[T], matrix []T) {
 	sp, f := make([]Thermo[T], len(names)), make([]T, len(names)*len(elements))
 	for j, name := range names {
 		r := raw(name)

@@ -23,7 +23,8 @@ func MixtureSR[T Float](thermo []Thermo[T], n []T, t, pRatio T) (T, error) {
 
 func mixtureValue[T Float](thermo []Thermo[T], n []T, t, p T, kind int) (T, error) {
 	total, err := checkMoles("n", len(thermo), n)
-	if err = cmp.Or(err, checkPositive("t", t), checkPositive("p_ratio", choose(kind == 2, p, T(1)))); err != nil {
+	err = cmp.Or(err, checkPositive("t", t), checkPositive("p_ratio", choose(kind == 2, p, T(1))))
+	if err != nil {
 		return 0, err
 	}
 	lnP := ln(choose(kind == 2, p, T(1)))
@@ -45,7 +46,7 @@ func mixtureValue[T Float](thermo []Thermo[T], n []T, t, p T, kind int) (T, erro
 	return choose(kind == 1, t, T(1)) * acc, nil
 }
 
-func searchRange[T Float](thermo []Thermo[T]) (T, T, error) {
+func searchRange[T Float](thermo []Thermo[T]) (low, high T, err error) {
 	lo, hi, ok := commonRange(thermo)
 	if !ok {
 		return 0, 0, &NoSolutionError{"the temperature ranges of the species do not overlap"}

@@ -19,12 +19,16 @@ type Table struct {
 }
 
 // Read skips comment lines and rejects rows with the wrong field count.
-func Read(path string) (*Table, error) {
+func Read(path string) (result *Table, err error) {
 	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = file.Close() }()
+	defer func() {
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			result, err = nil, closeErr
+		}
+	}()
 	table := &Table{}
 	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {

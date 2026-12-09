@@ -30,7 +30,7 @@ func finiteCoefficients[T Float](name, reason string, a []T) error {
 }
 
 // TRange returns the inclusive temperature bounds in K; it returns no error.
-func (s Nasa7[T]) TRange() (T, T) { return s.tLow, s.tHigh }
+func (s Nasa7[T]) TRange() (low, high T) { return s.tLow, s.tHigh }
 
 func (s Nasa7[T]) coefficients(t T) ([7]T, error) {
 	return choose(t <= s.tMid, s.low, s.high), checkTemperature("t", t, s.tLow, s.tHigh)
