@@ -1493,3 +1493,818 @@ checks: 215
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
     Finished `release` profile [optimized] target(s) in 0.04s
 types check: 3 value exports and 41 functions named in combustion.d.ts
+wasm replay: 2196 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+INP001 File `python/ci/replay_installed.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/ci/replay_installed.py:1:1
+
+S607 Starting a process with a partial executable path
+  --> python/ci/replay_installed.py:30:13
+   |
+28 |           results = str(ROOT / "target/python/fixture_results.tsv")
+29 |           output = subprocess.run(
+30 | /             [
+31 | |                 "cargo",
+32 | |                 "run",
+33 | |                 "--locked",
+34 | |                 "--quiet",
+35 | |                 "-p",
+36 | |                 "ricemath-combustion-wasm",
+37 | |                 "--example",
+38 | |                 "fixture_results",
+39 | |             ],
+   | |_____________^
+40 |               cwd=ROOT,
+41 |               check=True,
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/ci/replay_installed.py:47:19
+   |
+45 |         env["RICEMATH_COMBUSTION_RESULTS"] = results
+46 |     probe = "import pyrmathcombustion as p; print(p.BACKEND); print(p.__file__)"
+47 |     probe_lines = subprocess.run(
+   |                   ^^^^^^^^^^^^^^
+48 |         [sys.executable, "-c", probe],
+49 |         cwd=work,
+   |
+
+E501 Line too long (101 > 100)
+  --> python/ci/replay_installed.py:61:101
+   |
+59 |         return 1
+60 |     if backend != "pyrmathcombustion._native_pyo3":
+61 |         sys.stdout.write(f"the installed wheel uses {backend}, not pyrmathcombustion._native_pyo3\n")
+   |                                                                                                     ^
+62 |         return 1
+63 |     sys.stdout.write(f"pyrmathcombustion loads from {found} and uses {backend}\n")
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/ci/replay_installed.py:65:12
+   |
+63 |     sys.stdout.write(f"pyrmathcombustion loads from {found} and uses {backend}\n")
+64 |     tests = [str(ROOT / "python/tests" / name) for name in ("test_replay.py", "test_pyo3_wheel.py")]
+65 |     return subprocess.run(
+   |            ^^^^^^^^^^^^^^
+66 |         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", *tests],
+67 |         cwd=work,
+   |
+
+INP001 File `python/examples/example.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/examples/example.py:1:1
+
+COM812 [*] Trailing comma missing
+  --> python/examples/example.py:24:82
+   |
+22 |     sys.stdout.write(
+23 |         f"error: code={error.status:d} kind={error.kind:d} name={error.kind_name} "
+24 |         f"position={error.position:d} field={error.name} reason={error.reason}\n"
+   |                                                                                  ^
+25 |     )
+   |
+help: Add trailing comma
+   |
+23 |         f"error: code={error.status:d} kind={error.kind:d} name={error.kind_name} "
+   -         f"position={error.position:d} field={error.name} reason={error.reason}\n"
+24 +         f"position={error.position:d} field={error.name} reason={error.reason}\n",
+25 |     )
+   |
+
+PYI026 [*] Use `typing.TypeAlias` for type alias, e.g., `V: TypeAlias = MutableSequence[float]`
+ --> python/pyrmathcombustion/_native_pyo3.pyi:5:1
+  |
+3 | from collections.abc import MutableSequence
+4 |
+5 | V = MutableSequence[float]
+  | ^
+6 | F = float
+  |
+help: Add `TypeAlias` annotation
+  |
+3 | from collections.abc import MutableSequence
+4 + from typing import TypeAlias
+5 |
+  - V = MutableSequence[float]
+6 + V: TypeAlias = MutableSequence[float]
+7 | F = float
+  |
+
+N818 Exception name `InvalidInput` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:18:7
+   |
+16 |         self, status: int, kind_name: str, name: str, reason: str, **present: float,
+17 |     ) -> None: ...
+18 | class InvalidInput(CombustionError, ValueError): ...
+   |       ^^^^^^^^^^^^
+19 | class OutOfRange(CombustionError, ValueError): ...
+20 | class NoSolution(CombustionError, ArithmeticError): ...
+   |
+
+N818 Exception name `OutOfRange` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:19:7
+   |
+17 |     ) -> None: ...
+18 | class InvalidInput(CombustionError, ValueError): ...
+19 | class OutOfRange(CombustionError, ValueError): ...
+   |       ^^^^^^^^^^
+20 | class NoSolution(CombustionError, ArithmeticError): ...
+21 | class NoConvergence(CombustionError, ArithmeticError): ...
+   |
+
+N818 Exception name `NoSolution` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:20:7
+   |
+18 | class InvalidInput(CombustionError, ValueError): ...
+19 | class OutOfRange(CombustionError, ValueError): ...
+20 | class NoSolution(CombustionError, ArithmeticError): ...
+   |       ^^^^^^^^^^
+21 | class NoConvergence(CombustionError, ArithmeticError): ...
+22 | class Singular(CombustionError, ArithmeticError): ...
+   |
+
+N818 Exception name `NoConvergence` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:21:7
+   |
+19 | class OutOfRange(CombustionError, ValueError): ...
+20 | class NoSolution(CombustionError, ArithmeticError): ...
+21 | class NoConvergence(CombustionError, ArithmeticError): ...
+   |       ^^^^^^^^^^^^^
+22 | class Singular(CombustionError, ArithmeticError): ...
+23 | class NullPointer(CombustionError, ValueError): ...
+   |
+
+N818 Exception name `Singular` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:22:7
+   |
+20 | class NoSolution(CombustionError, ArithmeticError): ...
+21 | class NoConvergence(CombustionError, ArithmeticError): ...
+22 | class Singular(CombustionError, ArithmeticError): ...
+   |       ^^^^^^^^
+23 | class NullPointer(CombustionError, ValueError): ...
+24 | class Panic(CombustionError, ArithmeticError): ...
+   |
+
+N818 Exception name `NullPointer` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:23:7
+   |
+21 | class NoConvergence(CombustionError, ArithmeticError): ...
+22 | class Singular(CombustionError, ArithmeticError): ...
+23 | class NullPointer(CombustionError, ValueError): ...
+   |       ^^^^^^^^^^^
+24 | class Panic(CombustionError, ArithmeticError): ...
+25 | class UnknownError(CombustionError, ArithmeticError): ...
+   |
+
+N818 Exception name `Panic` should be named with an Error suffix
+  --> python/pyrmathcombustion/_native_pyo3.pyi:24:7
+   |
+22 | class Singular(CombustionError, ArithmeticError): ...
+23 | class NullPointer(CombustionError, ValueError): ...
+24 | class Panic(CombustionError, ArithmeticError): ...
+   |       ^^^^^
+25 | class UnknownError(CombustionError, ArithmeticError): ...
+26 | ERRORS: dict[int, type[CombustionError]]
+   |
+
+INP001 File `python/tests/test_example.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_example.py:1:1
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:19:5
+   |
+17 |     _, block = following.split("```text\n", 1)
+18 |     text, _ = block.split("```", 1)
+19 |     assert text.strip()
+   |     ^^^^^^
+20 |     return text
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:35:5
+   |
+33 |         timeout=10,
+34 |     )
+35 |     assert result.stdout == expected
+   |     ^^^^^^
+36 |     assert not result.stderr
+37 |     assert expected == output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:36:5
+   |
+34 |     )
+35 |     assert result.stdout == expected
+36 |     assert not result.stderr
+   |     ^^^^^^
+37 |     assert expected == output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:37:5
+   |
+35 |     assert result.stdout == expected
+36 |     assert not result.stderr
+37 |     assert expected == output_block((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:44:9
+   |
+42 |     document = (ROOT / "docs/python.md").read_text()
+43 |     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+44 |         assert f"## {section}\n" in document
+   |         ^^^^^^
+45 |     table = [line.split("|") for line in document.splitlines() if line.startswith("| `")]
+46 |     names = {cells[1].strip().strip("`") for cells in table}
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:47:5
+   |
+45 |     table = [line.split("|") for line in document.splitlines() if line.startswith("| `")]
+46 |     names = {cells[1].strip().strip("`") for cells in table}
+47 |     assert set(vars(api)["__all__"]) <= names
+   |     ^^^^^^
+48 |     for cells in table:
+49 |         name = cells[1].strip().strip("`")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:51:13
+   |
+49 |         name = cells[1].strip().strip("`")
+50 |         if name in vars(api)["__all__"]:
+51 |             assert cells[2].strip() == f"`rm_combustion_{name}`"
+   |             ^^^^^^
+52 |             assert cells[3].strip()
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_example.py:52:13
+   |
+50 |         if name in vars(api)["__all__"]:
+51 |             assert cells[2].strip() == f"`rm_combustion_{name}`"
+52 |             assert cells[3].strip()
+   |             ^^^^^^
+
+INP001 File `python/tests/test_pyo3_errors.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pyo3_errors.py:1:1
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_pyo3_errors.py:52:14
+   |
+50 |     """Scenario: pyo3 package is outside the root workspace."""
+51 |     command = ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"]
+52 |     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
+   |              ^^^^^^^^^^^^^^
+53 |     metadata = json.loads(result.stdout)
+54 |     manifests = sorted(
+   |
+
+INP001 File `python/tests/test_pyo3_functions.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pyo3_functions.py:1:1
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> python/tests/test_pyo3_functions.py:27:13
+   |
+25 |   # Source modules of the crate that the continuation task still wraps; their names are the only
+26 |   # expected-missing names of the pyo3 module.
+27 |   REMAINING = """equilibrium_work_len mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy
+   |  _____________^
+28 | | temperature_from_entropy equilibrium_tp equilibrium_hp equilibrium_sp mixture_u_r
+29 | | flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss
+30 | | preheat_temperature_hp cj_detonation element_totals stoichiometric_ratio equivalence_ratio
+31 | | reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate
+32 | | reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen
+33 | | rocket_shifting""".split()
+   | |__________________________^
+34 |   EXPECTED_MISSING = {name + suffix for name in REMAINING for suffix in ("", "_f32")}
+35 |   WRAPPED = sorted(set(FUNCTIONS) - EXPECTED_MISSING)
+   |
+help: Replace with list literal
+   |
+26 | # expected-missing names of the pyo3 module.
+   - REMAINING = """equilibrium_work_len mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy
+   - temperature_from_entropy equilibrium_tp equilibrium_hp equilibrium_sp mixture_u_r
+   - flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss
+   - preheat_temperature_hp cj_detonation element_totals stoichiometric_ratio equivalence_ratio
+   - reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate
+   - reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen
+   - rocket_shifting""".split()
+27 + REMAINING = ["equilibrium_work_len", "mixture_cp_r", "mixture_h_r", "mixture_s_r", "temperature_from_enthalpy", "temperature_from_entropy", "equilibrium_tp", "equilibrium_hp", "equilibrium_sp", "mixture_u_r", "flame_temperature_hp", "flame_temperature_uv", "explosion_pressure_ratio", "flame_temperature_hp_loss", "preheat_temperature_hp", "cj_detonation", "element_totals", "stoichiometric_ratio", "equivalence_ratio", "reaction_h_r", "reaction_ln_kp", "reaction_s_r", "reaction_cp_r", "reaction_ln_kc", "arrhenius_rate", "reverse_rate_constant", "rate_of_progress", "frozen_gamma", "frozen_sound_speed", "rocket_frozen", "rocket_shifting"]
+28 | EXPECTED_MISSING = {name + suffix for name in REMAINING for suffix in ("", "_f32")}
+   |
+
+SIM300 [*] Yoda condition detected
+  --> python/tests/test_pyo3_functions.py:87:13
+   |
+85 | def test_public_names_and_signatures_match(module: ModuleType) -> None:
+86 |     """Scenario: public names and signatures match."""
+87 |     require(EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes")
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+88 |     for name in sorted(FUNCTIONS):
+89 |         present = callable(getattr(module, name, None))
+   |
+help: Rewrite as `set(FUNCTIONS) >= EXPECTED_MISSING`
+   |
+86 |     """Scenario: public names and signatures match."""
+   -     require(EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes")
+87 +     require(set(FUNCTIONS) >= EXPECTED_MISSING, "expected-missing names exist in ctypes")
+88 |     for name in sorted(FUNCTIONS):
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+   --> python/tests/test_pyo3_functions.py:165:23
+    |
+163 |             )
+164 |             raised += got[0] == "raise"
+165 |     require(raised >= 20, f"bad inputs raised {raised}")
+    |                       ^^
+
+COM812 [*] Trailing comma missing
+   --> python/tests/test_pyo3_functions.py:191:10
+    |
+189 |             "numpy strided",
+190 |             lambda v: np.array([y for x in v for y in (x, 0)], float)[::2],
+191 |         )
+    |          ^
+192 |     )
+193 |     return kinds
+    |
+help: Add trailing comma
+    |
+190 |             lambda v: np.array([y for x in v for y in (x, 0)], float)[::2],
+    -         )
+191 +         ),
+192 |     )
+    |
+
+INP001 File `python/tests/test_pyo3_wheel.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pyo3_wheel.py:1:1
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_pyo3_wheel.py:63:14
+   |
+61 | def test_fallback_to_the_ctypes_layer() -> None:
+62 |     """Scenario 'fallback to the ctypes layer': no `_native_pyo3`, the same public names."""
+63 |     output = subprocess.run(
+   |              ^^^^^^^^^^^^^^
+64 |         [sys.executable, "-c", FALLBACK],
+65 |         env=os.environ.copy(),
+   |
+
+INP001 File `python/tests/test_pypi_docs.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pypi_docs.py:1:1
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:38:5
+   |
+36 |     """Given a document, when read, then title and links are good and no work text occurs."""
+37 |     text = read(name)
+38 |     assert text.startswith("# ")
+   |     ^^^^^^
+39 |     for link in re.findall(r"\]\(([^)\s]+)\)", text):
+40 |         if not link.startswith(("https://", "#")):
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:41:13
+   |
+39 |     for link in re.findall(r"\]\(([^)\s]+)\)", text):
+40 |         if not link.startswith(("https://", "#")):
+41 |             assert (DOCS / link.split("#")[0]).is_file(), link
+   |             ^^^^^^
+42 |     for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
+43 |         assert banned not in text, banned
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:43:9
+   |
+41 |             assert (DOCS / link.split("#")[0]).is_file(), link
+42 |     for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
+43 |         assert banned not in text, banned
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:50:5
+   |
+48 |     text = read("python-install.md")
+49 |     gate = (PYTHON.parent / "tools/gate.sh").read_text(encoding="utf-8")
+50 |     assert "maturin build --release --offline --locked" in text
+   |     ^^^^^^
+51 |     assert "maturin build --quiet --release --offline --locked" in gate
+52 |     for part in (
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:51:5
+   |
+49 |     gate = (PYTHON.parent / "tools/gate.sh").read_text(encoding="utf-8")
+50 |     assert "maturin build --release --offline --locked" in text
+51 |     assert "maturin build --quiet --release --offline --locked" in gate
+   |     ^^^^^^
+52 |     for part in (
+53 |         "pip install pyrmathcombustion",
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:61:9
+   |
+59 |         "pip uninstall pyrmathcombustion",
+60 |     ):
+61 |         assert part in text, part
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:68:5
+   |
+66 |     workflow = (PYTHON.parent / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+67 |     found = re.search(r"^\s*os: \[([^\]]+)\]$", workflow, re.MULTILINE)
+68 |     assert found
+   |     ^^^^^^
+69 |     rows = [line for line in read("python-wheels.md").splitlines() if line.startswith("|")]
+70 |     for runner in found.group(1).split(", "):
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:71:9
+   |
+69 |     rows = [line for line in read("python-wheels.md").splitlines() if line.startswith("|")]
+70 |     for runner in found.group(1).split(", "):
+71 |         assert sum(f"`{runner}`" in row for row in rows) == 1, runner
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:80:9
+   |
+78 |     readme = (PYTHON / "README.md").read_text(encoding="utf-8")
+79 |     for key, name in zip(("Install", "Wheels", "Python notes"), NAMES, strict=True):
+80 |         assert urls[key] == f"{BASE}docs/{name}"
+   |         ^^^^^^
+81 |         assert urls[key] in readme
+82 |     assert urls["Changelog"] == f"{BASE}CHANGELOG.md"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:81:9
+   |
+79 |     for key, name in zip(("Install", "Wheels", "Python notes"), NAMES, strict=True):
+80 |         assert urls[key] == f"{BASE}docs/{name}"
+81 |         assert urls[key] in readme
+   |         ^^^^^^
+82 |     assert urls["Changelog"] == f"{BASE}CHANGELOG.md"
+83 |     assert all(url.startswith("https://") for url in urls.values())
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:82:5
+   |
+80 |         assert urls[key] == f"{BASE}docs/{name}"
+81 |         assert urls[key] in readme
+82 |     assert urls["Changelog"] == f"{BASE}CHANGELOG.md"
+   |     ^^^^^^
+83 |     assert all(url.startswith("https://") for url in urls.values())
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:83:5
+   |
+81 |         assert urls[key] in readme
+82 |     assert urls["Changelog"] == f"{BASE}CHANGELOG.md"
+83 |     assert all(url.startswith("https://") for url in urls.values())
+   |     ^^^^^^
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_pypi_docs.py:89:14
+   |
+87 | def test_python_block_runs(code: str) -> None:
+88 |     """Given a Python block, when it runs, then it ends without an error."""
+89 |     result = subprocess.run(  # Run only the document examples with this interpreter.
+   |              ^^^^^^^^^^^^^^
+90 |         [sys.executable, "-c", code],
+91 |         check=False,
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_pypi_docs.py:96:5
+   |
+94 |         timeout=10,
+95 |     )
+96 |     assert result.returncode == 0, result.stderr
+   |     ^^^^^^
+
+INP001 File `python/tests/test_readme.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_readme.py:1:1
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_readme.py:27:14
+   |
+25 |     code = blocks[first][1]
+26 |     expected = next(body for language, body in blocks[first + 1 :] if language == "text")
+27 |     result = subprocess.run(  # Execute only the readme example using this interpreter.
+   |              ^^^^^^^^^^^^^^
+28 |         [sys.executable, "-c", code],
+29 |         check=True,
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:34:5
+   |
+32 |         timeout=10,
+33 |     )
+34 |     assert expected.strip()
+   |     ^^^^^^
+35 |     assert result.stdout == expected
+36 |     assert not result.stderr
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:35:5
+   |
+33 |     )
+34 |     assert expected.strip()
+35 |     assert result.stdout == expected
+   |     ^^^^^^
+36 |     assert not result.stderr
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:36:5
+   |
+34 |     assert expected.strip()
+35 |     assert result.stdout == expected
+36 |     assert not result.stderr
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:41:5
+   |
+39 | def test_readme_sections() -> None:
+40 |     """Given the readme, when read, then the title and the required sections are in order."""
+41 |     assert README.splitlines()[0] == "# pyrmathcombustion"
+   |     ^^^^^^
+42 |     assert "pip install pyrmathcombustion" in README
+43 |     sections = [line[3:] for line in README.splitlines() if line.startswith("## ")]
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:42:5
+   |
+40 |     """Given the readme, when read, then the title and the required sections are in order."""
+41 |     assert README.splitlines()[0] == "# pyrmathcombustion"
+42 |     assert "pip install pyrmathcombustion" in README
+   |     ^^^^^^
+43 |     sections = [line[3:] for line in README.splitlines() if line.startswith("## ")]
+44 |     assert sections == [
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:44:5
+   |
+42 |     assert "pip install pyrmathcombustion" in README
+43 |     sections = [line[3:] for line in README.splitlines() if line.startswith("## ")]
+44 |     assert sections == [
+   |     ^^^^^^
+45 |         "Install",
+46 |         "Example",
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:53:5
+   |
+51 |         "Licence",
+52 |     ]
+53 |     assert "https://crates.io/crates/ricemath-combustion" in README
+   |     ^^^^^^
+54 |     assert "MIT OR Apache-2.0" in README
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:54:5
+   |
+52 |     ]
+53 |     assert "https://crates.io/crates/ricemath-combustion" in README
+54 |     assert "MIT OR Apache-2.0" in README
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:60:5
+   |
+58 |     """Given pyproject.toml, when read, then the readme is the file and the project URLs exist."""
+59 |     text = (PYTHON / "pyproject.toml").read_text(encoding="utf-8")
+60 |     assert re.search(r'^readme = "README\.md"$', text, re.MULTILINE)
+   |     ^^^^^^
+61 |     project = tomllib.loads(text)["project"]
+62 |     assert project["readme"] == "README.md"
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:62:5
+   |
+60 |     assert re.search(r'^readme = "README\.md"$', text, re.MULTILINE)
+61 |     project = tomllib.loads(text)["project"]
+62 |     assert project["readme"] == "README.md"
+   |     ^^^^^^
+63 |     assert len(project["description"]) <= DESCRIPTION_LIMIT
+64 |     urls = project["urls"]
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:63:5
+   |
+61 |     project = tomllib.loads(text)["project"]
+62 |     assert project["readme"] == "README.md"
+63 |     assert len(project["description"]) <= DESCRIPTION_LIMIT
+   |     ^^^^^^
+64 |     urls = project["urls"]
+65 |     assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:65:5
+   |
+63 |     assert len(project["description"]) <= DESCRIPTION_LIMIT
+64 |     urls = project["urls"]
+65 |     assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
+   |     ^^^^^^
+66 |     assert all(url.startswith("https://") for url in urls.values())
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:66:5
+   |
+64 |     urls = project["urls"]
+65 |     assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
+66 |     assert all(url.startswith("https://") for url in urls.values())
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:73:5
+   |
+71 |     links = re.findall(r"\]\(([^)\s]+)\)", README)
+72 |     links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
+73 |     assert links
+   |     ^^^^^^
+74 |     for link in links:
+75 |         assert link.startswith("https://"), link
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:75:9
+   |
+73 |     assert links
+74 |     for link in links:
+75 |         assert link.startswith("https://"), link
+   |         ^^^^^^
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:81:9
+   |
+79 |     """Given the readme, when searched, then no repository work text occurs."""
+80 |     for text in ("factory-progress", "dev-0", "owner", "path/to/"):
+81 |         assert text not in README, text
+   |         ^^^^^^
+
+INP001 File `python/tests/test_replay.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_replay.py:1:1
+
+INP001 File `python/tests/test_threads.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_threads.py:1:1
+
+COM812 [*] Trailing comma missing
+  --> python/tests/test_threads.py:48:98
+   |
+46 |         suffix = "32" if scalar == ct.c_float else "64"
+47 |         context_type = type(
+48 |             "Context", (ct.Structure,), {"_fields_": [("eval", ct.c_void_p), ("r", scalar * 17)]}
+   |                                                                                                  ^
+49 |         )
+50 |         context = context_type(
+   |
+help: Add trailing comma
+   |
+47 |         context_type = type(
+   -             "Context", (ct.Structure,), {"_fields_": [("eval", ct.c_void_p), ("r", scalar * 17)]}
+48 +             "Context", (ct.Structure,), {"_fields_": [("eval", ct.c_void_p), ("r", scalar * 17)]},
+49 |         )
+   |
+
+COM812 [*] Trailing comma missing
+  --> python/tests/test_threads.py:57:86
+   |
+55 |         contexts.append(context)
+56 |         return types["t"]._type_(
+57 |             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback
+   |                                                                                      ^
+58 |         )
+   |
+help: Add trailing comma
+   |
+56 |         return types["t"]._type_(
+   -             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback
+57 +             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback,
+58 |         )
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_threads.py:81:5
+   |
+79 |     configure_native_species(monkeypatch)
+80 |     records, end = replay.read_lines(replay.results_path())
+81 |     assert records
+   |     ^^^^^^
+82 |     assert len(records) == end
+83 |     # Check the adapter against the native records as well as comparing serial and threads.
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_threads.py:82:5
+   |
+80 |     records, end = replay.read_lines(replay.results_path())
+81 |     assert records
+82 |     assert len(records) == end
+   |     ^^^^^^
+83 |     # Check the adapter against the native records as well as comparing serial and threads.
+84 |     for record in records:
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_threads.py:85:9
+   |
+83 |     # Check the adapter against the native records as well as comparing serial and threads.
+84 |     for record in records:
+85 |         assert not replay.compare(record, oracle), record[:3]
+   |         ^^^^^^
+86 |     serial = [observe(record, oracle) for record in records]
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_threads.py:95:13
+   |
+93 |     with ThreadPoolExecutor(max_workers=8) as pool:
+94 |         for index, found in enumerate(pool.map(concurrent, records * 4)):
+95 |             assert found == serial[index % len(records)], records[index % len(records)][:3]
+   |             ^^^^^^
+96 |     assert monotonic() - started < 20
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_threads.py:96:5
+   |
+94 |         for index, found in enumerate(pool.map(concurrent, records * 4)):
+95 |             assert found == serial[index % len(records)], records[index % len(records)][:3]
+96 |     assert monotonic() - started < 20
+   |     ^^^^^^
+
+PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+  --> python/tests/test_threads.py:96:36
+   |
+94 |         for index, found in enumerate(pool.map(concurrent, records * 4)):
+95 |             assert found == serial[index % len(records)], records[index % len(records)][:3]
+96 |     assert monotonic() - started < 20
+   |                                    ^^
+
+Found 76 errors.
+[*] 7 fixable with `--fix`.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...............ss..sssssss..s.s......................
