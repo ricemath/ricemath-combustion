@@ -5,3 +5,4 @@
 - 2026-12-09T04:35:10Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-ec5bcf879ec34dfca78ea1053687ff43.md, tools/check_npm_workflow.py.
 - 2026-12-09T04:36:11Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-ec5bcf879ec34dfca78ea1053687ff43.md, tools/check_npm_workflow.py.
 - 2026-12-09T04:37:11Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-ec5bcf879ec34dfca78ea1053687ff43.md, tools/check_npm_workflow.py.
+- Done: check_npm_workflow.py cut to 2 functions, ruff clean; gate GREEN; actionlint not run (approval denied).
