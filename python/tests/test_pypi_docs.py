@@ -3,12 +3,11 @@
 
 import asyncio
 import re
-import sys
 import tomllib
 from pathlib import Path
 
 import pytest
-from test_readme import fenced_blocks
+from test_readme import fenced_blocks, run_python
 
 PYTHON = Path(__file__).resolve().parents[1]
 DOCS = PYTHON.parent / "docs"

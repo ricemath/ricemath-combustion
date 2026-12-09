@@ -16,6 +16,7 @@ from pathlib import Path
 import pyrmathcombustion as api
 import pytest
 from pyrmathcombustion._functions import FUNCTIONS
+from test_readme import run_python
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -36,25 +37,6 @@ def require(condition: object, label: str) -> None:
     """Fail the scenario with its label."""
     if not condition:
         pytest.fail(label)
-
-
-async def run_python(code: str) -> tuple[int | None, str, str]:
-    """Run code with this interpreter; return the exit code, stdout and stderr."""
-    process = await asyncio.create_subprocess_exec(
-        sys.executable,
-        "-c",
-        code,
-        cwd=ROOT,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    try:
-        out, err = await asyncio.wait_for(process.communicate(), timeout=50)
-    finally:
-        if process.returncode is None:
-            process.kill()
-            await process.wait()
-    return process.returncode, out.decode(), err.decode()
 
 
 def installed() -> Path:
@@ -79,7 +61,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Scenario 'fallback to the ctypes layer': no `_native_pyo3`, the same public names."""
-    returncode, stdout, stderr = asyncio.run(run_python(FALLBACK))
+    returncode, stdout, stderr = asyncio.run(run_python(FALLBACK, cwd=ROOT, wait_s=50))
     require(returncode == 0, stderr)
     output = stdout.splitlines()
     require(output == [CTYPES, repr([CTYPES]), "True"], f"fallback output {output}")
