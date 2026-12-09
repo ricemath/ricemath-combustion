@@ -3,7 +3,7 @@
 ## Status
 
 `perl/` is the unpublished `Math::RiceMath::Combustion` distribution, version
-0.1.0. It is not on CPAN. It contains no species database: callers supply species
+0.1.1. It is not on CPAN. It contains no species database: callers supply species
 callbacks and thermodynamic coefficients. Do not use the synthetic fixture
 species as data for real substances.
 

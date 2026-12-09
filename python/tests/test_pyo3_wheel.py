@@ -103,7 +103,7 @@ def test_pyproject_uses_maturin() -> None:
 def test_wheel_contents() -> None:
     """Scenario 'wheel contents', part 2: the pyo3 module and the ctypes layer files."""
     wheel = installed()
-    require(re.fullmatch(r"pyrmathcombustion-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name)
+    require(re.fullmatch(r"pyrmathcombustion-0\.1\.1-cp311-abi3-.+\.whl", wheel.name), wheel.name)
     names = zipfile.ZipFile(wheel).namelist()
     needed = [
         "pyrmathcombustion/__init__.py",

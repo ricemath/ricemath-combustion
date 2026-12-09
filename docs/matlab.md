@@ -29,7 +29,7 @@ pkg('load', 'ricemath-combustion');
 ricemath.combustion.version()
 ```
 
-Use installed packages in a fresh Octave session or remove checkout paths first. Uninstall with `pkg uninstall ricemath-combustion`. `build_pkg(out_dir, mex_file)` requires output outside the checkout; it stages `matlab/src`, generated namespace, MEX, DESCRIPTION, both licences and INDEX from `python3 -I tools/matlab/gen_mex.py --list`, then cleans staging. It returns `out_dir/ricemath-combustion-0.1.0.tar.gz`. Building needs Python 3; installation needs Octave >= 8.0.0.
+Use installed packages in a fresh Octave session or remove checkout paths first. Uninstall with `pkg uninstall ricemath-combustion`. `build_pkg(out_dir, mex_file)` requires output outside the checkout; it stages `matlab/src`, generated namespace, MEX, DESCRIPTION, both licences and INDEX from `python3 -I tools/matlab/gen_mex.py --list`, then cleans staging. It returns `out_dir/ricemath-combustion-0.1.1.tar.gz`. Building needs Python 3; installation needs Octave >= 8.0.0.
 
 ## Build with MATLAB
 
