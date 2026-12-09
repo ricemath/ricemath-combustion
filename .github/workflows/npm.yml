@@ -41,7 +41,7 @@ jobs:
           cargo run --locked --quiet -p ricemath-combustion-wasm --example fixture_results > fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/combustion.wasm fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
-      - name: dry run of the npm publish (manual run only)
+      - name: dry run of the package (manual run only)
         if: github.event_name == 'workflow_dispatch'
         run: npm publish --dry-run --access public
         working-directory: wasm/js
