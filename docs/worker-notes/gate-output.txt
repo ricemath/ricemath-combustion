@@ -2709,3 +2709,15 @@ ok 38 - Given tables, when parsed, then comments and none work
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/excel-xll/tests/harness.c.
 159497 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/excel-xll/tests/docs.c.
+240405 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/target/xll/wine'
+COMBUSTION.EQUILIBRIUM_WORK_LEN(1,1) = 8
+COMBUSTION.ARRHENIUS_RATE(2,0,0,300) = 2
+COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) = 1.6875
+COMBUSTION.AREA_RATIO_FROM_MACH(1,2) = #NUM!
+XLL replay: 1105 f64 rows, 2196 total lines, 0 unregistered, 0 differences
+XLL: 40 registrations, 40 UDFs, 0 failures
+
+GATE GREEN
