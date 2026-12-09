@@ -2248,4 +2248,29 @@ Found 71 errors.
 ........................................................................ [ 91%]
 ........................................................................ [ 94%]
 ........................................................................ [ 97%]
-...............ss..sssssss..s.s......................
+...............ss..sssssss..s.s.......................                   [100%]
+2275 passed, 11 skipped in 26.91s
+
+== Python: pyo3 module pyrmathcombustion._native_pyo3 (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/pyo3/debug/build/pyrmathcombustion-pyo3/46f5cea539aa06b3/out/_native_pyo3-46f5cea539aa06b3)
+
+running 2 tests
+test call::tests::positions_match_the_c_library ... ok
+test errors::tests::status_to_class_matches_ctypes_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathcombustion-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 8.84s
+............                                                             [100%]
+12 passed in 10.43s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
