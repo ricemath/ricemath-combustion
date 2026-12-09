@@ -5,9 +5,9 @@ The scenarios of `features/pyo3_wheel.feature`. The tests of the installed wheel
 step of `tools/gate.sh` (`RICEMATH_COMBUSTION_WHEEL` names the wheel); elsewhere they skip.
 """
 
+import asyncio
 import os
 import re
-import subprocess
 import sys
 import tomllib
 import zipfile
@@ -16,6 +16,7 @@ from pathlib import Path
 import pyrmathcombustion as api
 import pytest
 from pyrmathcombustion._functions import FUNCTIONS
+from test_readme import run_python
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -60,15 +61,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Scenario 'fallback to the ctypes layer': no `_native_pyo3`, the same public names."""
-    output = subprocess.run(
-        [sys.executable, "-c", FALLBACK],
-        env=os.environ.copy(),
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=50,
-    ).stdout.splitlines()
+    returncode, stdout, stderr = asyncio.run(run_python(FALLBACK, cwd=ROOT, wait_s=50))
+    require(returncode == 0, stderr)
+    output = stdout.splitlines()
     require(output == [CTYPES, repr([CTYPES]), "True"], f"fallback output {output}")
 
 
