@@ -18,43 +18,46 @@ import pathlib
 import re
 import sys
 
-JOB_HEADER = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)")
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
 DEFAULT_FILE = ".github/workflows/npm.yml"
 
 
-def job_errors(name: str, base: int, block: str) -> list[str]:
-    """Return the publish rule failures in one job block; base is the block's line offset."""
-    errors: list[str] = []
-    for number, line in enumerate(block.splitlines(), start=base + 1):
-        if "npm publish" in line and "--dry-run" not in line:
-            if not re.search(r"^\s*if:.*github\.ref_type == 'tag'", block, re.MULTILINE):
-                errors.append(
-                    f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
-                    "(the job needs if: github.ref_type == 'tag')"
-                )
-            if not re.search(r"^\s*environment:\s*npm\s*$", block, re.MULTILINE):
-                errors.append(f"{name}:{number}: the publish has no environment: npm")
-    return errors
-
-
 def check_text(name: str, text: str) -> list[str]:
     """Return one 'file:line: rule' string per broken rule in one workflow file."""
     errors: list[str] = []
-    # Each job starts at a two-space key; the split keeps the header with its job.
     base = 0
+    # Each job starts at a two-space key; the split keeps the header with its job.
     for block in re.split(r"(?m)^(?=  [A-Za-z0-9_-]+:\s*$)", text):
-        errors += job_errors(name, base, block)
+        gated = re.search(r"^\s*if:.*github\.ref_type == 'tag'", block, re.MULTILINE)
+        has_env = re.search(r"^\s*environment:\s*npm\s*$", block, re.MULTILINE)
+        for number, line in enumerate(block.splitlines(), start=base + 1):
+            if "npm publish" in line and "--dry-run" not in line:
+                if not gated:
+                    errors.append(
+                        f"{name}:{number}: npm publish without --dry-run can run on "
+                        "workflow_dispatch (the job needs if: github.ref_type == 'tag')"
+                    )
+                if not has_env:
+                    errors.append(f"{name}:{number}: the publish has no environment: npm")
         base += block.count("\n")
     for number, line in enumerate(text.splitlines(), start=1):
         match = USES.match(line)
         if match and not FULL_SHA.fullmatch(match.group(1).split("@", 1)[-1]):
             errors.append(f"{name}:{number}: action is not pinned by a 40-character sha")
     checks = (
-        (re.search(r"(?m)^\s*tags:.*npm-v\*", text), "the tag trigger is not npm-v* (tags: npm-v*)"),
-        (re.search(r"npm publish --dry-run", text), "no npm publish --dry-run step for a manual run"),
-        ("package.json" in text and "npm-v${" in text, "the tag/version check against wasm/js/package.json is missing"),
+        (
+            re.search(r"(?m)^\s*tags:.*npm-v\*", text),
+            "the tag trigger is not npm-v* (tags: npm-v*)",
+        ),
+        (
+            re.search(r"npm publish --dry-run", text),
+            "no npm publish --dry-run step for a manual run",
+        ),
+        (
+            "package.json" in text and "npm-v${" in text,
+            "the tag/version check against wasm/js/package.json is missing",
+        ),
     )
     for ok, message in checks:
         if not ok:
