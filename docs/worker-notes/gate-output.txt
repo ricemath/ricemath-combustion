@@ -2345,3 +2345,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-combustion v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathcombustion-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116474-60a235614b384238b885c66a4f9e0b9d/demand-0100785d54884d98bec4c7ff692b8aaf-20261208-192855/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 23.10s
+............                                                             [100%]
+12 passed in 10.48s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
