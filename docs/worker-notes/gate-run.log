@@ -2316,3 +2316,32 @@ perl/t/lib/Replay.pm source OK
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+/tmp/skybuild-worker-demand-9ab823ccb2b94718b3ef7a4e7bbe7230/uWfxxN3TvV:1: lint exception needs a named policy and -- reason
+/tmp/skybuild-worker-demand-9ab823ccb2b94718b3ef7a4e7bbe7230/8sNlhTm3en:1: lint exception needs a named policy and -- reason
+/tmp/skybuild-worker-demand-9ab823ccb2b94718b3ef7a4e7bbe7230/b316Fp9yV0:1: lint exception needs a named policy and -- reason
+perl/t/00-dist.t .... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+perl/t/02-part2.t ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+perl/t/03-part3.t ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+perl/t/10-replay.t .. ok
+-e syntax OK
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=1164,  5 wallclock secs ( 0.17 usr  0.03 sys +  4.94 cusr  0.83 csys =  5.97 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 41 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4497 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
