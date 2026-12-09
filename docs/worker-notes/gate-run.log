@@ -1,0 +1,759 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++
+ok 1 - missing tool c++
+  ---
+  duration_ms: 26.551403
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 2 - missing tool cargo
+  ---
+  duration_ms: 13.84835
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 3 - missing tool cc
+  ---
+  duration_ms: 14.585109
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 4 - missing tool clang-tidy
+  ---
+  duration_ms: 17.093801
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 5 - missing tool cppcheck
+  ---
+  duration_ms: 11.845086
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 6 - missing tool g++
+  ---
+  duration_ms: 14.418325
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 7 - missing tool gcc
+  ---
+  duration_ms: 12.904509
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 8 - missing tool go
+  ---
+  duration_ms: 13.360051
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 9 - missing tool gofumpt
+  ---
+  duration_ms: 17.015769
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 10 - missing tool goimports
+  ---
+  duration_ms: 14.221985
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 11 - missing tool golangci-lint
+  ---
+  duration_ms: 13.911175
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 12 - missing tool mh_lint
+  ---
+  duration_ms: 14.591844
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 13 - missing tool mh_metric
+  ---
+  duration_ms: 16.556309
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 14 - missing tool mh_style
+  ---
+  duration_ms: 12.931956
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 15 - missing tool mkoctfile
+  ---
+  duration_ms: 12.115314
+  type: 'test'
+  ...
+# Subtest: missing tool nm
+ok 16 - missing tool nm
+  ---
+  duration_ms: 15.075263
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 17 - missing tool node
+  ---
+  duration_ms: 15.730663
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 18 - missing tool octave
+  ---
+  duration_ms: 16.041799
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 19 - missing tool perl
+  ---
+  duration_ms: 14.306918
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 20 - missing tool perlcritic
+  ---
+  duration_ms: 17.19199
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 21 - missing tool perltidy
+  ---
+  duration_ms: 11.928233
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 22 - missing tool prove
+  ---
+  duration_ms: 10.399473
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 23 - missing tool python3
+  ---
+  duration_ms: 13.38337
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 24 - missing tool ruff
+  ---
+  duration_ms: 11.539209
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 25 - missing tool rustup
+  ---
+  duration_ms: 15.577279
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 26 - missing tool staticcheck
+  ---
+  duration_ms: 15.26626
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 27 - missing tool tsc
+  ---
+  duration_ms: 12.347215
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 28 - missing tool wine
+  ---
+  duration_ms: 13.297329
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 29 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 15.500327
+  type: 'test'
+  ...
+# Subtest: missing tool eslint
+ok 30 - missing tool eslint
+  ---
+  duration_ms: 16.041161
+  type: 'test'
+  ...
+# Subtest: missing tool prettier
+ok 31 - missing tool prettier
+  ---
+  duration_ms: 16.860157
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf
+ok 32 - missing target thumbv7em-none-eabihf
+  ---
+  duration_ms: 14.997372
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown
+ok 33 - missing target wasm32-unknown-unknown
+  ---
+  duration_ms: 19.636573
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu
+ok 34 - missing target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 19.932404
+  type: 'test'
+  ...
+# Subtest: rustup failure
+ok 35 - rustup failure
+  ---
+  duration_ms: 13.03331
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 36 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 22.693009
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 37 - missing Perl module Test2::V0
+  ---
+  duration_ms: 29.261511
+  type: 'test'
+  ...
+# Subtest: missing Python module pytest
+ok 38 - missing Python module pytest
+  ---
+  duration_ms: 34.790562
+  type: 'test'
+  ...
+# Subtest: missing rustfmt
+ok 39 - missing rustfmt
+  ---
+  duration_ms: 35.849117
+  type: 'test'
+  ...
+# Subtest: missing clippy
+ok 40 - missing clippy
+  ---
+  duration_ms: 36.90613
+  type: 'test'
+  ...
+# Subtest: missing Office.js package @types/node
+ok 41 - missing Office.js package @types/node
+  ---
+  duration_ms: 34.848948
+  type: 'test'
+  ...
+# Subtest: missing Office.js package typescript-eslint
+ok 42 - missing Office.js package typescript-eslint
+  ---
+  duration_ms: 29.377648
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the build
+ok 43 - complete prerequisites reach the build
+  ---
+  duration_ms: 72.365595
+  type: 'test'
+  ...
+# Subtest: prerequisite lists match the gate
+ok 44 - prerequisite lists match the gate
+  ---
+  duration_ms: 1.641455
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 45 - unpinned action
+  ---
+  duration_ms: 109.085109
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 46 - pinned action
+  ---
+  duration_ms: 109.659913
+  type: 'test'
+  ...
+# Subtest: pinned action subpath
+ok 47 - pinned action subpath
+  ---
+  duration_ms: 154.099489
+  type: 'test'
+  ...
+# Subtest: short hash
+ok 48 - short hash
+  ---
+  duration_ms: 111.986326
+  type: 'test'
+  ...
+# Subtest: missing tag comment
+ok 49 - missing tag comment
+  ---
+  duration_ms: 102.960371
+  type: 'test'
+  ...
+# Subtest: no workflows
+ok 50 - no workflows
+  ---
+  duration_ms: 105.109737
+  type: 'test'
+  ...
+# Subtest: only repository-file skips remain
+ok 51 - only repository-file skips remain
+  ---
+  duration_ms: 1.458064
+  type: 'test'
+  ...
+# Subtest: Go lint serializes competing runners
+ok 52 - Go lint serializes competing runners
+  ---
+  duration_ms: 10.674347
+  type: 'test'
+  ...
+# Subtest: release files pass with blank owner fields
+ok 53 - release files pass with blank owner fields
+  ---
+  duration_ms: 50.265777
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled orcid
+ok 54 - CITATION.cff rejects filled orcid
+  ---
+  duration_ms: 46.535517
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled doi
+ok 55 - CITATION.cff rejects filled doi
+  ---
+  duration_ms: 52.065811
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled date-released
+ok 56 - CITATION.cff rejects filled date-released
+  ---
+  duration_ms: 47.217821
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects doi
+ok 57 - .zenodo.json rejects doi
+  ---
+  duration_ms: 53.590392
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects publication_date
+ok 58 - .zenodo.json rejects publication_date
+  ---
+  duration_ms: 52.05145
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects creator orcid
+ok 59 - .zenodo.json rejects creator orcid
+  ---
+  duration_ms: 48.511884
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects second creator orcid
+ok 60 - .zenodo.json rejects second creator orcid
+  ---
+  duration_ms: 53.133695
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects title mismatch
+ok 61 - .zenodo.json rejects title mismatch
+  ---
+  duration_ms: 67.749988
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects license mismatch
+ok 62 - .zenodo.json rejects license mismatch
+  ---
+  duration_ms: 50.800584
+  type: 'test'
+  ...
+# Subtest: CITATION.cff accepts explicitly empty owner fields
+ok 63 - CITATION.cff accepts explicitly empty owner fields
+  ---
+  duration_ms: 51.233396
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the gate on push and pull request
+ok 64 - CI runs setup, prerequisite tests and the gate on push and pull request
+  ---
+  duration_ms: 50.001042
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect cff-version
+ok 65 - CITATION.cff rejects incorrect cff-version
+  ---
+  duration_ms: 69.832059
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect title
+ok 66 - CITATION.cff rejects incorrect title
+  ---
+  duration_ms: 50.373096
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect license
+ok 67 - CITATION.cff rejects incorrect license
+  ---
+  duration_ms: 64.314184
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects invalid JSON
+ok 68 - .zenodo.json rejects invalid JSON
+  ---
+  duration_ms: 45.528051
+  type: 'test'
+  ...
+# Subtest: CI setup has valid shell syntax and installs every prerequisite
+ok 69 - CI setup has valid shell syntax and installs every prerequisite
+  ---
+  duration_ms: 7.55942
+  type: 'test'
+  ...
+# Subtest: crates.io package step passes the file list of this repository
+ok 70 - crates.io package step passes the file list of this repository
+  ---
+  duration_ms: 146.014016
+  type: 'test'
+  ...
+# Subtest: crates.io package step rejects an extra path and names it
+ok 71 - crates.io package step rejects an extra path and names it
+  ---
+  duration_ms: 100.988492
+  type: 'test'
+  ...
+# Subtest: crates.io package step rejects a list without LICENSE-MIT
+ok 72 - crates.io package step rejects a list without LICENSE-MIT
+  ---
+  duration_ms: 106.045773
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails when cargo fails
+ok 73 - crates.io package step fails when cargo fails
+  ---
+  duration_ms: 58.070738
+  type: 'test'
+  ...
+# Subtest: release workflow publishes by trusted publishing from a version tag only
+ok 74 - release workflow publishes by trusted publishing from a version tag only
+  ---
+  duration_ms: 46.272511
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3068.030423
+
+== workflow actions are pinned by full commit hash
+
+== workflows: no retired macOS runner (macos-13 or macos-14)
+
+== wheels.yml: publish job on py-v tags only, pinned actions, id-token only in publish
+
+== workflow action pins: no old publish pin, sha refs are 40 lowercase hex (standard library, self-test first)
+check_action_pins self-test ok: bad pin, short sha, correct file
+check_action_pins: 4 workflow files, all action pins ok
+
+== npm.yml: publish on npm-v tags only from environment npm, manual run is a dry run (standard library, self-test first)
+check_npm_workflow self-test: ok
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== wheels.yml: no Linux build has manylinux off (standard-library check with self-test)
+
+== wheels.yml: no step has a mapping or list under with: (GitHub refuses the file; self-test)
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 123 files, archive 300185 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 16 specs (16 implemented), 42 items, all consistent
+
+== public function rustdoc sections
+check_fn_docs: public function sections present (19 source files)
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s
+checks: 215
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-combustion/eee2da67eb3f7047/out/ricemath_combustion-eee2da67eb3f7047)
+
+running 29 tests
+test equilibrium_hs::tests::endpoint_walk_halves_distance_in_both_directions ... ok
+test equilibrium_hs::tests::midpoint_zero_stops_after_one_evaluation ... ok
+test equilibrium_tp::tests::full_step_and_total_limit_boundaries ... ok
+test equilibrium_hs::tests::refined_root_and_sign_change_in_both_directions ... ok
+test equilibrium_tp::tests::trace_growth_is_limited_but_decline_is_full ... ok
+test error::tests::checks ... ok
+test equilibrium_hs::tests::refinement_stops_strictly_below_relative_limit ... ok
+test equilibrium_tp::tests::trace_at_threshold_uses_weighted_convergence_size ... ok
+test equilibrium_hs::tests::refinement_keeps_same_sign_point_before_root ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test linalg::tests::pivoting_and_errors ... ok
+test mixture::tests::mixing_term_and_inverse ... ok
+test nasa7::tests::interval_choice_and_checks ... ok
+test nasa7::tests::g_is_h_minus_s ... ok
+test nasa7::tests::new_checks_in_order ... ok
+test options::tests::defaults_and_checks ... ok
+test outcome::tests::constructors ... ok
+test rocket_frozen::tests::quadratic_maximum_and_error ... ok
+test rocket_frozen::tests::search_contracts_for_increasing_and_decreasing_flux ... ok
+test solver::tests::bracket_width_uses_larger_endpoint_magnitude ... ok
+test solver::tests::finds_roots_and_reports_no_bracket ... ok
+test solver::tests::nonfinite_endpoint_is_rejected_before_iteration ... ok
+test solver::tests::secant_root_is_used_in_either_bracket_order ... ok
+test system::tests::checks_in_order ... ok
+test tests::version_is_set ... ok
+test thermo::tests::equal_bounds_keep_the_first_species_bound ... ok
+test thermo::tests::intersection_selects_inner_bounds_and_rejects_touching_ranges ... ok
+test error::tests::errors_display ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cjdetonation.rs (target/debug/build/ricemath-combustion/dfbe96dff825d543/out/cjdetonation-dfbe96dff825d543)
+
+running 4 tests
+test input_checks_in_order ... ok
+test zero_heat_and_monotone_in_heat ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-combustion/6fb4d832bb619a01/out/doc_examples-6fb4d832bb619a01)
+
+running 12 tests
+test adiabatic_flame_temperature_block_1 ... ok
+test gas_phase_chemical_equilibrium_block_1 ... ok
+test mixture_properties_and_temperature_block_1 ... ok
+test metadata_search_fields_meet_limits ... ok
+test nasa_species_polynomials_block_1 ... ok
+test reaction_enthalpy_and_stoichiometry_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test ideal_rocket_performance_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_every_root_function ... ok
+test readme_sections_and_rust_blocks_match ... ok
+test guide_pages_have_sections_and_matching_examples ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/equilibrium_hs.rs (target/debug/build/ricemath-combustion/847a863359b5afa3/out/equilibrium_hs-847a863359b5afa3)
+
+running 5 tests
+test route_p ... ok
+test cold_frozen_products_hp_f32 ... ok
+test replay_f64 ... ok
+test xyz_air_sp_f32 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.80s
+
+     Running tests/equilibrium_identities.rs (target/debug/build/ricemath-combustion/db923026807f3b1d/out/equilibrium_identities-db923026807f3b1d)
+
+running 2 tests
+test flame_temperature_matches_equilibrium_at_reactant_enthalpy ... ok
+test equilibrium_rows_satisfy_mass_action_and_gibbs_minimum ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/equilibrium_tp.rs (target/debug/build/ricemath-combustion/38b2e7a69198c60c/out/equilibrium_tp-38b2e7a69198c60c)
+
+running 4 tests
+test finishing_iteration_counts_toward_limit ... ok
+test balance_starts_and_species_order ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/flame.rs (target/debug/build/ricemath-combustion/c44e04e9ead26c6c/out/flame-c44e04e9ead26c6c)
+
+running 5 tests
+test internal_energy_operation_order ... ok
+test validation_order_and_search_boundaries ... ok
+test energy_conservation_and_hotter_flames ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/flameloss.rs (target/debug/build/ricemath-combustion/c7aa034462b2f466/out/flameloss-c7aa034462b2f466)
+
+running 3 tests
+test validation_and_boundaries ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-combustion/0d975bd4ec6e2285/out/fn_docs-0d975bd4ec6e2285)
+
+running 3 tests
+test crate_and_gate_keep_documentation_checks ... ok
+test missing_sections_fail_with_location_and_fenced_headings_do_not_count ... ok
+test result_returns_and_documented_methods_require_the_correct_sections ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/kinetics.rs (target/debug/build/ricemath-combustion/86eb6d89ec06e6bc/out/kinetics-86eb6d89ec06e6bc)
+
+running 2 tests
+test route_p_identities ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/linalg.rs (target/debug/build/ricemath-combustion/5517df3f4cdac7f4/out/linalg-5517df3f4cdac7f4)
+
+running 3 tests
+test residual_and_row_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-combustion/c295ea201dd473ab/out/lint_standard-c295ea201dd473ab)
+
+running 5 tests
+test ruff_process_failure_cannot_pass_as_an_empty_baseline ... ok
+test lint_names_with_digits_count_toward_the_baseline ... ok
+test exception_markers_cover_bindings_and_skip_build_directories ... ok
+test conditional_expectations_require_reasons_and_count_each_lint ... ok
+test fixed_configuration_and_required_mutation_checks_pass ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/mixture.rs (target/debug/build/ricemath-combustion/0f36ab2304584b4f/out/mixture-0f36ab2304584b4f)
+
+running 4 tests
+test pressure_and_zero_moles ... ok
+test scaling_and_round_trips ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_1_equilibrium_hs.rs (target/debug/build/ricemath-combustion/ac396e43cd35c7a7/out/mutants_1_equilibrium_hs-ac396e43cd35c7a7)
+
+running 3 tests
+test workspace_validation_precedes_species_evaluation ... ok
+test relaxed_retry_keeps_caller_tolerance ... ok
+test exact_enthalpy_with_extra_workspace_and_tolerance_floor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_equilibrium_tp_thermo.rs (target/debug/build/ricemath-combustion/4049f215b29737ac/out/mutants_2_equilibrium_tp_thermo-4049f215b29737ac)
+
+running 3 tests
+test nan_flags_reject_finite_values_and_infinities ... ok
+test mach_search_requires_a_strict_bracket_at_its_limit ... ok
+test unity_chamber_exit_pressure_has_the_input_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_reaction_equilibrium_hs.rs (target/debug/build/ricemath-combustion/7bdfd6a38420fee1/out/mutants_3_reaction_equilibrium_hs-7bdfd6a38420fee1)
+
+running 2 tests
+test rate_of_progress_guards_kf_and_kr ... ok
+test reverse_rate_constant_guards_kf ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_rocket_gamma_rocket_shifting.rs (target/debug/build/ricemath-combustion/71232f5a9633d526/out/mutants_4_rocket_gamma_rocket_shifting-71232f5a9633d526)
+
+running 1 test
+test longer_work_slice_is_accepted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+     Running tests/mutants_5_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/ed7772340ee6337e/out/mutants_5_equilibrium_hs_equilibrium_tp-ed7772340ee6337e)
+
+running 4 tests
+test narrowing_preserves_boundary_bits ... ok
+test narrowing_payloads_and_overflow_have_exact_encodings ... ok
+test damped_total_correction_requires_another_iteration ... ok
+test zero_stoichiometry_leaves_both_rates_unchanged ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_rocket_frozen_rocket_gamma.rs (target/debug/build/ricemath-combustion/449b374819123b53/out/mutants_6_rocket_frozen_rocket_gamma-449b374819123b53)
+
+running 2 tests
+test mach_from_area_ratio_unit_ratio_is_sonic ... ok
+test mach_from_area_ratio_inverts_on_both_branches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/aa547b9f75b53479/out/mutants_7_equilibrium_hs_equilibrium_tp-aa547b9f75b53479)
+
+running 2 tests
+test conversion_keeps_the_sign_of_nan_and_infinity ... ok
+test conversion_matches_the_exact_rounding_at_the_subnormal_and_normal_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/af7bcd03ea6400e8/out/mutants_8_equilibrium_hs_equilibrium_tp-af7bcd03ea6400e8)
+
+running 2 tests
+test only_zero_coefficients_give_kf_minus_kr ... ok
+test zero_coefficient_species_does_not_change_the_rate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_float.rs (target/debug/build/ricemath-combustion/fe58190690d5b4f4/out/mutants_9_float-fe58190690d5b4f4)
+
+running 3 tests
+test exponent_at_the_normal_boundary_rounds_to_nearest_even ... ok
+test full_payload_nan_and_infinities_keep_their_bits ... ok
+test negative_values_at_the_overflow_edge_keep_the_sign ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nasa7.rs (target/debug/build/ricemath-combustion/b71ce88c880f1860/out/nasa7-b71ce88c880f1860)
+
+running 4 tests
+test derivatives_and_continuity ... ok
+test f32_agrees_with_f64 ... ok
