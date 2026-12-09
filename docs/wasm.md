@@ -6,6 +6,14 @@
 | 2 | JavaScript wrapper | done |
 | 3 | Types check and fixture replay in the gate | done |
 | 4 | Wrapper guide and calculator example | done |
+## Install from npm
+
+```sh
+npm install @ricemath/combustion
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/combustion
+
 ## Build
 
 From the repository root, build the private module without wasm-bindgen or npm
