@@ -2345,3 +2345,278 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 41 file(s) 
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_combustion_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 33 column 5
+
+replayed 813 of 2196 lines, 0 differences, 28 functions skipped
+missing public records: element_totals, equilibrium_hp, equilibrium_sp, equilibrium_tp, equivalence_ratio, explosion_pressure_ratio, flame_temperature_hp, flame_temperature_hp_loss, flame_temperature_uv, frozen_gamma, frozen_sound_speed, mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r, preheat_temperature_hp, rate_of_progress, reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r, rocket_frozen, rocket_shifting, solve_dense, stoichiometric_ratio, temperature_from_enthalpy, temperature_from_entropy
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then 40 functions match and drift names the function
+ok 1 - Given JSDoc, when generated and checked, then 40 functions match and drift names the function
+  ---
+  duration_ms: 340.501294
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when validated, then namespace, resources and XML are checked
+ok 2 - Given the manifest, when validated, then namespace, resources and XML are checked
+  ---
+  duration_ms: 548.263638
+  type: 'test'
+  ...
+# Subtest: Given registration, when compared with metadata, then every id has its function
+ok 3 - Given registration, when compared with metadata, then every id has its function
+  ---
+  duration_ms: 3.589903
+  type: 'test'
+  ...
+# Subtest: Given Office and wasm, when ready, then loading precedes all associations and errors map
+ok 4 - Given Office and wasm, when ready, then loading precedes all associations and errors map
+  ---
+  duration_ms: 86.36679
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when built, then all runtime files retain their layout
+ok 5 - Given the manifest, when built, then all runtime files retain their layout
+  ---
+  duration_ms: 1843.361165
+  type: 'test'
+  ...
+# Subtest: Given no engine, when engine is read, then it throws
+ok 6 - Given no engine, when engine is read, then it throws
+  ---
+  duration_ms: 3.256572
+  type: 'test'
+  ...
+# Subtest: Given valid ranges, when dispatched, then all four results equal f64 bit for bit
+ok 7 - Given valid ranges, when dispatched, then all four results equal f64 bit for bit
+  ---
+  duration_ms: 9.670886
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when called, then NUM names the input
+ok 8 - Given invalid input, when called, then NUM names the input
+  ---
+  duration_ms: 3.330558
+  type: 'test'
+  ...
+# Subtest: Given an error factory, when mapped, then codes and diagnostics survive
+ok 9 - Given an error factory, when mapped, then codes and diagnostics survive
+  ---
+  duration_ms: 0.758203
+  type: 'test'
+  ...
+# Subtest: Given two elements, when ranges are flattened, then formula order and moles match
+ok 10 - Given two elements, when ranges are flattened, then formula order and moles match
+  ---
+  duration_ms: 1.058729
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then sections and all function ids are present
+ok 11 - Given the document, when checked, then sections and all function ids are present
+  ---
+  duration_ms: 7.660259
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 12 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 2.352254
+  type: 'test'
+  ...
+# Subtest: Given wasm, when the example runs, then its output equals the document
+ok 13 - Given wasm, when the example runs, then its output equals the document
+  ---
+  duration_ms: 199.555344
+  type: 'test'
+  ...
+# Subtest: Given one changed document output line, when compared, then the diagnostic names that line
+ok 14 - Given one changed document output line, when compared, then the diagnostic names that line
+  ---
+  duration_ms: 8.223408
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when reaction_s_r runs, then wrapper bits match
+ok 15 - Given two valid inputs, when reaction_s_r runs, then wrapper bits match
+  ---
+  duration_ms: 5.902158
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when reaction_cp_r runs, then wrapper bits match
+ok 16 - Given two valid inputs, when reaction_cp_r runs, then wrapper bits match
+  ---
+  duration_ms: 0.835577
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when reaction_ln_kc runs, then wrapper bits match
+ok 17 - Given two valid inputs, when reaction_ln_kc runs, then wrapper bits match
+  ---
+  duration_ms: 1.156297
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when arrhenius_rate runs, then wrapper bits match
+ok 18 - Given two valid inputs, when arrhenius_rate runs, then wrapper bits match
+  ---
+  duration_ms: 0.663784
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when reverse_rate_constant runs, then wrapper bits match
+ok 19 - Given two valid inputs, when reverse_rate_constant runs, then wrapper bits match
+  ---
+  duration_ms: 0.737111
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when rate_of_progress runs, then wrapper bits match
+ok 20 - Given two valid inputs, when rate_of_progress runs, then wrapper bits match
+  ---
+  duration_ms: 0.959244
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when frozen_gamma runs, then wrapper bits match
+ok 21 - Given two valid inputs, when frozen_gamma runs, then wrapper bits match
+  ---
+  duration_ms: 0.760208
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when frozen_sound_speed runs, then wrapper bits match
+ok 22 - Given two valid inputs, when frozen_sound_speed runs, then wrapper bits match
+  ---
+  duration_ms: 0.799178
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when rocket_frozen runs, then wrapper bits match
+ok 23 - Given two valid inputs, when rocket_frozen runs, then wrapper bits match
+  ---
+  duration_ms: 2.668593
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when characteristic_velocity runs, then wrapper bits match
+ok 24 - Given two valid inputs, when characteristic_velocity runs, then wrapper bits match
+  ---
+  duration_ms: 0.51953
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when thrust_coefficient runs, then wrapper bits match
+ok 25 - Given two valid inputs, when thrust_coefficient runs, then wrapper bits match
+  ---
+  duration_ms: 0.489655
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when exhaust_velocity runs, then wrapper bits match
+ok 26 - Given two valid inputs, when exhaust_velocity runs, then wrapper bits match
+  ---
+  duration_ms: 0.429298
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when area_ratio_from_mach runs, then wrapper bits match
+ok 27 - Given two valid inputs, when area_ratio_from_mach runs, then wrapper bits match
+  ---
+  duration_ms: 0.399898
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when pressure_ratio_from_mach runs, then wrapper bits match
+ok 28 - Given two valid inputs, when pressure_ratio_from_mach runs, then wrapper bits match
+  ---
+  duration_ms: 0.381212
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when mach_from_area_ratio runs, then wrapper bits match
+ok 29 - Given two valid inputs, when mach_from_area_ratio runs, then wrapper bits match
+  ---
+  duration_ms: 0.598373
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when normal_shock runs, then wrapper bits match
+ok 30 - Given two valid inputs, when normal_shock runs, then wrapper bits match
+  ---
+  duration_ms: 0.483725
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when mach_from_shock_pressure_ratio runs, then wrapper bits match
+ok 31 - Given two valid inputs, when mach_from_shock_pressure_ratio runs, then wrapper bits match
+  ---
+  duration_ms: 0.382762
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when rocket_shifting runs, then wrapper bits match
+ok 32 - Given two valid inputs, when rocket_shifting runs, then wrapper bits match
+  ---
+  duration_ms: 30.109215
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when arrhenius_rate runs, then Excel reports its error
+ok 33 - Given invalid input, when arrhenius_rate runs, then Excel reports its error
+  ---
+  duration_ms: 1.357078
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when rocket_frozen runs, then Excel reports its error
+ok 34 - Given invalid input, when rocket_frozen runs, then Excel reports its error
+  ---
+  duration_ms: 0.577189
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when normal_shock runs, then Excel reports its error
+ok 35 - Given invalid input, when normal_shock runs, then Excel reports its error
+  ---
+  duration_ms: 0.250847
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when rocket_shifting runs, then Excel reports its error
+ok 36 - Given invalid input, when rocket_shifting runs, then Excel reports its error
+  ---
+  duration_ms: 0.510964
+  type: 'test'
+  ...
+# Excel replay: 1105 f64; 0 unbound lines
+# Subtest: Given fixtures, when replayed, then bits and errors match
+ok 37 - Given fixtures, when replayed, then bits and errors match
+  ---
+  duration_ms: 543.796455
+  type: 'test'
+  ...
+# Subtest: Given tables, when parsed, then comments and none work
+ok 38 - Given tables, when parsed, then comments and none work
+  ---
+  duration_ms: 12.635432
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2970.860224
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/excel-xll/src/xll.c.
