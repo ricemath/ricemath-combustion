@@ -1359,3 +1359,143 @@ test validation_order_and_domains ... ok
 test throat_constraint_and_unsolvable_chamber ... ok
 test chamber_and_isentropic_exit ... ok
 test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.03s
+
+     Running tests/rxthermo.rs (target/debug/build/ricemath-combustion/8153d9ddf630cfd7/out/rxthermo-8153d9ddf630cfd7)
+
+running 3 tests
+test thermodynamic_identities ... ok
+test validation_order ... ok
+test replay_both_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-combustion/c63ade44f9a78813/out/sverif-c63ade44f9a78813)
+
+running 9 tests
+test area_ratio_is_one_at_mach_one ... ok
+test check_order_reports_first_invalid_argument ... ok
+test cj_zero_heat_is_exactly_one ... ok
+test fresh_points_header_names_generator ... ok
+test nonfinite_and_out_of_range_first_argument_is_named ... ok
+test normal_shock_sonic_is_exactly_one ... ok
+test rocket_gamma_rejects_bad_inputs ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-combustion/2c3df46ed7c2e1ea/out/validation_report-2c3df46ed7c2e1ea)
+
+running 2 tests
+test validation_report_matches ... ok
+test counts_and_worst_errors_match_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.63s
+
+   Doc-tests ricemath_combustion
+
+running 53 tests
+test src/equilibrium_hs.rs - equilibrium_hs::equilibrium_sp (line 303) ... ok
+test src/equilibrium_tp.rs - equilibrium_tp::equilibrium_work_len (line 60) ... ok
+test src/equilibrium_tp.rs - equilibrium_tp::equilibrium_tp (line 104) ... ok
+test src/equilibrium_hs.rs - equilibrium_hs::equilibrium_hp (line 258) ... ok
+test src/flame.rs - flame::flame_temperature_hp_loss (line 225) ... ok
+test src/flame.rs - flame::explosion_pressure_ratio (line 188) ... ok
+test src/flame.rs - flame::flame_temperature_hp (line 100) ... ok
+test src/flame.rs - flame::cj_detonation (line 305) ... ok
+test src/flame.rs - flame::flame_temperature_uv (line 145) ... ok
+test src/flame.rs - flame::preheat_temperature_hp (line 266) ... ok
+test src/flame.rs - flame::mixture_u_r (line 67) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/mixture.rs - mixture::mixture_cp_r (line 41) ... ok
+test src/mixture.rs - mixture::mixture_s_r (line 116) ... ok
+test src/linalg.rs - linalg::solve_dense (line 35) ... ok
+test src/mixture.rs - mixture::mixture_h_r (line 77) ... ok
+test src/mixture.rs - mixture::temperature_from_enthalpy (line 183) ... ok
+test src/nasa7.rs - nasa7::Nasa7<T>::new (line 53) ... ok
+test src/mixture.rs - mixture::temperature_from_entropy (line 225) ... ok
+test src/nasa9.rs - nasa9::Nasa9<T>::new (line 89) ... ok
+test src/options.rs - options::Options<T>::validate (line 46) ... ok
+test src/nasa9.rs - nasa9::Nasa9 (line 59) ... ok
+test src/outcome.rs - outcome::Equilibrium<T>::new (line 30) ... ok
+test src/outcome.rs - outcome::Rocket<T>::from_array (line 91) ... ok
+test src/reaction.rs - reaction::element_totals (line 63) ... ok
+test src/reaction.rs - reaction::equivalence_ratio (line 174) ... ok
+test src/reaction.rs - reaction::rate_of_progress (line 443) ... ok
+test src/reaction.rs - reaction::reaction_cp_r (line 328) ... ok
+test src/reaction.rs - reaction::reaction_h_r (line 218) ... ok
+test src/reaction.rs - reaction::reaction_s_r (line 308) ... ok
+test src/reaction.rs - reaction::reaction_ln_kc (line 351) ... ok
+test src/reaction.rs - reaction::reaction_ln_kp (line 263) ... ok
+test src/reaction.rs - reaction::arrhenius_rate (line 380) ... ok
+test src/reaction.rs - reaction::reverse_rate_constant (line 411) ... ok
+test src/reaction.rs - reaction::stoichiometric_ratio (line 115) ... ok
+test src/rocket_frozen.rs - rocket_frozen::frozen_gamma (line 78) ... ok
+test src/rocket_frozen.rs - rocket_frozen::frozen_sound_speed (line 115) ... ok
+test src/rocket_frozen.rs - rocket_frozen::rocket_frozen (line 184) ... ok
+test src/rocket_gamma.rs - rocket_gamma::area_ratio_from_mach (line 237) ... ok
+test src/rocket_gamma.rs - rocket_gamma::mach_from_area_ratio (line 314) ... ok
+test src/rocket_gamma.rs - rocket_gamma::exhaust_velocity (line 199) ... ok
+test src/rocket_gamma.rs - rocket_gamma::characteristic_velocity (line 101) ... ok
+test src/rocket_gamma.rs - rocket_gamma::normal_shock (line 365) ... ok
+test src/rocket_gamma.rs - rocket_gamma::mach_from_shock_pressure_ratio (line 401) ... ok
+test src/rocket_gamma.rs - rocket_gamma::pressure_ratio_from_mach (line 274) ... ok
+test src/system.rs - system::System<'a,T,S>::b (line 158) ... ok
+test src/system.rs - system::System<'a,T,S>::formula (line 126) ... ok
+test src/system.rs - system::System<'a,T,S>::elements (line 188) ... ok
+test src/rocket_gamma.rs - rocket_gamma::thrust_coefficient (line 145) ... ok
+test src/system.rs - system::System<'a,T,S>::new (line 44) ... ok
+test src/system.rs - system::System<'a,T,S>::thermo (line 98) ... ok
+test src/system.rs - system::System<'a,T,S>::species (line 217) ... ok
+test src/rocket_shifting.rs - rocket_shifting::rocket_shifting (line 76) ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.65s; merged doctests compilation took 0.63s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-119213-38e6cbf343954ed391d5df7c605a1d5d/demand-9ab823ccb2b94718b3ef7a4e7bbe7230-20261209-075347/work/target/doc/ricemath_combustion/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-combustion-rust/go	5.051s
+?   	github.com/ricemath/ricemath-combustion-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-combustion-rust/go	0.005s
+?   	github.com/ricemath/ricemath-combustion-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 215
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports and 41 functions named in combustion.d.ts
