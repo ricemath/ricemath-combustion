@@ -20,12 +20,13 @@ A pure Go port of every public function of ricemath-combustion. The package is i
 - Module path: `ricemath.com/combustion`.
 - Package name: `combustion`.
 - Go 1.24 or newer. The package uses the standard library only.
-- The module is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
+- Install it from the module proxy:
 
-```text
-require ricemath.com/combustion v0.0.0
-replace ricemath.com/combustion => ../ricemath-combustion-rust/go
+```sh
+go get ricemath.com/combustion@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 ## API
 

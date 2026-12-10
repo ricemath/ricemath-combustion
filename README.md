@@ -211,7 +211,7 @@ The repository of this crate also contains a WebAssembly module with a JavaScrip
 
 ### Go
 
-The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. After the first tag `go/v0.1.1`, install it with `go get ricemath.com/combustion@latest`. Documentation: https://pkg.go.dev/ricemath.com/combustion. See [docs/go.md](docs/go.md).
 
 ### Perl
 
