@@ -1,2 +1,3 @@
 Plan: add RUSTUP_TOOLCHAIN env to npm.yml top level, run gate.
 - 2026-12-10T04:06:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-42d4fcef15d14b5abdbde26696178f50.md.
+- 2026-12-10T04:07:13Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-42d4fcef15d14b5abdbde26696178f50.md.
