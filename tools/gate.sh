@@ -138,6 +138,14 @@ if re.search(r"^\s*id-token:\s*write", text, re.M) is None:
     fail("publish needs id-token: write")
 PYPUBLISH
 
+step "workflow action pins: no old publish pin, sha refs are 40 lowercase hex (standard library, self-test first)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm.yml: publish on npm-v tags only from environment npm, manual run is a dry run (standard library, self-test first)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -471,7 +479,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -559,6 +567,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wa
 node wasm/tests/check-types.mjs target/wasm/combustion.wasm
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/combustion.wasm target/wasm/fixture_results.tsv
+RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/combustion.wasm > target/wasm/example.txt

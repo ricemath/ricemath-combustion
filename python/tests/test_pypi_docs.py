@@ -1,14 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the documents that the PyPI sidebar links to complete and runnable."""
 
+import asyncio
 import re
-import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
 import pytest
-from test_readme import fenced_blocks
+from test_readme import fenced_blocks, run_python
 
 PYTHON = Path(__file__).resolve().parents[1]
 DOCS = PYTHON.parent / "docs"
@@ -86,11 +85,5 @@ def test_project_urls_and_readme_links() -> None:
 @pytest.mark.parametrize("code", python_blocks())
 def test_python_block_runs(code: str) -> None:
     """Given a Python block, when it runs, then it ends without an error."""
-    result = subprocess.run(  # Run only the document examples with this interpreter.
-        [sys.executable, "-c", code],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    assert result.returncode == 0, result.stderr
+    returncode, _, stderr = asyncio.run(run_python(code))
+    assert returncode == 0, stderr

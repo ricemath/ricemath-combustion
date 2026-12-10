@@ -24,13 +24,39 @@ SCENARIOS = 6
 BUILT = os.environ.get("RICEMATH_COMBUSTION_PYO3") == "1"
 # Source modules of the crate that the continuation task still wraps; their names are the only
 # expected-missing names of the pyo3 module.
-REMAINING = """equilibrium_work_len mixture_cp_r mixture_h_r mixture_s_r temperature_from_enthalpy
-temperature_from_entropy equilibrium_tp equilibrium_hp equilibrium_sp mixture_u_r
-flame_temperature_hp flame_temperature_uv explosion_pressure_ratio flame_temperature_hp_loss
-preheat_temperature_hp cj_detonation element_totals stoichiometric_ratio equivalence_ratio
-reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r reaction_ln_kc arrhenius_rate
-reverse_rate_constant rate_of_progress frozen_gamma frozen_sound_speed rocket_frozen
-rocket_shifting""".split()
+REMAINING = [
+    "equilibrium_work_len",
+    "mixture_cp_r",
+    "mixture_h_r",
+    "mixture_s_r",
+    "temperature_from_enthalpy",
+    "temperature_from_entropy",
+    "equilibrium_tp",
+    "equilibrium_hp",
+    "equilibrium_sp",
+    "mixture_u_r",
+    "flame_temperature_hp",
+    "flame_temperature_uv",
+    "explosion_pressure_ratio",
+    "flame_temperature_hp_loss",
+    "preheat_temperature_hp",
+    "cj_detonation",
+    "element_totals",
+    "stoichiometric_ratio",
+    "equivalence_ratio",
+    "reaction_h_r",
+    "reaction_ln_kp",
+    "reaction_s_r",
+    "reaction_cp_r",
+    "reaction_ln_kc",
+    "arrhenius_rate",
+    "reverse_rate_constant",
+    "rate_of_progress",
+    "frozen_gamma",
+    "frozen_sound_speed",
+    "rocket_frozen",
+    "rocket_shifting",
+]
 EXPECTED_MISSING = {name + suffix for name in REMAINING for suffix in ("", "_f32")}
 WRAPPED = sorted(set(FUNCTIONS) - EXPECTED_MISSING)
 SUFFIXES = ("", "_f32")
@@ -84,7 +110,7 @@ def test_every_scenario_has_a_test() -> None:
 
 def test_public_names_and_signatures_match(module: ModuleType) -> None:
     """Scenario: public names and signatures match."""
-    require(EXPECTED_MISSING <= set(FUNCTIONS), "expected-missing names exist in ctypes")
+    require(set(FUNCTIONS) >= EXPECTED_MISSING, "expected-missing names exist in ctypes")
     for name in sorted(FUNCTIONS):
         present = callable(getattr(module, name, None))
         require(present != (name in EXPECTED_MISSING), f"presence of {name}")

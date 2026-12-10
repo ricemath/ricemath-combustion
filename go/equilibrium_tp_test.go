@@ -20,7 +20,7 @@ func tpReplay[T Float](t *testing.T, x int) {
 
 var tpNames = []string{"X2", "Y2", "X2Y", "XY", "X", "Y"}
 
-func tpSolve(t *testing.T, names []string, temp float64, n []float64) ([]float64, uint32) {
+func tpSolve(t *testing.T, names []string, temp float64, n []float64) (moles []float64, iterations uint32) {
 	t.Helper()
 	sp, f := replaySpecies[float64](names, []string{"X", "Y"})
 	s := replayMust(NewSystem(sp, f, []float64{2, 1}))

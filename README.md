@@ -197,11 +197,17 @@ The repository of this crate also contains a binding over the C library for Pyth
 The repository of this crate also contains a C library over the Rust core, with 83 exported functions for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The PyPI package `pyrmathcombustion` (source `python/pyrmathcombustion`) uses ctypes to call the C library.
+For JavaScript, use the npm package. See [docs/wasm.md](docs/wasm.md).
+
+```sh
+npm install @ricemath/combustion
+```
+
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for WebAssembly and JavaScript. Install it from npm with `npm install @ricemath/combustion`. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
