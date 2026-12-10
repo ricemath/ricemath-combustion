@@ -19,7 +19,7 @@ func docsRead(t *testing.T, path string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, src := docsRead(t, "../docs/go.md"), docsRead(t, "example_test.go")
+	doc, src := docsRead(t, repoPath(t, "docs/go.md")), docsRead(t, "example_test.go")
 	parts := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindAllStringSubmatch(src, -1)
 	if len(parts) != 2 {
 		t.Fatalf("want 2 marked parts, got %d", len(parts))
@@ -55,7 +55,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := docsRead(t, repoPath(t, "docs/go.md"))
 	src := docsRead(t, "rocket_shifting_test.go")
 	_, list, _ := strings.Cut(src, "ports := map[string]any{")
 	list, _, _ = strings.Cut(list, "\n\t}")

@@ -1,9 +1,8 @@
 package combustion
 
 import (
+	"io/fs"
 	"math"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -38,7 +37,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	failPart2(t, len(ports) != 40, len(ports))
 	for _, module := range []string{"equilibrium_hs", "equilibrium_tp", "flame", "linalg", "mixture", "reaction", "rocket_frozen", "rocket_gamma", "rocket_shifting"} {
-		source := string(replayMust(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
+		source := string(replayMust(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]

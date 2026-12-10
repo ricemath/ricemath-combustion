@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 func failPart2(t *testing.T, failed bool, detail ...any) {
@@ -152,7 +152,7 @@ func TestEquilibriumRocketFixtureReplay(t *testing.T) {
 
 func replayPart2[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	failPart2(t, err != nil, err)
 	fields := []string{"t_chamber", "t_throat", "pt_pc", "t_exit", "velocity_exit", "area_ratio", "cstar", "cf", "isp_vacuum"}
 	count := 0
