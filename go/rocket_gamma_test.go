@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 func gammaRow[T Float](c replayCase) (T, error) {
@@ -67,7 +67,7 @@ func TestCharacteristicVelocityInvalidDomainsAndArgumentOrder(t *testing.T) {
 
 func shockReplay[T Float](t *testing.T) {
 	name := choose(is32[T](), "normalshock_f32.tsv", "normalshock.tsv")
-	table := replayMust(fixture.Read("../tests/data/" + name))
+	table := replayMust(fixture.Read(repoPath(t, "tests/data/"+name)))
 	errors, xs := 0, 0
 	for _, c := range table.Rows {
 		g, input := T(replayNum(c[1])), T(replayNum(c[2]))

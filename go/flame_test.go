@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 func flameRow[T Float](c replayCase) (T, error) {
@@ -42,7 +42,7 @@ func flameReplay[T Float](t *testing.T) {
 	for _, name := range []string{"cjdetonation", "flameloss"} {
 		file := name + choose(is32[T](), "_f32", "") + ".tsv"
 		rows, errs := 0, 0
-		for _, r := range replayMust(fixture.Read("../tests/data/" + file)).Rows {
+		for _, r := range replayMust(fixture.Read(repoPath(t, "tests/data/"+file))).Rows {
 			rows++
 			y, e := flameRow[T](replayCase(r))
 			if r[5] != "-" {
