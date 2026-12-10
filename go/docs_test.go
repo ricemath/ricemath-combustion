@@ -1,6 +1,7 @@
 package combustion
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -33,7 +34,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			t.Errorf("docs/go.md lacks the marked code:\n%s", want)
 		}
 	}
-	var out []string
+	out := make([]string, 0, 4)
 	for _, p := range regexp.MustCompile(`(?s)// Output:\n(.*?)\n}`).FindAllStringSubmatch(src, -1) {
 		for _, l := range strings.Split(p[1], "\n") {
 			out = append(out, strings.TrimPrefix(strings.TrimSpace(l), "// "))
@@ -73,7 +74,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // docsLinks returns the targets of the Markdown links in a text.
 func docsLinks(text string) []string {
-	var out []string
+	out := make([]string, 0, 4)
 	for _, m := range regexp.MustCompile(`\]\(([^)\s]+)\)`).FindAllStringSubmatch(text, -1) {
 		out = append(out, m[1])
 	}
@@ -102,7 +103,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	if part == nil {
 		t.Fatal("example_test.go has no marked part")
 	}
-	var want []string
+	want := make([]string, 0, 8)
 	for _, l := range strings.Split(strings.TrimRight(part[1], "\n\t"), "\n") {
 		want = append(want, strings.TrimPrefix(l, "\t"))
 	}
@@ -113,7 +114,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		t.Fatal("go/README.md example is not a main program")
 	}
 	body = strings.TrimSuffix(body, "\n}")
-	var got []string
+	got := make([]string, 0, 8)
 	for _, l := range strings.Split(body, "\n") {
 		got = append(got, strings.TrimPrefix(l, "\t"))
 	}
@@ -121,7 +122,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		t.Errorf("go/README.md code differs from the first marked part of example_test.go:\n%s", strings.Join(got, "\n"))
 	}
 	m := regexp.MustCompile(`(?s)// Output:\n(.*?)\n}`).FindStringSubmatch(src)
-	var out []string
+	out := make([]string, 0, 4)
 	for _, l := range strings.Split(m[1], "\n") {
 		out = append(out, strings.TrimPrefix(strings.TrimSpace(l), "// "))
 	}
@@ -170,11 +171,12 @@ func TestDocsNoReplaceLine(t *testing.T) {
 	// The texts are built in parts so that this file does not name them.
 	module := "ricemath.com/" + "combustion"
 	old := "github.com/ricemath/" + "ricemath-combustion-rust/go"
-	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+	fsys := os.DirFS(".")
+	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, rerr := os.ReadFile(filepath.Clean(path))
+		data, rerr := fs.ReadFile(fsys, path)
 		if rerr != nil {
 			return rerr
 		}
