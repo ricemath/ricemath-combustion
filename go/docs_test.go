@@ -83,8 +83,11 @@ func docsLinks(text string) []string {
 func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	text := docsRead(t, "README.md")
 	pos := 0
-	for _, h := range []string{"# combustion\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n"} {
+	headings := []string{
+		"# combustion\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+	}
+	for _, h := range headings {
 		i := strings.Index(text[pos:], h)
 		if i < 0 {
 			t.Fatalf("go/README.md lacks %q after byte %d", strings.TrimSpace(h), pos)
