@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 // Fixture parsing is strict; malformed inputs are test setup failures.
@@ -39,7 +39,7 @@ func replayList[T Float](s string) []T {
 }
 
 // Raw rows retain formula, mass, intervals and coefficients, including NASA9.
-var speciesTable = sync.OnceValue(func() [][]string { return replayMust(fixture.Read("../tests/fixtures/species.tsv")).Rows })
+var speciesTable = sync.OnceValue(func() [][]string { return replayMust(fixture.Read("testdata/fixtures/species.tsv")).Rows })
 
 func raw(name string) []string {
 	rows := speciesTable()
@@ -112,7 +112,7 @@ func replay[T Float](t replayTesting, function string, f func(replayCase) (T, er
 	t.Helper()
 	name := choose(is32[T](), "cases_f32.tsv", "cases.tsv")
 	failures := []string{}
-	for _, row := range replayMust(fixture.Read("../tests/fixtures/" + name)).Rows {
+	for _, row := range replayMust(fixture.Read("testdata/fixtures/" + name)).Rows {
 		if row[0] != function {
 			continue
 		}

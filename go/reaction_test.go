@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 func reactionRow[T Float](c replayCase) (T, error) {
@@ -54,7 +54,7 @@ func reactionReplay[T Float](t *testing.T) {
 func reactionData[T Float](t *testing.T, name string) {
 	file := name + choose(is32[T](), "_f32", "") + ".tsv"
 	report := replayReport{}
-	for _, row := range replayMust(fixture.Read("../tests/data/" + file)).Rows {
+	for _, row := range replayMust(fixture.Read(repoPath(t, "tests/data/"+file))).Rows {
 		c := replayCase(row)
 		if name == "kinetics" {
 			c = replayCase{row[0], row[1], "-", row[2], "value", row[3], row[4], "-", row[5], row[6], row[7], row[8]}

@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"strings"
 
-	combustion "github.com/ricemath/ricemath-combustion-rust/go"
-	"github.com/ricemath/ricemath-combustion-rust/go/internal/fixture"
+	combustion "ricemath.com/combustion"
+	"ricemath.com/combustion/internal/fixture"
 )
 
 // row returns the numeric inputs of the first good row of a function, or of the first Singular row.
 func row(function string, failing bool) map[string][]float64 {
-	table, err := fixture.Read("../tests/fixtures/cases.tsv")
+	table, err := fixture.Read("testdata/fixtures/cases.tsv")
 	if err != nil {
 		panic(err)
 	}
@@ -39,7 +39,7 @@ func choose(c bool, a, b string) string {
 
 // names returns the text list input of the first good row of a function.
 func names(function, key string) []string {
-	table, err := fixture.Read("../tests/fixtures/cases.tsv")
+	table, err := fixture.Read("testdata/fixtures/cases.tsv")
 	if err != nil {
 		panic(err)
 	}
@@ -57,7 +57,7 @@ func names(function, key string) []string {
 
 // speciesRow returns the species.tsv row of a name.
 func speciesRow(name string) []string {
-	table, err := fixture.Read("../tests/fixtures/species.tsv")
+	table, err := fixture.Read("testdata/fixtures/species.tsv")
 	if err != nil {
 		panic(err)
 	}

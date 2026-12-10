@@ -17,14 +17,14 @@ A pure Go port of every public function of ricemath-combustion. The package is i
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-combustion-rust/go`.
+- Module path: `ricemath.com/combustion`.
 - Package name: `combustion`.
 - Go 1.24 or newer. The package uses the standard library only.
 - The module is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-combustion-rust/go v0.0.0
-replace github.com/ricemath/ricemath-combustion-rust/go => ../ricemath-combustion-rust/go
+require ricemath.com/combustion v0.0.0
+replace ricemath.com/combustion => ../ricemath-combustion-rust/go
 ```
 
 ## API
