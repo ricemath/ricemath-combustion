@@ -70,3 +70,123 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+// docsLinks returns the targets of the Markdown links in a text.
+func docsLinks(text string) []string {
+	var out []string
+	for _, m := range regexp.MustCompile(`\]\(([^)\s]+)\)`).FindAllStringSubmatch(text, -1) {
+		out = append(out, m[1])
+	}
+	return out
+}
+
+func TestDocsReadmeSectionsInOrder(t *testing.T) {
+	text := docsRead(t, "README.md")
+	pos := 0
+	for _, h := range []string{"# combustion\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n"} {
+		i := strings.Index(text[pos:], h)
+		if i < 0 {
+			t.Fatalf("go/README.md lacks %q after byte %d", strings.TrimSpace(h), pos)
+		}
+		pos += i + len(h)
+	}
+}
+
+func TestDocsReadmeHoldsTheExample(t *testing.T) {
+	text, src := docsRead(t, "README.md"), docsRead(t, "example_test.go")
+	part := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindStringSubmatch(src)
+	if part == nil {
+		t.Fatal("example_test.go has no marked part")
+	}
+	var want []string
+	for _, l := range strings.Split(strings.TrimRight(part[1], "\n\t"), "\n") {
+		want = append(want, strings.TrimPrefix(l, "\t"))
+	}
+	_, after, _ := strings.Cut(text, "```go\n")
+	code, _, _ := strings.Cut(after, "\n```")
+	_, body, ok := strings.Cut(code, "func main() {\n")
+	if !ok || !strings.HasPrefix(code, "package main\n") {
+		t.Fatal("go/README.md example is not a main program")
+	}
+	body = strings.TrimSuffix(body, "\n}")
+	var got []string
+	for _, l := range strings.Split(body, "\n") {
+		got = append(got, strings.TrimPrefix(l, "\t"))
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("go/README.md code differs from the first marked part of example_test.go:\n%s", strings.Join(got, "\n"))
+	}
+	m := regexp.MustCompile(`(?s)// Output:\n(.*?)\n}`).FindStringSubmatch(src)
+	var out []string
+	for _, l := range strings.Split(m[1], "\n") {
+		out = append(out, strings.TrimPrefix(strings.TrimSpace(l), "// "))
+	}
+	_, after, _ = strings.Cut(text, "```text\n")
+	block, _, _ := strings.Cut(after, "\n```")
+	have := strings.Split(block, "\n")
+	for i, l := range out {
+		if i >= len(have) || have[i] != l {
+			t.Errorf("go/README.md output line %d differs: want %q", i+1, l)
+		}
+	}
+	if len(have) != len(out) {
+		t.Errorf("go/README.md output has %d lines, want %d", len(have), len(out))
+	}
+}
+
+func TestDocsLinksResolve(t *testing.T) {
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, link := range docsLinks(docsRead(t, name)) {
+			if strings.HasPrefix(link, "https://") {
+				continue
+			}
+			if strings.Contains(link, "://") || strings.HasPrefix(link, "/") || strings.HasPrefix(link, "..") {
+				t.Errorf("%s: link %q is neither relative to go/ nor https", name, link)
+				continue
+			}
+			if _, err := os.Stat(filepath.Clean(strings.SplitN(link, "#", 2)[0])); err != nil {
+				t.Errorf("%s: link %q: %v", name, link, err)
+			}
+		}
+	}
+}
+
+func TestDocsChangelogTopVersion(t *testing.T) {
+	text := docsRead(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if m == nil || m[1] != Version {
+		t.Fatalf("top version of go/CHANGELOG.md is %v, want %q", m, Version)
+	}
+	if !strings.Contains(text, "go/v"+Version) {
+		t.Errorf("go/CHANGELOG.md does not name the tag go/v%s", Version)
+	}
+}
+
+func TestDocsNoReplaceLine(t *testing.T) {
+	// The texts are built in parts so that this file does not name them.
+	module := "ricemath.com/" + "combustion"
+	old := "github.com/ricemath/" + "ricemath-combustion-rust/go"
+	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, rerr := os.ReadFile(filepath.Clean(path))
+		if rerr != nil {
+			return rerr
+		}
+		text := string(data)
+		if strings.Contains(text, old) {
+			t.Errorf("%s names %s", path, old)
+		}
+		for _, l := range strings.Split(text, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(l), "replace ") && strings.Contains(l, module) {
+				t.Errorf("%s has a replace line: %s", path, l)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
