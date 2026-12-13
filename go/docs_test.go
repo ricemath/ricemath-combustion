@@ -86,7 +86,7 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	pos := 0
 	headings := []string{
 		"# combustion\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## License\n",
 	}
 	for _, h := range headings {
 		i := strings.Index(text[pos:], h)
@@ -159,7 +159,7 @@ func TestDocsLinksResolve(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	text := docsRead(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of go/CHANGELOG.md is %v, want %q", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {
