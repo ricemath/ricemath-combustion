@@ -37,12 +37,10 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-_BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|not yet published|names no overlap"
-BANNED = _BAN.split("|")
-PAGES = (
-    "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
+_BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
+BANNED = [*_BAN.split("|"), "not yet published", "names no overlap"]
+_PG = "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
 PAGES = _PG.split()
-)
 FUNCTIONS = "docs/pages/functions.md"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 
