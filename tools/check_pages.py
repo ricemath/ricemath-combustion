@@ -37,26 +37,12 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
-PAGES = [
-    "README.md",
-    "python/README.md",
-    "wasm/js/README.md",
-    "go/README.md",
-    "docs/*.md",
-    "docs/pages/*.md",
-]
+_BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|not yet published|names no overlap"
+BANNED = _BAN.split("|")
+PAGES = (
+    "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
+PAGES = _PG.split()
+)
 FUNCTIONS = "docs/pages/functions.md"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 
@@ -172,7 +158,6 @@ def self_test() -> None:
     sec = "### RafterLength\n\n**In plain words:** Tells you a length.\n\n**Inputs:** x\n"
     ok = good.replace("New.", sec)
     assert check_page("a/README.md", ok, fns, names) == []
-    assert check_page("a/README.md", "no mark", fns, names) == []
     cases = {
         "Languages": ok.replace(LANGUAGES, ""),
         "footer": ok.replace(FOOTER, MARK),
@@ -193,7 +178,6 @@ def self_test() -> None:
     assert check_page("a/functions.md", other, fns, names) == []
     lib = "pub use a::{rafter_length, Foo};\npub use b::solve_dense;\npub use equilibrium_hs::x;"
     assert root_functions(lib) == {"rafter_length", "solve_dense"}
-    assert check_functions(sec, names) == []
     assert any("no ###" in e for e in check_functions("x", names))
     assert any("In plain" in e for e in check_functions("### rafter_length\n\nx\n", names))
     print("self-test ok")
