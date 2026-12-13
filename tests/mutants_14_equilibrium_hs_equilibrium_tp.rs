@@ -1,16 +1,8 @@
 //! Boundary checks near the 22 mutants that the tests did not catch in `equilibrium_hs.rs`,
 //! `equilibrium_tp.rs`, `float.rs`, `reaction.rs`, `solver.rs` and `rocket_frozen.rs`. Each one
 //! is equivalent (see `docs/mutants/14-equilibrium-hs-equilibrium-tp.md`); these tests pin the
-//! real behaviour at the places of the mutants. The reference is the native `as f32` cast.
+//! real behaviour at the places of the mutants. The reference is the exact decimal expansion parsed as binary32.
 use ricemath_combustion::Float;
-
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the native cast is the reference"
-)]
-fn native(v: f64) -> u32 {
-    (v as f32).to_bits()
-}
 
 fn native(v: f64) -> u32 {
     // The exact decimal expansion parses to the correctly rounded binary32 value.
