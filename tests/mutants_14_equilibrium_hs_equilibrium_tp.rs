@@ -12,6 +12,11 @@ fn native(v: f64) -> u32 {
     (v as f32).to_bits()
 }
 
+fn native(v: f64) -> u32 {
+    // The exact decimal expansion parses to the correctly rounded binary32 value.
+    format!("{v:.800e}").parse::<f32>().unwrap().to_bits()
+}
+
 fn convert(v: f64) -> u32 {
     <f32 as Float>::from_f64(v).to_bits()
 }
@@ -48,9 +53,14 @@ fn f32_conversion_keeps_nan_payload_and_sign() {
         0x0007_ffff_ffff_ffff,
         0x000f_ffff_ffff_ffff,
     ] {
-        for sign in [0_u64, 1 << 63] {
-            let v = f64::from_bits(sign | (0x7ff << 52) | payload);
-            assert_eq!(convert(v), native(v));
+        for sign in [0_u32, 1] {
+            let v = f64::from_bits((u64::from(sign) << 63) | (0x7ff << 52) | payload);
+            let bits = convert(v);
+            assert_eq!(bits >> 31, sign);
+            assert_eq!((bits >> 23) & 0xff, 0xff);
+            assert_ne!(bits & 0x0040_0000, 0, "quiet bit");
+            let high = u32::try_from(payload >> 29).unwrap();
+            assert_eq!(bits & 0x003f_ffff, high & 0x003f_ffff);
         }
     }
 }
