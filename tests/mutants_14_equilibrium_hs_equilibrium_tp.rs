@@ -4,6 +4,14 @@
 //! real behaviour at the places of the mutants. The reference is the native `as f32` cast.
 use ricemath_combustion::Float;
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the native cast is the reference"
+)]
+fn native(v: f64) -> u32 {
+    (v as f32).to_bits()
+}
+
 fn convert(v: f64) -> u32 {
     <f32 as Float>::from_f64(v).to_bits()
 }
@@ -25,7 +33,7 @@ fn f32_conversion_matches_the_native_cast_across_the_exponent_range() {
         ] {
             for sign in [0_u64, 1 << 63] {
                 let v = f64::from_bits(sign | (exponent << 52) | fraction);
-                assert_eq!(convert(v), (v as f32).to_bits(), "bits {:#x}", v.to_bits());
+                assert_eq!(convert(v), native(v), "bits {:#x}", v.to_bits());
             }
         }
     }
@@ -33,10 +41,16 @@ fn f32_conversion_matches_the_native_cast_across_the_exponent_range() {
 
 #[test]
 fn f32_conversion_keeps_nan_payload_and_sign() {
-    for payload in [1_u64, 1 << 28, 1 << 29, 0x0007_ffff_ffff_ffff, 0x000f_ffff_ffff_ffff] {
+    for payload in [
+        1_u64,
+        1 << 28,
+        1 << 29,
+        0x0007_ffff_ffff_ffff,
+        0x000f_ffff_ffff_ffff,
+    ] {
         for sign in [0_u64, 1 << 63] {
             let v = f64::from_bits(sign | (0x7ff << 52) | payload);
-            assert_eq!(convert(v), (v as f32).to_bits());
+            assert_eq!(convert(v), native(v));
         }
     }
 }
