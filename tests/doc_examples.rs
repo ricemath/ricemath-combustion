@@ -33,7 +33,7 @@ mod quick_start_result {
         println!("H/R = {h_r:.2} mol K, T = {temperature:.3} K");
         Ok(())
     }
-    pub fn run() -> Result<(), Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -50,7 +50,7 @@ mod quick_start_error {
             Err(other) => println!("other error: {other}"),
         }
     }
-    pub fn run() -> Result<(), Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main();
         Ok(())
     }
@@ -60,7 +60,6 @@ fn ex_nasa7_new() -> Result<(), Error> {
     use ricemath_combustion::{Error, Nasa7, Thermo};
     let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
-    let n = [1.0];
     let (low, high) = species[0].t_range();
     println!("valid from {low} K to {high} K");
     Ok::<(), Error>(())
