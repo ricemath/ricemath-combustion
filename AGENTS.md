@@ -107,14 +107,10 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
-12. Ada rows edit only `ada/`; the document row may also edit `docs/ada.md` and `README.md`.
-    This crate row also edits this file and `tools/gate.sh` to add all Ada steps.
-    Use Ada 2022, no library dependency, and AUnit only in tests. Use `ADA_BUILD_DIR` for
-    output in `target/ada`. Each subprogram has at most 80 lines, each commit group 400,
-    and each row 800. Float arithmetic uses `SPARK_Mode => Off` with a one-line reason;
-    other code uses `On`. A lint exception uses
-    `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason");` and a matching `Exempt_Off`.
-    A recursion exception must state why it terminates.
+12. Ada rows edit only `ada/`; the document row also `docs/ada.md` and `README.md`. This crate row also edits this file and `tools/gate.sh` for all Ada steps.
+    Use Ada 2022, no library dependency, and AUnit only in tests. Set `ADA_BUILD_DIR` to keep output in `target/ada`. Each subprogram has at most 80 lines; each commit group 400; each row 800.
+    Float arithmetic uses `SPARK_Mode => Off` with a one-line reason. Other code uses `On`.
+    A lint exception uses `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason");` and a matching `Exempt_Off`. A recursion exception must state why it terminates.
 
 ## 7. Where things are
 
