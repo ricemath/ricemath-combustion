@@ -81,6 +81,15 @@ func docsLinks(text string) []string {
 	return out
 }
 
+// docsLinks returns the targets of the Markdown links in a text.
+func docsLinks(text string) []string {
+	out := make([]string, 0, 4)
+	for _, m := range regexp.MustCompile(`\]\(([^)\s]+)\)`).FindAllStringSubmatch(text, -1) {
+		out = append(out, m[1])
+	}
+	return out
+}
+
 func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	text := docsRead(t, "README.md")
 	pos := 0
