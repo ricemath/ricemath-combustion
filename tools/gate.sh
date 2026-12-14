@@ -552,6 +552,46 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: gate regression tests"
+node --test ada/tests/gate.test.mjs
+ada_before=$(node ada/tests/gate.test.mjs snapshot)
+# BEGIN ADA GATE
+if ! command -v gprbuild >/dev/null 2>&1; then
+  printf 'SKIPPED: %s\n' gprbuild gnatformat gnatcheck gnatprove AUnit
+else
+  step "Ada: build with warnings as errors"
+  gprbuild -j2 -p -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada"
+  step "Ada: gnatformat --check"
+  if command -v gnatformat >/dev/null 2>&1; then
+    gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  else
+    printf 'SKIPPED: gnatformat\n'
+  fi
+  step "Ada: gnatcheck"
+  if command -v gnatcheck >/dev/null 2>&1; then
+    gnatcheck -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
+      -U -rules -from=ada/gnatcheck.rules
+  else
+    printf 'SKIPPED: gnatcheck\n'
+  fi
+  step "Ada: SPARK silver, level 2"
+  if command -v gnatprove >/dev/null 2>&1; then
+    gnatprove -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
+      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -U
+  else
+    printf 'SKIPPED: gnatprove\n'
+  fi
+  step "Ada: AUnit"
+  if command -v gprls >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+    gprbuild -j2 -p -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada"
+    target/ada/bin/ada_tests
+  else
+    printf 'SKIPPED: AUnit\n'
+  fi
+fi
+# END ADA GATE
+test "$ada_before" = "$(node ada/tests/gate.test.mjs snapshot)" || fail "Ada tools changed ada/"
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
