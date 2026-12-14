@@ -1,3 +1,4 @@
 Start: fix gate failure (perl/t/21-dist.t tests 1-2, a python line-too-long?). Will run the test and inspect.
 - 2026-12-14T03:51:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5793ec15b5b24ecab674020bd1b8af4e.md, perl/MANIFEST, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-14T03:52:50Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-5793ec15b5b24ecab674020bd1b8af4e.md, perl/MANIFEST, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- 2026-12-14T03:53:51Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-5793ec15b5b24ecab674020bd1b8af4e.md, perl/MANIFEST, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
