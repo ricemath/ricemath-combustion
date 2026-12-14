@@ -90,7 +90,7 @@ impl<T: Float> Nasa7<T> {
     }
 
     /// The checked temperature and the coefficients of its interval.
-    fn coefficients(&self, t: T) -> Result<&[T; 7], Error> {
+    pub(crate) fn coefficients(&self, t: T) -> Result<&[T; 7], Error> {
         check_temperature("t", t, (self.t_low, self.t_high))?;
         Ok(if t <= self.t_mid {
             &self.low

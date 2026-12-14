@@ -27,7 +27,8 @@
 //! assert!((t - 1800.0).abs() < 1e-9);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -36,6 +37,10 @@ mod outcome;
 mod solver;
 mod system;
 mod thermo;
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[path = "simd/x86_64.rs"]
+mod simd_x86;
 
 pub mod batch;
 pub mod equilibrium_hs;

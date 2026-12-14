@@ -1,5 +1,5 @@
 //! Lane kernels of the batch API. The scalar kernel runs the scalar function on each lane. With
-//! the feature `simd` on x86_64 and `std`, an AVX2 kernel runs when the processor has AVX2.
+//! the feature `simd` on `x86_64` and `std`, an AVX2 kernel runs when the processor has AVX2.
 
 use crate::error::Error;
 use crate::float::Float;
@@ -10,7 +10,7 @@ pub(super) const MAX_LANES: usize = 64;
 
 /// The function that a batch call runs.
 #[derive(Clone, Copy, Debug)]
-pub(super) enum Which {
+pub(crate) enum Which {
     /// Heat capacity `cp/R`.
     Cp,
     /// Enthalpy `h/(R T)`.
