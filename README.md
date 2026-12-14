@@ -94,14 +94,15 @@ Your code can match the variant of `Error`.
 ```rust
 use ricemath_combustion::{Error, Nasa7};
 
-fn main() {
+fn main() -> Result<(), Error> {
     let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
     // The middle temperature is below the low temperature.
     match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
         Ok(_) => println!("species made"),
         Err(Error::InvalidInput { name, .. }) => println!("bad input: {name}"),
-        Err(other) => println!("other error: {other}"),
+        Err(other) => return Err(other),
     }
+    Ok(())
 }
 ```
 
@@ -322,7 +323,8 @@ This function takes no input.
 ```rust
 use ricemath_combustion::{Error, Options};
 let mut options = Options::<f64>::default();
-println!("default settings: {:?}", options.validate());
+options.validate()?;
+println!("default settings: valid");
 options.max_iter = 0;
 println!("max_iter = 0: {}", options.validate().unwrap_err());
 Ok::<(), Error>(())
@@ -331,7 +333,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-default settings: Ok(())
+default settings: valid
 max_iter = 0: invalid input max_iter: must be at least 1
 ```
 
@@ -1159,8 +1161,14 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize
 - **Example:**
 
 ```rust
-use ricemath_combustion::{Error, equilibrium_work_len};
-println!("{} values", equilibrium_work_len(1, 2));
+use ricemath_combustion::{Error, Nasa7, System, equilibrium_work_len};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let system = System::new(&species, &[2.0, 1.0], &[2.0])?;
+println!(
+    "{} values",
+    equilibrium_work_len(system.elements(), system.species())
+);
 Ok::<(), Error>(())
 ```
 

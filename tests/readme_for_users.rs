@@ -97,7 +97,7 @@ fn each_function_has_a_full_section() {
         let start = functions
             .find(&format!("### `{name}`\n"))
             .unwrap_or_else(|| panic!("no section for {name}"));
-        let section = functions[start..].split("\n### ").nth(0).unwrap();
+        let section = functions[start..].split("\n### ").next().unwrap();
         let section = section.split("\n## ").next().unwrap();
         for part in [
             "**In plain words:**",

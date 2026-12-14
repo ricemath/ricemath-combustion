@@ -1,6 +1,6 @@
 //! Executable README examples and documentation acceptance checks.
+use core::cell::RefCell;
 use ricemath_combustion::Error;
-use std::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -41,18 +41,18 @@ mod quick_start_result {
 mod quick_start_error {
     use ricemath_combustion::{Error, Nasa7};
 
-    fn main() {
+    fn main() -> Result<(), Error> {
         let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
         // The middle temperature is below the low temperature.
         match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
             Ok(_) => println!("species made"),
             Err(Error::InvalidInput { name, .. }) => println!("bad input: {name}"),
-            Err(other) => println!("other error: {other}"),
+            Err(other) => return Err(other),
         }
+        Ok(())
     }
     pub(crate) fn run() -> Result<(), Error> {
-        main();
-        Ok(())
+        main()
     }
 }
 
@@ -91,7 +91,8 @@ fn ex_system_new() -> Result<(), Error> {
 fn ex_options_validate() -> Result<(), Error> {
     use ricemath_combustion::{Error, Options};
     let mut options = Options::<f64>::default();
-    println!("default settings: {:?}", options.validate());
+    options.validate()?;
+    println!("default settings: valid");
     options.max_iter = 0;
     println!("max_iter = 0: {}", options.validate().unwrap_err());
     Ok::<(), Error>(())
@@ -295,8 +296,14 @@ fn ex_cj_detonation() -> Result<(), Error> {
 }
 
 fn ex_equilibrium_work_len() -> Result<(), Error> {
-    use ricemath_combustion::{Error, equilibrium_work_len};
-    println!("{} values", equilibrium_work_len(1, 2));
+    use ricemath_combustion::{Error, Nasa7, System, equilibrium_work_len};
+    let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+    let system = System::new(&species, &[2.0, 1.0], &[2.0])?;
+    println!(
+        "{} values",
+        equilibrium_work_len(system.elements(), system.species())
+    );
     Ok::<(), Error>(())
 }
 
@@ -548,7 +555,9 @@ fn ex_rate_of_progress() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-const EXAMPLES: &[(&str, fn() -> Result<(), Error>)] = &[
+type Example = fn() -> Result<(), Error>;
+
+const EXAMPLES: &[(&str, Example)] = &[
     ("quick start result", quick_start_result::run),
     ("quick start error", quick_start_error::run),
     ("Nasa7::new", ex_nasa7_new),
