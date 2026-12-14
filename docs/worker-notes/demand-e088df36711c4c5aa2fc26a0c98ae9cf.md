@@ -14,3 +14,4 @@ Others left out (exp/ln/powf/search); reasons go in the commit message.
 - 2026-12-14T19:03:37Z launcher: no commit for 60 s; 913 s elapsed. Files changed so far: docs/worker-notes/demand-e088df36711c4c5aa2fc26a0c98ae9cf.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
 - 2026-12-14T19:04:38Z launcher: no commit for 60 s; 973 s elapsed. Files changed so far: docs/worker-notes/demand-e088df36711c4c5aa2fc26a0c98ae9cf.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
 - 2026-12-14T19:05:38Z launcher: no commit for 60 s; 1034 s elapsed. Files changed so far: docs/worker-notes/demand-e088df36711c4c5aa2fc26a0c98ae9cf.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
+- 2026-12-14T19:06:39Z launcher: no commit for 60 s; 1095 s elapsed. Files changed so far: docs/worker-notes/demand-e088df36711c4c5aa2fc26a0c98ae9cf.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
