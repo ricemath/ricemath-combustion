@@ -18,7 +18,9 @@ local $INPUT_RECORD_SEPARATOR = undef;
 my $document = <$handle>;
 close $handle or croak "Cannot close $path: $ERRNO";
 
-my @examples = $document =~ / ^```perl\n (.*?) ^```\n\nOutput:\n\n (?:<!--[^\n]*-->\n\n)? ^```text\n (.*?) ^```\n /xmsg;
+my $fence  = qr/^```/xms;
+my $marker = qr/(?:<!--[^\n]*-->\n\n)?/xms;
+my @examples = $document =~ / ${fence}perl\n (.*?) ${fence}\n\nOutput:\n\n ${marker} ${fence}text\n (.*?) ${fence}\n /xmsg;
 ok( scalar @examples >= 2 * 40, 'the page holds an example for each function' );
 
 my $can_run = eval { require FFI::Platypus; 1 };
@@ -34,7 +36,11 @@ while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
     open my $out, '>', $file or croak "Cannot write $file: $ERRNO";
     print {$out} $code or croak "Cannot write $file: $ERRNO";
     close $out or croak "Cannot close $file: $ERRNO";
-    my $got = qx{"$^X" "-I$lib" "$file" 2>&1};
+    open my $child, '-|', $EXECUTABLE_NAME, "-I$lib", $file, '2>&1' or croak "Cannot run $file: $ERRNO";
+    my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$child> };
+    close $child or croak "Example $count failed: $ERRNO";
     is( $got, $want, "example $count prints the text of the page" );
 }
 done_testing();
+
+1;
