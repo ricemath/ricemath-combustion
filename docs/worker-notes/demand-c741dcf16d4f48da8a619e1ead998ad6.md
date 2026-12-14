@@ -28,3 +28,4 @@ The separate Perl block initially hit the same find shim because its new shell l
 The corrected Perl gate block passes syntax and POD checks and is progressing through its remaining checks. The full gate has reached Python tests again with all earlier stages passing.
 The independent Perl block exposed a FindBin regression in the missing-env subprocess: do from perl -e falsely looked outside a checkout. Changed the wrapper to exec the test file with its include paths so FindBin identifies the test directory correctly.
 The targeted replay subprocess fix is under verification while the full gate continues. The preserved in-checkout missing-env assertion now executes the file as a script, matching its production test invocation.
+Replay regression test passes (9 assertions), perlcritic passes, and perltidy is unchanged. The full gate passed all Perl lint checks and has passed replay and earlier Perl tests; continuing to distribution and remaining binding checks.
