@@ -9,3 +9,4 @@ Standalone make test now passes outside the checkout with no native library inst
 The full gate has passed prerequisite checks, lint checks, and the completed Rust tests so far. No further source changes are needed from the focused tarball run; continuing gate verification.
 - 2026-12-14T22:19:45Z launcher: no commit for 61 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-c741dcf16d4f48da8a619e1ead998ad6.md, perl/lib/Math/RiceMath/Combustion/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, perl/t/10-replay.t, perl/t/21-dist.t.
 Rust workspace tests and doctests passed; the gate is now checking no_std mode. Standalone packaging and metadata were verified separately; waiting for the gate to reach Perl.
+The no_std suite and its doctests passed. The gate continues with documentation and cross-platform checks; no new task-related failures have appeared.
