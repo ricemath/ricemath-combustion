@@ -40,18 +40,25 @@ def configure_native_species(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     callbacks = ct.CDLL(str(output))
     contexts = []  # Retain native callback contexts until the monkeypatch is undone.
-
-    def species(record: list[float], types: dict, species_oracle: ct.CDLL) -> object:
+    # The ABI types and stateless callbacks are shared; only each context's data varies.
+    adapters = {}
+    for precision in ("", "_f32"):
+        types = native.TYPES[precision]
         scalar = types["s"]
         suffix = "32" if scalar == ct.c_float else "64"
         context_type = type(
             "Context", (ct.Structure,), {"_fields_": [("eval", ct.c_void_p), ("r", scalar * 17)]}
         )
+        adapters[scalar] = context_type, types["f"](("callback" + suffix, callbacks))
+
+    def species(record: list[float], types: dict, species_oracle: ct.CDLL) -> object:
+        scalar = types["s"]
+        suffix = "32" if scalar == ct.c_float else "64"
+        context_type, callback = adapters[scalar]
         context = context_type(
             ct.cast(getattr(species_oracle, "eval" + suffix), ct.c_void_p),
             (scalar * 17)(*record),
         )
-        callback = types["f"](("callback" + suffix, callbacks))
         contexts.append(context)
         return types["t"]._type_(
             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback
