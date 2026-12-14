@@ -2,3 +2,4 @@ Plan: improve go/README.md and docs/perl.md to the required section layout; add 
 - 2026-12-14T02:31:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md.
 - 2026-12-14T02:32:38Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md.
 fixed prealloc lint in go/docs_test.go; rerun gate
+- 2026-12-14T02:34:38Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md, go/docs_test.go.
