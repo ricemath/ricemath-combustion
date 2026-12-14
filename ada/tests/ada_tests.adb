@@ -49,36 +49,28 @@ procedure Ada_Tests is
          X : constant Text := new String'("x");
          R : constant Text := new String'("r");
          E : constant Text := Empty_Text'Access;
+         procedure Check (Fault : Error; Expected : String);
+         procedure Check (Fault : Error; Expected : String) is
+         begin
+            Assert (Message (Fault) = Expected, Expected);
+         end Check;
       begin
          --  Given each Error, when formatted, then the Rust text matches.
-         Assert
-           (Message ((Invalid_Input, T, X)) = "invalid input t: x",
-            "InvalidInput");
-         Assert
-           (Message ((Out_Of_Range, T, E))
-            = "t is outside the temperature range of the species data",
-            "OutOfRange");
-         Assert
-           (Message ((No_Solution, E, R)) = "no solution: r", "NoSolution");
-         Assert
-           (Message ((No_Convergence, E, E, 3))
-            = "no convergence after 3 iterations",
-            "NoConvergence");
-         Assert
-           (Message ((No_Convergence, E, E, 0))
-            = "no convergence after 0 iterations",
-            "zero iterations");
-         Assert
-           (Message ((No_Convergence, E, E, Iteration_Count'Last))
-            = "no convergence after 4294967295 iterations",
-            "u32 limit");
-         Assert
-           (Message ((Singular, E, E)) = "the linear system is singular",
-            "Singular");
-         Assert (Message ((Success, E, E)) = "", "success");
-         Assert
-           (Message ((Invalid_Input, E, E)) = "invalid input : ",
-            "empty fields");
+         Check ((Invalid_Input, T, X), "invalid input t: x");
+         Check
+           ((Out_Of_Range, T, E),
+            "t is outside the temperature range of the species data");
+         Check ((No_Solution, E, R), "no solution: r");
+         Check
+           ((No_Convergence, E, E, 3), "no convergence after 3 iterations");
+         Check
+           ((No_Convergence, E, E, 0), "no convergence after 0 iterations");
+         Check
+           ((No_Convergence, E, E, Iteration_Count'Last),
+            "no convergence after 4294967295 iterations");
+         Check ((Singular, E, E), "the linear system is singular");
+         Check ((Success, E, E), "");
+         Check ((Invalid_Input, E, E), "invalid input : ");
       end Error_Text_Matches_Rust;
 
       generic

@@ -552,7 +552,14 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
-ada_snapshot() { git status --porcelain --untracked-files=all -- ada/; }
+ada_snapshot() {
+  python3 - <<'ADA_SNAPSHOT'
+from hashlib import sha256
+from pathlib import Path
+print([(str(p), sha256(p.read_bytes()).hexdigest())
+       for p in sorted(Path("ada").rglob("*")) if p.is_file()])
+ADA_SNAPSHOT
+}
 ada_before=$(ada_snapshot)
 # Given missing tools, when the Ada steps run, then all five skips match.
 node --input-type=module <<'ADA_GATE_TEST'
