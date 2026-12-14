@@ -41,3 +41,4 @@ The final rerun remains green through completed Rust checks and continues toward
 Go, C, and WebAssembly passed on the final retry. Python and then Perl stages are next; the only unresolved verification is completion of the full gate under the corrected runtime environment.
 - 2026-12-14T22:44:06Z launcher: no commit for 60 s; 1735 s elapsed. Files changed so far: docs/worker-notes/demand-c741dcf16d4f48da8a619e1ead998ad6.md, perl/lib/Math/RiceMath/Combustion/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, perl/t/10-replay.t, perl/t/21-dist.t.
 The final retry passed Python ctypes tests (2323 passed, 11 skipped) and native-module unit tests. Native packaging and the later binding checks continue.
+Python native and wheel validation passed again. The gate has reached Perl syntax/POD/lint checks on the final retry.
