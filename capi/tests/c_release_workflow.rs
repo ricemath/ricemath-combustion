@@ -36,7 +36,7 @@ fn valid_workflow(text: &str) -> bool {
         .collect();
     let pins: Vec<_> = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses:"))
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses:"))
         .collect();
     header.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && header.contains("permissions:\n  contents: read\n")
@@ -67,14 +67,14 @@ fn valid_workflow(text: &str) -> bool {
 
 #[test]
 fn given_workflow_when_checked_then_all_targets_and_tag_only_release_are_present()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     assert!(valid_workflow(&workflow()?));
     Ok(())
 }
 
 #[test]
 fn given_dispatch_release_or_missing_pin_when_checked_then_rejected()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let text = workflow()?;
     assert!(valid_workflow(&text));
     for condition in [
@@ -97,7 +97,7 @@ fn given_dispatch_release_or_missing_pin_when_checked_then_rejected()
 
 #[test]
 fn given_c_api_page_when_read_then_archive_names_targets_and_verification_are_present()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let page = std::fs::read_to_string(root().join("docs/c-api.md"))?;
     for required in [
         "## Prebuilt archives",
