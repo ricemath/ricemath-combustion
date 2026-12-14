@@ -29,3 +29,4 @@ The corrected Perl gate block passes syntax and POD checks and is progressing th
 The independent Perl block exposed a FindBin regression in the missing-env subprocess: do from perl -e falsely looked outside a checkout. Changed the wrapper to exec the test file with its include paths so FindBin identifies the test directory correctly.
 The targeted replay subprocess fix is under verification while the full gate continues. The preserved in-checkout missing-env assertion now executes the file as a script, matching its production test invocation.
 Replay regression test passes (9 assertions), perlcritic passes, and perltidy is unchanged. The full gate passed all Perl lint checks and has passed replay and earlier Perl tests; continuing to distribution and remaining binding checks.
+The full gate passed the Perl suite (1267 assertions) and its standalone native-library CPAN tarball check (35 assertions). MATLAB stages completed and the gate is checking Excel next.
