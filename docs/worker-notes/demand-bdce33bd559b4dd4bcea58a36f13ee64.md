@@ -19,3 +19,4 @@ Perl syntax, POD, perlcritic and perltidy checks passed again in the final rerun
 Final rerun passed Perl (1251 assertions), MATLAB and Excel (38 tests), then Wine could not create a runtime directory under read-only /run/user/1000. Retrying with a private writable XDG_RUNTIME_DIR under /tmp; no project files need changes.
 The gate is rerunning with the private Wine runtime directory. All task changes are complete; awaiting the final integration result.
 The gate continues through its Python and binding tests with the corrected runtime environment. No further project changes were required.
+The rerun has reached Perl with the retained distribution checks passing. Waiting for the XLL/Wine stage to confirm the runtime-directory correction.
