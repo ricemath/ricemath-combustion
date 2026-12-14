@@ -149,6 +149,6 @@ is
       is (Value /= Value);
    end Numerics;
 
-   package Single is new Numerics (Float)with SPARK_Mode => Off;
-   package Double is new Numerics (Long_Float)with SPARK_Mode => Off;
+   package Single is new Numerics (Float);
+   package Double is new Numerics (Long_Float);
 end Ricemath_Combustion;
