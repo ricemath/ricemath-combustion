@@ -101,11 +101,16 @@ def test_threads_equal_serial_bits(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPa
 
     # The C library has no state; each call makes its own detail struct. ctypes releases
     # the lock during C calls. Native test callbacks keep species evaluation concurrent too.
-    def concurrent(record: list[str]) -> tuple:
-        return observe(record, oracle)
+    def concurrent(worker: int) -> None:
+        # Keep eight workers busy without scheduling a Future for each short C call.
+        # Each repetition still decodes fresh writable arguments for every record.
+        for index in range(worker, len(records) * 4, 8):
+            position = index % len(records)
+            record = records[position]
+            assert observe(record, oracle) == serial[position], record[:3]
 
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for index, found in enumerate(pool.map(concurrent, records * 4)):
-            assert found == serial[index % len(records)], records[index % len(records)][:3]
+        # Consume the iterator so assertion failures from every worker reach pytest.
+        list(pool.map(concurrent, range(8)))
     elapsed = monotonic() - started
     assert elapsed < 20, f"thread replay took {elapsed:.3f} s (limit: 20 s)"
