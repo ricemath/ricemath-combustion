@@ -1,1 +1,2 @@
 Plan: improve go/README.md and docs/perl.md to the required section layout; add doc tests. Start by reading existing pages.
+- 2026-12-14T02:31:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md.
