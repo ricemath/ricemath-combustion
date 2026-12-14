@@ -44,3 +44,4 @@ The final retry passed Python ctypes tests (2323 passed, 11 skipped) and native-
 Python native and wheel validation passed again. The gate has reached Perl syntax/POD/lint checks on the final retry.
 The final retry passed all Perl lint and tests (1267 assertions) and standalone tarball tests (35 assertions). MATLAB/Excel stages are in progress before the final Wine check.
 Excel passed again (40 tests). The gate is in XLL checks with the writable Wine runtime directory. All requested Perl behavior remains verified.
+XLL build/lint completed and the Wine harness is running. No source edits are pending; awaiting the final gate result.
