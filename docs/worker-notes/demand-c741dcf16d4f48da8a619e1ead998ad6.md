@@ -21,3 +21,5 @@ The gate rerun is active with the cache and read-only archive environment workar
 The rerun continues through Rust validation. All source edits are complete; remaining work is the full gate result and final verification of the saved file set.
 Rust and no_std checks passed again. The gate is moving through Go checks with the writable cache and system-Git archive workaround active.
 Go standalone archive checks now pass with system Git; C and WebAssembly checks passed. The gate printed existing Python lint findings and continued into Python tests; awaiting the Perl stage.
+The Python ctypes suite passed (2323 passed, 11 skipped). The gate is checking the Python native module before the Perl checks.
+Python native and wheel tests passed. The gate reached Perl but the launcher find shim corrupted its null-delimited file list with truncation text. Verified the malformed bytes directly; rerunning with system find plus the earlier read-only archive/cache workarounds.
