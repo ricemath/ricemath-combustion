@@ -10,6 +10,10 @@ use FFI::Platypus;
 use File::Temp     qw(tempdir);
 use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
+use FindBin        qw($Bin);
+
+# Given a tree outside a git clone, skip the Rust callback and fixture checks.
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 # Expected hex results come from one native Rust core run produced by the gate.
 # Given two distinct valid inputs per precision, compare their exact bits (f32 via pack).

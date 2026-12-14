@@ -8,9 +8,10 @@ use autodie;
 use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
-use version    ();
-use File::Temp qw(tempfile);
-use FindBin    qw($Bin);
+use ExtUtils::Manifest qw(maniread);
+use version            ();
+use File::Temp         qw(tempfile);
+use FindBin            qw($Bin);
 require Test2::V0;
 Test2::V0->import();
 
@@ -30,6 +31,7 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ m{ /blib/ }xms;
             return if $File::Find::name =~ m{ /META\.(?:yml|json) \z }xms;
             return if $File::Find::name =~ m{ /MYMETA\. }xms;
             return if $File::Find::name =~ m{ /(?:Makefile|pm_to_blib|MANIFEST\.bak) \z }xms;
@@ -40,7 +42,9 @@ find(
     $dist
 );
 
-my @manifest = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+# MakeMaker adds metadata entries with comments to the packaged MANIFEST.
+my $manifest = maniread( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.)/xms } keys %{$manifest};
 is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every distribution file exactly once' );
 for my $file (@manifest) {
     ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
