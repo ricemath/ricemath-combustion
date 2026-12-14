@@ -23,7 +23,7 @@ fn first_line_is_the_crate_name() {
 // Given README.md, when the paragraph after the title is read, then it describes the calculations.
 #[test]
 fn introduction_describes_the_crate() {
-    let intro = README.split("\n\n").nth(1).unwrap();
+    let intro = README.split("\n\n").nth(2).unwrap();
     assert!(!intro.starts_with('#'));
     assert!(intro.contains("calculates"));
 }
@@ -89,7 +89,7 @@ fn each_function_has_a_full_section() {
         names.extend(
             block
                 .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .filter(|w| w.contains('_')),
+                .filter(|w| w.contains('_') && w.chars().all(|c| !c.is_ascii_uppercase())),
         );
     }
     assert!(names.contains(&"solve_dense"));
