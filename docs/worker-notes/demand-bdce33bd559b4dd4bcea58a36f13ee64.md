@@ -4,3 +4,4 @@ Repair only the authorized page or page-test files, preserving the acceptance cr
 Run focused checks and tools/gate.sh; record the outcome here.
 Reproduced 00-dist.t failure: tracked empty t/lib/t22.tmp is outside MANIFEST. Removed that artifact; added an archive assertion for the page-example test and made every extracted Perl example run, with output-block coverage.
 The distribution checks now pass (39 assertions), and check_pages reports ok. Corrected the remaining relative C-interface link in the Perl page. The full gate is running; focused page examples use the built C binding.
+Focused Perl document checks passed (176 assertions in about one second). Full gate has passed the page checker, lint checks and default Rust tests; no further code changes are needed so far.
