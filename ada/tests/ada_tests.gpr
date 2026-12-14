@@ -1,0 +1,10 @@
+with "aunit";
+with "../ricemath_combustion.gpr";
+project Ada_Tests is
+   Build_Dir := external ("ADA_BUILD_DIR", "../../target/ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Build_Dir & "/tests";
+   for Exec_Dir use Build_Dir & "/bin";
+   for Main use ("ada_tests.adb");
+   package Compiler renames Ricemath_Combustion.Compiler;
+end Ada_Tests;
