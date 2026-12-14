@@ -30,3 +30,5 @@ The independent Perl block exposed a FindBin regression in the missing-env subpr
 The targeted replay subprocess fix is under verification while the full gate continues. The preserved in-checkout missing-env assertion now executes the file as a script, matching its production test invocation.
 Replay regression test passes (9 assertions), perlcritic passes, and perltidy is unchanged. The full gate passed all Perl lint checks and has passed replay and earlier Perl tests; continuing to distribution and remaining binding checks.
 The full gate passed the Perl suite (1267 assertions) and its standalone native-library CPAN tarball check (35 assertions). MATLAB stages completed and the gate is checking Excel next.
+Excel checks passed (40 tests); the gate has reached Windows XLL build/lint checks. Perl suite, tarball, version, and metadata checks are complete and passing.
+The gate passed through XLL build/lint and stopped when Wine tried to create its server directory under read-only /run/user/1000. Retrying with a writable temporary XDG_RUNTIME_DIR, retaining the earlier environment-only workarounds.
