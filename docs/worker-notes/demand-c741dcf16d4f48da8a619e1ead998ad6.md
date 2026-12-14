@@ -34,3 +34,4 @@ Excel checks passed (40 tests); the gate has reached Windows XLL build/lint chec
 The gate passed through XLL build/lint and stopped when Wine tried to create its server directory under read-only /run/user/1000. Retrying with a writable temporary XDG_RUNTIME_DIR, retaining the earlier environment-only workarounds.
 - 2026-12-14T22:40:01Z launcher: no commit for 60 s; 1490 s elapsed. Files changed so far: docs/worker-notes/demand-c741dcf16d4f48da8a619e1ead998ad6.md, perl/lib/Math/RiceMath/Combustion/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, perl/t/10-replay.t, perl/t/21-dist.t.
 The final gate retry is running with writable runtime/cache directories and binary-safe system find/archive commands. No repository checks were disabled; all task-related tests passed on the prior run.
+The environment-corrected gate is progressing through Rust validation. No new implementation failures have appeared; waiting for its final XLL/Wine checks.
