@@ -30,9 +30,9 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            return
-                if $File::Find::name
-                =~ m{ /(?: META\.(?:yml|json) | MYMETA\..* | Makefile | pm_to_blib | MANIFEST\.bak ) \z }xms;
+            return if $File::Find::name =~ m{ /META\.(?:yml|json) \z }xms;
+            return if $File::Find::name =~ m{ /MYMETA\. }xms;
+            return if $File::Find::name =~ m{ /(?:Makefile|pm_to_blib|MANIFEST\.bak) \z }xms;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
