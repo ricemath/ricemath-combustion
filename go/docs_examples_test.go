@@ -1,6 +1,7 @@
 package combustion_test
 
 import (
+	"errors"
 	"fmt"
 
 	combustion "ricemath.com/combustion"
@@ -404,4 +405,25 @@ func ExampleRocketShifting_page() {
 	fmt.Printf("%.6g %.6g %.6g %v\n", r.TChamber, r.VelocityExit, r.AreaRatio, err)
 	// Output:
 	// 1809.52 5952.96 5.15848 <nil>
+}
+
+func Example_quickResult() {
+	a := []float64{2, 1, 1, 3}
+	rhs := []float64{5, 10}
+	if err := combustion.SolveDense(2, a, rhs); err != nil {
+		panic(err)
+	}
+	fmt.Printf("x = %.6g %.6g\n", rhs[0], rhs[1])
+	// Output:
+	// x = 1 3
+}
+
+func Example_quickError() {
+	err := combustion.SolveDense(2, []float64{1, 2, 2, 4}, []float64{1, 2})
+	var singular *combustion.SingularError
+	fmt.Println(errors.Is(err, combustion.ErrSingular), errors.As(err, &singular))
+	fmt.Println(err)
+	// Output:
+	// true true
+	// the linear system is singular
 }
