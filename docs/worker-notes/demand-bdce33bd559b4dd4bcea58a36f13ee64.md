@@ -8,3 +8,4 @@ Focused Perl document checks passed (176 assertions in about one second). Full g
 The full gate reached Go lint, then staticcheck could not write its default cache on the read-only filesystem. Rerunning the unchanged gate with XDG_CACHE_HOME in writable temporary storage.
 The gate rerun uses only a temporary cache environment override. Source and page-test repairs are complete; waiting for all binding checks to finish.
 Temporary cache override resolved the staticcheck failure. Go lint reports zero issues and Go race tests pass; the gate continues through remaining binding checks.
+Gate passed Go race tests and cross builds, then the launcher git shim returned a non-tar stream for git archive. Rerunning with /usr/bin first on PATH for the read-only archive operation, plus the temporary cache override.
