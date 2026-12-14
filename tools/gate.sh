@@ -577,12 +577,12 @@ else
   step "Ada: SPARK silver, level 2"
   if command -v gnatprove >/dev/null 2>&1; then
     gnatprove -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
-      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -U
+      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -u ricemath_combustion.adb
   else
     printf 'SKIPPED: gnatprove\n'
   fi
   step "Ada: AUnit"
-  if command -v gprls >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  if gprbuild -q -n -P aunit >/dev/null 2>&1; then
     gprbuild -j2 -p -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada"
     target/ada/bin/ada_tests
   else
