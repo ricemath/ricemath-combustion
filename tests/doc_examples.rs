@@ -296,7 +296,9 @@ fn ex_equilibrium_hp() -> Result<(), Error> {
 }
 
 fn ex_equilibrium_sp() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_sp, mixture_s_r};
+    use ricemath_combustion::{
+        Error, Nasa7, Options, System, equilibrium_sp, equilibrium_tp, mixture_s_r,
+    };
     let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
     let formula = [2.0, 1.0];
@@ -304,7 +306,9 @@ fn ex_equilibrium_sp() -> Result<(), Error> {
     let system = System::new(&species, &formula, &b)?;
     let mut n = [0.0; 2];
     let mut work = [0.0; 10];
-    let s_r = mixture_s_r(&species, &[1.0, 0.0], 1500.0, 1.0)?;
+    let options = Options::default();
+    equilibrium_tp(&system, 1500.0, 1.0, &options, &mut n, &mut work)?;
+    let s_r = mixture_s_r(&species, &n, 1500.0, 1.0)?;
     let r = equilibrium_sp(&system, s_r, 1.0, &Options::default(), &mut n, &mut work)?;
     println!("T = {:.3} K, total = {:.4} mol", r.t, r.n_total);
     Ok::<(), Error>(())
