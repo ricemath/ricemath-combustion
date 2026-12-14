@@ -2521,4 +2521,26 @@ Found 89 errors.
 ........................................................................ [ 70%]
 ........................................................................ [ 74%]
 ........................................................................ [ 77%]
-..........................................................
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+...............ss..sssssss..s.s......................................... [ 98%]
+..............................                                           [100%]
+2323 passed, 11 skipped in 28.32s
+
+== Python: pyo3 module pyrmathcombustion._native_pyo3 (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/pyo3/debug/build/pyrmathcombustion-pyo3/0ca31eadc26ecb4f/out/_native_pyo3-0ca31eadc26ecb4f)
+
+running 2 tests
+test call::tests::positions_match_the_c_library ... ok
+test errors::tests::status_to_class_matches_ctypes_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
