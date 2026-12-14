@@ -9,6 +9,10 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay;
 
+# Given a tree outside a git clone and no results file, skip.
+plan( skip_all => 'repository checkout required: RICEMATH_COMBUSTION_RESULTS is not set' )
+    if !-e "$Bin/../../.git" && !( defined $ENV{RICEMATH_COMBUSTION_RESULTS} && $ENV{RICEMATH_COMBUSTION_RESULTS} ne q{} );
+
 # Given an unset results variable, fail before reading files or building callbacks.
 my $path = $ENV{RICEMATH_COMBUSTION_RESULTS};
 die "RICEMATH_COMBUSTION_RESULTS is not set\n" if !defined $path || $path eq '';

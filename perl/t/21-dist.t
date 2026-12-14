@@ -19,6 +19,9 @@ use Archive::Tar;
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
+# Given a tree outside a git clone, skip: the repository files are not there.
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 plan( skip_all => 'make is not installed; cannot check the distribution' ) if !$make;
 
 # Given the dist, when built in a temporary copy, then no build file enters the checkout.
@@ -44,7 +47,7 @@ ok( -f 'examples/example.pl', 'distribution includes the checked example' );
 is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
-my @archives = glob 'Math-RiceMath-Combustion-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Combustion-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was built' );
 
 if (@archives) {
