@@ -1,7 +1,6 @@
 //! Executable README examples and documentation acceptance checks.
 use ricemath_combustion::Error;
 use std::cell::RefCell;
-use std::fmt::Write as _;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -10,7 +9,13 @@ thread_local! {
 // This macro takes the place of `println!`, so that a test can read the text that an example prints.
 macro_rules! println {
     ($($arg:tt)*) => {
-        OUT.with(|out| writeln!(out.borrow_mut(), $($arg)*).unwrap())
+        {
+            let text = format!($($arg)*);
+            $crate::OUT.with(|out| {
+                out.borrow_mut().push_str(&text);
+                out.borrow_mut().push('\n');
+            })
+        }
     };
 }
 
@@ -28,7 +33,7 @@ mod quick_start_result {
         println!("H/R = {h_r:.2} mol K, T = {temperature:.3} K");
         Ok(())
     }
-    pub fn run() -> Result<(), super::Error> {
+    pub fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -45,7 +50,7 @@ mod quick_start_error {
             Err(other) => println!("other error: {other}"),
         }
     }
-    pub fn run() -> Result<(), super::Error> {
+    pub fn run() -> Result<(), Error> {
         main();
         Ok(())
     }
@@ -223,7 +228,8 @@ fn ex_explosion_pressure_ratio() -> Result<(), Error> {
 }
 
 fn ex_flame_temperature_hp_loss() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, flame_temperature_hp_loss};
+    use ricemath_combustion::{Error, Nasa7};
+    use ricemath_combustion::flame::{flame_temperature_hp_loss};
     let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
     let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?, Nasa7::new(200.0, 1000.0, 6000.0, b, b)?];
@@ -235,7 +241,8 @@ fn ex_flame_temperature_hp_loss() -> Result<(), Error> {
 }
 
 fn ex_preheat_temperature_hp() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, preheat_temperature_hp};
+    use ricemath_combustion::{Error, Nasa7};
+    use ricemath_combustion::flame::{preheat_temperature_hp};
     let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
     let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?, Nasa7::new(200.0, 1000.0, 6000.0, b, b)?];
@@ -247,7 +254,8 @@ fn ex_preheat_temperature_hp() -> Result<(), Error> {
 }
 
 fn ex_cj_detonation() -> Result<(), Error> {
-    use ricemath_combustion::{Error, cj_detonation};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::flame::{cj_detonation};
     let r = cj_detonation(1.2_f64, 5.0)?;
     println!("{r:.4?}");
     Ok::<(), Error>(())
@@ -355,14 +363,16 @@ fn ex_mach_from_area_ratio() -> Result<(), Error> {
 }
 
 fn ex_normal_shock() -> Result<(), Error> {
-    use ricemath_combustion::{Error, normal_shock};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::rocket_gamma::{normal_shock};
     let s = normal_shock(1.4_f64, 2.0)?;
     println!("{s:.4?}");
     Ok::<(), Error>(())
 }
 
 fn ex_mach_from_shock_pressure_ratio() -> Result<(), Error> {
-    use ricemath_combustion::{Error, mach_from_shock_pressure_ratio};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::rocket_gamma::{mach_from_shock_pressure_ratio};
     let m = mach_from_shock_pressure_ratio(1.4_f64, 4.5)?;
     println!("Mach = {m:.4}");
     Ok::<(), Error>(())
@@ -412,7 +422,8 @@ fn ex_rocket_shifting() -> Result<(), Error> {
 }
 
 fn ex_reaction_s_r() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, reaction_s_r};
+    use ricemath_combustion::{Error, Nasa7};
+    use ricemath_combustion::reaction::{reaction_s_r};
     let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
     let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?, Nasa7::new(200.0, 1000.0, 6000.0, b, b)?];
@@ -421,7 +432,8 @@ fn ex_reaction_s_r() -> Result<(), Error> {
 }
 
 fn ex_reaction_cp_r() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, reaction_cp_r};
+    use ricemath_combustion::{Error, Nasa7};
+    use ricemath_combustion::reaction::{reaction_cp_r};
     let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
     let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?, Nasa7::new(200.0, 1000.0, 6000.0, b, b)?];
@@ -430,7 +442,8 @@ fn ex_reaction_cp_r() -> Result<(), Error> {
 }
 
 fn ex_reaction_ln_kc() -> Result<(), Error> {
-    use ricemath_combustion::{Error, Nasa7, reaction_ln_kc};
+    use ricemath_combustion::{Error, Nasa7};
+    use ricemath_combustion::reaction::{reaction_ln_kc};
     let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
     let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
     let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?, Nasa7::new(200.0, 1000.0, 6000.0, b, b)?];
@@ -439,21 +452,24 @@ fn ex_reaction_ln_kc() -> Result<(), Error> {
 }
 
 fn ex_arrhenius_rate() -> Result<(), Error> {
-    use ricemath_combustion::{Error, arrhenius_rate};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::reaction::{arrhenius_rate};
     let k = arrhenius_rate(1.0e10_f64, 0.5, 15000.0, 1500.0)?;
     println!("kf = {k:.6e}");
     Ok::<(), Error>(())
 }
 
 fn ex_reverse_rate_constant() -> Result<(), Error> {
-    use ricemath_combustion::{Error, reverse_rate_constant};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::reaction::{reverse_rate_constant};
     let kr = reverse_rate_constant(2.0e6_f64, 3.0)?;
     println!("kr = {kr:.6e}");
     Ok::<(), Error>(())
 }
 
 fn ex_rate_of_progress() -> Result<(), Error> {
-    use ricemath_combustion::{Error, rate_of_progress};
+    use ricemath_combustion::{Error};
+    use ricemath_combustion::reaction::{rate_of_progress};
     let q = rate_of_progress(2.0_f64, 0.5, &[1.0, 0.2], &[-1.0, 1.0])?;
     println!("q = {q:.4}");
     Ok::<(), Error>(())
