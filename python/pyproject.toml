@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathcombustion"
 version = "0.1.1"
-description = "Calculate flame temperatures, combustion equilibrium and rocket performance in Python."
+description = "Calculate how hot a flame gets, which gases form, and how fast gas leaves a rocket nozzle."
 keywords = ["combustion", "chemical equilibrium", "flame temperature", "rocket", "nozzle", "thermodynamics", "detonation", "shock wave", "reaction rate"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
@@ -26,6 +26,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Chemistry",

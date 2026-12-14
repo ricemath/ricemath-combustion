@@ -412,7 +412,7 @@ equilibrium_work_len = 10
 
 - **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
 
-- **Call:** `equilibrium_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
+- **Call:** `equilibrium_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -463,7 +463,7 @@ n = 1.99994, 3.08779e-05
 
 - **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
 
-- **Call:** `equilibrium_hp(system: object, h_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
+- **Call:** `equilibrium_hp(system: object, h_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -506,7 +506,7 @@ n = 1.99986, 6.85575e-05
 
 - **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
 
-- **Call:** `equilibrium_sp(system: object, s_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
+- **Call:** `equilibrium_sp(system: object, s_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -803,7 +803,7 @@ explosion_pressure_ratio = 5.333333333
 
 - **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
 
-- **Call:** `cj_detonation(gamma: float, q_rt: float) -> Detonation`. The 32-bit form `cj_detonation_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Detonation`.
+- **Call:** `cj_detonation(gamma: float, q_rt: float) -> object`. The 32-bit form `cj_detonation_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Detonation`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1098,7 +1098,7 @@ reaction_ln_kc = 12.26279954
 | `ea_r` | `float` | K | The activation energy divided by R. | Finite. |
 | `t` | `float` | K | The temperature. | Above 0. |
 
-- **Result:** `float`. The forward rate constant. Its unit is the unit of `a` times K raised to `b`. The result is not a logarithm.
+- **Result:** `float`. The forward rate constant. Its unit is the unit of `a` times K raised to `b`. Multiply the result by the concentration terms to get the forward reaction rate.
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.

@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the PyPI readme runnable, with absolute links and no repository work text."""
 
+import ast
 import asyncio
 import re
 import sys
 import tomllib
 from pathlib import Path
 
+import pyrmathcombustion as api
 import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
@@ -47,7 +49,7 @@ import ctypes
 import math
 
 import pyrmathcombustion as api
-from pyrmathcombustion import ThermoKind, _native
+from pyrmathcombustion import _native
 
 TYPES = _native.TYPES[""]  # the record types for binary64
 
@@ -133,8 +135,6 @@ def test_readme_sections() -> None:
 
 def test_readme_function_sections() -> None:
     """Given the package, when its functions are listed, then each has a full section."""
-    import pyrmathcombustion as api
-
     parts = re.split(r"^### `", README, flags=re.MULTILINE)[1:]
     sections = {part.split("`", 1)[0]: part for part in parts}
     names = [n for n in api.__all__ if not n.endswith("_f32")]
@@ -167,7 +167,7 @@ def test_pyproject_readme_and_urls() -> None:
 
 
 def test_readme_links_absolute() -> None:
-    """Given the readme, when its links are read, then each is absolute or a link inside the page."""
+    """Given the readme, when links are read, then each is absolute or inside the page."""
     prose = re.sub(r"^```.*?^```$", "", README, flags=re.MULTILINE | re.DOTALL)
     links = re.findall(r"\]\(([^)\s]+)\)", prose)
     links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", prose, re.MULTILINE)
@@ -192,9 +192,30 @@ def test_readme_keeps_setup_details_in_guide() -> None:
 def test_readme_f32_result_types() -> None:
     """Given paired functions, when documented, then both forms have the same result type."""
     for part in re.split(r"^### `", README, flags=re.MULTILINE)[1:]:
-        result_type = re.search(r"\*\*Call:\*\* `.*? -> (\w+)`", part)
+        result_type = re.search(r"\*\*Result:\*\* (?:nothing \()?`(\w+)`", part)
         assert result_type is not None
         result_type = result_type.group(1)
         assert re.search(rf"returns (?:a |an )?`{result_type}`", part) or (
             result_type == "None" and "returns `None`" in part
         ), part.splitlines()[0]
+
+
+def test_readme_signatures_match_stubs() -> None:
+    """Given the stubs, when page signatures are read, then names, types and order match."""
+    tree = ast.parse((PYTHON / "pyrmathcombustion/__init__.pyi").read_text())
+    aliases = {"T": "Sequence[object]", "V": "MutableSequence[float]", "O": "object", "F": "float"}
+    documented = re.findall(r"\*\*Call:\*\* `([^`]+)`", README)
+    signatures = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            args = ", ".join(
+                f"{arg.arg}: {aliases.get(annotation, annotation)}"
+                for arg in node.args.args
+                for annotation in [ast.unparse(arg.annotation)]
+            )
+            result = ast.unparse(node.returns)
+            signatures[node.name] = f"{node.name}({args}) -> {aliases.get(result, result)}"
+    for signature in documented:
+        name = signature.split("(", 1)[0]
+        assert signature == signatures[name]
+    assert len(documented) * 2 == len(signatures)
