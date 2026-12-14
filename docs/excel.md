@@ -1105,6 +1105,169 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
 
 ## Technical notes
+### Status
+
+The Office.js add-in is private and nothing is published to AppSource or npm.
+The Excel chain supplies the functions, generated metadata, shared runtime,
+manifest, build, tests, and this guide. The native XLL chain follows this work.
+Only double precision is exposed (`f64`); there is no Excel `f32` interface.
+The caller supplies thermodynamic coefficients; no species database is included.
+
+### How it works
+
+`excel/src/functions.html` loads Office.js and the compiled `register.js` in a
+shared runtime page. After `Office.onReady`, registration fetches the adjacent
+`combustion.wasm`, loads it through `wasm/js/combustion.js`, calls `setEngine`,
+installs the Office error factory, and associates every ID with its function.
+The adapters flatten Excel ranges and call the double precision wasm wrapper.
+Rust provides the numeric algorithms; the numbered wasm ABI and the JavaScript
+wrapper are described in [wasm.md](wasm.md). The core uses `libm`, and the wasm
+module has no imports.
+
+`excel/tools/addin.mjs functions-json` generates
+`excel/generated/functions.json` from the JSDoc in `excel/src/`. Do not edit
+the JSON by hand. `functions-json --check` checks it without writing it.
+The manifest declares namespace `COMBUSTION`, the shared runtime page, and the
+metadata URL. The build compiles erasable TypeScript and copies the runtime,
+metadata, manifest, wasm wrapper, and built wasm module with their relative
+paths preserved. It reports a skip if the module has not been built.
+
+### Lint and tests
+
+Install host tools once as an owner step (outside the gate):
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+The private add-in has no runtime npm dependency. The tool prefix defaults to
+`~/.local/share/ricemath-js-tools` and can be set with `RICEMATH_JS_TOOLS`.
+Use Node 22 with `--experimental-strip-types` for the erasable TypeScript tests
+and example. The gate never runs `npm install`.
+
+Run the project checks from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The Excel steps check generated metadata against JSDoc; run strict `tsc
+--noEmit` for adapters and tests; check lint exception syntax and run ESLint
+with typescript-eslint strict rules; run Prettier over `excel/`; check the
+manifest; run every `excel/tests/*.test.ts` with `node:test` against the built
+wasm module; and build the add-in into `target/excel/dist`. The final line of a
+successful gate is `GATE GREEN`. Missing optional tools or the wasm target
+produce explicit `SKIPPED:` messages. `@types/node` is needed to type-check tests.
+
+Lint exceptions use only this syntax, with a named rule and a concrete reason:
+
+```text
+// eslint-disable-next-line <rule> -- <reason>
+```
+
+Fixture replay compares result bits and errors with the independent fixture
+records through the existing wrapper tests. Dispatch tests cover range layout,
+workspace, warm starts and error conversion; build tests cover metadata,
+registration and runtime file layout. No Excel installation is needed.
+`excel/tests/docs.test.ts` runs the example with `RICEMATH_COMBUSTION_WASM`,
+compares its output with the block below, checks the embedded source byte for
+byte, and verifies the sections and all generated IDs. Output mismatches name
+the differing line. To run these document checks alone after building:
+
+```sh
+RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
+```
+
+### Checked example
+
+Run the checked example from the repository root, passing a built module:
+
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm/combustion.wasm
+```
+
+The five successful formulas exercise workspace sizing, flame pressure rise,
+kinetics, ideal rocket flow, and normal shock inversion. Each scalar is printed
+with 12 significant digits. The last two cells deliberately show `#NUM!` and
+`#VALUE!`, followed by their hover messages. Array constants such as `{2}`
+represent one-cell ranges. This is a Node rendering of the formulas and cells;
+it loads the same adapters and engine used by Excel.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+Formula | Cell value (12 significant digits) or error and hover message
+=COMBUSTION.EQUILIBRIUM_WORK_LEN(2,3) | 18.0000000000
+=COMBUSTION.EXPLOSION_PRESSURE_RATIO({2},300,{1},1200) | 2.00000000000
+=COMBUSTION.ARRHENIUS_RATE(1E7,0,1000,1500) | 5134171.19033
+=COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) | 1.68750000000
+=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4,4.5) | 2.00000000000
+=COMBUSTION.AREA_RATIO_FROM_MACH(1,2) | #NUM!: invalid_input (gamma): must be finite and above the lower bound
+=COMBUSTION.SOLVE_DENSE(1,{0},{1}) | #VALUE!: singular: the linear system is singular
+```
+
+Source ([excel/examples/example.ts](../excel/examples/example.ts)):
+
+```ts
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import { load } from "../../wasm/js/combustion.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+
+export async function example(path: string): Promise<string> {
+  setEngine(await load(await readFile(path)));
+  const rows: [string, () => number][] = [
+    ["=COMBUSTION.EQUILIBRIUM_WORK_LEN(2,3)", (): number => functions.equilibrium_work_len(2, 3)],
+    [
+      "=COMBUSTION.EXPLOSION_PRESSURE_RATIO({2},300,{1},1200)",
+      (): number => functions.explosion_pressure_ratio([[2]], 300, [[1]], 1200),
+    ],
+    [
+      "=COMBUSTION.ARRHENIUS_RATE(1E7,0,1000,1500)",
+      (): number => functions.arrhenius_rate(1e7, 0, 1000, 1500),
+    ],
+    [
+      "=COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2)",
+      (): number => functions.area_ratio_from_mach(1.4, 2),
+    ],
+    [
+      "=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4,4.5)",
+      (): number => functions.mach_from_shock_pressure_ratio(1.4, 4.5),
+    ],
+    ["=COMBUSTION.AREA_RATIO_FROM_MACH(1,2)", (): number => functions.area_ratio_from_mach(1, 2)],
+    [
+      "=COMBUSTION.SOLVE_DENSE(1,{0},{1})",
+      (): number => {
+        functions.solve_dense(1, [[0]], [[1]]);
+        throw new Error("Expected singular matrix error");
+      },
+    ],
+  ];
+  return (
+    "Formula | Cell value (12 significant digits) or error and hover message\n" +
+    rows
+      .map(([formula, evaluate]): string => {
+        try {
+          return `${formula} | ${evaluate().toPrecision(12)}`;
+        } catch (error) {
+          if (!(error instanceof Error) || !/^#(?:NUM!|VALUE!):/.test(error.message)) throw error;
+          return `${formula} | ${error.message}`;
+        }
+      })
+      .join("\n") +
+    "\n"
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const path = process.argv[2];
+  if (!path)
+    throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <wasm>");
+  process.stdout.write(await example(path));
+}
+```
+
+The build and sideload steps in the Install section are owner steps. Nothing is published.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
