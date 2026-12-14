@@ -42,13 +42,13 @@ macro_rules! poly {
 }
 
 /// Loads two `f64` values.
-#[target_feature(enable = "neon")]
 fn load2(x: &[f64; 2]) -> float64x2_t {
     // SAFETY: `x` holds 2 `f64`; the load is unaligned and reads 16 bytes.
     unsafe { vld1q_f64(x.as_ptr()) }
 }
 
 /// Two lanes of `f64`. `a` holds the coefficients `a1` to `a6`, each as one value per lane.
+#[target_feature(enable = "neon")]
 fn kernel_f64(which: Which, t: [f64; 2], a: &[[f64; 2]; 6]) -> [f64; 2] {
     let r = poly!(
         which,
@@ -67,6 +67,7 @@ fn kernel_f64(which: Which, t: [f64; 2], a: &[[f64; 2]; 6]) -> [f64; 2] {
 
 /// Four lanes of `f32`. The values come as `f64` that hold an `f32` exactly; the conversion to
 /// `f32` and back is exact.
+#[target_feature(enable = "neon")]
 fn kernel_f32(which: Which, t: [f64; 4], a: &[[f64; 4]; 6]) -> [f64; 4] {
     let v = |x: &[f64; 4]| -> float32x4_t {
         let [p0, p1, p2, p3] = *x;
