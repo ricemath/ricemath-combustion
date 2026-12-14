@@ -40,6 +40,7 @@ def configure_native_species(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     callbacks = ct.CDLL(str(output))
     contexts = []  # Retain native callback contexts until the monkeypatch is undone.
+    species_cache = {}
     # The ABI types and stateless callbacks are shared; only each context's data varies.
     adapters = {}
     for precision in ("", "_f32"):
@@ -53,6 +54,9 @@ def configure_native_species(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def species(record: list[float], types: dict, species_oracle: ct.CDLL) -> object:
         scalar = types["s"]
+        key = scalar, tuple(record)
+        if key in species_cache:
+            return species_cache[key]
         suffix = "32" if scalar == ct.c_float else "64"
         context_type, callback = adapters[scalar]
         context = context_type(
@@ -60,9 +64,12 @@ def configure_native_species(monkeypatch: pytest.MonkeyPatch) -> None:
             (scalar * 17)(*record),
         )
         contexts.append(context)
-        return types["t"]._type_(
+        adapted = types["t"]._type_(
             ct.cast(ct.pointer(context), ct.c_void_p), record[0], record[2], callback
         )
+        # Species coefficients and callbacks are immutable; writable call buffers stay fresh.
+        species_cache[key] = adapted
+        return adapted
 
     monkeypatch.setattr(replay.part1, "species", species)
 
@@ -100,4 +107,5 @@ def test_threads_equal_serial_bits(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPa
     with ThreadPoolExecutor(max_workers=8) as pool:
         for index, found in enumerate(pool.map(concurrent, records * 4)):
             assert found == serial[index % len(records)], records[index % len(records)][:3]
-    assert monotonic() - started < 20
+    elapsed = monotonic() - started
+    assert elapsed < 20, f"thread replay took {elapsed:.3f} s (limit: 20 s)"
