@@ -133,7 +133,7 @@ jobs:
 
           stage = pathlib.Path(os.environ['STAGE'])
           files = sorted(path for path in stage.rglob('*') if path.is_file())
-          pathlib.Path('dist').mkdir()
+          pathlib.Path('dist').mkdir(exist_ok=True)
           if os.environ['RUNNER_OS'] == 'Windows':
               with zipfile.ZipFile(f'dist/{stage}.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
                   for path in files:
