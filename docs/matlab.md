@@ -86,6 +86,10 @@ The caller gives the species data. The library holds none. A `thermo` is a struc
 |---|---|
 | [`version`](#version) | `ricemath.combustion.version()` |
 
+The MATLAB and Octave package has only `version` today. The other functions of the library have no MATLAB or Octave call yet. The next line names them.
+
+Not in this language: area_ratio_from_mach, characteristic_velocity, element_totals, equilibrium_hp, equilibrium_sp, equilibrium_tp, equilibrium_work_len, equivalence_ratio, exhaust_velocity, explosion_pressure_ratio, flame_temperature_hp, flame_temperature_uv, frozen_gamma, frozen_sound_speed, mach_from_area_ratio, mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r, pressure_ratio_from_mach, reaction_h_r, reaction_ln_kp, rocket_frozen, rocket_shifting, solve_dense, stoichiometric_ratio, temperature_from_enthalpy, temperature_from_entropy, thrust_coefficient
+
 ### `version`
 
 - **Call:** `ricemath.combustion.version()`
