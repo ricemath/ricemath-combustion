@@ -577,32 +577,20 @@ assert.deepEqual(result.stdout.trim().split('\n'),
     .map(tool => `SKIPPED: ${tool}`));
 ADA_GATE_TEST
 # BEGIN ADA GATE
+ada_tool() {
+  if command -v "$1" >/dev/null 2>&1; then "$@"; else ada_skip "$1"; fi
+}
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 if ! command -v gprbuild >/dev/null 2>&1; then
   for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do ada_skip "$tool"; done
 else
   step "Ada: build with warnings as errors"
   gprbuild -j2 -p -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada"
-  step "Ada: gnatformat --check"
-  if command -v gnatformat >/dev/null 2>&1; then
-    gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb
-  else
-    ada_skip gnatformat
-  fi
-  step "Ada: gnatcheck"
-  if command -v gnatcheck >/dev/null 2>&1; then
-    gnatcheck -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
-      -U -rules -from=ada/gnatcheck.rules
-  else
-    ada_skip gnatcheck
-  fi
-  step "Ada: SPARK silver, level 2"
-  if command -v gnatprove >/dev/null 2>&1; then
-    gnatprove -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
-      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -u ricemath_combustion.ads
-  else
-    ada_skip gnatprove
-  fi
+  ada_tool gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb
+  ada_tool gnatcheck -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
+    -U -rules -from=ada/gnatcheck.rules
+  ada_tool gnatprove -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
+    -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -u ricemath_combustion.ads
   step "Ada: AUnit"
   if gprbuild -q -n -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada" >/dev/null 2>&1; then
     gprbuild -j2 -p -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada"
