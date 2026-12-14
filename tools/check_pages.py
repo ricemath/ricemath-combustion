@@ -99,12 +99,11 @@ def check_functions_in_page(
             seen.add(key)
             if para != known[key]:
                 errs.append(f"the 'In plain words' paragraph of {name} differs from functions.md")
-    if seen:
-        errs += [
-            f"function {n} is left out without a 'Not in this language' line"
-            for n in sorted(names)
-            if norm(n) not in seen and norm(n) not in skip
-        ]
+    errs += [
+        f"function {n} is left out without a 'Not in this language' line"
+        for n in sorted(names)
+        if norm(n) not in seen and norm(n) not in skip
+    ]
     return errs
 
 
@@ -122,7 +121,7 @@ def check_page(path: str, text: str, fns: dict[str, str | None], names: set[str]
         errs.append("the '## Release notes' header is missing")
     body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
     errs += [f"banned text '{w}'" for w in BANNED if w in body]
-    if base != "functions.md":
+    if base not in NO_RELEASE_NOTES:
         errs += check_functions_in_page(body, text, fns, names)
     return errs
 
@@ -171,6 +170,9 @@ def self_test() -> None:
     assert any("left out" in e for e in check_page("a/README.md", ok, fns, two))
     skipped = ok + "\nNot in this language: other_fn\n"
     assert check_page("a/README.md", skipped, fns, two) == []
+    assert check_page("a/under-construction.md", good, fns, names) == []
+    omitted = good + "\nNot in this language: rafter_length\n"
+    assert check_page("a/README.md", omitted, fns, names) == []
     tech = ok + "\n## Technical notes\n\nPLAN.md\n"
     assert check_page("a/README.md", tech, fns, names) == []
     other = ok.replace("## Release notes", "## Other")
