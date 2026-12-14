@@ -5,10 +5,7 @@ export type Sheet = Map<string, number>;
 const letters = 26;
 
 function column(name: string): number {
-  let sum = 0;
-  for (let at = 0; at < name.length; at += 1)
-    sum = sum * letters + name.charCodeAt(at) - 64;
-  return sum;
+  return Array.from(name).reduce((sum, ch): number => sum * letters + ch.charCodeAt(0) - 64, 0);
 }
 function columnName(index: number): string {
   let name = "";
