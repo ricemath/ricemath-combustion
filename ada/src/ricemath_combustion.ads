@@ -13,14 +13,12 @@ is
       No_Convergence,
       Singular);
 
-   --  Names and reasons are caller supplied strings. No error state is global.
-   type Error
-     (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
-      Reason_Length : Natural := 0)
-   is record
-      Name   : String (1 .. Name_Length);
-      Reason : String (1 .. Reason_Length);
+   --  Text borrows caller storage, as Rust borrows static strings.
+   Empty_Text : aliased constant String := "";
+   type Text is not null access constant String;
+   type Error (Kind : Status_Kind := Success) is record
+      Name   : Text := Empty_Text'Access;
+      Reason : Text := Empty_Text'Access;
       case Kind is
          when No_Convergence =>
             Iterations : Iteration_Count := 0;
@@ -33,8 +31,8 @@ is
    function Message (Fault : Error) return String
    with
      Pre =>
-       Fault.Name_Length <= Natural'Last / 2 - 100
-       and then Fault.Reason_Length <= Natural'Last / 2 - 100;
+       Fault.Name'Length <= Natural'Last / 2 - 100
+       and then Fault.Reason'Length <= Natural'Last / 2 - 100;
 
    type Batch_Error_Kind is (Length_Mismatch);
    type Batch_Error (Kind : Batch_Error_Kind := Length_Mismatch) is record

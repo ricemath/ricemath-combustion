@@ -54,37 +54,39 @@ procedure Ada_Tests is
 
       procedure Error_Text_Matches_Rust (Test : in out Fixture) is
          pragma Unreferenced (Test);
+         T : constant Text := new String'("t");
+         X : constant Text := new String'("x");
+         R : constant Text := new String'("r");
+         E : constant Text := Empty_Text'Access;
       begin
          --  Given each Error, when formatted, then the Rust text matches.
          Assert
-           (Message ((Invalid_Input, 1, 1, "t", "x")) = "invalid input t: x",
+           (Message ((Invalid_Input, T, X)) = "invalid input t: x",
             "InvalidInput");
          Assert
-           (Message ((Out_Of_Range, 1, 0, "t", ""))
+           (Message ((Out_Of_Range, T, E))
             = "t is outside the temperature range of the species data",
             "OutOfRange");
          Assert
-           (Message ((No_Solution, 0, 1, "", "r")) = "no solution: r",
-            "NoSolution");
+           (Message ((No_Solution, E, R)) = "no solution: r", "NoSolution");
          Assert
-           (Message ((No_Convergence, 0, 0, "", "", 3))
+           (Message ((No_Convergence, E, E, 3))
             = "no convergence after 3 iterations",
             "NoConvergence");
          Assert
-           (Message ((No_Convergence, 0, 0, "", "", 0))
+           (Message ((No_Convergence, E, E, 0))
             = "no convergence after 0 iterations",
             "zero iterations");
          Assert
-           (Message ((No_Convergence, 0, 0, "", "", Iteration_Count'Last))
+           (Message ((No_Convergence, E, E, Iteration_Count'Last))
             = "no convergence after 4294967295 iterations",
             "u32 limit");
          Assert
-           (Message ((Singular, 0, 0, "", ""))
-            = "the linear system is singular",
+           (Message ((Singular, E, E)) = "the linear system is singular",
             "Singular");
-         Assert (Message ((Success, 0, 0, "", "")) = "", "success");
+         Assert (Message ((Success, E, E)) = "", "success");
          Assert
-           (Message ((Invalid_Input, 0, 0, "", "")) = "invalid input : ",
+           (Message ((Invalid_Input, E, E)) = "invalid input : ",
             "empty fields");
       end Error_Text_Matches_Rust;
 

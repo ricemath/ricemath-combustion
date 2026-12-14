@@ -8,15 +8,15 @@ is
             return "";
 
          when Invalid_Input  =>
-            return "invalid input " & Fault.Name & ": " & Fault.Reason;
+            return "invalid input " & Fault.Name.all & ": " & Fault.Reason.all;
 
          when Out_Of_Range   =>
             return
-              Fault.Name
+              Fault.Name.all
               & " is outside the temperature range of the species data";
 
          when No_Solution    =>
-            return "no solution: " & Fault.Reason;
+            return "no solution: " & Fault.Reason.all;
 
          when No_Convergence =>
             declare
