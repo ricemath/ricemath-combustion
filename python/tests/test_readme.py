@@ -54,11 +54,7 @@ def examples() -> list[tuple[str, str, str]]:
     blocks = fenced_blocks(README)
     found = []
     for index, (language, body) in enumerate(blocks):
-        if language != "python" or body.startswith("# species setup"):
-            continue
-        if not body.startswith("import pyrmathcombustion") and not body.startswith(
-            "# uses species setup"
-        ):
+        if language != "python":
             continue
         after = blocks[index + 1] if index + 1 < len(blocks) else ("", "")
         expected = after[1] if after[0] == "text" else ""
@@ -162,3 +158,21 @@ def test_readme_no_work_text() -> None:
     """Given the readme, when searched, then no repository work text occurs."""
     for text in ("factory-progress", "dev-0", "owner", "path/to/"):
         assert text not in README, text
+
+
+def test_readme_keeps_setup_details_in_guide() -> None:
+    """Given the user page, when read, then setup internals stay in the linked guide."""
+    for term in ("ctypes", "pyo3", "_native", "library search"):
+        assert term not in README, term
+    assert "docs/python.md#api" in README
+
+
+def test_readme_f32_result_types() -> None:
+    """Given paired functions, when documented, then both forms have the same result type."""
+    for part in re.split(r"^### `", README, flags=re.MULTILINE)[1:]:
+        result_type = re.search(r"\*\*Call:\*\* `.*? -> (\w+)`", part)
+        assert result_type is not None
+        result_type = result_type.group(1)
+        assert f"returns a `{result_type}`" in part or (
+            result_type == "None" and "returns `None`" in part
+        ), part.splitlines()[0]
