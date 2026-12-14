@@ -5,6 +5,3 @@ authors = ["Kevin J. Rice"]
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_combustion.gpr"]
 
-[[depends-on]]
-aunit = "*"
-available = false

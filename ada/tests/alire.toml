@@ -1,0 +1,8 @@
+name = "ricemath_combustion_tests"
+version = "0.1.1"
+description = "AUnit tests for the Ada combustion API"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ada_tests.gpr"]
+
+[[depends-on]]
+aunit = "*"

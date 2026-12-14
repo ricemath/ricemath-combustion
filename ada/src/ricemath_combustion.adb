@@ -1,25 +1,35 @@
-package body Ricemath_Combustion with SPARK_Mode => On is
+package body Ricemath_Combustion
+  with SPARK_Mode => On
+is
    function Message (Fault : Error) return String is
    begin
       case Fault.Kind is
-         when Success =>
+         when Success        =>
             return "";
-         when Invalid_Input =>
+
+         when Invalid_Input  =>
             return "invalid input " & Fault.Name & ": " & Fault.Reason;
-         when Out_Of_Range =>
-            return Fault.Name &
-              " is outside the temperature range of the species data";
-         when No_Solution =>
+
+         when Out_Of_Range   =>
+            return
+              Fault.Name
+              & " is outside the temperature range of the species data";
+
+         when No_Solution    =>
             return "no solution: " & Fault.Reason;
+
          when No_Convergence =>
             declare
                Image : constant String :=
                  Iteration_Count'Image (Fault.Iterations);
             begin
-               return "no convergence after " & Image (2 .. Image'Last) &
-                 " iterations";
+               return
+                 "no convergence after "
+                 & Image (2 .. Image'Last)
+                 & " iterations";
             end;
-         when Singular =>
+
+         when Singular       =>
             return "the linear system is singular";
       end case;
    end Message;
