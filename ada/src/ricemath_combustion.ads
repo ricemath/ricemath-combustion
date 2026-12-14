@@ -43,6 +43,7 @@ is
       Output : Natural;
    end record;
 
+   --  Numeric instances use floating point arithmetic outside SPARK.
    generic
       type Real is digits <>;
    package Numerics with SPARK_Mode => Off is
@@ -134,8 +135,20 @@ is
          Formula : not null access constant Real_Array;
          B       : not null access constant Real_Array)
       is null record;
+   private
+      function To_Float is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+      function To_Double is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+      --  IEEE special values need representation operations outside SPARK.
+      function NaN return Real
+      is (if Real'Size = 32
+          then Real (To_Float (16#7FC0_0000#))
+          else Real (To_Double (16#7FF8_0000_0000_0000#)));
+      function Is_Nan (Value : Real) return Boolean
+      is (Value /= Value);
    end Numerics;
 
-   package Single is new Numerics (Float);
-   package Double is new Numerics (Long_Float);
+   package Single is new Numerics (Float)with SPARK_Mode => Off;
+   package Double is new Numerics (Long_Float)with SPARK_Mode => Off;
 end Ricemath_Combustion;
