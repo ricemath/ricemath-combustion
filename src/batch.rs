@@ -135,6 +135,26 @@ pub fn nasa7_h_rt_batch<T: Float>(
 }
 
 /// Forces the scalar kernel when `on` is true (a test hook). The results do not change.
+///
+/// # Usage
+///
+/// Call this in a test to compare the AVX2 kernel with the scalar kernel.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(feature = "simd")]
+/// # {
+/// use ricemath_combustion::batch::{batch_kernel, force_scalar_kernel};
+/// force_scalar_kernel(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// # }
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] gives the name of the kernel in use.
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     kernel::FORCE_SCALAR.store(on, core::sync::atomic::Ordering::Relaxed);
