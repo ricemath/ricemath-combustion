@@ -8,7 +8,15 @@ This page is for the Perl module `Math::RiceMath::Combustion`. You give the modu
 
 ## Install
 
-The module is not on CPAN, and no package registry has it. Build it from a checkout of the repository. The Perl module calls a shared C library, so you build that library first:
+Install the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-combustion/releases). Set `RICEMATH_COMBUSTION_LIB` to its full path. You can also install the library on your system and use its normal library path.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Combustion):
+
+```sh
+cpanm Math::RiceMath::Combustion
+```
+
+The Perl module calls the shared C library. Set `RICEMATH_COMBUSTION_LIB` when it is outside the system library path. You can also build the library from the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-combustion
@@ -19,7 +27,7 @@ perl -Iperl/lib perl/examples/example.pl
 
 - Perl: 5.20 or newer. The only run-time module is FFI::Platypus 2.00 or newer. The tests also need Test2::V0.
 - Platforms: Linux (`.so`) and macOS (`.dylib`), where Rust and FFI::Platypus work.
-- The module looks for `target/release/libricemath_combustion_capi.so` in the checkout. Set `RICEMATH_COMBUSTION_LIB` to the absolute path of the library to use another place.
+- The module can load the library through `RICEMATH_COMBUSTION_LIB` or the system library path.
 - To build the distribution: run `perl Makefile.PL`, `make`, `make test` in `perl/`.
 - Import line: nothing is exported by default. Write `use Math::RiceMath::Combustion qw(normal_shock);` to import the functions that you need.
 
