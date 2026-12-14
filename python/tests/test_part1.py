@@ -31,10 +31,12 @@ def require(condition: object, label: str = "contract mismatch") -> None:
 @pytest.fixture(scope="session")
 def oracle() -> ct.CDLL:
     """Compile test-only Rust species callbacks, preserving libm bits in both precisions."""
+    # Use release code for the evaluator as well as the C library: the thread replay
+    # exercises it many times within its runtime bound.
     # fmt: off
     build = subprocess.check_output([
         "/usr/bin/env", "nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j2",
-        "--message-format=json",
+        "--release", "--message-format=json",
     ])
     libraries = {item["target"]["name"]: path for item in map(json.loads, build.splitlines())
                  if item.get("reason") == "compiler-artifact" for path in item["filenames"]
@@ -58,7 +60,7 @@ export!(eval64, f64); export!(eval32, f32);
     # fmt: off
     command = [
         "env", "nice", "-n", "10", "rustc", str(source), "--edition=2021", "--crate-type=cdylib",
-        "--extern=ricemath_combustion=" + library, "-o", str(output),
+        "-O", "--extern=ricemath_combustion=" + library, "-o", str(output),
         "-Ldependency=" + str(Path(library).parent),
         "-Ldependency=" + str(Path(libraries["libm"]).parent),
     ]
