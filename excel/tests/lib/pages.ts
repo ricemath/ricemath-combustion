@@ -6,7 +6,8 @@ const letters = 26;
 
 function column(name: string): number {
   let sum = 0;
-  for (let at = 0; at < name.length; at += 1) sum = sum * letters + name.charCodeAt(at) - 64;
+  for (let at = 0; at < name.length; at += 1)
+    sum = sum * letters + name.charCodeAt(at) - 64;
   return sum;
 }
 function columnName(index: number): string {
