@@ -116,6 +116,7 @@ The words in the unit column: "mol" is moles, "mol K" is moles times kelvin, "no
 ### `mixture_cp_r`
 
 - **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
 - **Call:** `mixture_cp_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_cp_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -149,6 +150,7 @@ mixture_cp_r = 9.5
 ### `mixture_h_r`
 
 - **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
 - **Call:** `mixture_h_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_h_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -182,6 +184,7 @@ mixture_h_r = 4667.575
 ### `mixture_s_r`
 
 - **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
 - **Call:** `mixture_s_r(thermo: Sequence[object], n: MutableSequence[float], t: float, p_ratio: float) -> float`. The 32-bit form `mixture_s_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -216,6 +219,7 @@ mixture_s_r = 93.40604886
 ### `mixture_u_r`
 
 - **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
 - **Call:** `mixture_u_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_u_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -249,6 +253,7 @@ mixture_u_r = 1667.575
 ### `temperature_from_enthalpy`
 
 - **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
 - **Call:** `temperature_from_enthalpy(thermo: Sequence[object], n: MutableSequence[float], h_r: float) -> float`. The 32-bit form `temperature_from_enthalpy_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -283,6 +288,7 @@ temperature_from_enthalpy = 1221.636842
 ### `temperature_from_entropy`
 
 - **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
 - **Call:** `temperature_from_entropy(thermo: Sequence[object], n: MutableSequence[float], s_r: float, p_ratio: float) -> float`. The 32-bit form `temperature_from_entropy_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -318,6 +324,7 @@ temperature_from_entropy = 999.3634808
 ### `frozen_gamma`
 
 - **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
 - **Call:** `frozen_gamma(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_gamma_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -351,6 +358,7 @@ frozen_gamma = 1.461538462
 ### `frozen_sound_speed`
 
 - **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
 - **Call:** `frozen_sound_speed(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_sound_speed_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -387,6 +395,7 @@ frozen_sound_speed = 2700.21187
 ### `equilibrium_work_len`
 
 - **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
 - **Call:** `equilibrium_work_len(elements: int, species: int) -> int`. The 32-bit form `equilibrium_work_len_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -418,6 +427,7 @@ equilibrium_work_len = 10
 ### `equilibrium_tp`
 
 - **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
 - **Call:** `equilibrium_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_tp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -468,6 +478,7 @@ n = 1.99994, 3.08779e-05
 ### `equilibrium_hp`
 
 - **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
 - **Call:** `equilibrium_hp(system: object, h_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -510,6 +521,7 @@ n = 1.99986, 6.85575e-05
 ### `equilibrium_sp`
 
 - **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
 - **Call:** `equilibrium_sp(system: object, s_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_sp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -552,6 +564,7 @@ n = 1.99892, 0.000537754
 ### `element_totals`
 
 - **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
 - **Call:** `element_totals(formula: MutableSequence[float], n: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `element_totals_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -586,6 +599,7 @@ b = 2
 ### `solve_dense`
 
 - **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
 - **Call:** `solve_dense(n: int, a: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `solve_dense_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -624,6 +638,7 @@ b = 0.8, 1.4
 ### `flame_temperature_hp`
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
 - **Call:** `flame_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -659,6 +674,7 @@ flame_temperature_hp = 300
 ### `flame_temperature_uv`
 
 - **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
 - **Call:** `flame_temperature_uv(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_uv_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -694,6 +710,7 @@ flame_temperature_uv = 300
 ### `flame_temperature_hp_loss`
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
 - **Call:** `flame_temperature_hp_loss(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], heat_loss_r: float) -> float`. The 32-bit form `flame_temperature_hp_loss_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -730,6 +747,7 @@ flame_temperature_hp_loss = 276.4705882
 ### `preheat_temperature_hp`
 
 - **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
 - **Call:** `preheat_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], products: MutableSequence[float], t_flame: float) -> float`. The 32-bit form `preheat_temperature_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -765,6 +783,7 @@ preheat_temperature_hp = 1500
 ### `explosion_pressure_ratio`
 
 - **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
 - **Call:** `explosion_pressure_ratio(reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], t_products: float) -> float`. The 32-bit form `explosion_pressure_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -799,6 +818,7 @@ explosion_pressure_ratio = 5.333333333
 ### `cj_detonation`
 
 - **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
 - **Call:** `cj_detonation(gamma: float, q_rt: float) -> Detonation`. The 32-bit form `cj_detonation_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -841,6 +861,7 @@ Detonation(mach=3.9560573227817075, p_ratio=9.54606056566195, rho_ratio=1.639460
 ### `stoichiometric_ratio`
 
 - **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
 - **Call:** `stoichiometric_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float]) -> float`. The 32-bit form `stoichiometric_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -874,6 +895,7 @@ stoichiometric_ratio = 0.5
 ### `equivalence_ratio`
 
 - **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
 - **Call:** `equivalence_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float], ratio: float) -> float`. The 32-bit form `equivalence_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -910,6 +932,7 @@ equivalence_ratio = 1
 ### `reaction_h_r`
 
 - **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
 - **Call:** `reaction_h_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_h_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -943,6 +966,7 @@ reaction_h_r = 2052.775
 ### `reaction_s_r`
 
 - **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
 - **Call:** `reaction_s_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_s_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -976,6 +1000,7 @@ reaction_s_r = 11.81523785
 ### `reaction_cp_r`
 
 - **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
 - **Call:** `reaction_cp_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_cp_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1009,6 +1034,7 @@ reaction_cp_r = 1.5
 ### `reaction_ln_kp`
 
 - **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
 - **Call:** `reaction_ln_kp(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_ln_kp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1042,6 +1068,7 @@ reaction_ln_kp = 9.762462845
 ### `reaction_ln_kc`
 
 - **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
 - **Call:** `reaction_ln_kc(thermo: Sequence[object], nu: MutableSequence[float], t: float, p_ref: float) -> float`. The 32-bit form `reaction_ln_kc_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1076,6 +1103,7 @@ reaction_ln_kc = 12.26279954
 ### `arrhenius_rate`
 
 - **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
 - **Call:** `arrhenius_rate(a: float, b: float, ea_r: float, t: float) -> float`. The 32-bit form `arrhenius_rate_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1110,6 +1138,7 @@ arrhenius_rate = 213072.5927
 ### `reverse_rate_constant`
 
 - **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
 - **Call:** `reverse_rate_constant(kf: float, ln_kc: float) -> float`. The 32-bit form `reverse_rate_constant_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1142,6 +1171,7 @@ reverse_rate_constant = 446.2603203
 ### `rate_of_progress`
 
 - **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
 - **Call:** `rate_of_progress(kf: float, kr: float, conc: MutableSequence[float], nu: MutableSequence[float]) -> float`. The 32-bit form `rate_of_progress_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1178,6 +1208,7 @@ rate_of_progress = 1.75
 ### `rocket_frozen`
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
 - **Call:** `rocket_frozen(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t_c: float, pc_pe: float) -> Rocket`. The 32-bit form `rocket_frozen_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1227,6 +1258,7 @@ Rocket(t_chamber=3000.0, t_throat=2357.14288106191, pt_pc=0.5049517163008193, t_
 ### `rocket_shifting`
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
 - **Call:** `rocket_shifting(system: object, molar_mass: MutableSequence[float], h_r: float, pc_ratio: float, pc_pe: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Rocket`. The 32-bit form `rocket_shifting_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1268,6 +1300,7 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 ### `characteristic_velocity`
 
 - **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
 - **Call:** `characteristic_velocity(gamma: float, r_specific: float, t_c: float) -> float`. The 32-bit form `characteristic_velocity_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1301,6 +1334,7 @@ characteristic_velocity = 1355.131049
 ### `thrust_coefficient`
 
 - **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
 - **Call:** `thrust_coefficient(gamma: float, pe_pc: float, ambient_pc: float, area_ratio: float) -> float`. The 32-bit form `thrust_coefficient_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1335,6 +1369,7 @@ thrust_coefficient = 1.649690087
 ### `exhaust_velocity`
 
 - **In plain words:** Tells you how fast the gas leaves the nozzle.
+
 - **Call:** `exhaust_velocity(gamma: float, r_specific: float, t_c: float, pe_pc: float) -> float`. The 32-bit form `exhaust_velocity_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1371,6 +1406,7 @@ exhaust_velocity = 2100.033153
 ### `area_ratio_from_mach`
 
 - **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
 - **Call:** `area_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `area_ratio_from_mach_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1403,6 +1439,7 @@ area_ratio_from_mach = 1.6875
 ### `pressure_ratio_from_mach`
 
 - **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
 - **Call:** `pressure_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `pressure_ratio_from_mach_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1435,6 +1472,7 @@ pressure_ratio_from_mach = 0.1278045255
 ### `mach_from_area_ratio`
 
 - **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
 - **Call:** `mach_from_area_ratio(gamma: float, area_ratio: float, supersonic: bool) -> float`. The 32-bit form `mach_from_area_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1469,6 +1507,7 @@ mach_from_area_ratio = 2.197198122
 ### `normal_shock`
 
 - **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
 - **Call:** `normal_shock(gamma: float, mach: float) -> Shock`. The 32-bit form `normal_shock_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
@@ -1510,6 +1549,7 @@ Shock(mach=0.5773502691896257, p_ratio=4.5, rho_ratio=2.666666666666667, t_ratio
 ### `mach_from_shock_pressure_ratio`
 
 - **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
 - **Call:** `mach_from_shock_pressure_ratio(gamma: float, p2_p1: float) -> float`. The 32-bit form `mach_from_shock_pressure_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
 - **Inputs:**
 
