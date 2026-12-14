@@ -310,7 +310,7 @@ func ExampleEquilibriumSp_page() {
 	n := []float64{1, 1}
 	work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 	opt := combustion.DefaultOptions[float64]()
-	eq, err := combustion.EquilibriumSp(sys, 110, 1, opt, n, work)
+	eq, err := combustion.EquilibriumSp(sys, 120, 1, opt, n, work)
 	fmt.Printf("%.6g %.6g %v\n", eq.T, eq.NTotal, err)
 	// Output:
 	// 0 0 no solution: the target is outside the solvable temperature range
