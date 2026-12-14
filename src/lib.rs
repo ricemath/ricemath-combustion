@@ -27,6 +27,8 @@
 //! assert!((t - 1800.0).abs() < 1e-9);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
+// Without the feature `simd` the crate has `#![forbid(unsafe_code)]`. With it, only the module
+// `simd/x86_64.rs` may use unsafe code.
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
