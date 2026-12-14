@@ -11,3 +11,5 @@ Temporary cache override resolved the staticcheck failure. Go lint reports zero 
 Gate passed Go race tests and cross builds, then the launcher git shim returned a non-tar stream for git archive. Rerunning with /usr/bin first on PATH for the read-only archive operation, plus the temporary cache override.
 Final gate rerun is in progress with writable caches and the system Git executable. No project gate or binding code has changed.
 System Git resolved the isolated Go-module archive check. Go, C and WebAssembly checks have passed; the unchanged full gate continues through the other language bindings.
+The full gate passed Python tests (2323 passed) and pyo3 checks, and is building the test wheel before reaching Perl. Continuing without additional edits.
+All seven Perl tests passed in the full gate (1251 assertions), including both retained distribution failures. The gate later stopped because /usr/bin/node lacks TypeScript support; /usr/local/bin/node has it. Rerunning with /usr/local/bin before /usr/bin while retaining system Git.
