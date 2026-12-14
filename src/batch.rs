@@ -1,7 +1,9 @@
 //! Batch functions: slices in, slices out. Each lane has the bits and the error of the scalar
 //! function. The work runs in chunks of at most 64 lanes; nothing is allocated.
 
-mod kernel;
+pub(crate) mod kernel;
+
+use kernel::Which;
 
 use crate::error::Error;
 use crate::float::Float;
@@ -21,7 +23,7 @@ pub enum BatchError {
     },
 }
 
-/// The name of the lane kernel in use: `"scalar"`.
+/// The name of the lane kernel in use: `"scalar"`, or `"avx2"` with the feature `simd`.
 ///
 /// # Usage
 ///
@@ -30,7 +32,7 @@ pub enum BatchError {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_combustion::batch::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_combustion::batch::batch_kernel(), "scalar" | "avx2"));
 /// ```
 ///
 /// # See also
@@ -38,11 +40,13 @@ pub enum BatchError {
 /// [`nasa7_cp_r_batch`] and [`nasa7_h_rt_batch`] use this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    kernel::NAME
+    kernel::name()
 }
 
 /// Runs a scalar function on each lane. The lengths are checked first; on error nothing is written.
 fn run<T: Float>(
+    sp: &Nasa7<T>,
+    which: Which,
     t: &[T],
     out: &mut [Result<T, Error>],
     f: impl Fn(T) -> Result<T, Error>,
@@ -57,7 +61,7 @@ fn run<T: Float>(
         .chunks(kernel::MAX_LANES)
         .zip(out.chunks_mut(kernel::MAX_LANES))
     {
-        kernel::lanes(ti, oi, &f);
+        kernel::lanes(sp, which, ti, oi, &f);
     }
     Ok(())
 }
@@ -93,7 +97,7 @@ pub fn nasa7_cp_r_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(t, out, |x| species.cp_r(x))
+    run(species, Which::Cp, t, out, |x| species.cp_r(x))
 }
 
 /// Enthalpy `h/(R T)` of one species at each temperature of `t`.
@@ -127,5 +131,31 @@ pub fn nasa7_h_rt_batch<T: Float>(
     t: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(t, out, |x| species.h_rt(x))
+    run(species, Which::H, t, out, |x| species.h_rt(x))
+}
+
+/// Forces the scalar kernel when `on` is true (a test hook). The results do not change.
+///
+/// # Usage
+///
+/// Call this in a test to compare the AVX2 kernel with the scalar kernel.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(feature = "simd")]
+/// # {
+/// use ricemath_combustion::batch::{batch_kernel, force_scalar_kernel};
+/// force_scalar_kernel(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// # }
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] gives the name of the kernel in use.
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    kernel::FORCE_SCALAR.store(on, core::sync::atomic::Ordering::Relaxed);
 }

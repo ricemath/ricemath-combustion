@@ -54,6 +54,7 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
 
 #[test]
 fn lanes_equal_scalar_f64() {
+    let _g = KERNEL_LOCK.lock().unwrap();
     for f in ["nasa7_cp_r", "nasa7_h_rt"] {
         assert_eq!(common::replay::<f64, _>(f, row).rows, 76);
     }
@@ -61,6 +62,7 @@ fn lanes_equal_scalar_f64() {
 
 #[test]
 fn lanes_equal_scalar_f32() {
+    let _g = KERNEL_LOCK.lock().unwrap();
     for f in ["nasa7_cp_r", "nasa7_h_rt"] {
         assert_eq!(common::replay::<f32, _>(f, row).rows, 76);
     }
@@ -88,7 +90,34 @@ fn length_errors_write_nothing() {
     }
 }
 
+/// The name that `batch_kernel` must return on this machine with this build.
+fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") {
+        return "avx2";
+    }
+    "scalar"
+}
+
+/// Serializes the tests that read the kernel name or change the force switch.
+static KERNEL_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn kernel_name() {
+    let _g = KERNEL_LOCK.lock().unwrap();
+    assert_eq!(batch_kernel(), expected_kernel());
+}
+
+/// With the forced scalar kernel, the same cases pass and the name is "scalar".
+#[cfg(feature = "simd")]
+#[test]
+fn forced_scalar_kernel_passes() {
+    let _g = KERNEL_LOCK.lock().unwrap();
+    ricemath_combustion::batch::force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
+    for f in ["nasa7_cp_r", "nasa7_h_rt"] {
+        assert_eq!(common::replay::<f64, _>(f, row).rows, 76);
+        assert_eq!(common::replay::<f32, _>(f, row).rows, 76);
+    }
+    ricemath_combustion::batch::force_scalar_kernel(false);
 }
