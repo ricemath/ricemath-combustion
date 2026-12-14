@@ -6,3 +6,5 @@ Reproduced 00-dist.t failure: tracked empty t/lib/t22.tmp is outside MANIFEST. R
 The distribution checks now pass (39 assertions), and check_pages reports ok. Corrected the remaining relative C-interface link in the Perl page. The full gate is running; focused page examples use the built C binding.
 Focused Perl document checks passed (176 assertions in about one second). Full gate has passed the page checker, lint checks and default Rust tests; no further code changes are needed so far.
 The full gate reached Go lint, then staticcheck could not write its default cache on the read-only filesystem. Rerunning the unchanged gate with XDG_CACHE_HOME in writable temporary storage.
+The gate rerun uses only a temporary cache environment override. Source and page-test repairs are complete; waiting for all binding checks to finish.
+Temporary cache override resolved the staticcheck failure. Go lint reports zero issues and Go race tests pass; the gate continues through remaining binding checks.
