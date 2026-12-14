@@ -36,7 +36,7 @@ while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
     open my $out, '>', $file or croak "Cannot write $file: $ERRNO";
     print {$out} $code or croak "Cannot write $file: $ERRNO";
     close $out or croak "Cannot close $file: $ERRNO";
-    open my $child, '-|', $EXECUTABLE_NAME, "-I$lib", $file, '2>&1' or croak "Cannot run $file: $ERRNO";
+    open my $child, '-|', $EXECUTABLE_NAME, "-I$lib", $file or croak "Cannot run $file: $ERRNO";
     my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$child> };
     close $child or croak "Example $count failed: $ERRNO";
     is( $got, $want, "example $count prints the text of the page" );

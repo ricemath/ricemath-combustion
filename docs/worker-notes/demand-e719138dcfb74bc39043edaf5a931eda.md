@@ -12,3 +12,4 @@ fixed prealloc lint in go/docs_test.go; rerun gate
 - 2026-12-14T02:41:40Z launcher: no commit for 60 s; 693 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md, go/docs_test.go.
 - 2026-12-14T02:42:41Z launcher: no commit for 60 s; 753 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md, go/docs_test.go.
 - 2026-12-14T02:43:41Z launcher: no commit for 60 s; 814 s elapsed. Files changed so far: docs/worker-notes/demand-e719138dcfb74bc39043edaf5a931eda.md, go/docs_test.go.
+fixed perlcritic in 22-page-examples.t; rerun gate
