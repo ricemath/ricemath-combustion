@@ -107,12 +107,15 @@ func TestDocsPageExamples(t *testing.T) {
 		t.Fatalf("want at least 40 page examples, got %d", len(parts))
 	}
 	for _, p := range parts {
-		var code, out, wrapped []string
-		for _, l := range strings.Split(strings.TrimRight(p[2], "\n"), "\n") {
+		body := strings.Split(strings.TrimRight(p[2], "\n"), "\n")
+		code, wrapped := make([]string, 0, len(body)), make([]string, 0, len(body))
+		for _, l := range body {
 			code = append(code, strings.TrimPrefix(l, "\t"))
 			wrapped = append(wrapped, l)
 		}
-		for _, l := range strings.Split(p[3], "\n") {
+		lines := strings.Split(p[3], "\n")
+		out := make([]string, 0, len(lines))
+		for _, l := range lines {
 			out = append(out, strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(l), "//"), " "))
 		}
 		after := "\n```\n\nOutput:\n\n```text\n" + strings.Join(out, "\n") + "\n```\n"
