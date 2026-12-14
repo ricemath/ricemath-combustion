@@ -20,3 +20,4 @@ The retry passed Go lint/race/cross-build checks, then the launcher git shim pro
 The gate rerun is active with the cache and read-only archive environment workarounds. The Perl implementation is unchanged since both standalone acceptance runs passed.
 The rerun continues through Rust validation. All source edits are complete; remaining work is the full gate result and final verification of the saved file set.
 Rust and no_std checks passed again. The gate is moving through Go checks with the writable cache and system-Git archive workaround active.
+Go standalone archive checks now pass with system Git; C and WebAssembly checks passed. The gate printed existing Python lint findings and continued into Python tests; awaiting the Perl stage.
