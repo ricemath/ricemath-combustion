@@ -7,6 +7,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
@@ -38,36 +40,100 @@ async def run_python(
     return process.returncode, out.decode(), err.decode()
 
 
-def test_readme_example_output() -> None:
-    """Given the readme, when its first Python block runs, then stdout equals the text block."""
+def prelude() -> str:
+    """Return the species setup block of the page."""
+    return next(
+        body
+        for language, body in fenced_blocks(README)
+        if body.startswith("# species setup")
+    )
+
+
+def examples() -> list[tuple[str, str, str]]:
+    """Return (code, expected, id) for each Python block; expected is the text block after it."""
     blocks = fenced_blocks(README)
-    languages = [language for language, _ in blocks]
-    first = languages.index("python")
-    code = blocks[first][1]
-    expected = next(body for language, body in blocks[first + 1 :] if language == "text")
-    returncode, stdout, stderr = asyncio.run(run_python(code))
+    found = []
+    for index, (language, body) in enumerate(blocks):
+        if language != "python" or body.startswith("# species setup"):
+            continue
+        if not body.startswith("import pyrmathcombustion") and not body.startswith(
+            "# uses species setup"
+        ):
+            continue
+        after = blocks[index + 1] if index + 1 < len(blocks) else ("", "")
+        expected = after[1] if after[0] == "text" else ""
+        code = (
+            prelude() + "\n" + body if body.startswith("# uses species setup") else body
+        )
+        found.append((code, expected, f"block{index}"))
+    return found
+
+
+EXAMPLES = examples()
+
+
+def test_readme_examples_found() -> None:
+    """Given the readme, when its blocks are read, then each function has an example block."""
+    functions = re.findall(r"^### `(\w+)`$", README, re.MULTILINE)
+    assert len(functions) >= 50
+    assert len(EXAMPLES) >= len(functions) + 3
+    assert all(expected.strip() for code, expected, _ in EXAMPLES if "print(" in code)
+
+
+@pytest.mark.parametrize(
+    ("code", "expected", "label"), EXAMPLES, ids=[e[2] for e in EXAMPLES]
+)
+def test_readme_example_output(code: str, expected: str, label: str) -> None:
+    """Given a page example, when it runs, then stdout equals the text block after it."""
+    returncode, stdout, stderr = asyncio.run(run_python(code, wait_s=30))
     assert returncode == 0, stderr
-    assert expected.strip()
-    assert stdout == expected
+    assert stdout == expected, label
     assert not stderr
 
 
 def test_readme_sections() -> None:
-    """Given the readme, when read, then the title and the required sections are in order."""
-    assert README.splitlines()[0] == "# pyrmathcombustion"
+    """Given the readme, when read, then the title and the sections are in the planned order."""
+    lines = README.splitlines()
+    assert lines[0] == "# pyrmathcombustion"
+    assert lines[2].startswith("**Languages:**")
     assert "pip install pyrmathcombustion" in README
-    sections = [line[3:] for line in README.splitlines() if line.startswith("## ")]
+    sections = [line[3:] for line in lines if line.startswith("## ")]
     assert sections == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
+    assert README.rstrip().endswith("<!-- user-page -->")
     assert "https://crates.io/crates/ricemath-combustion" in README
     assert "MIT OR Apache-2.0" in README
+
+
+def test_readme_function_sections() -> None:
+    """Given the package, when its functions are listed, then each has a full section."""
+    import pyrmathcombustion as api
+
+    parts = re.split(r"^### `", README, flags=re.MULTILINE)[1:]
+    sections = {part.split("`", 1)[0]: part for part in parts}
+    names = [n for n in api.__all__ if not n.endswith("_f32")]
+    assert names
+    for name in names:
+        part = sections[name]
+        for label in (
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ):
+            assert f"**{label}:**" in part, (name, label)
+        assert f"{name}_f32" in part, name
 
 
 def test_pyproject_readme_and_urls() -> None:
@@ -83,12 +149,13 @@ def test_pyproject_readme_and_urls() -> None:
 
 
 def test_readme_links_absolute() -> None:
-    """Given the readme, when its links are read, then each starts with https://."""
-    links = re.findall(r"\]\(([^)\s]+)\)", README)
-    links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
+    """Given the readme, when its links are read, then each is absolute or a link inside the page."""
+    prose = re.sub(r"^```.*?^```$", "", README, flags=re.MULTILINE | re.DOTALL)
+    links = re.findall(r"\]\(([^)\s]+)\)", prose)
+    links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", prose, re.MULTILINE)
     assert links
     for link in links:
-        assert link.startswith("https://"), link
+        assert link.startswith(("https://", "#")), link
 
 
 def test_readme_no_work_text() -> None:
