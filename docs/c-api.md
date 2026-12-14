@@ -17,6 +17,52 @@ cargo build --release -p ricemath-combustion-capi
 - Include line: `#include "ricemath_combustion.h"`, with `-I capi/include`. The header is [capi/include/ricemath_combustion.h](https://github.com/ricemath/ricemath-combustion/blob/main/capi/include/ricemath_combustion.h). The header also works in C++ (it has `extern "C"`).
 - Link line: `cc -std=c99 -I capi/include main.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o main`
 
+## Prebuilt archives
+
+Get versioned archives from [GitHub Releases](https://github.com/ricemath/ricemath-combustion/releases).
+The archive name is `ricemath-combustion-capi-<version>-<target>.tar.gz`.
+On Windows, the name is `ricemath-combustion-capi-<version>-<target>.zip`.
+
+| Target | Platform |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86_64, GNU libc |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, GNU libc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86_64, MSVC |
+
+Each archive has an `include/` folder with the C99 header.
+The `lib/` folder has the shared and static libraries.
+The Windows archive also has the DLL import library.
+Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux archives use Ubuntu 24.04 and require a compatible GNU libc.
+
+Download all five archives and `SHA256SUMS.txt` to one folder.
+In that folder, run this command:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+To check one archive, select its line from `SHA256SUMS.txt`:
+
+```sh
+grep 'ricemath-combustion-capi-<version>-<target>.tar.gz$' SHA256SUMS.txt | sha256sum -c -
+```
+
+For Windows, use the `.zip` file name in the command.
+Extract the archive after the check passes.
+Use its `include/` folder for the compiler include path.
+Use its `lib/` folder for the linker library path.
+Put its shared library on the runtime library path when you use shared linking.
+
+Tag pushes for `v<version>` or `c-v<version>` attach the archives to a release.
+The tag version must match `Cargo.toml`.
+A manual workflow run builds workflow artifacts only.
+The build uses a fixed Rust version and locked dependencies.
+Archive entries have a fixed order, timestamp, and file mode.
+
 ## Quick start
 
 This complete program gets a result:

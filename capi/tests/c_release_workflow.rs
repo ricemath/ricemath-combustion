@@ -86,12 +86,11 @@ fn given_dispatch_release_or_missing_pin_when_checked_then_rejected()
     ] {
         assert!(!valid_workflow(&text.replace(RELEASE_IF, condition)));
     }
-    assert!(!valid_workflow(&text.replace(
-        "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        "v7.0.1"
-    ))));
+    assert!(!valid_workflow(
+        &text.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1")
+    ));
     for target in TARGETS {
-        assert!(!valid_workflow(&text.replace(target, "missing-target"))));
+        assert!(!valid_workflow(&text.replace(target, "missing-target")));
     }
     Ok(())
 }
