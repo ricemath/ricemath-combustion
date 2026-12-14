@@ -25,3 +25,4 @@ The Python ctypes suite passed (2323 passed, 11 skipped). The gate is checking t
 Python native and wheel tests passed. The gate reached Perl but the launcher find shim corrupted its null-delimited file list with truncation text. Verified the malformed bytes directly; rerunning with system find plus the earlier read-only archive/cache workarounds.
 The full gate rerun is active with system find. Also running the exact Perl gate block independently so any remaining Perl issue is caught before the full gate reaches it.
 The separate Perl block initially hit the same find shim because its new shell lacked the exported function. Corrected that test invocation to use system find; the full gate already has that function exported.
+The corrected Perl gate block passes syntax and POD checks and is progressing through its remaining checks. The full gate has reached Python tests again with all earlier stages passing.
