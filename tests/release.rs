@@ -49,7 +49,8 @@ fn release_version_is_011_and_readme_lists_root_functions() {
         assert!(
             table
                 .lines()
-                .any(|line| (line.starts_with('|') || line.starts_with("- [")) && line.contains(&format!("`{function}`"))),
+                .any(|line| (line.starts_with('|') || line.starts_with("- ["))
+                    && line.contains(&format!("`{function}`"))),
             "README function table lacks {function}"
         );
     }
