@@ -552,32 +552,24 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
-ada_gate_check() {
-  node --input-type=module - "$@" <<'ADA_GATE_TEST'
+ada_snapshot() { git status --porcelain --untracked-files=all -- ada/; }
+ada_before=$(ada_snapshot)
+# Given missing tools, when the Ada steps run, then all five skips match.
+node --input-type=module <<'ADA_GATE_TEST'
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, writeFileSync, readdirSync, readFileSync, chmodSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { test } from 'node:test';
-
-function snapshot(path) {
-  const hash = createHash('sha256');
-  for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const name = join(path, entry.name);
-    hash.update(name);
-    hash.update(entry.isDirectory() ? snapshot(name) : readFileSync(name));
-  }
-  return hash.digest('hex');
-}
-
-if (process.argv[2] === 'snapshot') {
-  console.log(snapshot('ada'));
-} else {
-  const skipped = (name) => ['SKIPPED', name].join(': ');
-  const gate = readFileSync('tools/gate.sh', 'utf8');
-  const section = gate.split('# BEGIN ADA GATE\n')[1]?.split('# END ADA GATE')[0];
+const section = readFileSync('tools/gate.sh', 'utf8')
+  .split('# BEGIN ADA GATE\n')[1].split('# END ADA GATE')[0];
+const result = spawnSync('/bin/bash', ['-eu', '-c', section], {
+  env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 1000,
+});
+assert.equal(result.status, 0, result.stderr);
+assert.deepEqual(result.stdout.trim().split('\n'),
+  ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit']
+    .map(tool => `SKIPPED: ${tool}`));
+ADA_GATE_TEST
+# BEGIN ADA GATE\n')[1]?.split('# END ADA GATE')[0];
   assert.ok(section, 'the gate contains every Ada step');
   // Given missing tools, when the Ada gate runs, then each step reports a skip.
   test('missing gprbuild skips all five Ada steps', () => {
@@ -611,7 +603,7 @@ ADA_GATE_TEST
 }
 step "Ada: gate regression tests"
 ada_gate_check
-ada_before=$(ada_gate_check snapshot)
+ada_before=$(ada_snapshot)
 # BEGIN ADA GATE
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 if ! command -v gprbuild >/dev/null 2>&1; then
@@ -648,7 +640,7 @@ else
   fi
 fi
 # END ADA GATE
-test "$ada_before" = "$(ada_gate_check snapshot)" || fail "Ada tools changed ada/"
+test "$ada_before" = "$(ada_snapshot)" || fail "Ada tools changed ada/"
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check

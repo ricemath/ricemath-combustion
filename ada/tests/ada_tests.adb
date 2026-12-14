@@ -22,13 +22,6 @@ procedure Ada_Tests is
    end Fixtures;
 
    package body Fixtures is
-      function Equal (Left, Right : Float) return Boolean
-      is (Left = Right);
-      function Equal (Left, Right : Long_Float) return Boolean
-      is (Left = Right);
-      function Equal (Left, Right : Natural) return Boolean
-      is (Left = Right);
-
       procedure Version_Matches_Cargo (Test : in out Fixture) is
          pragma Unreferenced (Test);
          File  : Ada.Text_IO.File_Type;
@@ -88,39 +81,33 @@ procedure Ada_Tests is
             "empty fields");
       end Error_Text_Matches_Rust;
 
-      procedure Constants_Match_Rust (Test : in out Fixture) is
-         pragma Unreferenced (Test);
-         package S renames Ricemath_Combustion.Single;
-         package D renames Ricemath_Combustion.Double;
+      generic
+         type Real is digits <>;
+         with package N is new Numerics (Real);
+      procedure Check_Constants;
+
+      procedure Check_Constants is
          C64 : constant Long_Float := 8.314_462_618_153_24;
       begin
+         Assert (N.Gas_Constant = Real (C64), "gas constant");
+         Assert
+           (N.Zero = 0.0 and N.One = 1.0 and N.Two = 2.0 and N.Half = 0.5,
+            "exact constants");
+         Assert (N.Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
+         Assert (N.Mantissa_Digits = Real'Machine_Mantissa, "precision");
+         Assert (N.Max = Real'Last, "max");
+         Assert (N.Min_Positive = 2.0**(Real'Machine_Emin - 1), "min normal");
+         Assert (N.Is_Nan (N.NaN), "quiet NaN");
+      end Check_Constants;
+
+      procedure Constants_Match_Rust (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         procedure Check_Single is new Check_Constants (Float, Single);
+         procedure Check_Double is new Check_Constants (Long_Float, Double);
+      begin
          --  Given both types, when constants are read, then Rust values match.
-         Assert (Equal (S.Gas_Constant, Float (C64)), "f32 gas constant");
-         Assert (Equal (D.Gas_Constant, C64), "f64 gas constant");
-         Assert
-           (Equal (S.Zero, 0.0)
-            and Equal (S.One, 1.0)
-            and Equal (S.Two, 2.0)
-            and Equal (S.Half, 0.5),
-            "f32 exact constants");
-         Assert
-           (Equal (D.Zero, 0.0)
-            and Equal (D.One, 1.0)
-            and Equal (D.Two, 2.0)
-            and Equal (D.Half, 0.5),
-            "f64 exact constants");
-         Assert
-           (Equal (S.Epsilon, 2.0**(-23)) and Equal (S.Mantissa_Digits, 24),
-            "f32 epsilon and precision");
-         Assert
-           (Equal (D.Epsilon, 2.0**(-52)) and Equal (D.Mantissa_Digits, 53),
-            "f64 epsilon and precision");
-         Assert
-           (Equal (S.Max, Float'Last) and Equal (D.Max, Long_Float'Last),
-            "max");
-         Assert (Equal (S.Min_Positive, 2.0**(-126)), "f32 min normal");
-         Assert (Equal (D.Min_Positive, 2.0**(-1022)), "f64 min normal");
-         Assert (S.Is_Nan (S.NaN) and D.Is_Nan (D.NaN), "quiet NaN");
+         Check_Single;
+         Check_Double;
       end Constants_Match_Rust;
 
    end Fixtures;
