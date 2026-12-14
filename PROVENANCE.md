@@ -34,3 +34,15 @@ library or of Numerical Recipes, did not read the source of NASA CEA, Cantera, m
 scipy, while writing this repository. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Method citations
+
+The [specs](spec/) record each citation below with `read: none` and `locator: missing`. No source text was read for these methods.
+
+| Source | Used for | Read |
+|---|---|---|
+| Gordon, S. and McBride, B. J. (1994), *Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis*, NASA RP-1311 | species polynomials, ideal-gas mixtures, Gibbs equilibrium, rocket performance | none |
+| McBride, B. J., Zehe, M. J. and Gordon, S. (2002), *NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species*, NASA TP-2002-211556 | the NASA 9-term form | none |
+| Turns, S. R., *An Introduction to Combustion* | flame temperature, stoichiometry, equilibrium constants | none |
+| Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
+| Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
