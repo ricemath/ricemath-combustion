@@ -555,8 +555,7 @@ rm -rf "$tmp"
 ada_snapshot() { python3 - <<'ADA_SNAPSHOT'
 from hashlib import sha256
 from pathlib import Path
-print([(str(p), sha256(p.read_bytes()).hexdigest())
-       for p in sorted(Path("ada").rglob("*")) if p.is_file()])
+print([(str(p), sha256(p.read_bytes()).hexdigest()) for p in sorted(Path("ada").rglob("*")) if p.is_file()])
 ADA_SNAPSHOT
 }
 ada_before=$(ada_snapshot)
@@ -565,15 +564,10 @@ node --input-type=module <<'ADA_GATE_TEST'
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-const section = readFileSync('tools/gate.sh', 'utf8')
-  .split('# BEGIN ADA GATE\n')[1].split('# END ADA GATE')[0];
-const result = spawnSync('/bin/bash', ['-eu', '-c', section], {
-  env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 1000,
-});
+const section = readFileSync('tools/gate.sh', 'utf8').split('# BEGIN ADA GATE\n')[1].split('# END ADA GATE')[0];
+const result = spawnSync('/bin/bash', ['-eu', '-c', section], { env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 1000 });
 assert.equal(result.status, 0, result.stderr);
-assert.deepEqual(result.stdout.trim().split('\n'),
-  ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit']
-    .map(tool => ['SKIPPED', tool].join(': ')));
+assert.deepEqual(result.stdout.trim().split('\n'), ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(tool => ['SKIPPED', tool].join(': ')));
 ADA_GATE_TEST
 # BEGIN ADA GATE
 ada_tool() { if command -v "$1" >/dev/null 2>&1; then "$@"; else ada_skip "$1"; fi; }
