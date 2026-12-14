@@ -51,7 +51,9 @@ function argument(text: string, sheet: Sheet): number | Range {
 }
 function format(value: number | Range): string {
   if (typeof value === "number") return value.toPrecision(12);
-  return value.map((row): string => row.map((v): string => v.toPrecision(12)).join(", ")).join("; ");
+  return value
+    .map((row): string => row.map((v): string => v.toPrecision(12)).join(", "))
+    .join("; ");
 }
 /** Replay one formula such as `=COMBUSTION.MIXTURE_CP_R(A11:Q12, A4:B4, 500)`. */
 export function replay(formula: string, sheet: Sheet): string {
