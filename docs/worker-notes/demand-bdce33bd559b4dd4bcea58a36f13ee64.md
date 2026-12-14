@@ -10,3 +10,4 @@ The gate rerun uses only a temporary cache environment override. Source and page
 Temporary cache override resolved the staticcheck failure. Go lint reports zero issues and Go race tests pass; the gate continues through remaining binding checks.
 Gate passed Go race tests and cross builds, then the launcher git shim returned a non-tar stream for git archive. Rerunning with /usr/bin first on PATH for the read-only archive operation, plus the temporary cache override.
 Final gate rerun is in progress with writable caches and the system Git executable. No project gate or binding code has changed.
+System Git resolved the isolated Go-module archive check. Go, C and WebAssembly checks have passed; the unchanged full gate continues through the other language bindings.
