@@ -17,3 +17,4 @@ The gate rerun uses the existing TypeScript-capable Node, system Git, and writab
 Final rerun has progressed past Go and into Python tests. The page checker and focused Perl checks remain passing; waiting for the full gate completion.
 Perl syntax, POD, perlcritic and perltidy checks passed again in the final rerun. Remaining work is the full-gate outcome and final handoff.
 Final rerun passed Perl (1251 assertions), MATLAB and Excel (38 tests), then Wine could not create a runtime directory under read-only /run/user/1000. Retrying with a private writable XDG_RUNTIME_DIR under /tmp; no project files need changes.
+The gate is rerunning with the private Wine runtime directory. All task changes are complete; awaiting the final integration result.
