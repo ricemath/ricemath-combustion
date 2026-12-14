@@ -7,3 +7,5 @@ The unpacked tarball test failed on generated blib files, commented META MANIFES
 The corrected focused checks pass (43 assertions), including live native calls after the gate built the C library. Changed Perl tests pass perlcritic; the full gate has reached Rust tests.
 Standalone make test now passes outside the checkout with no native library installed (33 assertions); generated META.json validates as meta-spec 2. Waiting for the gate's native-library tarball check and remaining package checks.
 The full gate has passed prerequisite checks, lint checks, and the completed Rust tests so far. No further source changes are needed from the focused tarball run; continuing gate verification.
+- 2026-12-14T22:19:45Z launcher: no commit for 61 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-c741dcf16d4f48da8a619e1ead998ad6.md, perl/lib/Math/RiceMath/Combustion/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, perl/t/10-replay.t, perl/t/21-dist.t.
+Rust workspace tests and doctests passed; the gate is now checking no_std mode. Standalone packaging and metadata were verified separately; waiting for the gate to reach Perl.
