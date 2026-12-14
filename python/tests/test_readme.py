@@ -41,12 +41,38 @@ async def run_python(
 
 
 def prelude() -> str:
-    """Return the species setup block of the page."""
-    return next(
-        body
-        for language, body in fenced_blocks(README)
-        if body.startswith("# species setup")
-    )
+    """Supply the synthetic species described in the page, using the guide API."""
+    return """# species setup
+import ctypes
+import math
+
+import pyrmathcombustion as api
+from pyrmathcombustion import ThermoKind, _native
+
+TYPES = _native.TYPES[""]  # the record types for binary64
+
+
+def make_species(cp_r, h0_r, s0_r, t_low=200.0, t_high=6000.0):
+    '''Make a species whose heat capacity cp/R does not change with temperature.'''
+
+    def evaluate(_ctx, kind, t):
+        h_r = h0_r + cp_r * (t - 298.15)
+        s_r = s0_r + cp_r * math.log(t / 298.15)
+        return [cp_r, h_r / t, s_r, h_r / t - s_r][kind]
+
+    callback = TYPES["f"](evaluate)
+    return TYPES["t"]._type_(None, t_low, t_high, callback), callback
+
+
+atom, _keep_atom = make_species(2.5, 0.0, 20.0)
+pair, _keep_pair = make_species(3.5, -1000.0, 30.0)
+thermo = [atom, pair]  # species 0 is one atom X, species 1 is X2
+options = TYPES["o"](1e-10, 100)
+species_array = (TYPES["t"]._type_ * 2)(*thermo)
+formula = (ctypes.c_double * 2)(1.0, 2.0)  # atoms of X in each species
+totals = (ctypes.c_double * 1)(2.0)  # moles of atoms of X
+system = TYPES["y"](species_array, 2, formula, 2, totals, 1)
+"""
 
 
 def examples() -> list[tuple[str, str, str]]:
@@ -58,9 +84,7 @@ def examples() -> list[tuple[str, str, str]]:
             continue
         after = blocks[index + 1] if index + 1 < len(blocks) else ("", "")
         expected = after[1] if after[0] == "text" else ""
-        code = (
-            prelude() + "\n" + body if body.startswith("# uses species setup") else body
-        )
+        code = prelude() + "\n" + body if body.startswith("# uses species setup") else body
         found.append((code, expected, f"block{index}"))
     return found
 
@@ -76,9 +100,7 @@ def test_readme_examples_found() -> None:
     assert all(expected.strip() for code, expected, _ in EXAMPLES if "print(" in code)
 
 
-@pytest.mark.parametrize(
-    ("code", "expected", "label"), EXAMPLES, ids=[e[2] for e in EXAMPLES]
-)
+@pytest.mark.parametrize(("code", "expected", "label"), EXAMPLES, ids=[e[2] for e in EXAMPLES])
 def test_readme_example_output(code: str, expected: str, label: str) -> None:
     """Given a page example, when it runs, then stdout equals the text block after it."""
     returncode, stdout, stderr = asyncio.run(run_python(code, wait_s=30))
@@ -173,6 +195,6 @@ def test_readme_f32_result_types() -> None:
         result_type = re.search(r"\*\*Call:\*\* `.*? -> (\w+)`", part)
         assert result_type is not None
         result_type = result_type.group(1)
-        assert f"returns a `{result_type}`" in part or (
+        assert re.search(rf"returns (?:a |an )?`{result_type}`", part) or (
             result_type == "None" and "returns `None`" in part
         ), part.splitlines()[0]

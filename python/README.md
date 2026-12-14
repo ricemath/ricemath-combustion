@@ -74,40 +74,24 @@ Each function has a 64-bit form (Python `float`) and a 32-bit form with the suff
 
 ### Species setup
 
-Many functions need species data. The page examples with the first line `# uses species setup` use the objects `thermo`, `system` and `options` from the block below. It makes two synthetic species: they have a constant heat capacity and are not real substances. Species 0 is one atom X. Species 1 is the pair X2. The Python guide has more detail on species records.
+A species is one kind of molecule. Many functions need the heat properties of each species.
+The package holds no species data. Use your own checked data for a real gas.
+The [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md#api) explains how to make species records, an equilibrium system and solver options.
 
-```python
-# species setup
-import ctypes
-import math
+The examples marked `# uses species setup` assume these objects:
 
-import pyrmathcombustion as api
-from pyrmathcombustion import ThermoKind, _native
+- `thermo`: two synthetic species, X and X2. These are example gases, not real substances.
+- Each species is valid from 200 K to 6000 K. Its heat capacity divided by R is constant.
+- For X, `cp/R = 2.5`, `h/R = 0 K` and `s/R = 20` at 298.15 K.
+- For X2, `cp/R = 3.5`, `h/R = -1000 K` and `s/R = 30` at 298.15 K.
+- At temperature `t`, use `h/R = h0/R + (cp/R) * (t - 298.15)` and `s/R = s0/R + (cp/R) * ln(t / 298.15)`. Here `ln` is the natural logarithm.
+- `system`: these species, the formula row `[1.0, 2.0]`, and an element total of `[2.0]` mol of X atoms.
+- `options`: a solver tolerance `tol = 1e-10` and a step limit `max_iter = 100`. The tolerance sets when the solver stops.
+- `api`: the package imported as in Install.
 
-TYPES = _native.TYPES[""]  # the record types for binary64
-
-
-def make_species(cp_r, h0_r, s0_r, t_low=200.0, t_high=6000.0):
-    """Make a species whose heat capacity cp/R does not change with temperature."""
-
-    def evaluate(_ctx, kind, t):
-        h_r = h0_r + cp_r * (t - 298.15)
-        s_r = s0_r + cp_r * math.log(t / 298.15)
-        return [cp_r, h_r / t, s_r, h_r / t - s_r][kind]
-
-    callback = TYPES["f"](evaluate)
-    return TYPES["t"]._type_(None, t_low, t_high, callback), callback
-
-
-atom, _keep_atom = make_species(2.5, 0.0, 20.0)
-pair, _keep_pair = make_species(3.5, -1000.0, 30.0)
-thermo = [atom, pair]  # species 0 is one atom X, species 1 is X2
-options = TYPES["o"](1e-10, 100)
-species_array = (TYPES["t"]._type_ * 2)(*thermo)
-formula = (ctypes.c_double * 2)(1.0, 2.0)  # atoms of X in each species
-totals = (ctypes.c_double * 1)(2.0)  # moles of atoms of X
-system = TYPES["y"](species_array, 2, formula, 2, totals, 1)
-```
+A `Sequence` is an ordered group, such as a list. A `MutableSequence` is a group whose values you can change, such as a list.
+A result dataclass is an object with named fields. An immutable result has fields that you cannot change.
+All number inputs must be finite: do not use infinity or `nan` (not a number).
 
 The words in the unit column: "mol" is moles, "mol K" is moles times kelvin, "none" is a number with no unit. R is the gas constant. The page `functions.md` of the library has the [list of words](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/functions.md).
 
@@ -117,7 +101,7 @@ The words in the unit column: "mol" is moles, "mol K" is moles times kelvin, "no
 
 - **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
 
-- **Call:** `mixture_cp_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_cp_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mixture_cp_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_cp_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -151,7 +135,7 @@ mixture_cp_r = 9.5
 
 - **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
 
-- **Call:** `mixture_h_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_h_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mixture_h_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_h_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -185,7 +169,7 @@ mixture_h_r = 4667.575
 
 - **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
 
-- **Call:** `mixture_s_r(thermo: Sequence[object], n: MutableSequence[float], t: float, p_ratio: float) -> float`. The 32-bit form `mixture_s_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mixture_s_r(thermo: Sequence[object], n: MutableSequence[float], t: float, p_ratio: float) -> float`. The 32-bit form `mixture_s_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -220,7 +204,7 @@ mixture_s_r = 93.40604886
 
 - **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
 
-- **Call:** `mixture_u_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_u_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mixture_u_r(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `mixture_u_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -254,7 +238,7 @@ mixture_u_r = 1667.575
 
 - **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
 
-- **Call:** `temperature_from_enthalpy(thermo: Sequence[object], n: MutableSequence[float], h_r: float) -> float`. The 32-bit form `temperature_from_enthalpy_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `temperature_from_enthalpy(thermo: Sequence[object], n: MutableSequence[float], h_r: float) -> float`. The 32-bit form `temperature_from_enthalpy_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -268,7 +252,7 @@ mixture_u_r = 1667.575
   - Causes, in the words of the function list: `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -289,7 +273,7 @@ temperature_from_enthalpy = 1221.636842
 
 - **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
 
-- **Call:** `temperature_from_entropy(thermo: Sequence[object], n: MutableSequence[float], s_r: float, p_ratio: float) -> float`. The 32-bit form `temperature_from_entropy_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `temperature_from_entropy(thermo: Sequence[object], n: MutableSequence[float], s_r: float, p_ratio: float) -> float`. The 32-bit form `temperature_from_entropy_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -304,7 +288,7 @@ temperature_from_enthalpy = 1221.636842
   - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -325,7 +309,7 @@ temperature_from_entropy = 999.3634808
 
 - **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
 
-- **Call:** `frozen_gamma(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_gamma_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `frozen_gamma(thermo: Sequence[object], n: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_gamma_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -359,7 +343,7 @@ frozen_gamma = 1.461538462
 
 - **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
 
-- **Call:** `frozen_sound_speed(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_sound_speed_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `frozen_sound_speed(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t: float) -> float`. The 32-bit form `frozen_sound_speed_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -396,7 +380,7 @@ frozen_sound_speed = 2700.21187
 
 - **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
 
-- **Call:** `equilibrium_work_len(elements: int, species: int) -> int`. The 32-bit form `equilibrium_work_len_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `equilibrium_work_len(elements: int, species: int) -> int`. The 32-bit form `equilibrium_work_len_f32` takes the same arguments in the same order. It takes integer counts and returns an `int`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -428,7 +412,7 @@ equilibrium_work_len = 10
 
 - **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
 
-- **Call:** `equilibrium_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_tp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `equilibrium_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -448,13 +432,13 @@ equilibrium_work_len = 10
   |---|---|---|---|
   | `t` | `float` | K | The temperature. |
   | `n_total` | `float` | mol | The total moles of gas. |
-  | `iterations` | `int` | none | The number of solver steps. | The function also writes the moles of each species into the list `n`.
+  | `iterations` | `int` | none | The number of solver steps. |
 - **Errors:**
   - Causes, in the words of the function list: an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
-  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check that the species data and the atom totals are consistent.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
 
 ```python
@@ -479,7 +463,7 @@ n = 1.99994, 3.08779e-05
 
 - **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
 
-- **Call:** `equilibrium_hp(system: object, h_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `equilibrium_hp(system: object, h_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -496,8 +480,8 @@ n = 1.99994, 3.08779e-05
   - Causes, in the words of the function list: an input is not valid, `h_r` is outside the range of the data, or the inner solve fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
-  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check that the species data and the atom totals are consistent.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
 
 ```python
@@ -522,7 +506,7 @@ n = 1.99986, 6.85575e-05
 
 - **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
 
-- **Call:** `equilibrium_sp(system: object, s_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_sp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `equilibrium_sp(system: object, s_r: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Equilibrium`. The 32-bit form `equilibrium_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -539,8 +523,8 @@ n = 1.99986, 6.85575e-05
   - Causes, in the words of the function list: an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
-  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check that the species data and the atom totals are consistent.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
 
 ```python
@@ -565,7 +549,7 @@ n = 1.99892, 0.000537754
 
 - **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
 
-- **Call:** `element_totals(formula: MutableSequence[float], n: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `element_totals_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `element_totals(formula: MutableSequence[float], n: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `element_totals_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns `None`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -600,7 +584,7 @@ b = 2
 
 - **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
 
-- **Call:** `solve_dense(n: int, a: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `solve_dense_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `solve_dense(n: int, a: MutableSequence[float], b: MutableSequence[float]) -> None`. The 32-bit form `solve_dense_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns `None`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -609,11 +593,11 @@ b = 2
 | `a` | `MutableSequence[float]` | none | The `n` by `n` matrix, row by row. The function changes it. | Finite numbers; length `n * n`. |
 | `b` | `MutableSequence[float]` | none | The `n` right-hand numbers. The answer replaces them. | Finite numbers; length `n`. |
 
-- **Result:** nothing (`None`). Nothing. The answer replaces `b`.
+- **Result:** nothing (`None`). The answer replaces `b`. The function also changes the matrix `a`.
 - **Errors:**
   - Causes, in the words of the function list: a size is wrong, a number is not finite, or the matrix is singular (has no single answer).
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
-  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check that the species data and the atom totals are consistent.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
 
 ```python
@@ -639,7 +623,7 @@ b = 0.8, 1.4
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
 
-- **Call:** `flame_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `flame_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -654,7 +638,7 @@ b = 0.8, 1.4
   - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -675,7 +659,7 @@ flame_temperature_hp = 300
 
 - **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
 
-- **Call:** `flame_temperature_uv(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_uv_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `flame_temperature_uv(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float]) -> float`. The 32-bit form `flame_temperature_uv_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -690,7 +674,7 @@ flame_temperature_hp = 300
   - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -711,7 +695,7 @@ flame_temperature_uv = 300
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
 
-- **Call:** `flame_temperature_hp_loss(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], heat_loss_r: float) -> float`. The 32-bit form `flame_temperature_hp_loss_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `flame_temperature_hp_loss(thermo: Sequence[object], reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], heat_loss_r: float) -> float`. The 32-bit form `flame_temperature_hp_loss_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -727,7 +711,7 @@ flame_temperature_uv = 300
   - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -748,7 +732,7 @@ flame_temperature_hp_loss = 276.4705882
 
 - **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
 
-- **Call:** `preheat_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], products: MutableSequence[float], t_flame: float) -> float`. The 32-bit form `preheat_temperature_hp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `preheat_temperature_hp(thermo: Sequence[object], reactants: MutableSequence[float], products: MutableSequence[float], t_flame: float) -> float`. The 32-bit form `preheat_temperature_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -763,7 +747,7 @@ flame_temperature_hp_loss = 276.4705882
   - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -784,7 +768,7 @@ preheat_temperature_hp = 1500
 
 - **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
 
-- **Call:** `explosion_pressure_ratio(reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], t_products: float) -> float`. The 32-bit form `explosion_pressure_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `explosion_pressure_ratio(reactants: MutableSequence[float], t_reactants: float, products: MutableSequence[float], t_products: float) -> float`. The 32-bit form `explosion_pressure_ratio_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -819,7 +803,7 @@ explosion_pressure_ratio = 5.333333333
 
 - **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
 
-- **Call:** `cj_detonation(gamma: float, q_rt: float) -> Detonation`. The 32-bit form `cj_detonation_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `cj_detonation(gamma: float, q_rt: float) -> Detonation`. The 32-bit form `cj_detonation_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Detonation`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -862,7 +846,7 @@ Detonation(mach=3.9560573227817075, p_ratio=9.54606056566195, rho_ratio=1.639460
 
 - **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
 
-- **Call:** `stoichiometric_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float]) -> float`. The 32-bit form `stoichiometric_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `stoichiometric_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float]) -> float`. The 32-bit form `stoichiometric_ratio_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -896,7 +880,7 @@ stoichiometric_ratio = 0.5
 
 - **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
 
-- **Call:** `equivalence_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float], ratio: float) -> float`. The 32-bit form `equivalence_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `equivalence_ratio(valence: MutableSequence[float], fuel: MutableSequence[float], oxidizer: MutableSequence[float], ratio: float) -> float`. The 32-bit form `equivalence_ratio_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -933,7 +917,7 @@ equivalence_ratio = 1
 
 - **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
 
-- **Call:** `reaction_h_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_h_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reaction_h_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_h_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -967,7 +951,7 @@ reaction_h_r = 2052.775
 
 - **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
 
-- **Call:** `reaction_s_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_s_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reaction_s_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_s_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -976,7 +960,7 @@ reaction_h_r = 2052.775
 | `nu` | `MutableSequence[float]` | none | The coefficient of each species. Reactants are negative. | One finite value for each species. |
 | `t` | `float` | K | The temperature. | Above 0 and inside the range of every species. |
 
-- **Result:** `float`. The reaction entropy divided by R.
+- **Result:** `float`. The reaction entropy divided by R, with no unit.
 - **Errors:**
   - Causes, in the words of the function list: `nu` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1001,7 +985,7 @@ reaction_s_r = 11.81523785
 
 - **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
 
-- **Call:** `reaction_cp_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_cp_r_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reaction_cp_r(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_cp_r_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1010,7 +994,7 @@ reaction_s_r = 11.81523785
 | `nu` | `MutableSequence[float]` | none | The coefficient of each species. Reactants are negative. | One finite value for each species. |
 | `t` | `float` | K | The temperature. | Above 0 and inside the range of every species. |
 
-- **Result:** `float`. The reaction heat capacity divided by R.
+- **Result:** `float`. The reaction heat capacity divided by R, with no unit.
 - **Errors:**
   - Causes, in the words of the function list: `nu` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1035,7 +1019,7 @@ reaction_cp_r = 1.5
 
 - **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
 
-- **Call:** `reaction_ln_kp(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_ln_kp_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reaction_ln_kp(thermo: Sequence[object], nu: MutableSequence[float], t: float) -> float`. The 32-bit form `reaction_ln_kp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1069,7 +1053,7 @@ reaction_ln_kp = 9.762462845
 
 - **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
-- **Call:** `reaction_ln_kc(thermo: Sequence[object], nu: MutableSequence[float], t: float, p_ref: float) -> float`. The 32-bit form `reaction_ln_kc_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reaction_ln_kc(thermo: Sequence[object], nu: MutableSequence[float], t: float, p_ref: float) -> float`. The 32-bit form `reaction_ln_kc_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1079,7 +1063,7 @@ reaction_ln_kp = 9.762462845
 | `t` | `float` | K | The temperature. | Above 0 and inside the range of every species. |
 | `p_ref` | `float` | Pa | The reference pressure. | Above 0. |
 
-- **Result:** `float`. The natural logarithm of the concentration equilibrium constant.
+- **Result:** `float`. The natural logarithm of the concentration equilibrium constant, using concentrations in mol/m3. The logarithm has no unit.
 - **Errors:**
   - Causes, in the words of the function list: `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1104,17 +1088,17 @@ reaction_ln_kc = 12.26279954
 
 - **In plain words:** Tells you how fast a reaction goes at a given temperature.
 
-- **Call:** `arrhenius_rate(a: float, b: float, ea_r: float, t: float) -> float`. The 32-bit form `arrhenius_rate_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `arrhenius_rate(a: float, b: float, ea_r: float, t: float) -> float`. The 32-bit form `arrhenius_rate_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `float` | rate unit | The rate factor. | Above 0. |
+| `a` | `float` | rate unit / K**b | The rate factor. | Above 0. |
 | `b` | `float` | none | The temperature exponent. | Finite. |
 | `ea_r` | `float` | K | The activation energy divided by R. | Finite. |
 | `t` | `float` | K | The temperature. | Above 0. |
 
-- **Result:** `float`. The rate constant, in logarithmic form.
+- **Result:** `float`. The forward rate constant. Its unit is the unit of `a` times K raised to `b`. The result is not a logarithm.
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1133,13 +1117,13 @@ Output:
 arrhenius_rate = 213072.5927
 ```
 
-- **Method:** It uses the Arrhenius formula in logarithmic form.
+- **Method:** It evaluates the Arrhenius formula, `a * t**b * exp(-ea_r / t)`, with logarithms to limit overflow.
 
 ### `reverse_rate_constant`
 
 - **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
 
-- **Call:** `reverse_rate_constant(kf: float, ln_kc: float) -> float`. The 32-bit form `reverse_rate_constant_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `reverse_rate_constant(kf: float, ln_kc: float) -> float`. The 32-bit form `reverse_rate_constant_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1147,7 +1131,7 @@ arrhenius_rate = 213072.5927
 | `kf` | `float` | rate unit | The forward rate constant. | 0 or more. |
 | `ln_kc` | `float` | none | The natural logarithm of the concentration equilibrium constant. | Finite. |
 
-- **Result:** `float`. The reverse rate constant.
+- **Result:** `float`. The reverse rate constant. Choose its unit so that the reverse rate has the same concentration per time unit as the forward rate.
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1172,7 +1156,7 @@ reverse_rate_constant = 446.2603203
 
 - **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
 
-- **Call:** `rate_of_progress(kf: float, kr: float, conc: MutableSequence[float], nu: MutableSequence[float]) -> float`. The 32-bit form `rate_of_progress_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `rate_of_progress(kf: float, kr: float, conc: MutableSequence[float], nu: MutableSequence[float]) -> float`. The 32-bit form `rate_of_progress_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1182,7 +1166,7 @@ reverse_rate_constant = 446.2603203
 | `conc` | `MutableSequence[float]` | mol/m3 | The concentration of each species. | Each 0 or more. |
 | `nu` | `MutableSequence[float]` | none | The coefficient of each species. Reactants are negative. | One finite value for each species. |
 
-- **Result:** `float`. The net rate.
+- **Result:** `float`. The net rate in mol/(m3 s), when concentrations are in mol/m3 and the rate constants use seconds.
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid, the lists differ in length, or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
@@ -1209,7 +1193,7 @@ rate_of_progress = 1.75
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
 
-- **Call:** `rocket_frozen(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t_c: float, pc_pe: float) -> Rocket`. The 32-bit form `rocket_frozen_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `rocket_frozen(thermo: Sequence[object], n: MutableSequence[float], molar_mass: MutableSequence[float], t_c: float, pc_pe: float) -> Rocket`. The 32-bit form `rocket_frozen_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Rocket`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1239,7 +1223,7 @@ rate_of_progress = 1.75
   - Causes, in the words of the function list: an input is not valid, a temperature is outside a species range, or an inner search fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -1259,7 +1243,7 @@ Rocket(t_chamber=3000.0, t_throat=2357.14288106191, pt_pc=0.5049517163008193, t_
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
 
-- **Call:** `rocket_shifting(system: object, molar_mass: MutableSequence[float], h_r: float, pc_ratio: float, pc_pe: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Rocket`. The 32-bit form `rocket_shifting_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `rocket_shifting(system: object, molar_mass: MutableSequence[float], h_r: float, pc_ratio: float, pc_pe: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> Rocket`. The 32-bit form `rocket_shifting_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Rocket`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1277,8 +1261,8 @@ Rocket(t_chamber=3000.0, t_throat=2357.14288106191, pt_pc=0.5049517163008193, t_
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid, an equilibrium solve fails, or the throat search fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
-  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check that the species data and the atom totals are consistent.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
 
 ```python
@@ -1301,7 +1285,7 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 
 - **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
 
-- **Call:** `characteristic_velocity(gamma: float, r_specific: float, t_c: float) -> float`. The 32-bit form `characteristic_velocity_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `characteristic_velocity(gamma: float, r_specific: float, t_c: float) -> float`. The 32-bit form `characteristic_velocity_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1335,7 +1319,7 @@ characteristic_velocity = 1355.131049
 
 - **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
 
-- **Call:** `thrust_coefficient(gamma: float, pe_pc: float, ambient_pc: float, area_ratio: float) -> float`. The 32-bit form `thrust_coefficient_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `thrust_coefficient(gamma: float, pe_pc: float, ambient_pc: float, area_ratio: float) -> float`. The 32-bit form `thrust_coefficient_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1370,7 +1354,7 @@ thrust_coefficient = 1.649690087
 
 - **In plain words:** Tells you how fast the gas leaves the nozzle.
 
-- **Call:** `exhaust_velocity(gamma: float, r_specific: float, t_c: float, pe_pc: float) -> float`. The 32-bit form `exhaust_velocity_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `exhaust_velocity(gamma: float, r_specific: float, t_c: float, pe_pc: float) -> float`. The 32-bit form `exhaust_velocity_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1407,7 +1391,7 @@ exhaust_velocity = 2100.033153
 
 - **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
 
-- **Call:** `area_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `area_ratio_from_mach_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `area_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `area_ratio_from_mach_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1440,7 +1424,7 @@ area_ratio_from_mach = 1.6875
 
 - **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
 
-- **Call:** `pressure_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `pressure_ratio_from_mach_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `pressure_ratio_from_mach(gamma: float, mach: float) -> float`. The 32-bit form `pressure_ratio_from_mach_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1473,7 +1457,7 @@ pressure_ratio_from_mach = 0.1278045255
 
 - **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
 
-- **Call:** `mach_from_area_ratio(gamma: float, area_ratio: float, supersonic: bool) -> float`. The 32-bit form `mach_from_area_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mach_from_area_ratio(gamma: float, area_ratio: float, supersonic: bool) -> float`. The 32-bit form `mach_from_area_ratio_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1486,7 +1470,7 @@ pressure_ratio_from_mach = 0.1278045255
 - **Errors:**
   - Causes, in the words of the function list: an input is not valid, the search has no answer in its range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
 - **Example:**
 
 ```python
@@ -1508,7 +1492,7 @@ mach_from_area_ratio = 2.197198122
 
 - **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
 
-- **Call:** `normal_shock(gamma: float, mach: float) -> Shock`. The 32-bit form `normal_shock_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `normal_shock(gamma: float, mach: float) -> Shock`. The 32-bit form `normal_shock_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Shock`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1550,7 +1534,7 @@ Shock(mach=0.5773502691896257, p_ratio=4.5, rho_ratio=2.666666666666667, t_ratio
 
 - **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
 
-- **Call:** `mach_from_shock_pressure_ratio(gamma: float, p2_p1: float) -> float`. The 32-bit form `mach_from_shock_pressure_ratio_f32` takes the same arguments in the same order. It rounds each input to 32 bits and returns a `float`.
+- **Call:** `mach_from_shock_pressure_ratio(gamma: float, p2_p1: float) -> float`. The 32-bit form `mach_from_shock_pressure_ratio_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1623,19 +1607,19 @@ The classes are:
 | `Panic` | `ArithmeticError` | The library stopped on an internal fault. |
 | `UnknownError` | `ArithmeticError` | An error code that the package does not know. |
 
-A missing library raises `LibraryNotFoundError` (an `OSError`) when you import the package. Read the [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md) for the library search.
+Argument binding can also raise `TypeError`. Use the argument names and types shown in each signature. A conversion can raise `OverflowError` when a count is too large. Use counts that fit the supported range.
 
 ## Number types
 
 - Functions without a suffix use 64-bit numbers (Python `float`).
 - Functions with the suffix `_f32` round their inputs to 32 bits. They return Python `float` values.
 - Counts and the `supersonic` flag take Python `int` values (a `bool` also works).
-- Arguments can be positional or named. The argument `ambient_pc` of `thrust_coefficient` is the only name that differs from the C names.
+- Arguments can be positional or named.
 - Input sequences are copied. A list that the function writes into (`n`, `work`, `a` and `b`) must support slice assignment.
 
 ## Accuracy
 
-The library was compared with independent calculations: mpmath at 40 digits, numpy and scipy, and property checks. The validation report records 1,258 rows for the 64-bit form and 1,245 rows for the 32-bit form. The largest error is 1.736 (64-bit) and 2.562 (32-bit) times the unit `u * scale` of the row. Both occur for the inversion of the Mach number. The checks use synthetic species, not measured data of real substances. The Python results have the same bits as the Rust results. See the [validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json).
+The library was compared with independent calculations: mpmath at 40 digits, numpy and scipy, and property checks. The validation report records 1,258 rows for the 64-bit form and 1,245 rows for the 32-bit form. The largest error is 1.736 (64-bit) and 2.562 (32-bit) times `u * scale`. Here `u` is the rounding unit of the number type. The scale accounts for the size of the calculation and how sensitive the answer is to small input changes. Both occur for the inversion of the Mach number. The checks use synthetic species, not measured data of real substances. The Python results have the same bits as the Rust results. See the [validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json).
 
 ## Release notes
 
