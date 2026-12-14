@@ -19,3 +19,4 @@ Go race tests and benchmark checks passed; cross builds are running. No addition
 The retry passed Go lint/race/cross-build checks, then the launcher git shim produced invalid archive bytes. Confirmed /usr/bin/git produces a valid archive. Retrying with only the read-only archive subcommand using system Git, retaining the shim for other commands.
 The gate rerun is active with the cache and read-only archive environment workarounds. The Perl implementation is unchanged since both standalone acceptance runs passed.
 The rerun continues through Rust validation. All source edits are complete; remaining work is the full gate result and final verification of the saved file set.
+Rust and no_std checks passed again. The gate is moving through Go checks with the writable cache and system-Git archive workaround active.
