@@ -138,14 +138,15 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     );
     like(
         $workflow,
-        qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Combustion-/xms,
+        qr{fastapi \. metacpan \. org / v1 / release / Math-RiceMath-Combustion-}xms,
         'publish checks MetaCPAN for duplicate releases'
     );
-    my ($publish) = $workflow =~ /^\s{2}publish:\n(.*?)(?=^\s{2}[\w-]+:|\z)/ms;
-    ok( defined $publish, 'publish job exists' );
+    my $publish_start = index $workflow, "  publish:\n";
+    ok( $publish_start >= 0, 'publish job exists' );
+    my $publish = $publish_start >= 0 ? substr( $workflow, $publish_start ) : q{};
     like(
-        $publish // q{},
-qr/if:.*github\.event_name == 'push'.*refs\/tags\/v.*refs\/tags\/perl-v/ms,
+        $publish,
+        qr{if: .* github\.event_name \s+ == \s+ 'push' .* refs/tags/v .* refs/tags/perl-v}xms,
         'publish is gated to tag pushes'
     );
     like( $publish // q{},
