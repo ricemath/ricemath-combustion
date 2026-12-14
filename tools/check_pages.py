@@ -161,6 +161,7 @@ def self_test() -> None:
         "footer": ok.replace(FOOTER, MARK),
         "Release notes": ok.replace("## Release notes", "## Other"),
         "banned": ok + "\nSee PLAN.md\n",
+        "left out": good,
         "differs": ok.replace("Tells you a length.", "Tells you more."),
     }
     for want, page in cases.items():
