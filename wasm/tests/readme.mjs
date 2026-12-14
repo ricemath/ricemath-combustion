@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,8 +16,8 @@ const readmeText = await readFile(join(root, 'wasm/js/README.md'), 'utf8');
 const wasmPath = process.env.RICEMATH_COMBUSTION_WASM ?? join(root, 'target/wasm/combustion.wasm');
 
 const sections = [
-  '# @ricemath/combustion', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence',
+  '# @ricemath/combustion, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 
 /**
@@ -44,30 +45,59 @@ const readmeProblems = (text) => {
 };
 
 /**
- * @param {string} text the README text
- * @returns {string} the first js block under "## Example (Node)"
+ * @param {string} text the page text
+ * @returns {{code: string, expected: string, complete: boolean}[]} each js block that a text block follows
  */
-const nodeExample = (text) => {
-  const after = text.split('\n## Example (Node)\n')[1] ?? '';
-  const m = /```js\n([\s\S]*?)\n```/.exec(after);
-  assert.ok(m, 'a js block under ## Example (Node)');
-  return m[1];
+const examples = (text) => {
+  const found = [];
+  const re = /^( *)```js\n([\s\S]*?)\n\1```\n\n\1```text\n([\s\S]*?)\n\1```/gm;
+  for (const m of text.matchAll(re)) {
+    const strip = (block) => block.split('\n').map((l) => l.slice(m[1].length)).join('\n');
+    const code = strip(m[2]);
+    found.push({ code, expected: strip(m[3]), complete: code.includes("from '@ricemath/combustion'") });
+  }
+  return found;
 };
 
-test('the first Node example prints the output of its comments', async () => {
-  const code = nodeExample(readmeText);
-  const expected = code.split('\n').filter((l) => l.includes('console.log')).map((l) => l.slice(l.lastIndexOf(' // ') + 4));
-  assert.ok(expected.length >= 3 && expected.every((e) => e.length > 0), 'each console.log line has an expected-output comment');
+test('each example of the page prints the block that follows it', async () => {
+  const prelude = /Each example runs after these lines:\n\n```js\n([\s\S]*?)\n```/.exec(readmeText)?.[1];
+  assert.ok(prelude, 'the shared setup block');
+  const all = examples(readmeText);
+  assert.ok(all.length >= 45, `at least 45 examples, found ${all.length}`);
   const dir = await mkdtemp(join(tmpdir(), 'combustion-readme-'));
   try {
     await copyFile(join(root, 'wasm/js/combustion.js'), join(dir, 'combustion.js'));
     await copyFile(wasmPath, join(dir, 'combustion.wasm'));
-    await writeFile(join(dir, 'example.mjs'), code.replace("'@ricemath/combustion'", "'./combustion.js'"));
-    const out = execFileSync(process.execPath, [join(dir, 'example.mjs')], { cwd: dir, encoding: 'utf8' });
-    assert.deepEqual(out.trimEnd().split('\n'), expected);
+    for (const [i, ex] of all.entries()) {
+      await writeFile(join(dir, `example${i}.mjs`), `${ex.complete ? '' : `${prelude}\n`}${ex.code}`.replace("'@ricemath/combustion'", "'./combustion.js'"));
+      const out = execFileSync(process.execPath, [join(dir, `example${i}.mjs`)], { cwd: dir, encoding: 'utf8' });
+      assert.equal(out.trimEnd(), ex.expected, `example ${i}: ${ex.code}`);
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('each public function has a section with the parts of the plan', () => {
+  const body = readmeText.split('\n## Technical notes')[0];
+  const dts = readFileSync(join(root, 'wasm/js/combustion.d.ts'), 'utf8');
+  const methods = [...dts.split('export interface Functions {')[1].split('\n}')[0].matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]);
+  for (const name of methods.filter((n) => n !== 'call')) {
+    const part = body.split(`\n### \`${name}\`\n`)[1]?.split('\n### ')[0].split('\n## ')[0];
+    assert.ok(part, `a section for ${name}`);
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(part.includes(`- **${label}:**`), `${name} has ${label}`);
+    }
+  }
+});
+
+test('the page has the Languages line, the footer and no banned text', () => {
+  assert.ok(readmeText.includes('**Languages:** [Rust]('));
+  assert.ok(readmeText.includes('<!-- user-page -->'));
+  assert.ok(readmeText.includes('https://justanyone.com'));
+  assert.ok(readmeText.includes('Copyright (c) 2026 Kevin J. Rice'));
+  const body = readmeText.split('\n## Technical notes')[0];
+  for (const word of ['factory-progress', 'PLAN.md', 'mutants', 'fixture', 'not yet published']) assert.ok(!body.includes(word), word);
 });
 
 test('the sections are in order and every link starts with https://', () => {
