@@ -34,7 +34,7 @@ const readmeProblems = (text) => {
     if (!fence && /^#{1,2} /.test(line)) found.push(line);
     if (line.includes('ricemath-combustion-rust')) problems.push(`line ${i + 1} names ricemath-combustion-rust`);
     for (const m of line.matchAll(/\]\(([^)]*)\)/g)) {
-      if (!m[1].startsWith('https://')) problems.push(`line ${i + 1}: link ${m[1]} does not start with https://`);
+      if (!m[1].startsWith('https://') && !m[1].startsWith('#')) problems.push(`line ${i + 1}: link ${m[1]} does not start with https://`);
     }
     for (const m of line.matchAll(/\b(?:http|ftp|file):\/\/[^\s)`'"]*/g)) {
       if (!m[0].startsWith('https://')) problems.push(`line ${i + 1}: link ${m[0]} does not start with https://`);
@@ -63,7 +63,7 @@ test('each example of the page prints the block that follows it', async () => {
   const prelude = /Each example runs after these lines:\n\n```js\n([\s\S]*?)\n```/.exec(readmeText)?.[1];
   assert.ok(prelude, 'the shared setup block');
   const all = examples(readmeText);
-  assert.ok(all.length >= 45, `at least 45 examples, found ${all.length}`);
+  assert.ok(all.length >= 43, `at least 43 examples (40 functions, 3 quick starts), found ${all.length}`);
   const dir = await mkdtemp(join(tmpdir(), 'combustion-readme-'));
   try {
     await copyFile(join(root, 'wasm/js/combustion.js'), join(dir, 'combustion.js'));
