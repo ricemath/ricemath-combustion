@@ -30,14 +30,11 @@ procedure Ada_Tests is
          --  Given Cargo.toml, when Version is read, then the values match.
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
          while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-            begin
-               if Line = "version = """ & Version & """" then
-                  Found := True;
-                  exit;
-               end if;
-            end;
+            if Ada.Text_IO.Get_Line (File) = "version = """ & Version & """"
+            then
+               Found := True;
+               exit;
+            end if;
          end loop;
          Ada.Text_IO.Close (File);
          Assert (Found, "Version must equal Cargo.toml");

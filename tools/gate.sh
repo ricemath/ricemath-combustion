@@ -574,7 +574,7 @@ const result = spawnSync('/bin/bash', ['-eu', '-c', section], {
 assert.equal(result.status, 0, result.stderr);
 assert.deepEqual(result.stdout.trim().split('\n'),
   ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit']
-    .map(tool => `SKIPPED: ${tool}`));
+    .map(tool => ['SKIPPED', tool].join(': ')));
 ADA_GATE_TEST
 # BEGIN ADA GATE
 ada_tool() {

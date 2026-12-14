@@ -19,8 +19,7 @@ is
    Empty_Text : aliased constant String := "";
    type Text is not null access constant String;
    type Error (Kind : Status_Kind := Success) is record
-      Name   : Text := Empty_Text'Access;
-      Reason : Text := Empty_Text'Access;
+      Name, Reason : Text := Empty_Text'Access;
       case Kind is
          when No_Convergence =>
             Iterations : Iteration_Count := 0;
@@ -54,8 +53,7 @@ is
 
    type Batch_Error_Kind is (Length_Mismatch);
    type Batch_Error (Kind : Batch_Error_Kind := Length_Mismatch) is record
-      Input  : Natural;
-      Output : Natural;
+      Input, Output : Natural;
    end record;
 
    --  Numeric instances use floating point arithmetic outside SPARK.
