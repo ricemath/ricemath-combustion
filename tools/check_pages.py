@@ -154,7 +154,7 @@ def self_test() -> None:
     names = {"rafter_length"}
     sec = "### RafterLength\n\n**In plain words:** Tells you a length.\n\n**Inputs:** x\n"
     ok = good.replace("New.", sec)
-    assert check_page("a/README.md", ok, fns, names) == []
+    assert not check_page("a/README.md", ok, fns, names)
     cases = {
         "Languages": ok.replace(LANGUAGES, ""),
         "footer": ok.replace(FOOTER, MARK),
@@ -169,14 +169,14 @@ def self_test() -> None:
     two = names | {"other_fn"}
     assert any("left out" in e for e in check_page("a/README.md", ok, fns, two))
     skipped = ok + "\nNot in this language: other_fn\n"
-    assert check_page("a/README.md", skipped, fns, two) == []
-    assert check_page("a/under-construction.md", good, fns, names) == []
+    assert not check_page("a/README.md", skipped, fns, two)
+    assert not check_page("a/under-construction.md", good, fns, names)
     omitted = good + "\nNot in this language: rafter_length\n"
-    assert check_page("a/README.md", omitted, fns, names) == []
+    assert not check_page("a/README.md", omitted, fns, names)
     tech = ok + "\n## Technical notes\n\nPLAN.md\n"
-    assert check_page("a/README.md", tech, fns, names) == []
+    assert not check_page("a/README.md", tech, fns, names)
     other = ok.replace("## Release notes", "## Other")
-    assert check_page("a/functions.md", other, fns, names) == []
+    assert not check_page("a/functions.md", other, fns, names)
     lib = "pub use a::{rafter_length, Foo};\npub use b::solve_dense;\npub use equilibrium_hs::x;"
     assert root_functions(lib) == {"rafter_length", "solve_dense"}
     assert any("no ###" in e for e in check_functions("x", names))
