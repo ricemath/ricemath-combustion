@@ -1,0 +1,7 @@
+COMBUST-SIMD-3: NEON kernels of the batch functions and gate steps
+
+Add src/simd/aarch64.rs (2 lanes of f64, 4 of f32; vmulq and vaddq, no fused multiply-add).
+Add the aarch64 clippy step and the qemu-aarch64 batch test step to tools/gate.sh; each prints
+one SKIPPED line when its tools are missing.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
