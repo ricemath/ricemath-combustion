@@ -10,6 +10,10 @@ use FFI::Platypus;
 use File::Temp     qw(tempdir);
 use JSON::PP       qw(decode_json);
 use File::Basename qw(dirname);
+use FindBin        qw($Bin);
+
+# Given a tree outside a git clone, skip the Rust callback and fixture checks.
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 # Exact hex results below are read from one run of the Rust core, not oracle tolerances.
 my $dir = tempdir( CLEANUP => 1 );

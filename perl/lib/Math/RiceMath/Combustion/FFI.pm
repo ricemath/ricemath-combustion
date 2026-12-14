@@ -9,18 +9,93 @@ use File::Basename        qw(dirname);
 use File::Spec;
 use Math::RiceMath::Combustion::Error;
 my $ffi;
-my $module = File::Spec->rel2abs(__FILE__);
+my $RELEASES = 'https://github.com/ricemath/ricemath-combustion/releases';
+my $DIST     = 'Math-RiceMath-Combustion';
+my $module   = File::Spec->rel2abs(__FILE__);
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_combustion_capi.dll', 'libricemath_combustion_capi.dll' )
+        if $os eq 'MSWin32';
+    return ('libricemath_combustion_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_combustion_capi.so');
+}
+
+sub not_found {
+    my ($message) = @_;
+    return bless { message => $message }, 'Math::RiceMath::Combustion::Error::LibraryNotFound';
+}
+
+sub first_file {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub search_directories {
+    my ($os) = @_;
+    my $separator = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs;
+    for my $name (qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)) {
+        push @dirs, split /\Q$separator\E/xms, $ENV{$name} // q{};
+    }
+    push @dirs, split /\Q$separator\E/xms, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) if $os ne 'MSWin32';
+    return @dirs;
+}
+
+sub locate_library {
+    my %option = @_;
+    my $os     = $option{os} // $^O;
+    my @names  = library_names($os);
+    my $text   = join q{ or }, @names;
+    my $env    = $ENV{RICEMATH_COMBUSTION_LIB};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        croak not_found( "Library missing: RICEMATH_COMBUSTION_LIB ($env) does not exist; "
+                . "expected $text; prebuilt archives: $RELEASES" );
+    }
+    my $path;
+    my $alien = eval {
+        require Alien::RiceMath;
+        [ Alien::RiceMath->dynamic_libs ];
+    };
+    if ( $alien && !$option{skip_optional} ) {
+        ($path) = grep { defined $_ && -f $_ } @{$alien};
+        return $path if $path;
+    }
+    for my $inc (@INC) {
+        next if ref $inc;
+        $path
+            = first_file( [ File::Spec->catdir( $inc, 'auto', 'share', 'dist', $DIST ) ], \@names );
+        return $path if $path;
+    }
+    if ( !$option{skip_optional} ) {
+        my $found = eval {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_combustion_capi' );
+        };
+        return $found if $found && -f $found;
+    }
+    $path = first_file( [ search_directories($os) ], \@names );
+    return $path if $path;
+    my $root = dirname( dirname( dirname( dirname( dirname( dirname($module) ) ) ) ) );
+    $path = first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $path if $path;
+    croak not_found( "Library missing: set RICEMATH_COMBUSTION_LIB to the path of $text; "
+            . "prebuilt archives: $RELEASES" );
+}
 
 sub instance {
     return $ffi if $ffi;
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname($module) ) ) ) ) );
-    my $filename = 'libricemath_combustion_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' );
-    my $fallback = File::Spec->catfile( $root, 'target', 'release', $filename );
-    my $path     = $ENV{RICEMATH_COMBUSTION_LIB} // $fallback;
-    croak
-        bless { message => "Library missing: RICEMATH_COMBUSTION_LIB ($path); fallback $fallback" },
-        'Math::RiceMath::Combustion::Error::LibraryNotFound'
-        if !-f $path;
+    my $path = locate_library();
     $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
     setup_records();
     return $ffi;

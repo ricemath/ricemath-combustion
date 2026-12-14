@@ -1,0 +1,6 @@
+Revision history for Math::RiceMath::Combustion
+
+v0.1.1
+    - First CPAN release.
+    - The loader finds the native library on Linux, macOS and Windows.
+    - The version is a strict CPAN version.
