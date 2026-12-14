@@ -1,0 +1,95 @@
+//! Batch functions: slices in, slices out. Each lane has the bits and the error of the scalar
+//! function. The work runs in chunks of at most 64 lanes; nothing is allocated.
+
+mod kernel;
+
+use crate::error::Error;
+use crate::float::Float;
+use crate::nasa7::Nasa7;
+use crate::thermo::Thermo;
+
+/// A batch call with slices of different lengths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// The input and the output slices have different lengths.
+    LengthMismatch {
+        /// The length of the input slice.
+        input: usize,
+        /// The length of the output slice.
+        output: usize,
+    },
+}
+
+/// The name of the lane kernel in use: `"scalar"`.
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    kernel::NAME
+}
+
+/// Runs a scalar function on each lane. The lengths are checked first; on error nothing is written.
+fn run<T: Float>(
+    t: &[T],
+    out: &mut [Result<T, Error>],
+    f: impl Fn(T) -> Result<T, Error>,
+) -> Result<(), BatchError> {
+    if t.len() != out.len() {
+        return Err(BatchError::LengthMismatch { input: t.len(), output: out.len() });
+    }
+    for (ti, oi) in t.chunks(kernel::MAX_LANES).zip(out.chunks_mut(kernel::MAX_LANES)) {
+        kernel::lanes(ti, oi, &f);
+    }
+    Ok(())
+}
+
+/// Heat capacity `cp/R` of one species at each temperature of `t`.
+/// Lane `i` of `out` is `species.cp_r(t[i])`, the value or the error.
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when `t` and `out` differ in length; nothing is written.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_combustion::{Nasa7, Thermo, Error};
+/// use ricemath_combustion::batch::nasa7_cp_r_batch;
+/// let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+/// let sp = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap();
+/// let mut out = [Err(Error::NoSolution); 2];
+/// nasa7_cp_r_batch(&sp, &[300.0, 400.0], &mut out).unwrap();
+/// assert_eq!(out[0], sp.cp_r(300.0));
+/// ```
+pub fn nasa7_cp_r_batch<T: Float>(
+    species: &Nasa7<T>,
+    t: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    run(t, out, |x| species.cp_r(x))
+}
+
+/// Enthalpy `h/(R T)` of one species at each temperature of `t`.
+/// Lane `i` of `out` is `species.h_rt(t[i])`, the value or the error.
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when `t` and `out` differ in length; nothing is written.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_combustion::{Nasa7, Thermo, Error};
+/// use ricemath_combustion::batch::nasa7_h_rt_batch;
+/// let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+/// let sp = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap();
+/// let mut out = [Err(Error::NoSolution); 1];
+/// nasa7_h_rt_batch(&sp, &[300.0], &mut out).unwrap();
+/// assert_eq!(out[0], sp.h_rt(300.0));
+/// ```
+pub fn nasa7_h_rt_batch<T: Float>(
+    species: &Nasa7<T>,
+    t: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    run(t, out, |x| species.h_rt(x))
+}
