@@ -102,13 +102,13 @@ my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.ym
 ok( -f $workflow_path, 'CPAN workflow exists' );
 my $workflow = -f $workflow_path ? read_file($workflow_path) : q{};
 like( $workflow, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/xms, 'workflow triggers on v* and perl-v* tags' );
-like( $workflow, qr/^\s+workflow_dispatch\s*$/xms, 'workflow supports manual dispatch' );
+like( $workflow, qr/^\s+workflow_dispatch:\s*$/xms, 'workflow supports manual dispatch' );
 like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms, 'publish uses the cpan environment' );
 like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Combustion-/xms,
     'publish checks MetaCPAN for duplicate releases' );
-my ($publish) = $workflow =~ /^  publish:\n(.*?)(?=^  [\w-]+:|\z)/xms;
+my ($publish) = $workflow =~ /^\s{2}publish:\n(.*?)(?=^\s{2}[\w-]+:|\z)/ms;
 ok( defined $publish, 'publish job exists' );
-like( $publish // q{}, qr/if:.*github\.event_name == 'push'.*refs\/tags\/v.*refs\/tags\/perl-v/xms,
+like( $publish // q{}, qr/if:.*github\.event_name == 'push'.*refs\/tags\/v.*refs\/tags\/perl-v/ms,
     'publish is gated to tag pushes' );
 like( $publish // q{}, qr/cpan-upload\s+-u/xms, 'publish uploads with cpan-upload' );
 done_testing();
