@@ -64,10 +64,10 @@ jobs:
           import os
           import pathlib
           import shutil
-          import tomllib
+          import re
 
-          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
-          capi = tomllib.loads(pathlib.Path('capi/Cargo.toml').read_text())['package']['version']
+          version = re.search(r'^version = "([^"]+)"$', pathlib.Path('Cargo.toml').read_text(), re.M).group(1)
+          capi = re.search(r'^version = "([^"]+)"$', pathlib.Path('capi/Cargo.toml').read_text(), re.M).group(1)
           assert version == capi, 'C API and core versions differ'
           target = os.environ['TARGET']
           name = f'ricemath-combustion-capi-{version}-{target}'
@@ -178,9 +178,9 @@ jobs:
           python - <<'PY'
           import os
           import pathlib
-          import tomllib
+          import re
 
-          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          version = re.search(r'^version = "([^"]+)"$', pathlib.Path('Cargo.toml').read_text(), re.M).group(1)
           tag = os.environ['GITHUB_REF_NAME'].removeprefix('c-').removeprefix('v')
           assert tag == version, 'Tag does not match Cargo.toml version'
           targets = (
