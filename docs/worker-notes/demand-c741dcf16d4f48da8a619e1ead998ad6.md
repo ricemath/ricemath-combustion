@@ -43,3 +43,4 @@ Go, C, and WebAssembly passed on the final retry. Python and then Perl stages ar
 The final retry passed Python ctypes tests (2323 passed, 11 skipped) and native-module unit tests. Native packaging and the later binding checks continue.
 Python native and wheel validation passed again. The gate has reached Perl syntax/POD/lint checks on the final retry.
 The final retry passed all Perl lint and tests (1267 assertions) and standalone tarball tests (35 assertions). MATLAB/Excel stages are in progress before the final Wine check.
+Excel passed again (40 tests). The gate is in XLL checks with the writable Wine runtime directory. All requested Perl behavior remains verified.
