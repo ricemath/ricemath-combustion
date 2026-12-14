@@ -8,6 +8,7 @@ use autodie;
 use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
+use version ();
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 require Test2::V0;

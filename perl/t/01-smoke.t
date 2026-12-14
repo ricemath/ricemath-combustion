@@ -6,6 +6,7 @@ use English qw(-no_match_vars);
 require Test2::V0;
 Test2::V0->import();
 use File::Spec;
+use version ();
 use File::Temp qw(tempdir);
 use Math::RiceMath::Combustion qw(cj_detonation stoichiometric_ratio);
 use Math::RiceMath::Combustion::FFI ();
