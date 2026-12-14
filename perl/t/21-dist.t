@@ -19,6 +19,7 @@ use Archive::Tar;
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
+
 # Given a tree outside a git clone, skip: the repository files are not there.
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );

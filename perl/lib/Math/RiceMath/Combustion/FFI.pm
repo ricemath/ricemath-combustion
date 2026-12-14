@@ -11,7 +11,7 @@ use Math::RiceMath::Combustion::Error;
 my $ffi;
 my $RELEASES = 'https://github.com/ricemath/ricemath-combustion/releases';
 my $DIST     = 'Math-RiceMath-Combustion';
-my $module = File::Spec->rel2abs(__FILE__);
+my $module   = File::Spec->rel2abs(__FILE__);
 
 sub library_names {
     my ($os) = @_;
@@ -73,8 +73,8 @@ sub locate_library {
     }
     for my $inc (@INC) {
         next if ref $inc;
-        $path = first_file( [ File::Spec->catdir( $inc, 'auto', 'share', 'dist', $DIST ) ],
-            \@names );
+        $path
+            = first_file( [ File::Spec->catdir( $inc, 'auto', 'share', 'dist', $DIST ) ], \@names );
         return $path if $path;
     }
     if ( !$option{skip_optional} ) {
