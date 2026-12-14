@@ -8,7 +8,7 @@ use autodie;
 use English    qw( -no_match_vars );
 use File::Find qw(find);
 use File::Spec;
-use version ();
+use version    ();
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 require Test2::V0;
@@ -30,7 +30,9 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            return if $File::Find::name =~ m{ /(?: META\.(?:yml|json) | MYMETA\..* | Makefile | pm_to_blib | MANIFEST\.bak ) \z }xms;
+            return
+                if $File::Find::name
+                =~ m{ /(?: META\.(?:yml|json) | MYMETA\..* | Makefile | pm_to_blib | MANIFEST\.bak ) \z }xms;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },

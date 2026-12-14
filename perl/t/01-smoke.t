@@ -3,12 +3,11 @@ use 5.020;
 use strict;
 use warnings;
 use English qw(-no_match_vars);
-require Test2::V0;
-Test2::V0->import();
+use Test2::V0;
 use File::Spec;
-use version ();
-use File::Temp qw(tempdir);
-use Math::RiceMath::Combustion qw(cj_detonation stoichiometric_ratio);
+use version                         ();
+use File::Temp                      qw(tempdir);
+use Math::RiceMath::Combustion      qw(cj_detonation stoichiometric_ratio);
 use Math::RiceMath::Combustion::FFI ();
 
 my $releases = 'https://github.com/ricemath/ricemath-combustion/releases';
