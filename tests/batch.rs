@@ -38,8 +38,8 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
                 *x = bad;
             }
         }
-        check(&sp, &ts, nasa7_cp_r_batch, |s, x| s.cp_r(x));
-        check(&sp, &ts, nasa7_h_rt_batch, |s, x| s.h_rt(x));
+        check(&sp, &ts, nasa7_cp_r_batch, Thermo::cp_r);
+        check(&sp, &ts, nasa7_h_rt_batch, Thermo::h_rt);
     }
     let v = if c.function == "nasa7_cp_r" {
         sp.cp_r(t)?
