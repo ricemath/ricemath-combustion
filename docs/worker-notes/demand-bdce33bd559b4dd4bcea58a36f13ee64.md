@@ -15,3 +15,5 @@ The full gate passed Python tests (2323 passed) and pyo3 checks, and is building
 All seven Perl tests passed in the full gate (1251 assertions), including both retained distribution failures. The gate later stopped because /usr/bin/node lacks TypeScript support; /usr/local/bin/node has it. Rerunning with /usr/local/bin before /usr/bin while retaining system Git.
 The gate rerun uses the existing TypeScript-capable Node, system Git, and writable temporary caches. Waiting for the final checks; no source changes since the focused passing tests.
 Final rerun has progressed past Go and into Python tests. The page checker and focused Perl checks remain passing; waiting for the full gate completion.
+Perl syntax, POD, perlcritic and perltidy checks passed again in the final rerun. Remaining work is the full-gate outcome and final handoff.
+Final rerun passed Perl (1251 assertions), MATLAB and Excel (38 tests), then Wine could not create a runtime directory under read-only /run/user/1000. Retrying with a private writable XDG_RUNTIME_DIR under /tmp; no project files need changes.
