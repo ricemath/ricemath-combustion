@@ -23,16 +23,16 @@ my $marker   = qr/(?:<!--[^\n]*-->\n\n)?/xms;
 my @examples = $document
     =~ / ${fence}perl\n (.*?) ${fence}\n\nOutput:\n\n ${marker} ${fence}text\n (.*?) ${fence}\n /xmsg;
 ok( scalar @examples >= 2 * 40, 'the page holds an example for each function' );
+my @blocks = $document =~ /^```perl\n/gxms;
+is( scalar @examples, 2 * scalar @blocks, 'every Perl example has an output block' );
 
-my $can_run = eval { require FFI::Platypus; 1 };
-my $lib     = File::Spec->catdir( $Bin, '..', 'lib' );
-my $dir     = tempdir( CLEANUP => 1 );
-my $count   = 0;
+my $lib   = File::Spec->catdir( $Bin, '..', 'lib' );
+my $dir   = tempdir( CLEANUP => 1 );
+my $count = 0;
 while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
     $count++;
     like( $code, qr/^use\ Math::RiceMath::Combustion/xms, "example $count imports the module" )
         if $code =~ /^use\ Math/xms;
-    next if !$can_run || $code !~ /^use\ Math/xms;
     my $file = File::Spec->catfile( $dir, "example$count.pl" );
     open my $out, '>', $file or croak "Cannot write $file: $ERRNO";
     print {$out} $code or croak "Cannot write $file: $ERRNO";

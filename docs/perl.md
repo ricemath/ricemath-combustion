@@ -1969,7 +1969,7 @@ second numerical implementation. Both precisions use the Rust core and its libm
 math. The binding owns native argument buffers and a separate error detail for
 each call. Equal inputs and callback results give the core's result bits;
 Perl callbacks that evaluate their own mathematics need not match libm bits.
-See [the C interface](c-api.md) for units, domains, validation order and ABI details.
+See [the C interface](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) for units, domains, validation order and ABI details.
 
 ### Lint and tests
 
