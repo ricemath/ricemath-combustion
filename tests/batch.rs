@@ -9,11 +9,14 @@ use ricemath_combustion::{Error, Float, Nasa7, Thermo};
 /// Lane counts that cross the chunk size of 64.
 const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
+/// A batch function of the species form.
+type Batch<T> = fn(&Nasa7<T>, &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
+
 /// Checks one batch function against the scalar one for the inputs `t`.
 fn check<T: Float>(
     sp: &Nasa7<T>,
     t: &[T],
-    batch: fn(&Nasa7<T>, &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>,
+    batch: Batch<T>,
     scalar: fn(&Nasa7<T>, T) -> Result<T, Error>,
 ) {
     let mut out = vec![Ok(T::ZERO); t.len()];
