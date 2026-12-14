@@ -41,7 +41,7 @@ await test("Given the document, when checked, then sections and all function ids
     await readFile(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions)
-    assert.ok(document.includes(`\`COMBUSTION.${fn.id}\``), `missing ${fn.id}`);
+    assert.ok(document.includes(`### \`${fn.id}\``), `missing ${fn.id}`);
 });
 await test("Given the example source, when documented, then the TypeScript block is exact", async (): Promise<void> => {
   const document = await readFile(new URL("docs/excel.md", root), "utf8");
