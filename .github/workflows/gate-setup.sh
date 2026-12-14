@@ -9,7 +9,7 @@ sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
-  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
+  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.6 setuptools==80.9.0 wheel==0.45.1
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0
 go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
