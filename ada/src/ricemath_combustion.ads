@@ -1,5 +1,6 @@
 with Interfaces;
 with Ada.Unchecked_Conversion;
+with Ada.Strings.Fixed;
 
 package Ricemath_Combustion
   with SPARK_Mode => On
@@ -30,6 +31,20 @@ is
    end record;
 
    function Message (Fault : Error) return String
+   is (case Fault.Kind is
+         when Success        => "",
+         when Invalid_Input  =>
+           "invalid input " & Fault.Name.all & ": " & Fault.Reason.all,
+         when Out_Of_Range   =>
+           Fault.Name.all
+           & " is outside the temperature range of the species data",
+         when No_Solution    => "no solution: " & Fault.Reason.all,
+         when No_Convergence =>
+           "no convergence after "
+           & Ada.Strings.Fixed.Trim
+               (Iteration_Count'Image (Fault.Iterations), Ada.Strings.Left)
+           & " iterations",
+         when Singular       => "the linear system is singular")
    with
      Pre =>
        Fault.Name'First = 1
@@ -72,20 +87,12 @@ is
          Max_Iter : Iteration_Count := 200;
       end record;
       type Equilibrium is record
-         T          : Real;
-         N_Total    : Real;
+         T, N_Total : Real;
          Iterations : Iteration_Count;
       end record;
       type Rocket is record
-         T_Chamber     : Real;
-         T_Throat      : Real;
-         Pt_Pc         : Real;
-         T_Exit        : Real;
-         Velocity_Exit : Real;
-         Area_Ratio    : Real;
-         Cstar         : Real;
-         Cf            : Real;
-         Isp_Vacuum    : Real;
+         T_Chamber, T_Throat, Pt_Pc, T_Exit               : Real;
+         Velocity_Exit, Area_Ratio, Cstar, Cf, Isp_Vacuum : Real;
       end record;
       type Scalar_Result (Ok : Boolean := False) is record
          case Ok is
@@ -117,11 +124,8 @@ is
 
       type Thermo is interface;
       type Nasa7 is new Thermo with record
-         T_Low  : Real;
-         T_Mid  : Real;
-         T_High : Real;
-         Low    : Coefficients_7;
-         High   : Coefficients_7;
+         T_Low, T_Mid, T_High : Real;
+         Low, High            : Coefficients_7;
       end record;
       type Nasa9 is new Thermo with record
          Count        : Natural range 1 .. 3;

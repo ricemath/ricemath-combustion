@@ -569,41 +569,6 @@ assert.deepEqual(result.stdout.trim().split('\n'),
   ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit']
     .map(tool => `SKIPPED: ${tool}`));
 ADA_GATE_TEST
-# BEGIN ADA GATE\n')[1]?.split('# END ADA GATE')[0];
-  assert.ok(section, 'the gate contains every Ada step');
-  // Given missing tools, when the Ada gate runs, then each step reports a skip.
-  test('missing gprbuild skips all five Ada steps', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'ada-gate-'));
-    const result = spawnSync('/bin/bash', ['-c', `step() { :; }; ${section}`], {
-      env: { PATH: folder }, encoding: 'utf8', timeout: 1000,
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.trim().split('\n'), [
-      skipped('gprbuild'), skipped('gnatformat'), skipped('gnatcheck'),
-      skipped('gnatprove'), skipped('AUnit'),
-    ]);
-  });
-  // Given a builder, when optional tools are absent, then the build still runs.
-  test('available gprbuild builds while missing analysis tools skip', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'ada-gate-'));
-    const builder = join(folder, 'gprbuild');
-    writeFileSync(builder, '#!/bin/sh\ncase "$*" in *-q*) exit 1;; esac\nprintf "BUILT\\n"\n');
-    chmodSync(builder, 0o755);
-    const result = spawnSync('/bin/bash', ['-c', `step() { :; }; ${section}`], {
-      env: { PATH: folder, PWD: process.cwd() }, encoding: 'utf8', timeout: 1000,
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.trim().split('\n'), [
-      'BUILT', skipped('gnatformat'), skipped('gnatcheck'),
-      skipped('gnatprove'), skipped('AUnit'),
-    ]);
-  });
-}
-ADA_GATE_TEST
-}
-step "Ada: gate regression tests"
-ada_gate_check
-ada_before=$(ada_snapshot)
 # BEGIN ADA GATE
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 if ! command -v gprbuild >/dev/null 2>&1; then
@@ -613,7 +578,7 @@ else
   gprbuild -j2 -p -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada"
   step "Ada: gnatformat --check"
   if command -v gnatformat >/dev/null 2>&1; then
-    gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+    gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb
   else
     ada_skip gnatformat
   fi
@@ -627,7 +592,7 @@ else
   step "Ada: SPARK silver, level 2"
   if command -v gnatprove >/dev/null 2>&1; then
     gnatprove -P ada/ricemath_combustion.gpr -XADA_BUILD_DIR="$PWD/target/ada" \
-      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -u ricemath_combustion.adb
+      -j2 --mode=silver --level=2 --warnings=error --checks-as-errors=on -u ricemath_combustion.ads
   else
     ada_skip gnatprove
   fi

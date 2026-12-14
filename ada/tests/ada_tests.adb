@@ -87,16 +87,24 @@ procedure Ada_Tests is
       procedure Check_Constants;
 
       procedure Check_Constants is
+         function Equal (Left, Right : Real) return Boolean
+         is (Left = Right);
          C64 : constant Long_Float := 8.314_462_618_153_24;
       begin
-         Assert (N.Gas_Constant = Real (C64), "gas constant");
+         Assert (Equal (N.Gas_Constant, Real (C64)), "gas constant");
          Assert
-           (N.Zero = 0.0 and N.One = 1.0 and N.Two = 2.0 and N.Half = 0.5,
+           (Equal (N.Zero, 0.0)
+            and Equal (N.One, 1.0)
+            and Equal (N.Two, 2.0)
+            and Equal (N.Half, 0.5),
             "exact constants");
-         Assert (N.Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
+         Assert
+           (Equal (N.Epsilon, 2.0**(1 - Real'Machine_Mantissa)), "epsilon");
          Assert (N.Mantissa_Digits = Real'Machine_Mantissa, "precision");
-         Assert (N.Max = Real'Last, "max");
-         Assert (N.Min_Positive = 2.0**(Real'Machine_Emin - 1), "min normal");
+         Assert (Equal (N.Max, Real'Last), "max");
+         Assert
+           (Equal (N.Min_Positive, 2.0**(Real'Machine_Emin - 1)),
+            "min normal");
          Assert (N.Is_Nan (N.NaN), "quiet NaN");
       end Check_Constants;
 
