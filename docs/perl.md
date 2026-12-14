@@ -62,6 +62,8 @@ if ( !$ok ) {
 
 Output:
 
+<!-- expected output of perl/examples/example.pl -->
+
 ```text
 Linear solution: 1.000000 3.000000
 Oxidizer/fuel ratio: 2.000000
