@@ -22,6 +22,20 @@ pub enum BatchError {
 }
 
 /// The name of the lane kernel in use: `"scalar"`.
+///
+/// # Usage
+///
+/// Call this to see which kernel runs the batch functions.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_combustion::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`nasa7_cp_r_batch`] and [`nasa7_h_rt_batch`] use this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::NAME
@@ -51,6 +65,10 @@ fn run<T: Float>(
 /// Heat capacity `cp/R` of one species at each temperature of `t`.
 /// Lane `i` of `out` is `species.cp_r(t[i])`, the value or the error.
 ///
+/// # Usage
+///
+/// Use this for many temperatures in one call. The result has the same bits as the scalar call.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `t` and `out` differ in length; nothing is written.
@@ -66,6 +84,10 @@ fn run<T: Float>(
 /// nasa7_cp_r_batch(&sp, &[300.0, 400.0], &mut out).unwrap();
 /// assert_eq!(out[0], sp.cp_r(300.0));
 /// ```
+///
+/// # See also
+///
+/// [`nasa7_h_rt_batch`] gives the enthalpy.
 pub fn nasa7_cp_r_batch<T: Float>(
     species: &Nasa7<T>,
     t: &[T],
@@ -76,6 +98,10 @@ pub fn nasa7_cp_r_batch<T: Float>(
 
 /// Enthalpy `h/(R T)` of one species at each temperature of `t`.
 /// Lane `i` of `out` is `species.h_rt(t[i])`, the value or the error.
+///
+/// # Usage
+///
+/// Use this for many temperatures in one call. The result has the same bits as the scalar call.
 ///
 /// # Errors
 ///
@@ -92,6 +118,10 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// nasa7_h_rt_batch(&sp, &[300.0], &mut out).unwrap();
 /// assert_eq!(out[0], sp.h_rt(300.0));
 /// ```
+///
+/// # See also
+///
+/// [`nasa7_cp_r_batch`] gives the heat capacity.
 pub fn nasa7_h_rt_batch<T: Float>(
     species: &Nasa7<T>,
     t: &[T],
