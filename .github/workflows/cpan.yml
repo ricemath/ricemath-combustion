@@ -57,12 +57,13 @@ jobs:
           tag="${tag#v}"
           archive=(dist/Math-RiceMath-Combustion-*.tar.gz)
           test "${#archive[@]}" -eq 1
-          tar_version="$(basename "${archive[0]}" | sed -E 's/^Math-RiceMath-Combustion-(.*)\.tar\.gz$/\1/')"
-          if [ -z "$tag" ] || [ "$tag" != "$tar_version" ]; then
-            echo "tag version $tag does not match distribution version $tar_version" >&2
+          archive_version="$(basename "${archive[0]}" | sed -E 's/^Math-RiceMath-Combustion-(.*)\.tar\.gz$/\1/')"
+          normalized_archive_version="${archive_version#v}"
+          if [ -z "$tag" ] || [ "$tag" != "$normalized_archive_version" ]; then
+            echo "tag version $tag does not match distribution version $archive_version" >&2
             exit 1
           fi
-          python3 - "$tag" >> "$GITHUB_OUTPUT" <<'PY'
+          python3 - "$archive_version" >> "$GITHUB_OUTPUT" <<'PY'
           import sys
           import urllib.error
           import urllib.request
