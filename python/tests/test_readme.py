@@ -99,6 +99,7 @@ def test_readme_examples_found() -> None:
     functions = re.findall(r"^### `(\w+)`$", README, re.MULTILINE)
     assert len(functions) == 40
     assert len(EXAMPLES) >= len(functions) + 3
+    assert len(EXAMPLES) == sum(lang == "python" for lang, _ in fenced_blocks(README))
     assert all(expected.strip() for code, expected, _ in EXAMPLES if "print(" in code)
 
 
@@ -162,7 +163,19 @@ def test_pyproject_readme_and_urls() -> None:
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= DESCRIPTION_LIMIT
     urls = project["urls"]
-    assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
+    base = "https://github.com/ricemath/ricemath-combustion"
+    assert {
+        key: urls[key] for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog")
+    } == {
+        "Homepage": base,
+        "Documentation": f"{base}/blob/main/docs/python.md",
+        "Repository": base,
+        "Issues": f"{base}/issues",
+        "Changelog": f"{base}/blob/main/CHANGELOG.md",
+    }
+    assert "combustion" in project["keywords"]
+    assert "Intended Audience :: Science/Research" in project["classifiers"]
+    assert not any(c.startswith("License ::") for c in project["classifiers"])
     assert all(url.startswith("https://") for url in urls.values())
 
 

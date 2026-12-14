@@ -25,7 +25,7 @@ For more, read the [install guide](https://github.com/ricemath/ricemath-combusti
 
 ## Quick start
 
-This program gets two results:
+This program gets two results. The first uses a heat capacity ratio (`gamma`) of 1.4, a gas constant per kilogram of 287 J/(kg K), and a chamber temperature of 3000 K. The second gives the pressure rise in a closed vessel. The mole lists give the amounts before and after the burn.
 
 ```python
 import pyrmathcombustion as api
@@ -93,6 +93,8 @@ A `Sequence` is an ordered group, such as a list. A `MutableSequence` is a group
 A result dataclass is an object with named fields. An immutable result has fields that you cannot change.
 All number inputs must be finite: do not use infinity or `nan` (not a number).
 
+The [word list](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/functions.md#words-to-know) explains heat capacity, enthalpy, entropy, equilibrium, Mach number and nozzle terms.
+
 The words in the unit column: "mol" is moles, "mol K" is moles times kelvin, "none" is a number with no unit. R is the gas constant. The page `functions.md` of the library has the [list of words](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/functions.md).
 
 #### Mixture properties
@@ -112,7 +114,7 @@ The words in the unit column: "mol" is moles, "mol K" is moles times kelvin, "no
 
 - **Result:** `float`. The heat capacity divided by R, in the unit of `n` (moles).
 - **Errors:**
-  - Causes, in the words of the function list: `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species.
+  - Possible causes: `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -146,7 +148,7 @@ mixture_cp_r = 9.5
 
 - **Result:** `float`. The enthalpy divided by R, in mole kelvin.
 - **Errors:**
-  - Causes, in the words of the function list: `n` is not valid, `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `n` is not valid, `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -181,7 +183,7 @@ mixture_h_r = 4667.575
 
 - **Result:** `float`. The entropy divided by R, with the term for the mixing of the species.
 - **Errors:**
-  - Causes, in the words of the function list: `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range.
+  - Possible causes: `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -215,7 +217,7 @@ mixture_s_r = 93.40604886
 
 - **Result:** `float`. The internal energy divided by R, in mole kelvin.
 - **Errors:**
-  - Causes, in the words of the function list: `n` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `n` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -249,10 +251,10 @@ mixture_u_r = 1667.575
 
 - **Result:** `float`. The temperature in K.
 - **Errors:**
-  - Causes, in the words of the function list: `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
+  - Possible causes: `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -285,10 +287,10 @@ temperature_from_enthalpy = 1221.636842
 
 - **Result:** `float`. The temperature in K.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps.
+  - Possible causes: an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -320,7 +322,7 @@ temperature_from_entropy = 999.3634808
 
 - **Result:** `float`. Gamma, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: `n` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `n` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -355,7 +357,7 @@ frozen_gamma = 1.461538462
 
 - **Result:** `float`. The speed of sound in m/s.
 - **Errors:**
-  - Causes, in the words of the function list: `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -417,16 +419,16 @@ equilibrium_work_len = 10
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `system` | `object` | none | The species and the atom totals of the mixture. | Build it as in Species setup. |
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
 | `t` | `float` | K | The temperature. | Above 0 and inside the range of every species. |
 | `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
-| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Build it as in Species setup. |
-| `n` | `MutableSequence[float]` | mol | The moles of each species. | Each 0 or more; total above 0; one value for each species. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
 | `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Length from `equilibrium_work_len(elements, species)`. |
 
 - **Result:** `Equilibrium` (an immutable dataclass). The temperature, the total moles and the number of iterations. The moles of each species are in `n`.
 
-  The fields of `Equilibrium`:
+  The fields of `Equilibrium` (the function also changes `work`):
 
   | Field | Type | Unit | Meaning |
   |---|---|---|---|
@@ -434,11 +436,12 @@ equilibrium_work_len = 10
   | `n_total` | `float` | mol | The total moles of gas. |
   | `iterations` | `int` | none | The number of solver steps. |
 - **Errors:**
-  - Causes, in the words of the function list: an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved.
+  - Possible causes: an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
   - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
   - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): `t` is outside the common species range. Use a temperature that every species supports.
 - **Example:**
 
 ```python
@@ -468,16 +471,16 @@ n = 1.99994, 3.08779e-05
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `system` | `object` | none | The species and the atom totals of the mixture. | Build it as in Species setup. |
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
 | `h_r` | `float` | mol K | The enthalpy divided by the gas constant R. | Inside the range of the species data. |
 | `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
-| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Build it as in Species setup. |
-| `n` | `MutableSequence[float]` | mol | The moles of each species. | Each 0 or more; total above 0; one value for each species. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
 | `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Length from `equilibrium_work_len(elements, species)`. |
 
 - **Result:** `Equilibrium` (an immutable dataclass). The temperature, the total moles and the iterations. The moles are in `n`. The fields are in the section of the first function that returns `Equilibrium`. The function also writes the moles of each species into the list `n`.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, `h_r` is outside the range of the data, or the inner solve fails.
+  - Possible causes: an input is not valid, `h_r` is outside the range of the data, or the inner solve fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
   - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
@@ -511,16 +514,16 @@ n = 1.99986, 6.85575e-05
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `system` | `object` | none | The species and the atom totals of the mixture. | Build it as in Species setup. |
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
 | `s_r` | `float` | mol | The entropy divided by the gas constant R. | Inside the range of the species data. |
 | `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
-| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Build it as in Species setup. |
-| `n` | `MutableSequence[float]` | mol | The moles of each species. | Each 0 or more; total above 0; one value for each species. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
 | `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Length from `equilibrium_work_len(elements, species)`. |
 
 - **Result:** `Equilibrium` (an immutable dataclass). The temperature, the total moles and the iterations. The moles are in `n`. The fields are in the section of the first function that returns `Equilibrium`. The function also writes the moles of each species into the list `n`.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
+  - Possible causes: an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
   - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
@@ -560,7 +563,7 @@ n = 1.99892, 0.000537754
 
 - **Result:** nothing (`None`). The moles of atoms of each element, written into `b`.
 - **Errors:**
-  - Causes, in the words of the function list: `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite.
+  - Possible causes: `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -595,7 +598,7 @@ b = 2
 
 - **Result:** nothing (`None`). The answer replaces `b`. The function also changes the matrix `a`.
 - **Errors:**
-  - Causes, in the words of the function list: a size is wrong, a number is not finite, or the matrix is singular (has no single answer).
+  - Possible causes: a size is wrong, a number is not finite, or the matrix is singular (has no single answer).
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
 - **Example:**
@@ -635,10 +638,10 @@ b = 0.8, 1.4
 
 - **Result:** `float`. The flame temperature in K.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish.
+  - Possible causes: an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -671,10 +674,10 @@ flame_temperature_hp = 300
 
 - **Result:** `float`. The flame temperature in K.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
+  - Possible causes: an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -708,10 +711,10 @@ flame_temperature_uv = 300
 
 - **Result:** `float`. The flame temperature in K.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
+  - Possible causes: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -744,10 +747,10 @@ flame_temperature_hp_loss = 276.4705882
 
 - **Result:** `float`. The start temperature of the reactants in K.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
+  - Possible causes: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoSolution` (also `ArithmeticError`): no temperature in the search range gives the requested state. Change the requested value or the species data.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -780,7 +783,7 @@ preheat_temperature_hp = 1500
 
 - **Result:** `float`. The final pressure divided by the start pressure, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: a list or a temperature is not valid, or the lists differ in length.
+  - Possible causes: a list or a temperature is not valid, or the lists differ in length.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -822,7 +825,7 @@ explosion_pressure_ratio = 5.333333333
   | `rho_ratio` | `float` | none | The density ratio. |
   | `t_ratio` | `float` | none | The temperature ratio. |
 - **Errors:**
-  - Causes, in the words of the function list: `gamma` or `q_rt` is not valid, or the result is not finite.
+  - Possible causes: `gamma` or `q_rt` is not valid, or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -857,7 +860,7 @@ Detonation(mach=3.9560573227817075, p_ratio=9.54606056566195, rho_ratio=1.639460
 
 - **Result:** `float`. The units of oxidizer for each unit of fuel.
 - **Errors:**
-  - Causes, in the words of the function list: the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign.
+  - Possible causes: the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -892,7 +895,7 @@ stoichiometric_ratio = 0.5
 
 - **Result:** `float`. The equivalence ratio, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0.
+  - Possible causes: the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -928,7 +931,7 @@ equivalence_ratio = 1
 
 - **Result:** `float`. The reaction enthalpy divided by R, in K.
 - **Errors:**
-  - Causes, in the words of the function list: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
+  - Possible causes: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -962,7 +965,7 @@ reaction_h_r = 2052.775
 
 - **Result:** `float`. The reaction entropy divided by R, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: `nu` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `nu` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -996,7 +999,7 @@ reaction_s_r = 11.81523785
 
 - **Result:** `float`. The reaction heat capacity divided by R, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: `nu` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `nu` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -1030,7 +1033,7 @@ reaction_cp_r = 1.5
 
 - **Result:** `float`. The natural logarithm of the equilibrium constant, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
+  - Possible causes: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -1065,7 +1068,7 @@ reaction_ln_kp = 9.762462845
 
 - **Result:** `float`. The natural logarithm of the concentration equilibrium constant, using concentrations in mol/m3. The logarithm has no unit.
 - **Errors:**
-  - Causes, in the words of the function list: `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range.
+  - Possible causes: `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
 - **Example:**
@@ -1100,7 +1103,7 @@ reaction_ln_kc = 12.26279954
 
 - **Result:** `float`. The forward rate constant. Its unit is the unit of `a` times K raised to `b`. Multiply the result by the concentration terms to get the forward reaction rate.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid or the result is not finite.
+  - Possible causes: an input is not valid or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1133,7 +1136,7 @@ arrhenius_rate = 213072.5927
 
 - **Result:** `float`. The reverse rate constant. Choose its unit so that the reverse rate has the same concentration per time unit as the forward rate.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid or the result is not finite.
+  - Possible causes: an input is not valid or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1168,7 +1171,7 @@ reverse_rate_constant = 446.2603203
 
 - **Result:** `float`. The net rate in mol/(m3 s), when concentrations are in mol/m3 and the rate constants use seconds.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the lists differ in length, or the result is not finite.
+  - Possible causes: an input is not valid, the lists differ in length, or the result is not finite.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1220,10 +1223,11 @@ rate_of_progress = 1.75
   | `cf` | `float` | none | The thrust coefficient. |
   | `isp_vacuum` | `float` | m/s | The vacuum specific impulse, as a velocity. |
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, a temperature is outside a species range, or an inner search fails.
+  - Possible causes: an input is not valid, a temperature is outside a species range, or an inner search fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `OutOfRange` (also `ValueError`): a temperature is outside the range of a species. Use a temperature inside that range.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
+  - `NoSolution` (also `ArithmeticError`): the chamber or an expansion state is outside the common temperature range. Check the species ranges, chamber state and pressure ratio.
 - **Example:**
 
 ```python
@@ -1248,21 +1252,23 @@ Rocket(t_chamber=3000.0, t_throat=2357.14288106191, pt_pc=0.5049517163008193, t_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `system` | `object` | none | The species and the atom totals of the mixture. | Build it as in Species setup. |
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
 | `molar_mass` | `MutableSequence[float]` | kg/mol | The mass of one mole of each species. | Each above 0. |
 | `h_r` | `float` | mol K | The enthalpy divided by the gas constant R. | Inside the range of the species data. |
 | `pc_ratio` | `float` | none | The chamber pressure divided by the pressure of the species data. | Above 0. |
 | `pc_pe` | `float` | none | The chamber pressure divided by the exit pressure. | Above 1. |
-| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Build it as in Species setup. |
-| `n` | `MutableSequence[float]` | mol | The moles of each species. | Each 0 or more; total above 0; one value for each species. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
 | `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Length from `equilibrium_work_len(elements, species)`. |
 
 - **Result:** `Rocket` (an immutable dataclass). A rocket result, as for `rocket_frozen`. The exit moles are in `n`. The fields are in the section of the first function that returns `Rocket`. The function also writes the moles of each species into the list `n`.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, an equilibrium solve fails, or the throat search fails.
+  - Possible causes: an input is not valid, an equilibrium solve fails, or the throat search fails.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
   - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
   - `Singular` (also `ArithmeticError`): the solver finds a zero pivot (a zero divisor in the matrix solve). Check that the matrix equations are independent. For an equilibrium system, check the species data and atom totals.
+  - `NoSolution` (also `ArithmeticError`): the chamber or an expansion state is outside the common temperature range. Check the species ranges, chamber state and pressure ratio.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
 - **Example:**
 
 ```python
@@ -1296,7 +1302,7 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 
 - **Result:** `float`. The characteristic velocity in m/s.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not finite or not in its range.
+  - Possible causes: an input is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1331,7 +1337,7 @@ characteristic_velocity = 1355.131049
 
 - **Result:** `float`. The thrust coefficient, with no unit.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not finite or not in its range.
+  - Possible causes: an input is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1366,7 +1372,7 @@ thrust_coefficient = 1.649690087
 
 - **Result:** `float`. The exit speed in m/s.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not finite or not in its range.
+  - Possible causes: an input is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1401,7 +1407,7 @@ exhaust_velocity = 2100.033153
 
 - **Result:** `float`. The local area divided by the throat area.
 - **Errors:**
-  - Causes, in the words of the function list: `gamma` or `mach` is not finite or not in its range.
+  - Possible causes: `gamma` or `mach` is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1434,7 +1440,7 @@ area_ratio_from_mach = 1.6875
 
 - **Result:** `float`. The local pressure divided by the chamber pressure.
 - **Errors:**
-  - Causes, in the words of the function list: `gamma` or `mach` is not finite or not in its range.
+  - Possible causes: `gamma` or `mach` is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1468,9 +1474,9 @@ pressure_ratio_from_mach = 0.1278045255
 
 - **Result:** `float`. The Mach number. At area ratio 1 it is 1.
 - **Errors:**
-  - Causes, in the words of the function list: an input is not valid, the search has no answer in its range, or the search does not finish.
+  - Possible causes: an input is not valid, the search has no answer in its range, or the search does not finish.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
-  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. Use data that give a smooth solution inside the stated range.
 - **Example:**
 
 ```python
@@ -1512,7 +1518,7 @@ mach_from_area_ratio = 2.197198122
   | `t_ratio` | `float` | none | The temperature ratio. |
   | `p0_ratio` | `float` | none | The total pressure ratio. |
 - **Errors:**
-  - Causes, in the words of the function list: `gamma` or `mach` is not finite or not in its range.
+  - Possible causes: `gamma` or `mach` is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
@@ -1544,7 +1550,7 @@ Shock(mach=0.5773502691896257, p_ratio=4.5, rho_ratio=2.666666666666667, t_ratio
 
 - **Result:** `float`. The Mach number in front of the shock.
 - **Errors:**
-  - Causes, in the words of the function list: `gamma` or `p2_p1` is not finite or not in its range.
+  - Possible causes: `gamma` or `p2_p1` is not finite or not in its range.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
 - **Example:**
 
