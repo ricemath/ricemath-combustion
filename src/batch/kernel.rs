@@ -35,6 +35,18 @@ fn avx2() -> bool {
     false
 }
 
+/// True when the NEON kernel runs. NEON is part of every ARM64 processor.
+#[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+fn neon() -> bool {
+    !FORCE_SCALAR.load(core::sync::atomic::Ordering::Relaxed)
+}
+
+/// True when the NEON kernel runs.
+#[cfg(not(all(feature = "simd", feature = "std", target_arch = "aarch64")))]
+fn neon() -> bool {
+    false
+}
+
 /// Runs one chunk (at most `MAX_LANES` lanes) of the function `which` of `sp`; `f` is the scalar
 /// function.
 pub(super) fn lanes<T: Float>(
@@ -49,6 +61,11 @@ pub(super) fn lanes<T: Float>(
         crate::simd_x86::lanes(sp, which, input, out, &f);
         return;
     }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    if neon() {
+        crate::simd_neon::lanes(sp, which, input, out, &f);
+        return;
+    }
     let _ = (sp, which);
     for (x, y) in input.iter().zip(out.iter_mut()) {
         *y = f(*x);
@@ -57,5 +74,11 @@ pub(super) fn lanes<T: Float>(
 
 /// The name of the kernel in use.
 pub(super) fn name() -> &'static str {
-    if avx2() { "avx2" } else { "scalar" }
+    if avx2() {
+        "avx2"
+    } else if neon() {
+        "neon"
+    } else {
+        "scalar"
+    }
 }

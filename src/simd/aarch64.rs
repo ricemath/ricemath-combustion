@@ -42,6 +42,7 @@ macro_rules! poly {
 }
 
 /// Loads two `f64` values.
+#[target_feature(enable = "neon")]
 fn load2(x: &[f64; 2]) -> float64x2_t {
     // SAFETY: `x` holds 2 `f64`; the load is unaligned and reads 16 bytes.
     unsafe { vld1q_f64(x.as_ptr()) }
@@ -140,8 +141,10 @@ pub(crate) fn lanes<T: Float>(
     f: &impl Fn(T) -> Result<T, Error>,
 ) {
     if T::MANTISSA_DIGITS == 53 {
-        groups::<T, 2>(sp, input, out, f, |t, a| kernel_f64(which, t, a));
+        // SAFETY: NEON is part of every ARM64 processor.
+        groups::<T, 2>(sp, input, out, f, |t, a| unsafe { kernel_f64(which, t, a) });
     } else {
-        groups::<T, 4>(sp, input, out, f, |t, a| kernel_f32(which, t, a));
+        // SAFETY: NEON is part of every ARM64 processor.
+        groups::<T, 4>(sp, input, out, f, |t, a| unsafe { kernel_f32(which, t, a) });
     }
 }
