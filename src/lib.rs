@@ -37,6 +37,7 @@ mod solver;
 mod system;
 mod thermo;
 
+pub mod batch;
 pub mod equilibrium_hs;
 pub mod equilibrium_tp;
 pub mod flame;
