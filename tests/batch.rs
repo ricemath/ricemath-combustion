@@ -33,7 +33,7 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
     let t = c.num::<T>("t");
     for n in COUNTS {
         let mut ts = vec![t; n];
-        for (i, bad) in [(0, T::NAN), (1, T::INFINITY), (2, -T::ONE)] {
+        for (i, bad) in [(0, T::NAN), (1, (T::ONE / T::ZERO)), (2, -T::ONE)] {
             if let Some(x) = ts.get_mut(i) {
                 *x = bad;
             }
@@ -41,7 +41,11 @@ fn row<T: Float>(c: &Case) -> Result<Vec<(String, T)>, Error> {
         check(&sp, &ts, nasa7_cp_r_batch, |s, x| s.cp_r(x));
         check(&sp, &ts, nasa7_h_rt_batch, |s, x| s.h_rt(x));
     }
-    let v = if c.function == "nasa7_cp_r" { sp.cp_r(t)? } else { sp.h_rt(t)? };
+    let v = if c.function == "nasa7_cp_r" {
+        sp.cp_r(t)?
+    } else {
+        sp.h_rt(t)?
+    };
     Ok(vec![("value".to_string(), v)])
 }
 
@@ -64,10 +68,19 @@ fn length_errors_write_nothing() {
     let sp: Nasa7<f64> = common::nasa7(common::raw("X2"));
     let t = [300.0, 400.0, 500.0];
     for out_len in [0, 2, 4] {
-        let mut out = vec![Err(Error::NoSolution); out_len];
+        let mut out = vec![Err(Error::NoSolution { reason: "x" }); out_len];
         let e = nasa7_cp_r_batch(&sp, &t, &mut out).unwrap_err();
-        assert_eq!(e, BatchError::LengthMismatch { input: 3, output: out_len });
-        assert!(out.iter().all(|r| *r == Err(Error::NoSolution)));
+        assert_eq!(
+            e,
+            BatchError::LengthMismatch {
+                input: 3,
+                output: out_len
+            }
+        );
+        assert!(
+            out.iter()
+                .all(|r| *r == Err(Error::NoSolution { reason: "x" }))
+        );
         assert!(nasa7_h_rt_batch(&sp, &t, &mut out).is_err());
     }
 }

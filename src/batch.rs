@@ -34,9 +34,15 @@ fn run<T: Float>(
     f: impl Fn(T) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
     if t.len() != out.len() {
-        return Err(BatchError::LengthMismatch { input: t.len(), output: out.len() });
+        return Err(BatchError::LengthMismatch {
+            input: t.len(),
+            output: out.len(),
+        });
     }
-    for (ti, oi) in t.chunks(kernel::MAX_LANES).zip(out.chunks_mut(kernel::MAX_LANES)) {
+    for (ti, oi) in t
+        .chunks(kernel::MAX_LANES)
+        .zip(out.chunks_mut(kernel::MAX_LANES))
+    {
         kernel::lanes(ti, oi, &f);
     }
     Ok(())
@@ -56,7 +62,7 @@ fn run<T: Float>(
 /// use ricemath_combustion::batch::nasa7_cp_r_batch;
 /// let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
 /// let sp = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap();
-/// let mut out = [Err(Error::NoSolution); 2];
+/// let mut out = [Err(Error::NoSolution { reason: "x" }); 2];
 /// nasa7_cp_r_batch(&sp, &[300.0, 400.0], &mut out).unwrap();
 /// assert_eq!(out[0], sp.cp_r(300.0));
 /// ```
@@ -82,7 +88,7 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// use ricemath_combustion::batch::nasa7_h_rt_batch;
 /// let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
 /// let sp = Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap();
-/// let mut out = [Err(Error::NoSolution); 1];
+/// let mut out = [Err(Error::NoSolution { reason: "x" }); 1];
 /// nasa7_h_rt_batch(&sp, &[300.0], &mut out).unwrap();
 /// assert_eq!(out[0], sp.h_rt(300.0));
 /// ```
