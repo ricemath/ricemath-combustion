@@ -7,8 +7,6 @@ with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with Ricemath_Combustion;
-with Ricemath_Combustion.Single;
-with Ricemath_Combustion.Double;
 
 procedure Ada_Tests is
    use AUnit.Assertions;
