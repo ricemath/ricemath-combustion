@@ -61,7 +61,6 @@ if ( !$found ) {
 else {
     my $state = cj_detonation( 1.4, 2 );
     is( ref $state, 'HASH', 'cj_detonation returns a hash' );
-    ok( exists $state->{mach}, 'cj_detonation result holds mach' ) if exists $state->{mach};
     my $error = dies { stoichiometric_ratio( [], [], [] ) };
     ok( defined $error, 'invalid input throws' );
 }
