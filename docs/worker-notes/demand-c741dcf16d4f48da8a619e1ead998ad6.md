@@ -23,3 +23,4 @@ Rust and no_std checks passed again. The gate is moving through Go checks with t
 Go standalone archive checks now pass with system Git; C and WebAssembly checks passed. The gate printed existing Python lint findings and continued into Python tests; awaiting the Perl stage.
 The Python ctypes suite passed (2323 passed, 11 skipped). The gate is checking the Python native module before the Perl checks.
 Python native and wheel tests passed. The gate reached Perl but the launcher find shim corrupted its null-delimited file list with truncation text. Verified the malformed bytes directly; rerunning with system find plus the earlier read-only archive/cache workarounds.
+The full gate rerun is active with system find. Also running the exact Perl gate block independently so any remaining Perl issue is caught before the full gate reaches it.
