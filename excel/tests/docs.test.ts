@@ -23,13 +23,15 @@ function equalLines(actual: string, expected: string): void {
 await test("Given the document, when checked, then sections and all function ids are present", async (): Promise<void> => {
   const document = await readFile(new URL("docs/excel.md", root), "utf8");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }

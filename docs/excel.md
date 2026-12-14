@@ -13,34 +13,6 @@ Two routes exist. Both are in this repository only, and in no store or registry.
 
 Both give the same functions with the same names, `COMBUSTION.NAME`. Excel has double precision only.
 
-### Office add-in: build and sideload
-
-These are **owner steps**, performed outside the gate. Nothing is published.
-From the repository root, with the Rust wasm target and host tools installed:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm
-mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wasm/combustion.wasm
-export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
-node excel/tools/addin.mjs build target/excel/dist
-```
-
-Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate
-trusted by the machine running Excel. Choose an HTTPS server and certificate
-setup appropriate to the owner environment; the build does not start a server.
-The `https://localhost:3000/...` URLs in `excel/manifest.xml` are placeholders
-for local sideloading. Set matching URLs and resources for the intended host.
-With a compatible Excel host that supports shared runtime custom functions,
-use **Insert > Add-ins > Upload My Add-in**, select the built
-`target/excel/dist/manifest.xml`, and enter an example formula. The gate does
-not open Excel or verify sideloading on a real Office host.
-
-The online `office-addin-manifest validate target/excel/dist/manifest.xml`
-command is an additional owner check with the owner's installed manifest tool;
-it is not run by the offline gate. The local manifest check is limited to this
-repository's XML subset, version, resource paths, IDs, and namespace.
-
 ## Quick start
 
 The sheet holds the cells that the examples use. Each line gives a first cell, then the values of that row from left to right.
@@ -157,6 +129,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MIXTURE_CP_R`
 
 - **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
 - **Call:** `=COMBUSTION.MIXTURE_CP_R(thermo, n, t)`
 - **Inputs:**
 
@@ -179,6 +152,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MIXTURE_H_R`
 
 - **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
 - **Call:** `=COMBUSTION.MIXTURE_H_R(thermo, n, t)`
 - **Inputs:**
 
@@ -201,6 +175,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MIXTURE_S_R`
 
 - **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
 - **Call:** `=COMBUSTION.MIXTURE_S_R(thermo, n, t, p_ratio)`
 - **Inputs:**
 
@@ -224,6 +199,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `TEMPERATURE_FROM_ENTHALPY`
 
 - **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
 - **Call:** `=COMBUSTION.TEMPERATURE_FROM_ENTHALPY(thermo, n, h_r)`
 - **Inputs:**
 
@@ -246,6 +222,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `TEMPERATURE_FROM_ENTROPY`
 
 - **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
 - **Call:** `=COMBUSTION.TEMPERATURE_FROM_ENTROPY(thermo, n, s_r, p_ratio)`
 - **Inputs:**
 
@@ -269,6 +246,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `ELEMENT_TOTALS`
 
 - **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
 - **Call:** `=COMBUSTION.ELEMENT_TOTALS(formula, n, b)`
 - **Inputs:**
 
@@ -291,6 +269,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `STOICHIOMETRIC_RATIO`
 
 - **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
 - **Call:** `=COMBUSTION.STOICHIOMETRIC_RATIO(valence, fuel, oxidizer)`
 - **Inputs:**
 
@@ -313,6 +292,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EQUIVALENCE_RATIO`
 
 - **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
 - **Call:** `=COMBUSTION.EQUIVALENCE_RATIO(valence, fuel, oxidizer, ratio)`
 - **Inputs:**
 
@@ -336,6 +316,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REACTION_H_R`
 
 - **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
 - **Call:** `=COMBUSTION.REACTION_H_R(thermo, nu, t)`
 - **Inputs:**
 
@@ -358,6 +339,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REACTION_LN_KP`
 
 - **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
 - **Call:** `=COMBUSTION.REACTION_LN_KP(thermo, nu, t)`
 - **Inputs:**
 
@@ -380,6 +362,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MIXTURE_U_R`
 
 - **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
 - **Call:** `=COMBUSTION.MIXTURE_U_R(thermo, n, t)`
 - **Inputs:**
 
@@ -402,6 +385,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `FLAME_TEMPERATURE_HP`
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
 - **Call:** `=COMBUSTION.FLAME_TEMPERATURE_HP(thermo, reactants, t_reactants, products)`
 - **Inputs:**
 
@@ -425,6 +409,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `FLAME_TEMPERATURE_UV`
 
 - **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
 - **Call:** `=COMBUSTION.FLAME_TEMPERATURE_UV(thermo, reactants, t_reactants, products)`
 - **Inputs:**
 
@@ -448,6 +433,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EXPLOSION_PRESSURE_RATIO`
 
 - **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
 - **Call:** `=COMBUSTION.EXPLOSION_PRESSURE_RATIO(reactants, t_reactants, products, t_products)`
 - **Inputs:**
 
@@ -471,6 +457,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `FLAME_TEMPERATURE_HP_LOSS`
 
 - **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
 - **Call:** `=COMBUSTION.FLAME_TEMPERATURE_HP_LOSS(thermo, reactants, t_reactants, products, heat_loss_r)`
 - **Inputs:**
 
@@ -495,6 +482,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `PREHEAT_TEMPERATURE_HP`
 
 - **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
 - **Call:** `=COMBUSTION.PREHEAT_TEMPERATURE_HP(thermo, reactants, products, t_flame)`
 - **Inputs:**
 
@@ -518,6 +506,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `CJ_DETONATION`
 
 - **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
 - **Call:** `=COMBUSTION.CJ_DETONATION(gamma, q_rt)`
 - **Inputs:**
 
@@ -539,6 +528,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EQUILIBRIUM_WORK_LEN`
 
 - **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
 - **Call:** `=COMBUSTION.EQUILIBRIUM_WORK_LEN(elements, species)`
 - **Inputs:**
 
@@ -560,6 +550,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EQUILIBRIUM_TP`
 
 - **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
 - **Call:** `=COMBUSTION.EQUILIBRIUM_TP(system, t, p_ratio, options, n, work)`
 - **Inputs:**
 
@@ -585,6 +576,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EQUILIBRIUM_HP`
 
 - **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
 - **Call:** `=COMBUSTION.EQUILIBRIUM_HP(system, h_r, p_ratio, options, n, work)`
 - **Inputs:**
 
@@ -610,6 +602,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EQUILIBRIUM_SP`
 
 - **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
 - **Call:** `=COMBUSTION.EQUILIBRIUM_SP(system, s_r, p_ratio, options, n, work)`
 - **Inputs:**
 
@@ -635,6 +628,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `SOLVE_DENSE`
 
 - **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
 - **Call:** `=COMBUSTION.SOLVE_DENSE(n, a, b)`
 - **Inputs:**
 
@@ -657,6 +651,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `CHARACTERISTIC_VELOCITY`
 
 - **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
 - **Call:** `=COMBUSTION.CHARACTERISTIC_VELOCITY(gamma, r_specific, t_c)`
 - **Inputs:**
 
@@ -679,6 +674,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `THRUST_COEFFICIENT`
 
 - **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
 - **Call:** `=COMBUSTION.THRUST_COEFFICIENT(gamma, pe_pc, ambient_pc, area_ratio)`
 - **Inputs:**
 
@@ -702,6 +698,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `EXHAUST_VELOCITY`
 
 - **In plain words:** Tells you how fast the gas leaves the nozzle.
+
 - **Call:** `=COMBUSTION.EXHAUST_VELOCITY(gamma, r_specific, t_c, pe_pc)`
 - **Inputs:**
 
@@ -725,6 +722,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `AREA_RATIO_FROM_MACH`
 
 - **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
 - **Call:** `=COMBUSTION.AREA_RATIO_FROM_MACH(gamma, mach)`
 - **Inputs:**
 
@@ -746,6 +744,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `PRESSURE_RATIO_FROM_MACH`
 
 - **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
 - **Call:** `=COMBUSTION.PRESSURE_RATIO_FROM_MACH(gamma, mach)`
 - **Inputs:**
 
@@ -767,6 +766,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MACH_FROM_AREA_RATIO`
 
 - **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
 - **Call:** `=COMBUSTION.MACH_FROM_AREA_RATIO(gamma, area_ratio, supersonic)`
 - **Inputs:**
 
@@ -789,6 +789,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `NORMAL_SHOCK`
 
 - **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
 - **Call:** `=COMBUSTION.NORMAL_SHOCK(gamma, mach)`
 - **Inputs:**
 
@@ -810,6 +811,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `MACH_FROM_SHOCK_PRESSURE_RATIO`
 
 - **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
 - **Call:** `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(gamma, p2_p1)`
 - **Inputs:**
 
@@ -831,6 +833,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `FROZEN_GAMMA`
 
 - **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
 - **Call:** `=COMBUSTION.FROZEN_GAMMA(thermo, n, t)`
 - **Inputs:**
 
@@ -853,6 +856,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `FROZEN_SOUND_SPEED`
 
 - **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
 - **Call:** `=COMBUSTION.FROZEN_SOUND_SPEED(thermo, n, molar_mass, t)`
 - **Inputs:**
 
@@ -876,6 +880,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `ROCKET_FROZEN`
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
 - **Call:** `=COMBUSTION.ROCKET_FROZEN(thermo, n, molar_mass, t_c, pc_pe)`
 - **Inputs:**
 
@@ -900,6 +905,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `ROCKET_SHIFTING`
 
 - **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
 - **Call:** `=COMBUSTION.ROCKET_SHIFTING(system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work)`
 - **Inputs:**
 
@@ -927,6 +933,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REACTION_S_R`
 
 - **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
 - **Call:** `=COMBUSTION.REACTION_S_R(thermo, nu, t)`
 - **Inputs:**
 
@@ -949,6 +956,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REACTION_CP_R`
 
 - **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
 - **Call:** `=COMBUSTION.REACTION_CP_R(thermo, nu, t)`
 - **Inputs:**
 
@@ -971,6 +979,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REACTION_LN_KC`
 
 - **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
 - **Call:** `=COMBUSTION.REACTION_LN_KC(thermo, nu, t, p_ref)`
 - **Inputs:**
 
@@ -994,6 +1003,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `ARRHENIUS_RATE`
 
 - **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
 - **Call:** `=COMBUSTION.ARRHENIUS_RATE(a, b, ea_r, t)`
 - **Inputs:**
 
@@ -1017,6 +1027,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `REVERSE_RATE_CONSTANT`
 
 - **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
 - **Call:** `=COMBUSTION.REVERSE_RATE_CONSTANT(kf, ln_kc)`
 - **Inputs:**
 
@@ -1038,6 +1049,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ### `RATE_OF_PROGRESS`
 
 - **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
 - **Call:** `=COMBUSTION.RATE_OF_PROGRESS(kf, kr, conc, nu)`
 - **Inputs:**
 
@@ -1093,168 +1105,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
 
 ## Technical notes
-
-### Status
-
-The Office.js add-in is private and nothing is published to AppSource or npm.
-The Excel chain supplies the functions, generated metadata, shared runtime,
-manifest, build, tests, and this guide. The native XLL chain follows this work.
-Only double precision is exposed (`f64`); there is no Excel `f32` interface.
-The caller supplies thermodynamic coefficients; no species database is included.
-
-### How it works
-
-`excel/src/functions.html` loads Office.js and the compiled `register.js` in a
-shared runtime page. After `Office.onReady`, registration fetches the adjacent
-`combustion.wasm`, loads it through `wasm/js/combustion.js`, calls `setEngine`,
-installs the Office error factory, and associates every ID with its function.
-The adapters flatten Excel ranges and call the double precision wasm wrapper.
-Rust provides the numeric algorithms; the numbered wasm ABI and the JavaScript
-wrapper are described in [wasm.md](wasm.md). The core uses `libm`, and the wasm
-module has no imports.
-
-`excel/tools/addin.mjs functions-json` generates
-`excel/generated/functions.json` from the JSDoc in `excel/src/`. Do not edit
-the JSON by hand. `functions-json --check` checks it without writing it.
-The manifest declares namespace `COMBUSTION`, the shared runtime page, and the
-metadata URL. The build compiles erasable TypeScript and copies the runtime,
-metadata, manifest, wasm wrapper, and built wasm module with their relative
-paths preserved. It reports a skip if the module has not been built.
-
-### Lint and tests
-
-Install host tools once as an owner step (outside the gate):
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-The private add-in has no runtime npm dependency. The tool prefix defaults to
-`~/.local/share/ricemath-js-tools` and can be set with `RICEMATH_JS_TOOLS`.
-Use Node 22 with `--experimental-strip-types` for the erasable TypeScript tests
-and example. The gate never runs `npm install`.
-
-Run the project checks from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The Excel steps check generated metadata against JSDoc; run strict `tsc
---noEmit` for adapters and tests; check lint exception syntax and run ESLint
-with typescript-eslint strict rules; run Prettier over `excel/`; check the
-manifest; run every `excel/tests/*.test.ts` with `node:test` against the built
-wasm module; and build the add-in into `target/excel/dist`. The final line of a
-successful gate is `GATE GREEN`. Missing optional tools or the wasm target
-produce explicit `SKIPPED:` messages. `@types/node` is needed to type-check tests.
-
-Lint exceptions use only this syntax, with a named rule and a concrete reason:
-
-```text
-// eslint-disable-next-line <rule> -- <reason>
-```
-
-Fixture replay compares result bits and errors with the independent fixture
-records through the existing wrapper tests. Dispatch tests cover range layout,
-workspace, warm starts and error conversion; build tests cover metadata,
-registration and runtime file layout. No Excel installation is needed.
-`excel/tests/docs.test.ts` runs the example with `RICEMATH_COMBUSTION_WASM`,
-compares its output with the block below, checks the embedded source byte for
-byte, and verifies the sections and all generated IDs. Output mismatches name
-the differing line. To run these document checks alone after building:
-
-```sh
-RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
-
-### Checked example
-
-Run the checked example from the repository root, passing a built module:
-
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/combustion.wasm
-```
-
-The five successful formulas exercise workspace sizing, flame pressure rise,
-kinetics, ideal rocket flow, and normal shock inversion. Each scalar is printed
-with 12 significant digits. The last two cells deliberately show `#NUM!` and
-`#VALUE!`, followed by their hover messages. Array constants such as `{2}`
-represent one-cell ranges. This is a Node rendering of the formulas and cells;
-it loads the same adapters and engine used by Excel.
-
-<!-- expected output of excel/examples/example.ts -->
-```text
-Formula | Cell value (12 significant digits) or error and hover message
-=COMBUSTION.EQUILIBRIUM_WORK_LEN(2,3) | 18.0000000000
-=COMBUSTION.EXPLOSION_PRESSURE_RATIO({2},300,{1},1200) | 2.00000000000
-=COMBUSTION.ARRHENIUS_RATE(1E7,0,1000,1500) | 5134171.19033
-=COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) | 1.68750000000
-=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4,4.5) | 2.00000000000
-=COMBUSTION.AREA_RATIO_FROM_MACH(1,2) | #NUM!: invalid_input (gamma): must be finite and above the lower bound
-=COMBUSTION.SOLVE_DENSE(1,{0},{1}) | #VALUE!: singular: the linear system is singular
-```
-
-Source ([excel/examples/example.ts](../excel/examples/example.ts)):
-
-```ts
-import { readFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
-import { load } from "../../wasm/js/combustion.js";
-import { setEngine } from "../src/engine.ts";
-import * as functions from "../src/functions.ts";
-
-export async function example(path: string): Promise<string> {
-  setEngine(await load(await readFile(path)));
-  const rows: [string, () => number][] = [
-    ["=COMBUSTION.EQUILIBRIUM_WORK_LEN(2,3)", (): number => functions.equilibrium_work_len(2, 3)],
-    [
-      "=COMBUSTION.EXPLOSION_PRESSURE_RATIO({2},300,{1},1200)",
-      (): number => functions.explosion_pressure_ratio([[2]], 300, [[1]], 1200),
-    ],
-    [
-      "=COMBUSTION.ARRHENIUS_RATE(1E7,0,1000,1500)",
-      (): number => functions.arrhenius_rate(1e7, 0, 1000, 1500),
-    ],
-    [
-      "=COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2)",
-      (): number => functions.area_ratio_from_mach(1.4, 2),
-    ],
-    [
-      "=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4,4.5)",
-      (): number => functions.mach_from_shock_pressure_ratio(1.4, 4.5),
-    ],
-    ["=COMBUSTION.AREA_RATIO_FROM_MACH(1,2)", (): number => functions.area_ratio_from_mach(1, 2)],
-    [
-      "=COMBUSTION.SOLVE_DENSE(1,{0},{1})",
-      (): number => {
-        functions.solve_dense(1, [[0]], [[1]]);
-        throw new Error("Expected singular matrix error");
-      },
-    ],
-  ];
-  return (
-    "Formula | Cell value (12 significant digits) or error and hover message\n" +
-    rows
-      .map(([formula, evaluate]): string => {
-        try {
-          return `${formula} | ${evaluate().toPrecision(12)}`;
-        } catch (error) {
-          if (!(error instanceof Error) || !/^#(?:NUM!|VALUE!):/.test(error.message)) throw error;
-          return `${formula} | ${error.message}`;
-        }
-      })
-      .join("\n") +
-    "\n"
-  );
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const path = process.argv[2];
-  if (!path)
-    throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <wasm>");
-  process.stdout.write(await example(path));
-}
-```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

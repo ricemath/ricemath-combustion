@@ -20,6 +20,12 @@ function test_docs()
     catch caught
         assert(~isempty(strfind(caught.message, "Example output line 1")));
     end
+    % Given each function example, running it reproduces the output block after it.
+    pairs = regexp(document, "```matlab\n([^`]*?)```\n\n<!-- output -->\n```text\n(.*?)```", "tokens");
+    assert(numel(pairs) >= 41, "Each function section needs an example");
+    for idx = 1:numel(pairs)
+        assert_lines(evalc(pairs{idx}{1}), pairs{idx}{2});
+    end
     [status, names] = system("python3 -I tools/matlab/gen_mex.py --list");
     assert(status, 0);
     names = strsplit(strtrim(names), "\n");
