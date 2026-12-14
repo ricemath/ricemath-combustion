@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin".split(
     " ",
   );
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -298,7 +298,7 @@ test("CI setup has valid shell syntax and installs every prerequisite", () => {
     "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
     "libffi-platypus-perl", "octave-dev", "libperl-critic-perl", "libtest2-suite-perl",
     "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
-    "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
+    "pytest==9.2.0", "miss_hit==0.9.44", "maturin==1.9.6", "setuptools==80.9.0", "wheel==0.45.1", "gofumpt@v0.8.0", "goimports@v0.31.0",
     "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
     "typescript-eslint@",
   ]) assert.ok(setup.includes(dependency), dependency);
