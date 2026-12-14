@@ -582,7 +582,7 @@ else
     printf 'SKIPPED: gnatprove\n'
   fi
   step "Ada: AUnit"
-  if gprbuild -q -n -P aunit >/dev/null 2>&1; then
+  if gprbuild -q -n -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada" >/dev/null 2>&1; then
     gprbuild -j2 -p -P ada/tests/ada_tests.gpr -XADA_BUILD_DIR="$PWD/target/ada"
     target/ada/bin/ada_tests
   else

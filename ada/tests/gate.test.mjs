@@ -38,7 +38,7 @@ if (process.argv[2] === 'snapshot') {
   test('available gprbuild builds while missing analysis tools skip', () => {
     const folder = mkdtempSync(join(tmpdir(), 'ada-gate-'));
     const builder = join(folder, 'gprbuild');
-    writeFileSync(builder, '#!/bin/sh\nprintf "BUILT\\n"\n');
+    writeFileSync(builder, '#!/bin/sh\ncase "$*" in *-q*) exit 1;; esac\nprintf "BUILT\\n"\n');
     chmodSync(builder, 0o755);
     const result = spawnSync('/bin/bash', ['-c', `step() { :; }; ${section}`], {
       env: { PATH: folder, PWD: process.cwd() }, encoding: 'utf8', timeout: 1000,

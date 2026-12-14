@@ -12,7 +12,8 @@ is
 
          when Out_Of_Range   =>
             return
-              Fault.Name.all
+              ""
+              & Fault.Name.all
               & " is outside the temperature range of the species data";
 
          when No_Solution    =>
