@@ -31,7 +31,9 @@ is
    function Message (Fault : Error) return String
    with
      Pre =>
-       Fault.Name'Length <= Natural'Last / 2 - 100
+       Fault.Name'First = 1
+       and then Fault.Reason'First = 1
+       and then Fault.Name'Length <= Natural'Last / 2 - 100
        and then Fault.Reason'Length <= Natural'Last / 2 - 100;
 
    type Batch_Error_Kind is (Length_Mismatch);
