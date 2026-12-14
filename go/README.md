@@ -1,20 +1,41 @@
-# combustion
+# combustion, for Go
 
-[![Go Reference](https://pkg.go.dev/badge/ricemath.com/combustion.svg)](https://pkg.go.dev/ricemath.com/combustion)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
-This package calculates ideal-gas combustion thermochemistry and ideal rocket performance. It is a port of the Rust crate ricemath-combustion of the same repository. You supply the species coefficients. The package holds no species data.
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
+
+This page is for the Go package `ricemath.com/combustion`. You give the package the data of each species. The package holds no species data.
 
 ## Install
 
+The Go package is not released yet, so `go get` does not work. Build it from a checkout of the repository:
+
 ```sh
-go get ricemath.com/combustion@latest
+git clone https://github.com/ricemath/ricemath-combustion
+cd ricemath-combustion/go
+go test ./...
 ```
 
-The package needs the Go version of the `go` line of [go.mod](go.mod). It uses the standard library only. It needs no cgo and no other module.
+To use the package in your own module, point your `go.mod` at the checkout:
 
-## Example
+```sh
+go mod edit -require=ricemath.com/combustion@v0.1.1
+go mod edit -replace=ricemath.com/combustion=/path/to/ricemath-combustion/go
+```
 
-This program solves a 3 by 3 linear system. The function `row` is a helper of [example_test.go](example_test.go). It reads the inputs from a fixture file.
+- Go version: 1.24 or newer (the `go` line of `go/go.mod`).
+- The package uses the standard library only. It needs no cgo and no other module.
+- Platforms: any platform that Go supports. The checks build it for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x.
+
+Import line:
+
+```go
+import combustion "ricemath.com/combustion"
+```
+
+## Quick start
+
+This program solves two linear equations and prints the answer.
 
 ```go
 package main
@@ -26,80 +47,1591 @@ import (
 )
 
 func main() {
-	in := row("solve_dense", false)
-	n, a, b := int(in["size"][0]), in["a"], in["b"]
-	if err := combustion.SolveDense(n, a, b); err != nil {
+	a := []float64{2, 1, 1, 3}
+	rhs := []float64{5, 10}
+	if err := combustion.SolveDense(2, a, rhs); err != nil {
 		panic(err)
 	}
-	fmt.Printf("x = %.10g %.10g %.10g\n", b[0], b[1], b[2])
+	fmt.Printf("x = %.6g %.6g\n", rhs[0], rhs[1])
 }
 ```
 
 Output:
 
 ```text
-x = 1 -2 3
+x = 1 3
+```
+
+This program shows an error. The matrix has two equal rows in proportion, so the system is singular (it has no single answer).
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	combustion "ricemath.com/combustion"
+)
+
+func main() {
+	err := combustion.SolveDense(2, []float64{1, 2, 2, 4}, []float64{1, 2})
+	var singular *combustion.SingularError
+	fmt.Println(errors.Is(err, combustion.ErrSingular), errors.As(err, &singular))
+	fmt.Println(err)
+}
+```
+
+Output:
+
+```text
+true true
+the linear system is singular
 ```
 
 ## Functions
 
-Each function takes `float32` or `float64` through the type set `Float`.
+Each function takes `float32` or `float64` through the type set `Float`. Pressures are ratios with no unit. The examples use two made-up species with a constant heat capacity. They are not data of real gases. The calls print numbers with `%.6g`, so the output is short.
 
-| Name | Use |
-| --- | --- |
-| `SolveDense` | Solve a dense linear system. |
-| `EquilibriumWorkLen` | Length of the work slice for the equilibrium solvers. |
-| `EquilibriumTp` | Equilibrium at fixed temperature and pressure. |
-| `EquilibriumHp` | Equilibrium at fixed enthalpy and pressure. |
-| `EquilibriumSp` | Equilibrium at fixed entropy and pressure. |
-| `MixtureCpR`, `MixtureHR`, `MixtureSR`, `MixtureUR` | Mixture Cp/R, H/R, S/R and U/R. |
-| `TemperatureFromEnthalpy`, `TemperatureFromEntropy` | Temperature from H/R or S/R. |
-| `FlameTemperatureHp`, `FlameTemperatureUv` | Adiabatic flame temperature at constant pressure or constant volume. |
-| `ExplosionPressureRatio` | Pressure ratio of a closed vessel. |
-| `FlameTemperatureHpLoss` | Flame temperature with a heat loss. |
-| `PreheatTemperatureHp` | Preheat temperature for a flame temperature. |
-| `CjDetonation` | Chapman-Jouguet detonation state. |
-| `ElementTotals` | Element moles of a composition. |
-| `StoichiometricRatio`, `EquivalenceRatio` | Stoichiometry. |
-| `ReactionHR`, `ReactionSR`, `ReactionCpR` | Reaction H/R, S/R and Cp/R. |
-| `ReactionLnKp`, `ReactionLnKc` | Natural logarithm of Kp and Kc. |
-| `ArrheniusRate`, `ReverseRateConstant`, `RateOfProgress` | Reaction rate functions. |
-| `FrozenGamma`, `FrozenSoundSpeed` | Frozen heat-capacity ratio and speed of sound. |
-| `RocketFrozen`, `RocketShifting` | Ideal rocket with frozen or shifting equilibrium flow. |
-| `CharacteristicVelocity`, `ThrustCoefficient`, `ExhaustVelocity` | Rocket performance values. |
-| `AreaRatioFromMach`, `PressureRatioFromMach`, `MachFromAreaRatio` | Isentropic nozzle relations. |
-| `NormalShock`, `MachFromShockPressureRatio` | Normal shock relations. |
-| `Thermo` | Interface for species data. |
-| `Nasa7`, `Nasa9` | NASA 7-term and 9-term species data, made by `NewNasa7` and `NewNasa9`. |
-| `System`, `NewSystem` | Species and element data for the equilibrium solvers. |
-| `Options`, `DefaultOptions` | Solver settings. |
-| `Equilibrium`, `Rocket` | Result types. |
+- [`NewNasa7`](#newnasa7)
+- [`NewNasa9`](#newnasa9)
+- [`NewSystem`](#newsystem)
+- [`MixtureCpR`](#mixturecpr)
+- [`MixtureHR`](#mixturehr)
+- [`MixtureSR`](#mixturesr)
+- [`TemperatureFromEnthalpy`](#temperaturefromenthalpy)
+- [`TemperatureFromEntropy`](#temperaturefromentropy)
+- [`ElementTotals`](#elementtotals)
+- [`StoichiometricRatio`](#stoichiometricratio)
+- [`EquivalenceRatio`](#equivalenceratio)
+- [`ReactionHR`](#reactionhr)
+- [`ReactionLnKp`](#reactionlnkp)
+- [`MixtureUR`](#mixtureur)
+- [`FlameTemperatureHp`](#flametemperaturehp)
+- [`FlameTemperatureUv`](#flametemperatureuv)
+- [`ExplosionPressureRatio`](#explosionpressureratio)
+- [`FlameTemperatureHpLoss`](#flametemperaturehploss)
+- [`PreheatTemperatureHp`](#preheattemperaturehp)
+- [`CjDetonation`](#cjdetonation)
+- [`EquilibriumWorkLen`](#equilibriumworklen)
+- [`EquilibriumTp`](#equilibriumtp)
+- [`EquilibriumHp`](#equilibriumhp)
+- [`EquilibriumSp`](#equilibriumsp)
+- [`SolveDense`](#solvedense)
+- [`CharacteristicVelocity`](#characteristicvelocity)
+- [`ThrustCoefficient`](#thrustcoefficient)
+- [`ExhaustVelocity`](#exhaustvelocity)
+- [`AreaRatioFromMach`](#arearatiofrommach)
+- [`PressureRatioFromMach`](#pressureratiofrommach)
+- [`MachFromAreaRatio`](#machfromarearatio)
+- [`NormalShock`](#normalshock)
+- [`MachFromShockPressureRatio`](#machfromshockpressureratio)
+- [`FrozenGamma`](#frozengamma)
+- [`FrozenSoundSpeed`](#frozensoundspeed)
+- [`RocketFrozen`](#rocketfrozen)
+- [`RocketShifting`](#rocketshifting)
+- [`ReactionSR`](#reactionsr)
+- [`ReactionCpR`](#reactioncpr)
+- [`ReactionLnKc`](#reactionlnkc)
+- [`ArrheniusRate`](#arrheniusrate)
+- [`ReverseRateConstant`](#reverserateconstant)
+- [`RateOfProgress`](#rateofprogress)
+- [`DefaultOptions`](#defaultoptions)
+
+### `NewNasa7`
+
+- **In plain words:** Builds the heat data of one species from the 7-term NASA numbers. You need it before you can use any mixture function with that species. The library holds no species data. You supply the numbers.
+
+- **Call:** `NewNasa7(tLow, tMid, tHigh, low, high)` returns `(Nasa7[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `tLow` | `T` | K | The lowest temperature. | Above 0. |
+  | `tMid` | `T` | K | The middle temperature. | Above `tLow`. |
+  | `tHigh` | `T` | K | The highest temperature. | Above `tMid`. |
+  | `low` | `[7]T` | none | The 7 numbers for the low interval. | Finite. |
+  | `high` | `[7]T` | none | The 7 numbers for the high interval. | Finite. |
+
+- **Result:** A species object that you can use in all mixture, reaction, flame and equilibrium functions. The Go type is `(Nasa7[T], error)`.
+- **Errors:** The error is not `nil` when a temperature is not finite or not in rising order, or a number is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+sp, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+lo, hi := sp.TRange()
+cp, _ := sp.CpR(500)
+fmt.Println(err, lo, hi, cp)
+```
+
+Output:
+
+```text
+<nil> 200 3000 3.5
+```
+
+- **Method:** It stores the numbers for two temperature intervals; it does not check that the two intervals join smoothly.
+
+### `NewNasa9`
+
+- **In plain words:** Builds the heat data of one species from the 9-term NASA numbers. Use it when your data has 9 numbers for each temperature interval and not 7.
+
+- **Call:** `NewNasa9(bounds, coefficients)` returns `(Nasa9[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `bounds` | `[]T` | K | The rising temperature bounds. | Above 0, rising. |
+  | `coefficients` | `[][9]T` | none | 9 numbers for each interval. | 1 to 3 intervals; finite. |
+
+- **Result:** A species object with the same use as the one from `Nasa7::new`. The Go type is `(Nasa9[T], error)`.
+- **Errors:** The error is not `nil` when a bound is not finite, not above 0 or not rising, the number of intervals is not 1 to 3, or a number is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+sp, err := combustion.NewNasa9([]float64{200, 3000}, [][9]float64{{0, 0, 3.5, 0, 0, 0, 0, -1000, 5}})
+lo, hi := sp.TRange()
+cp, _ := sp.CpR(500)
+fmt.Println(err, lo, hi, cp)
+```
+
+Output:
+
+```text
+<nil> 200 3000 3.5
+```
+
+- **Method:** It stores the intervals and picks the interval of the temperature when you ask for a value.
+
+### `NewSystem`
+
+- **In plain words:** Groups the species, their atoms and the total amount of each atom. You need it for the equilibrium and rocket functions.
+
+- **Call:** `NewSystem(thermo, formula, b)` returns `(System[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `formula` | `[]T` | atoms | The number of atoms of each element in each species, row by row for each element. | Finite, 0 or more. |
+  | `b` | `[]T` | mol | The total moles of each element. | Finite, 0 or more; the sum is above 0. |
+
+- **Result:** A system object that the equilibrium functions read. The Go type is `(System[T], error)`.
+- **Errors:** The error is not `nil` when a list is empty, a size does not match, or a number is not valid. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+fmt.Println(err, sys.Elements(), sys.Species())
+```
+
+Output:
+
+```text
+<nil> 1 2
+```
+
+- **Method:** It checks the sizes and the numbers and then keeps views of your lists.
+
+### `MixtureCpR`
+
+- **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
+- **Call:** `MixtureCpR(thermo, n, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The heat capacity divided by R, in the unit of `n` (moles). The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.MixtureCpR(thermo, []float64{1, 2}, 500)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+12.5 <nil>
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its moles.
+
+### `MixtureHR`
+
+- **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
+- **Call:** `MixtureHR(thermo, n, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The enthalpy divided by R, in mole kelvin. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n` is not valid, `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.MixtureHR(thermo, []float64{1, 2}, 500)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+-750 <nil>
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its moles.
+
+### `MixtureSR`
+
+- **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
+- **Call:** `MixtureSR(thermo, n, t, pRatio)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+  | `pRatio` | `T` | none | The pressure divided by the pressure of the species data. | Finite and above 0. |
+
+- **Result:** The entropy divided by R, with the term for the mixing of the species. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n`, `t` or `pRatio` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.MixtureSR(thermo, []float64{1, 2}, 500, 1)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+96.5921 <nil>
+```
+
+- **Method:** It adds the entropy of each species, the mixing term and the pressure term.
+
+### `TemperatureFromEnthalpy`
+
+- **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
+- **Call:** `TemperatureFromEnthalpy(thermo, n, hR)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `hR` | `T` | mol K | The enthalpy divided by R. | Finite. |
+
+- **Result:** The temperature in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n` or `hR` is not valid, the species ranges do not overlap, `hR` is outside the range, or the search does not finish in 200 steps. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.TemperatureFromEnthalpy(thermo, []float64{1, 2}, 6000)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1040 <nil>
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `TemperatureFromEntropy`
+
+- **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
+- **Call:** `TemperatureFromEntropy(thermo, n, sR, pRatio)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `sR` | `T` | mol | The entropy divided by R. | Finite. |
+  | `pRatio` | `T` | none | The pressure divided by the pressure of the species data. | Finite and above 0. |
+
+- **Result:** The temperature in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the species ranges do not overlap, `sR` is outside the range, or the search does not finish in 200 steps. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.TemperatureFromEntropy(thermo, []float64{1, 2}, 100, 1)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+656.706 <nil>
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `ElementTotals`
+
+- **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
+- **Call:** `ElementTotals(formula, n, b)` returns `error`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | `[]T` | atoms | The number of atoms of each element in each species, row by row for each element. | Finite, 0 or more. |
+  | `n` | `[]T` | mol | The moles of each species. | Same length as the species. |
+  | `b` | `[]T` | mol | The element totals. The function writes them. | One for each element. |
+
+- **Result:** The moles of atoms of each element, written into `b`. The Go type is `error`.
+- **Errors:** The error is not `nil` when `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+totals := make([]float64, 1)
+err := combustion.ElementTotals([]float64{1, 2}, []float64{1, 1}, totals)
+fmt.Println(totals, err)
+```
+
+Output:
+
+```text
+[3] <nil>
+```
+
+- **Method:** It multiplies the formula matrix by the moles.
+
+### `StoichiometricRatio`
+
+- **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+- **Call:** `StoichiometricRatio(valence, fuel, oxidizer)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `valence` | `[]T` | none | The valence of each element. | One value for each element. |
+  | `fuel` | `[]T` | mol | The moles of each element in the fuel. | Same length as `valence`. |
+  | `oxidizer` | `[]T` | mol | The moles of each element in the oxidizer. | Same length as `valence`. |
+
+- **Result:** The units of oxidizer for each unit of fuel. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.StoichiometricRatio([]float64{4, -2}, []float64{1, 0}, []float64{0, 1})
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+2 <nil>
+```
+
+- **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
+
+### `EquivalenceRatio`
+
+- **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
+- **Call:** `EquivalenceRatio(valence, fuel, oxidizer, ratio)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `valence` | `[]T` | none | The valence of each element. | One value for each element. |
+  | `fuel` | `[]T` | mol | The moles of each element in the fuel. | Same length as `valence`. |
+  | `oxidizer` | `[]T` | mol | The moles of each element in the oxidizer. | Same length as `valence`. |
+  | `ratio` | `T` | none | The fuel to oxidizer ratio. | Above 0. |
+
+- **Result:** The equivalence ratio, with no unit. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.EquivalenceRatio([]float64{4, -2}, []float64{1, 0}, []float64{0, 1}, 4)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+0.5 <nil>
+```
+
+- **Method:** It divides the stoichiometric ratio by your ratio.
+
+### `ReactionHR`
+
+- **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
+- **Call:** `ReactionHR(thermo, nu, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `nu` | `[]T` | none | The signed coefficient of each species (products above 0, reactants below 0). | Same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The reaction enthalpy divided by R, in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.ReactionHR(thermo, []float64{-1, 1}, 500)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+-1500 <nil>
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its coefficient.
+
+### `ReactionLnKp`
+
+- **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
+- **Call:** `ReactionLnKp(thermo, nu, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `nu` | `[]T` | none | The signed coefficient of each species (products above 0, reactants below 0). | Same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The natural logarithm of the equilibrium constant, with no unit. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.ReactionLnKp(thermo, []float64{-1, 1}, 500)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+10.2146 <nil>
+```
+
+- **Method:** It adds the free energy of each species, weighted by its coefficient, and changes the sign.
+
+### `MixtureUR`
+
+- **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
+- **Call:** `MixtureUR(thermo, n, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The internal energy divided by R, in mole kelvin. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.MixtureUR(thermo, []float64{1, 2}, 500)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+-2250 <nil>
+```
+
+- **Method:** It takes the enthalpy and subtracts the moles times the temperature.
+
+### `FlameTemperatureHp`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+- **Call:** `FlameTemperatureHp(thermo, reactants, tReactants, products)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `reactants` | `[]T` | mol | The moles of each species in the reactants. | Same length as `thermo`. |
+  | `tReactants` | `T` | K | The reactant temperature. | Above 0; inside the species range. |
+  | `products` | `[]T` | mol | The moles of each species in the products. | Same length as `thermo`. |
+
+- **Result:** The flame temperature in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.FlameTemperatureHp(thermo, []float64{1, 0}, 300, []float64{0, 1})
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+677.778 <nil>
+```
+
+- **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
+
+### `FlameTemperatureUv`
+
+- **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
+- **Call:** `FlameTemperatureUv(thermo, reactants, tReactants, products)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `reactants` | `[]T` | mol | The moles of each species in the reactants. | Same length as `thermo`. |
+  | `tReactants` | `T` | K | The reactant temperature. | Above 0; inside the species range. |
+  | `products` | `[]T` | mol | The moles of each species in the products. | Same length as `thermo`. |
+
+- **Result:** The flame temperature in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.FlameTemperatureUv(thermo, []float64{1, 0}, 300, []float64{0, 1})
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+785.714 <nil>
+```
+
+- **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
+
+### `ExplosionPressureRatio`
+
+- **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+- **Call:** `ExplosionPressureRatio(reactants, tReactants, products, tProducts)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `reactants` | `[]T` | mol | The moles of the reactants. | 0 or more. |
+  | `tReactants` | `T` | K | The reactant temperature. | Above 0; inside the species range. |
+  | `products` | `[]T` | mol | The moles of the products. | 0 or more. |
+  | `tProducts` | `T` | K | The product temperature. | Above 0. |
+
+- **Result:** The final pressure divided by the start pressure, with no unit. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when a list or a temperature is not valid, or the lists differ in length. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.ExplosionPressureRatio([]float64{1, 0}, 300.0, []float64{0, 1}, 900)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+3 <nil>
+```
+
+- **Method:** It uses the ideal gas law for the total moles and the temperatures.
+
+### `FlameTemperatureHpLoss`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
+- **Call:** `FlameTemperatureHpLoss(thermo, reactants, tReactants, products, heatLossR)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `reactants` | `[]T` | mol | The moles of each species in the reactants. | Same length as `thermo`. |
+  | `tReactants` | `T` | K | The reactant temperature. | Above 0; inside the species range. |
+  | `products` | `[]T` | mol | The moles of each species in the products. | Same length as `thermo`. |
+  | `heatLossR` | `T` | mol K | The heat lost, divided by R. | Finite. |
+
+- **Result:** The flame temperature in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.FlameTemperatureHpLoss(thermo, []float64{1, 0}, 300, []float64{0, 1}, 100)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+655.556 <nil>
+```
+
+- **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
+
+### `PreheatTemperatureHp`
+
+- **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
+- **Call:** `PreheatTemperatureHp(thermo, reactants, products, tFlame)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `reactants` | `[]T` | mol | The moles of the reactants. | Same length as `thermo`. |
+  | `products` | `[]T` | mol | The moles of each species in the products. | Same length as `thermo`. |
+  | `tFlame` | `T` | K | The flame temperature. | Above 0; inside the species range. |
+
+- **Result:** The start temperature of the reactants in K. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.PreheatTemperatureHp(thermo, []float64{1, 0}, []float64{0, 1}, 700)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+328.571 <nil>
+```
+
+- **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
+
+### `CjDetonation`
+
+- **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+- **Call:** `CjDetonation(gamma, qRt)` returns `([4]T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `qRt` | `T` | none | The heat released divided by R and the start temperature. | Finite and above 0. |
+
+- **Result:** Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. `[4]T`: Mach number, pressure ratio, density ratio, temperature ratio. All have no unit. The Go type is `([4]T, error)`.
+- **Errors:** The error is not `nil` when `gamma` or `qRt` is not valid, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+d, err := combustion.CjDetonation(1.4, 10)
+fmt.Printf("%.6g %.6g %.6g %.6g %v\n", d[0], d[1], d[2], d[3], err)
+```
+
+Output:
+
+```text
+3.95606 9.54606 1.63946 5.82268 <nil>
+```
+
+- **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
+
+### `EquilibriumWorkLen`
+
+- **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+- **Call:** `EquilibriumWorkLen(elements, species)` returns `int`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `elements` | `int` | none | The number of elements. | 0 or more. |
+  | `species` | `int` | none | The number of species. | 0 or more. |
+
+- **Result:** The length that the `work` list must have. The Go type is `int`.
+- **Errors:** None. The function returns no error.
+- **Example:**
+
+```go
+fmt.Println(combustion.EquilibriumWorkLen(1, 2))
+```
+
+Output:
+
+```text
+10
+```
+
+- **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+### `EquilibriumTp`
+
+- **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+- **Call:** `EquilibriumTp(system, t, pRatio, options, n, work)` returns `(Equilibrium[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `system` | `System[T]` | none | The species and elements, made by `NewSystem`. | Valid `System`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0. |
+  | `pRatio` | `T` | none | The pressure divided by the pressure of the species data. | Finite and above 0. |
+  | `options` | `Options[T]` | none | The solver settings. | `Tol` between 0 and 1; `MaxIter` at least 1. |
+  | `n` | `[]T` | mol | The start moles of each species. The function writes the result. | Same length as the species. |
+  | `work` | `[]T` | none | A work slice that the function uses. | Length `EquilibriumWorkLen(elements, species)`. |
+
+- **Result:** The temperature, the total moles and the number of iterations. The moles of each species are in `n`. `Equilibrium[T]` with fields `T` (K), `NTotal` (mol) and `Iterations` (a count). The Go type is `(Equilibrium[T], error)`.
+- **Errors:** The error is not `nil` when an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+n := []float64{1, 1}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
+opt := combustion.DefaultOptions[float64]()
+eq, err := combustion.EquilibriumTp(sys, 2000, 1, opt, n, work)
+fmt.Printf("%.6g %.6g %v\n", eq.T, eq.NTotal, err)
+```
+
+Output:
+
+```text
+2000 3 <nil>
+```
+
+- **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
+
+### `EquilibriumHp`
+
+- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
+- **Call:** `EquilibriumHp(system, hR, pRatio, options, n, work)` returns `(Equilibrium[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `system` | `System[T]` | none | The species and elements, made by `NewSystem`. | Valid `System`. |
+  | `hR` | `T` | mol K | The enthalpy divided by R. | Finite. |
+  | `pRatio` | `T` | none | The pressure divided by the pressure of the species data. | Finite and above 0. |
+  | `options` | `Options[T]` | none | The solver settings. | `Tol` between 0 and 1; `MaxIter` at least 1. |
+  | `n` | `[]T` | mol | The start moles of each species. The function writes the result. | Same length as the species. |
+  | `work` | `[]T` | none | A work slice that the function uses. | Length `EquilibriumWorkLen(elements, species)`. |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. `Equilibrium[T]` with fields `T` (K), `NTotal` (mol) and `Iterations` (a count). The Go type is `(Equilibrium[T], error)`.
+- **Errors:** The error is not `nil` when an input is not valid, `hR` is outside the range of the data, or the inner solve fails. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+n := []float64{1, 1}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
+opt := combustion.DefaultOptions[float64]()
+eq, err := combustion.EquilibriumHp(sys, 6000, 1, opt, n, work)
+fmt.Printf("%.6g %.6g %v\n", eq.T, eq.NTotal, err)
+```
+
+Output:
+
+```text
+857.143 3 <nil>
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
+
+### `EquilibriumSp`
+
+- **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
+- **Call:** `EquilibriumSp(system, sR, pRatio, options, n, work)` returns `(Equilibrium[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `system` | `System[T]` | none | The species and elements, made by `NewSystem`. | Valid `System`. |
+  | `sR` | `T` | mol | The entropy divided by R. | Finite. |
+  | `pRatio` | `T` | none | The pressure divided by the pressure of the species data. | Finite and above 0. |
+  | `options` | `Options[T]` | none | The solver settings. | `Tol` between 0 and 1; `MaxIter` at least 1. |
+  | `n` | `[]T` | mol | The start moles of each species. The function writes the result. | Same length as the species. |
+  | `work` | `[]T` | none | A work slice that the function uses. | Length `EquilibriumWorkLen(elements, species)`. |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. `Equilibrium[T]` with fields `T` (K), `NTotal` (mol) and `Iterations` (a count). The Go type is `(Equilibrium[T], error)`.
+- **Errors:** The error is not `nil` when an input is not valid, `sR` is outside the range of the data, or the inner solve fails. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+n := []float64{1, 1}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
+opt := combustion.DefaultOptions[float64]()
+eq, err := combustion.EquilibriumSp(sys, 90, 1, opt, n, work)
+fmt.Printf("%.6g %.6g %v\n", eq.T, eq.NTotal, err)
+```
+
+Output:
+
+```text
+1265.04 3 <nil>
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
+
+### `SolveDense`
+
+- **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+- **Call:** `SolveDense(n, a, b)` returns `error`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `int` | none | The size of the system. | 1 or more. |
+  | `a` | `[]T` | none | The matrix, row by row. The function changes it. | `n*n` finite numbers. |
+  | `b` | `[]T` | none | The right side. It holds the answer after the call. | `n` finite numbers. |
+
+- **Result:** Nothing. The answer replaces `b`. The Go type is `error`.
+- **Errors:** The error is not `nil` when a size is wrong, a number is not finite, or the matrix is singular (has no single answer). The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a := []float64{2, 1, 1, 3}
+rhs := []float64{5, 10}
+err := combustion.SolveDense(2, a, rhs)
+fmt.Printf("%.6g %.6g %v\n", rhs[0], rhs[1], err)
+```
+
+Output:
+
+```text
+1 3 <nil>
+```
+
+- **Method:** Gaussian elimination with partial pivoting.
+
+### `CharacteristicVelocity`
+
+- **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
+- **Call:** `CharacteristicVelocity(gamma, rSpecific, tc)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `rSpecific` | `T` | J/(kg K) | The specific gas constant. | Above 0. |
+  | `tc` | `T` | K | The chamber temperature. | Above 0. |
+
+- **Result:** The characteristic velocity in m/s. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.CharacteristicVelocity(1.4, 300.0, 3000)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1385.48 <nil>
+```
+
+- **Method:** It uses the closed-form relation for a gas with constant gamma.
+
+### `ThrustCoefficient`
+
+- **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+- **Call:** `ThrustCoefficient(gamma, pePc, ambientPc, areaRatio)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `pePc` | `T` | none | The exit pressure divided by the chamber pressure. | Above 0 and below 1. |
+  | `ambientPc` | `T` | none | The ambient pressure divided by the chamber pressure. | 0 or more. |
+  | `areaRatio` | `T` | none | The exit area divided by the throat area. | 1 or more. |
+
+- **Result:** The thrust coefficient, with no unit. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.ThrustCoefficient(1.4, 0.02, 0.01, 8)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1.56617 <nil>
+```
+
+- **Method:** It uses the closed-form relation, with a term for the outside pressure.
+
+### `ExhaustVelocity`
+
+- **In plain words:** Tells you how fast the gas leaves the nozzle.
+
+- **Call:** `ExhaustVelocity(gamma, rSpecific, tc, pePc)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `rSpecific` | `T` | J/(kg K) | The specific gas constant. | Above 0. |
+  | `tc` | `T` | K | The chamber temperature. | Above 0. |
+  | `pePc` | `T` | none | The exit pressure divided by the chamber pressure. | Above 0 and below 1. |
+
+- **Result:** The exit speed in m/s. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.ExhaustVelocity(1.4, 300.0, 3000, 0.02)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+2059.06 <nil>
+```
+
+- **Method:** It uses the closed-form relation for an ideal, smooth expansion.
+
+### `AreaRatioFromMach`
+
+- **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+- **Call:** `AreaRatioFromMach(gamma, mach)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `mach` | `T` | none | The Mach number. | Above 0. |
+
+- **Result:** The local area divided by the throat area. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `gamma` or `mach` is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.AreaRatioFromMach(1.4, 2)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1.6875 <nil>
+```
+
+- **Method:** It uses the closed-form area-Mach relation.
+
+### `PressureRatioFromMach`
+
+- **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
+- **Call:** `PressureRatioFromMach(gamma, mach)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `mach` | `T` | none | The Mach number. | Above 0. |
+
+- **Result:** The local pressure divided by the chamber pressure. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `gamma` or `mach` is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.PressureRatioFromMach(1.4, 2)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+0.127805 <nil>
+```
+
+- **Method:** It uses the closed-form smooth-flow pressure relation.
+
+### `MachFromAreaRatio`
+
+- **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+- **Call:** `MachFromAreaRatio(gamma, areaRatio, supersonic)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `areaRatio` | `T` | none | The exit area divided by the throat area. | 1 or more. |
+  | `supersonic` | `bool` | none | `true` for the supersonic answer, `false` for the subsonic one. | none |
+
+- **Result:** The Mach number. At area ratio 1 it is 1. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the search has no answer in its range, or the search does not finish. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.MachFromAreaRatio(1.4, 1.6875, true)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+2 <nil>
+```
+
+- **Method:** It solves the area-Mach relation for the branch that you choose.
+
+### `NormalShock`
+
+- **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
+- **Call:** `NormalShock(gamma, mach)` returns `([5]T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `mach` | `T` | none | The Mach number. | Above 0. |
+
+- **Result:** Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. `[5]T`: Mach number behind the shock, pressure ratio, density ratio, temperature ratio, total pressure ratio. All have no unit. The Go type is `([5]T, error)`.
+- **Errors:** The error is not `nil` when `gamma` or `mach` is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+s, err := combustion.NormalShock(1.4, 2)
+fmt.Printf("%.6g %.6g %.6g %.6g %.6g %v\n", s[0], s[1], s[2], s[3], s[4], err)
+```
+
+Output:
+
+```text
+0.57735 4.5 2.66667 1.6875 0.720874 <nil>
+```
+
+- **Method:** It uses the closed-form shock relations.
+
+### `MachFromShockPressureRatio`
+
+- **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+- **Call:** `MachFromShockPressureRatio(gamma, p2p1)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | `T` | none | The heat capacity ratio. | Finite and above 1. |
+  | `p2p1` | `T` | none | The pressure behind the shock divided by the pressure before it. | Above 1. |
+
+- **Result:** The Mach number in front of the shock. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `gamma` or `p2_p1` is not finite or not in its range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.MachFromShockPressureRatio(1.4, 4.5)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+2 <nil>
+```
+
+- **Method:** It inverts the closed-form shock relation.
+
+### `FrozenGamma`
+
+- **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
+- **Call:** `FrozenGamma(thermo, n, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** Gamma, with no unit. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.FrozenGamma(thermo, []float64{1, 2}, 500)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1.31579 <nil>
+```
+
+- **Method:** It divides the heat capacity by the heat capacity minus the total moles.
+
+### `FrozenSoundSpeed`
+
+- **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+- **Call:** `FrozenSoundSpeed(thermo, n, molarMass, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles of each species. | 0 or more; the total is above 0; same length as `thermo`. |
+  | `molarMass` | `[]T` | kg/mol | The molar mass of each species. | Above 0. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The speed of sound in m/s. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `n`, `molarMass` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.FrozenSoundSpeed(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 500)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1281.02 <nil>
+```
+
+- **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
+
+### `RocketFrozen`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
+- **Call:** `RocketFrozen(thermo, n, molarMass, tC, pcPe)` returns `(Rocket[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `n` | `[]T` | mol | The moles in the chamber. | 0 or more; the total is above 0. |
+  | `molarMass` | `[]T` | kg/mol | The molar mass of each species. | Above 0; same length as `n`. |
+  | `tC` | `T` | K | The chamber temperature. | Above 0; inside the species range. |
+  | `pcPe` | `T` | none | The chamber pressure divided by the exit pressure. | Above 1. |
+
+- **Result:** A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). `Rocket[T]` with fields `TChamber` (K), `TThroat` (K), `PtPc` (none), `TExit` (K), `VelocityExit` (m/s), `AreaRatio` (none), `Cstar` (m/s), `Cf` (none) and `IspVacuum` (m/s). The Go type is `(Rocket[T], error)`.
+- **Errors:** The error is not `nil` when an input is not valid, a temperature is outside a species range, or an inner search fails. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+r, err := combustion.RocketFrozen(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 2500, 50)
+fmt.Printf("%.6g %.6g %.6g %v\n", r.TExit, r.VelocityExit, r.AreaRatio, err)
+```
+
+Output:
+
+```text
+977.659 5625.27 5.8165 <nil>
+```
+
+- **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+### `RocketShifting`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
+- **Call:** `RocketShifting(system, molarMass, hR, pcRatio, pcPe, options, n, work)` returns `(Rocket[T], error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `system` | `System[T]` | none | The species and elements, made by `NewSystem`. | Valid `System`. |
+  | `molarMass` | `[]T` | kg/mol | The molar mass of each species. | Above 0; same length as `n`. |
+  | `hR` | `T` | mol K | The reactant enthalpy divided by R. | Finite. |
+  | `pcRatio` | `T` | none | The chamber pressure divided by the data pressure. | Above 0. |
+  | `pcPe` | `T` | none | The chamber pressure divided by the exit pressure. | Above 1. |
+  | `options` | `Options[T]` | none | The solver settings. | `Tol` between 0 and 1; `MaxIter` at least 1. |
+  | `n` | `[]T` | mol | The start moles of each species. The function writes the result. | Same length as the species. |
+  | `work` | `[]T` | none | A work slice that the function uses. | Length `EquilibriumWorkLen(elements, species)`. |
+
+- **Result:** A rocket result, as for `RocketFrozen`. The exit moles are in `n`. `Rocket[T]` with fields `TChamber` (K), `TThroat` (K), `PtPc` (none), `TExit` (K), `VelocityExit` (m/s), `AreaRatio` (none), `Cstar` (m/s), `Cf` (none) and `IspVacuum` (m/s). The Go type is `(Rocket[T], error)`.
+- **Errors:** The error is not `nil` when an input is not valid, an equilibrium solve fails, or the throat search fails. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+n := []float64{1, 1}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
+opt := combustion.DefaultOptions[float64]()
+hR, _ := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+r, err := combustion.RocketShifting(sys, []float64{0.002, 0.004}, hR, 1, 50, opt, n, work)
+fmt.Printf("%.6g %.6g %.6g %v\n", r.TChamber, r.VelocityExit, r.AreaRatio, err)
+```
+
+Output:
+
+```text
+1809.52 5952.96 5.15848 <nil>
+```
+
+- **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+### `ReactionSR`
+
+- **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
+- **Call:** `ReactionSR(thermo, nu, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `nu` | `[]T` | none | The signed coefficient of each species (products above 0, reactants below 0). | Same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The reaction entropy divided by R. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `nu` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.ReactionSR(thermo, []float64{-1, 1}, 500)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+7.21461 <nil>
+```
+
+- **Method:** It adds the entropy of each species, weighted by its coefficient.
+
+### `ReactionCpR`
+
+- **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
+- **Call:** `ReactionCpR(thermo, nu, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `nu` | `[]T` | none | The signed coefficient of each species (products above 0, reactants below 0). | Same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The reaction heat capacity divided by R. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `nu` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.ReactionCpR(thermo, []float64{-1, 1}, 500)
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+1 <nil>
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its coefficient.
+
+### `ReactionLnKc`
+
+- **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
+- **Call:** `ReactionLnKc(thermo, nu, t, pRef)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thermo` | `[]Thermo[T]` | none | The species data, one value for each species. | Not empty. Each value must hold the temperature. |
+  | `nu` | `[]T` | none | The signed coefficient of each species (products above 0, reactants below 0). | Same length as `thermo`. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+  | `pRef` | `T` | none | The reference pressure. | Above 0. |
+
+- **Result:** The natural logarithm of the concentration equilibrium constant. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when `nu`, `pRef` or `t` is not valid, or `t` is outside a species range. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+thermo := []combustion.Thermo[float64]{a, b}
+v, err := combustion.ReactionLnKc(thermo, []float64{-1, 1}, 500, 1)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+10.2146 <nil>
+```
+
+- **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
+
+### `ArrheniusRate`
+
+- **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
+- **Call:** `ArrheniusRate(a, b, eaR, t)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `T` | depends on the rate | The pre-exponential factor. | Finite and 0 or more. |
+  | `b` | `T` | none | The temperature exponent. | Finite. |
+  | `eaR` | `T` | K | The activation energy divided by R. | Finite. |
+  | `t` | `T` | K | The temperature. | Finite and above 0; inside the range of each species. |
+
+- **Result:** The rate constant, in logarithmic form. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.ArrheniusRate(1000.0, 0, 500, 1000)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+606.531 <nil>
+```
+
+- **Method:** It uses the Arrhenius formula in logarithmic form.
+
+### `ReverseRateConstant`
+
+- **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
+- **Call:** `ReverseRateConstant(kf, lnKc)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kf` | `T` | depends on the reaction | The forward rate constant. | Finite and above 0. |
+  | `lnKc` | `T` | none | The natural logarithm of Kc. | Finite. |
+
+- **Result:** The reverse rate constant. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.ReverseRateConstant(100.0, 2)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+13.5335 <nil>
+```
+
+- **Method:** It divides the forward rate constant by the equilibrium constant.
+
+### `RateOfProgress`
+
+- **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+- **Call:** `RateOfProgress(kf, kr, conc, nu)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kf` | `T` | depends on the reaction | The forward rate constant. | Finite and 0 or more. |
+  | `kr` | `T` | none | See the call. | Finite. |
+  | `conc` | `[]T` | mol/m3 | The concentration of each species. | 0 or more. |
+  | `nu` | `[]T` | none | The signed coefficient of each species. | Same length as `conc`. |
+
+- **Result:** The net rate. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the lists differ in length, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.RateOfProgress(2.0, 0.5, []float64{1, 3}, []float64{-1, 1})
+fmt.Println(v, err)
+```
+
+Output:
+
+```text
+0.5 <nil>
+```
+
+- **Method:** It uses the law of mass action for the forward and the reverse step.
+
+### `DefaultOptions`
+
+- **In plain words:** Gives the default solver settings: a tolerance of the square root of the machine epsilon and 200 iterations.
+
+- **Call:** `DefaultOptions()` returns `Options[T]`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | (none) | | | | |
+
+- **Result:** The settings: `Tol` and `MaxIter`. The Go type is `Options[T]`.
+- **Errors:** None. The function returns no error.
+- **Example:**
+
+```go
+opt := combustion.DefaultOptions[float64]()
+fmt.Printf("%.6g %d\n", opt.Tol, opt.MaxIter)
+```
+
+Output:
+
+```text
+1.49012e-08 200
+```
+
+- **Method:** It reads the machine epsilon of the number type.
+
+## Types
+
+- `Thermo`: the interface of species data. `Nasa7` and `Nasa9` implement it.
+- `Nasa7`, `Nasa9`: NASA 7-term and 9-term species data, made by `NewNasa7` and `NewNasa9`.
+- `System`, `NewSystem`: species and element data for the equilibrium solvers.
+- `Options`, `DefaultOptions`: solver settings. `Options.Validate` checks them.
+- `Equilibrium`, `Rocket`: result types.
 
 ## Errors
 
-Each function returns an error. Test the sentinel with `errors.Is`. Read the details with `errors.As`.
+Each function that can fail returns an `error`. Test the kind with `errors.Is` and a sentinel. Read the details with `errors.As` and the type.
 
-| Sentinel | Type |
-| --- | --- |
-| `ErrInvalidInput` | `InvalidInputError` |
-| `ErrOutOfRange` | `OutOfRangeError` |
-| `ErrNoSolution` | `NoSolutionError` |
-| `ErrNoConvergence` | `NoConvergenceError` |
-| `ErrSingular` | `SingularError` |
+| Sentinel | Type | Fields | Text |
+| --- | --- | --- | --- |
+| `ErrInvalidInput` | `*InvalidInputError` | `Name`, `Reason` | `invalid input <name>: <reason>` |
+| `ErrOutOfRange` | `*OutOfRangeError` | `Name` | `<name> is outside the temperature range of the species data` |
+| `ErrNoSolution` | `*NoSolutionError` | `Reason` | `no solution: <reason>` |
+| `ErrNoConvergence` | `*NoConvergenceError` | `Iterations` | `no convergence after <n> iterations` |
+| `ErrSingular` | `*SingularError` | none | `the linear system is singular` |
+
+- Use `errors.Is(err, combustion.ErrSingular)` to test the kind.
+- Use `errors.As(err, &target)` with a pointer to the type, for example `var singular *combustion.SingularError`, to read the fields.
+
+## Number types
+
+- Each function is generic. `T` is `float32` or `float64`. Go infers `T` from the arguments. A bare constant such as `200.0` becomes `float64`.
+- All arguments of one call use the same `T`.
+- A `float32` call gives the same sections and the same limits. The result has `float32` precision.
+- Go computes the `float32` math in `float64` and rounds the result. A `float32` result can differ from a `float64` result in the last digits.
+- Counts, such as `n` in `SolveDense`, and `MaxIter` are integers.
 
 ## Accuracy
 
-The Go functions take the steps of the Rust code. The `math` functions of Go are not the libm algorithms, and Go computes the `float32` ones in `float64`. A Go result can differ from the Rust result in the last bits. The results are not bit-identical to the Rust results. The Go tests hold every result within the tolerance of each fixture row, with the same bounds as the Rust tests.
+The Go functions take the steps of the Rust code. The `math` functions of Go are not the libm algorithms, and Go computes the `float32` ones in `float64`. A Go result can differ from the Rust result in the last bits. The results are not bit-identical to the Rust results. The Go tests compare every result with the reference values of a test table. Each result is within the tolerance of its row, with the same bounds as the Rust tests.
 
-## Versions
+## Release notes
 
-Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. A v0 version makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+Newest first. Only the changes that a Go user can see are here.
 
-## Documentation
+- Unreleased: the Go package is in the repository. It has a tag `go/v0.1.1` ready, but it is not released. `go get` does not work yet. Build it from a checkout.
+- The first Go version, 0.1.1, has every public function of the Rust crate: `SolveDense`, the mixture, reaction, flame, equilibrium and rocket functions, and the types `Thermo`, `Nasa7`, `Nasa9`, `System`, `Options`, `Equilibrium`, `Rocket` and the five error types.
 
-- https://pkg.go.dev/ricemath.com/combustion
-- https://github.com/ricemath/ricemath-combustion/blob/HEAD/docs/go.md
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) and in [go/CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/go/CHANGELOG.md).
 
-## License
+## Help
 
-MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
+
+## Technical notes
+
+- The package is a port of the Rust crate of the same repository. It is in `go/`. The layers are: errors (`errors.go`), species data (`nasa7.go`, `nasa9.go`, `thermo.go`), the linear solver (`linalg.go`), mixture, reaction, flame and equilibrium code, and the rocket code.
+- A product that feeds a sum is written `T(x*y) + z`. The conversion stops every architecture from fusing the product into an FMA.
+- The Go tests replay the cases of `tests/fixtures/cases.tsv`, `tests/fixtures/cases_f32.tsv` and `tests/fixtures/species.tsv`. The test `TestDocsPageExamples` keeps each example of this page equal to the checked examples in `go/docs_examples_test.go`.
+- `tools/gate.sh` runs `gofumpt -l`, `goimports -l`, `go vet`, `staticcheck`, `golangci-lint`, `go test -race` and cross builds.
+- More notes: [docs/go.md](https://github.com/ricemath/ricemath-combustion/blob/main/docs/go.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

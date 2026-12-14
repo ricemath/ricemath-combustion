@@ -51,7 +51,7 @@ if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     ok( $archive, 'distribution tarball can be read' );
     my @files = $archive->list_files;
-    for my $path (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+    for my $path (qw(examples/example.pl t/20-docs.t t/21-dist.t t/22-page-examples.t)) {
         ok( scalar( grep {m{ /\Q$path\E\z }xms} @files ), "tarball includes $path" );
     }
 }
