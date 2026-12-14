@@ -21,8 +21,8 @@ die "RICEMATH_COMBUSTION_RESULTS is not set\n" if !defined $path || $path eq '';
 # Given an unset variable, a fresh invocation must report its name and fail.
 {
     local $ENV{RICEMATH_COMBUSTION_RESULTS} = undef;
-    my $script = 'open STDERR, q{>&}, STDOUT or die; do shift; die $@ if $@;';
-    open my $child, '-|', $EXECUTABLE_NAME, '-Iperl/lib', "-I$Bin/lib", '-e', $script,
+    my $script = 'open STDERR, q{>&}, STDOUT or die; exec $^X, @ARGV or die;';
+    open my $child, '-|', $EXECUTABLE_NAME, '-e', $script, '-Iperl/lib', "-I$Bin/lib",
         "$Bin/10-replay.t";
     my @messages = <$child>;
     my $closed   = close $child;
