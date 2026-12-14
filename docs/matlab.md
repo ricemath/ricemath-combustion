@@ -88,13 +88,11 @@ The caller gives the species data. The library holds none. A `thermo` is a struc
 
 The MATLAB and Octave package has only `version` today. The other functions of the library have no MATLAB or Octave call yet. The next line names them.
 
-Not in this language: none. Every function of the library is bound.
-
 ### `area_ratio_from_mach`
 
 **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
 
-- **Call:** `[result, err] = ricemath.combustion.area_ratio_from_mach(gamma, mach)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.area_ratio_from_mach(gamma, mach)`, or `[result, err] = ricemath.combustion.area_ratio_from_mach(gamma, mach)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `mach`, above 0.
 
@@ -108,7 +106,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how fast a reaction goes at a given temperature.
 
-- **Call:** `[result, err] = ricemath.combustion.arrhenius_rate(a, b, ea_r, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.arrhenius_rate(a, b, ea_r, t)`, or `[result, err] = ricemath.combustion.arrhenius_rate(a, b, ea_r, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `a`, the rate factor, above 0. `b`, the temperature exponent. `ea_r`, the activation energy divided by R in K. `t`, the temperature in K, above 0.
 
@@ -122,7 +120,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
 
-- **Call:** `[result, err] = ricemath.combustion.characteristic_velocity(gamma, r_specific, t_c)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.characteristic_velocity(gamma, r_specific, t_c)`, or `[result, err] = ricemath.combustion.characteristic_velocity(gamma, r_specific, t_c)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0.
 
@@ -136,7 +134,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
 
-- **Call:** `[result, err] = ricemath.combustion.cj_detonation(gamma, q_rt)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.cj_detonation(gamma, q_rt)`, or `[result, err] = ricemath.combustion.cj_detonation(gamma, q_rt)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit.
 
@@ -152,7 +150,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
 
-- **Call:** `[result, err] = ricemath.combustion.element_totals(formula, n, b_len)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.element_totals(formula, n, b_len)`, or `[result, err] = ricemath.combustion.element_totals(formula, n, b_len)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals.
 
@@ -166,7 +164,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
 
-- **Call:** `[result, err] = ricemath.combustion.equilibrium_hp(system, h_r, p_ratio, options, n)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.equilibrium_hp(system, h_r, p_ratio, options, n)`, or `[result, err] = ricemath.combustion.equilibrium_hp(system, h_r, p_ratio, options, n)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
 
@@ -180,7 +178,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
 
-- **Call:** `[result, err] = ricemath.combustion.equilibrium_sp(system, s_r, p_ratio, options, n)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.equilibrium_sp(system, s_r, p_ratio, options, n)`, or `[result, err] = ricemath.combustion.equilibrium_sp(system, s_r, p_ratio, options, n)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
 
@@ -194,7 +192,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
 
-- **Call:** `[result, err] = ricemath.combustion.equilibrium_tp(system, t, p_ratio, options, n)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.equilibrium_tp(system, t, p_ratio, options, n)`, or `[result, err] = ricemath.combustion.equilibrium_tp(system, t, p_ratio, options, n)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list.
 
@@ -208,7 +206,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
 
-- **Call:** `[result, err] = ricemath.combustion.equilibrium_work_len(elements, species)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.equilibrium_work_len(elements, species)`, or `[result, err] = ricemath.combustion.equilibrium_work_len(elements, species)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `elements`, the number of elements. `species`, the number of species.
 
@@ -222,7 +220,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
 
-- **Call:** `[result, err] = ricemath.combustion.equivalence_ratio(valence, fuel, oxidizer, ratio)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.equivalence_ratio(valence, fuel, oxidizer, ratio)`, or `[result, err] = ricemath.combustion.equivalence_ratio(valence, fuel, oxidizer, ratio)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
 
@@ -236,7 +234,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how fast the gas leaves the nozzle.
 
-- **Call:** `[result, err] = ricemath.combustion.exhaust_velocity(gamma, r_specific, t_c, pe_pc)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.exhaust_velocity(gamma, r_specific, t_c, pe_pc)`, or `[result, err] = ricemath.combustion.exhaust_velocity(gamma, r_specific, t_c, pe_pc)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1.
 
@@ -250,7 +248,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
 
-- **Call:** `[result, err] = ricemath.combustion.explosion_pressure_ratio(reactants, t_reactants, products, t_products)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.explosion_pressure_ratio(reactants, t_reactants, products, t_products)`, or `[result, err] = ricemath.combustion.explosion_pressure_ratio(reactants, t_reactants, products, t_products)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
 
@@ -264,7 +262,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
 
-- **Call:** `[result, err] = ricemath.combustion.flame_temperature_hp(thermo, reactants, t_reactants, products)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.flame_temperature_hp(thermo, reactants, t_reactants, products)`, or `[result, err] = ricemath.combustion.flame_temperature_hp(thermo, reactants, t_reactants, products)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range.
 
@@ -278,7 +276,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
 
-- **Call:** `[result, err] = ricemath.combustion.flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r)`, or `[result, err] = ricemath.combustion.flame_temperature_hp_loss(thermo, reactants, t_reactants, products, heat_loss_r)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat.
 
@@ -292,7 +290,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
 
-- **Call:** `[result, err] = ricemath.combustion.flame_temperature_uv(thermo, reactants, t_reactants, products)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.flame_temperature_uv(thermo, reactants, t_reactants, products)`, or `[result, err] = ricemath.combustion.flame_temperature_uv(thermo, reactants, t_reactants, products)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range.
 
@@ -306,7 +304,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
 
-- **Call:** `[result, err] = ricemath.combustion.frozen_gamma(thermo, n, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.frozen_gamma(thermo, n, t)`, or `[result, err] = ricemath.combustion.frozen_gamma(thermo, n, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range.
 
@@ -320,7 +318,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
 
-- **Call:** `[result, err] = ricemath.combustion.frozen_sound_speed(thermo, n, molar_mass, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.frozen_sound_speed(thermo, n, molar_mass, t)`, or `[result, err] = ricemath.combustion.frozen_sound_speed(thermo, n, molar_mass, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K.
 
@@ -334,7 +332,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
 
-- **Call:** `[result, err] = ricemath.combustion.mach_from_area_ratio(gamma, area_ratio, supersonic)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mach_from_area_ratio(gamma, area_ratio, supersonic)`, or `[result, err] = ricemath.combustion.mach_from_area_ratio(gamma, area_ratio, supersonic)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
 
@@ -348,7 +346,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
 
-- **Call:** `[result, err] = ricemath.combustion.mach_from_shock_pressure_ratio(gamma, p2_p1)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mach_from_shock_pressure_ratio(gamma, p2_p1)`, or `[result, err] = ricemath.combustion.mach_from_shock_pressure_ratio(gamma, p2_p1)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1.
 
@@ -364,7 +362,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
 
-- **Call:** `[result, err] = ricemath.combustion.mixture_cp_r(thermo, n, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mixture_cp_r(thermo, n, t)`, or `[result, err] = ricemath.combustion.mixture_cp_r(thermo, n, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles of each species (0 or more, total above 0). `t`, the temperature in K, above 0 and inside the range of each species.
 
@@ -378,7 +376,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
 
-- **Call:** `[result, err] = ricemath.combustion.mixture_h_r(thermo, n, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mixture_h_r(thermo, n, t)`, or `[result, err] = ricemath.combustion.mixture_h_r(thermo, n, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
 
@@ -392,7 +390,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
 
-- **Call:** `[result, err] = ricemath.combustion.mixture_s_r(thermo, n, t, p_ratio)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mixture_s_r(thermo, n, t, p_ratio)`, or `[result, err] = ricemath.combustion.mixture_s_r(thermo, n, t, p_ratio)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K. `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit.
 
@@ -406,7 +404,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
 
-- **Call:** `[result, err] = ricemath.combustion.mixture_u_r(thermo, n, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.mixture_u_r(thermo, n, t)`, or `[result, err] = ricemath.combustion.mixture_u_r(thermo, n, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
 
@@ -420,7 +418,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
 
-- **Call:** `[result, err] = ricemath.combustion.normal_shock(gamma, mach)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.normal_shock(gamma, mach)`, or `[result, err] = ricemath.combustion.normal_shock(gamma, mach)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1.
 
@@ -434,7 +432,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
 
-- **Call:** `[result, err] = ricemath.combustion.preheat_temperature_hp(thermo, reactants, products, t_flame)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.preheat_temperature_hp(thermo, reactants, products, t_flame)`, or `[result, err] = ricemath.combustion.preheat_temperature_hp(thermo, reactants, products, t_flame)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_flame`, the wanted flame temperature in K, inside every species range.
 
@@ -448,7 +446,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
 
-- **Call:** `[result, err] = ricemath.combustion.pressure_ratio_from_mach(gamma, mach)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.pressure_ratio_from_mach(gamma, mach)`, or `[result, err] = ricemath.combustion.pressure_ratio_from_mach(gamma, mach)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `mach`, above 0.
 
@@ -462,7 +460,7 @@ Not in this language: none. Every function of the library is bound.
 
 **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
 
-- **Call:** `[result, err] = ricemath.combustion.rate_of_progress(kf, kr, conc, nu)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.rate_of_progress(kf, kr, conc, nu)`, or `[result, err] = ricemath.combustion.rate_of_progress(kf, kr, conc, nu)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `kf` and `kr`, the forward and reverse rate constants. `conc`, the concentrations (0 or more). `nu`, the signed coefficients, one for each concentration.
 
@@ -483,7 +481,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
 
-- **Call:** `[result, err] = ricemath.combustion.reaction_cp_r(thermo, nu, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reaction_cp_r(thermo, nu, t)`, or `[result, err] = ricemath.combustion.reaction_cp_r(thermo, nu, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K.
 
@@ -497,7 +495,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
 
-- **Call:** `[result, err] = ricemath.combustion.reaction_h_r(thermo, nu, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reaction_h_r(thermo, nu, t)`, or `[result, err] = ricemath.combustion.reaction_h_r(thermo, nu, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `nu`, the coefficient of each species (negative for reactants, positive for products). `t`, the temperature in K, inside the range of every species.
 
@@ -511,7 +509,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
-- **Call:** `[result, err] = ricemath.combustion.reaction_ln_kc(thermo, nu, t, p_ref)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reaction_ln_kc(thermo, nu, t, p_ref)`, or `[result, err] = ricemath.combustion.reaction_ln_kc(thermo, nu, t, p_ref)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. `p_ref`, the reference pressure in Pa, above 0.
 
@@ -525,7 +523,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
 
-- **Call:** `[result, err] = ricemath.combustion.reaction_ln_kp(thermo, nu, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reaction_ln_kp(thermo, nu, t)`, or `[result, err] = ricemath.combustion.reaction_ln_kp(thermo, nu, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `nu`, the coefficient of each species (negative for reactants). `t`, the temperature in K, inside the range of every species.
 
@@ -541,7 +539,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
 
-- **Call:** `[result, err] = ricemath.combustion.reaction_s_r(thermo, nu, t)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reaction_s_r(thermo, nu, t)`, or `[result, err] = ricemath.combustion.reaction_s_r(thermo, nu, t)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K.
 
@@ -555,7 +553,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
 
-- **Call:** `[result, err] = ricemath.combustion.reverse_rate_constant(kf, ln_kc)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.reverse_rate_constant(kf, ln_kc)`, or `[result, err] = ricemath.combustion.reverse_rate_constant(kf, ln_kc)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant.
 
@@ -569,7 +567,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
 
-- **Call:** `[result, err] = ricemath.combustion.rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)`, or `[result, err] = ricemath.combustion.rocket_frozen(thermo, n, molar_mass, t_c, pc_pe)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles in the chamber. `molar_mass` in kg/mol. `t_c`, the chamber temperature in K. `pc_pe`, the chamber pressure divided by the exit pressure, above 1.
 
@@ -583,7 +581,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
 
-- **Call:** `[result, err] = ricemath.combustion.rocket_shifting(system, molar_mass, h_r, pc_ratio, pc_pe, options, n)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.rocket_shifting(system, molar_mass, h_r, pc_ratio, pc_pe, options, n)`, or `[result, err] = ricemath.combustion.rocket_shifting(system, molar_mass, h_r, pc_ratio, pc_pe, options, n)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`.
 
@@ -599,7 +597,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
 
-- **Call:** `[result, err] = ricemath.combustion.solve_dense(n, a, b)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.solve_dense(n, a, b)`, or `[result, err] = ricemath.combustion.solve_dense(n, a, b)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers.
 
@@ -615,7 +613,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
 
-- **Call:** `[result, err] = ricemath.combustion.stoichiometric_ratio(valence, fuel, oxidizer)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.stoichiometric_ratio(valence, fuel, oxidizer)`, or `[result, err] = ricemath.combustion.stoichiometric_ratio(valence, fuel, oxidizer)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
 
@@ -629,7 +627,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
 
-- **Call:** `[result, err] = ricemath.combustion.temperature_from_enthalpy(thermo, n, h_r)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.temperature_from_enthalpy(thermo, n, h_r)`, or `[result, err] = ricemath.combustion.temperature_from_enthalpy(thermo, n, h_r)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range.
 
@@ -643,7 +641,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
 
-- **Call:** `[result, err] = ricemath.combustion.temperature_from_entropy(thermo, n, s_r, p_ratio)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.temperature_from_entropy(thermo, n, s_r, p_ratio)`, or `[result, err] = ricemath.combustion.temperature_from_entropy(thermo, n, s_r, p_ratio)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit.
 
@@ -659,7 +657,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
 
-- **Call:** `[result, err] = ricemath.combustion.thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)`. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+- **Call:** `ricemath.combustion.thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)`, or `[result, err] = ricemath.combustion.thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
 
 **Inputs:** `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1.
 

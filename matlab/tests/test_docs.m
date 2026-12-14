@@ -28,7 +28,7 @@ function test_docs()
         assert_lines(evalc(pairs{idx}{1}), pairs{idx}{2});
     end
     [status, names] = system("python3 -I tools/matlab/gen_mex.py --list");
-    assert(status, 0);
+    assert(status == 0);
     names = strsplit(strtrim(names), "\n");
     for idx = 1:numel(names)
         assert(~isempty(strfind(document, ["`ricemath.combustion." names{idx} "("])));
