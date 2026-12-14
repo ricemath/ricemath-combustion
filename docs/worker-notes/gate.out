@@ -2625,3 +2625,17 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 41 file(s) 
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_combustion_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 33 column 5
+
+replayed 813 of 2196 lines, 0 differences, 28 functions skipped
+missing public records: element_totals, equilibrium_hp, equilibrium_sp, equilibrium_tp, equivalence_ratio, explosion_pressure_ratio, flame_temperature_hp, flame_temperature_hp_loss, flame_temperature_uv, frozen_gamma, frozen_sound_speed, mixture_cp_r, mixture_h_r, mixture_s_r, mixture_u_r, preheat_temperature_hp, rate_of_progress, reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r, rocket_frozen, rocket_shifting, solve_dense, stoichiometric_ratio, temperature_from_enthalpy, temperature_from_entropy
