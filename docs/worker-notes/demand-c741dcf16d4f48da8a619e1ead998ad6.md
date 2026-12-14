@@ -11,3 +11,4 @@ The full gate has passed prerequisite checks, lint checks, and the completed Rus
 Rust workspace tests and doctests passed; the gate is now checking no_std mode. Standalone packaging and metadata were verified separately; waiting for the gate to reach Perl.
 The no_std suite and its doctests passed. The gate continues with documentation and cross-platform checks; no new task-related failures have appeared.
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Retrying the unchanged gate with XDG_CACHE_HOME in a writable temporary directory; Rust, documentation, and microcontroller checks passed.
+The gate retry uses a temporary staticcheck cache. Also checking the standalone tarball directly with RICEMATH_COMBUSTION_LIB pointing to the release library, to verify the acceptance case independently.
