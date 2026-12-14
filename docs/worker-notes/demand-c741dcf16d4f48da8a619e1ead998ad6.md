@@ -13,3 +13,4 @@ The no_std suite and its doctests passed. The gate continues with documentation 
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Retrying the unchanged gate with XDG_CACHE_HOME in a writable temporary directory; Rust, documentation, and microcontroller checks passed.
 The gate retry uses a temporary staticcheck cache. Also checking the standalone tarball directly with RICEMATH_COMBUSTION_LIB pointing to the release library, to verify the acceptance case independently.
 The native-library standalone tarball acceptance case passed: 8 test files, 35 assertions, with clean checkout-only skips and live smoke calls. The gate retry is still passing through cached Rust checks.
+The gate retry continues through no_std validation without failures. Both standalone CPAN environments have passed; source changes remain limited to Perl formatting and standalone test behavior.
