@@ -5,7 +5,10 @@ package body Ricemath_Combustion_Roots is
    function Sign (V : Real) return Integer
    is (if V > 0.0 then 1 elsif V < 0.0 then -1 else 0);
    function Root
-     (Evaluate : Evaluation; A, B : Real; Value : out Real) return Status
+     (Evaluate :
+        not null access function (T : Real; V : out Real) return Status;
+      A, B     : Real;
+      Value    : out Real) return Status
    is
       Left          : Real := A;
       Right         : Real := B;
@@ -80,7 +83,10 @@ package body Ricemath_Combustion_Roots is
       return (Success, 0, 0, "", "");
    end Root;
    function Temperature_Root
-     (Evaluate : Evaluation; Lo, Hi : Real; Value : out Real) return Status
+     (Evaluate :
+        not null access function (T : Real; V : out Real) return Status;
+      Lo, Hi   : Real;
+      Value    : out Real) return Status
    is
       Good                     : Real := (Lo + Hi) * 0.5;
       Fg, Ft, Edge, Bad, Trial : Real;
