@@ -979,10 +979,19 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
@@ -1019,10 +1028,19 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
@@ -1407,8 +1425,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 r, err := combustion.RocketFrozen(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 2500, 50)
 fmt.Printf("%.6g %.6g %.6g %v\n", r.TExit, r.VelocityExit, r.AreaRatio, err)
@@ -1445,14 +1469,26 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
-hR, _ := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+hR, err := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+if err != nil {
+	panic(err)
+}
 r, err := combustion.RocketShifting(sys, []float64{0.002, 0.004}, hR, 1, 50, opt, n, work)
 fmt.Printf("%.6g %.6g %.6g %v\n", r.TChamber, r.VelocityExit, r.AreaRatio, err)
 ```
