@@ -4,6 +4,7 @@ with Ricemath_Combustion_Equilibrium_TP;
 with Ricemath_Combustion_Equilibrium_HS;
 
 package body Ricemath_Combustion_Rocket_Shifting is
+   use type Iteration_Count;
    package F is new Ricemath_Combustion_Floats (Real);
    --  The mixture package needs a Cp function; H_RT stands in and is unused.
    package M is new
@@ -40,16 +41,31 @@ package body Ricemath_Combustion_Rocket_Shifting is
          end if;
       end;
       while Hi - Lo > F.Sqrt (F.Epsilon) * Hi loop
-         declare
-            Keep_Low : constant Boolean := F1 >= F2;
-            Point    : constant Real :=
-              (if Keep_Low
-               then Lo + G * (X2 - Lo)
-               else X1 + (Hi - X1) * 0.0);
-            pragma Unreferenced (Point);
-         begin
-            null;
-         end;
+         if F1 >= F2 then
+            Hi := X2;
+            X2 := X1;
+            F2 := F1;
+            X1 := Lo + G * (Hi - Lo);
+            declare
+               S : constant Status := Flux (X1, F1);
+            begin
+               if S.Kind /= Success then
+                  return S;
+               end if;
+            end;
+         else
+            Lo := X1;
+            X1 := X2;
+            F1 := F2;
+            X2 := Hi - G * (Hi - Lo);
+            declare
+               S : constant Status := Flux (X2, F2);
+            begin
+               if S.Kind /= Success then
+                  return S;
+               end if;
+            end;
+         end if;
       end loop;
       Value := (Lo + Hi) / 2.0;
       return Ok;
@@ -105,33 +121,29 @@ package body Ricemath_Combustion_Rocket_Shifting is
       N, Work              : in out Real_Array;
       Result               : out Rocket) return Status
    is
-      Error                         : Status :=
-        Check (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
-      Chamber                       : Equilibrium;
-      Hc, Sc                        : Real;
-      Mass                          : Real := 0.0;
-      Gas                           : constant Real := Gas_Constant;
-      Pt, Pe                        : Real;
+      Gas     : constant Real := Gas_Constant;
+      Chamber : Equilibrium := (0.0, 0.0, 0);
+      Hc, Sc  : Real := 0.0;
+      Mass    : Real := 0.0;
+      Pt, Pe  : Real := 0.0;
       function State (P : Real; T, U, Total : out Real) return Status;
       function State (P : Real; T, U, Total : out Real) return Status is
-         Step : Equilibrium;
-         H    : Real;
-         S    : Status :=
+         Step : Equilibrium := (0.0, 0.0, 0);
+         H    : Real := 0.0;
+         S    : constant Status :=
            HS.Equilibrium_SP
              (System, Sc, Pc_Ratio * P, Options, N, Work, Step);
+         Last : constant Status :=
+           (if S.Kind = Success
+            then M.Mixture_H_R (System.Species.all, N, Step.T, H)
+            else S);
       begin
-         T := 0.0;
-         U := 0.0;
-         Total := 0.0;
-         if S.Kind = Success then
-            S := M.Mixture_H_R (System.Species.all, N, Step.T, H);
-         end if;
-         if S.Kind = Success then
-            T := Step.T;
-            U := F.Sqrt (2.0 * Gas * (Hc - H) / Mass);
-            Total := Step.N_Total;
-         end if;
-         return S;
+         T := Step.T;
+         U := (if Last.Kind = Success
+               then F.Sqrt (2.0 * Gas * (Hc - H) / Mass)
+               else 0.0);
+         Total := Step.N_Total;
+         return Last;
       end State;
       function Flux (P : Real; V : out Real) return Status;
       function Flux (P : Real; V : out Real) return Status is
@@ -141,43 +153,62 @@ package body Ricemath_Combustion_Rocket_Shifting is
          V := (if S.Kind = Success then P / (Total * T) * U else 0.0);
          return S;
       end Flux;
-      Tt, Ut, Nt, Te, Ue, Ne, Cstar : Real;
+      --  Chamber state: HP equilibrium, then its enthalpy and entropy.
+      function Start return Status;
+      function Start return Status is
+         S1 : constant Status :=
+           HS.Equilibrium_HP
+             (System, H_R, Pc_Ratio, Options, N, Work, Chamber);
+         S2 : constant Status :=
+           (if S1.Kind = Success
+            then M.Mixture_H_R (System.Species.all, N, Chamber.T, Hc)
+            else S1);
+      begin
+         return
+           (if S2.Kind = Success
+            then
+              M.Mixture_S_R (System.Species.all, N, Chamber.T, Pc_Ratio, Sc)
+            else S2);
+      end Start;
+      Tt, Ut, Nt, Te, Ue, Ne, Cstar : Real := 0.0;
+      Valid   : constant Status :=
+        Check (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
    begin
       Result := (others => 0.0);
-      if Error.Kind /= Success then
-         return Error;
+      if Valid.Kind /= Success then
+         return Valid;
       end if;
-      Error :=
-        HS.Equilibrium_HP (System, H_R, Pc_Ratio, Options, N, Work, Chamber);
-      if Error.Kind = Success then
-         Error := M.Mixture_H_R (System.Species.all, N, Chamber.T, Hc);
-      end if;
-      if Error.Kind = Success then
-         Error :=
-           M.Mixture_S_R (System.Species.all, N, Chamber.T, Pc_Ratio, Sc);
-      end if;
-      if Error.Kind /= Success then
-         return Error;
-      end if;
+      declare
+         Chamber_Error : constant Status := Start;
+      begin
+         if Chamber_Error.Kind /= Success then
+            return Chamber_Error;
+         end if;
+      end;
       for J in N'Range loop
          Mass := Mass + N (J) * Molar_Mass (Molar_Mass'First + J - N'First);
       end loop;
-      Error := Max_Flux (Flux'Access, Pt);
-      if Error.Kind /= Success then
-         return Error;
-      end if;
+      declare
+         Throat : constant Status := Max_Flux (Flux'Access, Pt);
+      begin
+         if Throat.Kind /= Success then
+            return Throat;
+         end if;
+      end;
       Pe := 1.0 / Pc_Pe;
       if Pe >= Pt then
          return
            Invalid ("pc_pe", "the exit pressure must be below the throat");
       end if;
-      Error := State (Pt, Tt, Ut, Nt);
-      if Error.Kind = Success then
-         Error := State (Pe, Te, Ue, Ne);
-      end if;
-      if Error.Kind /= Success then
-         return Error;
-      end if;
+      declare
+         Throat : constant Status := State (Pt, Tt, Ut, Nt);
+         Exit_S : constant Status :=
+           (if Throat.Kind = Success then State (Pe, Te, Ue, Ne) else Throat);
+      begin
+         if Exit_S.Kind /= Success then
+            return Exit_S;
+         end if;
+      end;
       Cstar := Nt * Gas * Tt / (Pt * Mass * Ut);
       Result :=
         (T_Chamber     => Chamber.T,
