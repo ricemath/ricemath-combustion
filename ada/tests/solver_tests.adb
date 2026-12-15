@@ -38,15 +38,14 @@ package body Solver_Tests is
            (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
       begin
          Value :=
-           A (6)
-           / T
-           + A (1) * (1.0 - F.Ln (T))
-           - A (7)
-           + T
-             * (-A (2) / 2.0
-                + T
-                  * (-A (3) / 6.0
-                     + T * (-A (4) / 12.0 + T * (-A (5) / 20.0))));
+           A (1)
+           * (1.0 - F.Ln (T))
+           - T
+             * (A (2)
+                / 2.0
+                + T * (A (3) / 6.0 + T * (A (4) / 12.0 + T * (A (5) / 20.0))))
+           + A (6) / T
+           - A (7);
          return (Success, 0, 0, "", "");
       end Gibbs;
       package E is new
@@ -56,6 +55,9 @@ package body Solver_Tests is
          Parts  : constant Fields := Split (Text, ',');
          Values : Real_Array (0 .. Natural (Parts.Length) - 1);
       begin
+         if Text = "" then
+            return Real_Array'(1 .. 0 => 0.0);
+         end if;
          for I in Values'Range loop
             Values (I) := Real (Number (Parts.Element (I + 1)));
          end loop;
@@ -188,7 +190,10 @@ package body Solver_Tests is
             else
                return
                  Observe
-                   (Error, N (Names.Find_Index (Index (3 .. Index'Last)) - 1));
+                   (Error,
+                    N
+                      (Names.Find_Index (Index (Index'First + 2 .. Index'Last))
+                       - 1));
             end if;
          end;
       end TP_Row;
@@ -216,7 +221,10 @@ package body Solver_Tests is
                  Observe
                    (S,
                     (if S.Kind = Success
-                     then B (Natural'Value (Index (3 .. Index'Last)))
+                     then
+                       B
+                         (Natural'Value
+                            (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
          end if;
