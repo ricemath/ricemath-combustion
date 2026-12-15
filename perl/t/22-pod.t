@@ -73,9 +73,11 @@ SKIP: {
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $code or croak "Cannot write: $ERRNO";
     close $fh or croak "Cannot close: $ERRNO";
-    my $output = qx{"$EXECUTABLE_NAME" "-I$lib" "$script" 2>&1};
+    open my $run, q{-|}, $EXECUTABLE_NAME, "-I$lib", $script or croak "Cannot run: $ERRNO";
+    my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+    close $run;
     is( $CHILD_ERROR, 0, 'the SYNOPSIS exits 0' );
-    like( $output, qr/\S/xms, 'the SYNOPSIS prints output' );
+    like( $output // q{}, qr/\S/xms, 'the SYNOPSIS prints output' );
 }
 
 # Given the dist, when Changes is read, then it names the current version.
@@ -83,4 +85,6 @@ my $changes = slurp( File::Spec->catfile( $root, 'Changes' ) );
 my ($version) = $text =~ /^our[ ]+[\$]VERSION[ ]*=[ ]*'v?([^']+)'/xms;
 like( $changes, qr/\Qv$version\E|\Q$version\E/xms, 'Changes mentions the version' );
 
-done_testing;
+done_testing();
+
+1;
