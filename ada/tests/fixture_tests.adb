@@ -96,10 +96,12 @@ package body Fixture_Tests is
                   (Success, 0, 0, "", ""));
             elsif Want = "Singular" then
                return (Singular, 0, 0, 0.0, (Singular, 0, 0, "", ""));
-            elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:"
+            elsif Want'Length > 13
+              and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
             then
                declare
-                  Name : constant String := Want (14 .. Want'Last);
+                  Name : constant String :=
+                    Want (Want'First + 13 .. Want'Last);
                begin
                   return
                     (Invalid_Input,
