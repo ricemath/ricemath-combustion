@@ -16,7 +16,7 @@ package body Solver_Tests is
    generic
       type Real is digits <>;
       File_Name : String;
-      Names     : String;
+      Names : String;
    package Checks is
       procedure Run;
    end Checks;
@@ -413,11 +413,13 @@ package body Solver_Tests is
          if Fn = "cj_detonation" then
             declare
                State : Real_Array (0 .. 3);
-               S : constant Status :=
-                 FL.CJ_Detonation (Num (Row, "gamma"), Num (Row, "q_rt"), State);
-               I : constant Natural :=
+               S     : constant Status :=
+                 FL.CJ_Detonation
+                   (Num (Row, "gamma"), Num (Row, "q_rt"), State);
+               I     : constant Natural :=
                  Split ("m,p,rho,t", ',').Find_Index
-                   (Field (Table, Row, "index")) - 1;
+                   (Field (Table, Row, "index"))
+                 - 1;
             begin
                return Observe (S, State (I));
             end;
@@ -443,35 +445,50 @@ package body Solver_Tests is
             Sp      : aliased Thermo_Array := [0 .. Count - 1 => null];
             function Get (Key : String) return Real_Array
             is (List (Input (Row, Key)));
-            S       : Status;
          begin
             for J in Objects'Range loop
                Objects (J) := Load (Sn.Element (J + 1));
                Sp (J) := Objects (J)'Unchecked_Access;
             end loop;
-            S :=
-              (if Fn = "mixture_u_r"
-               then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
-               elsif Fn = "flame_temperature_hp"
-               then
-                 FL.Flame_Temperature_HP
-                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
-                    Get ("products"), V)
-               elsif Fn = "flame_temperature_uv"
-               then
-                 FL.Flame_Temperature_UV
-                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
-                    Get ("products"), V)
-               elsif Fn = "flame_temperature_hp_loss"
-               then
-                 FL.Flame_Temperature_HP_Loss
-                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
-                    Get ("products"), Num (Row, "heat_loss_r"), V)
-               else
-                 FL.Preheat_Temperature_HP
-                   (Sp, Get ("reactants"), Get ("products"),
-                    Num (Row, "t_flame"), V));
-            return Observe (S, V);
+            declare
+               S : constant Status :=
+                 (if Fn = "mixture_u_r"
+                  then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+                  elsif Fn = "flame_temperature_hp"
+                  then
+                    FL.Flame_Temperature_HP
+                      (Sp,
+                       Get ("reactants"),
+                       Num (Row, "t_reactants"),
+                       Get ("products"),
+                       V)
+                  elsif Fn = "flame_temperature_uv"
+                  then
+                    FL.Flame_Temperature_UV
+                      (Sp,
+                       Get ("reactants"),
+                       Num (Row, "t_reactants"),
+                       Get ("products"),
+                       V)
+                  elsif Fn = "flame_temperature_hp_loss"
+                  then
+                    FL.Flame_Temperature_HP_Loss
+                      (Sp,
+                       Get ("reactants"),
+                       Num (Row, "t_reactants"),
+                       Get ("products"),
+                       Num (Row, "heat_loss_r"),
+                       V)
+                  else
+                    FL.Preheat_Temperature_HP
+                      (Sp,
+                       Get ("reactants"),
+                       Get ("products"),
+                       Num (Row, "t_flame"),
+                       V));
+            begin
+               return Observe (S, V);
+            end;
          end;
       end Flame_Row;
       procedure Flame_Boundaries;
@@ -492,26 +509,46 @@ package body Solver_Tests is
             Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
          end Bad;
       begin
-         Bad (FL.Flame_Temperature_HP_Loss (Sp, None, Nan, None, Nan, V),
-              Invalid_Input, "reactants");
-         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, Nan, None, Nan, V),
-              Invalid_Input, "t_reactants");
-         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, None, Nan, V),
-              Invalid_Input, "products");
-         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, Nan, V),
-              Invalid_Input, "heat_loss_r");
-         Bad (FL.Flame_Temperature_HP (Sp, R, 100.0, P, V),
-              Out_Of_Range, "t_reactants");
-         Bad (FL.Preheat_Temperature_HP (Sp, None, None, Nan, V),
-              Invalid_Input, "reactants");
-         Bad (FL.Preheat_Temperature_HP (Sp, R, None, Nan, V),
-              Invalid_Input, "products");
-         Bad (FL.Preheat_Temperature_HP (Sp, R, P, Nan, V),
-              Invalid_Input, "t_flame");
-         Bad (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V),
-              Invalid_Input, "t_reactants");
-         Bad (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
-              Invalid_Input, "products");
+         Bad
+           (FL.Flame_Temperature_HP_Loss (Sp, None, Nan, None, Nan, V),
+            Invalid_Input,
+            "reactants");
+         Bad
+           (FL.Flame_Temperature_HP_Loss (Sp, R, Nan, None, Nan, V),
+            Invalid_Input,
+            "t_reactants");
+         Bad
+           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, None, Nan, V),
+            Invalid_Input,
+            "products");
+         Bad
+           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, Nan, V),
+            Invalid_Input,
+            "heat_loss_r");
+         Bad
+           (FL.Flame_Temperature_HP (Sp, R, 100.0, P, V),
+            Out_Of_Range,
+            "t_reactants");
+         Bad
+           (FL.Preheat_Temperature_HP (Sp, None, None, Nan, V),
+            Invalid_Input,
+            "reactants");
+         Bad
+           (FL.Preheat_Temperature_HP (Sp, R, None, Nan, V),
+            Invalid_Input,
+            "products");
+         Bad
+           (FL.Preheat_Temperature_HP (Sp, R, P, Nan, V),
+            Invalid_Input,
+            "t_flame");
+         Bad
+           (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V),
+            Invalid_Input,
+            "t_reactants");
+         Bad
+           (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
+            Invalid_Input,
+            "products");
          Assert
            (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
             = No_Solution,
@@ -523,8 +560,7 @@ package body Solver_Tests is
                "preheat endpoint");
          end loop;
          Assert
-           (FL.Flame_Temperature_HP (Sp, R, 300.0, P, V).Kind = Success,
-            "hp");
+           (FL.Flame_Temperature_HP (Sp, R, 300.0, P, V).Kind = Success, "hp");
          Assert
            (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, -100.0, Hot).Kind
             = Success
@@ -566,10 +602,14 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
-         elsif Fn in "mixture_u_r" | "flame_temperature_hp"
-           | "flame_temperature_uv" | "flame_temperature_hp_loss"
-           | "preheat_temperature_hp" | "explosion_pressure_ratio"
-           | "cj_detonation"
+         elsif Fn
+               in "mixture_u_r"
+                | "flame_temperature_hp"
+                | "flame_temperature_uv"
+                | "flame_temperature_hp_loss"
+                | "preheat_temperature_hp"
+                | "explosion_pressure_ratio"
+                | "cj_detonation"
          then
             return Flame_Row (Row);
          end if;
@@ -674,11 +714,32 @@ package body Solver_Tests is
          end loop;
       end Run;
    end Checks;
-   package Single is new Checks (Float, "tests/fixtures/cases_f32.tsv");
-   package Double is new Checks (Long_Float, "tests/fixtures/cases.tsv");
+   Core_Names : constant String :=
+     "solve_dense,equilibrium_work_len,equilibrium_tp,equilibrium_hp,"
+     & "equilibrium_sp,mixture_cp_r,mixture_h_r,mixture_s_r,"
+     & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
+     & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio";
+   Loss_Names : constant String :=
+     "flame_temperature_hp_loss,preheat_temperature_hp";
+   package Single is new
+     Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
+   package Double is new
+     Checks (Long_Float, "tests/fixtures/cases.tsv", Core_Names);
+   package Loss_Single is new
+     Checks (Float, "tests/data/flameloss_f32.tsv", Loss_Names);
+   package Loss_Double is new
+     Checks (Long_Float, "tests/data/flameloss.tsv", Loss_Names);
+   package CJ_Single is new
+     Checks (Float, "tests/data/cjdetonation_f32.tsv", "cj_detonation");
+   package CJ_Double is new
+     Checks (Long_Float, "tests/data/cjdetonation.tsv", "cj_detonation");
    procedure Run is
    begin
       Double.Run;
       Single.Run;
+      Loss_Double.Run;
+      Loss_Single.Run;
+      CJ_Double.Run;
+      CJ_Single.Run;
    end Run;
 end Solver_Tests;
