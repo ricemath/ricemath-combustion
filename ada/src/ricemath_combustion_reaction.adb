@@ -10,25 +10,20 @@ package body Ricemath_Combustion_Reaction is
    is (if F.Is_Finite (V) and then V > 0.0
        then Ok
        else R.Invalid (Name, "must be finite and greater than 0"));
-
    function Finite (Name : String; V : Real) return Status
    is (if F.Is_Finite (V) then Ok else R.Invalid (Name, "must be finite"));
-
    function Nonnegative (Name : String; V : Real) return Status
    is (if F.Is_Finite (V) and then V >= 0.0
        then Ok
        else R.Invalid (Name, "must be finite and nonnegative"));
-
    function Check_Vector (Name : String; V : Real_Array) return Status
    is (if (for all X of V => F.Is_Finite (X))
        then Ok
        else R.Invalid (Name, "each value must be finite"));
-
    function Check_Nu (Count : Natural; Nu : Real_Array) return Status
    is (if Nu'Length /= Count
        then R.Invalid ("nu", "must have one value per species")
        else Check_Vector ("nu", Nu));
-
    function Element_Totals
      (Formula : Real_Array; N : Real_Array; B : out Real_Array) return Status
    is
@@ -150,7 +145,6 @@ package body Ricemath_Combustion_Reaction is
       Value := T * Value;
       return S;
    end Reaction_H_R;
-
    function Reaction_Ln_Kp
      (Sp : Thermo_Array; Nu : Real_Array; T : Real; Value : out Real)
       return Status
@@ -160,17 +154,14 @@ package body Ricemath_Combustion_Reaction is
       Value := -Value;
       return S;
    end Reaction_Ln_Kp;
-
    function Reaction_S_R
      (Sp : Thermo_Array; Nu : Real_Array; T : Real; Value : out Real)
       return Status
    is (Sum_Nu (Sp, Nu, T, Entropy, Value));
-
    function Reaction_Cp_R
      (Sp : Thermo_Array; Nu : Real_Array; T : Real; Value : out Real)
       return Status
    is (Sum_Nu (Sp, Nu, T, Heat_Capacity, Value));
-
    function Reaction_Ln_Kc
      (Sp       : Thermo_Array;
       Nu       : Real_Array;
@@ -179,7 +170,7 @@ package body Ricemath_Combustion_Reaction is
    is
       S  : Status := Check_Nu (Sp'Length, Nu);
       Kp : Real;
-      Dn : Real := 0.0;
+      Dn : constant Real := [for V of Nu => V]'Reduce ("+", 0.0);
    begin
       Value := 0.0;
       if S.Kind = Success then
@@ -191,9 +182,6 @@ package body Ricemath_Combustion_Reaction is
       if S.Kind /= Success then
          return S;
       end if;
-      for V of Nu loop
-         Dn := Dn + V;
-      end loop;
       Value := Kp - Dn * F.Ln (Data.Gas_Constant * T / P_Ref);
       return Ok;
    end Reaction_Ln_Kc;
