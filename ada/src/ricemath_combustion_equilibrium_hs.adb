@@ -60,6 +60,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
       end if;
       return (Success, 0, 0, "", "");
    end Check;
+   procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array);
    procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array)
    is
       Offset : constant Natural := (Elements + 1) * (Elements + 2);
@@ -83,56 +84,57 @@ package body Ricemath_Combustion_Equilibrium_HS is
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
    is
-      function Retry return Status is
-         Error : constant Status :=
-           E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
-      begin
-         if R.Numerical (Error) then
-            N := [others => 0.0];
-            return E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
-         end if;
-         return Error;
-      end Retry;
-      function Restore (Restored : out Equilibrium) return Status is
+      Restored : Equilibrium;
+      function Restore return Status;
+      function Restore return Status is
       begin
          Recover (S.B'Length, N, W);
          return E.Equilibrium_TP (S, Last_T, P, Relaxed, N, W, Restored);
       end Restore;
-      Initial  : constant Status := Retry;
-      function Relax return Status is
-         Restored : Equilibrium;
-         Error    : constant Status := Restore (Restored);
-      begin
-         if Error.Kind /= Success then
-            return Error;
-         end if;
-         declare
-            Last : constant Status :=
-              E.Equilibrium_TP (S, T, P, Relaxed, N, W, Result);
-         begin
-            if Last.Kind = Success then
-               Result.Iterations :=
-                 Add (Result.Iterations, Restored.Iterations);
-            end if;
-            return Last;
-         end;
-      end Relax;
-      Error    : constant Status :=
-        (if Last_T /= 0.0 and then Initial.Kind = No_Convergence
-         then Relax
-         else Initial);
-      Restored : Equilibrium;
    begin
-      if Last_T /= 0.0 and then R.Numerical (Error) then
+      for Cold in Boolean loop
          declare
-            Last : constant Status := Restore (Restored);
+            Error : constant Status :=
+              E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
          begin
-            if Last.Kind /= Success then
-               return Last;
+            if not R.Numerical (Error) then
+               return Error;
+            elsif not Cold then
+               N := [others => 0.0];
+            elsif Last_T = 0.0 then
+               return Error;
+            else
+               declare
+                  Back : constant Status := Restore;
+               begin
+                  if Back.Kind /= Success then
+                     return Back;
+                  elsif Error.Kind = Singular then
+                     return Error;
+                  end if;
+               end;
+               declare
+                  Last : constant Status :=
+                    E.Equilibrium_TP (S, T, P, Relaxed, N, W, Result);
+               begin
+                  if Last.Kind = Success then
+                     Result.Iterations :=
+                       Add (Result.Iterations, Restored.Iterations);
+                  elsif R.Numerical (Last) then
+                     declare
+                        Back : constant Status := Restore;
+                     begin
+                        if Back.Kind /= Success then
+                           return Back;
+                        end if;
+                     end;
+                  end if;
+                  return Last;
+               end;
             end if;
          end;
-      end if;
-      return Error;
+      end loop;
+      return (Success, 0, 0, "", "");
    end At_T;
    function Solve
      (S         : Data.System;
@@ -155,6 +157,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
       Internal, Relaxed : Options;
       Iterations        : Iteration_Count := 0;
       Last_T            : Real := 0.0;
+      function Evaluate (Temp : Real; V : out Real) return Status;
       function Evaluate (Temp : Real; V : out Real) return Status is
          State : Equilibrium;
          Error : constant Status :=
