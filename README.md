@@ -74,7 +74,7 @@ See `docs/benchmarks.md` for measured timings and the command to repeat them.
 use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
 ```
 
-Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). The Go, C, Perl, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
+Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go, C, Perl, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
 
 ## Quick start
 
