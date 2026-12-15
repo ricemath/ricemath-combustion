@@ -1,3 +1,4 @@
+with Fixture_Tests;
 with Interfaces;
 with Ada.Text_IO;
 with Ada.Command_Line;
@@ -92,6 +93,7 @@ package body Combustion_Tests is
    end Numeric_Types;
 
    package Caller is new AUnit.Test_Caller (Fixture);
+   package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -102,6 +104,12 @@ package body Combustion_Tests is
       Result.Add_Test (Caller.Create ("Rust error texts", Error_Texts'Access));
       Result.Add_Test
         (Caller.Create ("both real types", Numeric_Types'Access));
+      Result.Add_Test (Fixture_Caller.Create
+        ("fixture reader", Fixture_Tests.Reader'Access));
+      Result.Add_Test (Fixture_Caller.Create
+        ("float helpers", Fixture_Tests.Helpers'Access));
+      Result.Add_Test (Fixture_Caller.Create
+        ("tolerance replay", Fixture_Tests.Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
