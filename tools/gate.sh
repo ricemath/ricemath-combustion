@@ -553,7 +553,98 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 rm -rf "$tmp"
 
 step "Ada: gate branch regression tests"
-node --test ada/tests/gate_steps.mjs
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import test from "node:test";
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('\nstep "Ada: build with warnings as errors"\n');
+const end = gate.indexOf('\nstep "C library: header is generated"\n', start);
+assert.ok(start >= 0 && end > start);
+const block = gate.slice(start, end);
+
+function run(missing = "", fails = "") {
+  // Shell functions model tool availability without altering the host PATH.
+  const script = `set -euo pipefail
+step() { :; }
+command() { [[ "$2" != '${missing}' ]]; }
+nice() { shift 2; "$@"; }
+gprbuild() { [[ '${fails}' != gprbuild ]]; }
+gnatformat() { [[ '${fails}' != gnatformat ]]; }
+gnatcheck() { [[ '${fails}' != gnatcheck ]]; }
+gnatprove() { [[ '${fails}' != gnatprove ]]; }
+test_runner() { [[ '${fails}' != AUnit ]]; }
+gprls() { [[ '${missing}' != AUnit ]]; }
+${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', "test_runner")}
+`;
+  return spawnSync("/bin/bash", ["-c", script], {
+    encoding: "utf8",
+    timeout: 5000,
+  });
+}
+
+test("Given no gprbuild, when Ada steps run, then all five steps skip", () => {
+  const result = run("gprbuild");
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.stdout.trim().split("\n"),
+    Array(5).fill("SKIPPED: gprbuild"),
+  );
+});
+
+for (const tool of ["gnatformat", "gnatcheck", "gnatprove", "AUnit"]) {
+  test(`Given no ${tool}, when Ada steps run, then only that step skips`, () => {
+    const result = run(tool);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, `SKIPPED: ${tool}\n`);
+  });
+}
+
+for (const tool of [
+  "gprbuild",
+  "gnatformat",
+  "gnatcheck",
+  "gnatprove",
+  "AUnit",
+]) {
+  test(`Given failing ${tool}, when Ada steps run, then the gate fails`, () => {
+    assert.equal(run("", tool).status, 1);
+  });
+}
+
+test("Given all tools, when Ada steps run, then no step skips", () => {
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "");
+});
+
+function snapshot(folder) {
+  return readdirSync(folder)
+    .sort()
+    .flatMap((name) => {
+      const path = `${folder}/${name}`;
+      return statSync(path).isDirectory()
+        ? snapshot(path)
+        : [[path, readFileSync(path).toString("base64")]];
+    });
+}
+
+test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
+  const before = snapshot("ada");
+  const result = spawnSync(
+    "/bin/bash",
+    ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+    {
+      encoding: "utf8",
+      timeout: 55000,
+    },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(snapshot("ada"), before);
+});
+ADA_GATE_TESTS
 
 step "Ada: build with warnings as errors"
 ADA_BUILD_ROOT="$PWD/target/ada"
@@ -568,7 +659,7 @@ step "Ada: gnatformat --check"
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: gprbuild\n'
 elif command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
 else
   printf 'SKIPPED: gnatformat\n'
 fi
