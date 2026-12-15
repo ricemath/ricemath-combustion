@@ -48,7 +48,7 @@ mod quick_start_error {
         match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
             Ok(_) => println!("species made"),
             Err(Error::InvalidInput { name, .. }) => {
-                println!("bad input: {name}")
+                println!("bad input: {name}");
             }
             Err(other) => return Err(other),
         }
