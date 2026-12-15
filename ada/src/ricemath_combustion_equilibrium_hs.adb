@@ -13,15 +13,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
      Ricemath_Combustion_Equilibrium_TP (Real, Data, T_Range, G_RT);
    function Add (A, B : Iteration_Count) return Iteration_Count
    is (if A > Iteration_Count'Last - B then Iteration_Count'Last else A + B);
-   procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array);
-   procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array)
-   is
-      Offset : constant Natural := (Elements + 1) * (Elements + 2);
-   begin
-      for J in N'Range loop
-         N (J) := F.Exp (W (W'First + Offset + J - N'First));
-      end loop;
-   end Recover;
    function At_T
      (S                : Data.System;
       T, P             : Real;
@@ -37,59 +28,66 @@ package body Ricemath_Combustion_Equilibrium_HS is
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
    is
-      function Retry return Status;
-      function Retry return Status is
-         Error : constant Status :=
-           E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
-      begin
-         if R.Numerical (Error) then
-            N := [others => 0.0];
-            return E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
-         end if;
-         return Error;
-      end Retry;
-      function Restore (Restored : out Equilibrium) return Status;
-      function Restore (Restored : out Equilibrium) return Status is
-      begin
-         Recover (S.B'Length, N, W);
-         return E.Equilibrium_TP (S, Last_T, P, Relaxed, N, W, Restored);
-      end Restore;
-      Initial  : constant Status := Retry;
-      function Relax return Status;
-      function Relax return Status is
-         Restored : Equilibrium;
-         Error    : constant Status := Restore (Restored);
-      begin
-         if Error.Kind /= Success then
-            return Error;
-         end if;
-         declare
-            Last : constant Status :=
-              E.Equilibrium_TP (S, T, P, Relaxed, N, W, Result);
-         begin
-            if Last.Kind = Success then
-               Result.Iterations :=
-                 Add (Result.Iterations, Restored.Iterations);
-            end if;
-            return Last;
-         end;
-      end Relax;
-      Error    : constant Status :=
-        (if Last_T /= 0.0 and then Initial.Kind = No_Convergence
-         then Relax
-         else Initial);
-      Restored : Equilibrium;
+      --  Try warm, cold, restored, relaxed, then restore before failure.
+      Stage                                  : Natural := 0;
+      Failed                                 : Status_Kind := Singular;
+      Failed_Iterations, Restored_Iterations : Iteration_Count := 0;
+      Offset                                 : constant Natural :=
+        (S.B'Length + 1) * (S.B'Length + 2);
    begin
-      if Last_T /= 0.0 and then R.Numerical (Error) then
+      loop
+         if Stage = 1 then
+            N := [others => 0.0];
+         elsif Stage in 2 | 4 then
+            for J in N'Range loop
+               N (J) := F.Exp (W (W'First + Offset + J - N'First));
+            end loop;
+         end if;
          declare
-            Last : constant Status := Restore (Restored);
+            Error : constant Status :=
+              E.Equilibrium_TP
+                (S,
+                 (if Stage in 2 | 4 then Last_T else T),
+                 P,
+                 (if Stage < 2 then Primary else Relaxed),
+                 N,
+                 W,
+                 Result);
          begin
-            if Last.Kind /= Success then
-               return Last;
+            if Error.Kind = Success then
+               case Stage is
+                  when 2      =>
+                     Restored_Iterations := Result.Iterations;
+                     Stage := 3;
+
+                  when 4      =>
+                     return
+                       (if Failed = Singular
+                        then (Singular, 0, 0, "", "")
+                        else
+                          (No_Convergence, 0, 0, "", "", Failed_Iterations));
+
+                  when others =>
+                     Result.Iterations :=
+                       Add (Result.Iterations, Restored_Iterations);
+                     return Error;
+               end case;
+            elsif not R.Numerical (Error) or else Stage in 2 | 4 then
+               return Error;
+            elsif Stage = 0 then
+               Stage := 1;
+            elsif Last_T = 0.0 then
+               return Error;
+            else
+               Failed := Error.Kind;
+               if Error.Kind = No_Convergence then
+                  Failed_Iterations := Error.Iterations;
+               end if;
+               Stage :=
+                 (if Stage = 1 and Failed = No_Convergence then 2 else 4);
             end if;
          end;
-      end if;
-      return Error;
+      end loop;
    end At_T;
    function Solve
      (S         : Data.System;
