@@ -29,7 +29,7 @@ package body Ricemath_Combustion_Reaction is
    is
       Bad : constant Boolean :=
         (for some V of N => not F.Is_Finite (V) or else V < 0.0);
-      S   : Status := Ok;
+      S   : constant Status := Check_Vector ("formula", Formula);
    begin
       B := [others => 0.0];
       if B'Length = 0 then
@@ -38,7 +38,6 @@ package body Ricemath_Combustion_Reaction is
       if Bad or else N'Length * B'Length /= Formula'Length then
          return R.Invalid ("n", "invalid moles or formula dimensions");
       end if;
-      S := Check_Vector ("formula", Formula);
       if S.Kind /= Success then
          return S;
       end if;
@@ -57,7 +56,6 @@ package body Ricemath_Combustion_Reaction is
    is
       Vf : Real := 0.0;
       Vo : Real := 0.0;
-      S  : Status := Ok;
    begin
       Value := 0.0;
       if Fuel'Length /= Valence'Length then
@@ -65,16 +63,19 @@ package body Ricemath_Combustion_Reaction is
       elsif Oxidizer'Length /= Valence'Length then
          return R.Invalid ("oxidizer", "must have one value per element");
       end if;
-      S := Check_Vector ("valence", Valence);
-      if S.Kind = Success then
-         S := Check_Vector ("fuel", Fuel);
-      end if;
-      if S.Kind = Success then
-         S := Check_Vector ("oxidizer", Oxidizer);
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      for Step in 1 .. 3 loop
+         declare
+            S : constant Status :=
+              (case Step is
+                 when 1 => Check_Vector ("valence", Valence),
+                 when 2 => Check_Vector ("fuel", Fuel),
+                 when others => Check_Vector ("oxidizer", Oxidizer));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+      end loop;
       for I in 0 .. Valence'Length - 1 loop
          Vf := Vf + Valence (Valence'First + I) * Fuel (Fuel'First + I);
          Vo :=
@@ -93,17 +94,17 @@ package body Ricemath_Combustion_Reaction is
       return Status
    is
       Stoich : Real;
-      S      : Status :=
-        Stoichiometric_Ratio (Valence, Fuel, Oxidizer, Stoich);
+      S : constant Status := Stoichiometric_Ratio (Valence, Fuel, Oxidizer, Stoich);
+      P : constant Status := Positive ("ratio", Ratio);
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Positive ("ratio", Ratio);
+      if S.Kind /= Success then
+         return S;
+      elsif P.Kind /= Success then
+         return P;
       end if;
-      if S.Kind = Success then
-         Value := Stoich / Ratio;
-      end if;
-      return S;
+      Value := Stoich / Ratio;
+      return Ok;
    end Equivalence_Ratio;
 
    type Property is (Enthalpy, Gibbs, Entropy, Heat_Capacity);
@@ -120,7 +121,7 @@ package body Ricemath_Combustion_Reaction is
       P     : Property;
       Total : out Real) return Status
    is
-      S : Status := Check_Nu (Sp'Length, Nu);
+      S : constant Status := Check_Nu (Sp'Length, Nu);
       V : Real;
    begin
       Total := 0.0;
@@ -128,22 +129,24 @@ package body Ricemath_Combustion_Reaction is
          return S;
       end if;
       for I in 0 .. Sp'Length - 1 loop
-         case P is
+         declare
+            Error : constant Status := (case P is
             when Enthalpy      =>
-               S := H_RT (Sp (Sp'First + I).all, T, V);
+               H_RT (Sp (Sp'First + I).all, T, V),
 
             when Gibbs         =>
-               S := G_RT (Sp (Sp'First + I).all, T, V);
+               G_RT (Sp (Sp'First + I).all, T, V),
 
             when Entropy       =>
-               S := S_R (Sp (Sp'First + I).all, T, V);
+               S_R (Sp (Sp'First + I).all, T, V),
 
             when Heat_Capacity =>
-               S := Cp_R (Sp (Sp'First + I).all, T, V);
-         end case;
-         if S.Kind /= Success then
-            return S;
+               Cp_R (Sp (Sp'First + I).all, T, V));
+         begin
+         if Error.Kind /= Success then
+            return Error;
          end if;
+         end;
          Total := Total + Nu (Nu'First + I) * V;
       end loop;
       return Ok;
@@ -179,20 +182,23 @@ package body Ricemath_Combustion_Reaction is
      (Sp : Thermo_Array; Nu : Real_Array; T, P_Ref : Real; Value : out Real)
       return Status
    is
-      S  : Status := Check_Nu (Sp'Length, Nu);
       Kp : Real;
       Dn : constant Real := [for V of Nu => V]'Reduce ("+", 0.0);
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Positive ("p_ref", P_Ref);
-      end if;
-      if S.Kind = Success then
-         S := Reaction_Ln_Kp (Sp, Nu, T, Kp);
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      for Step in 1 .. 3 loop
+         declare
+            S : constant Status :=
+              (case Step is
+                 when 1 => Check_Nu (Sp'Length, Nu),
+                 when 2 => Positive ("p_ref", P_Ref),
+                 when others => Reaction_Ln_Kp (Sp, Nu, T, Kp));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+      end loop;
       Value := Kp - Dn * F.Ln (Data.Gas_Constant * T / P_Ref);
       return Ok;
    end Reaction_Ln_Kc;
@@ -200,21 +206,22 @@ package body Ricemath_Combustion_Reaction is
    function Arrhenius_Rate
      (A, B, Ea_R, T : Real; Value : out Real) return Status
    is
-      S : Status := Positive ("a", A);
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Finite ("b", B);
-      end if;
-      if S.Kind = Success then
-         S := Finite ("ea_r", Ea_R);
-      end if;
-      if S.Kind = Success then
-         S := Positive ("t", T);
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      for Step in 1 .. 4 loop
+         declare
+            S : constant Status :=
+              (case Step is
+                 when 1 => Positive ("a", A),
+                 when 2 => Finite ("b", B),
+                 when 3 => Finite ("ea_r", Ea_R),
+                 when others => Positive ("t", T));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+      end loop;
       Value := F.Exp (F.Ln (A) + B * F.Ln (T) - Ea_R / T);
       return Finite ("result", Value);
    end Arrhenius_Rate;
@@ -222,14 +229,14 @@ package body Ricemath_Combustion_Reaction is
    function Reverse_Rate_Constant
      (Kf, Ln_Kc : Real; Value : out Real) return Status
    is
-      S : Status := Nonnegative ("kf", Kf);
+      S : constant Status := Nonnegative ("kf", Kf);
+      C : constant Status := Finite ("ln_kc", Ln_Kc);
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Finite ("ln_kc", Ln_Kc);
-      end if;
       if S.Kind /= Success then
          return S;
+      elsif C.Kind /= Success then
+         return C;
       end if;
       Value := Kf * F.Exp (-Ln_Kc);
       return Finite ("result", Value);
@@ -238,26 +245,27 @@ package body Ricemath_Combustion_Reaction is
    function Rate_Of_Progress
      (Kf, Kr : Real; Conc, Nu : Real_Array; Value : out Real) return Status
    is
-      S        : Status := Nonnegative ("kf", Kf);
       Forward  : Real := Kf;
       Backward : Real := Kr;
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Nonnegative ("kr", Kr);
-      end if;
-      if S.Kind = Success and then Conc'Length /= Nu'Length then
-         S := R.Invalid ("conc", "must match nu length");
-      end if;
-      if S.Kind = Success then
-         S :=
-           (if (for some C of Conc => not F.Is_Finite (C) or else C < 0.0)
-            then R.Invalid ("conc", "must be finite and nonnegative")
-            else Check_Nu (Nu'Length, Nu));
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      for Step in 1 .. 5 loop
+         declare
+            S : constant Status :=
+              (case Step is
+                 when 1 => Nonnegative ("kf", Kf),
+                 when 2 => Nonnegative ("kr", Kr),
+                 when 3 => (if Conc'Length /= Nu'Length then
+                   R.Invalid ("conc", "must match nu length") else Ok),
+                 when 4 => (if (for some C of Conc => not F.Is_Finite (C) or else C < 0.0)
+                   then R.Invalid ("conc", "must be finite and nonnegative") else Ok),
+                 when others => Check_Nu (Nu'Length, Nu));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+      end loop;
       for I in 0 .. Nu'Length - 1 loop
          declare
             C : constant Real := Conc (Conc'First + I);
