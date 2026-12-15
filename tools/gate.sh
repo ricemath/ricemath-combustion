@@ -635,10 +635,10 @@ step "Ada: gnatprove level 2 silver (SPARK units)"
 ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
 
 step "Ada: AUnit tests (Float and Long_Float)"
+  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: gprbuild\n'
-elif gprls --closure -P aunit >/dev/null 2>&1; then
-  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
 with "aunit";
 with "$PWD/ada/ricemath_combustion.gpr";
 project Tests is

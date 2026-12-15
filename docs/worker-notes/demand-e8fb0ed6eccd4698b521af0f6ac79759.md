@@ -10,3 +10,4 @@ I will run the focused Ada checks and the declared project gate.
 - 2026-12-15T01:18:19Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_combustion.gpr, ada/src/ricemath_combustion.adb, ada/src/ricemath_combustion.ads, ada/tests/combustion_tests.adb, ada/tests/combustion_tests.ads, ada/tests/tests.gpr, docs/worker-notes/demand-e8fb0ed6eccd4698b521af0f6ac79759.md, tools/gate.sh.
 The original focused Ada checks pass; gnatcheck is absent. I will consolidate the test driver and reduce inline regression boilerplate to meet the budgets.
 I reduced the gate regression boilerplate and moved the test-only GPR project into target/ada. The source packages retain separate short subprograms and the dependency-free library project.
+The regression tests pass and SPARK proves 13 checks. I corrected AUnit detection to inspect the generated test project, and the full gate is running.
