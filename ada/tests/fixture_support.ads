@@ -9,7 +9,6 @@ is
    package Text_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
    subtype Fields is Text_Vectors.Vector;
-   use type Text_Vectors.Vector;
    package Row_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, Fields);
    type Fixture_Table is record
@@ -19,8 +18,8 @@ is
    Fixture_Error : exception;
    function Split
      (Text : String; Separator : Character := ASCII.HT) return Fields;
-   function Parse
-     (Text : String; Name : String := "fixture") return Fixture_Table;
+   procedure Add_Line
+     (Table : in out Fixture_Table; Text, Name : String; Line : Positive);
    function Read (Path : String) return Fixture_Table;
    function Field
      (Table : Fixture_Table; Row : Fields; Name : String) return String;
@@ -33,19 +32,16 @@ is
      (Table : Fixture_Table; Row : Fields; Name : String) return String;
    function Matches
      (Table : Fixture_Table;
-      Row   : Fields;
-      Value : Long_Float;
-      Bits  : Positive;
+      Row : Fields; Value : Long_Float; Bits : Positive;
       Error : String := "-") return Boolean;
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;
    type Observation
-     (Kind                       : Ricemath_Combustion.Status_Kind;
-      Name_Length, Reason_Length : Natural)
+     (Kind : Ricemath_Combustion.Status_Kind; Name_Length : Natural)
    is record
       Value : Long_Float;
-      Error : Ricemath_Combustion.Status (Kind, Name_Length, Reason_Length);
+      Name : String (1 .. Name_Length);
    end record;
    procedure Replay
      (Table         : Fixture_Table;
