@@ -7,3 +7,4 @@ AUnit harness fails before the library exists, as required. Added error values a
 Strict AUnit compilation now reaches the numeric tests. Formatting runs without a project to avoid toolchain-specific AUnit search paths. Adding all Ada gate steps and targeted shell-branch regression tests.
 AUnit tests pass for both types. SPARK found possible String length overflow; added exact output-size preconditions. The full gate has been started with the protected regression test unchanged.
 The full gate fails only its protected “only repository-file skips remain” regression (74/75 pass). Its Ada-tool skip policy requires the separate owner-supplied update; no protected file was changed.
+SPARK silver level 2 now proves all 13 checks. Re-running the focused Ada gate tests after the output-size contract fix, including real builds and source-tree cleanliness.
