@@ -6,6 +6,9 @@ project Tests is
    for Source_Dirs use (".");
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/bin";
-   for Main use ("run_tests.adb");
+   for Main use ("combustion_tests.adb");
+   package Builder is
+      for Executable ("combustion_tests.adb") use "run_tests";
+   end Builder;
    package Compiler renames Ricemath_Combustion.Compiler;
 end Tests;

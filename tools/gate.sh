@@ -659,7 +659,7 @@ step "Ada: gnatformat --check"
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: gprbuild\n'
 elif command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 else
   printf 'SKIPPED: gnatformat\n'
 fi
