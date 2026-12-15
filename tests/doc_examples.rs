@@ -38,10 +38,10 @@ mod quick_start_result {
     }
 }
 
+#[rustfmt::skip] // the README copy keeps the block in the match arm
 mod quick_start_error {
     use ricemath_combustion::{Error, Nasa7};
 
-    #[rustfmt::skip] // the README copy keeps this block
     fn main() -> Result<(), Error> {
         let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
         // The middle temperature is below the low temperature.
