@@ -7,7 +7,6 @@ with Ada.Characters.Handling;
 package body Fixture_Support is
    use type Ada.Containers.Count_Type;
    package F is new Ricemath_Combustion_Floats (Long_Float);
-   package D renames Ricemath_Combustion.Double;
    function Split
      (Text : String; Separator : Character := ASCII.HT) return Fields
    is
@@ -96,38 +95,6 @@ package body Fixture_Support is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
-   function Numbers
-     (Text : String; Separator : Character := ',') return D.Real_Array
-   is
-      Values : constant Fields := Split (Text, Separator);
-      Result : D.Real_Array (1 .. Natural (Values.Length));
-   begin
-      if Text = "" or else Text = "-" then
-         return [1 .. 0 => 0.0];
-      end if;
-      for I in Result'Range loop
-         Result (I) := Number (Values.Element (I));
-      end loop;
-      return Result;
-   end Numbers;
-
-   function Input
-     (Table : Fixture_Table; Row : Fields; Name : String) return String
-   is
-      Values : constant Fields := Split (Field (Table, Row, "inputs"), ';');
-   begin
-      for Value of Values loop
-         declare
-            Cut : constant Natural := Ada.Strings.Fixed.Index (Value, "=");
-         begin
-            if Cut > 0 and then Value (Value'First .. Cut - 1) = Name then
-               return Value (Cut + 1 .. Value'Last);
-            end if;
-         end;
-      end loop;
-      raise Fixture_Error with "missing input: " & Name;
-   end Input;
-
    function Matches
      (Table : Fixture_Table;
       Row   : Fields;
@@ -159,41 +126,22 @@ package body Fixture_Support is
       end;
    end Matches;
 
-   function Error_Name (Got : Observation) return String;
-   function Error_Name (Got : Observation) return String is
-      use Ricemath_Combustion;
-   begin
-      return
-        (case Got.Kind is
-           when Success        => "-",
-           when Invalid_Input  => "InvalidInput:" & Got.Name,
-           when Out_Of_Range   => "OutOfRange:" & Got.Name,
-           when No_Solution    => "NoSolution",
-           when No_Convergence => "NoConvergence",
-           when Singular       => "Singular");
-   end Error_Name;
-
    procedure Replay
      (Table         : Fixture_Table;
       Function_Name : String;
       Bits          : Positive;
       Evaluate      :
-        not null access function
-          (Row : Fields; Index : String) return Observation;
-      Report        : out Replay_Report)
+        not null access function (Row : Fields) return Observation)
    is
-      use Ricemath_Combustion;
+      Count : Natural := 0;
    begin
-      Report := (others => 0);
       for Row of Table.Rows loop
          if Field (Table, Row, "function") = Function_Name then
             declare
-               Got : constant Observation :=
-                 Evaluate (Row, Field (Table, Row, "index"));
+               Got : constant Observation := Evaluate (Row);
             begin
-               Report.Rows := Report.Rows + 1;
-               if not Matches (Table, Row, Got.Value, Bits, Error_Name (Got))
-               then
+               Count := Count + 1;
+               if not Matches (Table, Row, Got.Value, Bits, Got.Error) then
                   raise Fixture_Error
                     with
                       Function_Name
@@ -203,15 +151,10 @@ package body Fixture_Support is
                       & Field (Table, Row, "index")
                       & ": replay failed";
                end if;
-               if Got.Kind /= Success then
-                  Report.Error_Rows := Report.Error_Rows + 1;
-               elsif Field (Table, Row, "x") /= "-" then
-                  Report.X_Rows := Report.X_Rows + 1;
-               end if;
             end;
          end if;
       end loop;
-      if Report.Rows = 0 then
+      if Count = 0 then
          raise Fixture_Error with Function_Name & ": no rows";
       end if;
    end Replay;
