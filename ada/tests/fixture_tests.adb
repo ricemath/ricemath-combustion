@@ -5,7 +5,11 @@ with Fixture_Support;
 with Ricemath_Combustion_Floats;
 with Ricemath_Combustion;
 
-package body Fixture_Tests is
+--  Tests exercise floating point values outside SPARK.
+
+package body Fixture_Tests
+  with SPARK_Mode => Off
+is
    use AUnit.Assertions;
    use Fixture_Support;
    procedure Reader (Item : in out Fixture) is
