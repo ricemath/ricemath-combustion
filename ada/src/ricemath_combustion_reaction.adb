@@ -71,9 +71,6 @@ package body Ricemath_Combustion_Reaction is
          return R.Invalid ("oxidizer", "must have one value per element");
       end if;
       S := Check_Vector ("valence", Valence);
-      for Pair of [("fuel", Fuel'Length)] loop
-         null;
-      end loop;
       if S.Kind = Success then
          S := Check_Vector ("fuel", Fuel);
       end if;
@@ -254,12 +251,10 @@ package body Ricemath_Combustion_Reaction is
          S := R.Invalid ("conc", "must match nu length");
       end if;
       if S.Kind = Success then
-         for C of Conc loop
-            if not F.Is_Finite (C) or else C < 0.0 then
-               return R.Invalid ("conc", "must be finite and nonnegative");
-            end if;
-         end loop;
-         S := Check_Nu (Nu'Length, Nu);
+         S :=
+           (if (for some C of Conc => not F.Is_Finite (C) or else C < 0.0)
+            then R.Invalid ("conc", "must be finite and nonnegative")
+            else Check_Nu (Nu'Length, Nu));
       end if;
       if S.Kind /= Success then
          return S;

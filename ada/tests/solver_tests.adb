@@ -543,6 +543,8 @@ package body Solver_Tests is
          Fn    : constant String := Field (Table, Row, "function");
          Index : constant String := Field (Table, Row, "index");
          Names : constant Fields := Split (Input (Row, "species"), ',');
+         Nu    : constant Real_Array :=
+           (if Fn = "element_totals" then [] else List (Input (Row, "nu")));
          Count : constant Natural := Natural (Names.Length);
          type Species_Array is
            array (Natural range <>) of aliased Species_Data;
@@ -574,29 +576,24 @@ package body Solver_Tests is
                   end if;
                end loop;
             end;
-         elsif Fn = "reaction_h_r" then
-            S :=
-              RX.Reaction_H_R
-                (Sp, List (Input (Row, "nu")), Num (Row, "t"), V);
          else
             S :=
-              RX.Reaction_Ln_Kp
-                (Sp, List (Input (Row, "nu")), Num (Row, "t"), V);
+              (if Fn = "reaction_h_r"
+               then RX.Reaction_H_R (Sp, Nu, Num (Row, "t"), V)
+               else RX.Reaction_Ln_Kp (Sp, Nu, Num (Row, "t"), V));
          end if;
          return Observe (S, V);
       end Reaction_Row;
       function Ratio_Row (Row : Fields) return Observation;
       function Ratio_Row (Row : Fields) return Observation is
-         Valence : constant Real_Array := List (Input (Row, "valence"));
-         Fuel    : constant Real_Array := List (Input (Row, "fuel"));
-         Oxid    : constant Real_Array := List (Input (Row, "oxidizer"));
-         V       : Real := 0.0;
-         S       : constant Status :=
+         Val : constant Real_Array := List (Input (Row, "valence"));
+         Fu  : constant Real_Array := List (Input (Row, "fuel"));
+         Ox  : constant Real_Array := List (Input (Row, "oxidizer"));
+         V   : Real := 0.0;
+         S   : constant Status :=
            (if Field (Table, Row, "function") = "equivalence_ratio"
-            then
-              RX.Equivalence_Ratio
-                (Valence, Fuel, Oxid, Num (Row, "ratio"), V)
-            else RX.Stoichiometric_Ratio (Valence, Fuel, Oxid, V));
+            then RX.Equivalence_Ratio (Val, Fu, Ox, Num (Row, "ratio"), V)
+            else RX.Stoichiometric_Ratio (Val, Fu, Ox, V));
       begin
          return Observe (S, V);
       end Ratio_Row;
