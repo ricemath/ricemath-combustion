@@ -18,6 +18,8 @@ generic
         return Ricemath_Combustion.Status;
    --  Native floating point searches are outside SPARK.
 package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
+   use Ricemath_Combustion;
+   use Data;
    --  Root of H(n_eq(t),t)/R - h_r, with TP equilibrium and warm starts.
    --  H_R is in mol K, P_Ratio is dimensionless, result T in K and N in mol.
    --  System must be valid as in System::new. Errors in order: h_r,
@@ -27,8 +29,8 @@ package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
      (System       : Data.System;
       H_R, P_Ratio : Real;
       Options      : Data.Options;
-      N, Work      : in out Data.Real_Array;
-      Result       : out Data.Equilibrium) return Ricemath_Combustion.Status;
+      N, Work      : in out Real_Array;
+      Result       : out Equilibrium) return Status;
    --  Root of S(n_eq(t),t,p)/R - s_r, including ideal mixing.
    --  S_R is in mol, P_Ratio is dimensionless, result T in K and N in mol.
    --  Errors as HP, with s_r in place of h_r. No_Solution at a solvable
@@ -37,6 +39,6 @@ package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
      (System       : Data.System;
       S_R, P_Ratio : Real;
       Options      : Data.Options;
-      N, Work      : in out Data.Real_Array;
-      Result       : out Data.Equilibrium) return Ricemath_Combustion.Status;
+      N, Work      : in out Real_Array;
+      Result       : out Equilibrium) return Status;
 end Ricemath_Combustion_Equilibrium_HS;

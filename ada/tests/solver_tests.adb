@@ -425,8 +425,7 @@ package body Solver_Tests is
                   Ent     : constant Boolean :=
                     Field (Table, Row, "function") = "equilibrium_sp";
                   Target  : constant Real :=
-                    Real
-                      (Number (Input (Row, (if Ent then "s_r" else "h_r"))));
+                    Num (Row, (if Ent then "s_r" else "h_r"));
                   Checked : constant Status :=
                     (if Ent
                      then
