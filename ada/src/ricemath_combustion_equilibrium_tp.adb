@@ -187,6 +187,8 @@ package body Ricemath_Combustion_Equilibrium_TP is
       end loop;
       return Value;
    end Size;
+   function Equilibrium_TP
+     (System     : Data.System;
       T, P_Ratio : Real;
       Options    : Data.Options;
       N, Work    : in out Real_Array;

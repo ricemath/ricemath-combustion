@@ -1,4 +1,3 @@
-with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Combustion;
 with Ricemath_Combustion_Floats;
@@ -6,7 +5,6 @@ with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
 
 package body Solver_Tests is
-   use AUnit.Assertions;
    use Fixture_Support;
    use Ricemath_Combustion;
    generic
@@ -114,11 +112,10 @@ package body Solver_Tests is
          type Species_Array is
            array (Natural range <>) of aliased Species_Data;
          Objects  : Species_Array (0 .. Count - 1);
-         Sp       : aliased Thermo_Array (Objects'Range);
+         Sp       : aliased Thermo_Array := [0 .. Count - 1 => null];
          B        : aliased constant Real_Array := List (Input (Row, "b"));
-         Formula  :
-           aliased Real_Array (0 .. Count * Natural (Elements.Length) - 1) :=
-             [others => 0.0];
+         Formula  : aliased Real_Array :=
+           [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
          N        : Real_Array (Objects'Range) := [others => 0.0];
          Work     :
            Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
@@ -157,7 +154,12 @@ package body Solver_Tests is
             end loop;
             Sp (J) := Objects (J)'Unchecked_Access;
          end loop;
-         --  Rust's row adapter rejects this in System::new, before the TP call.
+         --  System::new rejects bad setup before the Rust TP call.
+         if (for some V of B => not F.Is_Finite (V) or else V < 0.0)
+           or else (for all V of B => V = 0.0)
+         then
+            return Observe ((Invalid_Input, 1, 0, "b", ""), 0.0);
+         end if;
          if Variant = "short_formula" then
             return Observe ((Invalid_Input, 7, 0, "formula", ""), 0.0);
          end if;
