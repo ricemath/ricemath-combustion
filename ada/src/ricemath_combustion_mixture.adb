@@ -8,6 +8,8 @@ package body Ricemath_Combustion_Mixture is
    package E is new
      Ricemath_Combustion_Equilibrium_TP (Real, Data, T_Range, H_RT);
    function Moles
+     (Count : Natural; N : Real_Array; Total : out Real) return Status;
+   function Moles
      (Count : Natural; N : Real_Array; Total : out Real) return Status is
    begin
       Total := 0.0;
@@ -25,6 +27,12 @@ package body Ricemath_Combustion_Mixture is
       end if;
       return (Success, 0, 0, "", "");
    end Moles;
+   function Forward
+     (Thermo : Thermo_Array;
+      N      : Real_Array;
+      T, P   : Real;
+      Kind   : Natural;
+      Value  : out Real) return Status;
    function Forward
      (Thermo : Thermo_Array;
       N      : Real_Array;
@@ -87,11 +95,18 @@ package body Ricemath_Combustion_Mixture is
       N         : Real_Array;
       Target, P : Real;
       Entropy   : Boolean;
+      Value     : out Real) return Status;
+   function Inverse
+     (Thermo    : Thermo_Array;
+      N         : Real_Array;
+      Target, P : Real;
+      Entropy   : Boolean;
       Value     : out Real) return Status
    is
       Total  : Real;
       Error  : constant Status := Moles (Thermo'Length, N, Total);
       Lo, Hi : Real;
+      function Evaluate (T : Real; V : out Real) return Status;
       function Evaluate (T : Real; V : out Real) return Status is
          S : constant Status :=
            (if Entropy

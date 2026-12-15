@@ -57,6 +57,9 @@ package body Ricemath_Combustion_Equilibrium_TP is
    end Check_Inputs;
    function Check
      (S : Data.System; T, P : Real; O : Options; N, W : Real_Array)
+      return Status;
+   function Check
+     (S : Data.System; T, P : Real; O : Options; N, W : Real_Array)
       return Status
    is
       Lo, Hi : Real;
