@@ -16,7 +16,7 @@ generic
      function S_R
        (Species : Data.Thermo'Class; T : Real; V : out Real)
         return Ricemath_Combustion.Status;
-   --  Equilibrium temperature searches use native floating point outside SPARK.
+   --  Native floating point searches are outside SPARK.
 package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
    --  Root of H(n_eq(t),t)/R - h_r, with TP equilibrium and warm starts.
    --  H_R is in mol K, P_Ratio is dimensionless, result T in K and N in mol.
