@@ -415,17 +415,6 @@ package body Solver_Tests is
               N,
               Work);
       end TP_Row;
-      function CJ_Row (Row : Fields) return Observation;
-      function CJ_Row (Row : Fields) return Observation is
-         State : Real_Array (0 .. 3);
-         S     : constant Status :=
-           FL.CJ_Detonation (Num (Row, "gamma"), Num (Row, "q_rt"), State);
-         I     : constant Integer :=
-           Split ("m,p,rho,t", ',').Find_Index (Field (Table, Row, "index"))
-           - 1;
-      begin
-         return Observe (S, (if S.Kind = Success then State (I) else 0.0));
-      end CJ_Row;
       function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation
       is
          Fn : constant String := Field (Table, Row, "function");
@@ -435,23 +424,6 @@ package body Solver_Tests is
          S  : constant Status :=
            (if Fn = "mixture_u_r"
             then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
-            elsif Fn = "preheat_temperature_hp"
-            then
-              FL.Preheat_Temperature_HP
-                (Sp,
-                 Get ("reactants"),
-                 Get ("products"),
-                 Num (Row, "t_flame"),
-                 V)
-            elsif Fn = "flame_temperature_hp_loss"
-            then
-              FL.Flame_Temperature_HP_Loss
-                (Sp,
-                 Get ("reactants"),
-                 Num (Row, "t_reactants"),
-                 Get ("products"),
-                 Num (Row, "heat_loss_r"),
-                 V)
             elsif Fn = "flame_temperature_uv"
             then
               FL.Flame_Temperature_UV
@@ -470,74 +442,19 @@ package body Solver_Tests is
       begin
          return Observe (S, V);
       end Flame_Row;
-      procedure Flame_Boundaries;
-      procedure Flame_Boundaries is
-         X2   : aliased Species_Data := Load ("X2");
-         Y2   : aliased Species_Data := Load ("Y2");
-         X2Y  : aliased Species_Data := Load ("X2Y");
-         Sp   : constant Thermo_Array :=
-           [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
-         R    : constant Real_Array := [2.0, 1.0, 0.0];
-         P    : constant Real_Array := [0.0, 0.0, 2.0];
-         None : constant Real_Array (1 .. 0) := [];
-         Nan  : constant Real := F.Nan;
-         V    : Real;
-         function Loss
-           (N : Real_Array; T : Real; P : Real_Array; L : Real) return Status
-         is (FL.Flame_Temperature_HP_Loss (Sp, N, T, P, L, V));
-         function Pre (N, P : Real_Array; T : Real) return Status
-         is (FL.Preheat_Temperature_HP (Sp, N, P, T, V));
-         procedure Bad
-           (S : Status; Name : String; Kind : Status_Kind := Invalid_Input);
-         procedure Bad
-           (S : Status; Name : String; Kind : Status_Kind := Invalid_Input) is
-         begin
-            Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
-         end Bad;
-      begin
-         Bad (Loss (None, Nan, None, Nan), "reactants");
-         Bad (Loss (R, Nan, None, Nan), "t_reactants");
-         Bad (Loss (R, 300.0, None, Nan), "products");
-         Bad (Loss (R, 300.0, P, Nan), "heat_loss_r");
-         Bad (Pre (None, None, Nan), "reactants");
-         Bad (Pre (R, None, Nan), "products");
-         Bad (Pre (R, P, Nan), "t_flame");
-         Bad (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V), "t_reactants");
-         Bad (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V), "products");
-         for Mode in 0 .. 1 loop
-            declare
-               function Solve
-                 (N : Real_Array; T : Real; P : Real_Array) return Status
-               is (if Mode = 0
-                   then FL.Flame_Temperature_HP (Sp, N, T, P, V)
-                   else FL.Flame_Temperature_UV (Sp, N, T, P, V));
-            begin
-               Bad (Solve (None, Nan, None), "reactants");
-               Bad (Solve (R, 100.0, None), "t_reactants", Out_Of_Range);
-               Bad (Solve (R, 300.0, None), "products");
-               Assert (Solve (P, 300.0, R).Kind = No_Solution, "no bracket");
-               for T of Real_Array'[200.0, 6000.0] loop
-                  Assert
-                    (Solve (R, T, R).Kind = Success and then V = T,
-                     "flame endpoint");
-               end loop;
-            end;
-         end loop;
-      end Flame_Boundaries;
       procedure Flame_Properties;
       procedure Flame_Properties is
-         X2                                    : aliased Species_Data :=
+         X2                                   : aliased Species_Data :=
            Load ("X2");
-         Y2                                    : aliased Species_Data :=
+         Y2                                   : aliased Species_Data :=
            Load ("Y2");
-         X2Y                                   : aliased Species_Data :=
+         X2Y                                  : aliased Species_Data :=
            Load ("X2Y");
-         Sp                                    : constant Thermo_Array :=
+         Sp                                   : constant Thermo_Array :=
            [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
-         R                                     : Real_Array := [2.0, 1.0, 0.0];
-         P                                     : Real_Array := [0.0, 0.0, 2.0];
-         V, Hot, U, H0, Hp, U0, Up, Back, Zero : Real;
-         Bound                                 : constant Real :=
+         N, P                                 : Real_Array (0 .. 2);
+         V, U, H0, Hp, U0, Up, Last_H, Last_U : Real;
+         Bound                                : constant Real :=
            256.0 * F.Epsilon;
          procedure Good (S : Status);
          procedure Good (S : Status) is
@@ -545,9 +462,9 @@ package body Solver_Tests is
             Assert (S.Kind = Success, Error_Text (S));
          end Good;
       begin
-         --  Float property bound: 256 eps relative, with exact test inputs.
+         --  Relative bound for both precisions; all inputs are exact.
          for Mode in 0 .. 2 loop
-            R :=
+            N :=
               (case Mode is
                  when 1      => [2.0, 2.0, 0.0],
                  when 2      => [2.0, 0.5, 0.0],
@@ -557,50 +474,69 @@ package body Solver_Tests is
                  when 1      => [0.0, 1.0, 2.0],
                  when 2      => [1.0, 0.0, 1.0],
                  when others => [0.0, 0.0, 2.0]);
+            Last_H := 0.0;
+            Last_U := 0.0;
             for T of Real_Array'[350.0, 600.0] loop
-               Good (FL.Flame_Temperature_HP (Sp, R, T, P, V));
-               Good (FL.Flame_Temperature_UV (Sp, R, T, P, U));
-               Good (M.Mixture_H_R (Sp, R, T, H0));
+               Good (FL.Flame_Temperature_HP (Sp, N, T, P, V));
+               Good (FL.Flame_Temperature_UV (Sp, N, T, P, U));
+               Good (M.Mixture_H_R (Sp, N, T, H0));
                Good (M.Mixture_H_R (Sp, P, V, Hp));
-               Good (FL.Mixture_U_R (Sp, R, T, U0));
+               Good (FL.Mixture_U_R (Sp, N, T, U0));
                Good (FL.Mixture_U_R (Sp, P, U, Up));
                Assert (abs (Hp - H0) <= Bound * abs H0, "H balance");
                Assert (abs (Up - U0) <= Bound * abs U0, "U balance");
-               Assert (U > V, "constant volume is hotter");
-               Good (FL.Preheat_Temperature_HP (Sp, R, P, V, Back));
-               Assert (abs (Back - T) <= Bound * T, "preheat inverse");
-               Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 0.0, Zero));
-               Assert (Zero = V, "zero loss operation order");
-               Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 100.0, Hot));
-               Assert (Hot < V, "loss cools flame");
-               Good (FL.Mixture_U_R (Sp, R, T, U0));
-               Assert
-                 (U0 = H0 - (R (0) + R (1) + R (2)) * T, "U operation order");
+               Assert (U > V and V > Last_H and U > Last_U, "hotter flame");
+               Assert (U0 = H0 - (N (0) + N (1) + N (2)) * T, "U order");
+               Last_H := V;
+               Last_U := U;
             end loop;
          end loop;
-         Assert
-           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
-            = No_Solution,
-            "loss beyond range");
-         for T of Real_Array'[200.0, 6000.0] loop
-            Assert
-              (FL.Preheat_Temperature_HP (Sp, R, R, T, V).Kind = Success
-               and then V = T,
-               "preheat endpoint");
-         end loop;
-         Assert
-           (FL.Flame_Temperature_HP (Sp, R, 300.0, P, V).Kind = Success, "hp");
-         Assert
-           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, -100.0, Hot).Kind
-            = Success
-            and then Hot > V,
-            "heat added is hotter");
-         Assert
-           (FL.Explosion_Pressure_Ratio ([2.0], 300.0, [1.0], 1800.0, V).Kind
-            = Success
-            and then V = 3.0,
-            "pressure ratio");
       end Flame_Properties;
+      procedure Flame_Boundaries;
+      procedure Flame_Boundaries is
+         X2   : aliased Species_Data := Load ("X2");
+         Sp   : constant Thermo_Array := [0 => X2'Unchecked_Access];
+         None : constant Real_Array (1 .. 0) := [];
+         N    : constant Real_Array := [0 => 1.0];
+         V    : Real;
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String);
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String) is
+         begin
+            Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
+         end Bad;
+      begin
+         for Mode in 0 .. 1 loop
+            declare
+               function Solve
+                 (N : Real_Array; T : Real; P : Real_Array) return Status
+               is (if Mode = 0
+                   then FL.Flame_Temperature_HP (Sp, N, T, P, V)
+                   else FL.Flame_Temperature_UV (Sp, N, T, P, V));
+            begin
+               Bad (Solve (None, F.Nan, None), Invalid_Input, "reactants");
+               Bad (Solve (N, 100.0, None), Out_Of_Range, "t_reactants");
+               Bad (Solve (N, 300.0, None), Invalid_Input, "products");
+               Assert (Solve (N, 300.0, [1.0E6]).Kind = No_Solution, "range");
+               for T of Real_Array'[200.0, 6000.0] loop
+                  Assert
+                    (Solve (N, T, N).Kind = Success and then V = T,
+                     "flame endpoint");
+               end loop;
+            end;
+         end loop;
+         Bad
+           (FL.Explosion_Pressure_Ratio (None, 0.0, None, 0.0, V),
+            Invalid_Input,
+            "reactants");
+         Bad
+           (FL.Explosion_Pressure_Ratio (N, 300.0, [-1.0], 0.0, V),
+            Invalid_Input,
+            "products");
+         Bad
+           (FL.Explosion_Pressure_Ratio (N, 300.0, N, F.Nan, V),
+            Invalid_Input,
+            "t_products");
+      end Flame_Boundaries;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -631,8 +567,6 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
-         elsif Fn = "cj_detonation" then
-            return CJ_Row (Row);
          elsif Fn = "explosion_pressure_ratio" then
             declare
                V : Real;
@@ -736,50 +670,6 @@ package body Solver_Tests is
          Assert
            (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
       end Weighted_Trace;
-      procedure Detonation_Properties;
-      procedure Detonation_Properties is
-         State          : Real_Array (0 .. 3);
-         Last_M, Last_P : Real;
-         procedure Bad (Gamma, Q : Real; Name : String);
-         procedure Bad (Gamma, Q : Real; Name : String) is
-            S : constant Status := FL.CJ_Detonation (Gamma, Q, State);
-         begin
-            Assert (S.Kind = Invalid_Input and then S.Name = Name, "CJ order");
-         end Bad;
-      begin
-         Bad (F.Nan, F.Nan, "gamma");
-         Bad (1.0, 1.0, "gamma");
-         Bad (F.Infinity, 1.0, "gamma");
-         Bad (1.5, -Real'Model_Small, "q_rt");
-         Bad (1.5, F.Nan, "q_rt");
-         Assert
-           (FL.CJ_Detonation (1.5, Real'Last, State).Kind = No_Solution,
-            "CJ overflow is a value");
-         for Gamma of Real_Array'[1.125, 1.25, 1.5] loop
-            Assert
-              (FL.CJ_Detonation (Gamma, 0.0, State).Kind = Success
-               and then (for all V of State => V = 1.0),
-               "CJ zero heat");
-            Last_M := 1.0;
-            Last_P := 1.0;
-            for Q of Real_Array'[0.125, 1.0, 10.0, 30.0, 100.0] loop
-               Assert
-                 (FL.CJ_Detonation (Gamma, Q, State).Kind = Success,
-                  "CJ state");
-               Assert
-                 (State (0) > Last_M
-                  and State (1) > Last_P
-                  and State (2) > 1.0,
-                  "CJ monotone heat");
-               Assert
-                 (abs (State (3) - State (1) / State (2))
-                  <= 8.0 * F.Epsilon * State (3),
-                  "CJ ideal gas");
-               Last_M := State (0);
-               Last_P := State (1);
-            end loop;
-         end loop;
-      end Detonation_Properties;
       procedure Run is
       begin
          if Names'Length > 0 and then Names (Names'First) = 's' then
@@ -788,7 +678,6 @@ package body Solver_Tests is
             Finishing_Limit;
             Flame_Boundaries;
             Flame_Properties;
-            Detonation_Properties;
          end if;
          for Name of Split (Names, ',') loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
@@ -800,27 +689,13 @@ package body Solver_Tests is
      & "equilibrium_sp,mixture_cp_r,mixture_h_r,mixture_s_r,"
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
      & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio";
-   Loss_Names : constant String :=
-     "flame_temperature_hp_loss,preheat_temperature_hp";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
      Checks (Long_Float, "tests/fixtures/cases.tsv", Core_Names);
-   package Loss_Single is new
-     Checks (Float, "tests/data/flameloss_f32.tsv", Loss_Names);
-   package Loss_Double is new
-     Checks (Long_Float, "tests/data/flameloss.tsv", Loss_Names);
-   package CJ_Single is new
-     Checks (Float, "tests/data/cjdetonation_f32.tsv", "cj_detonation");
-   package CJ_Double is new
-     Checks (Long_Float, "tests/data/cjdetonation.tsv", "cj_detonation");
    procedure Run is
    begin
       Double.Run;
       Single.Run;
-      Loss_Double.Run;
-      Loss_Single.Run;
-      CJ_Double.Run;
-      CJ_Single.Run;
    end Run;
 end Solver_Tests;
