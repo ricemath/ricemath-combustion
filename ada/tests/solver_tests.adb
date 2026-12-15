@@ -651,10 +651,7 @@ package body Solver_Tests is
             elsif Fn = "mach_from_area_ratio"
             then
               RG.Mach_From_Area_Ratio
-                (G,
-                 Num (Row, "area_ratio"),
-                 Num (Row, "supersonic") /= 0.0,
-                 V)
+                (G, Num (Row, "area_ratio"), Num (Row, "supersonic") /= 0.0, V)
             else RG.Mach_From_Shock_Pressure_Ratio (G, Num (Row, "p2_p1"), V));
       begin
          return Observe (S, V);
@@ -737,8 +734,7 @@ package body Solver_Tests is
          Result  : Rocket;
          Mass    : constant Real_Array := [0 => 0.028];
          One     : Real_Array := [0 => 0.0];
-         procedure Bad
-           (S : Status; Name : String);
+         procedure Bad (S : Status; Name : String);
          procedure Bad (S : Status; Name : String) is
          begin
             Assert
@@ -746,28 +742,92 @@ package body Solver_Tests is
                "rocket_shifting " & Name & ": " & Error_Text (S));
          end Bad;
       begin
-         Bad (RS.Rocket_Shifting (System, Empty, Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
-         Bad (RS.Rocket_Shifting (System, [0.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
-         Bad (RS.Rocket_Shifting (System, [-1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
-         Bad (RS.Rocket_Shifting (System, [Nan], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
-         Bad (RS.Rocket_Shifting (System, [1.0, 1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
-         Bad (RS.Rocket_Shifting (System, Mass, Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "h_r");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 0.0, Nan, (0.0, 200), One, Empty, Result), "pc_ratio");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 1.0, (0.0, 200), One, Empty, Result), "pc_pe");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, (0.0, 200), One, Empty, Result), "tol");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, (Good.Tol, 0), One, Empty, Result), "max_iter");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, Good, Empty, Empty, Result), "n");
-         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, Good, One, Work (0 .. Len - 2), Result), "work");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Empty, Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+            "molar_mass");
+         Bad
+           (RS.Rocket_Shifting
+              (System, [0.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+            "molar_mass");
+         Bad
+           (RS.Rocket_Shifting
+              (System, [-1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+            "molar_mass");
+         Bad
+           (RS.Rocket_Shifting
+              (System, [Nan], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+            "molar_mass");
+         Bad
+           (RS.Rocket_Shifting
+              (System,
+               [1.0, 1.0],
+               Nan,
+               Nan,
+               Nan,
+               (0.0, 200),
+               One,
+               Empty,
+               Result),
+            "molar_mass");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Mass, Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+            "h_r");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Mass, 0.0, 0.0, Nan, (0.0, 200), One, Empty, Result),
+            "pc_ratio");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Mass, 0.0, 1.0, 1.0, (0.0, 200), One, Empty, Result),
+            "pc_pe");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Mass, 0.0, 1.0, 10.0, (0.0, 200), One, Empty, Result),
+            "tol");
+         Bad
+           (RS.Rocket_Shifting
+              (System,
+               Mass,
+               0.0,
+               1.0,
+               10.0,
+               (Good.Tol, 0),
+               One,
+               Empty,
+               Result),
+            "max_iter");
+         Bad
+           (RS.Rocket_Shifting
+              (System, Mass, 0.0, 1.0, 10.0, Good, Empty, Empty, Result),
+            "n");
+         Bad
+           (RS.Rocket_Shifting
+              (System,
+               Mass,
+               0.0,
+               1.0,
+               10.0,
+               Good,
+               One,
+               Work (0 .. Len - 2),
+               Result),
+            "work");
          declare
             Hc : Real;
-            S0 : constant Status :=
-              M.Mixture_H_R (Sp, [0 => 1.0], 3000.0, Hc);
+            S0 : constant Status := M.Mixture_H_R (Sp, [0 => 1.0], 3000.0, Hc);
          begin
             Assert (S0.Kind = Success, "chamber enthalpy");
-            Bad (RS.Rocket_Shifting (System, Mass, Hc, 1.0, 1.01, Good, One, Work, Result), "pc_pe");
+            Bad
+              (RS.Rocket_Shifting
+                 (System, Mass, Hc, 1.0, 1.01, Good, One, Work, Result),
+               "pc_pe");
          end;
          Assert
-           (RS.Rocket_Shifting (System, Mass, -1.0E20, 1.0, 10.0, Good, One, Work, Result).Kind
+           (RS.Rocket_Shifting
+              (System, Mass, -1.0E20, 1.0, 10.0, Good, One, Work, Result)
+              .Kind
             = No_Solution,
             "unsolvable chamber");
       end Shifting_Boundaries;
@@ -818,13 +878,13 @@ package body Solver_Tests is
          if Fn = "rocket_shifting" then
             return Shifting_Row (Row);
          elsif Fn
-           in "characteristic_velocity"
-            | "thrust_coefficient"
-            | "exhaust_velocity"
-            | "area_ratio_from_mach"
-            | "pressure_ratio_from_mach"
-            | "mach_from_area_ratio"
-            | "mach_from_shock_pressure_ratio"
+               in "characteristic_velocity"
+                | "thrust_coefficient"
+                | "exhaust_velocity"
+                | "area_ratio_from_mach"
+                | "pressure_ratio_from_mach"
+                | "mach_from_area_ratio"
+                | "mach_from_shock_pressure_ratio"
          then
             return Gamma_Row (Row);
          elsif Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then

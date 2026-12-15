@@ -121,11 +121,11 @@ package body Ricemath_Combustion_Rocket_Shifting is
       N, Work              : in out Real_Array;
       Result               : out Rocket) return Status
    is
-      Gas     : constant Real := Gas_Constant;
-      Chamber : Equilibrium := (0.0, 0.0, 0);
-      Hc, Sc  : Real := 0.0;
-      Mass    : Real := 0.0;
-      Pt, Pe  : Real := 0.0;
+      Gas                           : constant Real := Gas_Constant;
+      Chamber                       : Equilibrium := (0.0, 0.0, 0);
+      Hc, Sc                        : Real := 0.0;
+      Mass                          : Real := 0.0;
+      Pt, Pe                        : Real := 0.0;
       function State (P : Real; T, U, Total : out Real) return Status;
       function State (P : Real; T, U, Total : out Real) return Status is
          Step : Equilibrium := (0.0, 0.0, 0);
@@ -139,9 +139,10 @@ package body Ricemath_Combustion_Rocket_Shifting is
             else S);
       begin
          T := Step.T;
-         U := (if Last.Kind = Success
-               then F.Sqrt (2.0 * Gas * (Hc - H) / Mass)
-               else 0.0);
+         U :=
+           (if Last.Kind = Success
+            then F.Sqrt (2.0 * Gas * (Hc - H) / Mass)
+            else 0.0);
          Total := Step.N_Total;
          return Last;
       end State;
@@ -166,12 +167,11 @@ package body Ricemath_Combustion_Rocket_Shifting is
       begin
          return
            (if S2.Kind = Success
-            then
-              M.Mixture_S_R (System.Species.all, N, Chamber.T, Pc_Ratio, Sc)
+            then M.Mixture_S_R (System.Species.all, N, Chamber.T, Pc_Ratio, Sc)
             else S2);
       end Start;
       Tt, Ut, Nt, Te, Ue, Ne, Cstar : Real := 0.0;
-      Valid   : constant Status :=
+      Valid                         : constant Status :=
         Check (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
    begin
       Result := (others => 0.0);
