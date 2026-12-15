@@ -702,6 +702,16 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+gate_root=$PWD
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$cpan_src/Math-RiceMath-Combustion-v0.1.1.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Combustion-v0.1.1" && perl Makefile.PL && \
+  env -u RICEMATH_COMBUSTION_RESULTS RICEMATH_COMBUSTION_LIB="$gate_root/target/release/libricemath_combustion_capi.so" make test)
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

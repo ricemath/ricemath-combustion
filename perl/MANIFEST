@@ -1,9 +1,13 @@
 .perlcriticrc
 .perltidyrc
+Changes
+LICENSE
 Makefile.PL
 MANIFEST
+README.md
 lib/Math/RiceMath/Combustion.pm
 t/00-dist.t
+t/01-smoke.t
 lib/Math/RiceMath/Combustion/FFI.pm
 lib/Math/RiceMath/Combustion/Error.pm
 t/02-part2.t

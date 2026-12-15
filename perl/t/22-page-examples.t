@@ -11,6 +11,10 @@ use FindBin qw($Bin);
 use File::Spec;
 use File::Temp qw(tempdir);
 
+# Given a tree outside a git clone, skip: the repository files are not there.
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 # Given a function section of docs/perl.md, when its example runs, then the output equals the text block after it.
 my $path = File::Spec->catfile( $Bin, '..', '..', 'docs', 'perl.md' );
 open my $handle, '<', $path or croak "Cannot read $path: $ERRNO";
