@@ -839,6 +839,22 @@ package body Solver_Tests is
               .Kind
             = No_Solution,
             "unsolvable chamber");
+         declare
+            Shock : RG.Shock_Values;
+            Other : RG.Shock_Values;
+            Back  : Real;
+            S1    : constant Status := RG.Normal_Shock (1.4, 1.0, Shock);
+            S2    : constant Status := RG.Normal_Shock (1.4, 0.5, Other);
+            S3    : constant Status :=
+              RG.Mach_From_Shock_Pressure_Ratio (1.4, 1.0, Back);
+         begin
+            Assert
+              (S1.Kind = Success
+               and then (for all V of Shock => abs (V - 1.0) < 1.0E-5),
+               "shock at Mach 1");
+            Assert (S2.Kind = Invalid_Input and then S2.Name = "mach", "mach");
+            Assert (S3.Kind = Success and then Back = 1.0, "inverse at 1");
+         end;
       end Shifting_Boundaries;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
