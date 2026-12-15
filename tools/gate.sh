@@ -8,6 +8,8 @@ export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+# Keep tool caches in writable build space unless the caller chose another location.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -494,12 +496,34 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
+step "cargo test --features simd (host SIMD kernel, forced scalar kernel)"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
 
+A64=aarch64-unknown-linux-gnu
+if rustup target list --installed | grep -qx "$A64"; then
+  step "cargo clippy --features simd for $A64 (NEON kernels)"
+  cargo clippy --offline --locked $J --features simd --all-targets --target "$A64" -- -D warnings
+else
+  step "cargo clippy --features simd for $A64 (NEON kernels)"
+  echo "SKIPPED: Rust target $A64 is not installed"
+fi
+if rustup target list --installed | grep -qx "$A64" && command -v qemu-aarch64 >/dev/null 2>&1 \
+  && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target "$A64" --test batch
+else
+  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
+  echo "SKIPPED: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target $A64 is missing"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
+
+step "cargo test --no-default-features --features simd (scalar fallback)"
+cargo test --offline --locked $J --no-default-features --features simd --test batch
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps

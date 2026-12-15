@@ -29,6 +29,7 @@ function runGate({
   missingComponent,
   missingJs,
   missingPytest,
+  cacheHome,
 } = {}) {
   let result;
   sandbox((root) => {
@@ -48,6 +49,8 @@ function runGate({
         body = `if [[ "$2" == --version ]]; then
   [[ "$1" != '${missingComponent}' ]]; exit $?
 fi
+printf 'cache: %s\\n' "$XDG_CACHE_HOME"
+printf 'checkout: %s\\n' "$PWD"
 echo 'unexpected cargo invocation' >&2
 exit 73`;
       if (tool === "rustup")
@@ -65,7 +68,7 @@ exit 0`;
       cwd: root,
       encoding: "utf8",
       timeout: 5000,
-      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: js },
+      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: js, ...(cacheHome === undefined ? {} : { XDG_CACHE_HOME: cacheHome }) },
     });
   });
   return result;
@@ -78,6 +81,21 @@ function failsEarly(options, message) {
   assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
+
+test("given no cache override when the gate builds then caches use the checkout", () => {
+  const result = runGate();
+  assert.equal(result.status, 73, result.stderr);
+  const checkout = /^checkout: (.+)$/m.exec(result.stdout)?.[1];
+  assert.ok(checkout, result.stdout);
+  assert.ok(result.stdout.includes(`cache: ${join(checkout, "target", "cache")}\n`), result.stdout);
+});
+
+test("given an explicit cache directory when the gate builds then it is preserved", () => {
+  const cacheHome = join(tmpdir(), "explicit-gate-cache");
+  const result = runGate({ cacheHome });
+  assert.equal(result.status, 73, result.stderr);
+  assert.ok(result.stdout.includes(`cache: ${cacheHome}\n`), result.stdout);
+});
 
 for (const tool of tools)
   test(`missing tool ${tool}`, () => {
@@ -159,7 +177,7 @@ test("only repository-file skips remain", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/,
+      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present|Rust target \S+ is not installed|qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target)/,
     );
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
