@@ -127,21 +127,12 @@ Call: C<use Math::RiceMath::Combustion qw(solve_dense);> then C<solve_dense($n, 
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<n>: integer; none; The size of the system.; 1 or more.
-
-=item *
 
 C<a>: array reference of numbers; none; The matrix, row by row. The function changes it.; C<n*n> finite numbers.
 
-=item *
-
 C<b>: array reference of numbers; none; The right side. It holds the answer after the call.; C<n> finite numbers.
 
-=back
 
 Result: Nothing. The answer replaces C<b>. Perl gives: void; updates C<a>, C<b>.
 
@@ -173,17 +164,10 @@ Call: C<use Math::RiceMath::Combustion qw(equilibrium_work_len);> then C<equilib
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<elements>: integer; none; The number of elements.; 0 or more.
-
-=item *
 
 C<species>: integer; none; The number of species.; 0 or more.
 
-=back
 
 Result: The length that the C<work> list must have. Perl gives: integer.
 
@@ -212,33 +196,18 @@ Call: C<use Math::RiceMath::Combustion qw(equilibrium_tp);> then C<equilibrium_t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
-
-=item *
 
 C<t>: number; K; The temperature.; Finite and above 0.
 
-=item *
-
 C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
-
-=item *
 
 C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item *
-
 C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
-
-=item *
 
 C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
-=back
 
 Result: The temperature, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
 
@@ -286,21 +255,12 @@ Call: C<use Math::RiceMath::Combustion qw(mixture_cp_r);> then C<mixture_cp_r($t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The heat capacity divided by R, in the unit of C<n> (moles). Perl gives: number.
 
@@ -343,21 +303,12 @@ Call: C<use Math::RiceMath::Combustion qw(mixture_h_r);> then C<mixture_h_r($the
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The enthalpy divided by R, in mole kelvin. Perl gives: number.
 
@@ -400,25 +351,14 @@ Call: C<use Math::RiceMath::Combustion qw(mixture_s_r);> then C<mixture_s_r($the
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
-
-=item *
 
 C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
-=back
 
 Result: The entropy divided by R, with the term for the mixing of the species. Perl gives: number.
 
@@ -461,21 +401,12 @@ Call: C<use Math::RiceMath::Combustion qw(temperature_from_enthalpy);> then C<te
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<h_r>: number; mol K; The enthalpy divided by R.; Finite.
 
-=back
 
 Result: The temperature in K. Perl gives: number.
 
@@ -518,25 +449,14 @@ Call: C<use Math::RiceMath::Combustion qw(temperature_from_entropy);> then C<tem
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<s_r>: number; mol; The entropy divided by R.; Finite.
-
-=item *
 
 C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
-=back
 
 Result: The temperature in K. Perl gives: number.
 
@@ -579,33 +499,18 @@ Call: C<use Math::RiceMath::Combustion qw(equilibrium_hp);> then C<equilibrium_h
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
-
-=item *
 
 C<h_r>: number; mol K; The enthalpy divided by R.; Finite.
 
-=item *
-
 C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
-
-=item *
 
 C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item *
-
 C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
-
-=item *
 
 C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
-=back
 
 Result: The temperature, the total moles and the iterations. The moles are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
 
@@ -653,33 +558,18 @@ Call: C<use Math::RiceMath::Combustion qw(equilibrium_sp);> then C<equilibrium_s
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
-
-=item *
 
 C<s_r>: number; mol; The entropy divided by R.; Finite.
 
-=item *
-
 C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
-
-=item *
 
 C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item *
-
 C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
-
-=item *
 
 C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
-=back
 
 Result: The temperature, the total moles and the iterations. The moles are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
 
@@ -727,21 +617,12 @@ Call: C<use Math::RiceMath::Combustion qw(mixture_u_r);> then C<mixture_u_r($the
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The internal energy divided by R, in mole kelvin. Perl gives: number.
 
@@ -784,25 +665,14 @@ Call: C<use Math::RiceMath::Combustion qw(flame_temperature_hp);> then C<flame_t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item *
-
 C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
-
-=item *
 
 C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
-=back
 
 Result: The flame temperature in K. Perl gives: number.
 
@@ -845,25 +715,14 @@ Call: C<use Math::RiceMath::Combustion qw(flame_temperature_uv);> then C<flame_t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item *
-
 C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
-
-=item *
 
 C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
-=back
 
 Result: The flame temperature in K. Perl gives: number.
 
@@ -906,25 +765,14 @@ Call: C<use Math::RiceMath::Combustion qw(explosion_pressure_ratio);> then C<exp
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<reactants>: array reference of numbers; mol; The moles of the reactants.; 0 or more.
-
-=item *
 
 C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
 
-=item *
-
 C<products>: array reference of numbers; mol; The moles of the products.; 0 or more.
-
-=item *
 
 C<t_products>: number; K; The product temperature.; Above 0.
 
-=back
 
 Result: The final pressure divided by the start pressure, with no unit. Perl gives: number.
 
@@ -953,29 +801,16 @@ Call: C<use Math::RiceMath::Combustion qw(flame_temperature_hp_loss);> then C<fl
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item *
-
 C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
-
-=item *
 
 C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
-=item *
-
 C<heat_loss_r>: number; mol K; The heat lost, divided by R.; Finite.
 
-=back
 
 Result: The flame temperature in K. Perl gives: number.
 
@@ -1018,25 +853,14 @@ Call: C<use Math::RiceMath::Combustion qw(preheat_temperature_hp);> then C<prehe
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<reactants>: array reference of numbers; mol; The moles of the reactants.; Same length as C<thermo>.
 
-=item *
-
 C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
-
-=item *
 
 C<t_flame>: number; K; The flame temperature.; Above 0; inside the species range.
 
-=back
 
 Result: The start temperature of the reactants in K. Perl gives: number.
 
@@ -1079,17 +903,10 @@ Call: C<use Math::RiceMath::Combustion qw(cj_detonation);> then C<cj_detonation(
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<q_rt>: number; none; The heat released divided by R and the start temperature.; Finite and above 0.
 
-=back
 
 Result: Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. Perl gives: Detonation hash.
 
@@ -1119,21 +936,12 @@ Call: C<use Math::RiceMath::Combustion qw(element_totals);> then C<element_total
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<formula>: array reference of numbers; atoms; The number of atoms of each element in each species, row by row for each element.; Finite, 0 or more.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; Same length as the species.
 
-=item *
-
 C<b>: array reference of numbers; mol; The element totals. The function writes them.; One for each element.
 
-=back
 
 Result: The moles of atoms of each element, written into C<b>. Perl gives: void; updates C<b>.
 
@@ -1164,21 +972,12 @@ Call: C<use Math::RiceMath::Combustion qw(stoichiometric_ratio);> then C<stoichi
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<valence>: array reference of numbers; none; The valence of each element.; One value for each element.
-
-=item *
 
 C<fuel>: array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
 
-=item *
-
 C<oxidizer>: array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
 
-=back
 
 Result: The units of oxidizer for each unit of fuel. Perl gives: number.
 
@@ -1207,25 +1006,14 @@ Call: C<use Math::RiceMath::Combustion qw(equivalence_ratio);> then C<equivalenc
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<valence>: array reference of numbers; none; The valence of each element.; One value for each element.
-
-=item *
 
 C<fuel>: array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
 
-=item *
-
 C<oxidizer>: array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
-
-=item *
 
 C<ratio>: number; none; The fuel to oxidizer ratio.; Above 0.
 
-=back
 
 Result: The equivalence ratio, with no unit. Perl gives: number.
 
@@ -1254,21 +1042,12 @@ Call: C<use Math::RiceMath::Combustion qw(reaction_h_r);> then C<reaction_h_r($t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The reaction enthalpy divided by R, in K. Perl gives: number.
 
@@ -1311,21 +1090,12 @@ Call: C<use Math::RiceMath::Combustion qw(reaction_ln_kp);> then C<reaction_ln_k
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The natural logarithm of the equilibrium constant, with no unit. Perl gives: number.
 
@@ -1368,21 +1138,12 @@ Call: C<use Math::RiceMath::Combustion qw(reaction_s_r);> then C<reaction_s_r($t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The reaction entropy divided by R. Perl gives: number.
 
@@ -1425,21 +1186,12 @@ Call: C<use Math::RiceMath::Combustion qw(reaction_cp_r);> then C<reaction_cp_r(
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The reaction heat capacity divided by R. Perl gives: number.
 
@@ -1482,25 +1234,14 @@ Call: C<use Math::RiceMath::Combustion qw(reaction_ln_kc);> then C<reaction_ln_k
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
-
-=item *
 
 C<p_ref>: number; none; The reference pressure.; Above 0.
 
-=back
 
 Result: The natural logarithm of the concentration equilibrium constant. Perl gives: number.
 
@@ -1543,25 +1284,14 @@ Call: C<use Math::RiceMath::Combustion qw(arrhenius_rate);> then C<arrhenius_rat
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<a>: number; depends on the rate; The pre-exponential factor.; Finite and 0 or more.
-
-=item *
 
 C<b>: number; none; The temperature exponent.; Finite.
 
-=item *
-
 C<ea_r>: number; K; The activation energy divided by R.; Finite.
-
-=item *
 
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The rate constant, in logarithmic form. Perl gives: number.
 
@@ -1590,17 +1320,10 @@ Call: C<use Math::RiceMath::Combustion qw(reverse_rate_constant);> then C<revers
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<kf>: number; depends on the reaction; The forward rate constant.; Finite and above 0.
-
-=item *
 
 C<ln_kc>: number; none; The natural logarithm of Kc.; Finite.
 
-=back
 
 Result: The reverse rate constant. Perl gives: number.
 
@@ -1629,25 +1352,14 @@ Call: C<use Math::RiceMath::Combustion qw(rate_of_progress);> then C<rate_of_pro
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<kf>: number; depends on the reaction; The forward rate constant.; Finite and 0 or more.
-
-=item *
 
 C<kr>: number; none; See the call.; Finite.
 
-=item *
-
 C<conc>: array reference of numbers; mol/m3; The concentration of each species.; 0 or more.
-
-=item *
 
 C<nu>: array reference of numbers; none; The signed coefficient of each species.; Same length as C<conc>.
 
-=back
 
 Result: The net rate. Perl gives: number.
 
@@ -1676,21 +1388,12 @@ Call: C<use Math::RiceMath::Combustion qw(frozen_gamma);> then C<frozen_gamma($t
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: Gamma, with no unit. Perl gives: number.
 
@@ -1733,25 +1436,14 @@ Call: C<use Math::RiceMath::Combustion qw(frozen_sound_speed);> then C<frozen_so
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item *
-
 C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0.
-
-=item *
 
 C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=back
 
 Result: The speed of sound in m/s. Perl gives: number.
 
@@ -1794,29 +1486,16 @@ Call: C<use Math::RiceMath::Combustion qw(rocket_frozen);> then C<rocket_frozen(
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
-
-=item *
 
 C<n>: array reference of numbers; mol; The moles in the chamber.; 0 or more; the total is above 0.
 
-=item *
-
 C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
-
-=item *
 
 C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
 
-=item *
-
 C<pc_pe>: number; none; The chamber pressure divided by the exit pressure.; Above 1.
 
-=back
 
 Result: A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). Perl gives: Rocket hash.
 
@@ -1860,21 +1539,12 @@ Call: C<use Math::RiceMath::Combustion qw(characteristic_velocity);> then C<char
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<r_specific>: number; J/(kg K); The specific gas constant.; Above 0.
 
-=item *
-
 C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
 
-=back
 
 Result: The characteristic velocity in m/s. Perl gives: number.
 
@@ -1903,25 +1573,14 @@ Call: C<use Math::RiceMath::Combustion qw(thrust_coefficient);> then C<thrust_co
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<pe_pc>: number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
 
-=item *
-
 C<ambient_pc>: number; none; The ambient pressure divided by the chamber pressure.; 0 or more.
-
-=item *
 
 C<area_ratio>: number; none; The exit area divided by the throat area.; 1 or more.
 
-=back
 
 Result: The thrust coefficient, with no unit. Perl gives: number.
 
@@ -1950,25 +1609,14 @@ Call: C<use Math::RiceMath::Combustion qw(exhaust_velocity);> then C<exhaust_vel
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<r_specific>: number; J/(kg K); The specific gas constant.; Above 0.
 
-=item *
-
 C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
-
-=item *
 
 C<pe_pc>: number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
 
-=back
 
 Result: The exit speed in m/s. Perl gives: number.
 
@@ -1997,17 +1645,10 @@ Call: C<use Math::RiceMath::Combustion qw(area_ratio_from_mach);> then C<area_ra
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<mach>: number; none; The Mach number.; Above 0.
 
-=back
 
 Result: The local area divided by the throat area. Perl gives: number.
 
@@ -2036,17 +1677,10 @@ Call: C<use Math::RiceMath::Combustion qw(pressure_ratio_from_mach);> then C<pre
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<mach>: number; none; The Mach number.; Above 0.
 
-=back
 
 Result: The local pressure divided by the chamber pressure. Perl gives: number.
 
@@ -2075,21 +1709,12 @@ Call: C<use Math::RiceMath::Combustion qw(mach_from_area_ratio);> then C<mach_fr
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<area_ratio>: number; none; The exit area divided by the throat area.; 1 or more.
 
-=item *
-
 C<supersonic>: integer, 0 or 1; none; C<true> for the supersonic answer, C<false> for the subsonic one.; none
 
-=back
 
 Result: The Mach number. At area ratio 1 it is 1. Perl gives: number.
 
@@ -2118,17 +1743,10 @@ Call: C<use Math::RiceMath::Combustion qw(normal_shock);> then C<normal_shock($g
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<mach>: number; none; The Mach number.; Above 0.
 
-=back
 
 Result: Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. Perl gives: Shock hash.
 
@@ -2158,17 +1776,10 @@ Call: C<use Math::RiceMath::Combustion qw(mach_from_shock_pressure_ratio);> then
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
-
-=item *
 
 C<p2_p1>: number; none; See the call.; Finite.
 
-=back
 
 Result: The Mach number in front of the shock. Perl gives: number.
 
@@ -2197,41 +1808,22 @@ Call: C<use Math::RiceMath::Combustion qw(rocket_shifting);> then C<rocket_shift
 
 Inputs: 
 
-=over 4
-
-=item *
-
 C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
-
-=item *
 
 C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
 
-=item *
-
 C<h_r>: number; mol K; The reactant enthalpy divided by R.; Finite.
-
-=item *
 
 C<pc_ratio>: number; none; The chamber pressure divided by the data pressure.; Above 0.
 
-=item *
-
 C<pc_pe>: number; none; The chamber pressure divided by the exit pressure.; Above 1.
-
-=item *
 
 C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item *
-
 C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
-
-=item *
 
 C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
-=back
 
 Result: A rocket result, as for C<rocket_frozen>. The exit moles are in C<n>. Perl gives: Rocket hash; updates C<n>, C<work>.
 
