@@ -68,37 +68,27 @@ package body Solver_Tests is
            (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
       begin
          Value := 0.0;
-         if not F.Is_Finite (T) or else T <= 0.0 then
-            return
-              (Invalid_Input, 1, 33, "t", "must be finite and greater than 0");
-         elsif T < Sp.Bounds (0) or else T > Sp.Bounds (2) then
+         if T < Sp.Bounds (0) or else T > Sp.Bounds (2) then
             return (Out_Of_Range, 1, 0, "t", "");
          end if;
-         case Kind is
-            when 0      =>
-               Value :=
-                 A (1) + T * (A (2) + T * (A (3) + T * (A (4) + T * A (5))));
-
-            when 1      =>
-               Value :=
-                 A (1)
-                 + T
-                   * (A (2)
-                      / 2.0
-                      + T
-                        * (A (3) / 3.0 + T * (A (4) / 4.0 + T * A (5) / 5.0)))
-                 + A (6) / T;
-
-            when others =>
-               Value :=
-                 A (1)
-                 * F.Ln (T)
-                 + T
-                   * (A (2)
-                      + T
-                        * (A (3) / 2.0 + T * (A (4) / 3.0 + T * A (5) / 4.0)))
-                 + A (7);
-         end case;
+         Value :=
+           (if Kind = 0
+            then A (1) + T * (A (2) + T * (A (3) + T * (A (4) + T * A (5))))
+            elsif Kind = 1
+            then
+              A (1)
+              + T
+                * (A (2)
+                   / 2.0
+                   + T * (A (3) / 3.0 + T * (A (4) / 4.0 + T * (A (5) / 5.0))))
+              + A (6) / T
+            else
+              A (1)
+              * F.Ln (T)
+              + T
+                * (A (2)
+                   + T * (A (3) / 2.0 + T * (A (4) / 3.0 + T * (A (5) / 4.0))))
+              + A (7));
          return (Success, 0, 0, "", "");
       end Property;
       function Cp (S : Thermo'Class; T : Real; V : out Real) return Status

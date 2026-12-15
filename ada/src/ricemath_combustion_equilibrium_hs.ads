@@ -1,4 +1,4 @@
-with Ricemath_Combustion;
+with Ricemath_Combustion; use Ricemath_Combustion;
 
 generic
    type Real is digits <>;
@@ -6,19 +6,15 @@ generic
    with procedure T_Range (Species : Data.Thermo'Class; Lo, Hi : out Real);
    with
      function G_RT
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    with
      function H_RT
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    with
      function S_R
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    --  Native floating point searches are outside SPARK.
 package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
-   use Ricemath_Combustion;
    use Data;
    --  Root of H(n_eq(t),t)/R - h_r, with TP equilibrium and warm starts.
    --  H_R is in mol K, P_Ratio is dimensionless, result T in K and N in mol.

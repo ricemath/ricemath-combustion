@@ -1,4 +1,4 @@
-with Ricemath_Combustion;
+with Ricemath_Combustion; use Ricemath_Combustion;
 
 generic
    type Real is digits <>;
@@ -6,19 +6,15 @@ generic
    with procedure T_Range (Species : Data.Thermo'Class; Lo, Hi : out Real);
    with
      function Cp_R
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    with
      function H_RT
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    with
      function S_R
-       (Species : Data.Thermo'Class; T : Real; V : out Real)
-        return Ricemath_Combustion.Status;
+       (Species : Data.Thermo'Class; T : Real; V : out Real) return Status;
    --  Mixture sums use native floating point outside SPARK.
 package Ricemath_Combustion_Mixture with SPARK_Mode => Off is
-   use Ricemath_Combustion;
    use Data;
    --  Cp/R = sum n_j cp_j/R, in mol. Errors: n, t, species range.
    function Mixture_Cp_R
