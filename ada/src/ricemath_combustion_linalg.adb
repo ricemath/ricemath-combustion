@@ -1,23 +1,25 @@
 with Ricemath_Combustion_Floats;
+
 package body Ricemath_Combustion_Linalg is
    use Ricemath_Combustion;
    package F is new Ricemath_Combustion_Floats (Real);
+   function Invalid (Name, Reason : String) return Status
+   is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
    function Solve_Dense
      (N : Natural; A, B : in out Data.Real_Array) return Status
    is
       Best, Temp, Factor, Sum : Real;
-      P : Natural;
+      P                       : Natural;
    begin
-      if N = 0 or else A'Length / N /= N or else A'Length mod N /= 0
+      if N = 0
+        or else A'Length / N /= N
+        or else A'Length mod N /= 0
         or else (for some V of A => not F.Is_Finite (V))
       then
-         return (Invalid_Input, 1, 43, "a",
-                 "must hold n * n finite values, n at least 1");
+         return Invalid ("a", "must hold n * n finite values, n at least 1");
       end if;
-      if B'Length /= N or else
-        (for some V of B => not F.Is_Finite (V))
-      then
-         return (Invalid_Input, 1, 25, "b", "must hold n finite values");
+      if B'Length /= N or else (for some V of B => not F.Is_Finite (V)) then
+         return Invalid ("b", "must hold n finite values");
       end if;
       for K in 0 .. N - 1 loop
          Best := 0.0;
@@ -45,8 +47,8 @@ package body Ricemath_Combustion_Linalg is
          for I in K + 1 .. N - 1 loop
             Factor := A (A'First + I * N + K) / A (A'First + K * N + K);
             for J in K .. N - 1 loop
-               A (A'First + I * N + J) := A (A'First + I * N + J)
-                 - Factor * A (A'First + K * N + J);
+               A (A'First + I * N + J) :=
+                 A (A'First + I * N + J) - Factor * A (A'First + K * N + J);
             end loop;
             B (B'First + I) := B (B'First + I) - Factor * B (B'First + K);
          end loop;
