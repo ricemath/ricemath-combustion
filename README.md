@@ -31,7 +31,7 @@ Key facts about the crate:
 
 - `no_std`: the crate works without the standard library.
 - No allocation: you supply the output slices and the work slices.
-- No unsafe code.
+- No unsafe code with the default features.
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental operations use `libm`.
 - You supply the species coefficients and the composition. The crate contains no species database.
@@ -51,6 +51,20 @@ ricemath-combustion = "0.1"
 ```
 
 For `no_std`, use `ricemath-combustion = { version = "0.1", default-features = false }`.
+
+To turn on the optional `simd` feature, use:
+
+```toml
+ricemath-combustion = { version = "0.1", features = ["simd"] }
+```
+
+With `std`, this feature enables AVX2 on supported x86-64 processors and NEON on ARM64.
+It applies to `batch::nasa7_cp_r_batch` and `batch::nasa7_h_rt_batch`, for `f32` and `f64`.
+Other targets, and builds without `std`, use the scalar kernel.
+Batch results have the same bits as the scalar results.
+Each lane keeps the scalar operation order. No fused multiply-add is used.
+The feature is off by default. It permits unsafe code only in the SIMD modules.
+See `docs/benchmarks.md` for measured timings and the command to repeat them.
 
 - Supported Rust versions: 1.85 or newer (Rust edition 2024).
 - Supported platforms: any platform that Rust supports, with or without the standard library. The only dependency is `libm`.
