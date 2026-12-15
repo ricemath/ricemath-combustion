@@ -1,6 +1,10 @@
 with AUnit.Test_Fixtures;
 
-package Fixture_Tests is
+--  Tests exercise floating point values outside SPARK.
+
+package Fixture_Tests
+  with SPARK_Mode => Off
+is
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Reader (Item : in out Fixture);
    procedure Helpers (Item : in out Fixture);
