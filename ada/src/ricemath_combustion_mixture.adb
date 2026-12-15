@@ -78,8 +78,8 @@ package body Ricemath_Combustion_Mixture is
       Kind   : Natural;
       Value  : out Real) return Status
    is
-      Total : Real;
-      Error : constant Status := Moles (Thermo'Length, N, Total);
+      Total, Ln_P : Real;
+      Error       : constant Status := Moles (Thermo'Length, N, Total);
    begin
       Value := 0.0;
       if Error.Kind /= Success then
@@ -89,7 +89,8 @@ package body Ricemath_Combustion_Mixture is
       elsif Kind = 2 and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
-      return Sum (Thermo, N, T, Total, F.Ln (P), Kind, Value);
+      Ln_P := (if Kind = 2 then F.Ln (P) else 0.0);
+      return Sum (Thermo, N, T, Total, Ln_P, Kind, Value);
    end Forward;
    function Mixture_Cp_R
      (Thermo : Thermo_Array; N : Real_Array; T : Real; Value : out Real)
@@ -143,7 +144,7 @@ package body Ricemath_Combustion_Mixture is
       elsif Entropy and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
-      Ln_P := F.Ln (P);
+      Ln_P := (if Entropy then F.Ln (P) else 0.0);
       for Sp of Thermo loop
          T_Range (Sp.all, A, B);
          Lo := Real'Max (Lo, A);

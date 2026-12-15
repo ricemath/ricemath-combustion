@@ -153,15 +153,12 @@ package body Ricemath_Combustion_Equilibrium_HS is
       Entropy   : Boolean;
       Result    : out Equilibrium) return Status
    is
-      Lo, Hi, T  : Real;
-      Error      : constant Status :=
+      Lo, Hi, T         : Real;
+      Error             : constant Status :=
         Check (S, Target, P, O, N, W, Entropy, Lo, Hi);
-      Internal   : constant Options :=
-        (Real'Max (O.Tol, 64.0 * F.Epsilon), Add (O.Max_Iter, O.Max_Iter));
-      Relaxed    : constant Options :=
-        (Real'Max (O.Tol, 64.0 * F.Sqrt (F.Epsilon)), Internal.Max_Iter);
-      Iterations : Iteration_Count := 0;
-      Last_T     : Real := 0.0;
+      Internal, Relaxed : Options;
+      Iterations        : Iteration_Count := 0;
+      Last_T            : Real := 0.0;
       function Evaluate (Temp : Real; V : out Real) return Status;
       function Evaluate (Temp : Real; V : out Real) return Status is
          State : Equilibrium;
@@ -189,6 +186,10 @@ package body Ricemath_Combustion_Equilibrium_HS is
       if Error.Kind /= Success then
          return Error;
       end if;
+      Internal :=
+        (Real'Max (O.Tol, 64.0 * F.Epsilon), Add (O.Max_Iter, O.Max_Iter));
+      Relaxed :=
+        (Real'Max (O.Tol, 64.0 * F.Sqrt (F.Epsilon)), Internal.Max_Iter);
       declare
          Root_Error : constant Status :=
            R.Temperature_Root (Evaluate'Access, Lo, Hi, T);
