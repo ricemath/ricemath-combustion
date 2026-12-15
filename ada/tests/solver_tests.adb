@@ -146,6 +146,8 @@ package body Solver_Tests is
          end loop;
          raise Fixture_Error with "missing input " & Key;
       end Input;
+      function Num (Row : Fields; Key : String) return Real
+      is (Real (Number (Input (Row, Key))));
       function Error_Name (S : Status) return String
       is (case S.Kind is
             when Success        => "-",
@@ -314,31 +316,19 @@ package body Solver_Tests is
          function Call return Status is
          begin
             if Fn = "mixture_cp_r" then
-               return
-                 M.Mixture_Cp_R (Sp, N, Real (Number (Input (Row, "t"))), V);
+               return M.Mixture_Cp_R (Sp, N, Num (Row, "t"), V);
             elsif Fn = "mixture_h_r" then
-               return
-                 M.Mixture_H_R (Sp, N, Real (Number (Input (Row, "t"))), V);
+               return M.Mixture_H_R (Sp, N, Num (Row, "t"), V);
             elsif Fn = "mixture_s_r" then
                return
                  M.Mixture_S_R
-                   (Sp,
-                    N,
-                    Real (Number (Input (Row, "t"))),
-                    Real (Number (Input (Row, "p_ratio"))),
-                    V);
+                   (Sp, N, Num (Row, "t"), Num (Row, "p_ratio"), V);
             elsif Fn = "temperature_from_enthalpy" then
-               return
-                 M.Temperature_From_Enthalpy
-                   (Sp, N, Real (Number (Input (Row, "h_r"))), V);
+               return M.Temperature_From_Enthalpy (Sp, N, Num (Row, "h_r"), V);
             else
                return
                  M.Temperature_From_Entropy
-                   (Sp,
-                    N,
-                    Real (Number (Input (Row, "s_r"))),
-                    Real (Number (Input (Row, "p_ratio"))),
-                    V);
+                   (Sp, N, Num (Row, "s_r"), Num (Row, "p_ratio"), V);
             end if;
          end Call;
       begin
@@ -350,7 +340,7 @@ package body Solver_Tests is
             Error : constant Status := Call;
          begin
             if Error.Kind = Success and then Fn = "mixture_cp_r" then
-               Mixture_Properties (Sp, N, Real (Number (Input (Row, "t"))));
+               Mixture_Properties (Sp, N, Num (Row, "t"));
             end if;
             return Observe (Error, V);
          end;
@@ -397,48 +387,35 @@ package body Solver_Tests is
               (Sp'Unchecked_Access,
                Formula'Unchecked_Access,
                B'Unchecked_Access);
-            function Call return Status;
-            function Call return Status is
-               Fn : constant String := Field (Table, Row, "function");
-               NN : Real_Array renames
-                 N (0 .. N'Last - Boolean'Pos (Variant = "short_n"));
-               WW : Real_Array renames
-                 Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work"));
-               P  : constant Real := Real (Number (Input (Row, "p_ratio")));
-            begin
-               if Fn = "equilibrium_hp" then
-                  return
-                    HS.Equilibrium_HP
-                      (S,
-                       Real (Number (Input (Row, "h_r"))),
-                       P,
-                       O,
-                       NN,
-                       WW,
-                       Result);
-               elsif Fn = "equilibrium_sp" then
-                  return
-                    HS.Equilibrium_SP
-                      (S,
-                       Real (Number (Input (Row, "s_r"))),
-                       P,
-                       O,
-                       NN,
-                       WW,
-                       Result);
-               else
-                  return
-                    E.Equilibrium_TP
-                      (S,
-                       Real (Number (Input (Row, "t"))),
-                       P,
-                       O,
-                       NN,
-                       WW,
-                       Result);
-               end if;
-            end Call;
-            Error : constant Status := Call;
+            type Solver is
+              access function
+                (S    : D.System;
+                 V, P : Real;
+                 O    : Options;
+                 N, W : in out Real_Array;
+                 R    : out Equilibrium) return Status;
+            Fn    : constant String := Field (Table, Row, "function");
+            Call  : constant Solver :=
+              (if Fn = "equilibrium_hp"
+               then HS.Equilibrium_HP'Access
+               elsif Fn = "equilibrium_sp"
+               then HS.Equilibrium_SP'Access
+               else E.Equilibrium_TP'Access);
+            Key   : constant String :=
+              (if Fn = "equilibrium_hp"
+               then "h_r"
+               elsif Fn = "equilibrium_sp"
+               then "s_r"
+               else "t");
+            Error : constant Status :=
+              Call
+                (S,
+                 Num (Row, Key),
+                 Num (Row, "p_ratio"),
+                 O,
+                 N (0 .. N'Last - Boolean'Pos (Variant = "short_n")),
+                 Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work")),
+                 Result);
          begin
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
@@ -453,12 +430,7 @@ package body Solver_Tests is
                   Checked : constant Status :=
                     (if Ent
                      then
-                       M.Mixture_S_R
-                         (Sp,
-                          N,
-                          Result.T,
-                          Real (Number (Input (Row, "p_ratio"))),
-                          V)
+                       M.Mixture_S_R (Sp, N, Result.T, Num (Row, "p_ratio"), V)
                      else M.Mixture_H_R (Sp, N, Result.T, V));
                begin
                   Assert (Checked.Kind = Success, "equilibrium target call");
@@ -472,10 +444,9 @@ package body Solver_Tests is
                if Input (Row, "p_ratio") = "1.0"
                  and then Field (Table, Row, "function") = "equilibrium_tp"
                  and then Input (Row, "b") = "2.0,1.0"
-                 and then Real (Number (Input (Row, "t")))
-                          in 1500.0 | 3000.0 | 5000.0
+                 and then Num (Row, "t") in 1500.0 | 3000.0 | 5000.0
                then
-                  Verify (S, Real (Number (Input (Row, "t"))), N);
+                  Verify (S, Num (Row, "t"), N);
                end if;
                return Observe (Error, Result.N_Total);
             else
