@@ -1,4 +1,5 @@
 with Ricemath_Combustion_Mixture;
+with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Equilibrium_HS;
 with AUnit.Assertions;
 with Fixture_Support;
@@ -15,6 +16,7 @@ package body Solver_Tests is
    generic
       type Real is digits <>;
       File_Name : String;
+      Names : String;
    package Checks is
       procedure Run;
    end Checks;
@@ -82,6 +84,8 @@ package body Solver_Tests is
       is (Property (S, T, V, 2));
       package M is new
         Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
+      package FL is new
+        Ricemath_Combustion_Flame (Real, D, Bounds, M.Mixture_H_R);
       package HS is new
         Ricemath_Combustion_Equilibrium_HS
           (Real,
@@ -361,11 +365,15 @@ package body Solver_Tests is
             end if;
          end;
       end Equilibrium_Row;
+      function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
          Fn         : constant String := Field (Table, Row, "function");
          Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
+         Is_Flame   : constant Boolean :=
+           Fn
+           in "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv";
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
@@ -378,7 +386,7 @@ package body Solver_Tests is
          Formula    : aliased Real_Array :=
            [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
          N          : Real_Array :=
-           (if Is_Mixture
+           (if Is_Mixture and then not Is_Flame
             then List (Input (Row, "n"))
             else Real_Array'[Objects'Range => 0.0]);
          Work       :
@@ -388,7 +396,9 @@ package body Solver_Tests is
             Objects (J) := Load (Names.Element (J + 1));
             Sp (J) := Objects (J)'Unchecked_Access;
          end loop;
-         if Is_Mixture then
+         if Is_Flame then
+            return Flame_Row (Row, Sp);
+         elsif Is_Mixture then
             return Mixture_Row (Row, Sp, N);
          end if;
          Fill_Formula (Names, Elements, Formula);
@@ -401,6 +411,130 @@ package body Solver_Tests is
               N,
               Work);
       end TP_Row;
+      function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation
+      is
+         Fn : constant String := Field (Table, Row, "function");
+         V  : Real;
+         function Get (Key : String) return Real_Array
+         is (List (Input (Row, Key)));
+         S  : constant Status :=
+           (if Fn = "mixture_u_r"
+            then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+            elsif Fn = "flame_temperature_uv"
+            then
+              FL.Flame_Temperature_UV
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 V)
+            else
+              FL.Flame_Temperature_HP
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 V));
+      begin
+         return Observe (S, V);
+      end Flame_Row;
+      procedure Flame_Properties;
+      procedure Flame_Properties is
+         X2                                   : aliased Species_Data :=
+           Load ("X2");
+         Y2                                   : aliased Species_Data :=
+           Load ("Y2");
+         X2Y                                  : aliased Species_Data :=
+           Load ("X2Y");
+         Sp                                   : constant Thermo_Array :=
+           [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
+         N, P                                 : Real_Array (0 .. 2);
+         V, U, H0, Hp, U0, Up, Last_H, Last_U : Real;
+         Bound                                : constant Real :=
+           256.0 * F.Epsilon;
+         procedure Good (S : Status);
+         procedure Good (S : Status) is
+         begin
+            Assert (S.Kind = Success, Error_Text (S));
+         end Good;
+      begin
+         --  Relative bound for both precisions; all inputs are exact.
+         for Mode in 0 .. 2 loop
+            N :=
+              (case Mode is
+                 when 1      => [2.0, 2.0, 0.0],
+                 when 2      => [2.0, 0.5, 0.0],
+                 when others => [2.0, 1.0, 0.0]);
+            P :=
+              (case Mode is
+                 when 1      => [0.0, 1.0, 2.0],
+                 when 2      => [1.0, 0.0, 1.0],
+                 when others => [0.0, 0.0, 2.0]);
+            Last_H := 0.0;
+            Last_U := 0.0;
+            for T of Real_Array'[350.0, 600.0] loop
+               Good (FL.Flame_Temperature_HP (Sp, N, T, P, V));
+               Good (FL.Flame_Temperature_UV (Sp, N, T, P, U));
+               Good (M.Mixture_H_R (Sp, N, T, H0));
+               Good (M.Mixture_H_R (Sp, P, V, Hp));
+               Good (FL.Mixture_U_R (Sp, N, T, U0));
+               Good (FL.Mixture_U_R (Sp, P, U, Up));
+               Assert (abs (Hp - H0) <= Bound * abs H0, "H balance");
+               Assert (abs (Up - U0) <= Bound * abs U0, "U balance");
+               Assert (U > V and V > Last_H and U > Last_U, "hotter flame");
+               Assert (U0 = H0 - (N (0) + N (1) + N (2)) * T, "U order");
+               Last_H := V;
+               Last_U := U;
+            end loop;
+         end loop;
+      end Flame_Properties;
+      procedure Flame_Boundaries;
+      procedure Flame_Boundaries is
+         X2   : aliased Species_Data := Load ("X2");
+         Sp   : constant Thermo_Array := [0 => X2'Unchecked_Access];
+         None : constant Real_Array (1 .. 0) := [];
+         N    : constant Real_Array := [0 => 1.0];
+         V    : Real;
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String);
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String) is
+         begin
+            Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
+         end Bad;
+      begin
+         for Mode in 0 .. 1 loop
+            declare
+               function Solve
+                 (N : Real_Array; T : Real; P : Real_Array) return Status
+               is (if Mode = 0
+                   then FL.Flame_Temperature_HP (Sp, N, T, P, V)
+                   else FL.Flame_Temperature_UV (Sp, N, T, P, V));
+            begin
+               Bad (Solve (None, F.Nan, None), Invalid_Input, "reactants");
+               Bad (Solve (N, 100.0, None), Out_Of_Range, "t_reactants");
+               Bad (Solve (N, 300.0, None), Invalid_Input, "products");
+               Assert
+                 (Solve (N, 6000.0, [1.0 / 1024.0]).Kind = No_Solution,
+                  "range");
+               for T of Real_Array'[200.0, 6000.0] loop
+                  Assert
+                    (Solve (N, T, N).Kind = Success and then V = T,
+                     "flame endpoint");
+               end loop;
+            end;
+         end loop;
+         Bad
+           (FL.Explosion_Pressure_Ratio (None, 0.0, None, 0.0, V),
+            Invalid_Input,
+            "reactants");
+         Bad
+           (FL.Explosion_Pressure_Ratio (N, 300.0, [-1.0], 0.0, V),
+            Invalid_Input,
+            "products");
+         Bad
+           (FL.Explosion_Pressure_Ratio (N, 300.0, N, F.Nan, V),
+            Invalid_Input,
+            "t_products");
+      end Flame_Boundaries;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -431,6 +565,19 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
+         elsif Fn = "explosion_pressure_ratio" then
+            declare
+               V : Real;
+               S : constant Status :=
+                 FL.Explosion_Pressure_Ratio
+                   (List (Input (Row, "reactants")),
+                    Num (Row, "t_reactants"),
+                    List (Input (Row, "products")),
+                    Num (Row, "t_products"),
+                    V);
+            begin
+               return Observe (S, V);
+            end;
          end if;
          return TP_Row (Row);
       end Evaluate;
@@ -460,7 +607,8 @@ package body Solver_Tests is
       procedure Finishing_Limit;
       procedure Finishing_Limit is
          Object : aliased Species_Data := Load ("X2");
-         Sp     : aliased Thermo_Array := [0 => Object'Unchecked_Access];
+         Sp     : aliased constant Thermo_Array :=
+           [0 => Object'Unchecked_Access];
          Atoms  : aliased Real_Array := [0 => 2.0];
          S      : constant D.System :=
            (Sp'Unchecked_Access,
@@ -522,23 +670,27 @@ package body Solver_Tests is
       end Weighted_Trace;
       procedure Run is
       begin
-         Weighted_Trace;
-         Dense_Properties;
-         Finishing_Limit;
-         for Name of
-           Split
-             ("solve_dense,equilibrium_work_len,equilibrium_tp,"
-              & "mixture_cp_r,mixture_h_r,mixture_s_r,"
-              & "temperature_from_enthalpy,temperature_from_entropy,"
-              & "equilibrium_hp,equilibrium_sp",
-              ',')
-         loop
+         if Names'Length > 0 and then Names (Names'First) = 's' then
+            Weighted_Trace;
+            Dense_Properties;
+            Finishing_Limit;
+            Flame_Boundaries;
+            Flame_Properties;
+         end if;
+         for Name of Split (Names, ',') loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
          end loop;
       end Run;
    end Checks;
-   package Single is new Checks (Float, "tests/fixtures/cases_f32.tsv");
-   package Double is new Checks (Long_Float, "tests/fixtures/cases.tsv");
+   Core_Names : constant String :=
+     "solve_dense,equilibrium_work_len,equilibrium_tp,equilibrium_hp,"
+     & "equilibrium_sp,mixture_cp_r,mixture_h_r,mixture_s_r,"
+     & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
+     & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio";
+   package Single is new
+     Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
+   package Double is new
+     Checks (Long_Float, "tests/fixtures/cases.tsv", Core_Names);
    procedure Run is
    begin
       Double.Run;
