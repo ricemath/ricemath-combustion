@@ -210,6 +210,7 @@ package body Ricemath_Combustion_Equilibrium_TP is
          R               : Real_Array renames Work (R0 .. L0 - 1);
          Logs            : Real_Array renames Work (L0 .. G0 - 1);
          G               : Real_Array renames Work (G0 .. G0 + N'Length - 1);
+         Lnp             : constant Real := F.Ln (P_Ratio);
          Total, Dln, Lam : Real;
          Full, Finishing : Boolean := False;
       begin
@@ -230,7 +231,7 @@ package body Ricemath_Combustion_Equilibrium_TP is
          for It in Iteration_Count range 1 .. Options.Max_Iter loop
             declare
                Error : constant Status :=
-                 Assemble (System, Logs, G, Total, F.Ln (P_Ratio), A, R, N);
+                 Assemble (System, Logs, G, Total, Lnp, A, R, N);
             begin
                if Error.Kind /= Success then
                   return Error;

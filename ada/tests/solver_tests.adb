@@ -399,14 +399,11 @@ package body Solver_Tests is
          Weighted_Trace;
          Dense_Properties;
          Finishing_Limit;
-         Replay (Table, "solve_dense", Real'Machine_Mantissa, Evaluate'Access);
-         Replay
-           (Table,
-            "equilibrium_work_len",
-            Real'Machine_Mantissa,
-            Evaluate'Access);
-         Replay
-           (Table, "equilibrium_tp", Real'Machine_Mantissa, Evaluate'Access);
+         for Name of
+           Split ("solve_dense,equilibrium_work_len,equilibrium_tp", ',')
+         loop
+            Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
+         end loop;
       end Run;
    end Checks;
    package Single is new Checks (Float, "tests/fixtures/cases_f32.tsv");
