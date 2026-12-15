@@ -60,7 +60,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
       end if;
       return (Success, 0, 0, "", "");
    end Check;
-   procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array);
    procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array)
    is
       Offset : constant Natural := (Elements + 1) * (Elements + 2);
@@ -84,7 +83,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
    is
-      function Retry return Status;
       function Retry return Status is
          Error : constant Status :=
            E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
@@ -95,14 +93,12 @@ package body Ricemath_Combustion_Equilibrium_HS is
          end if;
          return Error;
       end Retry;
-      function Restore (Restored : out Equilibrium) return Status;
       function Restore (Restored : out Equilibrium) return Status is
       begin
          Recover (S.B'Length, N, W);
          return E.Equilibrium_TP (S, Last_T, P, Relaxed, N, W, Restored);
       end Restore;
       Initial  : constant Status := Retry;
-      function Relax return Status;
       function Relax return Status is
          Restored : Equilibrium;
          Error    : constant Status := Restore (Restored);
@@ -159,7 +155,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
       Internal, Relaxed : Options;
       Iterations        : Iteration_Count := 0;
       Last_T            : Real := 0.0;
-      function Evaluate (Temp : Real; V : out Real) return Status;
       function Evaluate (Temp : Real; V : out Real) return Status is
          State : Equilibrium;
          Error : constant Status :=

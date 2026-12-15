@@ -30,14 +30,11 @@ package body Solver_Tests is
          Bounds    : Real_Array (0 .. 2);
          Low, High : Real_Array (1 .. 7);
       end record;
-      procedure Bounds (S : Thermo'Class; Lo, Hi : out Real);
       procedure Bounds (S : Thermo'Class; Lo, Hi : out Real) is
       begin
          Lo := Species_Data (S).Bounds (0);
          Hi := Species_Data (S).Bounds (2);
       end Bounds;
-      function Gibbs
-        (S : Thermo'Class; T : Real; Value : out Real) return Status;
       function Gibbs
         (S : Thermo'Class; T : Real; Value : out Real) return Status
       is
@@ -56,9 +53,6 @@ package body Solver_Tests is
            - A (7);
          return (Success, 0, 0, "", "");
       end Gibbs;
-      function Property
-        (S : Thermo'Class; T : Real; Value : out Real; Kind : Natural)
-         return Status;
       function Property
         (S : Thermo'Class; T : Real; Value : out Real; Kind : Natural)
          return Status
@@ -109,7 +103,6 @@ package body Solver_Tests is
            Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
-      function List (Text : String) return Real_Array;
       function List (Text : String) return Real_Array is
          Parts  : constant Fields := Split (Text, ',');
          Values : Real_Array (0 .. Natural (Parts.Length) - 1);
@@ -122,7 +115,6 @@ package body Solver_Tests is
          end loop;
          return Values;
       end List;
-      function Input (Row : Fields; Key : String) return String;
       function Input (Row : Fields; Key : String) return String is
       begin
          for Pair of Split (Field (Table, Row, "inputs"), ';') loop
@@ -146,13 +138,11 @@ package body Solver_Tests is
             when No_Solution    => "NoSolution",
             when No_Convergence => "NoConvergence",
             when Singular       => "Singular");
-      function Observe (S : Status; Value : Real) return Observation;
       function Observe (S : Status; Value : Real) return Observation is
          Name : constant String := Error_Name (S);
       begin
          return (Name'Length, Long_Float (Value), Name);
       end Observe;
-      function Load (Name : String) return Species_Data;
       function Load (Name : String) return Species_Data is
          Object : Species_Data;
       begin
@@ -171,8 +161,6 @@ package body Solver_Tests is
          end loop;
          raise Fixture_Error with "missing species " & Name;
       end Load;
-      procedure Fill_Formula
-        (Names, Elements : Fields; Formula : out Real_Array);
       procedure Fill_Formula
         (Names, Elements : Fields; Formula : out Real_Array)
       is
@@ -201,7 +189,6 @@ package body Solver_Tests is
             end loop;
          end loop;
       end Fill_Formula;
-      procedure Verify (S : D.System; T : Real; Cold : Real_Array);
       procedure Verify (S : D.System; T : Real; Cold : Real_Array) is
          N      : Real_Array := Cold;
          Work   :
@@ -213,7 +200,6 @@ package body Solver_Tests is
          Sp     : aliased Thermo_Array := S.Species.all;
          A      : aliased Real_Array := S.Formula.all;
          Sum    : Real;
-         procedure Solve (Sys : D.System);
          procedure Solve (Sys : D.System) is
             Error : constant Status :=
               E.Equilibrium_TP (Sys, T, 1.0, O, N, Work, Result);
@@ -258,15 +244,12 @@ package body Solver_Tests is
          end loop;
       end Verify;
       procedure Mixture_Properties
-        (Sp : Thermo_Array; N : Real_Array; T : Real);
-      procedure Mixture_Properties
         (Sp : Thermo_Array; N : Real_Array; T : Real)
       is
          V, Twice, Back, Ent, Press, Total : Real := 0.0;
          Doubled                           : Real_Array := N;
          Bound                             : constant Real :=
            256.0 * F.Epsilon;
-         procedure Good (Error : Status);
          procedure Good (Error : Status) is
          begin
             Assert (Error.Kind = Success, Error_Text (Error));
@@ -293,8 +276,6 @@ package body Solver_Tests is
          Assert (abs (Back - T) <= Bound * T, "entropy inverse");
       end Mixture_Properties;
       function Mixture_Row
-        (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation;
-      function Mixture_Row
         (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation
       is
          Fn    : constant String := Field (Table, Row, "function");
@@ -317,9 +298,6 @@ package body Solver_Tests is
          end if;
          return Observe (Error, V);
       end Mixture_Row;
-      function Equilibrium_Row
-        (Row : Fields; S : D.System; N, Work : in out Real_Array)
-         return Observation;
       function Equilibrium_Row
         (Row : Fields; S : D.System; N, Work : in out Real_Array)
          return Observation
@@ -378,7 +356,6 @@ package body Solver_Tests is
             end if;
          end;
       end Equilibrium_Row;
-      function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
          Fn         : constant String := Field (Table, Row, "function");
@@ -418,7 +395,6 @@ package body Solver_Tests is
               N,
               Work);
       end TP_Row;
-      function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
          Index : constant String := Field (Table, Row, "index");
@@ -451,7 +427,6 @@ package body Solver_Tests is
          end if;
          return TP_Row (Row);
       end Evaluate;
-      procedure Dense_Properties;
       procedure Dense_Properties is
          A0  : constant Real_Array :=
            [4.0, 1.0, 0.5, 1.0, 5.0, 1.0, 0.5, 1.0, 6.0];
@@ -474,7 +449,6 @@ package body Solver_Tests is
             Assert (abs (B (I) - Y (I)) < 8.0 * F.Epsilon, "row permutation");
          end loop;
       end Dense_Properties;
-      procedure Finishing_Limit;
       procedure Finishing_Limit is
          Object : aliased Species_Data := Load ("X2");
          Sp     : aliased Thermo_Array := [0 => Object'Unchecked_Access];
@@ -509,7 +483,6 @@ package body Solver_Tests is
             end;
          end loop;
       end Finishing_Limit;
-      procedure Weighted_Trace;
       procedure Weighted_Trace is
          Object    : aliased Species_Data :=
            ([0.5, 1.0, 2.0],
