@@ -65,15 +65,14 @@ package body Fixture_Support is
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Lower = "nan" then
-         return F.Nan;
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return F.Infinity;
-      elsif Lower = "-inf" then
-         return -F.Infinity;
-      else
-         return Long_Float'Value (Text);
-      end if;
+      return
+        (if Lower = "nan"
+         then F.Nan
+         elsif Lower = "inf" or else Lower = "+inf"
+         then F.Infinity
+         elsif Lower = "-inf"
+         then -F.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;

@@ -38,8 +38,9 @@ package body Ricemath_Combustion_Floats is
        then Value
        else Real'Copy_Sign (Math.Exp (Math.Log (abs Value) / 3.0), Value));
    function Exp_M1 (Value : Real) return Real is
-      Term : Real := Value;
-      Sum  : Real := Value;
+      Term     : Real := Value;
+      Sum      : Real := Value;
+      Previous : Real;
    begin
       if abs Value > 0.5 then
          return Math.Exp (Value) - 1.0;
@@ -47,29 +48,24 @@ package body Ricemath_Combustion_Floats is
       --  The series avoids subtraction of nearly equal values.
       for K in 2 .. Real'Machine_Mantissa loop
          Term := Term * (Value / Real (K));
-         declare
-            Next : constant Real := Sum + Term;
-         begin
-            exit when Next = Sum;
-            Sum := Next;
-         end;
+         Previous := Sum;
+         Sum := Sum + Term;
+         exit when Sum = Previous;
       end loop;
       return Sum;
    end Exp_M1;
-   function Ln_1p (Value : Real) return Real is
-      Sum : constant Real := 1.0 + Value;
-   begin
-      if Value = -1.0 then
-         return -Infinity;
-      elsif Value < -1.0 then
-         return Nan;
-      elsif Sum = 1.0 then
-         return Value;
-      elsif abs Value < 0.5 then
-         --  Correct the rounding in the addition of one.
-         return Math.Log (Sum) * (Value / (Sum - 1.0));
-      else
-         return Math.Log (Sum);
-      end if;
-   end Ln_1p;
+   function Ln_1p (Value : Real) return Real
+   is (declare
+         Sum : constant Real := 1.0 + Value;
+       begin
+         (if Value = -1.0
+          then -Infinity
+          elsif Value < -1.0
+          then Nan
+          elsif Sum = 1.0
+          then Value
+          --  Correct the rounding in the addition of one.
+          elsif abs Value < 0.5
+          then Math.Log (Sum) * (Value / (Sum - 1.0))
+          else Math.Log (Sum)));
 end Ricemath_Combustion_Floats;
