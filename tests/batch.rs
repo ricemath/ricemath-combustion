@@ -96,7 +96,11 @@ fn expected_kernel() -> &'static str {
     if std::is_x86_feature_detected!("avx2") {
         return "avx2";
     }
-    if cfg!(all(feature = "simd", feature = "std", target_arch = "aarch64")) {
+    if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "aarch64"
+    )) {
         return "neon";
     }
     "scalar"
