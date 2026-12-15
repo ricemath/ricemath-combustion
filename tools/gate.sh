@@ -566,59 +566,28 @@ assert.ok(start >= 0 && end > start);
 const block = gate.slice(start, end);
 
 function run(missing = "", fails = "") {
-  // Shell functions model tool availability without altering the host PATH.
+  const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
   const script = `set -euo pipefail
 step() { :; }
 command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
-gprbuild() { [[ '${fails}' != gprbuild ]]; }
-gnatformat() { [[ '${fails}' != gnatformat ]]; }
-gnatcheck() { [[ '${fails}' != gnatcheck ]]; }
-gnatprove() { [[ '${fails}' != gnatprove ]]; }
-test_runner() { [[ '${fails}' != AUnit ]]; }
 gprls() { [[ '${missing}' != AUnit ]]; }
-${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', "test_runner")}
-`;
-  return spawnSync("/bin/bash", ["-c", script], {
-    encoding: "utf8",
-    timeout: 5000,
-  });
+${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
+${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', "test_runner")}`;
+  return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
 }
 
-test("Given no gprbuild, when Ada steps run, then all five steps skip", () => {
-  const result = run("gprbuild");
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(
-    result.stdout.trim().split("\n"),
-    Array(5).fill("SKIPPED: gprbuild"),
-  );
-});
-
-for (const tool of ["gnatformat", "gnatcheck", "gnatprove", "AUnit"]) {
-  test(`Given no ${tool}, when Ada steps run, then only that step skips`, () => {
+for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
+  test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
     const result = run(tool);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, `SKIPPED: ${tool}\n`);
+    const count = tool === "gprbuild" ? 5 : tool ? 1 : 0;
+    assert.equal(result.stdout, `SKIPPED: ${tool}\n`.repeat(count));
+  });
+  if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
+    assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
   });
 }
-
-for (const tool of [
-  "gprbuild",
-  "gnatformat",
-  "gnatcheck",
-  "gnatprove",
-  "AUnit",
-]) {
-  test(`Given failing ${tool}, when Ada steps run, then the gate fails`, () => {
-    assert.equal(run("", tool).status, 1);
-  });
-}
-
-test("Given all tools, when Ada steps run, then no step skips", () => {
-  const result = run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, "");
-});
 
 function snapshot(folder) {
   return readdirSync(folder)
