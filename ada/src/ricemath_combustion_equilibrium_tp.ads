@@ -13,7 +13,8 @@ package Ricemath_Combustion_Equilibrium_TP with SPARK_Mode => Off is
    --  (elements+1)*(elements+2)+2*species values, not bytes.
    --  Counts have no units; no errors.
    function Equilibrium_Work_Len (Elements, Species : Natural) return Natural;
-   --  Internal checks shared by TP and HS, in argument order. No units.
+   --  Shared TP/HS validation: P is dimensionless, N is in mol, W is work.
+   --  Invalid_Input: p_ratio, tol, max_iter, n length, work length, in order.
    function Check_Inputs
      (S : Data.System; P : Real; O : Data.Options; N, W : Data.Real_Array)
       return Ricemath_Combustion.Status;
