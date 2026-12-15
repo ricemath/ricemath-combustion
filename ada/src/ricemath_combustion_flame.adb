@@ -116,35 +116,39 @@ package body Ricemath_Combustion_Flame is
          V := V - Target;
          return S;
       end Evaluate;
-      S                     : Status :=
+      S0                    : constant Status :=
         Moles ("reactants", Thermo'Length, Reactants, Total);
+      S1                    : constant Status :=
+        (if S0.Kind = Success and then Mode = 2
+         then Moles ("products", Thermo'Length, Products, Total)
+         else S0);
+      S2                    : constant Status :=
+        (if S1.Kind = Success then Search_Range (Thermo, Lo, Hi) else S1);
+      S3                    : constant Status :=
+        (if S2.Kind = Success then Check_T (Name, T_Known, Lo, Hi) else S2);
+      S4                    : constant Status :=
+        (if S3.Kind = Success and then Mode /= 2
+         then Moles ("products", Thermo'Length, Products, Total)
+         else S3);
+      S5                    : constant Status :=
+        (if S4.Kind = Success and then Mode = 3 and then not F.Is_Finite (Loss)
+         then R.Invalid ("heat_loss_r", "must be finite")
+         else S4);
    begin
       Value := 0.0;
       Target := 0.0;
-      if S.Kind = Success and then Mode = 2 then
-         S := Moles ("products", Thermo'Length, Products, Total);
+      if S5.Kind /= Success then
+         return S5;
       end if;
-      if S.Kind = Success then
-         S := Search_Range (Thermo, Lo, Hi);
-      end if;
-      if S.Kind = Success then
-         S := Check_T (Name, T_Known, Lo, Hi);
-      end if;
-      if S.Kind = Success and then Mode /= 2 then
-         S := Moles ("products", Thermo'Length, Products, Total);
-      end if;
-      if S.Kind = Success and then Mode = 3 and then not F.Is_Finite (Loss)
-      then
-         S := R.Invalid ("heat_loss_r", "must be finite");
-      end if;
-      if S.Kind = Success then
-         S :=
+      declare
+         S : constant Status :=
            Balance
              (T_Known, Target, (if Mode = 2 then Products else Reactants));
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      begin
+         if S.Kind /= Success then
+            return S;
+         end if;
+      end;
       Target := Target - Loss;
       return R.Root (Evaluate'Access, Lo, Hi, Value);
    end Solve;
@@ -191,22 +195,26 @@ package body Ricemath_Combustion_Flame is
       Value       : out Real) return Status
    is
       Nr, Np : Real;
-      S      : Status := Moles ("reactants", Reactants'Length, Reactants, Nr);
+      S0     : constant Status :=
+        Moles ("reactants", Reactants'Length, Reactants, Nr);
+      S1     : constant Status :=
+        (if S0.Kind = Success
+         then Positive_Temperature ("t_reactants", T_Reactants)
+         else S0);
+      S2     : constant Status :=
+        (if S1.Kind = Success
+         then Moles ("products", Reactants'Length, Products, Np)
+         else S1);
+      S3     : constant Status :=
+        (if S2.Kind = Success
+         then Positive_Temperature ("t_products", T_Products)
+         else S2);
    begin
       Value := 0.0;
-      if S.Kind = Success then
-         S := Positive_Temperature ("t_reactants", T_Reactants);
-      end if;
-      if S.Kind = Success then
-         S := Moles ("products", Reactants'Length, Products, Np);
-      end if;
-      if S.Kind = Success then
-         S := Positive_Temperature ("t_products", T_Products);
-      end if;
-      if S.Kind = Success then
+      if S3.Kind = Success then
          Value := Np * T_Products / (Nr * T_Reactants);
       end if;
-      return S;
+      return S3;
    end Explosion_Pressure_Ratio;
    function CJ_Detonation
      (Gamma, Q_RT : Real; Value : out Real_Array) return Status
