@@ -30,7 +30,18 @@ is
       end case;
    end record;
 
-   function Error_Text (Value : Status) return String;
+   --  The returned text must fit in the index range of String.
+   function Error_Text (Value : Status) return String
+   with
+     Pre =>
+       (case Value.Kind is
+          when Invalid_Input =>
+            Value.Name_Length <= Natural'Last - 16
+            and then Value.Reason_Length
+                     <= Natural'Last - 16 - Value.Name_Length,
+          when Out_Of_Range  => Value.Name_Length <= Natural'Last - 53,
+          when No_Solution   => Value.Reason_Length <= Natural'Last - 13,
+          when others        => True);
 
    type Batch_Error_Kind is (Length_Mismatch);
    type Batch_Error (Kind : Batch_Error_Kind := Length_Mismatch) is record
