@@ -24,47 +24,6 @@ package body Ricemath_Combustion_Mixture is
       end if;
       return (Success, 0, 0, "", "");
    end Moles;
-   function Sum
-     (Thermo         : Thermo_Array;
-      N              : Real_Array;
-      T, Total, Ln_P : Real;
-      Kind           : Natural;
-      Value          : out Real) return Status;
-   function Sum
-     (Thermo         : Thermo_Array;
-      N              : Real_Array;
-      T, Total, Ln_P : Real;
-      Kind           : Natural;
-      Value          : out Real) return Status
-   is
-      V : Real;
-   begin
-      Value := 0.0;
-      for J in Thermo'Range loop
-         declare
-            Nj    : constant Real := N (N'First + J - Thermo'First);
-            Error : constant Status :=
-              (if Kind = 0
-               then Cp_R (Thermo (J).all, T, V)
-               elsif Kind = 1
-               then H_RT (Thermo (J).all, T, V)
-               else S_R (Thermo (J).all, T, V));
-         begin
-            if Error.Kind /= Success then
-               return Error;
-            end if;
-            if Kind /= 2 then
-               Value := Value + Nj * V;
-            elsif Nj > 0.0 then
-               Value := Value + Nj * (V - F.Ln (Nj / Total) - Ln_P);
-            end if;
-         end;
-      end loop;
-      if Kind = 1 then
-         Value := T * Value;
-      end if;
-      return (Success, 0, 0, "", "");
-   end Sum;
    function Forward
      (Thermo : Thermo_Array;
       N      : Real_Array;
@@ -78,8 +37,8 @@ package body Ricemath_Combustion_Mixture is
       Kind   : Natural;
       Value  : out Real) return Status
    is
-      Total, Ln_P : Real;
-      Error       : constant Status := Moles (Thermo'Length, N, Total);
+      Total, V : Real;
+      Error    : constant Status := Moles (Thermo'Length, N, Total);
    begin
       Value := 0.0;
       if Error.Kind /= Success then
@@ -89,8 +48,29 @@ package body Ricemath_Combustion_Mixture is
       elsif Kind = 2 and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
-      Ln_P := (if Kind = 2 then F.Ln (P) else 0.0);
-      return Sum (Thermo, N, T, Total, Ln_P, Kind, Value);
+      for J in Thermo'Range loop
+         declare
+            Nj    : constant Real := N (N'First + J - Thermo'First);
+            Error : constant Status :=
+              (if Kind = 0
+               then Cp_R (Thermo (J).all, T, V)
+               elsif Kind = 1
+               then H_RT (Thermo (J).all, T, V)
+               else S_R (Thermo (J).all, T, V));
+         begin
+            if Error.Kind /= Success then
+               return Error;
+            elsif Kind /= 2 then
+               Value := Value + Nj * V;
+            elsif Nj > 0.0 then
+               Value := Value + Nj * (V - F.Ln (Nj / Total) - F.Ln (P));
+            end if;
+         end;
+      end loop;
+      if Kind = 1 then
+         Value := T * Value;
+      end if;
+      return (Success, 0, 0, "", "");
    end Forward;
    function Mixture_Cp_R
      (Thermo : Thermo_Array; N : Real_Array; T : Real; Value : out Real)
@@ -119,16 +99,16 @@ package body Ricemath_Combustion_Mixture is
       Entropy   : Boolean;
       Value     : out Real) return Status
    is
-      Total      : Real;
-      Error      : constant Status := Moles (Thermo'Length, N, Total);
-      Lo         : Real := -Real'Last;
-      Hi         : Real := Real'Last;
-      A, B, Ln_P : Real;
+      Total : Real;
+      Error : constant Status := Moles (Thermo'Length, N, Total);
+      Lo    : Real := -Real'Last;
+      Hi    : Real := Real'Last;
+      A, B  : Real;
       function Evaluate (T : Real; V : out Real) return Status;
       function Evaluate (T : Real; V : out Real) return Status is
          S : constant Status :=
            (if Entropy
-            then Sum (Thermo, N, T, Total, Ln_P, 2, V)
+            then Mixture_S_R (Thermo, N, T, P, V)
             else Mixture_H_R (Thermo, N, T, V));
       begin
          V := V - Target;
@@ -144,7 +124,6 @@ package body Ricemath_Combustion_Mixture is
       elsif Entropy and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
-      Ln_P := (if Entropy then F.Ln (P) else 0.0);
       for Sp of Thermo loop
          T_Range (Sp.all, A, B);
          Lo := Real'Max (Lo, A);
