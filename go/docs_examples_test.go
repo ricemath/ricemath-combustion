@@ -9,8 +9,14 @@ import (
 
 func ExampleNewNasa7_page() {
 	sp, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
 	lo, hi := sp.TRange()
-	cp, _ := sp.CpR(500)
+	cp, err := sp.CpR(500)
+	if err != nil {
+		panic(err)
+	}
 	fmt.Println(err, lo, hi, cp)
 	// Output:
 	// <nil> 200 3000 3.5
@@ -18,16 +24,28 @@ func ExampleNewNasa7_page() {
 
 func ExampleNewNasa9_page() {
 	sp, err := combustion.NewNasa9([]float64{200, 3000}, [][9]float64{{0, 0, 3.5, 0, 0, 0, 0, -1000, 5}})
+	if err != nil {
+		panic(err)
+	}
 	lo, hi := sp.TRange()
-	cp, _ := sp.CpR(500)
+	cp, err := sp.CpR(500)
+	if err != nil {
+		panic(err)
+	}
 	fmt.Println(err, lo, hi, cp)
 	// Output:
 	// <nil> 200 3000 3.5
 }
 
 func ExampleNewSystem_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
 	fmt.Println(err, sys.Elements(), sys.Species())
@@ -43,8 +61,14 @@ func ExampleDefaultOptions_page() {
 }
 
 func ExampleMixtureCpR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.MixtureCpR(thermo, []float64{1, 2}, 500)
 	fmt.Println(v, err)
@@ -53,8 +77,14 @@ func ExampleMixtureCpR_page() {
 }
 
 func ExampleMixtureHR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.MixtureHR(thermo, []float64{1, 2}, 500)
 	fmt.Println(v, err)
@@ -63,8 +93,14 @@ func ExampleMixtureHR_page() {
 }
 
 func ExampleMixtureSR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.MixtureSR(thermo, []float64{1, 2}, 500, 1)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -73,8 +109,14 @@ func ExampleMixtureSR_page() {
 }
 
 func ExampleMixtureUR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.MixtureUR(thermo, []float64{1, 2}, 500)
 	fmt.Println(v, err)
@@ -83,8 +125,14 @@ func ExampleMixtureUR_page() {
 }
 
 func ExampleTemperatureFromEnthalpy_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.TemperatureFromEnthalpy(thermo, []float64{1, 2}, 6000)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -93,8 +141,14 @@ func ExampleTemperatureFromEnthalpy_page() {
 }
 
 func ExampleTemperatureFromEntropy_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.TemperatureFromEntropy(thermo, []float64{1, 2}, 100, 1)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -125,8 +179,14 @@ func ExampleEquivalenceRatio_page() {
 }
 
 func ExampleReactionHR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.ReactionHR(thermo, []float64{-1, 1}, 500)
 	fmt.Println(v, err)
@@ -135,8 +195,14 @@ func ExampleReactionHR_page() {
 }
 
 func ExampleReactionSR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.ReactionSR(thermo, []float64{-1, 1}, 500)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -145,8 +211,14 @@ func ExampleReactionSR_page() {
 }
 
 func ExampleReactionCpR_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.ReactionCpR(thermo, []float64{-1, 1}, 500)
 	fmt.Println(v, err)
@@ -155,8 +227,14 @@ func ExampleReactionCpR_page() {
 }
 
 func ExampleReactionLnKp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.ReactionLnKp(thermo, []float64{-1, 1}, 500)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -165,8 +243,14 @@ func ExampleReactionLnKp_page() {
 }
 
 func ExampleReactionLnKc_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.ReactionLnKc(thermo, []float64{-1, 1}, 500, 1)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -196,8 +280,14 @@ func ExampleRateOfProgress_page() {
 }
 
 func ExampleFrozenGamma_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.FrozenGamma(thermo, []float64{1, 2}, 500)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -206,8 +296,14 @@ func ExampleFrozenGamma_page() {
 }
 
 func ExampleFrozenSoundSpeed_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.FrozenSoundSpeed(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 500)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -216,8 +312,14 @@ func ExampleFrozenSoundSpeed_page() {
 }
 
 func ExampleFlameTemperatureHp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.FlameTemperatureHp(thermo, []float64{1, 0}, 300, []float64{0, 1})
 	fmt.Printf("%.6g %v\n", v, err)
@@ -226,8 +328,14 @@ func ExampleFlameTemperatureHp_page() {
 }
 
 func ExampleFlameTemperatureUv_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.FlameTemperatureUv(thermo, []float64{1, 0}, 300, []float64{0, 1})
 	fmt.Printf("%.6g %v\n", v, err)
@@ -243,8 +351,14 @@ func ExampleExplosionPressureRatio_page() {
 }
 
 func ExampleFlameTemperatureHpLoss_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.FlameTemperatureHpLoss(thermo, []float64{1, 0}, 300, []float64{0, 1}, 100)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -253,8 +367,14 @@ func ExampleFlameTemperatureHpLoss_page() {
 }
 
 func ExamplePreheatTemperatureHp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	v, err := combustion.PreheatTemperatureHp(thermo, []float64{1, 0}, []float64{0, 1}, 700)
 	fmt.Printf("%.6g %v\n", v, err)
@@ -276,10 +396,19 @@ func ExampleEquilibriumWorkLen_page() {
 }
 
 func ExampleEquilibriumTp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
-	sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	if err != nil {
+		panic(err)
+	}
 	n := []float64{1, 1}
 	work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 	opt := combustion.DefaultOptions[float64]()
@@ -290,10 +419,19 @@ func ExampleEquilibriumTp_page() {
 }
 
 func ExampleEquilibriumHp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
-	sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	if err != nil {
+		panic(err)
+	}
 	n := []float64{1, 1}
 	work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 	opt := combustion.DefaultOptions[float64]()
@@ -304,10 +442,19 @@ func ExampleEquilibriumHp_page() {
 }
 
 func ExampleEquilibriumSp_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
-	sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	if err != nil {
+		panic(err)
+	}
 	n := []float64{1, 1}
 	work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 	opt := combustion.DefaultOptions[float64]()
@@ -383,8 +530,14 @@ func ExampleMachFromShockPressureRatio_page() {
 }
 
 func ExampleRocketFrozen_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
 	r, err := combustion.RocketFrozen(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 2500, 50)
 	fmt.Printf("%.6g %.6g %.6g %v\n", r.TExit, r.VelocityExit, r.AreaRatio, err)
@@ -393,14 +546,26 @@ func ExampleRocketFrozen_page() {
 }
 
 func ExampleRocketShifting_page() {
-	a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-	b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
+	b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+	if err != nil {
+		panic(err)
+	}
 	thermo := []combustion.Thermo[float64]{a, b}
-	sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+	if err != nil {
+		panic(err)
+	}
 	n := []float64{1, 1}
 	work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 	opt := combustion.DefaultOptions[float64]()
-	hR, _ := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+	hR, err := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+	if err != nil {
+		panic(err)
+	}
 	r, err := combustion.RocketShifting(sys, []float64{0.002, 0.004}, hR, 1, 50, opt, n, work)
 	fmt.Printf("%.6g %.6g %.6g %v\n", r.TChamber, r.VelocityExit, r.AreaRatio, err)
 	// Output:
