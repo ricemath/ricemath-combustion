@@ -590,14 +590,10 @@ for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit",
 }
 
 function snapshot(folder) {
-  return readdirSync(folder)
-    .sort()
-    .flatMap((name) => {
-      const path = `${folder}/${name}`;
-      return statSync(path).isDirectory()
-        ? snapshot(path)
-        : [[path, readFileSync(path).toString("base64")]];
-    });
+  return readdirSync(folder).sort().flatMap((name) => {
+    const path = `${folder}/${name}`;
+    return statSync(path).isDirectory() ? snapshot(path) : [[path, readFileSync(path).toString("base64")]];
+  });
 }
 
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
@@ -619,38 +615,24 @@ step "Ada: build with warnings as errors"
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
 mkdir -p "$ADA_BUILD_ROOT"
-if command -v gprbuild >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -P ada/ricemath_combustion.gpr
-else
-  printf 'SKIPPED: gprbuild\n'
-fi
-
+ada_check() {
+  local tool="$1"
+  shift
+  if ! command -v gprbuild >/dev/null 2>&1; then
+    printf 'SKIPPED: gprbuild\n'
+  elif ! command -v "$tool" >/dev/null 2>&1; then
+    printf 'SKIPPED: %s\n' "$tool"
+  else
+    nice -n 10 "$tool" "$@"
+  fi
+}
+ada_check gprbuild -p -j2 -P ada/ricemath_combustion.gpr
 step "Ada: gnatformat --check"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  printf 'SKIPPED: gprbuild\n'
-elif command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
-else
-  printf 'SKIPPED: gnatformat\n'
-fi
-
+ada_check gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 step "Ada: gnatcheck"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  printf 'SKIPPED: gprbuild\n'
-elif command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
-else
-  printf 'SKIPPED: gnatcheck\n'
-fi
-
+ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 step "Ada: gnatprove level 2 silver (SPARK units)"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  printf 'SKIPPED: gprbuild\n'
-elif command -v gnatprove >/dev/null 2>&1; then
-  nice -n 10 gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
-else
-  printf 'SKIPPED: gnatprove\n'
-fi
+ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
 
 step "Ada: AUnit tests (Float and Long_Float)"
 if ! command -v gprbuild >/dev/null 2>&1; then
