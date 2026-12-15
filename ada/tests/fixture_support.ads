@@ -40,15 +40,19 @@ is
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;
+   type Observation
+     (Kind                       : Ricemath_Combustion.Status_Kind;
+      Name_Length, Reason_Length : Natural)
+   is record
+      Value : Long_Float;
+      Error : Ricemath_Combustion.Status (Kind, Name_Length, Reason_Length);
+   end record;
    procedure Replay
      (Table         : Fixture_Table;
       Function_Name : String;
       Bits          : Positive;
       Evaluate      :
-        not null access procedure
-          (Row   : Fields;
-           Index : String;
-           Value : out Long_Float;
-           Error : out Ricemath_Combustion.Status);
+        not null access function
+          (Row : Fields; Index : String) return Observation;
       Report        : out Replay_Report);
 end Fixture_Support;

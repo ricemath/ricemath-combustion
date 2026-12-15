@@ -25,6 +25,8 @@ package body Fixture_Support is
    end Split;
 
    procedure Add_Line
+     (Table : in out Fixture_Table; Text, Name : String; Line : Positive);
+   procedure Add_Line
      (Table : in out Fixture_Table; Text, Name : String; Line : Positive)
    is
       Values : constant Fields := Split (Text);
@@ -121,7 +123,7 @@ package body Fixture_Support is
       Result : D.Real_Array (1 .. Natural (Values.Length));
    begin
       if Text = "" or else Text = "-" then
-         return (1 .. 0 => 0.0);
+         return [1 .. 0 => 0.0];
       end if;
       for I in Result'Range loop
          Result (I) := Number (Values.Element (I));
@@ -177,6 +179,7 @@ package body Fixture_Support is
       end;
    end Matches;
 
+   function Error_Name (Error : Ricemath_Combustion.Status) return String;
    function Error_Name (Error : Ricemath_Combustion.Status) return String is
       use Ricemath_Combustion;
    begin
@@ -195,11 +198,8 @@ package body Fixture_Support is
       Function_Name : String;
       Bits          : Positive;
       Evaluate      :
-        not null access procedure
-          (Row   : Fields;
-           Index : String;
-           Value : out Long_Float;
-           Error : out Ricemath_Combustion.Status);
+        not null access function
+          (Row : Fields; Index : String) return Observation;
       Report        : out Replay_Report)
    is
       use Ricemath_Combustion;
@@ -208,12 +208,12 @@ package body Fixture_Support is
       for Row of Table.Rows loop
          if Field (Table, Row, "function") = Function_Name then
             declare
-               Value : Long_Float;
-               Error : Status := (Success, 0, 0, "", "");
+               Got : constant Observation :=
+                 Evaluate (Row, Field (Table, Row, "index"));
             begin
                Report.Rows := Report.Rows + 1;
-               Evaluate (Row, Field (Table, Row, "index"), Value, Error);
-               if not Matches (Table, Row, Value, Bits, Error_Name (Error))
+               if not Matches
+                        (Table, Row, Got.Value, Bits, Error_Name (Got.Error))
                then
                   raise Fixture_Error
                     with
@@ -224,7 +224,7 @@ package body Fixture_Support is
                       & Field (Table, Row, "index")
                       & ": replay failed";
                end if;
-               if Error.Kind /= Success then
+               if Got.Error.Kind /= Success then
                   Report.Error_Rows := Report.Error_Rows + 1;
                elsif Field (Table, Row, "x") /= "-" then
                   Report.X_Rows := Report.X_Rows + 1;
