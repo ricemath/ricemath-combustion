@@ -1,3 +1,4 @@
+with Solver_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixture_Support;
@@ -224,6 +225,13 @@ package body Combustion_Tests is
       Replay_Table ("cases_f32.tsv", 24);
    end Fixture_Replay;
 
+   procedure Solvers (Item : in out Fixture);
+   procedure Solvers (Item : in out Fixture) is
+      pragma Unreferenced (Item);
+   begin
+      Solver_Tests.Run;
+   end Solvers;
+
    package Caller is new AUnit.Test_Caller (Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -240,6 +248,7 @@ package body Combustion_Tests is
       Result.Add_Test (Caller.Create ("float helpers", Float_Helpers'Access));
       Result.Add_Test
         (Caller.Create ("tolerance replay", Fixture_Replay'Access));
+      Result.Add_Test (Caller.Create ("Ada solvers", Solvers'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
