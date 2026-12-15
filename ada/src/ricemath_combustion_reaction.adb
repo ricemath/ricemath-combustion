@@ -29,7 +29,7 @@ package body Ricemath_Combustion_Reaction is
    is
       Bad : constant Boolean :=
         (for some V of N => not F.Is_Finite (V) or else V < 0.0);
-      S   : Status;
+      S   : Status := Ok;
    begin
       B := [others => 0.0];
       if B'Length = 0 then
@@ -107,12 +107,10 @@ package body Ricemath_Combustion_Reaction is
    end Equivalence_Ratio;
 
    type Property is (Enthalpy, Gibbs, Entropy, Heat_Capacity);
-   function Sum_Nu
-     (Sp    : Thermo_Array;
-      Nu    : Real_Array;
-      T     : Real;
-      P     : Property;
-      Total : out Real) return Status
+   function Sum_Nu (Sp : Thermo_Array; Nu : Real_Array; T : Real;
+                    P : Property; Total : out Real) return Status;
+   function Sum_Nu (Sp : Thermo_Array; Nu : Real_Array; T : Real;
+                    P : Property; Total : out Real) return Status
    is
       S : Status := Check_Nu (Sp'Length, Nu);
       V : Real;
