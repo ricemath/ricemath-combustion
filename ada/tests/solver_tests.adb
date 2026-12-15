@@ -36,26 +36,6 @@ package body Solver_Tests is
          Lo := Species_Data (S).Bounds (0);
          Hi := Species_Data (S).Bounds (2);
       end Bounds;
-      function Gibbs
-        (S : Thermo'Class; T : Real; Value : out Real) return Status;
-      function Gibbs
-        (S : Thermo'Class; T : Real; Value : out Real) return Status
-      is
-         Sp : constant Species_Data := Species_Data (S);
-         A  : constant Real_Array :=
-           (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
-      begin
-         Value :=
-           A (1)
-           * (1.0 - F.Ln (T))
-           - T
-             * (A (2)
-                / 2.0
-                + T * (A (3) / 6.0 + T * (A (4) / 12.0 + T * (A (5) / 20.0))))
-           + A (6) / T
-           - A (7);
-         return (Success, 0, 0, "", "");
-      end Gibbs;
       function Property
         (S : Thermo'Class; T : Real; Value : out Real; Kind : Natural)
          return Status;
@@ -66,31 +46,34 @@ package body Solver_Tests is
          Sp : constant Species_Data := Species_Data (S);
          A  : constant Real_Array :=
            (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
+         function Term (I : Positive) return Real
+         is (A (I)
+             / Real
+                 (case Kind is
+                    when 0      => 1,
+                    when 1      => I,
+                    when 2      => I - 1,
+                    when others => I * (I - 1)));
       begin
          Value := 0.0;
          if T < Sp.Bounds (0) or else T > Sp.Bounds (2) then
             return (Out_Of_Range, 1, 0, "t", "");
          end if;
+         Value := Term (5);
+         for I in reverse 2 .. 4 loop
+            Value := Term (I) + T * Value;
+         end loop;
          Value :=
-           (if Kind = 0
-            then A (1) + T * (A (2) + T * (A (3) + T * (A (4) + T * A (5))))
-            elsif Kind = 1
-            then
-              A (1)
-              + T
-                * (A (2)
-                   / 2.0
-                   + T * (A (3) / 3.0 + T * (A (4) / 4.0 + T * (A (5) / 5.0))))
-              + A (6) / T
-            else
-              A (1)
-              * F.Ln (T)
-              + T
-                * (A (2)
-                   + T * (A (3) / 2.0 + T * (A (4) / 3.0 + T * (A (5) / 4.0))))
-              + A (7));
+           (case Kind is
+              when 0      => A (1) + T * Value,
+              when 1      => A (1) + T * Value + A (6) / T,
+              when 2      => A (1) * F.Ln (T) + T * Value + A (7),
+              when others =>
+                A (1) * (1.0 - F.Ln (T)) - T * Value + A (6) / T - A (7));
          return (Success, 0, 0, "", "");
       end Property;
+      function Gibbs (S : Thermo'Class; T : Real; V : out Real) return Status
+      is (Property (S, T, V, 3));
       function Cp (S : Thermo'Class; T : Real; V : out Real) return Status
       is (Property (S, T, V, 0));
       function H (S : Thermo'Class; T : Real; V : out Real) return Status

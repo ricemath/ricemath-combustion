@@ -37,8 +37,8 @@ package body Ricemath_Combustion_Mixture is
       Kind   : Natural;
       Value  : out Real) return Status
    is
-      Total, V : Real;
-      Error    : constant Status := Moles (Thermo'Length, N, Total);
+      Total, V, Ln_P : Real;
+      Error          : constant Status := Moles (Thermo'Length, N, Total);
    begin
       Value := 0.0;
       if Error.Kind /= Success then
@@ -48,6 +48,7 @@ package body Ricemath_Combustion_Mixture is
       elsif Kind = 2 and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
+      Ln_P := (if Kind = 2 then F.Ln (P) else 0.0);
       for J in Thermo'Range loop
          declare
             Nj    : constant Real := N (N'First + J - Thermo'First);
@@ -63,7 +64,7 @@ package body Ricemath_Combustion_Mixture is
             elsif Kind /= 2 then
                Value := Value + Nj * V;
             elsif Nj > 0.0 then
-               Value := Value + Nj * (V - F.Ln (Nj / Total) - F.Ln (P));
+               Value := Value + Nj * (V - F.Ln (Nj / Total) - Ln_P);
             end if;
          end;
       end loop;
