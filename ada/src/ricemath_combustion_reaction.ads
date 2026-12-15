@@ -3,14 +3,18 @@ with Ricemath_Combustion; use Ricemath_Combustion;
 generic
    type Real is digits <>;
    with package Data is new Ricemath_Combustion.Numerics (Real);
-   with function H_RT (Sp : Data.Thermo'Class; T : Real; V : out Real)
-     return Status;
-   with function G_RT (Sp : Data.Thermo'Class; T : Real; V : out Real)
-     return Status;
-   with function S_R (Sp : Data.Thermo'Class; T : Real; V : out Real)
-     return Status;
-   with function Cp_R (Sp : Data.Thermo'Class; T : Real; V : out Real)
-     return Status;
+   with
+     function H_RT
+       (Sp : Data.Thermo'Class; T : Real; V : out Real) return Status;
+   with
+     function G_RT
+       (Sp : Data.Thermo'Class; T : Real; V : out Real) return Status;
+   with
+     function S_R
+       (Sp : Data.Thermo'Class; T : Real; V : out Real) return Status;
+   with
+     function Cp_R
+       (Sp : Data.Thermo'Class; T : Real; V : out Real) return Status;
 package Ricemath_Combustion_Reaction with SPARK_Mode => Off is
    --  SPARK off: native floating point sums.
    use Data;
@@ -45,10 +49,8 @@ package Ricemath_Combustion_Reaction with SPARK_Mode => Off is
       return Status;
    --  ln Kc = ln Kp - (sum nu) ln(R t/p_ref). Errors: nu, p_ref, species.
    function Reaction_Ln_Kc
-     (Sp       : Thermo_Array;
-      Nu       : Real_Array;
-      T, P_Ref : Real;
-      Value    : out Real) return Status;
+     (Sp : Thermo_Array; Nu : Real_Array; T, P_Ref : Real; Value : out Real)
+      return Status;
    --  k = a t^b exp(-ea_r/t), with ea_r in K. Errors: a, b, ea_r, t, result.
    function Arrhenius_Rate
      (A, B, Ea_R, T : Real; Value : out Real) return Status;

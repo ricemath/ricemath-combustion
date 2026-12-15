@@ -540,12 +540,12 @@ package body Solver_Tests is
       end Flame_Boundaries;
       function Reaction_Row (Row : Fields) return Observation;
       function Reaction_Row (Row : Fields) return Observation is
-         Fn    : constant String := Field (Table, Row, "function");
-         Index : constant String := Field (Table, Row, "index");
-         Names : constant Fields := Split (Input (Row, "species"), ',');
-         Nu    : constant Real_Array :=
+         Fn      : constant String := Field (Table, Row, "function");
+         Index   : constant String := Field (Table, Row, "index");
+         Names   : constant Fields := Split (Input (Row, "species"), ',');
+         Nu      : constant Real_Array :=
            (if Fn = "element_totals" then [] else List (Input (Row, "nu")));
-         Count : constant Natural := Natural (Names.Length);
+         Count   : constant Natural := Natural (Names.Length);
          type Species_Array is
            array (Natural range <>) of aliased Species_Data;
          Objects : Species_Array (0 .. Count - 1);

@@ -107,10 +107,18 @@ package body Ricemath_Combustion_Reaction is
    end Equivalence_Ratio;
 
    type Property is (Enthalpy, Gibbs, Entropy, Heat_Capacity);
-   function Sum_Nu (Sp : Thermo_Array; Nu : Real_Array; T : Real;
-                    P : Property; Total : out Real) return Status;
-   function Sum_Nu (Sp : Thermo_Array; Nu : Real_Array; T : Real;
-                    P : Property; Total : out Real) return Status
+   function Sum_Nu
+     (Sp    : Thermo_Array;
+      Nu    : Real_Array;
+      T     : Real;
+      P     : Property;
+      Total : out Real) return Status;
+   function Sum_Nu
+     (Sp    : Thermo_Array;
+      Nu    : Real_Array;
+      T     : Real;
+      P     : Property;
+      Total : out Real) return Status
    is
       S : Status := Check_Nu (Sp'Length, Nu);
       V : Real;
@@ -121,10 +129,17 @@ package body Ricemath_Combustion_Reaction is
       end if;
       for I in 0 .. Sp'Length - 1 loop
          case P is
-            when Enthalpy      => S := H_RT (Sp (Sp'First + I).all, T, V);
-            when Gibbs         => S := G_RT (Sp (Sp'First + I).all, T, V);
-            when Entropy       => S := S_R (Sp (Sp'First + I).all, T, V);
-            when Heat_Capacity => S := Cp_R (Sp (Sp'First + I).all, T, V);
+            when Enthalpy      =>
+               S := H_RT (Sp (Sp'First + I).all, T, V);
+
+            when Gibbs         =>
+               S := G_RT (Sp (Sp'First + I).all, T, V);
+
+            when Entropy       =>
+               S := S_R (Sp (Sp'First + I).all, T, V);
+
+            when Heat_Capacity =>
+               S := Cp_R (Sp (Sp'First + I).all, T, V);
          end case;
          if S.Kind /= Success then
             return S;
@@ -161,10 +176,8 @@ package body Ricemath_Combustion_Reaction is
       return Status
    is (Sum_Nu (Sp, Nu, T, Heat_Capacity, Value));
    function Reaction_Ln_Kc
-     (Sp       : Thermo_Array;
-      Nu       : Real_Array;
-      T, P_Ref : Real;
-      Value    : out Real) return Status
+     (Sp : Thermo_Array; Nu : Real_Array; T, P_Ref : Real; Value : out Real)
+      return Status
    is
       S  : Status := Check_Nu (Sp'Length, Nu);
       Kp : Real;
@@ -225,8 +238,8 @@ package body Ricemath_Combustion_Reaction is
    function Rate_Of_Progress
      (Kf, Kr : Real; Conc, Nu : Real_Array; Value : out Real) return Status
    is
-      S       : Status := Nonnegative ("kf", Kf);
-      Forward : Real := Kf;
+      S        : Status := Nonnegative ("kf", Kf);
+      Forward  : Real := Kf;
       Backward : Real := Kr;
    begin
       Value := 0.0;
