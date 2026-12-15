@@ -107,6 +107,16 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`).
+    This scaffold row also edits this item and the Ada steps of `tools/gate.sh`.
+    Keep Ada 2022, warnings as errors, and `-ffp-contract=off`. The library has no
+    Alire dependency; tests use AUnit. Use `SPARK_Mode => Off` for float units
+    with a one-line reason. Other units use `On`. A lint exception uses paired
+    `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");` and
+    `pragma Annotate (GNATcheck, Exempt_Off, "rule");` at the smallest scope.
+    Keep each subprogram within 80 lines and each row within 800 lines.
+    Keep all build output under `target/ada`. Later Ada rows do not edit the gate.
+
 ## 7. Where things are
 
 | Path | Content |
