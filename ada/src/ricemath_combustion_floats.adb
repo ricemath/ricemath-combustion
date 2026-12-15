@@ -11,11 +11,15 @@ package body Ricemath_Combustion_Floats is
    function Infinity return Real
    is (Real (Decode (16#7FF0_0000_0000_0000#)));
    function Sqrt (Value : Real) return Real
-   is (Math.Sqrt (Value));
+   is (if Value < 0.0 then Nan else Math.Sqrt (Value));
    function Exp (Value : Real) return Real
    is (Math.Exp (Value));
    function Ln (Value : Real) return Real
-   is (Math.Log (Value));
+   is (if Value = 0.0
+       then -Infinity
+       elsif Value < 0.0
+       then Nan
+       else Math.Log (Value));
    function Powf (Value, Power : Real) return Real
    is (if Value < 0.0 and then Power = Real'Truncation (Power)
        then
@@ -24,6 +28,10 @@ package body Ricemath_Combustion_Floats is
           else -Math."**" (-Value, Power))
        elsif Value = 0.0 and then Power = 0.0
        then 1.0
+       elsif Value < 0.0
+       then Nan
+       elsif Value = 0.0 and then Power < 0.0
+       then Infinity
        else Math."**" (Value, Power));
    function Cbrt (Value : Real) return Real
    is (if Value = 0.0
@@ -53,7 +61,11 @@ package body Ricemath_Combustion_Floats is
    function Ln_1p (Value : Real) return Real is
       Sum : constant Real := 1.0 + Value;
    begin
-      if Sum = 1.0 then
+      if Value = -1.0 then
+         return -Infinity;
+      elsif Value < -1.0 then
+         return Nan;
+      elsif Sum = 1.0 then
          return Value;
       elsif abs Value < 0.5 then
          --  Correct the rounding in the addition of one.

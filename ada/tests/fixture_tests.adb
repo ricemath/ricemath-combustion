@@ -70,6 +70,12 @@ package body Fixture_Tests is
          Assert (N.From_F64 (0.1) = 0.1, "conversion");
          Assert (N.To_F64 (N.From_F64 (0.5)) = 0.5, "round trip");
          Assert (N.Cbrt (0.0) = 0.0, "zero cube root");
+         Assert (N.Is_Nan (N.Sqrt (-1.0)), "negative square root");
+         Assert (N.Is_Nan (N.Ln (-1.0)), "negative log");
+         Assert (N.Ln (0.0) = -N.Infinity, "zero log");
+         Assert (N.Ln_1p (-1.0) = -N.Infinity, "log1p pole");
+         Assert (N.Is_Nan (N.Ln_1p (-2.0)), "log1p domain");
+         Assert (N.Is_Nan (N.Powf (-2.0, 0.5)), "power domain");
          Assert (N.Powf (-2.0, 3.0) = -8.0, "odd power");
          Assert (N.Powf (-2.0, 2.0) = 4.0, "even power");
          Assert
