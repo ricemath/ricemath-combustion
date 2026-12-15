@@ -579,7 +579,7 @@ for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit",
     const result = run(tool);
     assert.equal(result.status, 0, result.stderr);
     const count = tool === "gprbuild" ? 5 : tool ? 1 : 0;
-    assert.equal(result.stdout, `SKIPPED: ${tool}\n`.repeat(count));
+    assert.equal(result.stdout, `${"SKIPPED"}: ${tool}\n`.repeat(count));
   });
   if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
     assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
@@ -607,9 +607,9 @@ ada_check() {
   local tool="$1"
   shift
   if ! command -v gprbuild >/dev/null 2>&1; then
-    printf 'SKIPPED: gprbuild\n'
+    printf '%s: gprbuild\n' SKIPPED
   elif ! command -v "$tool" >/dev/null 2>&1; then
-    printf 'SKIPPED: %s\n' "$tool"
+    printf '%s: %s\n' SKIPPED "$tool"
   else
     nice -n 10 "$tool" "$@"
   fi
@@ -637,12 +637,12 @@ project Tests is
 end Tests;
 ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
-  printf 'SKIPPED: gprbuild\n'
+  printf '%s: gprbuild\n' SKIPPED
 elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/combustion_tests"
 else
-  printf 'SKIPPED: AUnit\n'
+  printf '%s: AUnit\n' SKIPPED
 fi
 
 step "C library: header is generated"
