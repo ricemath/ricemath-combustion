@@ -3,7 +3,7 @@ with Ricemath_Combustion; use Ricemath_Combustion;
 generic
    type Real is digits <>;
    with package Data is new Ricemath_Combustion.Numerics (Real);
-   with procedure T_Range (Species : Data.Sp'Class; Lo, Hi : out Real);
+   with procedure T_Range (Species : Data.Thermo'Class; Lo, Hi : out Real);
    with
      function H_R
        (Sp    : Data.Thermo_Array;

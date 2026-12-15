@@ -169,15 +169,15 @@ package body Ricemath_Combustion_Flame is
      (Nr : Real_Array; Tr : Real; Np : Real_Array; Tp : Real; Value : out Real)
       return Status
    is
-      Nr, Np : Real;
-      S0     : constant Status := Moles ("reactants", Nr'Length, Nr, Nr);
+      Total_R, Total_P : Real;
+      S0     : constant Status := Moles ("reactants", Nr'Length, Nr, Total_R);
       S1     : constant Status :=
         (if S0.Kind = Success
          then Positive_Temperature ("t_reactants", Tr)
          else S0);
       S2     : constant Status :=
         (if S1.Kind = Success
-         then Moles ("products", Nr'Length, Np, Np)
+         then Moles ("products", Nr'Length, Np, Total_P)
          else S1);
       S3     : constant Status :=
         (if S2.Kind = Success
@@ -186,7 +186,7 @@ package body Ricemath_Combustion_Flame is
    begin
       Value := 0.0;
       if S3.Kind = Success then
-         Value := Np * Tp / (Nr * Tr);
+         Value := Total_P * Tp / (Total_R * Tr);
       end if;
       return S3;
    end Explosion_Pressure_Ratio;
