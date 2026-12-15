@@ -34,9 +34,12 @@ package body Fixture_Support is
       elsif Table.Columns.Is_Empty then
          Table.Columns := Values;
       elsif Values.Length /= Table.Columns.Length then
-         raise Fixture_Error with Name & ":" &
-           Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both) &
-           ": wrong field count";
+         raise Fixture_Error
+           with
+             Name
+             & ":"
+             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
+             & ": wrong field count";
       else
          Table.Rows.Append (Values);
       end if;
@@ -160,13 +163,14 @@ package body Fixture_Support is
    function Error_Name (Got : Observation) return String is
       use Ricemath_Combustion;
    begin
-      return (case Got.Kind is
-        when Success => "-",
-        when Invalid_Input => "InvalidInput:" & Got.Name,
-        when Out_Of_Range => "OutOfRange:" & Got.Name,
-        when No_Solution => "NoSolution",
-        when No_Convergence => "NoConvergence",
-        when Singular => "Singular");
+      return
+        (case Got.Kind is
+           when Success        => "-",
+           when Invalid_Input  => "InvalidInput:" & Got.Name,
+           when Out_Of_Range   => "OutOfRange:" & Got.Name,
+           when No_Solution    => "NoSolution",
+           when No_Convergence => "NoConvergence",
+           when Singular       => "Singular");
    end Error_Name;
 
    procedure Replay
@@ -188,12 +192,16 @@ package body Fixture_Support is
                  Evaluate (Row, Field (Table, Row, "index"));
             begin
                Report.Rows := Report.Rows + 1;
-               if not Matches
-                        (Table, Row, Got.Value, Bits, Error_Name (Got))
+               if not Matches (Table, Row, Got.Value, Bits, Error_Name (Got))
                then
-                  raise Fixture_Error with Function_Name & " " &
-                    Field (Table, Row, "case") & " index=" &
-                    Field (Table, Row, "index") & ": replay failed";
+                  raise Fixture_Error
+                    with
+                      Function_Name
+                      & " "
+                      & Field (Table, Row, "case")
+                      & " index="
+                      & Field (Table, Row, "index")
+                      & ": replay failed";
                end if;
                if Got.Kind /= Success then
                   Report.Error_Rows := Report.Error_Rows + 1;

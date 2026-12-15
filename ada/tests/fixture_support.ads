@@ -32,16 +32,19 @@ is
      (Table : Fixture_Table; Row : Fields; Name : String) return String;
    function Matches
      (Table : Fixture_Table;
-      Row : Fields; Value : Long_Float; Bits : Positive;
+      Row   : Fields;
+      Value : Long_Float;
+      Bits  : Positive;
       Error : String := "-") return Boolean;
    type Replay_Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;
    type Observation
-     (Kind : Ricemath_Combustion.Status_Kind; Name_Length : Natural)
+     (Kind        : Ricemath_Combustion.Status_Kind;
+      Name_Length : Natural)
    is record
       Value : Long_Float;
-      Name : String (1 .. Name_Length);
+      Name  : String (1 .. Name_Length);
    end record;
    procedure Replay
      (Table         : Fixture_Table;

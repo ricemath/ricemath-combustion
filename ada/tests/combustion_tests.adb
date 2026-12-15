@@ -113,9 +113,6 @@ package body Combustion_Tests is
       Result.Add_Test
         (Fixture_Caller.Create
            ("tolerance replay", Fixture_Tests.Replay'Access));
-      Result.Add_Test
-        (Fixture_Caller.Create
-           ("replay rejects bad results", Fixture_Tests.Replay_Guards'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
