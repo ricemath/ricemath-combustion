@@ -729,6 +729,7 @@ package body Solver_Tests is
          Len     : constant Natural := E.Equilibrium_Work_Len (1, 1);
          Work    : Real_Array (0 .. Len - 1) := [others => 0.0];
          Empty   : Real_Array (1 .. 0);
+         Empty_W : Real_Array (1 .. 0);
          Good    : constant Options := (F.Sqrt (F.Epsilon), 200);
          Nan     : constant Real := F.Nan;
          Result  : Rocket;
@@ -744,19 +745,27 @@ package body Solver_Tests is
       begin
          Bad
            (RS.Rocket_Shifting
-              (System, Empty, Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+              (System, Empty, Nan, Nan, Nan, (0.0, 200), One, Empty_W, Result),
             "molar_mass");
          Bad
            (RS.Rocket_Shifting
-              (System, [0.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+              (System, [0.0], Nan, Nan, Nan, (0.0, 200), One, Empty_W, Result),
             "molar_mass");
          Bad
            (RS.Rocket_Shifting
-              (System, [-1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+              (System,
+               [-1.0],
+               Nan,
+               Nan,
+               Nan,
+               (0.0, 200),
+               One,
+               Empty_W,
+               Result),
             "molar_mass");
          Bad
            (RS.Rocket_Shifting
-              (System, [Nan], Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+              (System, [Nan], Nan, Nan, Nan, (0.0, 200), One, Empty_W, Result),
             "molar_mass");
          Bad
            (RS.Rocket_Shifting
@@ -772,19 +781,19 @@ package body Solver_Tests is
             "molar_mass");
          Bad
            (RS.Rocket_Shifting
-              (System, Mass, Nan, Nan, Nan, (0.0, 200), One, Empty, Result),
+              (System, Mass, Nan, Nan, Nan, (0.0, 200), One, Empty_W, Result),
             "h_r");
          Bad
            (RS.Rocket_Shifting
-              (System, Mass, 0.0, 0.0, Nan, (0.0, 200), One, Empty, Result),
+              (System, Mass, 0.0, 0.0, Nan, (0.0, 200), One, Empty_W, Result),
             "pc_ratio");
          Bad
            (RS.Rocket_Shifting
-              (System, Mass, 0.0, 1.0, 1.0, (0.0, 200), One, Empty, Result),
+              (System, Mass, 0.0, 1.0, 1.0, (0.0, 200), One, Empty_W, Result),
             "pc_pe");
          Bad
            (RS.Rocket_Shifting
-              (System, Mass, 0.0, 1.0, 10.0, (0.0, 200), One, Empty, Result),
+              (System, Mass, 0.0, 1.0, 10.0, (0.0, 200), One, Empty_W, Result),
             "tol");
          Bad
            (RS.Rocket_Shifting
@@ -800,7 +809,7 @@ package body Solver_Tests is
             "max_iter");
          Bad
            (RS.Rocket_Shifting
-              (System, Mass, 0.0, 1.0, 10.0, Good, Empty, Empty, Result),
+              (System, Mass, 0.0, 1.0, 10.0, Good, Empty, Empty_W, Result),
             "n");
          Bad
            (RS.Rocket_Shifting
