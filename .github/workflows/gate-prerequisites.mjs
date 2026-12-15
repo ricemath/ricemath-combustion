@@ -378,7 +378,7 @@ function checkReleaseWorkflow(workflow) {
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
   const split = workflow.indexOf("\n  publish-crate:\n");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), split);
-  const publish = workflow.slice(split).split(/\n {2}[^ \n]/)[0];
+  const publish = workflow.slice(split + 1).split(/\n {2}[^ \n]/)[0];
   assert.ok(split > 0 && check.length > 0);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
