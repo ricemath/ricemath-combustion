@@ -618,6 +618,7 @@ ADA_GATE_TESTS
 step "Ada: build with warnings as errors"
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
+mkdir -p "$ADA_BUILD_ROOT"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_combustion.gpr
 else
@@ -654,8 +655,25 @@ fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: gprbuild\n'
-elif gprls --closure -P ada/tests/tests.gpr >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+elif gprls --closure -P aunit >/dev/null 2>&1; then
+  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_combustion.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "tests";
+   for Exec_Dir use "bin";
+   for Main use ("combustion_tests.adb");
+   package Compiler renames Ricemath_Combustion.Compiler;
+   package Builder is
+      for Executable ("combustion_tests.adb") use "run_tests";
+   end Builder;
+   package Binder is
+      for Default_Switches ("Ada") use ("-z");
+   end Binder;
+end Tests;
+ADA_TEST_PROJECT
+  nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/run_tests"
 else
   printf 'SKIPPED: AUnit\n'
