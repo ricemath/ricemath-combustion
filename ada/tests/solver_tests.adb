@@ -317,29 +317,67 @@ package body Solver_Tests is
          end if;
          return Observe (Error, V);
       end Mixture_Row;
-      function Solve_Row
-        (Row    : Fields;
-         S      : D.System;
-         O      : Options;
-         N, W   : in out Real_Array;
-         Result : out Equilibrium) return Status;
-      function Solve_Row
-        (Row    : Fields;
-         S      : D.System;
-         O      : Options;
-         N, W   : in out Real_Array;
-         Result : out Equilibrium) return Status
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
       is
-         Fn : constant String := Field (Table, Row, "function");
-         P  : constant Real := Num (Row, "p_ratio");
+         Variant : constant String := Field (Table, Row, "variant");
+         Index   : constant String := Field (Table, Row, "index");
+         Fn      : constant String := Field (Table, Row, "function");
+         O       : constant Options :=
+           (F.Sqrt (F.Epsilon), (if Variant = "max_iter_1" then 1 else 200));
+         Result  : Equilibrium;
+         P       : constant Real := Num (Row, "p_ratio");
+         NN      : Real_Array renames
+           N (0 .. N'Last - Boolean'Pos (Variant = "short_n"));
+         WW      : Real_Array renames
+           Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work"));
       begin
-         return
-           (if Fn = "equilibrium_hp"
-            then HS.Equilibrium_HP (S, Num (Row, "h_r"), P, O, N, W, Result)
-            elsif Fn = "equilibrium_sp"
-            then HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, N, W, Result)
-            else E.Equilibrium_TP (S, Num (Row, "t"), P, O, N, W, Result));
-      end Solve_Row;
+         if (for some V of S.B.all => not F.Is_Finite (V) or else V < 0.0)
+           or else (for all V of S.B.all => V = 0.0)
+         then
+            return Observe ((Invalid_Input, 1, 0, "b", ""), 0.0);
+         elsif Variant = "short_formula" then
+            return Observe ((Invalid_Input, 7, 0, "formula", ""), 0.0);
+         end if;
+         declare
+            Error : constant Status :=
+              (if Fn = "equilibrium_hp"
+               then
+                 HS.Equilibrium_HP (S, Num (Row, "h_r"), P, O, NN, WW, Result)
+               elsif Fn = "equilibrium_sp"
+               then
+                 HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, NN, WW, Result)
+               else
+                 E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
+         begin
+            if Error.Kind /= Success then
+               return Observe (Error, 0.0);
+            elsif Index = "t" then
+               return Observe (Error, Result.T);
+            elsif Index = "n_total" then
+               if Input (Row, "p_ratio") = "1.0"
+                 and then Field (Table, Row, "function") = "equilibrium_tp"
+                 and then Input (Row, "b") = "2.0,1.0"
+                 and then Num (Row, "t") in 1500.0 | 3000.0 | 5000.0
+               then
+                  Verify (S, Num (Row, "t"), N);
+               end if;
+               return Observe (Error, Result.N_Total);
+            else
+               return
+                 Observe
+                   (Error,
+                    N
+                      (Split (Input (Row, "species"), ',').Find_Index
+                         (Index (Index'First + 2 .. Index'Last))
+                       - 1));
+            end if;
+         end;
+      end Equilibrium_Row;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
@@ -362,10 +400,6 @@ package body Solver_Tests is
             else Real_Array'[Objects'Range => 0.0]);
          Work       :
            Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
-         O          : Options := (F.Sqrt (F.Epsilon), 200);
-         Result     : Equilibrium;
-         Variant    : constant String := Field (Table, Row, "variant");
-         Index      : constant String := Field (Table, Row, "index");
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
@@ -375,54 +409,14 @@ package body Solver_Tests is
             return Mixture_Row (Row, Sp, N);
          end if;
          Fill_Formula (Names, Elements, Formula);
-         --  System::new rejects bad setup before the Rust TP call.
-         if (for some V of B => not F.Is_Finite (V) or else V < 0.0)
-           or else (for all V of B => V = 0.0)
-         then
-            return Observe ((Invalid_Input, 1, 0, "b", ""), 0.0);
-         end if;
-         if Variant = "short_formula" then
-            return Observe ((Invalid_Input, 7, 0, "formula", ""), 0.0);
-         end if;
-         if Variant = "max_iter_1" then
-            O.Max_Iter := 1;
-         end if;
-         declare
-            S     : constant D.System :=
+         return
+           Equilibrium_Row
+             (Row,
               (Sp'Unchecked_Access,
                Formula'Unchecked_Access,
-               B'Unchecked_Access);
-            Error : constant Status :=
-              Solve_Row
-                (Row,
-                 S,
-                 O,
-                 N (0 .. N'Last - Boolean'Pos (Variant = "short_n")),
-                 Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work")),
-                 Result);
-         begin
-            if Error.Kind /= Success then
-               return Observe (Error, 0.0);
-            elsif Index = "t" then
-               return Observe (Error, Result.T);
-            elsif Index = "n_total" then
-               if Input (Row, "p_ratio") = "1.0"
-                 and then Field (Table, Row, "function") = "equilibrium_tp"
-                 and then Input (Row, "b") = "2.0,1.0"
-                 and then Num (Row, "t") in 1500.0 | 3000.0 | 5000.0
-               then
-                  Verify (S, Num (Row, "t"), N);
-               end if;
-               return Observe (Error, Result.N_Total);
-            else
-               return
-                 Observe
-                   (Error,
-                    N
-                      (Names.Find_Index (Index (Index'First + 2 .. Index'Last))
-                       - 1));
-            end if;
-         end;
+               B'Unchecked_Access),
+              N,
+              Work);
       end TP_Row;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
