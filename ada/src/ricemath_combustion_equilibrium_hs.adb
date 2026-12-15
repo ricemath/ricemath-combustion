@@ -4,8 +4,6 @@ with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Equilibrium_TP;
 
 package body Ricemath_Combustion_Equilibrium_HS is
-   use Ricemath_Combustion;
-   use Data;
    use type Iteration_Count;
    package F is new Ricemath_Combustion_Floats (Real);
    package R is new Ricemath_Combustion_Roots (Real);

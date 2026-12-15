@@ -345,6 +345,63 @@ package body Solver_Tests is
             return Observe (Error, V);
          end;
       end Mixture_Row;
+      function Solve_Row
+        (Row    : Fields;
+         S      : D.System;
+         O      : Options;
+         N, W   : in out Real_Array;
+         Result : out Equilibrium) return Status;
+      function Solve_Row
+        (Row    : Fields;
+         S      : D.System;
+         O      : Options;
+         N, W   : in out Real_Array;
+         Result : out Equilibrium) return Status
+      is
+         type Solver is
+           access function
+             (S    : D.System;
+              V, P : Real;
+              O    : Options;
+              N, W : in out Real_Array;
+              R    : out Equilibrium) return Status;
+         Fn   : constant String := Field (Table, Row, "function");
+         Call : constant Solver :=
+           (if Fn = "equilibrium_hp"
+            then HS.Equilibrium_HP'Access
+            elsif Fn = "equilibrium_sp"
+            then HS.Equilibrium_SP'Access
+            else E.Equilibrium_TP'Access);
+         Key  : constant String :=
+           (if Fn = "equilibrium_hp"
+            then "h_r"
+            elsif Fn = "equilibrium_sp"
+            then "s_r"
+            else "t");
+      begin
+         return
+           Call (S, Num (Row, Key), Num (Row, "p_ratio"), O, N, W, Result);
+      end Solve_Row;
+      procedure Check_Target
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array; T : Real);
+      procedure Check_Target
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array; T : Real)
+      is
+         V       : Real;
+         Ent     : constant Boolean :=
+           Field (Table, Row, "function") = "equilibrium_sp";
+         Target  : constant Real := Num (Row, (if Ent then "s_r" else "h_r"));
+         Checked : constant Status :=
+           (if Ent
+            then M.Mixture_S_R (Sp, N, T, Num (Row, "p_ratio"), V)
+            else M.Mixture_H_R (Sp, N, T, V));
+      begin
+         Assert (Checked.Kind = Success, "equilibrium target call");
+         Assert
+           (abs (V - Target)
+            <= 512.0 * F.Epsilon * Real'Max (100000.0, abs Target),
+            "equilibrium target");
+      end Check_Target;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names    : constant Fields := Split (Input (Row, "species"), ',');
@@ -387,31 +444,10 @@ package body Solver_Tests is
               (Sp'Unchecked_Access,
                Formula'Unchecked_Access,
                B'Unchecked_Access);
-            type Solver is
-              access function
-                (S    : D.System;
-                 V, P : Real;
-                 O    : Options;
-                 N, W : in out Real_Array;
-                 R    : out Equilibrium) return Status;
-            Fn    : constant String := Field (Table, Row, "function");
-            Call  : constant Solver :=
-              (if Fn = "equilibrium_hp"
-               then HS.Equilibrium_HP'Access
-               elsif Fn = "equilibrium_sp"
-               then HS.Equilibrium_SP'Access
-               else E.Equilibrium_TP'Access);
-            Key   : constant String :=
-              (if Fn = "equilibrium_hp"
-               then "h_r"
-               elsif Fn = "equilibrium_sp"
-               then "s_r"
-               else "t");
             Error : constant Status :=
-              Call
-                (S,
-                 Num (Row, Key),
-                 Num (Row, "p_ratio"),
+              Solve_Row
+                (Row,
+                 S,
                  O,
                  N (0 .. N'Last - Boolean'Pos (Variant = "short_n")),
                  Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work")),
@@ -420,24 +456,7 @@ package body Solver_Tests is
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
             elsif Index = "t" then
-               declare
-                  V       : Real;
-                  Ent     : constant Boolean :=
-                    Field (Table, Row, "function") = "equilibrium_sp";
-                  Target  : constant Real :=
-                    Num (Row, (if Ent then "s_r" else "h_r"));
-                  Checked : constant Status :=
-                    (if Ent
-                     then
-                       M.Mixture_S_R (Sp, N, Result.T, Num (Row, "p_ratio"), V)
-                     else M.Mixture_H_R (Sp, N, Result.T, V));
-               begin
-                  Assert (Checked.Kind = Success, "equilibrium target call");
-                  Assert
-                    (abs (V - Target)
-                     <= 512.0 * F.Epsilon * Real'Max (100000.0, abs Target),
-                     "equilibrium target");
-               end;
+               Check_Target (Row, Sp, N, Result.T);
                return Observe (Error, Result.T);
             elsif Index = "n_total" then
                if Input (Row, "p_ratio") = "1.0"

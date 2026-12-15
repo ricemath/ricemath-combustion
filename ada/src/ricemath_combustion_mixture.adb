@@ -2,8 +2,6 @@ with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Roots;
 
 package body Ricemath_Combustion_Mixture is
-   use Ricemath_Combustion;
-   use Data;
    package F is new Ricemath_Combustion_Floats (Real);
    package R is new Ricemath_Combustion_Roots (Real);
    function Moles
