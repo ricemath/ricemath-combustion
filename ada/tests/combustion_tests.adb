@@ -104,12 +104,15 @@ package body Combustion_Tests is
       Result.Add_Test (Caller.Create ("Rust error texts", Error_Texts'Access));
       Result.Add_Test
         (Caller.Create ("both real types", Numeric_Types'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("fixture reader", Fixture_Tests.Reader'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("float helpers", Fixture_Tests.Helpers'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("tolerance replay", Fixture_Tests.Replay'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("fixture reader", Fixture_Tests.Reader'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("float helpers", Fixture_Tests.Helpers'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("tolerance replay", Fixture_Tests.Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

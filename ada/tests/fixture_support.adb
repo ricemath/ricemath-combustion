@@ -1,14 +1,18 @@
 with Ada.Text_IO;
+with Ada.Containers;
+with Ricemath_Combustion_Floats;
 with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
 
 package body Fixture_Support is
+   use type Ada.Containers.Count_Type;
+   package F is new Ricemath_Combustion_Floats (Long_Float);
    package D renames Ricemath_Combustion.Double;
-   function Split (Text : String; Separator : Character := ASCII.HT)
-     return Fields
+   function Split
+     (Text : String; Separator : Character := ASCII.HT) return Fields
    is
       Result : Fields;
-      First : Positive := Text'First;
+      First  : Positive := Text'First;
    begin
       for I in Text'Range loop
          if Text (I) = Separator then
@@ -33,19 +37,20 @@ package body Fixture_Support is
          declare
             Image : constant String := Line'Image;
          begin
-            raise Fixture_Error with Name & ":"
-              & Image (2 .. Image'Last) & ": wrong field count";
+            raise Fixture_Error
+              with
+                Name & ":" & Image (2 .. Image'Last) & ": wrong field count";
          end;
       else
          Table.Rows.Append (Values);
       end if;
    end Add_Line;
 
-   function Parse (Text : String; Name : String := "fixture")
-     return Fixture_Table
+   function Parse
+     (Text : String; Name : String := "fixture") return Fixture_Table
    is
       Result : Fixture_Table;
-      Lines : constant Fields := Split (Text, ASCII.LF);
+      Lines  : constant Fields := Split (Text, ASCII.LF);
    begin
       for I in Lines.First_Index .. Lines.Last_Index loop
          if I /= Lines.Last_Index or else Lines.Element (I) /= "" then
@@ -59,9 +64,9 @@ package body Fixture_Support is
    end Parse;
 
    function Read (Path : String) return Fixture_Table is
-      File : Ada.Text_IO.File_Type;
+      File   : Ada.Text_IO.File_Type;
       Result : Fixture_Table;
-      Line : Natural := 0;
+      Line   : Natural := 0;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -81,8 +86,8 @@ package body Fixture_Support is
          raise;
    end Read;
 
-   function Field (Table : Fixture_Table; Row : Fields; Name : String)
-     return String is
+   function Field
+     (Table : Fixture_Table; Row : Fields; Name : String) return String is
    begin
       for I in Table.Columns.First_Index .. Table.Columns.Last_Index loop
          if Table.Columns.Element (I) = Name then
@@ -96,11 +101,11 @@ package body Fixture_Support is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
       if Lower = "nan" then
-         return D.Nan;
+         return F.Nan;
       elsif Lower = "inf" or else Lower = "+inf" then
-         return D.Infinity;
+         return F.Infinity;
       elsif Lower = "-inf" then
-         return -D.Infinity;
+         return -F.Infinity;
       else
          return Long_Float'Value (Text);
       end if;
@@ -109,8 +114,8 @@ package body Fixture_Support is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
-   function Numbers (Text : String; Separator : Character := ',')
-     return D.Real_Array
+   function Numbers
+     (Text : String; Separator : Character := ',') return D.Real_Array
    is
       Values : constant Fields := Split (Text, Separator);
       Result : D.Real_Array (1 .. Natural (Values.Length));
@@ -124,8 +129,8 @@ package body Fixture_Support is
       return Result;
    end Numbers;
 
-   function Input (Table : Fixture_Table; Row : Fields; Name : String)
-     return String
+   function Input
+     (Table : Fixture_Table; Row : Fields; Name : String) return String
    is
       Values : constant Fields := Split (Field (Table, Row, "inputs"), ';');
    begin
@@ -142,49 +147,60 @@ package body Fixture_Support is
    end Input;
 
    function Matches
-     (Table : Fixture_Table; Row : Fields; Value : Long_Float;
-      Bits : Positive; Error : String := "-") return Boolean
+     (Table : Fixture_Table;
+      Row   : Fields;
+      Value : Long_Float;
+      Bits  : Positive;
+      Error : String := "-") return Boolean
    is
       function Get (Name : String) return String
-        is (Field (Table, Row, Name));
+      is (Field (Table, Row, Name));
       Unit : constant Long_Float :=
-        (if Get ("unit") = "eps" then 2.0 ** (1 - Bits) else 1.0);
+        (if Get ("unit") = "eps" then 2.0**(1 - Bits) else 1.0);
    begin
       if Get ("error") /= "-" then
          return Error = Get ("error");
-      elsif Error /= "-" or else not D.Is_Finite (Value) then
+      elsif Error /= "-" or else not F.Is_Finite (Value) then
          return False;
       end if;
       declare
          Oracle : constant Long_Float := Number (Get ("o"));
-         Bound : constant Long_Float := Number (Get ("k")) * Unit
-           * Number (Get ("scale"));
-         X : constant String := Get ("x");
+         Bound  : constant Long_Float :=
+           Number (Get ("k")) * Unit * Number (Get ("scale"));
+         X      : constant String := Get ("x");
       begin
-         return abs (Value - Oracle) <= Bound
-           and then (X = "-" or else abs (Value - Number (X))
-                     <= Bound + abs (Number (X) - Oracle));
+         return
+           abs (Value - Oracle) <= Bound
+           and then (X = "-"
+                     or else abs (Value - Number (X))
+                             <= Bound + abs (Number (X) - Oracle));
       end;
    end Matches;
 
    function Error_Name (Error : Ricemath_Combustion.Status) return String is
       use Ricemath_Combustion;
    begin
-      return (case Error.Kind is
-        when Success => "-",
-        when Invalid_Input => "InvalidInput:" & Error.Name,
-        when Out_Of_Range => "OutOfRange:" & Error.Name,
-        when No_Solution => "NoSolution",
-        when No_Convergence => "NoConvergence",
-        when Singular => "Singular");
+      return
+        (case Error.Kind is
+           when Success        => "-",
+           when Invalid_Input  => "InvalidInput:" & Error.Name,
+           when Out_Of_Range   => "OutOfRange:" & Error.Name,
+           when No_Solution    => "NoSolution",
+           when No_Convergence => "NoConvergence",
+           when Singular       => "Singular");
    end Error_Name;
 
    procedure Replay
-     (Table : Fixture_Table; Function_Name : String; Bits : Positive;
-      Evaluate : not null access procedure
-        (Row : Fields; Index : String; Value : out Long_Float;
-         Error : out Ricemath_Combustion.Status);
-      Report : out Replay_Report)
+     (Table         : Fixture_Table;
+      Function_Name : String;
+      Bits          : Positive;
+      Evaluate      :
+        not null access procedure
+          (Row   : Fields;
+           Index : String;
+           Value : out Long_Float;
+           Error : out Ricemath_Combustion.Status);
+      Report        : out Replay_Report)
    is
       use Ricemath_Combustion;
    begin
@@ -197,10 +213,16 @@ package body Fixture_Support is
             begin
                Report.Rows := Report.Rows + 1;
                Evaluate (Row, Field (Table, Row, "index"), Value, Error);
-               if not Matches (Table, Row, Value, Bits, Error_Name (Error)) then
-                  raise Fixture_Error with Function_Name & " "
-                    & Field (Table, Row, "case") & " index="
-                    & Field (Table, Row, "index") & ": replay failed";
+               if not Matches (Table, Row, Value, Bits, Error_Name (Error))
+               then
+                  raise Fixture_Error
+                    with
+                      Function_Name
+                      & " "
+                      & Field (Table, Row, "case")
+                      & " index="
+                      & Field (Table, Row, "index")
+                      & ": replay failed";
                end if;
                if Error.Kind /= Success then
                   Report.Error_Rows := Report.Error_Rows + 1;
