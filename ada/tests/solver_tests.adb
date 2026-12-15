@@ -496,7 +496,7 @@ package body Solver_Tests is
          X2     : aliased Species_Data := Load ("X2");
          Y2     : aliased Species_Data := Load ("Y2");
          X2Y    : aliased Species_Data := Load ("X2Y");
-         Sp     : aliased Thermo_Array :=
+         Sp     : aliased constant Thermo_Array :=
            [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
          R      : constant Real_Array := [2.0, 1.0, 0.0];
          P      : constant Real_Array := [0.0, 0.0, 2.0];
@@ -641,7 +641,8 @@ package body Solver_Tests is
       procedure Finishing_Limit;
       procedure Finishing_Limit is
          Object : aliased Species_Data := Load ("X2");
-         Sp     : aliased Thermo_Array := [0 => Object'Unchecked_Access];
+         Sp     : aliased constant Thermo_Array :=
+           [0 => Object'Unchecked_Access];
          Atoms  : aliased Real_Array := [0 => 2.0];
          S      : constant D.System :=
            (Sp'Unchecked_Access,
