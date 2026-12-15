@@ -33,20 +33,6 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
       Tr    : Real;
       Np    : Real_Array;
       Value : out Real) return Status;
-   --  H_products/R = H_reactants/R - heat_loss_r, in K (loss in mol K).
-   --  Errors: reactants, range, t_reactants, products, heat_loss_r.
-   function Flame_Temperature_HP_Loss
-     (Sp    : Thermo_Array;
-      Nr    : Real_Array;
-      Tr    : Real;
-      Np    : Real_Array;
-      Loss  : Real;
-      Value : out Real) return Status;
-   --  Reactant temperature in K with H_reactants(T) = H_products(t_flame).
-   --  Errors: reactants, products, range, t_flame.
-   function Preheat_Temperature_HP
-     (Sp : Thermo_Array; Nr, Np : Real_Array; Tf : Real; Value : out Real)
-      return Status;
    --  p2/p1 = (sum products) t_products / ((sum reactants) t_reactants),
    --  no unit. Errors: reactants, t_reactants, products, t_products.
    function Explosion_Pressure_Ratio

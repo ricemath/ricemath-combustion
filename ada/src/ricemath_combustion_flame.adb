@@ -85,29 +85,26 @@ package body Ricemath_Combustion_Flame is
       return Ok;
    end Mixture_U_R;
 
-   --  Mode 0: H balance; 1: U balance; 2: preheat (the known temperature is
-   --  t_flame of the products); 3: H balance with heat loss.
+   --  Root of the product H/R or U/R minus the reactant value.
    function Solve
-     (Sp            : Thermo_Array;
-      Nr, Np        : Real_Array;
-      T_Known, Loss : Real;
-      Mode          : Natural;
-      Value         : out Real) return Status;
+     (Sp       : Thermo_Array;
+      Nr, Np   : Real_Array;
+      Tr       : Real;
+      Internal : Boolean;
+      Value    : out Real) return Status;
    function Solve
-     (Sp            : Thermo_Array;
-      Nr, Np        : Real_Array;
-      T_Known, Loss : Real;
-      Mode          : Natural;
-      Value         : out Real) return Status
+     (Sp       : Thermo_Array;
+      Nr, Np   : Real_Array;
+      Tr       : Real;
+      Internal : Boolean;
+      Value    : out Real) return Status
    is
       Total, Lo, Hi, Target : Real;
-      Name                  : constant String :=
-        (if Mode = 2 then "t_flame" else "t_reactants");
-      function Balance (T : Real; V : out Real; N : Real_Array) return Status
-      is (if Mode = 1 then Mixture_U_R (Sp, N, T, V) else H_R (Sp, N, T, V));
+      function Balance (N : Real_Array; T : Real; V : out Real) return Status
+      is (if Internal then Mixture_U_R (Sp, N, T, V) else H_R (Sp, N, T, V));
       function Evaluate (T : Real; V : out Real) return Status;
       function Evaluate (T : Real; V : out Real) return Status is
-         S : constant Status := Balance (T, V, (if Mode = 2 then Nr else Np));
+         S : constant Status := Balance (Np, T, V);
       begin
          V := V - Target;
          return S;
@@ -115,36 +112,27 @@ package body Ricemath_Combustion_Flame is
       S0                    : constant Status :=
         Moles ("reactants", Sp'Length, Nr, Total);
       S1                    : constant Status :=
-        (if S0.Kind = Success and then Mode = 2
-         then Moles ("products", Sp'Length, Np, Total)
-         else S0);
+        (if S0.Kind = Success then Search_Range (Sp, Lo, Hi) else S0);
       S2                    : constant Status :=
-        (if S1.Kind = Success then Search_Range (Sp, Lo, Hi) else S1);
+        (if S1.Kind = Success
+         then Check_T ("t_reactants", Tr, Lo, Hi)
+         else S1);
       S3                    : constant Status :=
-        (if S2.Kind = Success then Check_T (Name, T_Known, Lo, Hi) else S2);
-      S4                    : constant Status :=
-        (if S3.Kind = Success and then Mode /= 2
+        (if S2.Kind = Success
          then Moles ("products", Sp'Length, Np, Total)
-         else S3);
-      S5                    : constant Status :=
-        (if S4.Kind = Success and then Mode = 3 and then not F.Is_Finite (Loss)
-         then R.Invalid ("heat_loss_r", "must be finite")
-         else S4);
+         else S2);
    begin
       Value := 0.0;
-      Target := 0.0;
-      if S5.Kind /= Success then
-         return S5;
+      if S3.Kind /= Success then
+         return S3;
       end if;
       declare
-         S : constant Status :=
-           Balance (T_Known, Target, (if Mode = 2 then Np else Nr));
+         S : constant Status := Balance (Nr, Tr, Target);
       begin
          if S.Kind /= Success then
             return S;
          end if;
       end;
-      Target := Target - Loss;
       return R.Root (Evaluate'Access, Lo, Hi, Value);
    end Solve;
 
@@ -154,7 +142,7 @@ package body Ricemath_Combustion_Flame is
       Tr    : Real;
       Np    : Real_Array;
       Value : out Real) return Status
-   is (Solve (Sp, Nr, Np, Tr, 0.0, 0, Value));
+   is (Solve (Sp, Nr, Np, Tr, False, Value));
 
    function Flame_Temperature_UV
      (Sp    : Thermo_Array;
@@ -162,21 +150,7 @@ package body Ricemath_Combustion_Flame is
       Tr    : Real;
       Np    : Real_Array;
       Value : out Real) return Status
-   is (Solve (Sp, Nr, Np, Tr, 0.0, 1, Value));
-
-   function Flame_Temperature_HP_Loss
-     (Sp    : Thermo_Array;
-      Nr    : Real_Array;
-      Tr    : Real;
-      Np    : Real_Array;
-      Loss  : Real;
-      Value : out Real) return Status
-   is (Solve (Sp, Nr, Np, Tr, Loss, 3, Value));
-
-   function Preheat_Temperature_HP
-     (Sp : Thermo_Array; Nr, Np : Real_Array; Tf : Real; Value : out Real)
-      return Status
-   is (Solve (Sp, Nr, Np, Tf, 0.0, 2, Value));
+   is (Solve (Sp, Nr, Np, Tr, True, Value));
 
    function Explosion_Pressure_Ratio
      (Nr : Real_Array; Tr : Real; Np : Real_Array; Tp : Real; Value : out Real)
