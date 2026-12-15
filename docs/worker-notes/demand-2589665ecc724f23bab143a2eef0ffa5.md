@@ -1,0 +1,1 @@
+- Ada linalg, equilibrium_tp and solver_tests already exist from earlier runs. I run the gate to see what fails, then fix it.
