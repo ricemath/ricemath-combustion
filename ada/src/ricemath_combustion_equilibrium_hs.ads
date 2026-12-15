@@ -18,9 +18,9 @@ package Ricemath_Combustion_Equilibrium_HS with SPARK_Mode => Off is
    use Data;
    --  Root of H(n_eq(t),t)/R - h_r, with TP equilibrium and warm starts.
    --  H_R is in mol K, P_Ratio is dimensionless, result T in K and N in mol.
-   --  System must be valid as in System::new. Errors in order: h_r,
-   --  p_ratio, tol, max_iter, n length, work length (Invalid_Input),
-   --  disjoint ranges (No_Solution), then TP and root errors.
+   --  Valid System as in System::new. Invalid_Input: h_r, p_ratio, tol,
+   --  max_iter, n length, work length, in order. No_Solution for disjoint
+   --  ranges; TP and root errors pass through.
    function Equilibrium_HP
      (System       : Data.System;
       H_R, P_Ratio : Real;

@@ -344,10 +344,7 @@ package body Solver_Tests is
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
          Fn         : constant String := Field (Table, Row, "function");
-         Is_Mixture : constant Boolean :=
-           Fn /= "equilibrium_tp"
-           and Fn /= "equilibrium_hp"
-           and Fn /= "equilibrium_sp";
+         Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
