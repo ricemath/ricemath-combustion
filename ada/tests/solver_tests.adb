@@ -745,6 +745,57 @@ package body Solver_Tests is
          Assert
            (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
       end Weighted_Trace;
+      procedure Reaction_Properties;
+      procedure Reaction_Properties is
+         X                                          : aliased Species_Data :=
+           Load ("X2");
+         Y                                          : aliased Species_Data :=
+           Load ("Y2");
+         P                                          : aliased Species_Data :=
+           Load ("X2Y");
+         Sp                                         : constant Thermo_Array :=
+           [X'Unchecked_Access, Y'Unchecked_Access, P'Unchecked_Access];
+         Nu                                         : constant Real_Array :=
+           [-2.0, -1.0, 2.0];
+         Reverse_Nu                                 : constant Real_Array :=
+           [2.0, 1.0, -2.0];
+         Forward, Back, Above, Below, H, Ratio, Phi : Real;
+         Formula                                    : Real_Array (0 .. 5);
+         Reactants, Products                        : Real_Array (0 .. 1);
+         procedure Good (S : Status);
+         procedure Good (S : Status) is
+         begin
+            Assert (S.Kind = Success, Error_Text (S));
+         end Good;
+      begin
+         for T of Real_Array'[350.0, 1500.0, 4200.0] loop
+            Good (RX.Reaction_Ln_Kp (Sp, Nu, T, Forward));
+            Good (RX.Reaction_Ln_Kp (Sp, Reverse_Nu, T, Back));
+            Assert (Forward + Back = 0.0, "reverse reaction");
+         end loop;
+         Good (RX.Reaction_Ln_Kp (Sp, Nu, 1501.0, Above));
+         Good (RX.Reaction_Ln_Kp (Sp, Nu, 1499.0, Below));
+         Good (RX.Reaction_H_R (Sp, Nu, 1500.0, H));
+         Assert
+           (abs ((Above - Below) / 2.0 - H / (1500.0 * 1500.0))
+            <= (512.0 * F.Epsilon + 0.000001) * abs (H / (1500.0 * 1500.0)),
+            "van t Hoff");
+         Good
+           (RX.Stoichiometric_Ratio
+              ([1.0, -2.0, 0.0], [2.5, 0.25, 0.0], [0.1, 2.0, 7.52], Ratio));
+         Good
+           (RX.Equivalence_Ratio
+              ([1.0, -2.0, 0.0],
+               [2.5, 0.25, 0.0],
+               [0.1, 2.0, 7.52],
+               Ratio,
+               Phi));
+         Assert (Phi = 1.0, "stoichiometric equivalence");
+         Fill_Formula (Split ("X2,Y2,X2Y", ','), Split ("X,Y", ','), Formula);
+         Good (RX.Element_Totals (Formula, [2.0, 1.0, 0.0], Reactants));
+         Good (RX.Element_Totals (Formula, [0.0, 0.0, 2.0], Products));
+         Assert (Reactants = Products, "element balance");
+      end Reaction_Properties;
       procedure Reaction_Boundaries;
       procedure Reaction_Boundaries is
          V : Real;
@@ -792,6 +843,7 @@ package body Solver_Tests is
       procedure Run is
       begin
          if Names'Length > 0 and then Names (Names'First) = 's' then
+            Reaction_Properties;
             Reaction_Boundaries;
             Weighted_Trace;
             Dense_Properties;
