@@ -1,5 +1,6 @@
 with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Flame;
+with Ricemath_Combustion_Reaction;
 with Ricemath_Combustion_Equilibrium_HS;
 with AUnit.Assertions;
 with Fixture_Support;
@@ -86,6 +87,8 @@ package body Solver_Tests is
         Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
       package FL is new
         Ricemath_Combustion_Flame (Real, D, Bounds, M.Mixture_H_R);
+      package RX is new
+        Ricemath_Combustion_Reaction (Real, D, H, Gibbs, Entropy, Cp);
       package HS is new
         Ricemath_Combustion_Equilibrium_HS
           (Real,
@@ -535,6 +538,68 @@ package body Solver_Tests is
             Invalid_Input,
             "t_products");
       end Flame_Boundaries;
+      function Reaction_Row (Row : Fields) return Observation;
+      function Reaction_Row (Row : Fields) return Observation is
+         Fn    : constant String := Field (Table, Row, "function");
+         Index : constant String := Field (Table, Row, "index");
+         Names : constant Fields := Split (Input (Row, "species"), ',');
+         Count : constant Natural := Natural (Names.Length);
+         type Species_Array is
+           array (Natural range <>) of aliased Species_Data;
+         Objects : Species_Array (0 .. Count - 1);
+         Sp      : aliased Thermo_Array := [0 .. Count - 1 => null];
+         V       : Real := 0.0;
+         S       : Status := (Success, 0, 0, "", "");
+      begin
+         for J in Objects'Range loop
+            Objects (J) := Load (Names.Element (J + 1));
+            Sp (J) := Objects (J)'Unchecked_Access;
+         end loop;
+         if Fn = "element_totals" then
+            declare
+               Elements : constant Fields :=
+                 Split (Input (Row, "elements"), ',');
+               Formula  : Real_Array :=
+                 [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
+               B        : Real_Array (0 .. Natural (Elements.Length) - 1);
+            begin
+               Fill_Formula (Names, Elements, Formula);
+               S := RX.Element_Totals (Formula, List (Input (Row, "n")), B);
+               for K in B'Range loop
+                  if Index'Length > 2
+                    and then Elements.Element (K + 1)
+                             = Index (Index'First + 2 .. Index'Last)
+                  then
+                     V := B (K);
+                  end if;
+               end loop;
+            end;
+         elsif Fn = "reaction_h_r" then
+            S :=
+              RX.Reaction_H_R
+                (Sp, List (Input (Row, "nu")), Num (Row, "t"), V);
+         else
+            S :=
+              RX.Reaction_Ln_Kp
+                (Sp, List (Input (Row, "nu")), Num (Row, "t"), V);
+         end if;
+         return Observe (S, V);
+      end Reaction_Row;
+      function Ratio_Row (Row : Fields) return Observation;
+      function Ratio_Row (Row : Fields) return Observation is
+         Valence : constant Real_Array := List (Input (Row, "valence"));
+         Fuel    : constant Real_Array := List (Input (Row, "fuel"));
+         Oxid    : constant Real_Array := List (Input (Row, "oxidizer"));
+         V       : Real := 0.0;
+         S       : constant Status :=
+           (if Field (Table, Row, "function") = "equivalence_ratio"
+            then
+              RX.Equivalence_Ratio
+                (Valence, Fuel, Oxid, Num (Row, "ratio"), V)
+            else RX.Stoichiometric_Ratio (Valence, Fuel, Oxid, V));
+      begin
+         return Observe (S, V);
+      end Ratio_Row;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -578,6 +643,11 @@ package body Solver_Tests is
             begin
                return Observe (S, V);
             end;
+         end if;
+         if Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
+            return Reaction_Row (Row);
+         elsif Fn in "stoichiometric_ratio" | "equivalence_ratio" then
+            return Ratio_Row (Row);
          end if;
          return TP_Row (Row);
       end Evaluate;
@@ -686,7 +756,9 @@ package body Solver_Tests is
      "solve_dense,equilibrium_work_len,equilibrium_tp,equilibrium_hp,"
      & "equilibrium_sp,mixture_cp_r,mixture_h_r,mixture_s_r,"
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
-     & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio";
+     & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio,"
+     & "element_totals,stoichiometric_ratio,equivalence_ratio,"
+     & "reaction_h_r,reaction_ln_kp";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
