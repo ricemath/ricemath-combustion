@@ -7,7 +7,7 @@ with Ricemath_Combustion_Equilibrium_TP;
 
 package body Solver_Tests is
    use AUnit.Assertions;
-   use type Iteration_Count;
+   use type Ricemath_Combustion.Iteration_Count;
    use Fixture_Support;
    use Ricemath_Combustion;
    generic
