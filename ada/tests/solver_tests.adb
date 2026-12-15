@@ -541,6 +541,7 @@ package body Solver_Tests is
             Invalid_Input,
             "t_products");
       end Flame_Boundaries;
+      function Reaction_Row (Row : Fields) return Observation;
       function Reaction_Row (Row : Fields) return Observation is
          Fn      : constant String := Field (Table, Row, "function");
          Index   : constant String := Field (Table, Row, "index");
@@ -586,17 +587,19 @@ package body Solver_Tests is
          end if;
          return Observe (S, V);
       end Reaction_Row;
+      function Frozen_Row (Row : Fields) return Observation;
       function Frozen_Row (Row : Fields) return Observation is
-         Fn : constant String := Field (Table, Row, "function");
-         Names : constant Fields := Split (Input (Row, "species"), ',');
-         Count : constant Natural := Natural (Names.Length);
-         type Species_Array is array (Natural range <>) of aliased Species_Data;
+         Fn      : constant String := Field (Table, Row, "function");
+         Names   : constant Fields := Split (Input (Row, "species"), ',');
+         Count   : constant Natural := Natural (Names.Length);
+         type Species_Array is
+           array (Natural range <>) of aliased Species_Data;
          Objects : Species_Array (0 .. Count - 1);
-         Sp : Thermo_Array := [0 .. Count - 1 => null];
-         N : constant Real_Array := List (Input (Row, "n"));
-         V : Real := 0.0;
-         S : Status := (Success, 0, 0, "", "");
-         Result : Rocket;
+         Sp      : Thermo_Array := [0 .. Count - 1 => null];
+         N       : constant Real_Array := List (Input (Row, "n"));
+         V       : Real := 0.0;
+         S       : Status := (Success, 0, 0, "", "");
+         Result  : Rocket;
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
@@ -605,29 +608,46 @@ package body Solver_Tests is
          if Fn = "frozen_gamma" then
             S := RF.Frozen_Gamma (Sp, N, Num (Row, "t"), V);
          elsif Fn = "frozen_sound_speed" then
-            S := RF.Frozen_Sound_Speed
-              (Sp, N, List (Input (Row, "molar_mass")), Num (Row, "t"), V);
+            S :=
+              RF.Frozen_Sound_Speed
+                (Sp, N, List (Input (Row, "molar_mass")), Num (Row, "t"), V);
          else
-            S := RF.Rocket_Frozen
-              (Sp, N, List (Input (Row, "molar_mass")),
-               Num (Row, "t_c"), Num (Row, "pc_pe"), Result);
+            S :=
+              RF.Rocket_Frozen
+                (Sp,
+                 N,
+                 List (Input (Row, "molar_mass")),
+                 Num (Row, "t_c"),
+                 Num (Row, "pc_pe"),
+                 Result);
             if S.Kind = Success then
                declare
                   Index : constant String := Field (Table, Row, "index");
                begin
-                  V := (if Index = "t_chamber" then Result.T_Chamber
-                    elsif Index = "t_throat" then Result.T_Throat
-                    elsif Index = "pt_pc" then Result.Pt_Pc
-                    elsif Index = "t_exit" then Result.T_Exit
-                    elsif Index = "velocity_exit" then Result.Velocity_Exit
-                    elsif Index = "area_ratio" then Result.Area_Ratio
-                    elsif Index = "cstar" then Result.Cstar
-                    elsif Index = "cf" then Result.Cf else Result.Isp_Vacuum);
+                  V :=
+                    (if Index = "t_chamber"
+                     then Result.T_Chamber
+                     elsif Index = "t_throat"
+                     then Result.T_Throat
+                     elsif Index = "pt_pc"
+                     then Result.Pt_Pc
+                     elsif Index = "t_exit"
+                     then Result.T_Exit
+                     elsif Index = "velocity_exit"
+                     then Result.Velocity_Exit
+                     elsif Index = "area_ratio"
+                     then Result.Area_Ratio
+                     elsif Index = "cstar"
+                     then Result.Cstar
+                     elsif Index = "cf"
+                     then Result.Cf
+                     else Result.Isp_Vacuum);
                end;
             end if;
          end if;
          return Observe (S, V);
       end Frozen_Row;
+      function Ratio_Row (Row : Fields) return Observation;
       function Ratio_Row (Row : Fields) return Observation is
          Val : constant Real_Array := List (Input (Row, "valence"));
          Fu  : constant Real_Array := List (Input (Row, "fuel"));
