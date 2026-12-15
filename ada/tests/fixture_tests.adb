@@ -68,6 +68,21 @@ package body Fixture_Tests is
          Assert (N.Absolute (-2.5) = 2.5, "abs");
          Assert (N.Is_Nan (N.Nan) and not N.Is_Finite (N.Infinity), "flags");
          Assert (N.From_F64 (0.1) = 0.1, "conversion");
+         Assert (N.To_F64 (N.From_F64 (0.5)) = 0.5, "round trip");
+         Assert (N.Cbrt (0.0) = 0.0, "zero cube root");
+         Assert (N.Powf (-2.0, 3.0) = -8.0, "odd power");
+         Assert (N.Powf (-2.0, 2.0) = 4.0, "even power");
+         Assert
+           (N.Is_Finite (N.Min_Positive)
+            and N.Is_Finite (N.Max_Value)
+            and not N.Is_Finite (N.Nan),
+            "finite limits");
+         Assert
+           (abs (N.Ln_1p (-0.25) - N.Ln (0.75)) <= 8.0 * N.Epsilon,
+            "negative log1p");
+         Assert
+           (abs (N.Exp_M1 (-0.25) - (N.Exp (-0.25) - 1.0)) <= 8.0 * N.Epsilon,
+            "negative expm1");
       end Check;
       procedure Single is new Check (Float);
       procedure Double is new Check (Long_Float);
@@ -142,4 +157,37 @@ package body Fixture_Tests is
       Replay_Table ("cases.tsv", 53);
       Replay_Table ("cases_f32.tsv", 24);
    end Replay;
+   procedure Replay_Guards (Item : in out Fixture) is
+      pragma Unreferenced (Item);
+      Table    : constant Fixture_Table := Read ("tests/fixtures/cases.tsv");
+      function Wrong (Row : Fields; Index : String) return Observation;
+      function Wrong (Row : Fields; Index : String) return Observation is
+         pragma Unreferenced (Row, Index);
+         use Ricemath_Combustion;
+      begin
+         return (Success, 0, 0, 1.0E30, (Success, 0, 0, "", ""));
+      end Wrong;
+      Report   : Replay_Report;
+      Rejected : Boolean := False;
+   begin
+      begin
+         Fixture_Support.Replay
+           (Table, "solve_dense", 53, Wrong'Access, Report);
+      exception
+         when Fixture_Error =>
+            Rejected := True;
+      end;
+      Assert (Rejected, "replay must reject wrong callback results");
+      Rejected := False;
+      begin
+         Fixture_Support.Replay (Table, "absent", 53, Wrong'Access, Report);
+      exception
+         when Fixture_Error =>
+            Rejected := True;
+      end;
+      Assert (Rejected, "replay must reject missing function rows");
+      Assert
+        (Input (Table, Table.Rows.First_Element, "species") = "X2",
+         "named input");
+   end Replay_Guards;
 end Fixture_Tests;
