@@ -41,12 +41,15 @@ mod quick_start_result {
 mod quick_start_error {
     use ricemath_combustion::{Error, Nasa7};
 
+    #[rustfmt::skip] // the README copy keeps this block
     fn main() -> Result<(), Error> {
         let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
         // The middle temperature is below the low temperature.
         match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
             Ok(_) => println!("species made"),
-            Err(Error::InvalidInput { name, .. }) => println!("bad input: {name}"),
+            Err(Error::InvalidInput { name, .. }) => {
+                println!("bad input: {name}")
+            }
             Err(other) => return Err(other),
         }
         Ok(())
@@ -609,8 +612,10 @@ const EXAMPLES: &[(&str, Example)] = &[
     ("rate_of_progress", ex_rate_of_progress),
 ];
 
+// The README breaks its lines at 72 characters, so it has trailing commas that this file does not.
 fn compact(s: &str) -> String {
-    s.chars().filter(|c| !c.is_whitespace()).collect()
+    let joined: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    joined.replace(",)", ")").replace(",}", "}")
 }
 
 fn printed(run: fn() -> Result<(), Error>) -> String {
