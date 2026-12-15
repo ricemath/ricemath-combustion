@@ -2,3 +2,4 @@ Read the fixed plan and repository rules before changing the Ada scaffold.
 Add Ada error and public result types, AUnit tests, strict tool configuration, and gate steps.
 Keep the task plan and protected prerequisite regression test unchanged.
 Run focused checks and the repository gate; report any unavailable Ada tools.
+Inspected Rust errors and records; found protected regression conflict with new Ada skip lines. Writing AUnit tests first, then the package and isolated build projects.
