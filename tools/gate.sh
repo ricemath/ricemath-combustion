@@ -494,7 +494,7 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
+step "cargo test --features simd (host SIMD kernel, forced scalar kernel)"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
 
@@ -519,6 +519,9 @@ fi
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
+
+step "cargo test --no-default-features --features simd (scalar fallback)"
+cargo test --offline --locked $J --no-default-features --features simd --test batch
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
