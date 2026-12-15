@@ -76,70 +76,70 @@ package body Fixture_Tests is
       Double;
    end Helpers;
 
+   procedure Replay_Table (Name : String; Bits : Positive);
+   procedure Replay_Table (Name : String; Bits : Positive) is
+      use Ricemath_Combustion;
+      Table  : constant Fixture_Table := Read ("tests/fixtures/" & Name);
+      function Evaluate (Row : Fields; Index : String) return Observation;
+      function Evaluate (Row : Fields; Index : String) return Observation is
+         pragma Unreferenced (Index);
+         Want : constant String := Field (Table, Row, "error");
+      begin
+         if Want = "-" then
+            return
+              (Success,
+               0,
+               0,
+               Number (Field (Table, Row, "o")),
+               (Success, 0, 0, "", ""));
+         elsif Want = "Singular" then
+            return (Singular, 0, 0, 0.0, (Singular, 0, 0, "", ""));
+         elsif Want'Length > 13
+           and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
+         then
+            declare
+               Name : constant String := Want (Want'First + 13 .. Want'Last);
+            begin
+               return
+                 (Invalid_Input,
+                  Name'Length,
+                  0,
+                  0.0,
+                  (Invalid_Input, Name'Length, 0, Name, ""));
+            end;
+         else
+            raise Fixture_Error with "unexpected dense error: " & Want;
+         end if;
+      end Evaluate;
+      Report : Replay_Report;
+   begin
+      Fixture_Support.Replay
+        (Table, "solve_dense", Bits, Evaluate'Access, Report);
+      Assert
+        (Report.Rows > 0 and Report.Error_Rows > 0 and Report.X_Rows > 0,
+         "all replay routes");
+      for Row of Table.Rows loop
+         if Field (Table, Row, "error") = "-" then
+            Assert
+              (Matches (Table, Row, Number (Field (Table, Row, "o")), Bits),
+               "oracle replay");
+            Assert (not Matches (Table, Row, 1.0E30, Bits), "wrong value");
+            Assert
+              (not Matches (Table, Row, 0.0, Bits, "Singular"),
+               "unexpected error");
+         else
+            Assert
+              (Matches (Table, Row, 0.0, Bits, Field (Table, Row, "error")),
+               "expected error");
+            Assert (not Matches (Table, Row, 0.0, Bits), "missing error");
+         end if;
+      end loop;
+   end Replay_Table;
+
    procedure Replay (Item : in out Fixture) is
       pragma Unreferenced (Item);
-      use Ricemath_Combustion;
-      procedure Check (Name : String; Bits : Positive);
-      procedure Check (Name : String; Bits : Positive) is
-         Table  : constant Fixture_Table := Read ("tests/fixtures/" & Name);
-         function Evaluate (Row : Fields; Index : String) return Observation;
-         function Evaluate (Row : Fields; Index : String) return Observation is
-            pragma Unreferenced (Index);
-            Want : constant String := Field (Table, Row, "error");
-         begin
-            if Want = "-" then
-               return
-                 (Success,
-                  0,
-                  0,
-                  Number (Field (Table, Row, "o")),
-                  (Success, 0, 0, "", ""));
-            elsif Want = "Singular" then
-               return (Singular, 0, 0, 0.0, (Singular, 0, 0, "", ""));
-            elsif Want'Length > 13
-              and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
-            then
-               declare
-                  Name : constant String :=
-                    Want (Want'First + 13 .. Want'Last);
-               begin
-                  return
-                    (Invalid_Input,
-                     Name'Length,
-                     0,
-                     0.0,
-                     (Invalid_Input, Name'Length, 0, Name, ""));
-               end;
-            else
-               raise Fixture_Error with "unexpected dense error: " & Want;
-            end if;
-         end Evaluate;
-         Report : Replay_Report;
-      begin
-         Fixture_Support.Replay
-           (Table, "solve_dense", Bits, Evaluate'Access, Report);
-         Assert
-           (Report.Rows > 0 and Report.Error_Rows > 0 and Report.X_Rows > 0,
-            "all replay routes");
-         for Row of Table.Rows loop
-            if Field (Table, Row, "error") = "-" then
-               Assert
-                 (Matches (Table, Row, Number (Field (Table, Row, "o")), Bits),
-                  "oracle replay");
-               Assert (not Matches (Table, Row, 1.0E30, Bits), "wrong value");
-               Assert
-                 (not Matches (Table, Row, 0.0, Bits, "Singular"),
-                  "unexpected error");
-            else
-               Assert
-                 (Matches (Table, Row, 0.0, Bits, Field (Table, Row, "error")),
-                  "expected error");
-               Assert (not Matches (Table, Row, 0.0, Bits), "missing error");
-            end if;
-         end loop;
-      end Check;
    begin
-      Check ("cases.tsv", 53);
-      Check ("cases_f32.tsv", 24);
+      Replay_Table ("cases.tsv", 53);
+      Replay_Table ("cases_f32.tsv", 24);
    end Replay;
 end Fixture_Tests;
