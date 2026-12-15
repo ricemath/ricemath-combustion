@@ -19,8 +19,9 @@ gprbuild() { [[ '${fails}' != gprbuild ]]; }
 gnatformat() { [[ '${fails}' != gnatformat ]]; }
 gnatcheck() { [[ '${fails}' != gnatcheck ]]; }
 gnatprove() { [[ '${fails}' != gnatprove ]]; }
+test_runner() { [[ '${fails}' != AUnit ]]; }
 gprls() { [[ '${missing}' != AUnit ]]; }
-${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', ":")}
+${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', "test_runner")}
 `;
   return spawnSync("/bin/bash", ["-c", script], {
     encoding: "utf8",
@@ -45,7 +46,13 @@ for (const tool of ["gnatformat", "gnatcheck", "gnatprove", "AUnit"]) {
   });
 }
 
-for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove"]) {
+for (const tool of [
+  "gprbuild",
+  "gnatformat",
+  "gnatcheck",
+  "gnatprove",
+  "AUnit",
+]) {
   test(`Given failing ${tool}, when Ada steps run, then the gate fails`, () => {
     assert.equal(run("", tool).status, 1);
   });
