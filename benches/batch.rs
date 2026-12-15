@@ -1,7 +1,7 @@
 //! Dependency-free batch timings and documentation checks. See docs/benchmarks.md.
 
 #[test]
-fn benchmark_document_has_all_measurements() -> Result<(), Box<dyn std::error::Error>> {
+fn benchmark_document_has_all_measurements() -> Result<(), Box<dyn core::error::Error>> {
     // Given the document, when parsed, then each function, type and size has three timings.
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(doc.contains("| Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |"));
@@ -48,12 +48,13 @@ fn readme_describes_simd_feature() -> Result<(), std::io::Error> {
 #[cfg(feature = "simd")]
 mod timings {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_combustion::batch::{
         batch_kernel, force_scalar_kernel, nasa7_cp_r_batch, nasa7_h_rt_batch,
     };
     use ricemath_combustion::{Float, Nasa7, Thermo};
     use std::io::{self, Write};
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     fn median_ns(mut run: impl FnMut(), count: u32) -> f64 {
         let mut samples = [0.0; 7];
