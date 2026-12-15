@@ -1,5 +1,4 @@
 with Ada.Containers.Indefinite_Vectors;
-
 --  Test data and floating point comparisons do not use SPARK proofs.
 
 package Fixture_Support
@@ -23,14 +22,7 @@ is
    function Read (Path : String) return Fixture_Table;
    function Field
      (Table : Fixture_Table; Row : Fields; Name : String) return String;
-   --  A dash is an absent optional number. Empty lists have no elements.
    function Number (Text : String) return Long_Float;
-   function Matches
-     (Table : Fixture_Table;
-      Row   : Fields;
-      Value : Long_Float;
-      Bits  : Positive;
-      Error : String := "-") return Boolean;
    type Observation (Error_Length : Positive) is record
       Value : Long_Float;
       Error : String (1 .. Error_Length);

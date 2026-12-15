@@ -37,7 +37,6 @@ package body Ricemath_Combustion_Floats is
    is (if Value = 0.0
        then Value
        else Real'Copy_Sign (Math.Exp (Math.Log (abs Value) / 3.0), Value));
-
    function Exp_M1 (Value : Real) return Real is
       Term : Real := Value;
       Sum  : Real := Value;
@@ -57,7 +56,6 @@ package body Ricemath_Combustion_Floats is
       end loop;
       return Sum;
    end Exp_M1;
-
    function Ln_1p (Value : Real) return Real is
       Sum : constant Real := 1.0 + Value;
    begin

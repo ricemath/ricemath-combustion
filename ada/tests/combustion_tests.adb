@@ -96,6 +96,7 @@ package body Combustion_Tests is
    end Numeric_Types;
 
    use Fixture_Support;
+   procedure Fixture_Reader (Item : in out Fixture);
    procedure Fixture_Reader (Item : in out Fixture) is
       pragma Unreferenced (Item);
       procedure Check (Name : String; Expected : Natural);
@@ -119,12 +120,13 @@ package body Combustion_Tests is
          when E : Fixture_Error =>
             Assert
               (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "bad:3:")
+                 (Ada.Exceptions.Exception_Message (E), "bad: 3:")
                > 0,
                "bad row must name line");
       end;
    end Fixture_Reader;
 
+   procedure Float_Helpers (Item : in out Fixture);
    procedure Float_Helpers (Item : in out Fixture) is
       pragma Unreferenced (Item);
       generic
@@ -194,7 +196,10 @@ package body Combustion_Tests is
             then Number (Field (Table, Row, "o"))
             else 0.0);
       begin
-         return (Want'Length, Value, (if Wrong then "-" else Want));
+         return
+           ((if Wrong then 1 else Want'Length),
+            Value,
+            (if Wrong then "-" else Want));
       end Evaluate;
    begin
       Fixture_Support.Replay (Table, "solve_dense", Bits, Evaluate'Access);
@@ -211,6 +216,7 @@ package body Combustion_Tests is
       end loop;
    end Replay_Table;
 
+   procedure Fixture_Replay (Item : in out Fixture);
    procedure Fixture_Replay (Item : in out Fixture) is
       pragma Unreferenced (Item);
    begin

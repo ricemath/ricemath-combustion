@@ -1,7 +1,6 @@
 with Ada.Text_IO;
 with Ada.Containers;
 with Ricemath_Combustion_Floats;
-with Ada.Strings.Fixed;
 with Ada.Characters.Handling;
 
 package body Fixture_Support is
@@ -22,7 +21,6 @@ package body Fixture_Support is
       Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
-
    procedure Add_Line
      (Table : in out Fixture_Table; Text, Name : String; Line : Positive)
    is
@@ -34,16 +32,11 @@ package body Fixture_Support is
          Table.Columns := Values;
       elsif Values.Length /= Table.Columns.Length then
          raise Fixture_Error
-           with
-             Name
-             & ":"
-             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
-             & ": wrong field count";
+           with Name & ":" & Line'Image & ": wrong field count";
       else
          Table.Rows.Append (Values);
       end if;
    end Add_Line;
-
    function Read (Path : String) return Fixture_Table is
       File   : Ada.Text_IO.File_Type;
       Result : Fixture_Table;
@@ -66,7 +59,6 @@ package body Fixture_Support is
          end if;
          raise;
    end Read;
-
    function Field
      (Table : Fixture_Table; Row : Fields; Name : String) return String is
    begin
@@ -77,7 +69,6 @@ package body Fixture_Support is
       end loop;
       raise Fixture_Error with "missing column: " & Name;
    end Field;
-
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
@@ -94,7 +85,12 @@ package body Fixture_Support is
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
    end Number;
-
+   function Matches
+     (Table : Fixture_Table;
+      Row   : Fields;
+      Value : Long_Float;
+      Bits  : Positive;
+      Error : String := "-") return Boolean;
    function Matches
      (Table : Fixture_Table;
       Row   : Fields;
@@ -125,7 +121,6 @@ package body Fixture_Support is
                              <= Bound + abs (Number (X) - Oracle));
       end;
    end Matches;
-
    procedure Replay
      (Table         : Fixture_Table;
       Function_Name : String;
@@ -143,13 +138,7 @@ package body Fixture_Support is
                Count := Count + 1;
                if not Matches (Table, Row, Got.Value, Bits, Got.Error) then
                   raise Fixture_Error
-                    with
-                      Function_Name
-                      & " "
-                      & Field (Table, Row, "case")
-                      & " index="
-                      & Field (Table, Row, "index")
-                      & ": replay failed";
+                    with Field (Table, Row, "case") & ": replay failed";
                end if;
             end;
          end if;

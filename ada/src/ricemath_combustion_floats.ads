@@ -25,5 +25,4 @@ package Ricemath_Combustion_Floats with SPARK_Mode => Off is
    function Exp_M1 (Value : Real) return Real;
    function Ln (Value : Real) return Real;
    function Ln_1p (Value : Real) return Real;
-
 end Ricemath_Combustion_Floats;
