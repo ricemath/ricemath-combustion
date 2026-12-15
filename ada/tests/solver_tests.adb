@@ -549,6 +549,24 @@ package body Solver_Tests is
            (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
             Invalid_Input,
             "products");
+         for Mode in 0 .. 1 loop
+            declare
+               function Solve
+                 (N : Real_Array; T : Real; P : Real_Array) return Status
+               is (if Mode = 0
+                   then FL.Flame_Temperature_HP (Sp, N, T, P, V)
+                   else FL.Flame_Temperature_UV (Sp, N, T, P, V));
+            begin
+               Bad (Solve (None, Nan, None), Invalid_Input, "reactants");
+               Bad (Solve (R, 300.0, None), Invalid_Input, "products");
+               Assert (Solve (P, 300.0, R).Kind = No_Solution, "no bracket");
+               for T of Real_Array'[200.0, 6000.0] loop
+                  Assert
+                    (Solve (R, T, R).Kind = Success and then V = T,
+                     "flame endpoint");
+               end loop;
+            end;
+         end loop;
       end Flame_Boundaries;
       procedure Flame_Properties;
       procedure Flame_Properties is
