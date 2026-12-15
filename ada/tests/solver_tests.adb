@@ -1,4 +1,6 @@
 with Ricemath_Combustion_Mixture;
+with Ricemath_Combustion_Rocket_Gamma;
+with Ricemath_Combustion_Rocket_Shifting;
 with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Reaction;
 with Ricemath_Combustion_Equilibrium_HS;
@@ -99,6 +101,15 @@ package body Solver_Tests is
            Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
+      package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
+      package RS is new
+        Ricemath_Combustion_Rocket_Shifting
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Entropy);
       function List (Text : String) return Real_Array;
       function List (Text : String) return Real_Array is
          Parts  : constant Fields := Split (Text, ',');
@@ -607,6 +618,159 @@ package body Solver_Tests is
       begin
          return Observe (S, V);
       end Ratio_Row;
+      function Gamma_Row (Row : Fields) return Observation;
+      function Gamma_Row (Row : Fields) return Observation is
+         Fn : constant String := Field (Table, Row, "function");
+         G  : constant Real := Num (Row, "gamma");
+         V  : Real := 0.0;
+         S  : constant Status :=
+           (if Fn = "characteristic_velocity"
+            then
+              RG.Characteristic_Velocity
+                (G, Num (Row, "r_specific"), Num (Row, "t_c"), V)
+            elsif Fn = "thrust_coefficient"
+            then
+              RG.Thrust_Coefficient
+                (G,
+                 Num (Row, "pe_pc"),
+                 Num (Row, "pa_pc"),
+                 Num (Row, "area_ratio"),
+                 V)
+            elsif Fn = "exhaust_velocity"
+            then
+              RG.Exhaust_Velocity
+                (G,
+                 Num (Row, "r_specific"),
+                 Num (Row, "t_c"),
+                 Num (Row, "pe_pc"),
+                 V)
+            elsif Fn = "area_ratio_from_mach"
+            then RG.Area_Ratio_From_Mach (G, Num (Row, "mach"), V)
+            elsif Fn = "pressure_ratio_from_mach"
+            then RG.Pressure_Ratio_From_Mach (G, Num (Row, "mach"), V)
+            elsif Fn = "mach_from_area_ratio"
+            then
+              RG.Mach_From_Area_Ratio
+                (G,
+                 Num (Row, "area_ratio"),
+                 Num (Row, "supersonic") /= 0.0,
+                 V)
+            else RG.Mach_From_Shock_Pressure_Ratio (G, Num (Row, "p2_p1"), V));
+      begin
+         return Observe (S, V);
+      end Gamma_Row;
+      function Shifting_Row (Row : Fields) return Observation;
+      function Shifting_Row (Row : Fields) return Observation is
+         Names    : constant Fields := Split (Input (Row, "species"), ',');
+         Elements : constant Fields := Split (Input (Row, "elements"), ',');
+         Index    : constant String := Field (Table, Row, "index");
+         Count    : constant Natural := Natural (Names.Length);
+         type Species_Array is
+           array (Natural range <>) of aliased Species_Data;
+         Objects  : Species_Array (0 .. Count - 1);
+         Sp       : aliased Thermo_Array := [0 .. Count - 1 => null];
+         B        : aliased constant Real_Array := List (Input (Row, "b"));
+         Formula  : aliased Real_Array :=
+           [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
+         N        : Real_Array := [0 .. Count - 1 => 0.0];
+         Work     :
+           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
+         Result   : Rocket;
+      begin
+         for J in Objects'Range loop
+            Objects (J) := Load (Names.Element (J + 1));
+            Sp (J) := Objects (J)'Unchecked_Access;
+         end loop;
+         Fill_Formula (Names, Elements, Formula);
+         declare
+            S : constant Status :=
+              RS.Rocket_Shifting
+                ((Sp'Unchecked_Access,
+                  Formula'Unchecked_Access,
+                  B'Unchecked_Access),
+                 List (Input (Row, "molar_mass")),
+                 Num (Row, "h_r"),
+                 Num (Row, "pc_ratio"),
+                 Num (Row, "pc_pe"),
+                 (F.Sqrt (F.Epsilon), 200),
+                 N,
+                 Work,
+                 Result);
+         begin
+            return
+              Observe
+                (S,
+                 (if Index = "t_chamber"
+                  then Result.T_Chamber
+                  elsif Index = "t_throat"
+                  then Result.T_Throat
+                  elsif Index = "pt_pc"
+                  then Result.Pt_Pc
+                  elsif Index = "t_exit"
+                  then Result.T_Exit
+                  elsif Index = "velocity_exit"
+                  then Result.Velocity_Exit
+                  elsif Index = "area_ratio"
+                  then Result.Area_Ratio
+                  elsif Index = "cstar"
+                  then Result.Cstar
+                  elsif Index = "cf"
+                  then Result.Cf
+                  else Result.Isp_Vacuum));
+         end;
+      end Shifting_Row;
+      --  Port of validation_order_and_domains and
+      --  throat_constraint_and_unsolvable_chamber (tests/rocket_shifting.rs).
+      procedure Shifting_Boundaries;
+      procedure Shifting_Boundaries is
+         X2      : aliased Species_Data := Load ("X2");
+         Sp      : aliased Thermo_Array := [0 => X2'Unchecked_Access];
+         Formula : aliased Real_Array := [0 => 2.0];
+         B       : aliased constant Real_Array := [0 => 2.0];
+         System  : constant D.System :=
+           (Sp'Unchecked_Access, Formula'Unchecked_Access, B'Unchecked_Access);
+         Len     : constant Natural := E.Equilibrium_Work_Len (1, 1);
+         Work    : Real_Array (0 .. Len - 1) := [others => 0.0];
+         Empty   : Real_Array (1 .. 0);
+         Good    : constant Options := (F.Sqrt (F.Epsilon), 200);
+         Nan     : constant Real := F.Nan;
+         Result  : Rocket;
+         Mass    : constant Real_Array := [0 => 0.028];
+         One     : Real_Array := [0 => 0.0];
+         procedure Bad
+           (S : Status; Name : String);
+         procedure Bad (S : Status; Name : String) is
+         begin
+            Assert
+              (S.Kind = Invalid_Input and then S.Name = Name,
+               "rocket_shifting " & Name & ": " & Error_Text (S));
+         end Bad;
+      begin
+         Bad (RS.Rocket_Shifting (System, Empty, Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
+         Bad (RS.Rocket_Shifting (System, [0.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
+         Bad (RS.Rocket_Shifting (System, [-1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
+         Bad (RS.Rocket_Shifting (System, [Nan], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
+         Bad (RS.Rocket_Shifting (System, [1.0, 1.0], Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "molar_mass");
+         Bad (RS.Rocket_Shifting (System, Mass, Nan, Nan, Nan, (0.0, 200), One, Empty, Result), "h_r");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 0.0, Nan, (0.0, 200), One, Empty, Result), "pc_ratio");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 1.0, (0.0, 200), One, Empty, Result), "pc_pe");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, (0.0, 200), One, Empty, Result), "tol");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, (Good.Tol, 0), One, Empty, Result), "max_iter");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, Good, Empty, Empty, Result), "n");
+         Bad (RS.Rocket_Shifting (System, Mass, 0.0, 1.0, 10.0, Good, One, Work (0 .. Len - 2), Result), "work");
+         declare
+            Hc : Real;
+            S0 : constant Status :=
+              M.Mixture_H_R (Sp, [0 => 1.0], 3000.0, Hc);
+         begin
+            Assert (S0.Kind = Success, "chamber enthalpy");
+            Bad (RS.Rocket_Shifting (System, Mass, Hc, 1.0, 1.01, Good, One, Work, Result), "pc_pe");
+         end;
+         Assert
+           (RS.Rocket_Shifting (System, Mass, -1.0E20, 1.0, 10.0, Good, One, Work, Result).Kind
+            = No_Solution,
+            "unsolvable chamber");
+      end Shifting_Boundaries;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -651,7 +815,19 @@ package body Solver_Tests is
                return Observe (S, V);
             end;
          end if;
-         if Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
+         if Fn = "rocket_shifting" then
+            return Shifting_Row (Row);
+         elsif Fn
+           in "characteristic_velocity"
+            | "thrust_coefficient"
+            | "exhaust_velocity"
+            | "area_ratio_from_mach"
+            | "pressure_ratio_from_mach"
+            | "mach_from_area_ratio"
+            | "mach_from_shock_pressure_ratio"
+         then
+            return Gamma_Row (Row);
+         elsif Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
             return Reaction_Row (Row);
          elsif Fn in "stoichiometric_ratio" | "equivalence_ratio" then
             return Ratio_Row (Row);
@@ -845,6 +1021,7 @@ package body Solver_Tests is
          if Names'Length > 0 and then Names (Names'First) = 's' then
             Reaction_Properties;
             Reaction_Boundaries;
+            Shifting_Boundaries;
             Weighted_Trace;
             Dense_Properties;
             Finishing_Limit;
@@ -862,7 +1039,10 @@ package body Solver_Tests is
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
      & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio,"
      & "element_totals,stoichiometric_ratio,equivalence_ratio,"
-     & "reaction_h_r,reaction_ln_kp";
+     & "reaction_h_r,reaction_ln_kp,characteristic_velocity,"
+     & "thrust_coefficient,exhaust_velocity,area_ratio_from_mach,"
+     & "pressure_ratio_from_mach,mach_from_area_ratio,"
+     & "mach_from_shock_pressure_ratio,rocket_shifting";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
