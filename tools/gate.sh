@@ -8,6 +8,8 @@ export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+# Keep tool caches in writable build space unless the caller chose another location.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
