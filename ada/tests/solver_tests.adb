@@ -770,7 +770,8 @@ package body Solver_Tests is
          Bad (RX.Stoichiometric_Ratio ([1.0], [1.0], [F.Nan], V), "oxidizer");
          Assert
            (RX.Equivalence_Ratio ([1.0], [0.0], [0.0], F.Nan, V).Kind
-            = No_Solution,
+            = No_Solution
+            and then V = 0.0,
             "no stoichiometric solution before ratio");
          Bad (RX.Equivalence_Ratio ([1.0], [1.0], [-1.0], F.Nan, V), "ratio");
          Bad (RX.Reaction_H_R ([], [F.Nan], 0.0, V), "nu");
