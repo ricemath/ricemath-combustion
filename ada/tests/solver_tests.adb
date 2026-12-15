@@ -1,3 +1,4 @@
+with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Combustion;
 with Ricemath_Combustion_Floats;
@@ -5,12 +6,17 @@ with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
 
 package body Solver_Tests is
+   use AUnit.Assertions;
+   use type Iteration_Count;
    use Fixture_Support;
    use Ricemath_Combustion;
    generic
       type Real is digits <>;
-   procedure Check (File_Name : String);
-   procedure Check (File_Name : String) is
+      File_Name : String;
+   package Checks is
+      procedure Run;
+   end Checks;
+   package body Checks is
       package D is new Numerics (Real);
       package F is new Ricemath_Combustion_Floats (Real);
       package L is new Ricemath_Combustion_Linalg (Real, D);
@@ -106,6 +112,105 @@ package body Solver_Tests is
       begin
          return (Name'Length, Long_Float (Value), Name);
       end Observe;
+      function Load (Name : String) return Species_Data;
+      function Load (Name : String) return Species_Data is
+         Object : Species_Data;
+      begin
+         for Raw of Species_Table.Rows loop
+            if Field (Species_Table, Raw, "name") = Name then
+               Object.Bounds := List (Field (Species_Table, Raw, "t"));
+               declare
+                  Coef : constant Fields :=
+                    Split (Field (Species_Table, Raw, "coef"), '|');
+               begin
+                  Object.Low := List (Coef.First_Element);
+                  Object.High := List (Coef.Last_Element);
+               end;
+               return Object;
+            end if;
+         end loop;
+         raise Fixture_Error with "missing species " & Name;
+      end Load;
+      procedure Fill_Formula
+        (Names, Elements : Fields; Formula : out Real_Array);
+      procedure Fill_Formula
+        (Names, Elements : Fields; Formula : out Real_Array)
+      is
+         Count : constant Natural := Natural (Names.Length);
+      begin
+         Formula := [others => 0.0];
+         for J in 0 .. Count - 1 loop
+            for Raw of Species_Table.Rows loop
+               if Field (Species_Table, Raw, "name") = Names.Element (J + 1)
+               then
+                  for Atom of
+                    Split (Field (Species_Table, Raw, "formula"), ',')
+                  loop
+                     declare
+                        Pair : constant Fields := Split (Atom, ':');
+                     begin
+                        for K in 1 .. Natural (Elements.Length) loop
+                           if Pair.First_Element = Elements.Element (K) then
+                              Formula ((K - 1) * Count + J) :=
+                                Real (Number (Pair.Last_Element));
+                           end if;
+                        end loop;
+                     end;
+                  end loop;
+               end if;
+            end loop;
+         end loop;
+      end Fill_Formula;
+      procedure Verify (S : D.System; T : Real; Cold : Real_Array);
+      procedure Verify (S : D.System; T : Real; Cold : Real_Array) is
+         N      : Real_Array := Cold;
+         Work   :
+           Real_Array (0 .. E.Equilibrium_Work_Len (S.B'Length, N'Length) - 1);
+         Result : Equilibrium;
+         O      : constant Options := (F.Sqrt (F.Epsilon), 200);
+         Bound  : constant Real :=
+           (if Real'Machine_Mantissa = 24 then 0.002 else 1.0E-9);
+         Sp     : aliased Thermo_Array := S.Species.all;
+         A      : aliased Real_Array := S.Formula.all;
+         Sum    : Real;
+         procedure Solve (Sys : D.System);
+         procedure Solve (Sys : D.System) is
+            Error : constant Status :=
+              E.Equilibrium_TP (Sys, T, 1.0, O, N, Work, Result);
+         begin
+            Assert (Error.Kind = Success, Error_Text (Error));
+         end Solve;
+      begin
+         for K in 0 .. S.B'Length - 1 loop
+            Sum := 0.0;
+            for J in Cold'Range loop
+               Sum := Sum + A (A'First + K * N'Length + J) * Cold (J);
+            end loop;
+            Assert
+              (abs (Sum - S.B (S.B'First + K)) < Bound, "element balance");
+         end loop;
+         for Start in 1 .. 3 loop
+            if Start = 2 then
+               N := [others => 1.0];
+            elsif Start = 3 then
+               N := [others => 0.0];
+               for J in N'Range loop
+                  Sp (J) := S.Species (S.Species'Last - J);
+                  for K in 0 .. S.B'Length - 1 loop
+                     A (K * N'Length + J) :=
+                       S.Formula (K * N'Length + N'Last - J);
+                  end loop;
+               end loop;
+            end if;
+            Solve ((Sp'Unchecked_Access, A'Unchecked_Access, S.B));
+            Assert (Start /= 1 or else Result.Iterations <= 3, "warm start");
+            for J in N'Range loop
+               Sum := Cold ((if Start = 3 then N'Last - J else J));
+               Assert
+                 (abs (N (J) - Sum) <= Bound * abs Sum, "start and order");
+            end loop;
+         end loop;
+      end Verify;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names    : constant Fields := Split (Input (Row, "species"), ',');
@@ -127,35 +232,10 @@ package body Solver_Tests is
          Index    : constant String := Field (Table, Row, "index");
       begin
          for J in Objects'Range loop
-            for Raw of Species_Table.Rows loop
-               if Field (Species_Table, Raw, "name") = Names.Element (J + 1)
-               then
-                  Objects (J).Bounds := List (Field (Species_Table, Raw, "t"));
-                  declare
-                     Coef : constant Fields :=
-                       Split (Field (Species_Table, Raw, "coef"), '|');
-                  begin
-                     Objects (J).Low := List (Coef.First_Element);
-                     Objects (J).High := List (Coef.Last_Element);
-                  end;
-                  for Atom of
-                    Split (Field (Species_Table, Raw, "formula"), ',')
-                  loop
-                     declare
-                        Pair : constant Fields := Split (Atom, ':');
-                     begin
-                        for K in 1 .. Natural (Elements.Length) loop
-                           if Pair.First_Element = Elements.Element (K) then
-                              Formula ((K - 1) * Count + J) :=
-                                Real (Number (Pair.Last_Element));
-                           end if;
-                        end loop;
-                     end;
-                  end loop;
-               end if;
-            end loop;
+            Objects (J) := Load (Names.Element (J + 1));
             Sp (J) := Objects (J)'Unchecked_Access;
          end loop;
+         Fill_Formula (Names, Elements, Formula);
          --  System::new rejects bad setup before the Rust TP call.
          if (for some V of B => not F.Is_Finite (V) or else V < 0.0)
            or else (for all V of B => V = 0.0)
@@ -186,6 +266,9 @@ package body Solver_Tests is
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
             elsif Index = "n_total" then
+               if Input (Row, "p_ratio") = "1.0" then
+                  Verify (S, Real (Number (Input (Row, "t"))), N);
+               end if;
                return Observe (Error, Result.N_Total);
             else
                return
@@ -230,20 +313,23 @@ package body Solver_Tests is
          end if;
          return TP_Row (Row);
       end Evaluate;
-   begin
-      Replay (Table, "solve_dense", Real'Machine_Mantissa, Evaluate'Access);
-      Replay
-        (Table,
-         "equilibrium_work_len",
-         Real'Machine_Mantissa,
-         Evaluate'Access);
-      Replay (Table, "equilibrium_tp", Real'Machine_Mantissa, Evaluate'Access);
-   end Check;
-   procedure Single is new Check (Float);
-   procedure Double is new Check (Long_Float);
+      procedure Run is
+      begin
+         Replay (Table, "solve_dense", Real'Machine_Mantissa, Evaluate'Access);
+         Replay
+           (Table,
+            "equilibrium_work_len",
+            Real'Machine_Mantissa,
+            Evaluate'Access);
+         Replay
+           (Table, "equilibrium_tp", Real'Machine_Mantissa, Evaluate'Access);
+      end Run;
+   end Checks;
+   package Single is new Checks (Float, "tests/fixtures/cases_f32.tsv");
+   package Double is new Checks (Long_Float, "tests/fixtures/cases.tsv");
    procedure Run is
    begin
-      Double ("tests/fixtures/cases.tsv");
-      Single ("tests/fixtures/cases_f32.tsv");
+      Double.Run;
+      Single.Run;
    end Run;
 end Solver_Tests;
