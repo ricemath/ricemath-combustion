@@ -60,15 +60,8 @@ package body Fixture_Support is
          raise;
    end Read;
    function Field
-     (Table : Fixture_Table; Row : Fields; Name : String) return String is
-   begin
-      for I in Table.Columns.First_Index .. Table.Columns.Last_Index loop
-         if Table.Columns.Element (I) = Name then
-            return Row.Element (I);
-         end if;
-      end loop;
-      raise Fixture_Error with "missing column: " & Name;
-   end Field;
+     (Table : Fixture_Table; Row : Fields; Name : String) return String
+   is (Row.Element (Table.Columns.Find_Index (Name)));
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
@@ -85,42 +78,6 @@ package body Fixture_Support is
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
    end Number;
-   function Matches
-     (Table : Fixture_Table;
-      Row   : Fields;
-      Value : Long_Float;
-      Bits  : Positive;
-      Error : String := "-") return Boolean;
-   function Matches
-     (Table : Fixture_Table;
-      Row   : Fields;
-      Value : Long_Float;
-      Bits  : Positive;
-      Error : String := "-") return Boolean
-   is
-      function Get (Name : String) return String
-      is (Field (Table, Row, Name));
-      Unit : constant Long_Float :=
-        (if Get ("unit") = "eps" then 2.0**(1 - Bits) else 1.0);
-   begin
-      if Get ("error") /= "-" then
-         return Error = Get ("error");
-      elsif Error /= "-" or else not F.Is_Finite (Value) then
-         return False;
-      end if;
-      declare
-         Oracle : constant Long_Float := Number (Get ("o"));
-         Bound  : constant Long_Float :=
-           Number (Get ("k")) * Unit * Number (Get ("scale"));
-         X      : constant String := Get ("x");
-      begin
-         return
-           abs (Value - Oracle) <= Bound
-           and then (X = "-"
-                     or else abs (Value - Number (X))
-                             <= Bound + abs (Number (X) - Oracle));
-      end;
-   end Matches;
    procedure Replay
      (Table         : Fixture_Table;
       Function_Name : String;
@@ -133,12 +90,31 @@ package body Fixture_Support is
       for Row of Table.Rows loop
          if Field (Table, Row, "function") = Function_Name then
             declare
-               Got : constant Observation := Evaluate (Row);
+               function Get (Name : String) return String
+               is (Field (Table, Row, Name));
+               Got   : constant Observation := Evaluate (Row);
+               Valid : Boolean := Got.Error = Get ("error");
             begin
                Count := Count + 1;
-               if not Matches (Table, Row, Got.Value, Bits, Got.Error) then
-                  raise Fixture_Error
-                    with Field (Table, Row, "case") & ": replay failed";
+               if Valid and then Got.Error = "-" then
+                  declare
+                     Oracle : constant Long_Float := Number (Get ("o"));
+                     Unit   : constant Long_Float :=
+                       (if Get ("unit") = "eps" then 2.0**(1 - Bits) else 1.0);
+                     Bound  : constant Long_Float :=
+                       Number (Get ("k")) * Unit * Number (Get ("scale"));
+                     X      : constant String := Get ("x");
+                  begin
+                     Valid :=
+                       F.Is_Finite (Got.Value)
+                       and then abs (Got.Value - Oracle) <= Bound
+                       and then (X = "-"
+                                 or else abs (Got.Value - Number (X))
+                                         <= Bound + abs (Number (X) - Oracle));
+                  end;
+               end if;
+               if not Valid then
+                  raise Fixture_Error with Get ("case") & ": replay failed";
                end if;
             end;
          end if;
