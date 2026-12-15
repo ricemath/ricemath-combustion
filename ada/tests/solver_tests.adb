@@ -416,12 +416,13 @@ package body Solver_Tests is
                S     : constant Status :=
                  FL.CJ_Detonation
                    (Num (Row, "gamma"), Num (Row, "q_rt"), State);
-               I     : constant Natural :=
+               I     : constant Integer :=
                  Split ("m,p,rho,t", ',').Find_Index
                    (Field (Table, Row, "index"))
                  - 1;
             begin
-               return Observe (S, State (I));
+               return
+                 Observe (S, (if S.Kind = Success then State (I) else 0.0));
             end;
          elsif Fn = "explosion_pressure_ratio" then
             declare
@@ -549,6 +550,49 @@ package body Solver_Tests is
            (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
             Invalid_Input,
             "products");
+      end Flame_Boundaries;
+      procedure Flame_Properties;
+      procedure Flame_Properties is
+         X2                                    : aliased Species_Data :=
+           Load ("X2");
+         Y2                                    : aliased Species_Data :=
+           Load ("Y2");
+         X2Y                                   : aliased Species_Data :=
+           Load ("X2Y");
+         Sp                                    : constant Thermo_Array :=
+           [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
+         R                                     : constant Real_Array :=
+           [2.0, 1.0, 0.0];
+         P                                     : constant Real_Array :=
+           [0.0, 0.0, 2.0];
+         V, Hot, U, H0, Hp, U0, Up, Back, Zero : Real;
+         Bound                                 : constant Real :=
+           256.0 * F.Epsilon;
+         procedure Good (S : Status);
+         procedure Good (S : Status) is
+         begin
+            Assert (S.Kind = Success, Error_Text (S));
+         end Good;
+      begin
+         for T of Real_Array'[350.0, 600.0] loop
+            Good (FL.Flame_Temperature_HP (Sp, R, T, P, V));
+            Good (FL.Flame_Temperature_UV (Sp, R, T, P, U));
+            Good (M.Mixture_H_R (Sp, R, T, H0));
+            Good (M.Mixture_H_R (Sp, P, V, Hp));
+            Good (FL.Mixture_U_R (Sp, R, T, U0));
+            Good (FL.Mixture_U_R (Sp, P, U, Up));
+            Assert (abs (Hp - H0) <= Bound * abs H0, "H balance");
+            Assert (abs (Up - U0) <= Bound * abs U0, "U balance");
+            Assert (U > V, "constant volume is hotter");
+            Good (FL.Preheat_Temperature_HP (Sp, R, P, V, Back));
+            Assert (abs (Back - T) <= Bound * T, "preheat inverse");
+            Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 0.0, Zero));
+            Assert (Zero = V, "zero loss operation order");
+            Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 100.0, Hot));
+            Assert (Hot < V, "loss cools flame");
+            Good (FL.Mixture_U_R (Sp, R, T, U0));
+            Assert (U0 = H0 - 3.0 * T, "U operation order");
+         end loop;
          Assert
            (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
             = No_Solution,
@@ -571,7 +615,7 @@ package body Solver_Tests is
             = Success
             and then V = 3.0,
             "pressure ratio");
-      end Flame_Boundaries;
+      end Flame_Properties;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -702,6 +746,50 @@ package body Solver_Tests is
          Assert
            (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
       end Weighted_Trace;
+      procedure Detonation_Properties;
+      procedure Detonation_Properties is
+         State          : Real_Array (0 .. 3);
+         Last_M, Last_P : Real;
+         procedure Bad (Gamma, Q : Real; Name : String);
+         procedure Bad (Gamma, Q : Real; Name : String) is
+            S : constant Status := FL.CJ_Detonation (Gamma, Q, State);
+         begin
+            Assert (S.Kind = Invalid_Input and then S.Name = Name, "CJ order");
+         end Bad;
+      begin
+         Bad (F.Nan, F.Nan, "gamma");
+         Bad (1.0, 1.0, "gamma");
+         Bad (F.Infinity, 1.0, "gamma");
+         Bad (1.5, -Real'Model_Small, "q_rt");
+         Bad (1.5, F.Nan, "q_rt");
+         Assert
+           (FL.CJ_Detonation (1.5, Real'Last, State).Kind = No_Solution,
+            "CJ overflow is a value");
+         for Gamma of Real_Array'[1.125, 1.25, 1.5] loop
+            Assert
+              (FL.CJ_Detonation (Gamma, 0.0, State).Kind = Success
+               and then (for all V of State => V = 1.0),
+               "CJ zero heat");
+            Last_M := 1.0;
+            Last_P := 1.0;
+            for Q of Real_Array'[0.125, 1.0, 10.0, 30.0, 100.0] loop
+               Assert
+                 (FL.CJ_Detonation (Gamma, Q, State).Kind = Success,
+                  "CJ state");
+               Assert
+                 (State (0) > Last_M
+                  and State (1) > Last_P
+                  and State (2) > 1.0,
+                  "CJ monotone heat");
+               Assert
+                 (abs (State (3) - State (1) / State (2))
+                  <= 8.0 * F.Epsilon * State (3),
+                  "CJ ideal gas");
+               Last_M := State (0);
+               Last_P := State (1);
+            end loop;
+         end loop;
+      end Detonation_Properties;
       procedure Run is
       begin
          if Names'Length > 0 and then Names (Names'First) = 's' then
@@ -709,6 +797,8 @@ package body Solver_Tests is
             Dense_Properties;
             Finishing_Limit;
             Flame_Boundaries;
+            Flame_Properties;
+            Detonation_Properties;
          end if;
          for Name of Split (Names, ',') loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
