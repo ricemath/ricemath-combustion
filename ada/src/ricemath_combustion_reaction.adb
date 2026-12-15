@@ -1,9 +1,11 @@
 with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Roots;
+
 package body Ricemath_Combustion_Reaction is
    package F is new Ricemath_Combustion_Floats (Real);
    package R is new Ricemath_Combustion_Roots (Real);
    Ok : constant Status := (Success, 0, 0, "", "");
+
    function Positive (Name : String; V : Real) return Status
    is (if F.Is_Finite (V) and then V > 0.0
        then Ok
@@ -49,6 +51,7 @@ package body Ricemath_Combustion_Reaction is
       end loop;
       return Ok;
    end Element_Totals;
+
    function Stoichiometric_Ratio
      (Valence, Fuel, Oxidizer : Real_Array; Value : out Real) return Status
    is
@@ -84,6 +87,7 @@ package body Ricemath_Combustion_Reaction is
       Value := -Vf / Vo;
       return Ok;
    end Stoichiometric_Ratio;
+
    function Equivalence_Ratio
      (Valence, Fuel, Oxidizer : Real_Array; Ratio : Real; Value : out Real)
       return Status
@@ -101,6 +105,7 @@ package body Ricemath_Combustion_Reaction is
       end if;
       return S;
    end Equivalence_Ratio;
+
    type Property is (Enthalpy, Gibbs, Entropy, Heat_Capacity);
    function Sum_Nu
      (Sp    : Thermo_Array;
@@ -126,10 +131,13 @@ package body Ricemath_Combustion_Reaction is
          case P is
             when Enthalpy      =>
                S := H_RT (Sp (Sp'First + I).all, T, V);
+
             when Gibbs         =>
                S := G_RT (Sp (Sp'First + I).all, T, V);
+
             when Entropy       =>
                S := S_R (Sp (Sp'First + I).all, T, V);
+
             when Heat_Capacity =>
                S := Cp_R (Sp (Sp'First + I).all, T, V);
          end case;
@@ -140,6 +148,7 @@ package body Ricemath_Combustion_Reaction is
       end loop;
       return Ok;
    end Sum_Nu;
+
    function Reaction_H_R
      (Sp : Thermo_Array; Nu : Real_Array; T : Real; Value : out Real)
       return Status
@@ -187,6 +196,7 @@ package body Ricemath_Combustion_Reaction is
       Value := Kp - Dn * F.Ln (Data.Gas_Constant * T / P_Ref);
       return Ok;
    end Reaction_Ln_Kc;
+
    function Arrhenius_Rate
      (A, B, Ea_R, T : Real; Value : out Real) return Status
    is
@@ -208,6 +218,7 @@ package body Ricemath_Combustion_Reaction is
       Value := F.Exp (F.Ln (A) + B * F.Ln (T) - Ea_R / T);
       return Finite ("result", Value);
    end Arrhenius_Rate;
+
    function Reverse_Rate_Constant
      (Kf, Ln_Kc : Real; Value : out Real) return Status
    is
@@ -223,6 +234,7 @@ package body Ricemath_Combustion_Reaction is
       Value := Kf * F.Exp (-Ln_Kc);
       return Finite ("result", Value);
    end Reverse_Rate_Constant;
+
    function Rate_Of_Progress
      (Kf, Kr : Real; Conc, Nu : Real_Array; Value : out Real) return Status
    is
