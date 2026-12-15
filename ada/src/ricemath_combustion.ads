@@ -1,23 +1,30 @@
 with Interfaces;
 
-package Ricemath_Combustion with SPARK_Mode => On is
+package Ricemath_Combustion
+  with SPARK_Mode => On
+is
    Version : constant String := "0.1.1";
    subtype Iteration_Count is Interfaces.Unsigned_32;
    type Status_Kind is
-     (Success, Invalid_Input, Out_Of_Range, No_Solution, No_Convergence,
+     (Success,
+      Invalid_Input,
+      Out_Of_Range,
+      No_Solution,
+      No_Convergence,
       Singular);
 
-   --  Inline strings keep error values free of allocation and borrowed storage.
+   --  Inline strings need no allocation or borrowed storage.
    type Status
-     (Kind : Status_Kind := Success;
-      Name_Length : Natural := 0;
-      Reason_Length : Natural := 0)
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
    is record
-      Name : String (1 .. Name_Length);
+      Name   : String (1 .. Name_Length);
       Reason : String (1 .. Reason_Length);
       case Kind is
          when No_Convergence =>
             Iterations : Iteration_Count;
+
          when others =>
             null;
       end case;
@@ -27,7 +34,7 @@ package Ricemath_Combustion with SPARK_Mode => On is
 
    type Batch_Error_Kind is (Length_Mismatch);
    type Batch_Error (Kind : Batch_Error_Kind := Length_Mismatch) is record
-      Input : Natural;
+      Input  : Natural;
       Output : Natural;
    end record;
 end Ricemath_Combustion;
