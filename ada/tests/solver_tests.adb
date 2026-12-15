@@ -373,11 +373,7 @@ package body Solver_Tests is
          Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
          Is_Flame   : constant Boolean :=
            Fn
-           in "mixture_u_r"
-            | "flame_temperature_hp"
-            | "flame_temperature_uv"
-            | "flame_temperature_hp_loss"
-            | "preheat_temperature_hp";
+           in "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv";
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
@@ -516,7 +512,9 @@ package body Solver_Tests is
                Bad (Solve (None, F.Nan, None), Invalid_Input, "reactants");
                Bad (Solve (N, 100.0, None), Out_Of_Range, "t_reactants");
                Bad (Solve (N, 300.0, None), Invalid_Input, "products");
-               Assert (Solve (N, 300.0, [1.0E6]).Kind = No_Solution, "range");
+               Assert
+                 (Solve (N, 6000.0, [1.0 / 1024.0]).Kind = No_Solution,
+                  "range");
                for T of Real_Array'[200.0, 6000.0] loop
                   Assert
                     (Solve (N, T, N).Kind = Success and then V = T,
