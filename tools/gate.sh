@@ -558,13 +558,11 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
-
 const gate = readFileSync("tools/gate.sh", "utf8");
 const start = gate.indexOf('\nstep "Ada: build with warnings as errors"\n');
 const end = gate.indexOf('\nstep "C library: header is generated"\n', start);
 assert.ok(start >= 0 && end > start);
 const block = gate.slice(start, end);
-
 function run(missing = "", fails = "") {
   const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
   const script = `set -euo pipefail
@@ -573,10 +571,9 @@ command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
 gprls() { [[ '${missing}' != AUnit ]]; }
 ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
-${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', "test_runner")}`;
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
 }
-
 for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
   test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
     const result = run(tool);
@@ -588,29 +585,20 @@ for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit",
     assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
   });
 }
-
 function snapshot(folder) {
   return readdirSync(folder).sort().flatMap((name) => {
     const path = `${folder}/${name}`;
     return statSync(path).isDirectory() ? snapshot(path) : [[path, readFileSync(path).toString("base64")]];
   });
 }
-
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
-  const result = spawnSync(
-    "/bin/bash",
-    ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
-    {
-      encoding: "utf8",
-      timeout: 55000,
-    },
-  );
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+    { encoding: "utf8", timeout: 55000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
 });
 ADA_GATE_TESTS
-
 step "Ada: build with warnings as errors"
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
@@ -633,12 +621,8 @@ step "Ada: gnatcheck"
 ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 step "Ada: gnatprove level 2 silver (SPARK units)"
 ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
-
 step "Ada: AUnit tests (Float and Long_Float)"
-  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
-if ! command -v gprbuild >/dev/null 2>&1; then
-  printf 'SKIPPED: gprbuild\n'
-elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
 with "aunit";
 with "$PWD/ada/ricemath_combustion.gpr";
 project Tests is
@@ -647,16 +631,16 @@ project Tests is
    for Exec_Dir use "bin";
    for Main use ("combustion_tests.adb");
    package Compiler renames Ricemath_Combustion.Compiler;
-   package Builder is
-      for Executable ("combustion_tests.adb") use "run_tests";
-   end Builder;
    package Binder is
       for Default_Switches ("Ada") use ("-z");
    end Binder;
 end Tests;
 ADA_TEST_PROJECT
+if ! command -v gprbuild >/dev/null 2>&1; then
+  printf 'SKIPPED: gprbuild\n'
+elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
-  "$ADA_BUILD_ROOT/bin/run_tests"
+  "$ADA_BUILD_ROOT/bin/combustion_tests"
 else
   printf 'SKIPPED: AUnit\n'
 fi

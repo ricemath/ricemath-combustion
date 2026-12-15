@@ -11,3 +11,4 @@ I will run the focused Ada checks and the declared project gate.
 The original focused Ada checks pass; gnatcheck is absent. I will consolidate the test driver and reduce inline regression boilerplate to meet the budgets.
 I reduced the gate regression boilerplate and moved the test-only GPR project into target/ada. The source packages retain separate short subprograms and the dependency-free library project.
 The regression tests pass and SPARK proves 13 checks. I corrected AUnit detection to inspect the generated test project, and the full gate is running.
+The full gate fails only at the protected prerequisite regression that forbids Ada SKIPPED lines. The owner reserved that update; I leave it unchanged and continue focused validation.
