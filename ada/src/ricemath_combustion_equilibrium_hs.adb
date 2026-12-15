@@ -71,20 +71,20 @@ package body Ricemath_Combustion_Equilibrium_HS is
          N (J) := F.Exp (W (W'First + Offset + J - N'First));
       end loop;
    end Recover;
-   function Equilibrate
+   function At_T
      (S                : Data.System;
       T, P             : Real;
       Primary, Relaxed : Options;
-      Has_Previous     : Boolean;
-      Previous         : Real;
+      Has_Last         : Boolean;
+      Last_T           : Real;
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status;
-   function Equilibrate
+   function At_T
      (S                : Data.System;
       T, P             : Real;
       Primary, Relaxed : Options;
-      Has_Previous     : Boolean;
-      Previous         : Real;
+      Has_Last         : Boolean;
+      Last_T           : Real;
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
    is
@@ -103,7 +103,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
       function Restore (Restored : out Equilibrium) return Status is
       begin
          Recover (S.B'Length, N, W);
-         return E.Equilibrium_TP (S, Previous, P, Relaxed, N, W, Restored);
+         return E.Equilibrium_TP (S, Last_T, P, Relaxed, N, W, Restored);
       end Restore;
       Initial  : constant Status := Retry;
       function Relax return Status;
@@ -126,12 +126,12 @@ package body Ricemath_Combustion_Equilibrium_HS is
          end;
       end Relax;
       Error    : constant Status :=
-        (if Has_Previous and then Initial.Kind = No_Convergence
+        (if Has_Last and then Initial.Kind = No_Convergence
          then Relax
          else Initial);
       Restored : Equilibrium;
    begin
-      if Has_Previous and then R.Numerical (Error) then
+      if Has_Last and then R.Numerical (Error) then
          declare
             Last : constant Status := Restore (Restored);
          begin
@@ -141,7 +141,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
          end;
       end if;
       return Error;
-   end Equilibrate;
+   end At_T;
    function Solve
      (S         : Data.System;
       Target, P : Real;
@@ -157,39 +157,29 @@ package body Ricemath_Combustion_Equilibrium_HS is
       Entropy   : Boolean;
       Result    : out Equilibrium) return Status
    is
-      Lo, Hi, T    : Real;
-      Error        : constant Status :=
+      Lo, Hi, T  : Real;
+      Error      : constant Status :=
         Check (S, Target, P, O, N, W, Entropy, Lo, Hi);
-      Internal     : constant Options :=
+      Internal   : constant Options :=
         (Real'Max (O.Tol, 64.0 * F.Epsilon), Add (O.Max_Iter, O.Max_Iter));
-      Relaxed      : constant Options :=
+      Relaxed    : constant Options :=
         (Real'Max (O.Tol, 64.0 * F.Sqrt (F.Epsilon)), Internal.Max_Iter);
-      Iterations   : Iteration_Count := 0;
-      Has_Previous : Boolean := False;
-      Previous     : Real := 0.0;
+      Iterations : Iteration_Count := 0;
+      Has_Last   : Boolean := False;
+      Last_T     : Real := 0.0;
       function Evaluate (Temp : Real; V : out Real) return Status;
       function Evaluate (Temp : Real; V : out Real) return Status is
          State : Equilibrium;
          Error : constant Status :=
-           Equilibrate
-             (S,
-              Temp,
-              P,
-              Internal,
-              Relaxed,
-              Has_Previous,
-              Previous,
-              N,
-              W,
-              State);
+           At_T (S, Temp, P, Internal, Relaxed, Has_Last, Last_T, N, W, State);
       begin
          V := 0.0;
          if Error.Kind /= Success then
             return Error;
          end if;
          Iterations := Add (Iterations, State.Iterations);
-         Previous := Temp;
-         Has_Previous := True;
+         Last_T := Temp;
+         Has_Last := True;
          declare
             Last : constant Status :=
               (if Entropy
@@ -215,8 +205,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
       end;
       declare
          Last : constant Status :=
-           Equilibrate
-             (S, T, P, O, Relaxed, Has_Previous, Previous, N, W, Result);
+           At_T (S, T, P, O, Relaxed, Has_Last, Last_T, N, W, Result);
       begin
          if Last.Kind = Success then
             Result.T := T;

@@ -45,21 +45,11 @@ package body Ricemath_Combustion_Mixture is
       for J in Thermo'Range loop
          declare
             Nj    : constant Real := N (N'First + J - Thermo'First);
-            function Call return Status;
-            function Call return Status is
-            begin
-               case Kind is
-                  when 0      =>
-                     return Cp_R (Thermo (J).all, T, V);
-
-                  when 1      =>
-                     return H_RT (Thermo (J).all, T, V);
-
-                  when others =>
-                     return S_R (Thermo (J).all, T, V);
-               end case;
-            end Call;
-            Error : constant Status := Call;
+            Error : constant Status :=
+              (case Kind is
+                 when 0      => Cp_R (Thermo (J).all, T, V),
+                 when 1      => H_RT (Thermo (J).all, T, V),
+                 when others => S_R (Thermo (J).all, T, V));
          begin
             if Error.Kind /= Success then
                return Error;
