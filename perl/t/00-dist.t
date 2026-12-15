@@ -34,7 +34,8 @@ find(
             return if $File::Find::name =~ m{ /blib/ }xms;
             return if $File::Find::name =~ m{ /META\.(?:yml|json) \z }xms;
             return if $File::Find::name =~ m{ /MYMETA\. }xms;
-            return if $File::Find::name =~ m{ /(?:Makefile|pm_to_blib|MANIFEST\.bak) \z }xms;
+            return
+                if $File::Find::name =~ m{ /(?:Makefile|pm_to_blib|MANIFEST\.bak) \z }xms;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
@@ -95,6 +96,39 @@ if ( -f $gate_path ) {
         is( $status != 0 ? 1 : 0, $fails, "$name checked even without perlcritic" );
     }
 
+}
+
+# Given the CPAN workflow, when inspected, then publishing is tag-only and duplicate releases skip.
+if ( -e File::Spec->catfile( $root, '.git' ) ) {
+    my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow_path, 'CPAN workflow exists' );
+    my $workflow = -f $workflow_path ? read_file($workflow_path) : q{};
+    like(
+        $workflow,
+        qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/xms,
+        'workflow triggers on v* and perl-v* tags'
+    );
+    like( $workflow, qr/^\s+workflow_dispatch:\s*$/xms,  'workflow supports manual dispatch' );
+    like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms, 'publish uses the cpan environment' );
+    like(
+        $workflow,
+        qr{fastapi \. metacpan \. org / v1 / release / Math-RiceMath-Combustion-}xms,
+        'publish checks MetaCPAN for duplicate releases'
+    );
+    my $publish_start = index $workflow, "  publish:\n";
+    ok( $publish_start >= 0, 'publish job exists' );
+    my $publish = $publish_start >= 0 ? substr( $workflow, $publish_start ) : q{};
+    like( $publish, qr{github\.event_name \s+ == \s+ 'push'}xms, 'publish requires a push event' );
+    like(
+        $publish,
+        qr{refs/tags/v .* refs/tags/perl-v}xms,
+        'publish accepts the two release tag prefixes'
+    );
+    like( $publish // q{}, qr/cpan-upload\s+-u/xms, 'publish uploads with cpan-upload' );
+
+}
+else {
+    pass('repository-only workflow checks are skipped outside the checkout');
 }
 done_testing();
 
