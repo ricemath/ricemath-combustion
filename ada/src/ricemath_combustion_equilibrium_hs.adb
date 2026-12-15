@@ -73,7 +73,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
      (S                : Data.System;
       T, P             : Real;
       Primary, Relaxed : Options;
-      Has_Last         : Boolean;
       Last_T           : Real;
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status;
@@ -81,7 +80,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
      (S                : Data.System;
       T, P             : Real;
       Primary, Relaxed : Options;
-      Has_Last         : Boolean;
       Last_T           : Real;
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
@@ -124,12 +122,12 @@ package body Ricemath_Combustion_Equilibrium_HS is
          end;
       end Relax;
       Error    : constant Status :=
-        (if Has_Last and then Initial.Kind = No_Convergence
+        (if Last_T /= 0.0 and then Initial.Kind = No_Convergence
          then Relax
          else Initial);
       Restored : Equilibrium;
    begin
-      if Has_Last and then R.Numerical (Error) then
+      if Last_T /= 0.0 and then R.Numerical (Error) then
          declare
             Last : constant Status := Restore (Restored);
          begin
@@ -163,13 +161,12 @@ package body Ricemath_Combustion_Equilibrium_HS is
       Relaxed    : constant Options :=
         (Real'Max (O.Tol, 64.0 * F.Sqrt (F.Epsilon)), Internal.Max_Iter);
       Iterations : Iteration_Count := 0;
-      Has_Last   : Boolean := False;
       Last_T     : Real := 0.0;
       function Evaluate (Temp : Real; V : out Real) return Status;
       function Evaluate (Temp : Real; V : out Real) return Status is
          State : Equilibrium;
          Error : constant Status :=
-           At_T (S, Temp, P, Internal, Relaxed, Has_Last, Last_T, N, W, State);
+           At_T (S, Temp, P, Internal, Relaxed, Last_T, N, W, State);
       begin
          V := 0.0;
          if Error.Kind /= Success then
@@ -177,7 +174,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
          end if;
          Iterations := Add (Iterations, State.Iterations);
          Last_T := Temp;
-         Has_Last := True;
          declare
             Last : constant Status :=
               (if Entropy
@@ -203,7 +199,7 @@ package body Ricemath_Combustion_Equilibrium_HS is
       end;
       declare
          Last : constant Status :=
-           At_T (S, T, P, O, Relaxed, Has_Last, Last_T, N, W, Result);
+           At_T (S, T, P, O, Relaxed, Last_T, N, W, Result);
       begin
          if Last.Kind = Success then
             Result.T := T;

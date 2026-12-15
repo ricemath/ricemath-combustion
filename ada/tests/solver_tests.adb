@@ -307,36 +307,25 @@ package body Solver_Tests is
       function Mixture_Row
         (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation
       is
-         Fn : constant String := Field (Table, Row, "function");
-         V  : Real := 0.0;
-         function Call return Status;
-         function Call return Status is
-         begin
-            if Fn = "mixture_cp_r" then
-               return M.Mixture_Cp_R (Sp, N, Num (Row, "t"), V);
-            elsif Fn = "mixture_h_r" then
-               return M.Mixture_H_R (Sp, N, Num (Row, "t"), V);
-            elsif Fn = "mixture_s_r" then
-               return
-                 M.Mixture_S_R
-                   (Sp, N, Num (Row, "t"), Num (Row, "p_ratio"), V);
-            elsif Fn = "temperature_from_enthalpy" then
-               return M.Temperature_From_Enthalpy (Sp, N, Num (Row, "h_r"), V);
+         Fn    : constant String := Field (Table, Row, "function");
+         V     : Real := 0.0;
+         Error : constant Status :=
+           (if Fn = "mixture_cp_r"
+            then M.Mixture_Cp_R (Sp, N, Num (Row, "t"), V)
+            elsif Fn = "mixture_h_r"
+            then M.Mixture_H_R (Sp, N, Num (Row, "t"), V)
+            elsif Fn = "mixture_s_r"
+            then M.Mixture_S_R (Sp, N, Num (Row, "t"), Num (Row, "p_ratio"), V)
+            elsif Fn = "temperature_from_enthalpy"
+            then M.Temperature_From_Enthalpy (Sp, N, Num (Row, "h_r"), V)
             else
-               return
-                 M.Temperature_From_Entropy
-                   (Sp, N, Num (Row, "s_r"), Num (Row, "p_ratio"), V);
-            end if;
-         end Call;
+              M.Temperature_From_Entropy
+                (Sp, N, Num (Row, "s_r"), Num (Row, "p_ratio"), V));
       begin
-         declare
-            Error : constant Status := Call;
-         begin
-            if Error.Kind = Success and then Fn = "mixture_cp_r" then
-               Mixture_Properties (Sp, N, Num (Row, "t"));
-            end if;
-            return Observe (Error, V);
-         end;
+         if Error.Kind = Success and then Fn = "mixture_cp_r" then
+            Mixture_Properties (Sp, N, Num (Row, "t"));
+         end if;
+         return Observe (Error, V);
       end Mixture_Row;
       function Solve_Row
         (Row    : Fields;

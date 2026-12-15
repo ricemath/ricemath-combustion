@@ -11,8 +11,6 @@ package Ricemath_Combustion_Roots with SPARK_Mode => Off is
    is (No_Solution, 0, Reason'Length, "", Reason);
    function Numerical (S : Status) return Boolean
    is (S.Kind in No_Convergence | Singular);
-   type Evaluation is
-     not null access function (T : Real; V : out Real) return Status;
    --  Illinois root on [A,B], in caller units. Propagate evaluation errors;
    --  No_Solution for no bracket, No_Convergence after 200 iterations.
    function Root

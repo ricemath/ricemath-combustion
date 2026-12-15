@@ -14,22 +14,16 @@ package body Ricemath_Combustion_Roots is
       Right         : Real := B;
       Fa, Fb, C, Fc : Real;
       Last          : Integer := 0;
+      First_Error   : constant Status := Evaluate (Left, Fa);
+      Last_Error    : constant Status :=
+        (if First_Error.Kind = Success
+         then Evaluate (Right, Fb)
+         else First_Error);
    begin
       Value := 0.0;
-      declare
-         S : constant Status := Evaluate (Left, Fa);
-      begin
-         if S.Kind /= Success then
-            return S;
-         end if;
-      end;
-      declare
-         S : constant Status := Evaluate (Right, Fb);
-      begin
-         if S.Kind /= Success then
-            return S;
-         end if;
-      end;
+      if Last_Error.Kind /= Success then
+         return Last_Error;
+      end if;
       if Sign (Fa) = 0 then
          Value := Left;
       elsif Sign (Fb) = 0 then
@@ -94,15 +88,12 @@ package body Ricemath_Combustion_Roots is
       Relative                 : constant Real := Real (Relative_C64);
       Refining                 : Boolean := False;
       Halvings                 : Natural := 0;
+      Error                    : constant Status := Evaluate (Good, Fg);
    begin
       Value := 0.0;
-      declare
-         S : constant Status := Evaluate (Good, Fg);
-      begin
-         if S.Kind /= Success then
-            return S;
-         end if;
-      end;
+      if Error.Kind /= Success then
+         return Error;
+      end if;
       Edge := (if Fg > 0.0 then Lo else Hi);
       Bad := Edge;
       loop
