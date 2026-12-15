@@ -1,4 +1,5 @@
 with Ricemath_Combustion_Mixture;
+with Ricemath_Combustion_Rocket_Gamma;
 with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Reaction;
 with Ricemath_Combustion_Equilibrium_HS;
@@ -99,6 +100,7 @@ package body Solver_Tests is
            Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
+      package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       function List (Text : String) return Real_Array;
       function List (Text : String) return Real_Array is
          Parts  : constant Fields := Split (Text, ',');
@@ -607,6 +609,44 @@ package body Solver_Tests is
       begin
          return Observe (S, V);
       end Ratio_Row;
+      function Gamma_Row (Row : Fields) return Observation;
+      function Gamma_Row (Row : Fields) return Observation is
+         Fn : constant String := Field (Table, Row, "function");
+         G  : constant Real := Num (Row, "gamma");
+         V  : Real := 0.0;
+         S  : constant Status :=
+           (if Fn = "characteristic_velocity"
+            then
+              RG.Characteristic_Velocity
+                (G, Num (Row, "r_specific"), Num (Row, "t_c"), V)
+            elsif Fn = "thrust_coefficient"
+            then
+              RG.Thrust_Coefficient
+                (G,
+                 Num (Row, "pe_pc"),
+                 Num (Row, "pa_pc"),
+                 Num (Row, "area_ratio"),
+                 V)
+            elsif Fn = "exhaust_velocity"
+            then
+              RG.Exhaust_Velocity
+                (G,
+                 Num (Row, "r_specific"),
+                 Num (Row, "t_c"),
+                 Num (Row, "pe_pc"),
+                 V)
+            elsif Fn = "area_ratio_from_mach"
+            then RG.Area_Ratio_From_Mach (G, Num (Row, "mach"), V)
+            elsif Fn = "pressure_ratio_from_mach"
+            then RG.Pressure_Ratio_From_Mach (G, Num (Row, "mach"), V)
+            elsif Fn = "mach_from_area_ratio"
+            then
+              RG.Mach_From_Area_Ratio
+                (G, Num (Row, "area_ratio"), Num (Row, "supersonic") /= 0.0, V)
+            else RG.Mach_From_Shock_Pressure_Ratio (G, Num (Row, "p2_p1"), V));
+      begin
+         return Observe (S, V);
+      end Gamma_Row;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -651,7 +691,17 @@ package body Solver_Tests is
                return Observe (S, V);
             end;
          end if;
-         if Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
+         if Fn
+            in "characteristic_velocity"
+             | "thrust_coefficient"
+             | "exhaust_velocity"
+             | "area_ratio_from_mach"
+             | "pressure_ratio_from_mach"
+             | "mach_from_area_ratio"
+             | "mach_from_shock_pressure_ratio"
+         then
+            return Gamma_Row (Row);
+         elsif Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
             return Reaction_Row (Row);
          elsif Fn in "stoichiometric_ratio" | "equivalence_ratio" then
             return Ratio_Row (Row);
@@ -862,7 +912,9 @@ package body Solver_Tests is
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
      & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio,"
      & "element_totals,stoichiometric_ratio,equivalence_ratio,"
-     & "reaction_h_r,reaction_ln_kp";
+     & "reaction_h_r,reaction_ln_kp,characteristic_velocity,"
+     & "thrust_coefficient,exhaust_velocity,area_ratio_from_mach,"
+     & "pressure_ratio_from_mach,mach_from_area_ratio";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
