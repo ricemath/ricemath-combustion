@@ -84,57 +84,59 @@ package body Ricemath_Combustion_Equilibrium_HS is
       N, W             : in out Real_Array;
       Result           : out Equilibrium) return Status
    is
-      Restored : Equilibrium;
-      function Restore return Status;
-      function Restore return Status is
+      function Retry return Status;
+      function Retry return Status is
+         Error : constant Status :=
+           E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
+      begin
+         if R.Numerical (Error) then
+            N := [others => 0.0];
+            return E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
+         end if;
+         return Error;
+      end Retry;
+      function Restore (Restored : out Equilibrium) return Status;
+      function Restore (Restored : out Equilibrium) return Status is
       begin
          Recover (S.B'Length, N, W);
          return E.Equilibrium_TP (S, Last_T, P, Relaxed, N, W, Restored);
       end Restore;
-   begin
-      for Cold in Boolean loop
+      Initial  : constant Status := Retry;
+      function Relax return Status;
+      function Relax return Status is
+         Restored : Equilibrium;
+         Error    : constant Status := Restore (Restored);
+      begin
+         if Error.Kind /= Success then
+            return Error;
+         end if;
          declare
-            Error : constant Status :=
-              E.Equilibrium_TP (S, T, P, Primary, N, W, Result);
+            Last : constant Status :=
+              E.Equilibrium_TP (S, T, P, Relaxed, N, W, Result);
          begin
-            if not R.Numerical (Error) then
-               return Error;
-            elsif not Cold then
-               N := [others => 0.0];
-            elsif Last_T = 0.0 then
-               return Error;
-            else
-               declare
-                  Back : constant Status := Restore;
-               begin
-                  if Back.Kind /= Success then
-                     return Back;
-                  elsif Error.Kind = Singular then
-                     return Error;
-                  end if;
-               end;
-               declare
-                  Last : constant Status :=
-                    E.Equilibrium_TP (S, T, P, Relaxed, N, W, Result);
-               begin
-                  if Last.Kind = Success then
-                     Result.Iterations :=
-                       Add (Result.Iterations, Restored.Iterations);
-                  elsif R.Numerical (Last) then
-                     declare
-                        Back : constant Status := Restore;
-                     begin
-                        if Back.Kind /= Success then
-                           return Back;
-                        end if;
-                     end;
-                  end if;
-                  return Last;
-               end;
+            if Last.Kind = Success then
+               Result.Iterations :=
+                 Add (Result.Iterations, Restored.Iterations);
+            end if;
+            return Last;
+         end;
+      end Relax;
+      Error    : constant Status :=
+        (if Last_T /= 0.0 and then Initial.Kind = No_Convergence
+         then Relax
+         else Initial);
+      Restored : Equilibrium;
+   begin
+      if Last_T /= 0.0 and then R.Numerical (Error) then
+         declare
+            Last : constant Status := Restore (Restored);
+         begin
+            if Last.Kind /= Success then
+               return Last;
             end if;
          end;
-      end loop;
-      return (Success, 0, 0, "", "");
+      end if;
+      return Error;
    end At_T;
    function Solve
      (S         : Data.System;

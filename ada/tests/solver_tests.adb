@@ -307,5 +307,258 @@ package body Solver_Tests is
             elsif Fn = "mixture_s_r"
             then M.Mixture_S_R (Sp, N, Num (Row, "t"), Num (Row, "p_ratio"), V)
             elsif Fn = "temperature_from_enthalpy"
-            then M.
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10335 bytes)
+            then M.Temperature_From_Enthalpy (Sp, N, Num (Row, "h_r"), V)
+            else
+              M.Temperature_From_Entropy
+                (Sp, N, Num (Row, "s_r"), Num (Row, "p_ratio"), V));
+      begin
+         if Error.Kind = Success and then Fn = "mixture_cp_r" then
+            Mixture_Properties (Sp, N, Num (Row, "t"));
+         end if;
+         return Observe (Error, V);
+      end Mixture_Row;
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
+      is
+         Variant : constant String := Field (Table, Row, "variant");
+         Index   : constant String := Field (Table, Row, "index");
+         Fn      : constant String := Field (Table, Row, "function");
+         O       : constant Options :=
+           (F.Sqrt (F.Epsilon), (if Variant = "max_iter_1" then 1 else 200));
+         Result  : Equilibrium;
+         P       : constant Real := Num (Row, "p_ratio");
+         NN      : Real_Array renames
+           N (0 .. N'Last - Boolean'Pos (Variant = "short_n"));
+         WW      : Real_Array renames
+           Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work"));
+      begin
+         if (for some V of S.B.all => not F.Is_Finite (V) or else V < 0.0)
+           or else (for all V of S.B.all => V = 0.0)
+         then
+            return Observe ((Invalid_Input, 1, 0, "b", ""), 0.0);
+         elsif Variant = "short_formula" then
+            return Observe ((Invalid_Input, 7, 0, "formula", ""), 0.0);
+         end if;
+         declare
+            Error : constant Status :=
+              (if Fn = "equilibrium_hp"
+               then
+                 HS.Equilibrium_HP (S, Num (Row, "h_r"), P, O, NN, WW, Result)
+               elsif Fn = "equilibrium_sp"
+               then
+                 HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, NN, WW, Result)
+               else
+                 E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
+         begin
+            if Error.Kind /= Success then
+               return Observe (Error, 0.0);
+            elsif Index = "t" then
+               return Observe (Error, Result.T);
+            elsif Index = "n_total" then
+               if Input (Row, "p_ratio") = "1.0"
+                 and then Field (Table, Row, "function") = "equilibrium_tp"
+                 and then Input (Row, "b") = "2.0,1.0"
+                 and then Num (Row, "t") in 1500.0 | 3000.0 | 5000.0
+               then
+                  Verify (S, Num (Row, "t"), N);
+               end if;
+               return Observe (Error, Result.N_Total);
+            else
+               return
+                 Observe
+                   (Error,
+                    N
+                      (Split (Input (Row, "species"), ',').Find_Index
+                         (Index (Index'First + 2 .. Index'Last))
+                       - 1));
+            end if;
+         end;
+      end Equilibrium_Row;
+      function TP_Row (Row : Fields) return Observation;
+      function TP_Row (Row : Fields) return Observation is
+         Names      : constant Fields := Split (Input (Row, "species"), ',');
+         Fn         : constant String := Field (Table, Row, "function");
+         Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
+         Elements   : constant Fields :=
+           Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
+         Count      : constant Natural := Natural (Names.Length);
+         type Species_Array is
+           array (Natural range <>) of aliased Species_Data;
+         Objects    : Species_Array (0 .. Count - 1);
+         Sp         : aliased Thermo_Array := [0 .. Count - 1 => null];
+         B          : aliased constant Real_Array :=
+           (if Is_Mixture then [0 => 1.0] else List (Input (Row, "b")));
+         Formula    : aliased Real_Array :=
+           [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
+         N          : Real_Array :=
+           (if Is_Mixture
+            then List (Input (Row, "n"))
+            else Real_Array'[Objects'Range => 0.0]);
+         Work       :
+           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
+      begin
+         for J in Objects'Range loop
+            Objects (J) := Load (Names.Element (J + 1));
+            Sp (J) := Objects (J)'Unchecked_Access;
+         end loop;
+         if Is_Mixture then
+            return Mixture_Row (Row, Sp, N);
+         end if;
+         Fill_Formula (Names, Elements, Formula);
+         return
+           Equilibrium_Row
+             (Row,
+              (Sp'Unchecked_Access,
+               Formula'Unchecked_Access,
+               B'Unchecked_Access),
+              N,
+              Work);
+      end TP_Row;
+      function Evaluate (Row : Fields) return Observation;
+      function Evaluate (Row : Fields) return Observation is
+         Fn    : constant String := Field (Table, Row, "function");
+         Index : constant String := Field (Table, Row, "index");
+      begin
+         if Fn = "equilibrium_work_len" then
+            return
+              (1,
+               Long_Float
+                 (E.Equilibrium_Work_Len
+                    (Natural'Value (Input (Row, "n_elements")),
+                     Natural'Value (Input (Row, "n_species")))),
+               "-");
+         elsif Fn = "solve_dense" then
+            declare
+               A : Real_Array := List (Input (Row, "a"));
+               B : Real_Array := List (Input (Row, "b"));
+               S : constant Status :=
+                 L.Solve_Dense (Natural'Value (Input (Row, "size")), A, B);
+            begin
+               return
+                 Observe
+                   (S,
+                    (if S.Kind = Success
+                     then
+                       B
+                         (Natural'Value
+                            (Index (Index'First + 2 .. Index'Last)))
+                     else 0.0));
+            end;
+         end if;
+         return TP_Row (Row);
+      end Evaluate;
+      procedure Dense_Properties;
+      procedure Dense_Properties is
+         A0  : constant Real_Array :=
+           [4.0, 1.0, 0.5, 1.0, 5.0, 1.0, 0.5, 1.0, 6.0];
+         B0  : constant Real_Array := [1.0, 2.0, 3.0];
+         A   : Real_Array := A0;
+         B   : Real_Array := B0;
+         P   : Real_Array := [0.5, 1.0, 6.0, 4.0, 1.0, 0.5, 1.0, 5.0, 1.0];
+         Y   : Real_Array := [3.0, 1.0, 2.0];
+         S   : constant Status := L.Solve_Dense (3, A, B);
+         R   : constant Status := L.Solve_Dense (3, P, Y);
+         Sum : Real;
+      begin
+         Assert (S.Kind = Success and R.Kind = Success, "dense solve");
+         for I in B'Range loop
+            Sum := 0.0;
+            for J in B'Range loop
+               Sum := Sum + A0 (I * 3 + J) * B (J);
+            end loop;
+            Assert (abs (Sum - B0 (I)) < 64.0 * F.Epsilon, "residual");
+            Assert (abs (B (I) - Y (I)) < 8.0 * F.Epsilon, "row permutation");
+         end loop;
+      end Dense_Properties;
+      procedure Finishing_Limit;
+      procedure Finishing_Limit is
+         Object : aliased Species_Data := Load ("X2");
+         Sp     : aliased Thermo_Array := [0 => Object'Unchecked_Access];
+         Atoms  : aliased Real_Array := [0 => 2.0];
+         S      : constant D.System :=
+           (Sp'Unchecked_Access,
+            Atoms'Unchecked_Access,
+            Atoms'Unchecked_Access);
+         N      : Real_Array := [0 => 1.0];
+         W      : Real_Array (0 .. E.Equilibrium_Work_Len (1, 1) - 1);
+         Result : Equilibrium;
+      begin
+         for Limit in Iteration_Count range 1 .. 2 loop
+            N := [0 => 1.0];
+            declare
+               Error : constant Status :=
+                 E.Equilibrium_TP
+                   (S, 1500.0, 1.0, (F.Sqrt (F.Epsilon), Limit), N, W, Result);
+            begin
+               if Limit = 1 then
+                  Assert
+                    (Error.Kind = No_Convergence and then Error.Iterations = 1,
+                     "finishing limit");
+               else
+                  Assert
+                    (Error.Kind = Success
+                     and Result.Iterations = 2
+                     and Result.N_Total = 1.0
+                     and N (0) = 1.0,
+                     "extra iteration");
+               end if;
+            end;
+         end loop;
+      end Finishing_Limit;
+      procedure Weighted_Trace;
+      procedure Weighted_Trace is
+         Object    : aliased Species_Data :=
+           ([0.5, 1.0, 2.0],
+            [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+         Sp        : aliased Thermo_Array :=
+           [0 .. 1 => Object'Unchecked_Access];
+         Trace_C64 : constant Long_Float := 1.0E-8;
+         Trace     : constant Real := F.Exp (F.Ln (Real (Trace_C64)) - 1.0);
+         B         : aliased Real_Array := [2.0 * Trace, 1.0 - 2.0 * Trace];
+         A         : aliased Real_Array := [1.0, 0.0, 0.0, 1.0];
+         N         : Real_Array := [Trace, 1.0 - Trace];
+         W         : Real_Array (0 .. 15);
+         Result    : Equilibrium;
+         Error     : constant Status :=
+           E.Equilibrium_TP
+             ((Sp'Unchecked_Access, A'Unchecked_Access, B'Unchecked_Access),
+              1.0,
+              1.0,
+              (0.000001, 2),
+              N,
+              W,
+              Result);
+      begin
+         Assert
+           (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
+      end Weighted_Trace;
+      procedure Run is
+      begin
+         Weighted_Trace;
+         Dense_Properties;
+         Finishing_Limit;
+         for Name of
+           Split
+             ("solve_dense,equilibrium_work_len,equilibrium_tp,"
+              & "mixture_cp_r,mixture_h_r,mixture_s_r,"
+              & "temperature_from_enthalpy,temperature_from_entropy,"
+              & "equilibrium_hp,equilibrium_sp",
+              ',')
+         loop
+            Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
+         end loop;
+      end Run;
+   end Checks;
+   package Single is new Checks (Float, "tests/fixtures/cases_f32.tsv");
+   package Double is new Checks (Long_Float, "tests/fixtures/cases.tsv");
+   procedure Run is
+   begin
+      Double.Run;
+      Single.Run;
+   end Run;
+end Solver_Tests;
