@@ -46,10 +46,11 @@ package body Ricemath_Combustion_Mixture is
          declare
             Nj    : constant Real := N (N'First + J - Thermo'First);
             Error : constant Status :=
-              (case Kind is
-                 when 0      => Cp_R (Thermo (J).all, T, V),
-                 when 1      => H_RT (Thermo (J).all, T, V),
-                 when others => S_R (Thermo (J).all, T, V));
+              (if Kind = 0
+               then Cp_R (Thermo (J).all, T, V)
+               elsif Kind = 1
+               then H_RT (Thermo (J).all, T, V)
+               else S_R (Thermo (J).all, T, V));
          begin
             if Error.Kind /= Success then
                return Error;
