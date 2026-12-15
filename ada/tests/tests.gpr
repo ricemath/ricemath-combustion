@@ -10,5 +10,9 @@ project Tests is
    package Builder is
       for Executable ("combustion_tests.adb") use "run_tests";
    end Builder;
+   package Binder is
+      --  The main package runs the suite during elaboration.
+      for Default_Switches ("Ada") use ("-z");
+   end Binder;
    package Compiler renames Ricemath_Combustion.Compiler;
 end Tests;
