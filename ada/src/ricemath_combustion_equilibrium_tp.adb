@@ -56,6 +56,7 @@ package body Ricemath_Combustion_Equilibrium_TP is
       end if;
       return (Success, 0, 0, "", "");
    end Check;
+   function Init (N : Real_Array; Logs : out Real_Array) return Real;
    function Init (N : Real_Array; Logs : out Real_Array) return Real is
       Warm  : constant Boolean :=
         (for all V of N => F.Is_Finite (V) and then V > 0.0);
@@ -83,60 +84,6 @@ package body Ricemath_Combustion_Equilibrium_TP is
       Total, P : Real;
       A, R     : out Real_Array;
       Steps    : out Real_Array) return Status;
-   function Init (N : Real_Array; Logs : out Real_Array) return Real is
-      Warm  : constant Boolean :=
-        (for all V of N => F.Is_Finite (V) and then V > 0.0);
-      Total : Real := 0.0;
-      Count : Real := 0.0;
-      Cold  : Real;
-   begin
-      for V of N loop
-         Total := Total + V;
-         Count := Count + 1.0;
-      end loop;
-      if not Warm then
-         Total := Real (Cold_C64);
-      end if;
-      Cold := F.Ln (Total / Count);
-      for J in 0 .. N'Length - 1 loop
-         Logs (Logs'First + J) :=
-           (if Warm then F.Ln (N (N'First + J)) else Cold);
-      end loop;
-      return F.Ln (Total);
-   end Init;
-   function Assemble
-     (S        : Data.System;
-      Logs, G  : Real_Array;
-      Total, P : Real;
-      A, R     : out Real_Array;
-      Steps    : out Real_Array) return Status;
-   function Assemble
-     (S        : Data.System;
-      Logs, G  : Real_Array;
-      Total, P : Real;
-      A, R     : out Real_Array;
-      Steps    : out Real_Array) return Status;
-   function Init (N : Real_Array; Logs : out Real_Array) return Real is
-      Warm  : constant Boolean :=
-        (for all V of N => F.Is_Finite (V) and then V > 0.0);
-      Total : Real := 0.0;
-      Count : Real := 0.0;
-      Cold  : Real;
-   begin
-      for V of N loop
-         Total := Total + V;
-         Count := Count + 1.0;
-      end loop;
-      if not Warm then
-         Total := Real (Cold_C64);
-      end if;
-      Cold := F.Ln (Total / Count);
-      for J in 0 .. N'Length - 1 loop
-         Logs (Logs'First + J) :=
-           (if Warm then F.Ln (N (N'First + J)) else Cold);
-      end loop;
-      return F.Ln (Total);
-   end Init;
    function Assemble
      (S        : Data.System;
       Logs, G  : Real_Array;
@@ -225,6 +172,7 @@ package body Ricemath_Combustion_Equilibrium_TP is
       Lam := Real'Min (Lam1, Lam2);
       Full := Lam2 >= Lam1 and Big <= 2.0;
    end Factor;
+   function Size (Logs, Steps : Real_Array; Total, Dln : Real) return Real;
    function Size (Logs, Steps : Real_Array; Total, Dln : Real) return Real is
       Value      : Real := abs Dln;
       Frac, Term : Real;
@@ -239,28 +187,6 @@ package body Ricemath_Combustion_Equilibrium_TP is
       end loop;
       return Value;
    end Size;
-   function Equilibrium_TP
-     (System     : Data.System;
-      T, P_Ratio : Real;
-      Options    : Data.Options;
-      N, Work    : in out Real_Array;
-      Result     : out Equilibrium) return Status;
-   function Size (Logs, Steps : Real_Array; Total, Dln : Real) return Real is
-      Value      : Real := abs Dln;
-      Frac, Term : Real;
-   begin
-      for J in 0 .. Logs'Length - 1 loop
-         Frac := Logs (Logs'First + J) - Total;
-         Term := abs Steps (Steps'First + J);
-         if not (Frac > F.Ln (Real (Trace_C64))) then
-            Term := F.Exp (Frac) * Term;
-         end if;
-         Value := Real'Max (Value, Term);
-      end loop;
-      return Value;
-   end Size;
-   function Equilibrium_TP
-     (System     : Data.System;
       T, P_Ratio : Real;
       Options    : Data.Options;
       N, Work    : in out Real_Array;
