@@ -9,6 +9,9 @@ import (
 
 func ExampleNewNasa7_page() {
 	sp, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+	if err != nil {
+		panic(err)
+	}
 	lo, hi := sp.TRange()
 	cp, err := sp.CpR(500)
 	if err != nil {
@@ -21,6 +24,9 @@ func ExampleNewNasa7_page() {
 
 func ExampleNewNasa9_page() {
 	sp, err := combustion.NewNasa9([]float64{200, 3000}, [][9]float64{{0, 0, 3.5, 0, 0, 0, 0, -1000, 5}})
+	if err != nil {
+		panic(err)
+	}
 	lo, hi := sp.TRange()
 	cp, err := sp.CpR(500)
 	if err != nil {
