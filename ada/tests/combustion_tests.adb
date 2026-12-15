@@ -1,3 +1,4 @@
+with Interfaces;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases.Registration;

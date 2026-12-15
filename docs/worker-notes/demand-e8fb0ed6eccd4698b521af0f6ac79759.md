@@ -3,3 +3,4 @@ Add Ada error and public result types, AUnit tests, strict tool configuration, a
 Keep the task plan and protected prerequisite regression test unchanged.
 Run focused checks and the repository gate; report any unavailable Ada tools.
 Inspected Rust errors and records; found protected regression conflict with new Ada skip lines. Writing AUnit tests first, then the package and isolated build projects.
+AUnit harness fails before the library exists, as required. Added error values and numeric records; strict compilation caught an anonymous test allocator, now changed to a named access type.

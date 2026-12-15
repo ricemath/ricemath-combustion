@@ -7,10 +7,12 @@ with Combustion_Tests;
 procedure Run_Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      type Test_Access is access all Combustion_Tests.Test;
+      Item : constant Test_Access := new Combustion_Tests.Test;
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Combustion_Tests.Test);
+      Result.Add_Test (Item);
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
