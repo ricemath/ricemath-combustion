@@ -692,13 +692,13 @@ package body Solver_Tests is
             end;
          end if;
          if Fn
-               in "characteristic_velocity"
-                | "thrust_coefficient"
-                | "exhaust_velocity"
-                | "area_ratio_from_mach"
-                | "pressure_ratio_from_mach"
-                | "mach_from_area_ratio"
-                | "mach_from_shock_pressure_ratio"
+            in "characteristic_velocity"
+             | "thrust_coefficient"
+             | "exhaust_velocity"
+             | "area_ratio_from_mach"
+             | "pressure_ratio_from_mach"
+             | "mach_from_area_ratio"
+             | "mach_from_shock_pressure_ratio"
          then
             return Gamma_Row (Row);
          elsif Fn in "element_totals" | "reaction_h_r" | "reaction_ln_kp" then
