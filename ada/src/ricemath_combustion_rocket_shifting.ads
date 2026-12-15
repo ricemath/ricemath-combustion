@@ -19,8 +19,7 @@ package Ricemath_Combustion_Rocket_Shifting with SPARK_Mode => Off is
    --  Golden-section maximum of the mass flux on p/p_c in [0.25, 0.95].
    --  Result is the pressure ratio, no unit. Errors of Flux pass through.
    function Max_Flux
-     (Flux  :
-        not null access function (P : Real; V : out Real) return Status;
+     (Flux  : not null access function (P : Real; V : out Real) return Status;
       Value : out Real) return Status;
    --  HP equilibrium chamber, then expansion at the chamber entropy with
    --  equilibrium at each pressure; u = sqrt(2 R (Hc - H) / m), in m/s.

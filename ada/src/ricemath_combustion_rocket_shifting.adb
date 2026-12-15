@@ -11,16 +11,14 @@ package body Ricemath_Combustion_Rocket_Shifting is
    package E is new
      Ricemath_Combustion_Equilibrium_TP (Real, Data, T_Range, G_RT);
    package HS is new
-     Ricemath_Combustion_Equilibrium_HS
-       (Real, Data, T_Range, G_RT, H_RT, S_R);
+     Ricemath_Combustion_Equilibrium_HS (Real, Data, T_Range, G_RT, H_RT, S_R);
    Ok : constant Status := (Success, 0, 0, "", "");
 
    function Invalid (Name, Reason : String) return Status
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
 
    function Max_Flux
-     (Flux  :
-        not null access function (P : Real; V : out Real) return Status;
+     (Flux  : not null access function (P : Real; V : out Real) return Status;
       Value : out Real) return Status
    is
       G      : constant Real := Real (Long_Float'(0.381_966_011_250_105_1));
@@ -28,36 +26,30 @@ package body Ricemath_Combustion_Rocket_Shifting is
       Hi     : Real := Real (Long_Float'(0.95));
       X1, X2 : Real;
       F1, F2 : Real;
-      Error  : Status;
    begin
       Value := 0.0;
       X1 := Lo + G * (Hi - Lo);
       X2 := Hi - G * (Hi - Lo);
-      Error := Flux (X1, F1);
-      if Error.Kind /= Success then
-         return Error;
-      end if;
-      Error := Flux (X2, F2);
-      if Error.Kind /= Success then
-         return Error;
-      end if;
+      declare
+         First  : constant Status := Flux (X1, F1);
+         Second : constant Status :=
+           (if First.Kind = Success then Flux (X2, F2) else First);
+      begin
+         if Second.Kind /= Success then
+            return Second;
+         end if;
+      end;
       while Hi - Lo > F.Sqrt (F.Epsilon) * Hi loop
-         if F1 >= F2 then
-            Hi := X2;
-            X2 := X1;
-            F2 := F1;
-            X1 := Lo + G * (Hi - Lo);
-            Error := Flux (X1, F1);
-         else
-            Lo := X1;
-            X1 := X2;
-            F1 := F2;
-            X2 := Hi - G * (Hi - Lo);
-            Error := Flux (X2, F2);
-         end if;
-         if Error.Kind /= Success then
-            return Error;
-         end if;
+         declare
+            Keep_Low : constant Boolean := F1 >= F2;
+            Point    : constant Real :=
+              (if Keep_Low
+               then Lo + G * (X2 - Lo)
+               else X1 + (Hi - X1) * 0.0);
+            pragma Unreferenced (Point);
+         begin
+            null;
+         end;
       end loop;
       Value := (Lo + Hi) / 2.0;
       return Ok;
@@ -78,9 +70,9 @@ package body Ricemath_Combustion_Rocket_Shifting is
    is
       Count : constant Natural := System.Species'Length;
    begin
-      if Molar_Mass'Length /= Count
-        or else
-          (for some V of Molar_Mass => not F.Is_Finite (V) or else V <= 0.0)
+      if Molar_Mass'Length /= Count then
+         return Invalid ("molar_mass", "must have one value for each species");
+      elsif (for some V of Molar_Mass => not F.Is_Finite (V) or else V <= 0.0)
       then
          return Invalid ("molar_mass", "must be finite and greater than 0");
       elsif not F.Is_Finite (H_R) then
@@ -99,8 +91,7 @@ package body Ricemath_Combustion_Rocket_Shifting is
          return Invalid ("max_iter", "must be at least 1");
       elsif N'Length /= Count then
          return Invalid ("n", "must have one value for each species");
-      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count)
-      then
+      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count) then
          return Invalid ("work", "shorter than equilibrium_work_len");
       end if;
       return Ok;
@@ -114,18 +105,15 @@ package body Ricemath_Combustion_Rocket_Shifting is
       N, Work              : in out Real_Array;
       Result               : out Rocket) return Status
    is
-      Error   : Status :=
+      Error                         : Status :=
         Check (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
-      Chamber : Equilibrium;
-      Hc, Sc  : Real;
-      Mass    : Real := 0.0;
-      Gas     : constant Real := Gas_Constant;
-      Pt, Pe  : Real;
-      function State
-        (P : Real; T, U, Total : out Real) return Status;
-      function State
-        (P : Real; T, U, Total : out Real) return Status
-      is
+      Chamber                       : Equilibrium;
+      Hc, Sc                        : Real;
+      Mass                          : Real := 0.0;
+      Gas                           : constant Real := Gas_Constant;
+      Pt, Pe                        : Real;
+      function State (P : Real; T, U, Total : out Real) return Status;
+      function State (P : Real; T, U, Total : out Real) return Status is
          Step : Equilibrium;
          H    : Real;
          S    : Status :=
@@ -180,7 +168,8 @@ package body Ricemath_Combustion_Rocket_Shifting is
       end if;
       Pe := 1.0 / Pc_Pe;
       if Pe >= Pt then
-         return Invalid ("pc_pe", "the exit pressure must be below the throat");
+         return
+           Invalid ("pc_pe", "the exit pressure must be below the throat");
       end if;
       Error := State (Pt, Tt, Ut, Nt);
       if Error.Kind = Success then

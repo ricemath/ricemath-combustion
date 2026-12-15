@@ -31,7 +31,9 @@ package body Ricemath_Combustion_Rocket_Gamma is
    is
       Check : constant Status :=
         First
-          (First (Lower ("gamma", Gamma, True), Positive ("r_specific", R_Specific)),
+          (First
+             (Lower ("gamma", Gamma, True),
+              Positive ("r_specific", R_Specific)),
            Positive ("t_c", T_C));
    begin
       Value := 0.0;
@@ -73,7 +75,11 @@ package body Ricemath_Combustion_Rocket_Gamma is
       begin
          Value :=
            F.Sqrt
-             (2.0 * Gamma * Gamma / Gm * F.Exp (Gp / Gm * L)
+             (2.0
+              * Gamma
+              * Gamma
+              / Gm
+              * F.Exp (Gp / Gm * L)
               * (-F.Exp_M1 (Gm / Gamma * F.Ln (Pe_Pc))))
            + (Pe_Pc - Pa_Pc) * Area_Ratio;
       end;
@@ -85,7 +91,9 @@ package body Ricemath_Combustion_Rocket_Gamma is
    is
       Check : constant Status :=
         First
-          (First (Lower ("gamma", Gamma, True), Positive ("r_specific", R_Specific)),
+          (First
+             (Lower ("gamma", Gamma, True),
+              Positive ("r_specific", R_Specific)),
            First (Positive ("t_c", T_C), Pressure (Pe_Pc)));
    begin
       Value := 0.0;
@@ -97,7 +105,11 @@ package body Ricemath_Combustion_Rocket_Gamma is
       begin
          Value :=
            F.Sqrt
-             (2.0 * Gamma / Gm * R_Specific * T_C
+             (2.0
+              * Gamma
+              / Gm
+              * R_Specific
+              * T_C
               * (-F.Exp_M1 (Gm / Gamma * F.Ln (Pe_Pc))));
       end;
       return Ok;
@@ -147,10 +159,11 @@ package body Ricemath_Combustion_Rocket_Gamma is
      (Gamma, Area_Ratio : Real; Supersonic : Boolean; Value : out Real)
       return Status
    is
-      Check  : constant Status :=
+      Check     : constant Status :=
         First
-          (Lower ("gamma", Gamma, True), Lower ("area_ratio", Area_Ratio, False));
-      Target : Real;
+          (Lower ("gamma", Gamma, True),
+           Lower ("area_ratio", Area_Ratio, False));
+      Target    : Real;
       function Eval (Mach : Real; V : out Real) return Status;
       function Eval (Mach : Real; V : out Real) return Status is
          A : Real;
