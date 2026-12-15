@@ -782,12 +782,12 @@ package body Solver_Tests is
             "van t Hoff");
          Good
            (RX.Stoichiometric_Ratio
-              ([1.0, -2.0, 0.0], [2.5, 0.25, 0.0], [0.1, 2.0, 7.52], Ratio));
+              ([1.0, -2.0, 0.0], [2.5, 0.25, 0.0], [0.125, 2.0, 7.5], Ratio));
          Good
            (RX.Equivalence_Ratio
               ([1.0, -2.0, 0.0],
                [2.5, 0.25, 0.0],
-               [0.1, 2.0, 7.52],
+               [0.125, 2.0, 7.5],
                Ratio,
                Phi));
          Assert (Phi = 1.0, "stoichiometric equivalence");

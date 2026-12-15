@@ -165,7 +165,9 @@ package body Ricemath_Combustion_Reaction is
    is
       S : constant Status := Sum_Nu (Sp, Nu, T, Enthalpy, Value);
    begin
-      Value := T * Value;
+      if S.Kind = Success then
+         Value := T * Value;
+      end if;
       return S;
    end Reaction_H_R;
    function Reaction_Ln_Kp
@@ -190,7 +192,7 @@ package body Ricemath_Combustion_Reaction is
       return Status
    is
       Kp : Real;
-      Dn : constant Real := [for V of Nu => V]'Reduce ("+", 0.0);
+      Dn : Real := 0.0;
    begin
       Value := 0.0;
       for Step in 1 .. 3 loop
@@ -205,6 +207,9 @@ package body Ricemath_Combustion_Reaction is
                return S;
             end if;
          end;
+      end loop;
+      for V of Nu loop
+         Dn := Dn + V;
       end loop;
       Value := Kp - Dn * F.Ln (Data.Gas_Constant * T / P_Ref);
       return Ok;
