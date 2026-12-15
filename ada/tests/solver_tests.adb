@@ -745,9 +745,53 @@ package body Solver_Tests is
          Assert
            (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
       end Weighted_Trace;
+      procedure Reaction_Boundaries;
+      procedure Reaction_Boundaries is
+         V : Real;
+         B : Real_Array := [1.0, 1.0];
+         procedure Bad (S : Status; Name : String);
+         procedure Bad (S : Status; Name : String) is
+         begin
+            Assert
+              (S.Kind = Invalid_Input and then S.Name = Name,
+               "reaction validation: " & Name);
+         end Bad;
+      begin
+         Bad (RX.Element_Totals ([F.Nan], [-1.0], B), "n");
+         Assert
+           (RX.Element_Totals ([], [], B).Kind = Success
+            and then B = [0.0, 0.0],
+            "empty species totals");
+         Bad (RX.Stoichiometric_Ratio ([F.Nan], [], [], V), "fuel");
+         Bad (RX.Stoichiometric_Ratio ([F.Nan], [1.0], [], V), "oxidizer");
+         Bad
+           (RX.Stoichiometric_Ratio ([F.Nan], [F.Nan], [F.Nan], V), "valence");
+         Bad (RX.Stoichiometric_Ratio ([1.0], [F.Nan], [F.Nan], V), "fuel");
+         Bad (RX.Stoichiometric_Ratio ([1.0], [1.0], [F.Nan], V), "oxidizer");
+         Assert
+           (RX.Equivalence_Ratio ([1.0], [0.0], [0.0], F.Nan, V).Kind
+            = No_Solution,
+            "no stoichiometric solution before ratio");
+         Bad (RX.Equivalence_Ratio ([1.0], [1.0], [-1.0], F.Nan, V), "ratio");
+         Bad (RX.Reaction_H_R ([], [F.Nan], 0.0, V), "nu");
+         Bad (RX.Reaction_Ln_Kp ([], [F.Nan], 0.0, V), "nu");
+         Bad (RX.Reaction_Ln_Kc ([], [], 0.0, 0.0, V), "p_ref");
+         Bad (RX.Arrhenius_Rate (0.0, F.Nan, F.Nan, 0.0, V), "a");
+         Bad (RX.Arrhenius_Rate (1.0, F.Nan, F.Nan, 0.0, V), "b");
+         Bad (RX.Arrhenius_Rate (1.0, 0.0, F.Nan, 0.0, V), "ea_r");
+         Bad (RX.Arrhenius_Rate (1.0, 0.0, 0.0, 0.0, V), "t");
+         Bad (RX.Reverse_Rate_Constant (-1.0, F.Nan, V), "kf");
+         Bad (RX.Reverse_Rate_Constant (1.0, F.Nan, V), "ln_kc");
+         Bad (RX.Rate_Of_Progress (-1.0, -1.0, [], [], V), "kf");
+         Bad (RX.Rate_Of_Progress (1.0, -1.0, [], [], V), "kr");
+         Bad (RX.Rate_Of_Progress (1.0, 1.0, [], [1.0], V), "conc");
+         Bad (RX.Rate_Of_Progress (1.0, 1.0, [-1.0], [F.Nan], V), "conc");
+         Bad (RX.Rate_Of_Progress (1.0, 1.0, [1.0], [F.Nan], V), "nu");
+      end Reaction_Boundaries;
       procedure Run is
       begin
          if Names'Length > 0 and then Names (Names'First) = 's' then
+            Reaction_Boundaries;
             Weighted_Trace;
             Dense_Properties;
             Finishing_Limit;
