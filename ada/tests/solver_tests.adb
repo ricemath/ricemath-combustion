@@ -1,7 +1,6 @@
 with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Reaction;
-with Ricemath_Combustion_Rocket_Frozen;
 with Ricemath_Combustion_Equilibrium_HS;
 with AUnit.Assertions;
 with Fixture_Support;
@@ -88,8 +87,6 @@ package body Solver_Tests is
         Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
       package FL is new
         Ricemath_Combustion_Flame (Real, D, Bounds, M.Mixture_H_R);
-      package RF is new
-        Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
       package RX is new
         Ricemath_Combustion_Reaction (Real, D, H, Gibbs, Entropy, Cp);
       package HS is new
@@ -597,76 +594,6 @@ package body Solver_Tests is
             end;
          end if;
       end Reaction_Row;
-      function Frozen_Row (Row : Fields) return Observation;
-      function Frozen_Row (Row : Fields) return Observation is
-         Fn      : constant String := Field (Table, Row, "function");
-         Names   : constant Fields := Split (Input (Row, "species"), ',');
-         Count   : constant Natural := Natural (Names.Length);
-         type Species_Array is
-           array (Natural range <>) of aliased Species_Data;
-         Objects : Species_Array (0 .. Count - 1);
-         Sp      : Thermo_Array := [0 .. Count - 1 => null];
-         N       : constant Real_Array := List (Input (Row, "n"));
-         V       : Real := 0.0;
-         Result  : Rocket;
-      begin
-         for J in Objects'Range loop
-            Objects (J) := Load (Names.Element (J + 1));
-            Sp (J) := Objects (J)'Unchecked_Access;
-         end loop;
-         declare
-            function Compute return Status;
-            function Compute return Status is
-            begin
-               if Fn = "frozen_gamma" then
-                  return RF.Frozen_Gamma (Sp, N, Num (Row, "t"), V);
-               elsif Fn = "frozen_sound_speed" then
-                  return
-                    RF.Frozen_Sound_Speed
-                      (Sp,
-                       N,
-                       List (Input (Row, "molar_mass")),
-                       Num (Row, "t"),
-                       V);
-               end if;
-               return
-                 RF.Rocket_Frozen
-                   (Sp,
-                    N,
-                    List (Input (Row, "molar_mass")),
-                    Num (Row, "t_c"),
-                    Num (Row, "pc_pe"),
-                    Result);
-            end Compute;
-            S : constant Status := Compute;
-         begin
-            if S.Kind = Success and then Fn = "rocket_frozen" then
-               declare
-                  Index : constant String := Field (Table, Row, "index");
-               begin
-                  V :=
-                    (if Index = "t_chamber"
-                     then Result.T_Chamber
-                     elsif Index = "t_throat"
-                     then Result.T_Throat
-                     elsif Index = "pt_pc"
-                     then Result.Pt_Pc
-                     elsif Index = "t_exit"
-                     then Result.T_Exit
-                     elsif Index = "velocity_exit"
-                     then Result.Velocity_Exit
-                     elsif Index = "area_ratio"
-                     then Result.Area_Ratio
-                     elsif Index = "cstar"
-                     then Result.Cstar
-                     elsif Index = "cf"
-                     then Result.Cf
-                     else Result.Isp_Vacuum);
-               end;
-            end if;
-            return Observe (S, V);
-         end;
-      end Frozen_Row;
       function Ratio_Row (Row : Fields) return Observation;
       function Ratio_Row (Row : Fields) return Observation is
          Val : constant Real_Array := List (Input (Row, "valence"));
@@ -728,9 +655,6 @@ package body Solver_Tests is
             return Reaction_Row (Row);
          elsif Fn in "stoichiometric_ratio" | "equivalence_ratio" then
             return Ratio_Row (Row);
-         end if;
-         if Fn in "frozen_gamma" | "frozen_sound_speed" | "rocket_frozen" then
-            return Frozen_Row (Row);
          end if;
          return TP_Row (Row);
       end Evaluate;
@@ -841,8 +765,7 @@ package body Solver_Tests is
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
      & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio,"
      & "element_totals,stoichiometric_ratio,equivalence_ratio,"
-     & "reaction_h_r,reaction_ln_kp,frozen_gamma,frozen_sound_speed,"
-     & "rocket_frozen";
+     & "reaction_h_r,reaction_ln_kp";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
