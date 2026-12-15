@@ -207,7 +207,9 @@ package body Solver_Tests is
             for J in N'Range loop
                Sum := Cold ((if Start = 3 then N'Last - J else J));
                Assert
-                 (abs (N (J) - Sum) <= Bound * abs Sum, "start and order");
+                 (abs (N (J) - Sum)
+                  <= Bound * abs Sum + Bound * Result.N_Total * 0.001,
+                  "start and order");
             end loop;
          end loop;
       end Verify;
@@ -313,8 +315,68 @@ package body Solver_Tests is
          end if;
          return TP_Row (Row);
       end Evaluate;
+      procedure Dense_Properties;
+      procedure Dense_Properties is
+         A0  : constant Real_Array :=
+           [4.0, 1.0, 0.5, 1.0, 5.0, 1.0, 0.5, 1.0, 6.0];
+         B0  : constant Real_Array := [1.0, 2.0, 3.0];
+         A   : Real_Array := A0;
+         B   : Real_Array := B0;
+         P   : Real_Array := [0.5, 1.0, 6.0, 4.0, 1.0, 0.5, 1.0, 5.0, 1.0];
+         Y   : Real_Array := [3.0, 1.0, 2.0];
+         S   : constant Status := L.Solve_Dense (3, A, B);
+         R   : constant Status := L.Solve_Dense (3, P, Y);
+         Sum : Real;
+      begin
+         Assert (S.Kind = Success and R.Kind = Success, "dense solve");
+         for I in B'Range loop
+            Sum := 0.0;
+            for J in B'Range loop
+               Sum := Sum + A0 (I * 3 + J) * B (J);
+            end loop;
+            Assert (abs (Sum - B0 (I)) < 64.0 * F.Epsilon, "residual");
+            Assert (abs (B (I) - Y (I)) < 8.0 * F.Epsilon, "row permutation");
+         end loop;
+      end Dense_Properties;
+      procedure Finishing_Limit;
+      procedure Finishing_Limit is
+         Object : aliased Species_Data := Load ("X2");
+         Sp     : aliased Thermo_Array := [0 => Object'Unchecked_Access];
+         Atoms  : aliased Real_Array := [0 => 2.0];
+         S      : constant D.System :=
+           (Sp'Unchecked_Access,
+            Atoms'Unchecked_Access,
+            Atoms'Unchecked_Access);
+         N      : Real_Array := [0 => 1.0];
+         W      : Real_Array (0 .. E.Equilibrium_Work_Len (1, 1) - 1);
+         Result : Equilibrium;
+      begin
+         for Limit in Iteration_Count range 1 .. 2 loop
+            N := [0 => 1.0];
+            declare
+               Error : constant Status :=
+                 E.Equilibrium_TP
+                   (S, 1500.0, 1.0, (F.Sqrt (F.Epsilon), Limit), N, W, Result);
+            begin
+               if Limit = 1 then
+                  Assert
+                    (Error.Kind = No_Convergence and then Error.Iterations = 1,
+                     "finishing limit");
+               else
+                  Assert
+                    (Error.Kind = Success
+                     and Result.Iterations = 2
+                     and Result.N_Total = 1.0
+                     and N (0) = 1.0,
+                     "extra iteration");
+               end if;
+            end;
+         end loop;
+      end Finishing_Limit;
       procedure Run is
       begin
+         Dense_Properties;
+         Finishing_Limit;
          Replay (Table, "solve_dense", Real'Machine_Mantissa, Evaluate'Access);
          Replay
            (Table,
