@@ -16,7 +16,7 @@ go get ricemath.com/combustion@latest
 Or get a fixed version:
 
 ```sh
-go get ricemath.com/combustion@v0.1.1
+go get ricemath.com/combustion@v0.1.2
 ```
 
 Import the package:

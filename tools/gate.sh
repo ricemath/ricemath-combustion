@@ -28,7 +28,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -442,6 +442,10 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -489,6 +493,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -632,8 +640,8 @@ cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
   --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
 rm -rf python/pyrmathcombustion/_lib
-mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.1-cp311-abi3-*.whl')
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.1-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
+mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.2-cp311-abi3-*.whl')
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.2-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
@@ -674,6 +682,16 @@ cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball test outside the repository"
+gate_root=$PWD
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$cpan_src/Math-RiceMath-Combustion-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Combustion-v0.1.2" && perl Makefile.PL && \
+  env -u RICEMATH_COMBUSTION_RESULTS RICEMATH_COMBUSTION_LIB="$gate_root/target/release/libricemath_combustion_capi.so" make test)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

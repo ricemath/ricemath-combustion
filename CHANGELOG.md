@@ -1,33 +1,47 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- `python/`: unpublished ctypes package, fixture replay, thread tests and a checked example in `docs/python.md`.
+Nothing yet.
 
-- `wasm/`: private WebAssembly module and JavaScript wrapper, types check, fixture replay and a gate-checked Node example in `docs/wasm.md`.
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-- `capi/`: 83 C functions, caller-owned error details, replay and thread tests, and a gate-checked C example in `docs/c-api.md`.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new module `batch` with `nasa7_cp_r_batch` and `nasa7_h_rt_batch`. Each one computes the heat capacity or the enthalpy of one species for many temperatures in one call. Each result has the same bits as the function for one temperature, or its error.
+- Rust: if `t` and `out` have different lengths, a batch call gives `BatchError::LengthMismatch` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Rust: the opt-in feature `simd` lets the batch functions use AVX2 processor steps. The default build does not use it and has no unsafe code.
+- Python: no change to the functions or their results.
 
-## 0.1.0 (not published)
+## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, `Options`,
-  the result types `Equilibrium` and `Rocket`, the species trait `Thermo` with `GAS_CONSTANT`, and
-  `System` (species data, formula matrix, element totals).
-- `Nasa7` (NASA 7-term species form), `solve_dense` (Gaussian elimination with partial pivoting),
-  and the mixture functions `mixture_cp_r`, `mixture_h_r`, `mixture_s_r`,
-  `temperature_from_enthalpy` and `temperature_from_entropy`, with unit tests and the replay of
-  every fixture row (f64 and f32).
-- NASA9 polynomials (`Nasa9`).
-- Reaction and stoichiometry (`element_totals`, `stoichiometric_ratio`, `equivalence_ratio`,
-  `reaction_h_r`, `reaction_ln_kp`).
-- Equilibrium at fixed temperature and pressure (`equilibrium_tp`, `equilibrium_work_len`), and
-  at fixed enthalpy and pressure or entropy and pressure (`equilibrium_hp`, `equilibrium_sp`).
-- Flame calculations (`mixture_u_r`, `flame_temperature_hp`, `flame_temperature_uv`,
-  `explosion_pressure_ratio`).
-- Ideal rocket relations (`characteristic_velocity`, `thrust_coefficient`, `exhaust_velocity`,
-  `area_ratio_from_mach`, `pressure_ratio_from_mach`, `mach_from_area_ratio`).
-- Frozen rocket performance (`frozen_gamma`, `frozen_sound_speed`, `rocket_frozen`) and
-  shifting-equilibrium rocket performance (`rocket_shifting`).
-- Root re-exports and validation report for all function rows.
-- Release 0.1 prepared. Nothing published.
+- The npm package `@ricemath/combustion` is available. It runs the library as a WebAssembly module and has TypeScript types.
+- The page `docs/wasm.md` has an example that you can run with Node.
+
+## Python 0.1.1 (2026-12-11)
+
+- The PyPI package `pyrmathcombustion` is available.
+- The page `docs/python.md` has an example that you can run.
+
+## Rust 0.1.1 (2026-12-08)
+
+- Maintenance release of the crate.
+
+## Rust 0.1.0 (2026-12-07)
+
+First release of the crate `ricemath-combustion` on crates.io. It has:
+
+- Species data: `Nasa7` (7-term) and `Nasa9` (9-term) heat data, and `System` for equilibrium problems. The crate holds no species data. You supply it.
+- Mixture functions: `mixture_cp_r`, `mixture_h_r`, `mixture_s_r`, `temperature_from_enthalpy` and `temperature_from_entropy`.
+- Reactions: `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `reaction_h_r` and `reaction_ln_kp`.
+- Equilibrium: `equilibrium_tp` (fixed temperature and pressure), `equilibrium_hp` (fixed enthalpy and pressure) and `equilibrium_sp` (fixed entropy and pressure).
+- Flames: `mixture_u_r`, `flame_temperature_hp`, `flame_temperature_uv` and `explosion_pressure_ratio`.
+- Rockets: `characteristic_velocity`, `thrust_coefficient`, `exhaust_velocity`, `area_ratio_from_mach`, `pressure_ratio_from_mach`, `mach_from_area_ratio`, `frozen_gamma`, `frozen_sound_speed`, `rocket_frozen` and `rocket_shifting`.
+- Both `f32` and `f64` numbers work.
+
+## Not yet in a registry
+
+These parts are in the repository. Build them from a checkout. They have no release yet.
+
+- Go: see `docs/go.md`.
+- C: 83 functions and a header; see `docs/c-api.md`.
+- Perl, MATLAB and Octave, and Excel: see `docs/perl.md`, `docs/matlab.md` and `docs/excel.md`.

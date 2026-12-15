@@ -21,6 +21,10 @@ sub contents {
     return $text;
 }
 
+# Given a tree outside a git clone, skip: the repository files are not there.
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 # Given the document, when checked, then its code and exports match the binding.
 my $document = contents( File::Spec->catfile( $Bin, '..', '..', 'docs', 'perl.md' ) );
 my $script   = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );

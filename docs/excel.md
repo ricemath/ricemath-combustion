@@ -1,6 +1,1111 @@
-# Excel add-in
+# COMBUSTION, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
+
+## Install
+
+Two routes exist. Both are in this repository only, and in no store or registry. Build them from a checkout.
+
+- **Office add-in (Office.js):** choose it for Excel on the web, Excel on Mac and Excel for Microsoft 365. It runs the WebAssembly module of the library. It needs no Windows. See the steps below.
+- **XLL (native add-in):** choose it for desktop Excel on Windows when you want a native file. See [excel-xll.md](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel-xll.md) for its install and technical text.
+
+Both give the same functions with the same names, `COMBUSTION.NAME`. Excel has double precision only.
+
+## Quick start
+
+The sheet holds the cells that the examples use. Each line gives a first cell, then the values of that row from left to right.
+
+<!-- example sheet -->
+```text
+A3 | 200,1000,6000,3.5,0,0,0,0,0,0,3.5,0,0,0,0,0,0
+A4 | 200,1000,6000,4.5,0,0,0,0,-3000,2,4.5,0,0,0,0,-3000,2
+A6 | 1,1
+A7 | 1,0
+A8 | 0,1
+A10 | 1,2
+A11 | 0,1
+A12 | 0,0
+A14 | 4,1,-2
+A15 | 1,4,0
+A16 | 0,0,2
+A18 | -1,1
+A19 | 2,1
+A20 | 0.016,0.044
+A22 | 2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+A23 | 200,1000,6000,3.5,0,0,0,0,0,0,3.5,0,0,0,0,0,0,1
+A24 | 200,1000,6000,4.5,0,0,0,0,-3000,2,4.5,0,0,0,0,-3000,2,2
+A26 | 1e-8,200
+A27 | 1,1
+A28 | 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+A30 | 2,0,0,4
+A31 | 6,8
+A32 | 0
+A33 | 1
+```
+
+A formula that gets a result:
+
+```text
+=COMBUSTION.AREA_RATIO_FROM_MACH(1.4, 2) | 1.68750000000
+```
+
+A formula that shows an error:
+
+```text
+=COMBUSTION.AREA_RATIO_FROM_MACH(1, 2) | #NUM!: invalid_input (gamma): must be finite and above the lower bound
+```
+
+## Functions
+
+Type `=COMBUSTION.NAME(arguments)` in a cell. Use commas, or the separator of your Excel locale. A cell argument holds one number. A range argument is read row by row. A result with many values spills into the cells next to the formula: keep that area empty.
+
+Words to know:
+
+- **Species:** one kind of molecule in a mixture, for example water or carbon dioxide.
+- **Mole:** a fixed, very large count of molecules. Chemists use it to state an amount.
+- **Enthalpy:** the heat energy in a gas at constant pressure.
+- **Internal energy:** the heat energy in a gas that is in a closed box of fixed size.
+- **Entropy:** a measure of how spread out the energy of a gas is. It stays the same in an ideal, smooth expansion.
+- **Heat capacity:** the heat that you add to warm a gas by one degree.
+- **Gas constant (R):** a fixed number that links the energy, the temperature and the amount of a gas. Many results in this library are divided by it, so they have no heat units.
+- **Equilibrium:** the final state of a mixture when its reactions have stopped changing it.
+- **Frozen flow:** a flow in which the mixture keeps the same make-up while it cools.
+- **Shifting flow:** a flow in which the mixture changes its make-up all the time to stay in equilibrium.
+- **Equivalence ratio:** a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
+- **Mach number:** the speed of a flow divided by the speed of sound in that gas.
+- **Nozzle:** a shaped tube that speeds up a hot gas.
+- **Throat:** the narrowest part of a nozzle.
+- **Gamma:** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
+- **NASA polynomial:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
+- **Pressure ratio:** a pressure divided by another pressure. It has no unit.
+
+A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then 7 low and 7 high coefficients (17 columns). Temperatures are in K and must lie in the range of every species. A `system` range has a first row with the element totals (padded to the width of the species rows), then one row for each species: the 17 numbers and one count for each element. `options` is one row `[tol, max_iter]`. `work` is a range with at least `EQUILIBRIUM_WORK_LEN(elements, species)` cells. Values with `_r` are divided by R = 8.31446261815324 J/(mol K).
+
+| Function | Call |
+|---|---|
+| [`MIXTURE_CP_R`](#mixture_cp_r) | `=COMBUSTION.MIXTURE_CP_R(thermo, n, t)` |
+| [`MIXTURE_H_R`](#mixture_h_r) | `=COMBUSTION.MIXTURE_H_R(thermo, n, t)` |
+| [`MIXTURE_S_R`](#mixture_s_r) | `=COMBUSTION.MIXTURE_S_R(thermo, n, t, p_ratio)` |
+| [`TEMPERATURE_FROM_ENTHALPY`](#temperature_from_enthalpy) | `=COMBUSTION.TEMPERATURE_FROM_ENTHALPY(thermo, n, h_r)` |
+| [`TEMPERATURE_FROM_ENTROPY`](#temperature_from_entropy) | `=COMBUSTION.TEMPERATURE_FROM_ENTROPY(thermo, n, s_r, p_ratio)` |
+| [`ELEMENT_TOTALS`](#element_totals) | `=COMBUSTION.ELEMENT_TOTALS(formula, n, b)` |
+| [`STOICHIOMETRIC_RATIO`](#stoichiometric_ratio) | `=COMBUSTION.STOICHIOMETRIC_RATIO(valence, fuel, oxidizer)` |
+| [`EQUIVALENCE_RATIO`](#equivalence_ratio) | `=COMBUSTION.EQUIVALENCE_RATIO(valence, fuel, oxidizer, ratio)` |
+| [`REACTION_H_R`](#reaction_h_r) | `=COMBUSTION.REACTION_H_R(thermo, nu, t)` |
+| [`REACTION_LN_KP`](#reaction_ln_kp) | `=COMBUSTION.REACTION_LN_KP(thermo, nu, t)` |
+| [`MIXTURE_U_R`](#mixture_u_r) | `=COMBUSTION.MIXTURE_U_R(thermo, n, t)` |
+| [`FLAME_TEMPERATURE_HP`](#flame_temperature_hp) | `=COMBUSTION.FLAME_TEMPERATURE_HP(thermo, reactants, t_reactants, products)` |
+| [`FLAME_TEMPERATURE_UV`](#flame_temperature_uv) | `=COMBUSTION.FLAME_TEMPERATURE_UV(thermo, reactants, t_reactants, products)` |
+| [`EXPLOSION_PRESSURE_RATIO`](#explosion_pressure_ratio) | `=COMBUSTION.EXPLOSION_PRESSURE_RATIO(reactants, t_reactants, products, t_products)` |
+| [`FLAME_TEMPERATURE_HP_LOSS`](#flame_temperature_hp_loss) | `=COMBUSTION.FLAME_TEMPERATURE_HP_LOSS(thermo, reactants, t_reactants, products, heat_loss_r)` |
+| [`PREHEAT_TEMPERATURE_HP`](#preheat_temperature_hp) | `=COMBUSTION.PREHEAT_TEMPERATURE_HP(thermo, reactants, products, t_flame)` |
+| [`CJ_DETONATION`](#cj_detonation) | `=COMBUSTION.CJ_DETONATION(gamma, q_rt)` |
+| [`EQUILIBRIUM_WORK_LEN`](#equilibrium_work_len) | `=COMBUSTION.EQUILIBRIUM_WORK_LEN(elements, species)` |
+| [`EQUILIBRIUM_TP`](#equilibrium_tp) | `=COMBUSTION.EQUILIBRIUM_TP(system, t, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_HP`](#equilibrium_hp) | `=COMBUSTION.EQUILIBRIUM_HP(system, h_r, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_SP`](#equilibrium_sp) | `=COMBUSTION.EQUILIBRIUM_SP(system, s_r, p_ratio, options, n, work)` |
+| [`SOLVE_DENSE`](#solve_dense) | `=COMBUSTION.SOLVE_DENSE(n, a, b)` |
+| [`CHARACTERISTIC_VELOCITY`](#characteristic_velocity) | `=COMBUSTION.CHARACTERISTIC_VELOCITY(gamma, r_specific, t_c)` |
+| [`THRUST_COEFFICIENT`](#thrust_coefficient) | `=COMBUSTION.THRUST_COEFFICIENT(gamma, pe_pc, ambient_pc, area_ratio)` |
+| [`EXHAUST_VELOCITY`](#exhaust_velocity) | `=COMBUSTION.EXHAUST_VELOCITY(gamma, r_specific, t_c, pe_pc)` |
+| [`AREA_RATIO_FROM_MACH`](#area_ratio_from_mach) | `=COMBUSTION.AREA_RATIO_FROM_MACH(gamma, mach)` |
+| [`PRESSURE_RATIO_FROM_MACH`](#pressure_ratio_from_mach) | `=COMBUSTION.PRESSURE_RATIO_FROM_MACH(gamma, mach)` |
+| [`MACH_FROM_AREA_RATIO`](#mach_from_area_ratio) | `=COMBUSTION.MACH_FROM_AREA_RATIO(gamma, area_ratio, supersonic)` |
+| [`NORMAL_SHOCK`](#normal_shock) | `=COMBUSTION.NORMAL_SHOCK(gamma, mach)` |
+| [`MACH_FROM_SHOCK_PRESSURE_RATIO`](#mach_from_shock_pressure_ratio) | `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(gamma, p2_p1)` |
+| [`FROZEN_GAMMA`](#frozen_gamma) | `=COMBUSTION.FROZEN_GAMMA(thermo, n, t)` |
+| [`FROZEN_SOUND_SPEED`](#frozen_sound_speed) | `=COMBUSTION.FROZEN_SOUND_SPEED(thermo, n, molar_mass, t)` |
+| [`ROCKET_FROZEN`](#rocket_frozen) | `=COMBUSTION.ROCKET_FROZEN(thermo, n, molar_mass, t_c, pc_pe)` |
+| [`ROCKET_SHIFTING`](#rocket_shifting) | `=COMBUSTION.ROCKET_SHIFTING(system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work)` |
+| [`REACTION_S_R`](#reaction_s_r) | `=COMBUSTION.REACTION_S_R(thermo, nu, t)` |
+| [`REACTION_CP_R`](#reaction_cp_r) | `=COMBUSTION.REACTION_CP_R(thermo, nu, t)` |
+| [`REACTION_LN_KC`](#reaction_ln_kc) | `=COMBUSTION.REACTION_LN_KC(thermo, nu, t, p_ref)` |
+| [`ARRHENIUS_RATE`](#arrhenius_rate) | `=COMBUSTION.ARRHENIUS_RATE(a, b, ea_r, t)` |
+| [`REVERSE_RATE_CONSTANT`](#reverse_rate_constant) | `=COMBUSTION.REVERSE_RATE_CONSTANT(kf, ln_kc)` |
+| [`RATE_OF_PROGRESS`](#rate_of_progress) | `=COMBUSTION.RATE_OF_PROGRESS(kf, kr, conc, nu)` |
+
+### `MIXTURE_CP_R`
+
+- **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
+- **Call:** `=COMBUSTION.MIXTURE_CP_R(thermo, n, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | One row per NASA7 species: t_low, t_mid, t_high (K), low[7], high[7] coefficients; ordered positive bounds. |
+| `n` | range of cells | mol | the moles of each species | Moles, one finite nonnegative value per species, positive sum; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The heat capacity divided by R, in the unit of `n` (moles). A result with many values spills into the cells next to the formula.
+- **Errors:** `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MIXTURE_CP_R(A3:Q4, A6:B6, 500) | 8.00000000000
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its moles.
+
+### `MIXTURE_H_R`
+
+- **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
+- **Call:** `=COMBUSTION.MIXTURE_H_R(thermo, n, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Moles, one finite nonnegative entry per species, positive sum; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The enthalpy divided by R, in mole kelvin. A result with many values spills into the cells next to the formula.
+- **Errors:** `n` is not valid, `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MIXTURE_H_R(A3:Q4, A6:B6, 500) | 1000.00000000
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its moles.
+
+### `MIXTURE_S_R`
+
+- **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
+- **Call:** `=COMBUSTION.MIXTURE_S_R(thermo, n, t, p_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Moles, one finite nonnegative entry per species, positive sum; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+| `p_ratio` | number in one cell | none | the pressure divided by the pressure of the species data | Pressure divided by reference pressure, finite and positive, no unit. |
+
+- **Result:** The entropy divided by R, with the term for the mixing of the species. A result with many values spills into the cells next to the formula.
+- **Errors:** `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MIXTURE_S_R(A3:Q4, A6:B6, 500, 1) | 53.1031591485
+```
+
+- **Method:** It adds the entropy of each species, the mixing term and the pressure term.
+
+### `TEMPERATURE_FROM_ENTHALPY`
+
+- **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
+- **Call:** `=COMBUSTION.TEMPERATURE_FROM_ENTHALPY(thermo, n, h_r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Moles, one finite nonnegative entry per species, positive sum; read row by row. |
+| `h_r` | number in one cell | mol K | the enthalpy divided by R in mole kelvin. It | Finite enthalpy H/R in mol K, reachable in the common species range. |
+
+- **Result:** The temperature in K. A result with many values spills into the cells next to the formula.
+- **Errors:** `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.TEMPERATURE_FROM_ENTHALPY(A3:Q4, A6:B6, 4000) | 875.000000000
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `TEMPERATURE_FROM_ENTROPY`
+
+- **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
+- **Call:** `=COMBUSTION.TEMPERATURE_FROM_ENTROPY(thermo, n, s_r, p_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Moles, one finite nonnegative entry per species, positive sum; read row by row. |
+| `s_r` | number in one cell | none | the entropy divided by R | Finite entropy S/R in mol, reachable in the common species range. |
+| `p_ratio` | number in one cell | none | the new pressure divided by the data pressure | Pressure divided by reference pressure, finite and positive, no unit. |
+
+- **Result:** The temperature in K. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.TEMPERATURE_FROM_ENTROPY(A3:Q4, A6:B6, 55, 1) | 633.787170499
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `ELEMENT_TOTALS`
+
+- **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
+- **Call:** `=COMBUSTION.ELEMENT_TOTALS(formula, n, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `formula` | range of cells | none | the atoms of each element in each species | Finite element counts, one row per element and column per species, no unit. |
+| `n` | range of cells | mol | the moles of each species | Finite nonnegative species moles, one per formula column; read row by row. |
+| `b` | range of cells | none | the output list for the totals | Nonempty element totals workspace in mol of atoms; read row by row. |
+
+- **Result:** The moles of atoms of each element, written into `b`. A result with many values spills into the cells next to the formula.
+- **Errors:** `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ELEMENT_TOTALS(A10:B11, A6:B6, A12:B12) | 3.00000000000; 1.00000000000
+```
+
+- **Method:** It multiplies the formula matrix by the moles.
+
+### `STOICHIOMETRIC_RATIO`
+
+- **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+- **Call:** `=COMBUSTION.STOICHIOMETRIC_RATIO(valence, fuel, oxidizer)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `valence` | range of cells | none | the signed charge number of each element | Finite signed valences, one per element, no unit; read row by row. |
+| `fuel` | range of cells | none | the atoms of each element in one unit of fuel and of oxidizer, on the same basis | Finite atoms per fuel unit, one per valence, positive valence sum; read row by row. |
+| `oxidizer` | range of cells | none | the atoms of each element in one unit of fuel and of oxidizer, on the same basis | Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row. |
+
+- **Result:** The units of oxidizer for each unit of fuel. A result with many values spills into the cells next to the formula.
+- **Errors:** The lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.STOICHIOMETRIC_RATIO(A14:C14, A15:C15, A16:C16) | 2.00000000000
+```
+
+- **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
+
+### `EQUIVALENCE_RATIO`
+
+- **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
+- **Call:** `=COMBUSTION.EQUIVALENCE_RATIO(valence, fuel, oxidizer, ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `valence` | range of cells | none | as for `stoichiometric_ratio` | Finite signed valences, one per element, no unit; read row by row. |
+| `fuel` | range of cells | none | as for `stoichiometric_ratio` | Finite atoms per fuel unit, one per valence, positive valence sum; read row by row. |
+| `oxidizer` | range of cells | none | as for `stoichiometric_ratio` | Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row. |
+| `ratio` | number in one cell | mol | the units of oxidizer for each unit of fuel in your mixture | Oxidizer units per fuel unit, same mole or mass basis, finite and positive. |
+
+- **Result:** The equivalence ratio, with no unit. A result with many values spills into the cells next to the formula.
+- **Errors:** The lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUIVALENCE_RATIO(A14:C14, A15:C15, A16:C16, 0.5) | 4.00000000000
+```
+
+- **Method:** It divides the stoichiometric ratio by your ratio.
+
+### `REACTION_H_R`
+
+- **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
+- **Call:** `=COMBUSTION.REACTION_H_R(thermo, nu, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `nu` | range of cells | none | the coefficient of each species | Finite signed reaction coefficients, one per species, negative for reactants; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The reaction enthalpy divided by R, in K. A result with many values spills into the cells next to the formula.
+- **Errors:** `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REACTION_H_R(A3:Q4, A18:B18, 500) | -2500.00000000
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its coefficient.
+
+### `REACTION_LN_KP`
+
+- **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
+- **Call:** `=COMBUSTION.REACTION_LN_KP(thermo, nu, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `nu` | range of cells | none | the coefficient of each species | Finite signed reaction coefficients, one per species, negative for reactants; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The natural logarithm of the equilibrium constant, with no unit. A result with many values spills into the cells next to the formula.
+- **Errors:** `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REACTION_LN_KP(A3:Q4, A18:B18, 500) | 13.2146080984
+```
+
+- **Method:** It adds the free energy of each species, weighted by its coefficient, and changes the sign.
+
+### `MIXTURE_U_R`
+
+- **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
+- **Call:** `=COMBUSTION.MIXTURE_U_R(thermo, n, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Moles, one finite nonnegative entry per species, positive sum; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The internal energy divided by R, in mole kelvin. A result with many values spills into the cells next to the formula.
+- **Errors:** `n` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MIXTURE_U_R(A3:Q4, A6:B6, 500) | 0.00000000000
+```
+
+- **Method:** It takes the enthalpy and subtracts the moles times the temperature.
+
+### `FLAME_TEMPERATURE_HP`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+- **Call:** `=COMBUSTION.FLAME_TEMPERATURE_HP(thermo, reactants, t_reactants, products)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `reactants` | range of cells | mol | the moles of each species | Reactant moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_reactants` | number in one cell | K | the start temperature in K | Reactant temperature in K, finite, positive, within the common species range. |
+| `products` | range of cells | mol | the moles of each species | Product moles in species order, finite and nonnegative, positive sum; read row by row. |
+
+- **Result:** The flame temperature in K. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.FLAME_TEMPERATURE_HP(A3:Q4, A7:B7, 300, A8:B8) | 900.000000000
+```
+
+- **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
+
+### `FLAME_TEMPERATURE_UV`
+
+- **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
+- **Call:** `=COMBUSTION.FLAME_TEMPERATURE_UV(thermo, reactants, t_reactants, products)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `reactants` | range of cells | mol | the moles | Reactant moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_reactants` | number in one cell | K | the start temperature in K | Reactant temperature in K, finite, positive, within the common species range. |
+| `products` | range of cells | mol | the moles | Product moles in species order, finite and nonnegative, positive sum; read row by row. |
+
+- **Result:** The flame temperature in K. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.FLAME_TEMPERATURE_UV(A3:Q4, A7:B7, 300, A8:B8) | 1071.42857143
+```
+
+- **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
+
+### `EXPLOSION_PRESSURE_RATIO`
+
+- **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+- **Call:** `=COMBUSTION.EXPLOSION_PRESSURE_RATIO(reactants, t_reactants, products, t_products)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `reactants` | range of cells | mol | the moles | Reactant moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_reactants` | number in one cell | K | the temperatures in K | Reactant temperature in K, finite and positive. |
+| `products` | range of cells | mol | the moles | Product moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_products` | number in one cell | K | the temperatures in K | Product temperature in K, finite and positive. |
+
+- **Result:** The final pressure divided by the start pressure, with no unit. A result with many values spills into the cells next to the formula.
+- **Errors:** A list or a temperature is not valid, or the lists differ in length. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EXPLOSION_PRESSURE_RATIO(A7:B7, 300, A8:B8, 900) | 3.00000000000
+```
+
+- **Method:** It uses the ideal gas law for the total moles and the temperatures.
+
+### `FLAME_TEMPERATURE_HP_LOSS`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
+- **Call:** `=COMBUSTION.FLAME_TEMPERATURE_HP_LOSS(thermo, reactants, t_reactants, products, heat_loss_r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | same as for `equilibrium_tp` | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `reactants` | range of cells | mol | same as for `equilibrium_tp` | Reactant moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_reactants` | number in one cell | K | same as for `equilibrium_tp` | Reactant temperature in K, finite, positive, within the common species range. |
+| `products` | range of cells | mol | same as for `equilibrium_tp` | Product moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `heat_loss_r` | number in one cell | none | same as for `equilibrium_tp` | Finite heat removed divided by R in mol K; negative adds heat. |
+
+- **Result:** The flame temperature in K. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.FLAME_TEMPERATURE_HP_LOSS(A3:Q4, A7:B7, 300, A8:B8, 500) | 788.888888889
+```
+
+- **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
+
+### `PREHEAT_TEMPERATURE_HP`
+
+- **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
+- **Call:** `=COMBUSTION.PREHEAT_TEMPERATURE_HP(thermo, reactants, products, t_flame)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `reactants` | range of cells | mol | the moles | Reactant moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `products` | range of cells | mol | the moles | Product moles in species order, finite and nonnegative, positive sum; read row by row. |
+| `t_flame` | number in one cell | K | the wanted flame temperature in K | Flame temperature in K, finite, positive, within every species range. |
+
+- **Result:** The start temperature of the reactants in K. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.PREHEAT_TEMPERATURE_HP(A3:Q4, A7:B7, A8:B8, 900) | 300.000000000
+```
+
+- **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
+
+### `CJ_DETONATION`
+
+- **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+- **Call:** `=COMBUSTION.CJ_DETONATION(gamma, q_rt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Heat capacity ratio, finite and greater than 1, no unit. |
+| `q_rt` | number in one cell | none | the heat released divided by R times the start temperature | Heat release q/(R_specific T1), finite and nonnegative, no unit. |
+
+- **Result:** Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. A result with many values spills into the cells next to the formula.
+- **Errors:** `gamma` or `q_rt` is not valid, or the result is not finite. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.CJ_DETONATION(1.4, 10) | 3.95605732278, 9.54606056566, 1.63946053280, 5.82268397114
+```
+
+- **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
+
+### `EQUILIBRIUM_WORK_LEN`
+
+- **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_WORK_LEN(elements, species)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | number in one cell | none | the number of elements | Element count, integer 0..4294967295, no unit. |
+| `species` | number in one cell | none | the number of species | Species count, integer 0..4294967295, no unit. |
+
+- **Result:** The length that the `work` list must have. A result with many values spills into the cells next to the formula.
+- **Errors:** It does not fail. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_WORK_LEN(2, 3) | 18.0000000000
+```
+
+- **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+### `EQUILIBRIUM_TP`
+
+- **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_TP(system, t, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none | the species and the atom totals | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+| `p_ratio` | number in one cell | none | the pressure divided by the data pressure | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none | the iteration settings | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | mol | the list that receives the moles of each species | Moles, one per species; positive finite starts are warm; read row by row. |
+| `work` | range of cells | none | the work list | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles and the number of iterations. The moles of each species are in `n`. A result with many values spills into the cells next to the formula.
+- **Errors:** An input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_TP(A22:R24, 1500, 1, A26:B26, A27:B27, A28:AN28) | 1500.00000000, 1.99998473468, 11.0000000000, 1.99996946935, 0.0000152653243301, 2.00003053065, 2.00000000000, 0.00000000000, -1.99996946982, -22.0962789876, -3.55276791213e-15, 0.693131915119, -11.0899266854, -22.0962713548, -32.4094917419, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
+
+### `EQUILIBRIUM_HP`
+
+- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_HP(system, h_r, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `h_r` | number in one cell | mol K | the enthalpy divided by R in mole kelvin | Finite enthalpy H/R in mol K, in the moles of system element totals. |
+| `p_ratio` | number in one cell | none | the pressure ratio | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none | as for `equilibrium_tp` | Moles, one per species; positive finite starts are warm; read row by row. |
+| `work` | range of cells | none | as for `equilibrium_tp` | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, `h_r` is outside the range of the data, or the inner solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_HP(A22:R24, 4000, 1, A26:B26, A27:B27, A28:AN28) | 574.097907488, 1.99578707526, 61.0000000000, 1.99157415052, 0.00421292474072, 2.00842584948, 2.00000000000, 0.00000000000, -1.99160949907, -18.7369129731, 0.00000000000, 0.688925356448, -5.46959815973, -18.7347998331, -31.3131892900, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
+
+### `EQUILIBRIUM_SP`
+
+- **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_SP(system, s_r, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `s_r` | number in one cell | mol | the entropy divided by R | Finite entropy S/R in mol, in the moles of system element totals. |
+| `p_ratio` | number in one cell | none | the pressure ratio | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none | as for `equilibrium_tp` | Moles, one per species; positive finite starts are warm; read row by row. |
+| `work` | range of cells | none | as for `equilibrium_tp` | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, `s_r` is outside the range of the data, or the inner solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_SP(A22:R24, 30, 1, A26:B26, A27:B27, A28:AN28) | 263.126024009, 1.18356531628, 97.0000000000, 0.367130632558, 0.816434683721, 3.63286936744, 2.00000000000, 0.00000000000, -1.10105803304, -17.1747847213, 0.00000000000, -1.00203754724, -0.202808365214, -16.0042158365, -33.9782297398, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
+
+### `SOLVE_DENSE`
+
+- **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+- **Call:** `=COMBUSTION.SOLVE_DENSE(n, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number in one cell | none | the number of equations | Matrix order, integer 1..4294967295, no unit. |
+| `a` | range of cells | none | the `n` by `n` numbers, row by row | Finite n by n matrix, no unit; read row by row. |
+| `b` | range of cells | none | the `n` right-hand numbers | Finite right side of length n, no unit; read row by row. |
+
+- **Result:** Nothing. The answer replaces `b`. A result with many values spills into the cells next to the formula.
+- **Errors:** A size is wrong, a number is not finite, or the matrix is singular (has no single answer). The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.SOLVE_DENSE(2, A30:D30, A31:B31) | 2.00000000000, 0.00000000000, 0.00000000000, 4.00000000000, 3.00000000000, 2.00000000000
+```
+
+- **Method:** Gaussian elimination with partial pivoting.
+
+### `CHARACTERISTIC_VELOCITY`
+
+- **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
+- **Call:** `=COMBUSTION.CHARACTERISTIC_VELOCITY(gamma, r_specific, t_c)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `r_specific` | number in one cell | J/(kg K) | the gas constant for one kilogram, in J/ | Finite positive specific gas constant in J/(kg K). |
+| `t_c` | number in one cell | K | the chamber temperature in K | Finite positive chamber temperature in K. |
+
+- **Result:** The characteristic velocity in m/s. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.CHARACTERISTIC_VELOCITY(1.4, 287, 3000) | 1355.13104901
+```
+
+- **Method:** It uses the closed-form relation for a gas with constant gamma.
+
+### `THRUST_COEFFICIENT`
+
+- **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+- **Call:** `=COMBUSTION.THRUST_COEFFICIENT(gamma, pe_pc, ambient_pc, area_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `pe_pc` | number in one cell | none | the exit pressure divided by the chamber pressure | Exit/chamber pressure ratio in (0, 1], finite, no unit. |
+| `ambient_pc` | number in one cell | none | the outside pressure divided by the chamber pressure | Finite nonnegative ambient/chamber pressure ratio, no unit. |
+| `area_ratio` | number in one cell | none | the exit area divided by the throat area | Finite exit/throat area ratio at least 1, no unit. |
+
+- **Result:** The thrust coefficient, with no unit. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.THRUST_COEFFICIENT(1.4, 0.05, 0.01, 8) | 1.69386647174
+```
+
+- **Method:** It uses the closed-form relation, with a term for the outside pressure.
+
+### `EXHAUST_VELOCITY`
+
+- **In plain words:** Tells you how fast the gas leaves the nozzle.
+
+- **Call:** `=COMBUSTION.EXHAUST_VELOCITY(gamma, r_specific, t_c, pe_pc)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `r_specific` | number in one cell | J/(kg K) | in J/ | Finite positive specific gas constant in J/(kg K). |
+| `t_c` | number in one cell | K | in K | Finite positive chamber temperature in K. |
+| `pe_pc` | number in one cell | none | the exit pressure divided by the chamber pressure | Exit/chamber pressure ratio in (0, 1], finite, no unit. |
+
+- **Result:** The exit speed in m/s. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EXHAUST_VELOCITY(1.4, 287, 3000, 0.05) | 1861.76911305
+```
+
+- **Method:** It uses the closed-form relation for an ideal, smooth expansion.
+
+### `AREA_RATIO_FROM_MACH`
+
+- **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+- **Call:** `=COMBUSTION.AREA_RATIO_FROM_MACH(gamma, mach)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `mach` | number in one cell | none |  | Finite Mach number greater than 0, no unit. |
+
+- **Result:** The local area divided by the throat area. A result with many values spills into the cells next to the formula.
+- **Errors:** `gamma` or `mach` is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.AREA_RATIO_FROM_MACH(1.4, 2) | 1.68750000000
+```
+
+- **Method:** It uses the closed-form area-Mach relation.
+
+### `PRESSURE_RATIO_FROM_MACH`
+
+- **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
+- **Call:** `=COMBUSTION.PRESSURE_RATIO_FROM_MACH(gamma, mach)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `mach` | number in one cell | none |  | Finite Mach number greater than 0, no unit. |
+
+- **Result:** The local pressure divided by the chamber pressure. A result with many values spills into the cells next to the formula.
+- **Errors:** `gamma` or `mach` is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.PRESSURE_RATIO_FROM_MACH(1.4, 2) | 0.127804525463
+```
+
+- **Method:** It uses the closed-form smooth-flow pressure relation.
+
+### `MACH_FROM_AREA_RATIO`
+
+- **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+- **Call:** `=COMBUSTION.MACH_FROM_AREA_RATIO(gamma, area_ratio, supersonic)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `area_ratio` | number in one cell | none |  | Finite area/throat area ratio at least 1, no unit. |
+| `supersonic` | number in one cell | none | true for the faster answer and false for the slower one | TRUE selects the supersonic branch; FALSE selects subsonic, no unit. |
+
+- **Result:** The Mach number. At area ratio 1 it is 1. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the search has no answer in its range, or the search does not finish. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MACH_FROM_AREA_RATIO(1.4, 1.6875, 1) | 2.00000000000
+```
+
+- **Method:** It solves the area-Mach relation for the branch that you choose.
+
+### `NORMAL_SHOCK`
+
+- **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
+- **Call:** `=COMBUSTION.NORMAL_SHOCK(gamma, mach)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `mach` | number in one cell | none | the Mach number in front of the shock | Finite Mach number at least 1, no unit. |
+
+- **Result:** Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. A result with many values spills into the cells next to the formula.
+- **Errors:** `gamma` or `mach` is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.NORMAL_SHOCK(1.4, 2) | 0.577350269190, 4.50000000000, 2.66666666667, 1.68750000000, 0.720873861485
+```
+
+- **Method:** It uses the closed-form shock relations.
+
+### `MACH_FROM_SHOCK_PRESSURE_RATIO`
+
+- **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+- **Call:** `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(gamma, p2_p1)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `p2_p1` | number in one cell | none | the pressure behind the shock divided by the pressure in front | Finite downstream/upstream pressure ratio at least 1, no unit. |
+
+- **Result:** The Mach number in front of the shock. A result with many values spills into the cells next to the formula.
+- **Errors:** `gamma` or `p2_p1` is not finite or not in its range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4, 4.5) | 2.00000000000
+```
+
+- **Method:** It inverts the closed-form shock relation.
+
+### `FROZEN_GAMMA`
+
+- **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
+- **Call:** `=COMBUSTION.FROZEN_GAMMA(thermo, n, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Finite nonnegative moles, one per species, positive finite sum; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** Gamma, with no unit. A result with many values spills into the cells next to the formula.
+- **Errors:** `n` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.FROZEN_GAMMA(A3:Q4, A6:B6, 500) | 1.33333333333
+```
+
+- **Method:** It divides the heat capacity by the heat capacity minus the total moles.
+
+### `FROZEN_SOUND_SPEED`
+
+- **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+- **Call:** `=COMBUSTION.FROZEN_SOUND_SPEED(thermo, n, molar_mass, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles | Finite nonnegative moles, one per species, positive finite sum; read row by row. |
+| `molar_mass` | range of cells | kg/mol | the mass of one mole of each species in kg/mol | Finite positive molar masses in kg/mol, one per species; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The speed of sound in m/s. A result with many values spills into the cells next to the formula.
+- **Errors:** `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.FROZEN_SOUND_SPEED(A3:Q4, A6:B6, A20:B20, 500) | 429.843966991
+```
+
+- **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
+
+### `ROCKET_FROZEN`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
+- **Call:** `=COMBUSTION.ROCKET_FROZEN(thermo, n, molar_mass, t_c, pc_pe)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `n` | range of cells | mol | the moles in the chamber | Finite nonnegative moles, one per species, positive finite sum; read row by row. |
+| `molar_mass` | range of cells | kg/mol | in kg/mol | Finite positive molar masses in kg/mol, one per species; read row by row. |
+| `t_c` | number in one cell | K | the chamber temperature in K | Finite positive chamber temperature in K. Within every species range. |
+| `pc_pe` | number in one cell | none | the chamber pressure divided by the exit pressure | Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit. |
+
+- **Result:** A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, a temperature is outside a species range, or an inner search fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ROCKET_FROZEN(A3:Q4, A6:B6, A20:B20, 900, 20) | 900.000000000, 771.428577475, 0.539775110635, 425.583724051, 1025.60764321, 3.10044886145, 741.860273485, 1.38248087931, 1140.61263523
+```
+
+- **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+### `ROCKET_SHIFTING`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
+- **Call:** `=COMBUSTION.ROCKET_SHIFTING(system, molar_mass, h_r, pc_ratio, pc_pe, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; species rows: NASA7's 17 fields then finite element counts; nonempty species and totals. |
+| `molar_mass` | range of cells | kg/mol | in kg/mol | Finite positive molar masses in kg/mol, one per species; read row by row. |
+| `h_r` | number in one cell | mol K | the reactant enthalpy divided by R in mole kelvin | Finite reactant enthalpy H/R in mol K, reachable in the common species range. |
+| `pc_ratio` | number in one cell | none | the chamber pressure divided by the data pressure | Finite positive chamber/reference pressure ratio, no unit. |
+| `pc_pe` | number in one cell | none | the chamber pressure divided by the exit pressure | Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none | as for `equilibrium_tp` | Moles workspace, one per species; positive finite starts are warm; read row by row. |
+| `work` | range of cells | none | as for `equilibrium_tp` | Workspace of at least equilibrium_work_len values; read row by row. |
+
+- **Result:** A rocket result, as for `rocket_frozen`. The exit moles are in `n`. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, an equilibrium solve fails, or the throat search fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ROCKET_SHIFTING(A22:R24, A20:B20, 4000, 1, 20, A26:B26, A27:B27, A28:AN28) | 574.097907488, 482.283733896, 0.531730612424, 296.515232582, 1110.64546665, 3.25902928790, 798.569528374, 1.39079369696, 1240.77354072, 1.75777530319, 0.121112348406, 2.24222469681, 2.00000000000, 0.00000000000, -1.78394253069, -19.4847082946, 3.98299117566e-15, 0.564048977207, -2.11103666495, -16.4223450712, -33.2319677236, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+### `REACTION_S_R`
+
+- **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
+- **Call:** `=COMBUSTION.REACTION_S_R(thermo, nu, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `nu` | range of cells | none | the signed coefficients | Finite signed coefficients, one per species; negative for reactants; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The reaction entropy divided by R. A result with many values spills into the cells next to the formula.
+- **Errors:** `nu` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REACTION_S_R(A3:Q4, A18:B18, 500) | 8.21460809842
+```
+
+- **Method:** It adds the entropy of each species, weighted by its coefficient.
+
+### `REACTION_CP_R`
+
+- **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
+- **Call:** `=COMBUSTION.REACTION_CP_R(thermo, nu, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `nu` | range of cells | none | the signed coefficients | Finite signed coefficients, one per species; negative for reactants; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+
+- **Result:** The reaction heat capacity divided by R. A result with many values spills into the cells next to the formula.
+- **Errors:** `nu` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REACTION_CP_R(A3:Q4, A18:B18, 500) | 1.00000000000
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its coefficient.
+
+### `REACTION_LN_KC`
+
+- **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
+- **Call:** `=COMBUSTION.REACTION_LN_KC(thermo, nu, t, p_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | range of cells | none | the species | NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7]. |
+| `nu` | range of cells | none | the signed coefficients | Finite signed coefficients, one per species; negative for reactants; read row by row. |
+| `t` | number in one cell | K | the temperature in K | Temperature in K, finite, positive, within every species range. |
+| `p_ref` | number in one cell | none | the reference pressure in Pa | Finite positive species reference pressure in Pa. |
+
+- **Result:** The natural logarithm of the concentration equilibrium constant. A result with many values spills into the cells next to the formula.
+- **Errors:** `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REACTION_LN_KC(A3:Q4, A18:B18, 500, 1) | 13.2146080984
+```
+
+- **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
+
+### `ARRHENIUS_RATE`
+
+- **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
+- **Call:** `=COMBUSTION.ARRHENIUS_RATE(a, b, ea_r, t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number in one cell | none | the rate factor | Finite positive prefactor; rate units divided by K^b. |
+| `b` | number in one cell | none | the temperature exponent | Finite temperature exponent, no unit. |
+| `ea_r` | number in one cell | K | the activation energy divided by R in K | Finite activation energy divided by R in K. |
+| `t` | number in one cell | K | the temperature in K | Finite positive temperature in K. |
+
+- **Result:** The rate constant, in logarithmic form. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid or the result is not finite. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ARRHENIUS_RATE(1e7, 0.5, 5000, 1200) | 5370692.42932
+```
+
+- **Method:** It uses the Arrhenius formula in logarithmic form.
+
+### `REVERSE_RATE_CONSTANT`
+
+- **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
+- **Call:** `=COMBUSTION.REVERSE_RATE_CONSTANT(kf, ln_kc)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kf` | number in one cell | none | the forward rate constant | Finite nonnegative forward rate constant, reaction-dependent units. |
+| `ln_kc` | number in one cell | none | the natural logarithm of the concentration equilibrium constant | Finite logarithm of Kc in concentration units, no unit. |
+
+- **Result:** The reverse rate constant. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid or the result is not finite. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REVERSE_RATE_CONSTANT(3, 1.5) | 0.669390480445
+```
+
+- **Method:** It divides the forward rate constant by the equilibrium constant.
+
+### `RATE_OF_PROGRESS`
+
+- **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+- **Call:** `=COMBUSTION.RATE_OF_PROGRESS(kf, kr, conc, nu)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kf` | number in one cell | none | the forward and reverse rate constants | Finite nonnegative forward constant, units consistent with conc and nu. |
+| `kr` | number in one cell | none | the forward and reverse rate constants | Finite nonnegative reverse constant, units consistent with conc and nu. |
+| `conc` | range of cells | none | the concentrations | Finite nonnegative concentrations in a consistent concentration unit; read row by row. |
+| `nu` | range of cells | none | the signed coefficients, one for each concentration | Finite signed coefficients, one per concentration, negative for reactants; read row by row. |
+
+- **Result:** The net rate. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, the lists differ in length, or the result is not finite. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.RATE_OF_PROGRESS(3, 0.5, A19:B19, A18:B18) | 5.50000000000
+```
+
+- **Method:** It uses the law of mass action for the forward and the reverse step.
+
+## Errors
+
+| Library error | Cell | Cause |
+|---|---|---|
+| `invalid_input` | `#NUM!` | An argument is not valid (for example `gamma` is 1 or less). |
+| `out_of_range` | `#NUM!` | A value is outside the range of the data. |
+| `no_solution` | `#NUM!` | The problem has no answer. |
+| `no_convergence` | `#VALUE!` | The iteration did not settle. |
+| `singular` | `#VALUE!` | The matrix has no single answer. |
+| other | `#VALUE!` | Any other library error. |
+
+Point at the error cell to read the message. It names the error, the argument and the reason.
+
+## Number types
+
+Excel uses double precision only (Rust `f64`). Every argument is a finite number. There is no single precision in Excel.
+
+## Accuracy
+
+The tests compare the library with independent calculations (mpmath at 40 digits, and numpy and scipy). The validation report records 1,258 rows for `f64` and 1,245 rows for `f32`. The largest error is 1.736 times the unit `u * scale` of the row for `f64`, and 2.562 times for `f32`. Both come from Mach inversion. The tests use synthetic species, not measured data for real substances. See the [validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json).
+
+## Release notes
+
+Newest first. This page lists only what a user of this language can see.
+
+- **Unreleased:** this language is in the repository only. It is in no package registry. Build it from a checkout.
+- **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)** on crates.io hold the same core functions.
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
+
+## Technical notes
+### Status
 
 The Office.js add-in is private and nothing is published to AppSource or npm.
 The Excel chain supplies the functions, generated metadata, shared runtime,
@@ -8,121 +1113,7 @@ manifest, build, tests, and this guide. The native XLL chain follows this work.
 Only double precision is exposed (`f64`); there is no Excel `f32` interface.
 The caller supplies thermodynamic coefficients; no species database is included.
 
-## Functions
-
-The namespace is `COMBUSTION`. Enter `=COMBUSTION.ID(arguments)` in a cell;
-use commas as below or the argument separator of your Excel locale.
-The table lists every generated ID, its positional arguments with units and
-ranges, and its Rust function. Argument descriptions follow the add-in metadata.
-All numeric arguments must be finite unless explicitly stated otherwise.
-
-A range is read row by row. `thermo` uses one NASA7 species per row:
-`t_low, t_mid, t_high, low[7], high[7]` (17 columns). Bounds are positive,
-`t_low < t_mid < t_high`; coefficients are finite. Temperatures are in K and
-must lie in every species interval; the lower interval wins at `t_mid`.
-NASA9 records are supported by the Rust and wasm APIs but are not exposed by
-these Excel range functions.
-
-A `system` range has a first row with the element totals, padded to the width
-of the species rows. Each following row contains the 17 NASA7 fields followed
-by one count for each element. The number of elements is the row width minus
-17; the first entries of the first row supply the totals. Element counts and
-totals are finite and nonnegative; species and totals are nonempty.
-`options` is one row `[tol, max_iter]`; `tol > 0` is finite, and `max_iter` is
-an integer in 1..4294967295. `work` and `n` are supplied as cell ranges; results
-spill into cells, leaving the input ranges unchanged. Keep the spill area free.
-For equilibrium, allocate at least `EQUILIBRIUM_WORK_LEN(elements,species)`
-workspace values. Positive finite `n` starts enable warm starts.
-
-Values with `_r` are divided by `R = 8.31446261815324 J/(mol K)`:
-heat capacities and entropies have units mol, enthalpies have units mol K,
-for the caller's mole amounts. Pressure ratios are dimensionless and refer to
-the pressure of the supplied species data unless chamber/exit is specified.
-
-| Excel name | Arguments, units and ranges (in call order) | Rust function |
-|---|---|---|
-| `COMBUSTION.SOLVE_DENSE` | `n`: Matrix order, integer 1..4294967295, no unit.<br>`a`: Finite n by n matrix, no unit; read row by row.<br>`b`: Finite right side of length n, no unit; read row by row. | `solve_dense` |
-| `COMBUSTION.EQUILIBRIUM_WORK_LEN` | `elements`: Element count, integer 0..4294967295, no unit.<br>`species`: Species count, integer 0..4294967295, no unit. | `equilibrium_work_len` |
-| `COMBUSTION.EQUILIBRIUM_TP` | `system`: First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.<br>`t`: Temperature in K, finite, positive, within every species range.<br>`p_ratio`: Pressure divided by data pressure, finite and positive, no unit.<br>`options`: One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.<br>`n`: Moles, one per species; positive finite starts are warm; read row by row.<br>`work`: Workspace, at least equilibrium_work_len values; read row by row. | `equilibrium_tp` |
-| `COMBUSTION.MIXTURE_CP_R` | `thermo`: One row per NASA7 species: t_low, t_mid, t_high (K), low[7], high[7] coefficients; ordered positive bounds.<br>`n`: Moles, one finite nonnegative value per species, positive sum; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `mixture_cp_r` |
-| `COMBUSTION.MIXTURE_H_R` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Moles, one finite nonnegative entry per species, positive sum; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `mixture_h_r` |
-| `COMBUSTION.MIXTURE_S_R` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Moles, one finite nonnegative entry per species, positive sum; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range.<br>`p_ratio`: Pressure divided by reference pressure, finite and positive, no unit. | `mixture_s_r` |
-| `COMBUSTION.TEMPERATURE_FROM_ENTHALPY` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Moles, one finite nonnegative entry per species, positive sum; read row by row.<br>`h_r`: Finite enthalpy H/R in mol K, reachable in the common species range. | `temperature_from_enthalpy` |
-| `COMBUSTION.TEMPERATURE_FROM_ENTROPY` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Moles, one finite nonnegative entry per species, positive sum; read row by row.<br>`s_r`: Finite entropy S/R in mol, reachable in the common species range.<br>`p_ratio`: Pressure divided by reference pressure, finite and positive, no unit. | `temperature_from_entropy` |
-| `COMBUSTION.MIXTURE_U_R` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Moles, one finite nonnegative entry per species, positive sum; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `mixture_u_r` |
-| `COMBUSTION.FLAME_TEMPERATURE_HP` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`reactants`: Reactant moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_reactants`: Reactant temperature in K, finite, positive, within the common species range.<br>`products`: Product moles in species order, finite and nonnegative, positive sum; read row by row. | `flame_temperature_hp` |
-| `COMBUSTION.FLAME_TEMPERATURE_UV` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`reactants`: Reactant moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_reactants`: Reactant temperature in K, finite, positive, within the common species range.<br>`products`: Product moles in species order, finite and nonnegative, positive sum; read row by row. | `flame_temperature_uv` |
-| `COMBUSTION.EXPLOSION_PRESSURE_RATIO` | `reactants`: Reactant moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_reactants`: Reactant temperature in K, finite and positive.<br>`products`: Product moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_products`: Product temperature in K, finite and positive. | `explosion_pressure_ratio` |
-| `COMBUSTION.FLAME_TEMPERATURE_HP_LOSS` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`reactants`: Reactant moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_reactants`: Reactant temperature in K, finite, positive, within the common species range.<br>`products`: Product moles in species order, finite and nonnegative, positive sum; read row by row.<br>`heat_loss_r`: Finite heat removed divided by R in mol K; negative adds heat. | `flame_temperature_hp_loss` |
-| `COMBUSTION.PREHEAT_TEMPERATURE_HP` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`reactants`: Reactant moles in species order, finite and nonnegative, positive sum; read row by row.<br>`products`: Product moles in species order, finite and nonnegative, positive sum; read row by row.<br>`t_flame`: Flame temperature in K, finite, positive, within every species range. | `preheat_temperature_hp` |
-| `COMBUSTION.CJ_DETONATION` | `gamma`: Heat capacity ratio, finite and greater than 1, no unit.<br>`q_rt`: Heat release q/(R_specific T1), finite and nonnegative, no unit. | `cj_detonation` |
-| `COMBUSTION.ELEMENT_TOTALS` | `formula`: Finite element counts, one row per element and column per species, no unit.<br>`n`: Finite nonnegative species moles, one per formula column; read row by row.<br>`b`: Nonempty element totals workspace in mol of atoms; read row by row. | `element_totals` |
-| `COMBUSTION.STOICHIOMETRIC_RATIO` | `valence`: Finite signed valences, one per element, no unit; read row by row.<br>`fuel`: Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.<br>`oxidizer`: Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row. | `stoichiometric_ratio` |
-| `COMBUSTION.EQUIVALENCE_RATIO` | `valence`: Finite signed valences, one per element, no unit; read row by row.<br>`fuel`: Finite atoms per fuel unit, one per valence, positive valence sum; read row by row.<br>`oxidizer`: Finite atoms per oxidizer unit, one per valence, negative valence sum; read row by row.<br>`ratio`: Oxidizer units per fuel unit, same mole or mass basis, finite and positive. | `equivalence_ratio` |
-| `COMBUSTION.REACTION_H_R` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`nu`: Finite signed reaction coefficients, one per species, negative for reactants; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `reaction_h_r` |
-| `COMBUSTION.REACTION_LN_KP` | `thermo`: NASA7 rows: positive ordered bounds t_low, t_mid, t_high (K), then low[7], high[7].<br>`nu`: Finite signed reaction coefficients, one per species, negative for reactants; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `reaction_ln_kp` |
-| `COMBUSTION.EQUILIBRIUM_HP` | `system`: First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.<br>`h_r`: Finite enthalpy H/R in mol K, in the moles of system element totals.<br>`p_ratio`: Pressure divided by data pressure, finite and positive, no unit.<br>`options`: One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.<br>`n`: Moles, one per species; positive finite starts are warm; read row by row.<br>`work`: Workspace, at least equilibrium_work_len values; read row by row. | `equilibrium_hp` |
-| `COMBUSTION.EQUILIBRIUM_SP` | `system`: First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.<br>`s_r`: Finite entropy S/R in mol, in the moles of system element totals.<br>`p_ratio`: Pressure divided by data pressure, finite and positive, no unit.<br>`options`: One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.<br>`n`: Moles, one per species; positive finite starts are warm; read row by row.<br>`work`: Workspace, at least equilibrium_work_len values; read row by row. | `equilibrium_sp` |
-| `COMBUSTION.REACTION_S_R` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`nu`: Finite signed coefficients, one per species; negative for reactants; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `reaction_s_r` |
-| `COMBUSTION.REACTION_CP_R` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`nu`: Finite signed coefficients, one per species; negative for reactants; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `reaction_cp_r` |
-| `COMBUSTION.REACTION_LN_KC` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`nu`: Finite signed coefficients, one per species; negative for reactants; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range.<br>`p_ref`: Finite positive species reference pressure in Pa. | `reaction_ln_kc` |
-| `COMBUSTION.ARRHENIUS_RATE` | `a`: Finite positive prefactor; rate units divided by K^b.<br>`b`: Finite temperature exponent, no unit.<br>`ea_r`: Finite activation energy divided by R in K.<br>`t`: Finite positive temperature in K. | `arrhenius_rate` |
-| `COMBUSTION.REVERSE_RATE_CONSTANT` | `kf`: Finite nonnegative forward rate constant, reaction-dependent units.<br>`ln_kc`: Finite logarithm of Kc in concentration units, no unit. | `reverse_rate_constant` |
-| `COMBUSTION.RATE_OF_PROGRESS` | `kf`: Finite nonnegative forward constant, units consistent with conc and nu.<br>`kr`: Finite nonnegative reverse constant, units consistent with conc and nu.<br>`conc`: Finite nonnegative concentrations in a consistent concentration unit; read row by row.<br>`nu`: Finite signed coefficients, one per concentration, negative for reactants; read row by row. | `rate_of_progress` |
-| `COMBUSTION.FROZEN_GAMMA` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Finite nonnegative moles, one per species, positive finite sum; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `frozen_gamma` |
-| `COMBUSTION.FROZEN_SOUND_SPEED` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Finite nonnegative moles, one per species, positive finite sum; read row by row.<br>`molar_mass`: Finite positive molar masses in kg/mol, one per species; read row by row.<br>`t`: Temperature in K, finite, positive, within every species range. | `frozen_sound_speed` |
-| `COMBUSTION.ROCKET_FROZEN` | `thermo`: NASA7 rows: positive ordered t_low, t_mid, t_high (K), then low[7], high[7].<br>`n`: Finite nonnegative moles, one per species, positive finite sum; read row by row.<br>`molar_mass`: Finite positive molar masses in kg/mol, one per species; read row by row.<br>`t_c`: Finite positive chamber temperature in K. Within every species range.<br>`pc_pe`: Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit. | `rocket_frozen` |
-| `COMBUSTION.CHARACTERISTIC_VELOCITY` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`r_specific`: Finite positive specific gas constant in J/(kg K).<br>`t_c`: Finite positive chamber temperature in K. | `characteristic_velocity` |
-| `COMBUSTION.THRUST_COEFFICIENT` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`pe_pc`: Exit/chamber pressure ratio in (0, 1], finite, no unit.<br>`ambient_pc`: Finite nonnegative ambient/chamber pressure ratio, no unit.<br>`area_ratio`: Finite exit/throat area ratio at least 1, no unit. | `thrust_coefficient` |
-| `COMBUSTION.EXHAUST_VELOCITY` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`r_specific`: Finite positive specific gas constant in J/(kg K).<br>`t_c`: Finite positive chamber temperature in K.<br>`pe_pc`: Exit/chamber pressure ratio in (0, 1], finite, no unit. | `exhaust_velocity` |
-| `COMBUSTION.AREA_RATIO_FROM_MACH` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`mach`: Finite Mach number greater than 0, no unit. | `area_ratio_from_mach` |
-| `COMBUSTION.PRESSURE_RATIO_FROM_MACH` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`mach`: Finite Mach number greater than 0, no unit. | `pressure_ratio_from_mach` |
-| `COMBUSTION.NORMAL_SHOCK` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`mach`: Finite Mach number at least 1, no unit. | `normal_shock` |
-| `COMBUSTION.MACH_FROM_AREA_RATIO` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`area_ratio`: Finite area/throat area ratio at least 1, no unit.<br>`supersonic`: TRUE selects the supersonic branch; FALSE selects subsonic, no unit. | `mach_from_area_ratio` |
-| `COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO` | `gamma`: Finite heat capacity ratio greater than 1, no unit.<br>`p2_p1`: Finite downstream/upstream pressure ratio at least 1, no unit. | `mach_from_shock_pressure_ratio` |
-| `COMBUSTION.ROCKET_SHIFTING` | `system`: First row: element totals (mol), padded; species rows: NASA7's 17 fields then finite element counts; nonempty species and totals.<br>`molar_mass`: Finite positive molar masses in kg/mol, one per species; read row by row.<br>`h_r`: Finite reactant enthalpy H/R in mol K, reachable in the common species range.<br>`pc_ratio`: Finite positive chamber/reference pressure ratio, no unit.<br>`pc_pe`: Finite chamber/exit pressure ratio greater than 1, exit below throat, no unit.<br>`options`: One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.<br>`n`: Moles workspace, one per species; positive finite starts are warm; read row by row.<br>`work`: Workspace of at least equilibrium_work_len values; read row by row. | `rocket_shifting` |
-
-Scalar functions return one number. Range functions return one horizontal row:
-
-- `SOLVE_DENSE`: eliminated matrix row by row, then the solution vector.
-- `ELEMENT_TOTALS`: element totals in mol of atoms.
-- `EQUILIBRIUM_TP`, `EQUILIBRIUM_HP`, `EQUILIBRIUM_SP`: temperature (K),
-  total moles (mol), iteration count, species moles, workspace.
-- `CJ_DETONATION`: Mach number, pressure ratio, density ratio, temperature ratio.
-- `NORMAL_SHOCK`: downstream Mach number, pressure ratio, density ratio,
-  temperature ratio, stagnation pressure ratio.
-- `ROCKET_FROZEN`: chamber temperature (K), throat temperature (K),
-  throat/chamber pressure ratio, exit temperature (K), exit velocity (m/s),
-  area ratio, characteristic velocity (m/s), thrust coefficient,
-  vacuum specific impulse expressed as velocity (m/s).
-- `ROCKET_SHIFTING`: the same rocket fields, then species moles and workspace.
-
-Other output units follow the function: temperatures in K, sound speed and
-rocket velocities in m/s, gamma, Mach, equilibrium logarithms and pressure/area
-ratios dimensionless, and rates in the units chosen for the inputs.
-`REACTION_CP_R` and `REACTION_S_R` are per stoichiometric reaction, divided by R;
-`REACTION_H_R` is reaction enthalpy divided by R. `RATE_OF_PROGRESS` returns
-concentration per time for consistent rate constants and concentration units.
-
-## Errors
-
-| Core or wrapper error | Excel cell |
-|---|---|
-| `invalid_input` | `#NUM!` |
-| `out_of_range` | `#NUM!` |
-| `no_solution` | `#NUM!` |
-| `no_convergence` | `#VALUE!` |
-| `singular` | `#VALUE!` |
-| `bad_call` and other `CombustionError` codes | `#VALUE!` |
-
-The shared runtime converts these to `CustomFunctions.Error`. Hover over an
-error cell to see the wrapper message, which retains the error code, argument
-name when supplied, and reason. For example, invalid `gamma` identifies the
-argument and its lower bound. `#N/A` is supported by the error factory but is
-not currently selected for a core error. Other JavaScript exceptions propagate
-to the host; this mapping applies to `CombustionError` instances.
-
-## How it works
+### How it works
 
 `excel/src/functions.html` loads Office.js and the compiled `register.js` in a
 shared runtime page. After `Office.onReady`, registration fetches the adjacent
@@ -141,35 +1132,7 @@ metadata URL. The build compiles erasable TypeScript and copies the runtime,
 metadata, manifest, wasm wrapper, and built wasm module with their relative
 paths preserved. It reports a skip if the module has not been built.
 
-## Build and sideload
-
-These are **owner steps**, performed outside the gate. Nothing is published.
-From the repository root, with the Rust wasm target and host tools installed:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm
-mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wasm/combustion.wasm
-export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
-node excel/tools/addin.mjs build target/excel/dist
-```
-
-Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate
-trusted by the machine running Excel. Choose an HTTPS server and certificate
-setup appropriate to the owner environment; the build does not start a server.
-The `https://localhost:3000/...` URLs in `excel/manifest.xml` are placeholders
-for local sideloading. Set matching URLs and resources for the intended host.
-With a compatible Excel host that supports shared runtime custom functions,
-use **Insert > Add-ins > Upload My Add-in**, select the built
-`target/excel/dist/manifest.xml`, and enter an example formula. The gate does
-not open Excel or verify sideloading on a real Office host.
-
-The online `office-addin-manifest validate target/excel/dist/manifest.xml`
-command is an additional owner check with the owner's installed manifest tool;
-it is not run by the offline gate. The local manifest check is limited to this
-repository's XML subset, version, resource paths, IDs, and namespace.
-
-## Lint and tests
+### Lint and tests
 
 Install host tools once as an owner step (outside the gate):
 
@@ -215,7 +1178,7 @@ the differing line. To run these document checks alone after building:
 RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-## Example
+### Checked example
 
 Run the checked example from the repository root, passing a built module:
 
@@ -303,3 +1266,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   process.stdout.write(await example(path));
 }
 ```
+
+The build and sideload steps in the Install section are owner steps. Nothing is published.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

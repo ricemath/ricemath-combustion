@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin".split(
     " ",
   );
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -298,7 +298,7 @@ test("CI setup has valid shell syntax and installs every prerequisite", () => {
     "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
     "libffi-platypus-perl", "octave-dev", "libperl-critic-perl", "libtest2-suite-perl",
     "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
-    "pytest==9.2.0", "miss_hit==0.9.44", "gofumpt@v0.8.0", "goimports@v0.31.0",
+    "pytest==9.2.0", "miss_hit==0.9.44", "maturin==1.9.6", "setuptools==80.9.0", "wheel==0.45.1", "gofumpt@v0.8.0", "goimports@v0.31.0",
     "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
     "typescript-eslint@",
   ]) assert.ok(setup.includes(dependency), dependency);
@@ -370,26 +370,26 @@ test("crates.io package step fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow publishes by trusted publishing from a version tag only", () => {
+test("release workflow publishes with the organization token from a version tag only", () => {
   const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.equal([...workflow.matchAll(/id-token: write/g)].length, 1);
+  assert.doesNotMatch(workflow, /id-token/);
   const split = workflow.indexOf("\n  publish-crate:\n");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), split);
   const publish = workflow.slice(split);
   assert.ok(split > 0 && check.length > 0);
-  assert.match(publish, /id-token: write/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-combustion/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.match(publish, /run: cargo publish --locked/);
-  assert.equal([...publish.matchAll(/if: steps\.exists\.outputs\.found == 'false'/g)].length, 2);
+  assert.equal([...publish.matchAll(/if: steps\.exists\.outputs\.found == 'false'/g)].length, 1);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);

@@ -1,0 +1,92 @@
+name: CPAN
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build C library
+        run: cargo build --locked --release -p ricemath-combustion-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test unpacked distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          archive="$(find . -maxdepth 1 -name 'Math-RiceMath-Combustion-*.tar.gz' -print -quit)"
+          test -n "$archive"
+          temp="$(mktemp -d)"
+          tar -xzf "$archive" -C "$temp"
+          dist="$(find "$temp" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          cd "$dist"
+          perl Makefile.PL
+          RICEMATH_COMBUSTION_LIB="$GITHUB_WORKSPACE/target/release/libricemath_combustion_capi.so" make test
+          mkdir -p "$GITHUB_WORKSPACE/dist-artifact"
+          cp "$GITHUB_WORKSPACE/perl/$archive" "$GITHUB_WORKSPACE/dist-artifact/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: dist-artifact/Math-RiceMath-Combustion-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check tag version and skip an existing release
+        id: metacpan
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#perl-}"
+          tag="${tag#v}"
+          archive=(dist/Math-RiceMath-Combustion-*.tar.gz)
+          test "${#archive[@]}" -eq 1
+          archive_version="$(basename "${archive[0]}" | sed -E 's/^Math-RiceMath-Combustion-(.*)\.tar\.gz$/\1/')"
+          normalized_archive_version="${archive_version#v}"
+          if [ -z "$tag" ] || [ "$tag" != "$normalized_archive_version" ]; then
+            echo "tag version $tag does not match distribution version $archive_version" >&2
+            exit 1
+          fi
+          python3 - "$archive_version" >> "$GITHUB_OUTPUT" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+          version = sys.argv[1]
+          url = f"https://fastapi.metacpan.org/v1/release/Math-RiceMath-Combustion-{version}"
+          try:
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  if response.status == 200:
+                      print(f"exists=true")
+                      raise SystemExit(0)
+          except urllib.error.HTTPError as error:
+              if error.code == 404:
+                  print("exists=false")
+                  raise SystemExit(0)
+              raise
+          print("exists=false")
+          PY
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Combustion-*.tar.gz

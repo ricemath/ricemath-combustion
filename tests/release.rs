@@ -4,8 +4,8 @@ use std::fs;
 use std::path::Path;
 
 #[test]
-fn release_version_is_011_and_readme_lists_root_functions() {
-    assert_eq!(ricemath_combustion::VERSION, "0.1.1");
+fn release_version_is_012_and_readme_lists_root_functions() {
+    assert_eq!(ricemath_combustion::VERSION, "0.1.2");
 
     let readme = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
         .expect("README.md must be readable");
@@ -49,7 +49,8 @@ fn release_version_is_011_and_readme_lists_root_functions() {
         assert!(
             table
                 .lines()
-                .any(|line| line.starts_with('|') && line.contains(function)),
+                .any(|line| (line.starts_with('|') || line.starts_with("- ["))
+                    && line.contains(&format!("`{function}`"))),
             "README function table lacks {function}"
         );
     }

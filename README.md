@@ -1,20 +1,44 @@
 # ricemath-combustion
 
-This crate calculates ideal-gas combustion thermochemistry and rocket performance in Rust.
-It is for engineers and scientists who need flame temperatures, gas-phase equilibrium or ideal rocket data.
-It uses NASA 7-term and 9-term polynomials, Gordon-McBride Gibbs-energy minimization and isentropic nozzle relations.
-You supply the species coefficients and the composition. The crate contains no species database.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
+
+**Words to know:**
+
+- **Species:** one kind of molecule in a mixture, for example water or carbon dioxide.
+- **Mole:** a fixed, very large count of molecules. Chemists use it to state an amount.
+- **Enthalpy:** the heat energy in a gas at constant pressure.
+- **Internal energy:** the heat energy in a gas that is in a closed box of fixed size.
+- **Entropy:** a measure of how spread out the energy of a gas is. It stays the same in an ideal, smooth expansion.
+- **Heat capacity:** the heat that you add to warm a gas by one degree.
+- **Gas constant (R):** a fixed number that links the energy, the temperature and the amount of a gas. Many results in this library are divided by it, so they have no heat units.
+- **Equilibrium:** the final state of a mixture when its reactions have stopped changing it.
+- **Frozen flow:** a flow in which the mixture keeps the same make-up while it cools.
+- **Shifting flow:** a flow in which the mixture changes its make-up all the time to stay in equilibrium.
+- **Equivalence ratio:** a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
+- **Mach number:** the speed of a flow divided by the speed of sound in that gas.
+- **Nozzle:** a shaped tube that speeds up a hot gas.
+- **Throat:** the narrowest part of a nozzle.
+- **Gamma:** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
+- **NASA polynomial:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
+- **Pressure ratio:** a pressure divided by another pressure. It has no unit.
+
+The model covers gas-phase equilibrium, flames with fixed composition and ideal rocket expansion from a chamber at rest.
+It does not cover condensed phases (liquids and solids), ions, transport properties or chemical kinetics.
+
+Key facts about the crate:
 
 - `no_std`: the crate works without the standard library.
 - No allocation: you supply the output slices and the work slices.
 - No unsafe code.
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental operations use `libm`.
-
-The model covers gas-phase equilibrium, flames with fixed composition and ideal rocket expansion from a chamber at rest.
-It does not cover condensed phases, ions, transport properties or chemical kinetics. See [release scope](PLAN.md).
+- You supply the species coefficients and the composition. The crate contains no species database.
 
 ## Install
+
+Run this command:
 
 ```sh
 cargo add ricemath-combustion
@@ -28,220 +52,2240 @@ ricemath-combustion = "0.1"
 
 For `no_std`, use `ricemath-combustion = { version = "0.1", default-features = false }`.
 
-## Example
+- Supported Rust versions: 1.85 or newer (Rust edition 2024).
+- Supported platforms: any platform that Rust supports, with or without the standard library. The only dependency is `libm`.
+- Import the functions from the crate root. Example:
 
-This example calculates the enthalpy divided by the gas constant and then recovers the temperature.
+```rust,ignore
+use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
+```
+
+Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go, C, Perl, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
+
+## Quick start
+
+The first program gets a result. It makes one synthetic species, calculates its enthalpy divided by the gas constant, and then gets the temperature back.
 The coefficients and temperature bounds are synthetic inputs. They are not data for a real substance.
-The block runs in a function that returns `Result<(), Error>`. [Its test](tests/doc_examples.rs) supplies that function.
+Each program runs in a function that returns `Result<(), Error>`. [Its test](https://github.com/ricemath/ricemath-combustion/blob/main/tests/doc_examples.rs) runs it and compares the printed result.
 
 ```rust
 use ricemath_combustion::{Error, Nasa7, mixture_h_r, temperature_from_enthalpy};
 
-let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
-let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
-let moles = [1.0];
-let target_temperature = 1800.0;
-let h_r = mixture_h_r(&species, &moles, target_temperature)?;
-let temperature = temperature_from_enthalpy(&species, &moles, h_r)?;
-assert!((temperature - target_temperature).abs() < 1e-9);
-Ok::<(), Error>(())
+fn main() -> Result<(), Error> {
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+    let moles = [1.0];
+    let h_r = mixture_h_r(&species, &moles, 1800.0)?;
+    let temperature = temperature_from_enthalpy(&species, &moles, h_r)?;
+    println!("H/R = {h_r:.2} mol K, T = {temperature:.3} K");
+    Ok(())
+}
 ```
 
-## What you can calculate
+Printed result:
 
-Each task has a guide page. The [guide index](docs/guide/index.md) maps questions to functions.
+```text
+H/R = 5910.00 mol K, T = 1800.000 K
+```
 
-- [Evaluate NASA species polynomials](docs/guide/nasa-species-polynomials.md): heat capacity, enthalpy, entropy and Gibbs energy.
-- [Calculate mixture properties and temperature](docs/guide/mixture-properties-and-temperature.md): sums at fixed composition and inversions of enthalpy or entropy.
-- [Calculate reaction enthalpy and stoichiometry](docs/guide/reaction-enthalpy-and-stoichiometry.md): element totals, oxidizer-to-fuel ratio, equivalence ratio and equilibrium constants.
-- [Solve gas-phase chemical equilibrium](docs/guide/gas-phase-chemical-equilibrium.md): composition at fixed temperature, enthalpy or entropy, and pressure.
-- [Calculate adiabatic flame temperature](docs/guide/adiabatic-flame-temperature.md): constant pressure or volume, with specified products. Use HP equilibrium for dissociation.
-- [Calculate ideal rocket performance](docs/guide/ideal-rocket-performance.md): constant gamma, frozen composition or shifting equilibrium.
+The second program shows an error. The middle temperature is below the low temperature, so `Nasa7::new` gives an error.
+Your code can match the variant of `Error`.
 
-## Find a function
+```rust
+use ricemath_combustion::{Error, Nasa7};
 
-This table follows the free-function re-exports in [the crate root](src/lib.rs).
-Contracts, formulas, input checks, and citations are in [the specs](spec/).
-With amounts in mol, `n` denotes species moles, `b` element moles, and `nu` signed reaction coefficients.
-Mixture `H/R` and `U/R` are in mol K; `Cp/R` and `S/R` are in mol. Other amount bases scale these totals accordingly.
-Species `cp/R`, `h/(RT)`, `s/R`, and `g/(RT)` are dimensionless molar values.
-`p_ratio` is pressure divided by the species reference pressure; all pressure and area ratios are dimensionless.
-Molar masses are in kg/mol, temperatures in K, and `r_specific` in J/(kg K).
+fn main() -> Result<(), Error> {
+    let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+    // The middle temperature is below the low temperature.
+    match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
+        Ok(_) => println!("species made"),
+        Err(Error::InvalidInput { name, .. }) => println!("bad input: {name}"),
+        Err(other) => return Err(other),
+    }
+    Ok(())
+}
+```
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `solve_dense` | Solution in `b` (units set by matrix and RHS); `()` | Order (count), matrix `a`, RHS `b` | In-place Gaussian elimination with partial pivoting; overwrites both slices. |
-| `mixture_cp_r` | Heat capacity `Cp/R` (mol) | Species, `n` (mol), `t` (K) | Sum at fixed composition. |
-| `mixture_h_r` | Enthalpy `H/R` (mol K) | Species, `n` (mol), `t` (K) | Sum of species enthalpies. |
-| `mixture_s_r` | Entropy `S/R` (mol) | Species, `n` (mol), `t` (K), `p_ratio` | Includes ideal mixing and pressure terms. |
-| `temperature_from_enthalpy` | Temperature (K) | Species, `n` (mol), `h_r` (mol K) | Fixed composition; Illinois regula falsi on the common data range. |
-| `temperature_from_entropy` | Temperature (K) | Species, `n` (mol), `s_r` (mol), `p_ratio` | Fixed composition; includes mixing entropy. |
-| `equilibrium_hp` | `Equilibrium`: temperature (K), total moles (mol), iteration count | `System`, `h_r` (mol K), `p_ratio`, options, `n`, work | Writes equilibrium moles; temperature root around TP solves. |
-| `equilibrium_sp` | `Equilibrium`: temperature (K), total moles (mol), iteration count | `System`, `s_r` (mol), `p_ratio`, options, `n`, work | Writes equilibrium moles at fixed entropy and pressure. |
-| `equilibrium_tp` | `Equilibrium`: temperature (K), total moles (mol), iteration count | `System`, `t` (K), `p_ratio`, options, `n`, work | Gordon-McBride iteration in log moles; writes composition to `n`. |
-| `equilibrium_work_len` | Workspace length (scalar count) | Element and species counts | Allocate caller work slices before solving. |
-| `explosion_pressure_ratio` | Closed-vessel final/initial pressure ratio | Reactant and product `n` (mol), temperatures (K) | Ideal-gas relation at fixed volume. |
-| `flame_temperature_hp` | Adiabatic flame temperature (K) | Species, reactant and product `n` (mol), reactant temperature (K) | Specified products at constant pressure; caller preserves element balance. |
-| `flame_temperature_uv` | Adiabatic flame temperature (K) | Species, reactant and product `n` (mol), reactant temperature (K) | Specified products at constant volume. |
-| `mixture_u_r` | Internal energy `U/R` (mol K) | Species, `n` (mol), `t` (K) | `H/R - sum(n) t`. |
-| `element_totals` | Element moles in `b` (mol); `()` | Formula matrix (atom counts), `n` (mol), output `b` | Matrix has one row per element, one column per species. |
-| `equivalence_ratio` | Equivalence ratio (dimensionless) | Valences, fuel/oxidizer element amounts per common unit, actual oxidizer/fuel ratio | Stoichiometric ratio divided by actual ratio. |
-| `reaction_h_r` | Reaction enthalpy divided by `R` (K for dimensionless `nu`) | Species, `nu`, `t` (K) | Negative `nu` for reactants; multiply by `R` for J/mol of reaction. |
-| `reaction_ln_kp` | Natural logarithm of `Kp` (dimensionless) | Species, `nu`, `t` (K) | Pressures use the species reference pressure. |
-| `stoichiometric_ratio` | Oxidizer units per fuel unit | Valences, fuel/oxidizer element amounts per common mole or mass unit | Positive fuel valence sum and negative oxidizer sum required. |
-| `frozen_gamma` | Heat-capacity ratio (dimensionless) | Species, `n` (mol), `t` (K) | Composition held fixed. |
-| `frozen_sound_speed` | Speed of sound (m/s) | Species, `n` (mol), molar masses (kg/mol), `t` (K) | Frozen ideal-gas sound speed. |
-| `rocket_frozen` | `Rocket` (field units below) | Species, `n` (mol), molar masses (kg/mol), chamber temperature (K), `pc_pe` | Variable heat capacity; composition held fixed. |
-| `area_ratio_from_mach` | Area/throat area (dimensionless) | `gamma`, Mach number | Constant-gamma isentropic relation. |
-| `characteristic_velocity` | Characteristic velocity `c*` (m/s) | `gamma`, `r_specific` (J/(kg K)), chamber temperature (K) | Constant-gamma choked nozzle. |
-| `exhaust_velocity` | Exhaust velocity (m/s) | `gamma`, `r_specific` (J/(kg K)), chamber temperature (K), `pe_pc` | Isentropic expansion from a chamber at rest. |
-| `mach_from_area_ratio` | Mach number (dimensionless) | `gamma`, area/throat area, `supersonic` flag | Select subsonic or supersonic branch. |
-| `pressure_ratio_from_mach` | Static/chamber pressure (dimensionless) | `gamma`, Mach number | Constant-gamma isentropic relation. |
-| `thrust_coefficient` | Thrust coefficient `Cf` (dimensionless) | `gamma`, `pe_pc`, `pa_pc`, exit/throat area | Includes ambient-pressure correction. |
-| `rocket_shifting` | `Rocket` (field units below); exit moles in `n` (mol) | `System`, molar masses (kg/mol), `h_r` (mol K), `pc_ratio`, `pc_pe`, options, `n`, work | HP equilibrium chamber; SP equilibrium throughout expansion. |
+Printed result:
 
-`Rocket` contains `t_chamber`, `t_throat`, `t_exit` (K); `velocity_exit`, `cstar`, `isp_vacuum` (m/s);
-`pt_pc`, `area_ratio`, `cf` (dimensionless). Vacuum specific impulse here is a velocity, not seconds.
-Its `cf` assumes ambient pressure equal to exit pressure.
-
-The root also exports `Nasa7::new` (two intervals) and `Nasa9::new` (one to three intervals),
-which construct species from temperature bounds (K) and coefficients with the units of their polynomial terms.
-Through `Thermo`, both expose `t_range` (K), `cp_r`, `h_rt`, `s_r`, and `g_rt` (dimensionless).
-`System::new` borrows species, the formula matrix, and element totals; accessors are `thermo`, `formula`, `b`, `elements`, and `species`.
-`Options::default` supplies tolerance and iteration limits; `Options::validate` checks them.
-`Equilibrium::new` and `Rocket::from_array` construct result values. `Float` supplies generic arithmetic and `libm` operations for the two float types.
-`GAS_CONSTANT` is in J/(mol K); `VERSION` is the package version string.
-
-## Errors and number types
-
-Fallible computations return `Result<_, Error>`. `Error` is non-exhaustive; include a fallback arm when matching it.
-See each function's rustdoc or spec for the exact check order and argument names.
-
-| Error | Trigger and affected operations |
-|---|---|
-| `InvalidInput { name, reason }` | Nonfinite or domain-invalid arguments, incompatible slice lengths, short work slices, or invalid options. Rocket expansions also reject exit pressures at or above the throat. |
-| `OutOfRange { name }` | A species evaluation or supplied temperature lies outside a species data interval. Data are never extrapolated. |
-| `NoSolution { reason }` | Temperature inversions or equilibrium searches cannot bracket the requested state in the common data range; stoichiometric ratios have invalid valence signs. |
-| `NoConvergence { iterations }` | An iterative solve exhausts its iteration budget. Equilibrium options control tolerance and the per-solve limit. |
-| `Singular` | The dense solve finds a zero pivot; this can propagate from an equilibrium Newton solve. |
-
-Temperatures and required pressure ratios must be finite and positive. Mixture moles must match species,
-be finite and nonnegative, and have a positive finite sum. Every species is evaluated, including entries with zero moles.
-NASA constructors check bounds and coefficients. `System::new` checks species, totals, then matrix dimensions and entries.
-Reaction coefficients may be signed. Constant-gamma functions require `gamma > 1`, `0 < pe_pc <= 1`,
-`pa_pc >= 0`, positive Mach number, and area ratio at least one where applicable.
-
-Use an `f32` or `f64` suffix on an input to choose the calculation type; use the same type for coefficients, slices, and options.
-Both types implement the sealed `Float` trait. No library operation allocates; callers provide mutable output and work slices.
-Equilibrium uses `equilibrium_work_len(elements, species)` work values. All-positive finite initial moles request a warm start.
-
-For `no_std`, see [Install](#install).
-All transcendental operations use `libm` through `Float`, including when the default `std` feature is enabled.
-
-## Accuracy and validation
-
-[The validation report](docs/validation-report.json) records 39 fixture groups per type: 1,258 rows for `f64` and 1,245 for `f32`, including 112 error rows each.
-Route O uses mpmath at 40 digits (30 for shifting rockets); route S independently checks the mathematics in mpmath. Route P checks properties such as derivatives, round trips, and element balance.
-Route X has 198 `f64` and 190 `f32` rows: numpy dense solves and scipy TP-equilibrium results; other groups use S instead of X.
-Report `worst` is error divided by the row's `u * scale`, compared with its bound `k`; it is neither relative error nor a fraction of the full tolerance. The largest values are 1.736 (`f64`) and 2.562 (`f32`), both for Mach inversion.
-These checks use synthetic species and row-specific bounds, not measured accuracy for real substances or a comparison with CEA. See [validation design and limits](PLAN.md) and [the replay helper](tests/common/mod.rs).
+```text
+bad input: t_mid
+```
 
 ## Functions
 
-Worst agreement is the maximum fixture error divided by `u * scale`, shown as f64 / f32; compare it with the row bound `k`.
+Each function has a section with the plain words, the call, the inputs, the result, the errors, an example and the method.
+The list below is the index. Each name links to its section.
+Each function accepts `f32` or `f64`: use the same type for all numbers in one call.
+A guide for each task is in the [guide index](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/index.md).
+The specs in [the spec folder](https://github.com/ricemath/ricemath-combustion/blob/main/spec/) hold the contracts and the checks of each function.
+Units: temperatures are in K, amounts in mol, molar masses in kg/mol and `r_specific` in J/(kg K).
+Mixture `H/R` and `U/R` are in mol K. `Cp/R` and `S/R` are in mol. Pressure ratios and area ratios have no unit.
+`p_ratio` is a pressure divided by the pressure of the species data.
 
-| Item | Gives | Input range | Worst (f64 / f32) |
-|---|---|---|---:|
-| `Nasa7` | NASA 7-term species data | `t_low > 0`, `t_mid > t_low`, `t_high > t_mid`; evaluation in `[t_low, t_high]` K | 1.523 / 1.037 |
-| `Nasa7::new` | Checked species data | Two intervals; finite coefficients | 0.000 / 0.000 |
-| `Nasa9` | NASA 9-term species data | 1–3 intervals; positive increasing bounds; evaluation within bounds | 0.917 / 0.781 |
-| `Nasa9::new` | Checked species data | 1–3 intervals; finite coefficients | 0.000 / 0.000 |
-| `solve_dense` | Solves dense linear system in place | Order `n`; matrix `n*n`, vector `n` | 0.415 / 0.253 |
-| `mixture_cp_r` | Mixture heat capacity divided by R | Nonnegative moles with positive sum; valid species temperature | 0.895 / 0.659 |
-| `mixture_h_r` | Mixture enthalpy divided by R | Nonnegative moles with positive sum; valid species temperature | 1.503 / 0.596 |
-| `mixture_s_r` | Mixture entropy divided by R | Positive pressure ratio; valid species temperature | 0.940 / 1.410 |
-| `temperature_from_enthalpy` | Temperature at target enthalpy | Target within enthalpy over common species range | 0.663 / 0.586 |
-| `temperature_from_entropy` | Temperature at target entropy | Positive pressure ratio; target within common species range | 0.727 / 0.606 |
-| `element_totals` | Element amounts from formula and moles | Finite formula and nonnegative moles | 0.549 / 0.281 |
-| `stoichiometric_ratio` | Stoichiometric oxidizer/fuel ratio | Fuel and oxidizer valence sums have opposite signs | 0.488 / 0.252 |
-| `equivalence_ratio` | Equivalence ratio | Positive oxidizer ratio; valid valence sums | 0.325 / 0.168 |
-| `reaction_h_r` | Reaction enthalpy divided by R | Valid species temperature | 0.439 / 0.592 |
-| `reaction_ln_kp` | Natural log of equilibrium constant | Valid species temperature | 0.368 / 0.425 |
-| `equilibrium_work_len` | Required work-slice length | Element and species counts | 0.000 / 0.000 |
-| `equilibrium_tp` | Equilibrium moles at fixed T and pressure | Common species temperature range; positive pressure ratio | 0.001 / 0.621 |
-| `equilibrium_hp` | Equilibrium at fixed enthalpy and pressure | Target within common species temperature range; positive pressure ratio | 0.000 / 0.058 |
-| `equilibrium_sp` | Equilibrium at fixed entropy and pressure | Target within common species temperature range; positive pressure ratio | 0.000 / 0.008 |
-| `mixture_u_r` | Mixture internal energy divided by R | Valid species temperature; nonnegative moles | 0.012 / 0.038 |
-| `flame_temperature_hp` | Constant-pressure flame temperature | Reactant and product states within common range | 0.238 / 0.303 |
-| `flame_temperature_uv` | Constant-volume flame temperature | Reactant and product states within common range | 0.302 / 0.259 |
-| `explosion_pressure_ratio` | Closed-vessel pressure ratio | Positive product temperature; valid reactants and products | 0.221 / 0.171 |
-| `characteristic_velocity` | Ideal rocket characteristic velocity | `gamma > 1`, positive gas constant and chamber temperature | 0.844 / 0.685 |
-| `area_ratio_from_mach` | Area ratio from Mach number | `gamma > 1`, `mach >= 1` | 0.985 / 0.591 |
-| `pressure_ratio_from_mach` | Pressure ratio from Mach number | `gamma > 1`, `mach >= 1` | 0.406 / 0.768 |
-| `mach_from_area_ratio` | Mach number from area ratio | `gamma > 1`, `area_ratio >= 1`; selected branch | 1.736 / 2.562 |
-| `exhaust_velocity` | Ideal exhaust velocity | `gamma > 1`, positive gas constant and temperature, `0 < pe_pc <= 1` | 0.372 / 0.267 |
-| `thrust_coefficient` | Ideal thrust coefficient | `gamma > 1`, `0 < pe_pc <= 1`, nonnegative ambient ratio and area | 0.586 / 0.447 |
-| `frozen_gamma` | Frozen heat-capacity ratio | Nonnegative moles with positive sum; valid species temperature | 0.000 / 0.012 |
-| `frozen_sound_speed` | Frozen sound speed | Positive molar masses; valid species temperature | 0.010 / 0.015 |
-| `rocket_frozen` | Frozen rocket performance | Common species temperature range; positive chamber pressure ratio | 0.047 / 0.143 |
-| `rocket_shifting` | Shifting-equilibrium rocket performance | Equilibrium chamber and expansion states in common species range | 0.421 / 0.647 |
+- [`Nasa7::new`](#nasa7new): Builds the heat data of one species from the 7-term NASA numbers.
+- [`Nasa9::new`](#nasa9new): Builds the heat data of one species from the 9-term NASA numbers.
+- [`System::new`](#systemnew): Groups the species, their atoms and the total amount of each atom.
+- [`Options::validate`](#optionsvalidate): Checks the settings of an iterative function before you run it.
+- [`mixture_cp_r`](#mixture_cp_r): Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure.
+- [`mixture_h_r`](#mixture_h_r): Tells you how much heat energy a gas mixture holds at constant pressure.
+- [`mixture_s_r`](#mixture_s_r): Tells you the entropy of a gas mixture.
+- [`temperature_from_enthalpy`](#temperature_from_enthalpy): Tells you the temperature of a mixture when you know how much heat energy it holds.
+- [`temperature_from_entropy`](#temperature_from_entropy): Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure.
+- [`element_totals`](#element_totals): Counts how many atoms of each element are in a mixture.
+- [`stoichiometric_ratio`](#stoichiometric_ratio): Tells you how much oxidizer a fuel needs to burn completely.
+- [`equivalence_ratio`](#equivalence_ratio): Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
+- [`reaction_h_r`](#reaction_h_r): Tells you how much heat a reaction gives or takes.
+- [`reaction_ln_kp`](#reaction_ln_kp): Tells you which side of a reaction the balance favors.
+- [`mixture_u_r`](#mixture_u_r): Tells you how much heat energy a gas holds in a closed box of fixed size.
+- [`flame_temperature_hp`](#flame_temperature_hp): Tells you how hot a flame gets at constant pressure when you know the burnt gases.
+- [`flame_temperature_uv`](#flame_temperature_uv): Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases.
+- [`explosion_pressure_ratio`](#explosion_pressure_ratio): Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+- [`flame_temperature_hp_loss`](#flame_temperature_hp_loss): Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+- [`preheat_temperature_hp`](#preheat_temperature_hp): Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+- [`cj_detonation`](#cj_detonation): Tells you how a detonation wave moves through a gas.
+- [`equilibrium_work_len`](#equilibrium_work_len): Tells you how much work space the equilibrium functions need.
+- [`equilibrium_tp`](#equilibrium_tp): Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+- [`equilibrium_hp`](#equilibrium_hp): Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure.
+- [`equilibrium_sp`](#equilibrium_sp): Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+- [`solve_dense`](#solve_dense): Solves a small set of linear equations.
+- [`characteristic_velocity`](#characteristic_velocity): Tells you how well a rocket chamber turns heat into thrust.
+- [`thrust_coefficient`](#thrust_coefficient): Tells you how much a nozzle multiplies the chamber pressure into thrust.
+- [`exhaust_velocity`](#exhaust_velocity): Tells you how fast the gas leaves the nozzle.
+- [`area_ratio_from_mach`](#area_ratio_from_mach): Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+- [`pressure_ratio_from_mach`](#pressure_ratio_from_mach): Tells you how far the pressure drops in a nozzle at a given Mach number.
+- [`mach_from_area_ratio`](#mach_from_area_ratio): Tells you the Mach number at a place in the nozzle when you know its area.
+- [`normal_shock`](#normal_shock): Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+- [`mach_from_shock_pressure_ratio`](#mach_from_shock_pressure_ratio): Tells you how fast a shock moves when you know how much it raises the pressure.
+- [`frozen_gamma`](#frozen_gamma): Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+- [`frozen_sound_speed`](#frozen_sound_speed): Tells you how fast sound moves in a mixture whose make-up stays fixed.
+- [`rocket_frozen`](#rocket_frozen): Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands.
+- [`rocket_shifting`](#rocket_shifting): Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium.
+- [`reaction_s_r`](#reaction_s_r): Tells you how much the disorder of the energy changes in a reaction.
+- [`reaction_cp_r`](#reaction_cp_r): Tells you how the heat of a reaction changes when the temperature rises.
+- [`reaction_ln_kc`](#reaction_ln_kc): Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+- [`arrhenius_rate`](#arrhenius_rate): Tells you how fast a reaction goes at a given temperature.
+- [`reverse_rate_constant`](#reverse_rate_constant): Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+- [`rate_of_progress`](#rate_of_progress): Tells you how fast a reaction moves forward, net of the backward movement.
 
-## Other languages
+The crate root also exports `GAS_CONSTANT` (in J/(mol K)), `VERSION` (the package version string), the trait `Float` (generic arithmetic and `libm` operations for `f32` and `f64`) and the trait `Thermo`.
+`Equilibrium::new` and `Rocket::from_array` make result values.
 
-### Python
+### `Nasa7::new`
 
-The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md).
+- **In plain words:** Builds the heat data of one species from the 7-term NASA numbers. You need it before you can use any mixture function with that species. The library holds no species data. You supply the numbers.
 
-### C
+- **Call:**
 
-The repository of this crate also contains a C library over the Rust core, with 83 exported functions for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
-
-The PyPI package `pyrmathcombustion` (source `python/pyrmathcombustion`) uses ctypes to call the C library.
-For JavaScript, use the npm package. See [docs/wasm.md](docs/wasm.md).
-
-```sh
-npm install @ricemath/combustion
+```rust,ignore
+pub fn new(t_low: T, t_mid: T, t_high: T, low: [T; 7], high: [T; 7]) -> Result<Self, Error>
 ```
 
-See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+- **Inputs:**
 
-### WebAssembly and JavaScript
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t_low` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
+| `t_mid` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
+| `t_high` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
+| `low` | `[T; 7]` | none | `low` and `high` are two lists of 7 finite numbers, with no unit. | none given |
+| `high` | `[T; 7]` | none | `low` and `high` are two lists of 7 finite numbers, with no unit. | none given |
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for WebAssembly and JavaScript. Install it from npm with `npm install @ricemath/combustion`. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+- **Result:** `Result<Self, Error>`. A species object that you can use in all mixture, reaction, flame and equilibrium functions.
+  **Type `Nasa7<T>`:** one species with 7-term data. It has no public fields. Through the trait `Thermo`, its methods `t_range` (K), `cp_r`, `h_rt`, `s_r` and `g_rt` (no unit) give the heat data at a temperature.
+- **Errors:**
+  - `Error::InvalidInput`: a temperature is not finite or not in rising order, or a number is not finite. Correct the argument that the message names.
+- **Example:**
 
-### Go
+```rust
+use ricemath_combustion::{Error, Nasa7, Thermo};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let (low, high) = species[0].t_range();
+println!("valid from {low} K to {high} K");
+Ok::<(), Error>(())
+```
 
-The repository of this crate also contains a complete port for Go. Status: complete, not yet published. After the first tag `go/v0.1.1`, install it with `go get ricemath.com/combustion@latest`. Documentation: https://pkg.go.dev/ricemath.com/combustion. See [docs/go.md](docs/go.md).
+Printed result:
 
-### Perl
+```text
+valid from 200 K to 6000 K
+```
 
-The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. The Perl binding uses FFI::Platypus over the C library. See [docs/perl.md](docs/perl.md).
+- **Method:** It stores the numbers for two temperature intervals; it does not check that the two intervals join smoothly.
 
-### Excel (Office add-in)
+### `Nasa9::new`
 
-The repository of this crate also contains an Office add-in over the WebAssembly module for Excel (Office add-in). Status: partial. See [docs/excel.md](docs/excel.md).
-NASA 9-term species records are not available in this add-in.
+- **In plain words:** Builds the heat data of one species from the 9-term NASA numbers. Use it when your data has 9 numbers for each temperature interval and not 7.
 
-### Excel (XLL add-in)
+- **Call:**
 
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
-NASA 9-term species records are not available in this add-in.
+```rust,ignore
+pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error>
+```
 
-### MATLAB and Octave
+- **Inputs:**
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `bounds` | `&[T]` | K | `bounds`, a rising list of temperatures in K, all above 0. | above 0 |
+| `coefficients` | `&[[T; 9]]` | none | `coefficients`, one list of 9 finite numbers for each interval. | none given |
 
-## Citations and licence
+- **Result:** `Result<Self, Error>`. A species object with the same use as the one from `Nasa7::new`.
+  **Type `Nasa9<T>`:** one species with 9-term data in one to three intervals. It has no public fields. It has the same `Thermo` methods as `Nasa7`.
+- **Errors:**
+  - `Error::InvalidInput`: a bound is not finite, not above 0 or not rising, the number of intervals is not 1 to 3, or a number is not finite. Correct the argument that the message names.
+- **Example:**
 
-The [specs](spec/) record every method citation below as `read: none`, `locator: missing`:
+```rust
+use ricemath_combustion::{Error, Nasa9, Thermo};
+let c = [0.0, 0.0, 3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let species = Nasa9::new(&[200.0_f64, 6000.0], &[c])?;
+println!("cp/R at 1000 K = {:.3}", species.cp_r(1000.0)?);
+Ok::<(), Error>(())
+```
 
-- Gordon, S. and McBride, B. J. (1994), *Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis*, NASA RP-1311: species polynomials, ideal-gas mixtures, Gibbs equilibrium, and rocket performance.
-- McBride, B. J., Zehe, M. J. and Gordon, S. (2002), *NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species*, NASA TP-2002-211556: NASA 9-term form.
-- Turns, S. R., *An Introduction to Combustion*: flame temperature, stoichiometry, and equilibrium constants.
-- Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements*: ideal rocket relations.
-- Golub, G. H. and Van Loan, C. F., *Matrix Computations*: Gaussian elimination with partial pivoting.
+Printed result:
 
-[Provenance](PROVENANCE.md) records mpmath, numpy, and scipy as validation tools; their source code was not read or ported.
-The formulas and the Rust code were written from the mathematics. The crate contains no upstream equilibrium code and no species database.
+```text
+cp/R at 1000 K = 3.500
+```
 
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
+- **Method:** It stores the intervals and picks the interval of the temperature when you ask for a value.
+
+### `System::new`
+
+- **In plain words:** Groups the species, their atoms and the total amount of each atom. You need it for the equilibrium and rocket functions.
+
+- **Call:**
+
+```rust,ignore
+pub fn new(thermo: &'a [S], formula: &'a [T], b: &'a [T]) -> Result<Self, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&'a [S]` | none | `thermo`, the list of species, not empty. | none given |
+| `formula` | `&'a [T]` | none | `formula`, the number of atoms of each element in each species, row by row for each element. | none given |
+| `b` | `&'a [T]` | none | `b`, the total moles of each element, not empty and not negative. | none given |
+
+- **Result:** `Result<Self, Error>`. A system object that the equilibrium functions read.
+  **Type `System<T, S>`:** the species, the formula matrix and the element totals of an equilibrium problem. It has no public fields. Its methods `thermo`, `formula`, `b`, `elements` and `species` give back what you supplied and the counts.
+- **Errors:**
+  - `Error::InvalidInput`: a list is empty, a size does not match, or a number is not valid. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, System};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let formula = [2.0, 1.0];
+let b = [2.0];
+let system = System::new(&species, &formula, &b)?;
+println!(
+    "{} elements, {} species",
+    system.elements(),
+    system.species()
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+1 elements, 2 species
+```
+
+- **Method:** It checks the sizes and the numbers and then keeps views of your lists.
+
+### `Options::validate`
+
+- **In plain words:** Checks the settings of an iterative function before you run it. Use it to find a wrong setting early.
+
+- **Call:**
+
+```rust,ignore
+pub fn validate(&self) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+This function takes no input.
+
+- **Result:** `Result<(), Error>`. Nothing when the settings are good.
+  **Type `Options<T>`:** the settings of an equilibrium solve. Its field `tol` is the step tolerance (finite, above 0, below 1). Its field `max_iter` is the step limit of one solve (at least 1, default 200). `Options::default` gives the default values.
+- **Errors:**
+  - `Error::InvalidInput`: `tol` is not finite or not between 0 and 1, or `max_iter` is 0. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Options};
+let mut options = Options::<f64>::default();
+options.validate()?;
+println!("default settings: valid");
+options.max_iter = 0;
+println!("max_iter = 0: {}", options.validate().unwrap_err());
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+default settings: valid
+max_iter = 0: invalid input max_iter: must be at least 1
+```
+
+- **Method:** It tests each setting against its limit.
+
+### `mixture_cp_r`
+
+- **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
+- **Call:**
+
+```rust,ignore
+pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles of each species (0 or more, total above 0). | above 0); 0 or more |
+| `t` | `T` | K | `t`, the temperature in K, above 0 and inside the range of each species. | above 0 and inside the range of each species; inside the range of each species |
+
+- **Result:** `Result<T, Error>`. The heat capacity divided by R, in the unit of `n` (moles).
+- **Errors:**
+  - `Error::InvalidInput`: `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, mixture_cp_r};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!("Cp/R = {:.4} mol", mixture_cp_r(&species, &n, 1500.0)?);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+Cp/R = 4.2500 mol
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its moles.
+
+### `mixture_h_r`
+
+- **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
+- **Call:**
+
+```rust,ignore
+pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
+| `t` | `T` | K | `t`, the temperature in K, inside the range of each species. | inside the range of each species |
+
+- **Result:** `Result<T, Error>`. The enthalpy divided by R, in mole kelvin.
+- **Errors:**
+  - `Error::InvalidInput`: `n` is not valid, `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, mixture_h_r};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!("H/R = {:.2} mol K", mixture_h_r(&species, &n, 1500.0)?);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+H/R = 4612.50 mol K
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its moles.
+
+### `mixture_s_r`
+
+- **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
+- **Call:**
+
+```rust,ignore
+pub fn mixture_s_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    t: T,
+    p_ratio: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
+| `t` | `T` | K | `t`, the temperature in K. | none given |
+| `p_ratio` | `T` | none | `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit. | above 0 |
+
+- **Result:** `Result<T, Error>`. The entropy divided by R, with the term for the mixing of the species.
+- **Errors:**
+  - `Error::InvalidInput`: `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, mixture_s_r};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!("S/R = {:.4} mol", mixture_s_r(&species, &n, 1500.0, 1.0)?);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+S/R = 30.3463 mol
+```
+
+- **Method:** It adds the entropy of each species, the mixing term and the pressure term.
+
+### `temperature_from_enthalpy`
+
+- **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
+- **Call:**
+
+```rust,ignore
+pub fn temperature_from_enthalpy<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    h_r: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
+| `h_r` | `T` | mol K | `h_r`, the enthalpy divided by R in mole kelvin. | none given |
+
+- **Result:** `Result<T, Error>`. The temperature in K.
+- **Errors:**
+  - `Error::InvalidInput`: `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, temperature_from_enthalpy};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+let t = temperature_from_enthalpy(&species, &n, 3500.0)?;
+println!("T = {t:.3} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 1234.076 K
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `temperature_from_entropy`
+
+- **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
+- **Call:**
+
+```rust,ignore
+pub fn temperature_from_entropy<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    s_r: T,
+    p_ratio: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles. | none given |
+| `s_r` | `T` | mol | `s_r`, the entropy divided by R. | none given |
+| `p_ratio` | `T` | none | `p_ratio`, the new pressure divided by the data pressure, above 0, no unit. | above 0 |
+
+- **Result:** `Result<T, Error>`. The temperature in K.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, temperature_from_entropy};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+let t = temperature_from_entropy(&species, &n, 30.0, 1.0)?;
+println!("T = {t:.3} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 1381.834 K
+```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `element_totals`
+
+- **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
+- **Call:**
+
+```rust,ignore
+pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `formula` | `&[T]` | none | `formula`, the atoms of each element in each species (one row for each element, one column for each species). | none given |
+| `n` | `&[T]` | mol | `n`, the moles of each species (0 or more). | 0 or more |
+| `b` | `&mut [T]` | none | `b`, the output list for the totals. | none given |
+
+- **Result:** `Result<(), Error>`. The moles of atoms of each element, written into `b`.
+- **Errors:**
+  - `Error::InvalidInput`: `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, element_totals};
+let formula = [2.0, 1.0, 0.0, 1.0, 1.0, 1.0]; // 2 elements x 3 species
+let n = [1.0, 2.0, 0.5];
+let mut b = [0.0; 2];
+element_totals(&formula, &n, &mut b)?;
+println!("element moles = {b:?}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+element moles = [4.0, 3.5]
+```
+
+- **Method:** It multiplies the formula matrix by the moles.
+
+### `stoichiometric_ratio`
+
+- **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+- **Call:**
+
+```rust,ignore
+pub fn stoichiometric_ratio<T: Float>(
+    valence: &[T],
+    fuel: &[T],
+    oxidizer: &[T],
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `valence` | `&[T]` | none | `valence`, the signed charge number of each element. | none given |
+| `fuel` | `&[T]` | none | `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | none given |
+| `oxidizer` | `&[T]` | none | `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | none given |
+
+- **Result:** `Result<T, Error>`. The units of oxidizer for each unit of fuel.
+- **Errors:**
+  - `Error::InvalidInput`: the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, stoichiometric_ratio};
+let valence = [4.0, 1.0, -2.0]; // C, H, O
+let fuel = [1.0, 4.0, 0.0]; // CH4
+let oxidizer = [0.0, 0.0, 2.0]; // O2
+println!(
+    "{} mol O2 for 1 mol CH4",
+    stoichiometric_ratio(&valence, &fuel, &oxidizer)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+2 mol O2 for 1 mol CH4
+```
+
+- **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
+
+### `equivalence_ratio`
+
+- **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
+- **Call:**
+
+```rust,ignore
+pub fn equivalence_ratio<T: Float>(
+    valence: &[T],
+    fuel: &[T],
+    oxidizer: &[T],
+    ratio: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `valence` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
+| `fuel` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
+| `oxidizer` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
+| `ratio` | `T` | none | `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The equivalence ratio, with no unit.
+- **Errors:**
+  - `Error::InvalidInput`: the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, equivalence_ratio};
+let valence = [4.0, 1.0, -2.0]; // C, H, O
+let fuel = [1.0, 4.0, 0.0]; // CH4
+let oxidizer = [0.0, 0.0, 2.0]; // O2
+println!(
+    "phi = {}",
+    equivalence_ratio(&valence, &fuel, &oxidizer, 4.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+phi = 0.5
+```
+
+- **Method:** It divides the stoichiometric ratio by your ratio.
+
+### `reaction_h_r`
+
+- **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
+- **Call:**
+
+```rust,ignore
+pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `nu` | `&[T]` | none | `nu`, the coefficient of each species (negative for reactants, positive for products). | none given |
+| `t` | `T` | K | `t`, the temperature in K, inside the range of every species. | inside the range of every species |
+
+- **Result:** `Result<T, Error>`. The reaction enthalpy divided by R, in K.
+- **Errors:**
+  - `Error::InvalidInput`: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, reaction_h_r};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+println!(
+    "dH/R = {:.1} K",
+    reaction_h_r(&species, &[-1.0, 1.0], 1000.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+dH/R = -2000.0 K
+```
+
+- **Method:** It adds the enthalpy of each species, weighted by its coefficient.
+
+### `reaction_ln_kp`
+
+- **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
+- **Call:**
+
+```rust,ignore
+pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `nu` | `&[T]` | none | `nu`, the coefficient of each species (negative for reactants). | none given |
+| `t` | `T` | K | `t`, the temperature in K, inside the range of every species. | inside the range of every species |
+
+- **Result:** `Result<T, Error>`. The natural logarithm of the equilibrium constant, with no unit.
+- **Errors:**
+  - `Error::InvalidInput`: `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, reaction_ln_kp};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+println!(
+    "ln Kp = {:.4}",
+    reaction_ln_kp(&species, &[-1.0, 1.0], 1000.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+ln Kp = 2.0000
+```
+
+- **Method:** It adds the free energy of each species, weighted by its coefficient, and changes the sign.
+
+### `mixture_u_r`
+
+- **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
+- **Call:**
+
+```rust,ignore
+pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
+| `t` | `T` | K | `t`, the temperature in K, inside the range of each species. | inside the range of each species |
+
+- **Result:** `Result<T, Error>`. The internal energy divided by R, in mole kelvin.
+- **Errors:**
+  - `Error::InvalidInput`: `n` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, mixture_u_r};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!("U/R = {:.2} mol K", mixture_u_r(&species, &n, 1500.0)?);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+U/R = 3112.50 mol K
+```
+
+- **Method:** It takes the enthalpy and subtracts the moles times the temperature.
+
+### `flame_temperature_hp`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+- **Call:**
+
+```rust,ignore
+pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    t_reactants: T,
+    products: &[T],
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles of each species (0 or more, totals above 0). | above 0); 0 or more |
+| `t_reactants` | `T` | K | `t_reactants`, the start temperature in K, inside the common range. | inside the common range |
+| `products` | `&[T]` | mol | `reactants` and `products`, the moles of each species (0 or more, totals above 0). | above 0); 0 or more |
+
+- **Result:** `Result<T, Error>`. The flame temperature in K.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, flame_temperature_hp};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+let reactants = [1.0, 0.0];
+let products = [0.0, 1.0];
+let t = flame_temperature_hp(&species, &reactants, 300.0, &products)?;
+println!("T = {t:.2} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 871.43 K
+```
+
+- **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
+
+### `flame_temperature_uv`
+
+- **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
+- **Call:**
+
+```rust,ignore
+pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    t_reactants: T,
+    products: &[T],
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
+| `t_reactants` | `T` | K | `t_reactants`, the start temperature in K, inside the common range. | inside the common range |
+| `products` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
+
+- **Result:** `Result<T, Error>`. The flame temperature in K.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, flame_temperature_uv};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+let reactants = [1.0, 0.0];
+let products = [0.0, 1.0];
+let t = flame_temperature_uv(&species, &reactants, 300.0, &products)?;
+println!("T = {t:.2} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 1100.00 K
+```
+
+- **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
+
+### `explosion_pressure_ratio`
+
+- **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+- **Call:**
+
+```rust,ignore
+pub fn explosion_pressure_ratio<T: Float>(
+    reactants: &[T],
+    t_reactants: T,
+    products: &[T],
+    t_products: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles (equal lengths, totals above 0). | above 0) |
+| `t_reactants` | `T` | K | `t_reactants` and `t_products`, the temperatures in K, above 0. | above 0 |
+| `products` | `&[T]` | mol | `reactants` and `products`, the moles (equal lengths, totals above 0). | above 0) |
+| `t_products` | `T` | K | `t_reactants` and `t_products`, the temperatures in K, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The final pressure divided by the start pressure, with no unit.
+- **Errors:**
+  - `Error::InvalidInput`: a list or a temperature is not valid, or the lists differ in length. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, explosion_pressure_ratio};
+let ratio = explosion_pressure_ratio(&[1.0, 2.0], 300.0, &[2.0, 1.0], 2400.0)?;
+println!("p2/p1 = {ratio:.3}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+p2/p1 = 8.000
+```
+
+- **Method:** It uses the ideal gas law for the total moles and the temperatures.
+
+### `flame_temperature_hp_loss`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
+- **Call:**
+
+```rust,ignore
+pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    t_reactants: T,
+    products: &[T],
+    heat_loss_r: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+| `reactants` | `&[T]` | mol | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+| `t_reactants` | `T` | K | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+| `products` | `&[T]` | mol | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+| `heat_loss_r` | `T` | mol K | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+
+- **Result:** `Result<T, Error>`. The flame temperature in K.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::flame::flame_temperature_hp_loss;
+use ricemath_combustion::{Error, Nasa7};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+let reactants = [1.0, 0.0];
+let products = [0.0, 1.0];
+let t = flame_temperature_hp_loss(&species, &reactants, 300.0, &products, 500.0)?;
+println!("T = {t:.2} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 728.57 K
+```
+
+- **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
+
+### `preheat_temperature_hp`
+
+- **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
+- **Call:**
+
+```rust,ignore
+pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    reactants: &[T],
+    products: &[T],
+    t_flame: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
+| `products` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
+| `t_flame` | `T` | K | `t_flame`, the wanted flame temperature in K, inside every species range. | inside every species range |
+
+- **Result:** `Result<T, Error>`. The start temperature of the reactants in K.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::flame::preheat_temperature_hp;
+use ricemath_combustion::{Error, Nasa7};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+let reactants = [1.0, 0.0];
+let products = [0.0, 1.0];
+let t = preheat_temperature_hp(&species, &reactants, &products, 1200.0)?;
+println!("preheat = {t:.2} K");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+preheat = 628.57 K
+```
+
+- **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
+
+### `cj_detonation`
+
+- **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+- **Call:**
+
+```rust,ignore
+pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1, no unit. | none given |
+| `q_rt` | `T` | none | `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | 0 or more |
+
+- **Result:** `Result<[T; 4], Error>`. Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave.
+- **Errors:**
+  - `Error::InvalidInput`: `gamma` or `q_rt` is not valid, or the result is not finite. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::flame::cj_detonation;
+let r = cj_detonation(1.2_f64, 5.0)?;
+println!("{r:.4?}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+[2.3419, 3.4460, 1.5915, 2.1652]
+```
+
+- **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
+
+### `equilibrium_work_len`
+
+- **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+- **Call:**
+
+```rust,ignore
+pub fn equilibrium_work_len(elements: usize, species: usize) -> usize
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `usize` | none | `elements`, the number of elements. | none given |
+| `species` | `usize` | none | `species`, the number of species. | none given |
+
+- **Result:** `usize`. The length that the `work` list must have.
+- **Errors:**
+  - `Error::InvalidInput`: it does not fail. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, System, equilibrium_work_len};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let system = System::new(&species, &[2.0, 1.0], &[2.0])?;
+println!(
+    "{} values",
+    equilibrium_work_len(system.elements(), system.species())
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+10 values
+```
+
+- **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+### `equilibrium_tp`
+
+- **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+- **Call:**
+
+```rust,ignore
+pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    t: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `&System` | none | `system`, the species and the atom totals. | none given |
+| `t` | `T` | K | `t`, the temperature in K, inside every species range. | inside every species range |
+| `p_ratio` | `T` | none | `p_ratio`, the pressure divided by the data pressure, above 0. | above 0 |
+| `options` | `&Options` | none | `options`, the iteration settings. | none given |
+| `n` | `&mut [T]` | mol | `n`, the list that receives the moles of each species. | none given |
+| `work` | `&mut [T]` | none | `work`, the work list. | none given |
+
+- **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the number of iterations. The moles of each species are in `n`.
+  **Type `Equilibrium<T>`:** the result of an equilibrium solve. Its field `t` is the temperature in K. Its field `n_total` is the total moles of the gas, in mol. Its field `iterations` is the count of steps (a `u32`). The solver writes the moles of each species into `n`.
+- **Errors:**
+  - `Error::InvalidInput`: an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_tp};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let formula = [2.0, 1.0];
+let b = [2.0];
+let system = System::new(&species, &formula, &b)?;
+let mut n = [0.0; 2];
+let mut work = [0.0; 10];
+let r = equilibrium_tp(&system, 1000.0, 1.0, &Options::default(), &mut n, &mut work)?;
+println!("T = {} K, total = {} mol, n = {n:?}", r.t, r.n_total);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 1000 K, total = 1.999999999999906 mol, n = [9.508584346747816e-14, 1.999999999999811]
+```
+
+- **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
+
+### `equilibrium_hp`
+
+- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
+- **Call:**
+
+```rust,ignore
+pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    h_r: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `&System` | none | `system`. | none given |
+| `h_r` | `T` | mol K | `h_r`, the enthalpy divided by R in mole kelvin. | none given |
+| `p_ratio` | `T` | none | `p_ratio`, the pressure ratio, above 0. | above 0 |
+| `options` | `&Options` | none | `options`. | none given |
+| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
+| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+
+- **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the iterations. The moles are in `n`.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, `h_r` is outside the range of the data, or the inner solve fails. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_hp, mixture_h_r};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let formula = [2.0, 1.0];
+let b = [2.0];
+let system = System::new(&species, &formula, &b)?;
+let mut n = [0.0; 2];
+let mut work = [0.0; 10];
+let h_r = mixture_h_r(&species, &[1.0, 0.0], 1500.0)?;
+let r = equilibrium_hp(&system, h_r, 1.0, &Options::default(), &mut n, &mut work)?;
+println!("T = {:.3} K, total = {:.4} mol", r.t, r.n_total);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 750.000 K, total = 2.0000 mol
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
+
+### `equilibrium_sp`
+
+- **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
+- **Call:**
+
+```rust,ignore
+pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    s_r: T,
+    p_ratio: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Equilibrium<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `&System` | none | `system`. | none given |
+| `s_r` | `T` | mol | `s_r`, the entropy divided by R. | none given |
+| `p_ratio` | `T` | none | `p_ratio`, the pressure ratio, above 0. | above 0 |
+| `options` | `&Options` | none | `options`. | none given |
+| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
+| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+
+- **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the iterations. The moles are in `n`.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, `s_r` is outside the range of the data, or the inner solve fails. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{
+    Error, Nasa7, Options, System, equilibrium_sp, equilibrium_tp, mixture_s_r,
+};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let formula = [2.0, 1.0];
+let b = [2.0];
+let system = System::new(&species, &formula, &b)?;
+let mut n = [0.0; 2];
+let mut work = [0.0; 10];
+let options = Options::default();
+equilibrium_tp(&system, 1500.0, 1.0, &options, &mut n, &mut work)?;
+let s_r = mixture_s_r(&species, &n, 1500.0, 1.0)?;
+let r = equilibrium_sp(&system, s_r, 1.0, &Options::default(), &mut n, &mut work)?;
+println!("T = {:.3} K, total = {:.4} mol", r.t, r.n_total);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+T = 1500.000 K, total = 2.0000 mol
+```
+
+- **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
+
+### `solve_dense`
+
+- **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+- **Call:**
+
+```rust,ignore
+pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `usize` | mol | `n`, the number of equations, at least 1. | at least 1 |
+| `a` | `&mut [T]` | none | `a`, the `n` by `n` numbers, row by row. | none given |
+| `b` | `&mut [T]` | none | `b`, the `n` right-hand numbers. | none given |
+
+- **Result:** `Result<(), Error>`. Nothing. The answer replaces `b`.
+- **Errors:**
+  - `Error::InvalidInput`: a size is wrong, a number is not finite, or the matrix is singular (has no single answer). Correct the argument that the message names.
+  - `Error::Singular`: The matrix has a zero pivot.. Check that the equations are independent.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, solve_dense};
+let mut a = [2.0_f64, 1.0, 1.0, 3.0]; // row by row
+let mut b = [3.0, 5.0];
+solve_dense(2, &mut a, &mut b)?;
+println!("x = {b:.4?}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+x = [0.8000, 1.4000]
+```
+
+- **Method:** Gaussian elimination with partial pivoting.
+
+### `characteristic_velocity`
+
+- **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
+- **Call:**
+
+```rust,ignore
+pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `r_specific` | `T` | J/(kg K) | `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. | above 0 |
+| `t_c` | `T` | K | `t_c`, the chamber temperature in K, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The characteristic velocity in m/s.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, characteristic_velocity};
+let c = characteristic_velocity(1.2_f64, 350.0, 3200.0)?;
+println!("c* = {c:.2} m/s");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+c* = 1631.84 m/s
+```
+
+- **Method:** It uses the closed-form relation for a gas with constant gamma.
+
+### `thrust_coefficient`
+
+- **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+- **Call:**
+
+```rust,ignore
+pub fn thrust_coefficient<T: Float>(
+    gamma: T,
+    pe_pc: T,
+    ambient_pc: T,
+    area_ratio: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `pe_pc` | `T` | none | `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | above 0 and at most 1 |
+| `ambient_pc` | `T` | none | `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. | 0 or more; outside pressure divided by the chamber pressure |
+| `area_ratio` | `T` | none | `area_ratio`, the exit area divided by the throat area, at least 1. | at least 1 |
+
+- **Result:** `Result<T, Error>`. The thrust coefficient, with no unit.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, thrust_coefficient};
+let cf = thrust_coefficient(1.2_f64, 0.02, 0.01, 10.0)?;
+println!("Cf = {cf:.4}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+Cf = 1.6549
+```
+
+- **Method:** It uses the closed-form relation, with a term for the outside pressure.
+
+### `exhaust_velocity`
+
+- **In plain words:** Tells you how fast the gas leaves the nozzle.
+
+- **Call:**
+
+```rust,ignore
+pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `r_specific` | `T` | J/(kg K) | `r_specific` in J/(kg K), above 0. | above 0 |
+| `t_c` | `T` | K | `t_c` in K, above 0. | above 0 |
+| `pe_pc` | `T` | none | `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | above 0 and at most 1 |
+
+- **Result:** `Result<T, Error>`. The exit speed in m/s.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, exhaust_velocity};
+let v = exhaust_velocity(1.2_f64, 350.0, 3200.0, 0.02)?;
+println!("ve = {v:.2} m/s");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+ve = 2537.27 m/s
+```
+
+- **Method:** It uses the closed-form relation for an ideal, smooth expansion.
+
+### `area_ratio_from_mach`
+
+- **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+- **Call:**
+
+```rust,ignore
+pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `mach` | `T` | none | `mach`, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The local area divided by the throat area.
+- **Errors:**
+  - `Error::InvalidInput`: `gamma` or `mach` is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, area_ratio_from_mach};
+let a = area_ratio_from_mach(1.2_f64, 2.5)?;
+println!("A/At = {a:.4}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+A/At = 3.4205
+```
+
+- **Method:** It uses the closed-form area-Mach relation.
+
+### `pressure_ratio_from_mach`
+
+- **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
+- **Call:**
+
+```rust,ignore
+pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `mach` | `T` | none | `mach`, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The local pressure divided by the chamber pressure.
+- **Errors:**
+  - `Error::InvalidInput`: `gamma` or `mach` is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, pressure_ratio_from_mach};
+let p = pressure_ratio_from_mach(1.2_f64, 2.5)?;
+println!("p/pc = {p:.5}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+p/pc = 0.05431
+```
+
+- **Method:** It uses the closed-form smooth-flow pressure relation.
+
+### `mach_from_area_ratio`
+
+- **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+- **Call:**
+
+```rust,ignore
+pub fn mach_from_area_ratio<T: Float>(
+    gamma: T,
+    area_ratio: T,
+    supersonic: bool,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `area_ratio` | `T` | none | `area_ratio`, at least 1. | at least 1 |
+| `supersonic` | `bool` | none | `supersonic`, true for the faster answer and false for the slower one. | none given |
+
+- **Result:** `Result<T, Error>`. The Mach number. At area ratio 1 it is 1.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the search has no answer in its range, or the search does not finish. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+  - `Error::NoConvergence`: The search does not finish in its step limit.. Check the target value, or raise `max_iter` where the function takes options.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, mach_from_area_ratio};
+let m = mach_from_area_ratio(1.2_f64, 4.0, true)?;
+println!("Mach = {m:.4}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+Mach = 2.6194
+```
+
+- **Method:** It solves the area-Mach relation for the branch that you choose.
+
+### `normal_shock`
+
+- **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
+- **Call:**
+
+```rust,ignore
+pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `mach` | `T` | none | `mach`, the Mach number in front of the shock, at least 1. | at least 1 |
+
+- **Result:** `Result<[T; 5], Error>`. Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure.
+- **Errors:**
+  - `Error::InvalidInput`: `gamma` or `mach` is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::rocket_gamma::normal_shock;
+let s = normal_shock(1.4_f64, 2.0)?;
+println!("{s:.4?}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+[0.5774, 4.5000, 2.6667, 1.6875, 0.7209]
+```
+
+- **Method:** It uses the closed-form shock relations.
+
+### `mach_from_shock_pressure_ratio`
+
+- **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+- **Call:**
+
+```rust,ignore
+pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `T` | none | `gamma`, above 1. | none given |
+| `p2_p1` | `T` | front | `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | at least 1 |
+
+- **Result:** `Result<T, Error>`. The Mach number in front of the shock.
+- **Errors:**
+  - `Error::InvalidInput`: `gamma` or `p2_p1` is not finite or not in its range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio;
+let m = mach_from_shock_pressure_ratio(1.4_f64, 4.5)?;
+println!("Mach = {m:.4}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+Mach = 2.0000
+```
+
+- **Method:** It inverts the closed-form shock relation.
+
+### `frozen_gamma`
+
+- **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
+- **Call:**
+
+```rust,ignore
+pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
+| `t` | `T` | K | `t`, the temperature in K, inside every species range. | inside every species range |
+
+- **Result:** `Result<T, Error>`. Gamma, with no unit.
+- **Errors:**
+  - `Error::InvalidInput`: `n` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, frozen_gamma};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!("gamma = {:.4}", frozen_gamma(&species, &n, 1500.0)?);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+gamma = 1.3077
+```
+
+- **Method:** It divides the heat capacity by the heat capacity minus the total moles.
+
+### `frozen_sound_speed`
+
+- **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+- **Call:**
+
+```rust,ignore
+pub fn frozen_sound_speed<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    molar_mass: &[T],
+    t: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles. | none given |
+| `molar_mass` | `&[T]` | kg/mol | `molar_mass`, the mass of one mole of each species in kg/mol, above 0. | above 0 |
+| `t` | `T` | K | `t`, the temperature in K. | none given |
+
+- **Result:** `Result<T, Error>`. The speed of sound in m/s.
+- **Errors:**
+  - `Error::InvalidInput`: `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, frozen_sound_speed};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+println!(
+    "a = {:.2} m/s",
+    frozen_sound_speed(&species, &n, &[0.02], 1500.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+a = 903.03 m/s
+```
+
+- **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
+
+### `rocket_frozen`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
+- **Call:**
+
+```rust,ignore
+pub fn rocket_frozen<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    molar_mass: &[T],
+    t_c: T,
+    pc_pe: T,
+) -> Result<Rocket<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `n` | `&[T]` | mol | `n`, the moles in the chamber. | none given |
+| `molar_mass` | `&[T]` | kg/mol | `molar_mass` in kg/mol. | none given |
+| `t_c` | `T` | K | `t_c`, the chamber temperature in K. | none given |
+| `pc_pe` | `T` | none | `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | none given |
+
+- **Result:** `Result<Rocket<T>, Error>`. A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s).
+  **Type `Rocket<T>`:** the result of a rocket calculation. Its fields `t_chamber`, `t_throat` and `t_exit` are temperatures in K. Its fields `velocity_exit`, `cstar` and `isp_vacuum` are speeds in m/s (the vacuum specific impulse is a velocity, not seconds). Its fields `pt_pc`, `area_ratio` and `cf` have no unit. Its `cf` assumes that the ambient pressure equals the exit pressure.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, a temperature is outside a species range, or an inner search fails. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, rocket_frozen};
+let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?];
+let n = [1.0];
+let r = rocket_frozen(&species, &n, &[0.02], 3000.0, 50.0)?;
+println!(
+    "exit T = {:.1} K, exit velocity = {:.1} m/s, area ratio = {:.3}",
+    r.t_exit, r.velocity_exit, r.area_ratio
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+exit T = 1258.2 K, exit velocity = 2571.1 m/s, area ratio = 6.005
+```
+
+- **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+### `rocket_shifting`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
+- **Call:**
+
+```rust,ignore
+pub fn rocket_shifting<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    molar_mass: &[T],
+    h_r: T,
+    pc_ratio: T,
+    pc_pe: T,
+    options: &Options<T>,
+    n: &mut [T],
+    work: &mut [T],
+) -> Result<Rocket<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `&System` | none | `system`. | none given |
+| `molar_mass` | `&[T]` | kg/mol | `molar_mass` in kg/mol. | none given |
+| `h_r` | `T` | mol K | `h_r`, the reactant enthalpy divided by R in mole kelvin. | none given |
+| `pc_ratio` | `T` | none | `pc_ratio`, the chamber pressure divided by the data pressure. | none given |
+| `pc_pe` | `T` | none | `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | none given |
+| `options` | `&Options` | none | `options`. | none given |
+| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
+| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+
+- **Result:** `Result<Rocket<T>, Error>`. A rocket result, as for `rocket_frozen`. The exit moles are in `n`.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, an equilibrium solve fails, or the throat search fails. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::{Error, Nasa7, Options, System, mixture_h_r, rocket_shifting};
+let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
+let formula = [2.0, 1.0];
+let b = [2.0];
+let system = System::new(&species, &formula, &b)?;
+let mut n = [0.0; 2];
+let mut work = [0.0; 10];
+let h_r = mixture_h_r(&species, &[1.0, 0.0], 3000.0)?;
+let r = rocket_shifting(
+    &system,
+    &[0.032, 0.016],
+    h_r,
+    50.0,
+    50.0,
+    &Options::default(),
+    &mut n,
+    &mut work,
+)?;
+println!(
+    "exit T = {:.1} K, exit velocity = {:.1} m/s",
+    r.t_exit, r.velocity_exit
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+exit T = 490.5 K, exit velocity = 1916.2 m/s
+```
+
+- **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+### `reaction_s_r`
+
+- **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
+- **Call:**
+
+```rust,ignore
+pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
+| `t` | `T` | K | `t`, the temperature in K. | none given |
+
+- **Result:** `Result<T, Error>`. The reaction entropy divided by R.
+- **Errors:**
+  - `Error::InvalidInput`: `nu` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::reaction::reaction_s_r;
+use ricemath_combustion::{Error, Nasa7};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+println!(
+    "dS/R = {:.4}",
+    reaction_s_r(&species, &[-1.0, 1.0], 1000.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+dS/R = 0.0000
+```
+
+- **Method:** It adds the entropy of each species, weighted by its coefficient.
+
+### `reaction_cp_r`
+
+- **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
+- **Call:**
+
+```rust,ignore
+pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
+| `t` | `T` | K | `t`, the temperature in K. | none given |
+
+- **Result:** `Result<T, Error>`. The reaction heat capacity divided by R.
+- **Errors:**
+  - `Error::InvalidInput`: `nu` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::reaction::reaction_cp_r;
+use ricemath_combustion::{Error, Nasa7};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+println!(
+    "dCp/R = {:.4}",
+    reaction_cp_r(&species, &[-1.0, 1.0], 1000.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+dCp/R = 0.0000
+```
+
+- **Method:** It adds the heat capacity of each species, weighted by its coefficient.
+
+### `reaction_ln_kc`
+
+- **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
+- **Call:**
+
+```rust,ignore
+pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    nu: &[T],
+    t: T,
+    p_ref: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
+| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
+| `t` | `T` | K | `t`, the temperature in K. | none given |
+| `p_ref` | `T` | Pa | `p_ref`, the reference pressure in Pa, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The natural logarithm of the concentration equilibrium constant.
+- **Errors:**
+  - `Error::InvalidInput`: `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range. Correct the argument that the message names.
+  - `Error::OutOfRange` or `Error::NoSolution`: A temperature or a target is outside the data range of the species.. Use a value inside the range, or species data that cover it.
+- **Example:**
+
+```rust
+use ricemath_combustion::reaction::reaction_ln_kc;
+use ricemath_combustion::{Error, Nasa7};
+let a = [3.5, 0.0, 0.0, 0.0, 0.0, -1000.0, 4.0];
+let b = [3.5, 0.0, 0.0, 0.0, 0.0, -3000.0, 4.0];
+let species = [
+    Nasa7::new(200.0_f64, 1000.0, 6000.0, a, a)?,
+    Nasa7::new(200.0, 1000.0, 6000.0, b, b)?,
+];
+println!(
+    "ln Kc = {:.4}",
+    reaction_ln_kc(&species, &[-1.0, 1.0], 1000.0, 1.0)?
+);
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+ln Kc = 2.0000
+```
+
+- **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
+
+### `arrhenius_rate`
+
+- **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
+- **Call:**
+
+```rust,ignore
+pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | none | `a`, the rate factor, above 0. | above 0 |
+| `b` | `T` | none | `b`, the temperature exponent. | none given |
+| `ea_r` | `T` | K | `ea_r`, the activation energy divided by R in K. | none given |
+| `t` | `T` | K | `t`, the temperature in K, above 0. | above 0 |
+
+- **Result:** `Result<T, Error>`. The rate constant, in logarithmic form.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid or the result is not finite. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::reaction::arrhenius_rate;
+let k = arrhenius_rate(1.0e10_f64, 0.5, 15000.0, 1500.0)?;
+println!("kf = {k:.6e}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+kf = 1.758332e7
+```
+
+- **Method:** It uses the Arrhenius formula in logarithmic form.
+
+### `reverse_rate_constant`
+
+- **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
+- **Call:**
+
+```rust,ignore
+pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kf` | `T` | none | `kf`, the forward rate constant, 0 or more. | 0 or more |
+| `ln_kc` | `T` | none | `ln_kc`, the natural logarithm of the concentration equilibrium constant. | none given |
+
+- **Result:** `Result<T, Error>`. The reverse rate constant.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid or the result is not finite. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::reaction::reverse_rate_constant;
+let kr = reverse_rate_constant(2.0e6_f64, 3.0)?;
+println!("kr = {kr:.6e}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+kr = 9.957414e4
+```
+
+- **Method:** It divides the forward rate constant by the equilibrium constant.
+
+### `rate_of_progress`
+
+- **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+- **Call:**
+
+```rust,ignore
+pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kf` | `T` | none | `kf` and `kr`, the forward and reverse rate constants. | none given |
+| `kr` | `T` | none | `kf` and `kr`, the forward and reverse rate constants. | none given |
+| `conc` | `&[T]` | none | `conc`, the concentrations (0 or more). | 0 or more |
+| `nu` | `&[T]` | none | `nu`, the signed coefficients, one for each concentration. | none given |
+
+- **Result:** `Result<T, Error>`. The net rate.
+- **Errors:**
+  - `Error::InvalidInput`: an input is not valid, the lists differ in length, or the result is not finite. Correct the argument that the message names.
+- **Example:**
+
+```rust
+use ricemath_combustion::Error;
+use ricemath_combustion::reaction::rate_of_progress;
+let q = rate_of_progress(2.0_f64, 0.5, &[1.0, 0.2], &[-1.0, 1.0])?;
+println!("q = {q:.4}");
+Ok::<(), Error>(())
+```
+
+Printed result:
+
+```text
+q = 1.9000
+```
+
+- **Method:** It uses the law of mass action for the forward and the reverse step.
+
+## Errors
+
+Fallible functions return `Result<_, Error>`. `Error` is non-exhaustive: include a fallback arm when you match it.
+
+| Error | Cause and what to correct |
+|---|---|
+| `InvalidInput { name, reason }` | A number is not finite or not valid, slice lengths do not fit, a work slice is too short, or the options are not valid. Rocket expansions also reject exit pressures at or above the throat pressure. Correct the argument that `name` gives. |
+| `OutOfRange { name }` | A temperature lies outside the data interval of a species. The crate never extrapolates. Use a value inside the range, or species data that cover it. |
+| `NoSolution { reason }` | A temperature search or an equilibrium search cannot bracket the target in the common data range, or the valences have invalid signs. Change the target or the data. |
+| `NoConvergence { iterations }` | An iterative solve used all its steps. Check the inputs, or raise `max_iter` in the options. |
+| `Singular` | The dense solve found a zero pivot. This can come from an equilibrium solve. Check that the equations are independent. |
+
+Temperatures and required pressure ratios must be finite and positive. Mixture moles must match the species, be finite and not negative, and have a positive sum. The functions evaluate every species, also those with zero moles.
+The NASA constructors check bounds and coefficients. `System::new` checks the species, the totals, then the matrix size and entries.
+Reaction coefficients may be negative. Constant-gamma functions need `gamma > 1`, `0 < pe_pc <= 1`, `pa_pc >= 0`, a positive Mach number and, where it applies, an area ratio of at least 1.
+See the rustdoc of each function for the order of the checks.
+
+## Number types
+
+Choose the calculation type with a suffix on an input, for example `1.0_f32` or `1.0_f64`. Use the same type for coefficients, slices and options.
+Both types implement the sealed trait `Float`. No function allocates memory: you supply the output slices and the work slices.
+Equilibrium functions need `equilibrium_work_len(elements, species)` work values. If all initial moles are finite and above 0, the solver uses them as a warm start.
+For `no_std`, see [Install](#install).
+All transcendental operations use `libm` through `Float`, also when the default `std` feature is on.
+
+## Accuracy
+
+The checks compared the crate with an independent calculation of high precision. [The validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json) records 39 groups of cases for each type: 1,258 cases for `f64` and 1,245 for `f32`. Each type includes 112 cases that must give an error.
+The independent calculation used 40 digits (30 for shifting rockets). A second independent derivation checked the mathematics. Property checks tested derivatives, round trips and the balance of elements.
+For the dense solve and the equilibrium at fixed temperature and pressure, 198 `f64` cases and 190 `f32` cases were also compared with the results of numpy and scipy.
+The report gives for each case the error divided by an allowed bound. A value of 1 or less means that the error is inside the bound. The largest values are 1.736 for `f64` and 2.562 for `f32`, both for `mach_from_area_ratio`.
+These checks use synthetic species, and the bounds are set for each case. They do not measure the accuracy for real substances. They are not a comparison with NASA CEA.
+
+## Sources
+
+The methods are standard ones. In plain words:
+
+- Species heat data: NASA 7-term and 9-term polynomials (NASA RP-1311 and NASA TP-2002-211556).
+- Chemical equilibrium: Gordon-McBride minimization of Gibbs energy, solved with Newton steps in the logarithm of the moles.
+- Flames, stoichiometry and equilibrium constants: standard textbook relations (Turns).
+- Ideal rocket relations: isentropic nozzle flow (Sutton and Biblarz).
+- Dense linear solve: Gaussian elimination with partial pivoting (Golub and Van Loan).
+
+The formulas and the Rust code were written from the mathematics. The crate contains no code from another equilibrium program and no species database.
+The table of citations, with the column that says if a source was read, is in [PROVENANCE.md](https://github.com/ricemath/ricemath-combustion/blob/main/PROVENANCE.md).
+
+## Release notes
+
+### Unreleased
+
+Nothing yet.
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `nasa7_cp_r_batch` and `nasa7_h_rt_batch`: one call for many temperatures of one species. Each result has the same bits as the function for one temperature, or its error. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
+
+### Rust 0.1.1 (2026-12-08)
+
+- Maintenance release of the crate.
+
+### Rust 0.1.0 (2026-12-07)
+
+First release of the crate `ricemath-combustion` on crates.io. It has:
+
+- Species data: `Nasa7` (7-term) and `Nasa9` (9-term) heat data, and `System` for equilibrium problems. The crate holds no species data. You supply it.
+- Mixture functions: `mixture_cp_r`, `mixture_h_r`, `mixture_s_r`, `temperature_from_enthalpy` and `temperature_from_entropy`.
+- Reactions: `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `reaction_h_r` and `reaction_ln_kp`.
+- Equilibrium: `equilibrium_tp` (fixed temperature and pressure), `equilibrium_hp` (fixed enthalpy and pressure) and `equilibrium_sp` (fixed entropy and pressure).
+- Flames: `mixture_u_r`, `flame_temperature_hp`, `flame_temperature_uv` and `explosion_pressure_ratio`.
+- Rockets: `characteristic_velocity`, `thrust_coefficient`, `exhaust_velocity`, `area_ratio_from_mach`, `pressure_ratio_from_mach`, `mach_from_area_ratio`, `frozen_gamma`, `frozen_sound_speed`, `rocket_frozen` and `rocket_shifting`.
+- Both `f32` and `f64` numbers work.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

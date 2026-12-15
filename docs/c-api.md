@@ -1,89 +1,1821 @@
-# C library
+# ricemath-combustion, for C
 
-`capi/` is an unpublished, thin C ABI over the Rust core. Its 83 exported functions
-comprise 40 computations in `double` and `float` variants and three fixed helpers.
-The wrapper has no thermodynamic or numerical formula of its own: it validates
-boundary arguments, calls Rust, and copies results without changing their bits.
-The same inputs and species callback results therefore give the bits of the Rust
-result for the chosen precision. Species coefficients and composition come from
-the caller; no species database is included.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
-From the repository root, build with:
+## Install
+
+The C library is in this repository. It is in no package registry. Build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-combustion-capi
 ```
 
-The header is `capi/include/ricemath_combustion.h`. It supports C99 and C++11
-(with `extern "C"`). On Linux, the build produces
-`target/release/libricemath_combustion_capi.a` and
-`target/release/libricemath_combustion_capi.so`.
-These commands build and run the example with each library:
+- Versions: you need a Rust toolchain to build, and a C99 compiler (or a C++11 compiler) to use the header.
+- Platforms: on Linux the build gives `target/release/libricemath_combustion_capi.a` and `target/release/libricemath_combustion_capi.so`. File names and system link flags depend on the platform.
+- Include line: `#include "ricemath_combustion.h"`, with `-I capi/include`. The header is [capi/include/ricemath_combustion.h](https://github.com/ricemath/ricemath-combustion/blob/main/capi/include/ricemath_combustion.h). The header also works in C++ (it has `extern "C"`).
+- Link line: `cc -std=c99 -I capi/include main.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o main`
+
+## Prebuilt archives
+
+Get versioned archives from [GitHub Releases](https://github.com/ricemath/ricemath-combustion/releases).
+The archive name is `ricemath-combustion-capi-<version>-<target>.tar.gz`.
+On Windows, the name is `ricemath-combustion-capi-<version>-<target>.zip`.
+
+| Target | Platform |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86_64, GNU libc |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, GNU libc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86_64, MSVC |
+
+Each archive has an `include/` folder with the C99 header.
+The `lib/` folder has the shared and static libraries.
+The Windows archive also has the DLL import library.
+Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux archives use Ubuntu 24.04 and require a compatible GNU libc.
+
+Download all five archives and `SHA256SUMS.txt` to one folder.
+In that folder, run this command:
 
 ```sh
-cc -std=c99 -I capi/include capi/examples/example.c \
-  target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/example-static
-target/example-static
-cc -std=c99 -I capi/include capi/examples/example.c \
-  -L target/release -lricemath_combustion_capi -o target/example-shared
-LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/example-shared
+sha256sum -c SHA256SUMS.txt
 ```
 
-The static link includes the Rust runtime's system libraries. The shared link
-requires the library on the runtime loader's search path; the command above sets
-it for one invocation. Library filenames and system link flags depend on the
-platform; these commands match the Linux gate.
+Each archive must show `OK`.
+To check one archive, select its line from `SHA256SUMS.txt`:
 
-Generate the header with `python3 -I tools/gen_capi.py`; do not edit it by hand.
-`python3 -I tools/gen_capi.py --check` checks it against the ABI declarations in
-`capi/src/lib.rs`. The gate also compares the header's names with exported symbols.
+```sh
+grep 'ricemath-combustion-capi-<version>-<target>.tar.gz$' SHA256SUMS.txt | sha256sum -c -
+```
 
-## Names and calling contract
+For Windows, use the `.zip` file name in the command.
+Extract the archive after the check passes.
+Use its `include/` folder for the compiler include path.
+Use its `lib/` folder for the linker library path.
+Put its shared library on the runtime library path when you use shared linking.
 
-Computation names are `rm_combustion_` followed by the Rust free-function name.
-The unsuffixed function uses Rust `f64` / C `double`; `_f32` uses Rust `f32` /
-C `float`, including corresponding struct types. The three fixed helpers have no
-precision suffix. No C species-polynomial constructor is exported.
+Tag pushes for `v<version>` or `c-v<version>` attach the archives to a release.
+The tag version must match `Cargo.toml`.
+A manual workflow run builds workflow artifacts only.
+The build uses a fixed Rust version and locked dependencies.
+Archive entries have a fixed order, timestamp, and file mode.
 
-Slice arguments are pointer/`size_t` length pairs; lengths count elements, not
-bytes. Required pointers must be non-null even for an empty slice. Supply aligned,
-initialized, live buffers, with byte lengths representable by Rust `isize`.
-Buffers, result structs, and error detail must be disjoint. Mutable buffers can
-change on a core error; do not assume rollback. Read scalar or struct outputs only
-after success. The final argument of a computation is optional caller-owned
-`RmCombustionErrorDetail *detail`; pass `NULL` to omit it.
+## Quick start
 
-`RmCombustionThermo` holds `ctx`, inclusive temperature bounds `t_low`, `t_high`
-in K, and `eval(ctx, kind, t)`. The callback kinds are 0 for `cp/R`, 1 for
-`h/(R t)`, 2 for `s/R`, and 3 for `g/(R t)`. Bounds must be finite, positive,
-and ordered; the callback must be non-null, return the requested property, and
-must not unwind. The context may be null if the callback needs none. Keep the
-callback and context valid throughout the call. Use `_f32` descriptors for float
-computations. The callback supplies the species mathematics.
+This complete program gets a result:
 
-`RmCombustionSystem` borrows descriptors, a row-major element-by-species formula
-matrix, and element totals `b`, each with its length. `RmCombustionOptions`
-supplies `tol` and `max_iter`; there is no C default-options function. The Rust
-defaults are `sqrt(EPSILON)` and 200, respectively. Equilibrium needs caller-owned
-moles `n` and `work`; query `equilibrium_work_len` before allocating workspace.
-All-positive finite starting moles request a warm start.
+```c
+#include "ricemath_combustion.h"
+#include <stdio.h>
 
-Units follow the Rust API: temperature in K, moles in mol, molar mass in kg/mol,
-`r_specific` in J/(kg K), and pressure arguments as dimensionless ratios.
-Mixture `cp_r` and `s_r` are in mol; `h_r` and `u_r` in mol K.
-Reaction values use the caller's signed stoichiometric coefficients. See the
-[Rust function guide](../README.md#find-a-function) and [specs](../spec/) for
-individual domains, formulas, check order, and units.
+int main(void) {
+    RmCombustionShock out;
+    RmCombustionErrorDetail detail;
+    int32_t code = rm_combustion_normal_shock(1.4, 2.0, &out, &detail);
+    if (code != 0) {
+        return 1;
+    }
+    printf("p_ratio=%.15g mach=%.15g\n", out.p_ratio, out.mach);
+    return 0;
+}
+```
 
-Result structs mirror Rust fields: equilibrium gives `t`, `n_total`, `iterations`
-and writes species moles to `n`. Rocket gives `t_chamber`, `t_throat`, `pt_pc`,
-`t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum`;
-`isp_vacuum` is a velocity in m/s. Shock gives `mach`, `p_ratio`, `rho_ratio`,
-`t_ratio`, `p0_ratio`; detonation gives the first four of these fields.
+```text
+p_ratio=4.5 mach=0.577350269189626
+```
 
-## Codes and diagnostics
+This complete program shows an error. The call has gamma 1, which is not allowed:
+
+```c
+#include "ricemath_combustion.h"
+#include <stdio.h>
+
+int main(void) {
+    double out;
+    RmCombustionErrorDetail detail;
+    int32_t code = rm_combustion_area_ratio_from_mach(1.0, 2.0, &out, &detail);
+    printf("kind=%s position=%d field=%s\n", rm_combustion_error_kind_name(code), (int)(code / 256 - 1), detail.field);
+    return 0;
+}
+```
+
+```text
+kind=invalid_input position=0 field=gamma
+```
+
+## Functions
+
+Each function below has a double precision version and a single precision version with the suffix `_f32`. The `_f32` version uses `float` and the structs with the suffix `_f32`. Computation names are `rm_combustion_` followed by the function name. The sections are named with the function name without that prefix.
+
+Species data comes from your code. A species is a `RmCombustionThermo` value: a context pointer `ctx`, the temperature bounds `t_low` and `t_high` in K, and a callback `eval(ctx, kind, t)`. The kinds are 0 for cp/R, 1 for h/(R t), 2 for s/R and 3 for g/(R t). The examples below use toy species with a constant heat capacity. They are not real substances. Each example is the body of `main` after these lines:
+
+```c
+#include "ricemath_combustion.h"
+#include <math.h>
+#include <stdio.h>
+
+/* A toy species: its heat capacity is constant (3.5 R). */
+static double toy_eval(void *ctx, int32_t kind, double t) {
+    const double h0 = *(const double *)ctx;
+    const double h = 3.5 + h0 / t; /* h/(R t) */
+    const double s = 3.5 * log(t) + 1.0; /* s/R */
+    return kind == 0 ? 3.5 : kind == 1 ? h : kind == 2 ? s : h - s;
+}
+
+static double offset[2] = {0.0, -10000.0}; /* species B has a lower energy than species A */
+
+int main(void) {
+    const RmCombustionThermo thermo[2] = {{&offset[0], 200.0, 6000.0, toy_eval},
+                                          {&offset[1], 200.0, 6000.0, toy_eval}};
+    const double formula2[2] = {1.0, 1.0};
+    const double b1[1] = {1.0};
+    const RmCombustionSystem sys = {thermo, 2, formula2, 2, b1, 1};
+    const RmCombustionOptions opts = {1e-10, 200};
+    const double nmol[2] = {1.0, 2.0};
+    const double nprod[2] = {2.0, 2.0};
+    const double fuel[2] = {1.0, 0.0};
+    const double burnt[2] = {0.0, 1.0};
+    const double nu[2] = {-1.0, 1.0};
+    const double molar[2] = {0.028, 0.03};
+    const double valence[3] = {4.0, 1.0, -2.0};
+    const double fuelatoms[3] = {1.0, 4.0, 0.0};
+    const double oxatoms[3] = {0.0, 0.0, 2.0};
+    RmCombustionErrorDetail detail;
+```
+
+Not in this language: Nasa7::new, Nasa9::new, System::new, Options::validate. In C you build a species with the callback.
+
+| Function | C name | Use |
+|---|---|---|
+| [`mixture_cp_r`](#mixture_cp_r) | `rm_combustion_mixture_cp_r` | Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. |
+| [`mixture_h_r`](#mixture_h_r) | `rm_combustion_mixture_h_r` | Tells you how much heat energy a gas mixture holds at constant pressure. |
+| [`mixture_s_r`](#mixture_s_r) | `rm_combustion_mixture_s_r` | Tells you the entropy of a gas mixture. |
+| [`temperature_from_enthalpy`](#temperature_from_enthalpy) | `rm_combustion_temperature_from_enthalpy` | Tells you the temperature of a mixture when you know how much heat energy it holds. |
+| [`temperature_from_entropy`](#temperature_from_entropy) | `rm_combustion_temperature_from_entropy` | Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. |
+| [`element_totals`](#element_totals) | `rm_combustion_element_totals` | Counts how many atoms of each element are in a mixture. |
+| [`stoichiometric_ratio`](#stoichiometric_ratio) | `rm_combustion_stoichiometric_ratio` | Tells you how much oxidizer a fuel needs to burn completely. |
+| [`equivalence_ratio`](#equivalence_ratio) | `rm_combustion_equivalence_ratio` | Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). |
+| [`reaction_h_r`](#reaction_h_r) | `rm_combustion_reaction_h_r` | Tells you how much heat a reaction gives or takes. |
+| [`reaction_ln_kp`](#reaction_ln_kp) | `rm_combustion_reaction_ln_kp` | Tells you which side of a reaction the balance favors. |
+| [`mixture_u_r`](#mixture_u_r) | `rm_combustion_mixture_u_r` | Tells you how much heat energy a gas holds in a closed box of fixed size. |
+| [`flame_temperature_hp`](#flame_temperature_hp) | `rm_combustion_flame_temperature_hp` | Tells you how hot a flame gets at constant pressure when you know the burnt gases. |
+| [`flame_temperature_uv`](#flame_temperature_uv) | `rm_combustion_flame_temperature_uv` | Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. |
+| [`explosion_pressure_ratio`](#explosion_pressure_ratio) | `rm_combustion_explosion_pressure_ratio` | Tells you how many times the pressure rises when a mixture burns in a closed vessel. |
+| [`flame_temperature_hp_loss`](#flame_temperature_hp_loss) | `rm_combustion_flame_temperature_hp_loss` | Tells you how hot a flame gets at constant pressure when some heat leaves the flame. |
+| [`preheat_temperature_hp`](#preheat_temperature_hp) | `rm_combustion_preheat_temperature_hp` | Tells you how warm you must heat the reactants to reach a flame temperature that you want. |
+| [`cj_detonation`](#cj_detonation) | `rm_combustion_cj_detonation` | Tells you how a detonation wave moves through a gas. |
+| [`equilibrium_work_len`](#equilibrium_work_len) | `rm_combustion_equilibrium_work_len` | Tells you how much work space the equilibrium functions need. |
+| [`equilibrium_tp`](#equilibrium_tp) | `rm_combustion_equilibrium_tp` | Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled. |
+| [`equilibrium_hp`](#equilibrium_hp) | `rm_combustion_equilibrium_hp` | Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. |
+| [`equilibrium_sp`](#equilibrium_sp) | `rm_combustion_equilibrium_sp` | Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure. |
+| [`solve_dense`](#solve_dense) | `rm_combustion_solve_dense` | Solves a small set of linear equations. |
+| [`characteristic_velocity`](#characteristic_velocity) | `rm_combustion_characteristic_velocity` | Tells you how well a rocket chamber turns heat into thrust. |
+| [`thrust_coefficient`](#thrust_coefficient) | `rm_combustion_thrust_coefficient` | Tells you how much a nozzle multiplies the chamber pressure into thrust. |
+| [`exhaust_velocity`](#exhaust_velocity) | `rm_combustion_exhaust_velocity` | Tells you how fast the gas leaves the nozzle. |
+| [`area_ratio_from_mach`](#area_ratio_from_mach) | `rm_combustion_area_ratio_from_mach` | Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number. |
+| [`pressure_ratio_from_mach`](#pressure_ratio_from_mach) | `rm_combustion_pressure_ratio_from_mach` | Tells you how far the pressure drops in a nozzle at a given Mach number. |
+| [`mach_from_area_ratio`](#mach_from_area_ratio) | `rm_combustion_mach_from_area_ratio` | Tells you the Mach number at a place in the nozzle when you know its area. |
+| [`normal_shock`](#normal_shock) | `rm_combustion_normal_shock` | Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state. |
+| [`mach_from_shock_pressure_ratio`](#mach_from_shock_pressure_ratio) | `rm_combustion_mach_from_shock_pressure_ratio` | Tells you how fast a shock moves when you know how much it raises the pressure. |
+| [`frozen_gamma`](#frozen_gamma) | `rm_combustion_frozen_gamma` | Tells you the gamma of a mixture at one temperature when its make-up stays fixed. |
+| [`frozen_sound_speed`](#frozen_sound_speed) | `rm_combustion_frozen_sound_speed` | Tells you how fast sound moves in a mixture whose make-up stays fixed. |
+| [`rocket_frozen`](#rocket_frozen) | `rm_combustion_rocket_frozen` | Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. |
+| [`rocket_shifting`](#rocket_shifting) | `rm_combustion_rocket_shifting` | Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. |
+| [`reaction_s_r`](#reaction_s_r) | `rm_combustion_reaction_s_r` | Tells you how much the disorder of the energy changes in a reaction. |
+| [`reaction_cp_r`](#reaction_cp_r) | `rm_combustion_reaction_cp_r` | Tells you how the heat of a reaction changes when the temperature rises. |
+| [`reaction_ln_kc`](#reaction_ln_kc) | `rm_combustion_reaction_ln_kc` | Tells you which side of a reaction the balance favors, in terms of concentration and not pressure. |
+| [`arrhenius_rate`](#arrhenius_rate) | `rm_combustion_arrhenius_rate` | Tells you how fast a reaction goes at a given temperature. |
+| [`reverse_rate_constant`](#reverse_rate_constant) | `rm_combustion_reverse_rate_constant` | Tells you how fast a reaction runs backward when you know its forward speed and its balance. |
+| [`rate_of_progress`](#rate_of_progress) | `rm_combustion_rate_of_progress` | Tells you how fast a reaction moves forward, net of the backward movement. |
+
+### `mixture_cp_r`
+
+- **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mixture_cp_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mixture_cp_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles of each species (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, above 0 and inside the range of each species | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The heat capacity divided by R, in the unit of `n` (moles). The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n` has the wrong length or a bad number, `t` is not valid, or `t` is outside the range of a species. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mixture_cp_r(thermo, 2, nmol, 2, 300.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=10.5
+  ```
+
+- **Method:** It adds the heat capacity of each species, weighted by its moles.
+
+### `mixture_h_r`
+
+- **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mixture_h_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mixture_h_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, inside the range of each species | inside the range of each species |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The enthalpy divided by R, in mole kelvin. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n` is not valid, `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mixture_h_r(thermo, 2, nmol, 2, 300.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=-16850
+  ```
+
+- **Method:** It adds the enthalpy of each species, weighted by its moles.
+
+### `mixture_s_r`
+
+- **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mixture_s_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mixture_s_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double p_ratio, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K | finite number |
+  | `p_ratio` | `double` | none | the pressure divided by the pressure of the species data, above 0, no unit | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The entropy divided by R, with the term for the mixing of the species. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mixture_s_r(thermo, 2, nmol, 2, 300.0, 1.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=64.7992584887745
+  ```
+
+- **Method:** It adds the entropy of each species, the mixing term and the pressure term.
+
+### `temperature_from_enthalpy`
+
+- **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_temperature_from_enthalpy_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_temperature_from_enthalpy(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double h_r, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `h_r` | `double` | mol K | the enthalpy divided by R in mole kelvin | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The temperature in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_temperature_from_enthalpy(thermo, 2, nmol, 2, 11500.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=3000
+  ```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `temperature_from_entropy`
+
+- **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_temperature_from_entropy_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_temperature_from_entropy(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double s_r, double p_ratio, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `s_r` | `double` | mol | the entropy divided by R | finite number |
+  | `p_ratio` | `double` | none | the new pressure divided by the data pressure, above 0, no unit | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The temperature in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_temperature_from_entropy(thermo, 2, nmol, 2, 76.0, 1.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=871.764886028813
+  ```
+
+- **Method:** It searches the temperature range with a bracketing root search.
+
+### `element_totals`
+
+- **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_element_totals_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_element_totals(const double *formula, size_t formula_len, const double *n, size_t n_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `formula` | `const double *` | see meaning | the atoms of each element in each species (one row for each element, one column for each species). The caller owns the memory | must not be NULL, even for an empty list |
+  | `formula_len` | `size_t` | count | Number of elements of `formula`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles of each species (0 or more). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `b` | `double *` | see meaning | the output list for the totals. The caller owns the memory | must not be NULL, even for an empty list |
+  | `b_len` | `size_t` | count | Number of elements of `b`, not bytes | must match the list |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The moles of atoms of each element, written into `b`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  const double formula[2] = {1.0, 1.0};
+  double b[1] = {0.0};
+  int32_t code = rm_combustion_element_totals(formula, 2, nmol, 2, b, 1, &detail);
+  printf("code=%d b = %.15g\n", (int)code, b[0]);
+  ```
+
+  ```text
+  code=0 b = 3
+  ```
+
+- **Method:** It multiplies the formula matrix by the moles.
+
+### `stoichiometric_ratio`
+
+- **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_stoichiometric_ratio_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_stoichiometric_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `valence` | `const double *` | see meaning | the signed charge number of each element. The caller owns the memory | must not be NULL, even for an empty list |
+  | `valence_len` | `size_t` | count | Number of elements of `valence`, not bytes | must match the list |
+  | `fuel` | `const double *` | see meaning | the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). The caller owns the memory | must not be NULL, even for an empty list |
+  | `fuel_len` | `size_t` | count | Number of elements of `fuel`, not bytes | must match the list |
+  | `oxidizer` | `const double *` | see meaning | the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). The caller owns the memory | must not be NULL, even for an empty list |
+  | `oxidizer_len` | `size_t` | count | Number of elements of `oxidizer`, not bytes | must match the list |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The units of oxidizer for each unit of fuel. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_stoichiometric_ratio(valence, 3, fuelatoms, 3, oxatoms, 3, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=2
+  ```
+
+- **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
+
+### `equivalence_ratio`
+
+- **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_equivalence_ratio_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_equivalence_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double ratio, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `valence` | `const double *` | see meaning | `fuel` and `oxidizer` as for `stoichiometric_ratio`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `valence_len` | `size_t` | count | Number of elements of `valence`, not bytes | must match the list |
+  | `fuel` | `const double *` | see meaning | `fuel` and `oxidizer` as for `stoichiometric_ratio`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `fuel_len` | `size_t` | count | Number of elements of `fuel`, not bytes | must match the list |
+  | `oxidizer` | `const double *` | see meaning | `fuel` and `oxidizer` as for `stoichiometric_ratio`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `oxidizer_len` | `size_t` | count | Number of elements of `oxidizer`, not bytes | must match the list |
+  | `ratio` | `double` | none | the units of oxidizer for each unit of fuel in your mixture, above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The equivalence ratio, with no unit. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_equivalence_ratio(valence, 3, fuelatoms, 3, oxatoms, 3, 0.25, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=8
+  ```
+
+- **Method:** It divides the stoichiometric ratio by your ratio.
+
+### `reaction_h_r`
+
+- **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reaction_h_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reaction_h_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the coefficient of each species (negative for reactants, positive for products). The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, inside the range of every species | inside the range of every species |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The reaction enthalpy divided by R, in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reaction_h_r(thermo, 2, nu, 2, 1000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=-10000
+  ```
+
+- **Method:** It adds the enthalpy of each species, weighted by its coefficient.
+
+### `reaction_ln_kp`
+
+- **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reaction_ln_kp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reaction_ln_kp(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the coefficient of each species (negative for reactants). The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, inside the range of every species | inside the range of every species |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The natural logarithm of the equilibrium constant, with no unit. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reaction_ln_kp(thermo, 2, nu, 2, 1000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=10
+  ```
+
+- **Method:** It adds the free energy of each species, weighted by its coefficient, and changes the sign.
+
+### `mixture_u_r`
+
+- **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mixture_u_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mixture_u_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, inside the range of each species | inside the range of each species |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The internal energy divided by R, in mole kelvin. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mixture_u_r(thermo, 2, nmol, 2, 300.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=-17750
+  ```
+
+- **Method:** It takes the enthalpy and subtracts the moles times the temperature.
+
+### `flame_temperature_hp`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_flame_temperature_hp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_flame_temperature_hp(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `reactants` | `const double *` | mol | the moles of each species (0 or more, totals above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `reactants_len` | `size_t` | count | Number of elements of `reactants`, not bytes | must match the list |
+  | `t_reactants` | `double` | K | the start temperature in K, inside the common range | inside the common range |
+  | `products` | `const double *` | mol | the moles of each species (0 or more, totals above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `products_len` | `size_t` | count | Number of elements of `products`, not bytes | must match the list |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The flame temperature in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_flame_temperature_hp(thermo, 2, fuel, 2, 300.0, burnt, 2, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=3157.14285714286
+  ```
+
+- **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
+
+### `flame_temperature_uv`
+
+- **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_flame_temperature_uv_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_flame_temperature_uv(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `reactants` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `reactants_len` | `size_t` | count | Number of elements of `reactants`, not bytes | must match the list |
+  | `t_reactants` | `double` | K | the start temperature in K, inside the common range | inside the common range |
+  | `products` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `products_len` | `size_t` | count | Number of elements of `products`, not bytes | must match the list |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The flame temperature in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_flame_temperature_uv(thermo, 2, fuel, 2, 300.0, burnt, 2, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=4300
+  ```
+
+- **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
+
+### `explosion_pressure_ratio`
+
+- **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_explosion_pressure_ratio_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_explosion_pressure_ratio(const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double t_products, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `reactants` | `const double *` | mol | the moles (equal lengths, totals above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `reactants_len` | `size_t` | count | Number of elements of `reactants`, not bytes | must match the list |
+  | `t_reactants` | `double` | K | the temperatures in K, above 0 | above 0 |
+  | `products` | `const double *` | mol | the moles (equal lengths, totals above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `products_len` | `size_t` | count | Number of elements of `products`, not bytes | must match the list |
+  | `t_products` | `double` | K | the temperatures in K, above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The final pressure divided by the start pressure, with no unit. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when a list or a temperature is not valid, or the lists differ in length. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_explosion_pressure_ratio(nmol, 2, 300.0, nprod, 2, 1200.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=5.33333333333333
+  ```
+
+- **Method:** It uses the ideal gas law for the total moles and the temperatures.
+
+### `flame_temperature_hp_loss`
+
+- **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_flame_temperature_hp_loss_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_flame_temperature_hp_loss(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double heat_loss_r, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | A list that the caller owns. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `reactants` | `const double *` | mol | A list that the caller owns. The caller owns the memory | must not be NULL, even for an empty list |
+  | `reactants_len` | `size_t` | count | Number of elements of `reactants`, not bytes | must match the list |
+  | `t_reactants` | `double` | K | See the plain words above | finite number |
+  | `products` | `const double *` | mol | A list that the caller owns. The caller owns the memory | must not be NULL, even for an empty list |
+  | `products_len` | `size_t` | count | Number of elements of `products`, not bytes | must match the list |
+  | `heat_loss_r` | `double` | mol K | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The flame temperature in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_flame_temperature_hp_loss(thermo, 2, fuel, 2, 300.0, burnt, 2, 1000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=2871.42857142857
+  ```
+
+- **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
+
+### `preheat_temperature_hp`
+
+- **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_preheat_temperature_hp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_preheat_temperature_hp(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, const double *products, size_t products_len, double t_flame, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `reactants` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `reactants_len` | `size_t` | count | Number of elements of `reactants`, not bytes | must match the list |
+  | `products` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `products_len` | `size_t` | count | Number of elements of `products`, not bytes | must match the list |
+  | `t_flame` | `double` | K | the wanted flame temperature in K, inside every species range | inside every species range |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The start temperature of the reactants in K. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_preheat_temperature_hp(thermo, 2, fuel, 2, burnt, 2, 3500.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=642.857142857143
+  ```
+
+- **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
+
+### `cj_detonation`
+
+- **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_cj_detonation_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_cj_detonation(double gamma, double q_rt, RmCombustionDetonation *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1, no unit | finite number |
+  | `q_rt` | `double` | none | the heat released divided by R times the start temperature, 0 or more, no unit | finite number |
+  | `out` | `RmCombustionDetonation *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. The `out` struct `RmCombustionDetonation` has these fields: `mach`, `p_ratio`, `rho_ratio`, `t_ratio`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `gamma` or `q_rt` is not valid, or the result is not finite. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  RmCombustionDetonation out;
+  int32_t code = rm_combustion_cj_detonation(1.4, 10.0, &out, &detail);
+  printf("code=%d mach=%.15g p_ratio=%.15g rho_ratio=%.15g t_ratio=%.15g\n", (int)code, out.mach, out.p_ratio, out.rho_ratio, out.t_ratio);
+  ```
+
+  ```text
+  code=0 mach=3.95605732278171 p_ratio=9.54606056566195 rho_ratio=1.63946053280142 t_ratio=5.82268397114151
+  ```
+
+- **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
+
+### `equilibrium_work_len`
+
+- **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_equilibrium_work_len_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_equilibrium_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `elements` | `size_t` | count | the number of elements | finite number |
+  | `species` | `size_t` | count | the number of species | finite number |
+  | `out` | `size_t *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The length that the `work` list must have. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when it does not fail. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  size_t out;
+  int32_t code = rm_combustion_equilibrium_work_len(1, 2, &out, &detail);
+  printf("code=%d out=%zu\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=10
+  ```
+
+- **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+### `equilibrium_tp`
+
+- **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_equilibrium_tp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_equilibrium_tp(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `system` | `RmCombustionSystem` | see meaning | the species and the atom totals | finite number |
+  | `t` | `double` | K | the temperature in K, inside every species range | inside every species range |
+  | `p_ratio` | `double` | none | the pressure divided by the data pressure, above 0 | above 0 |
+  | `options` | `RmCombustionOptions` | see meaning | the iteration settings | finite number |
+  | `n` | `double *` | mol | the list that receives the moles of each species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `work` | `double *` | see meaning | the work list. The caller owns the memory | must not be NULL, even for an empty list |
+  | `work_len` | `size_t` | count | Number of elements of `work`, not bytes | must match the list |
+  | `out` | `RmCombustionEquilibrium *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The temperature, the total moles and the number of iterations. The moles of each species are in `n`. The `out` struct `RmCombustionEquilibrium` has these fields: `t`, `n_total`, `iterations`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double n[2] = {0.0, 0.0};
+  double work[10] = {0.0};
+  RmCombustionEquilibrium out;
+  int32_t code = rm_combustion_equilibrium_tp(sys, 1500.0, 1.0, opts, n, 2, work, 10, &out, &detail);
+  printf("code=%d t=%.15g n_total=%.15g iterations=%.15g\n", (int)code, out.t, out.n_total, (double)out.iterations);
+  printf("n = %.15g, %.15g\n", n[0], n[1]);
+  ```
+
+  ```text
+  code=0 t=1500 n_total=1 iterations=11
+  n = 0.00127101626308136, 0.998728983736919
+  ```
+
+- **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
+
+### `equilibrium_hp`
+
+- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_equilibrium_hp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_equilibrium_hp(RmCombustionSystem system, double h_r, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `system` | `RmCombustionSystem` | see meaning |  | finite number |
+  | `h_r` | `double` | mol K | the enthalpy divided by R in mole kelvin | finite number |
+  | `p_ratio` | `double` | none | the pressure ratio, above 0 | above 0 |
+  | `options` | `RmCombustionOptions` | see meaning |  | finite number |
+  | `n` | `double *` | mol | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `work` | `double *` | see meaning | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `work_len` | `size_t` | count | Number of elements of `work`, not bytes | must match the list |
+  | `out` | `RmCombustionEquilibrium *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. The `out` struct `RmCombustionEquilibrium` has these fields: `t`, `n_total`, `iterations`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, `h_r` is outside the range of the data, or the inner solve fails. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double n[2] = {0.0, 0.0};
+  double work[10] = {0.0};
+  RmCombustionEquilibrium out;
+  int32_t code = rm_combustion_equilibrium_hp(sys, 0.0, 1.0, opts, n, 2, work, 10, &out, &detail);
+  printf("code=%d t=%.15g n_total=%.15g iterations=%.15g\n", (int)code, out.t, out.n_total, (double)out.iterations);
+  printf("n = %.15g, %.15g\n", n[0], n[1]);
+  ```
+
+  ```text
+  code=0 t=2780.85611097239 n_total=1 iterations=49
+  n = 0.0267003611596642, 0.973299638840336
+  ```
+
+- **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
+
+### `equilibrium_sp`
+
+- **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_equilibrium_sp_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_equilibrium_sp(RmCombustionSystem system, double s_r, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `system` | `RmCombustionSystem` | see meaning |  | finite number |
+  | `s_r` | `double` | mol | the entropy divided by R | finite number |
+  | `p_ratio` | `double` | none | the pressure ratio, above 0 | above 0 |
+  | `options` | `RmCombustionOptions` | see meaning |  | finite number |
+  | `n` | `double *` | mol | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `work` | `double *` | see meaning | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `work_len` | `size_t` | count | Number of elements of `work`, not bytes | must match the list |
+  | `out` | `RmCombustionEquilibrium *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The temperature, the total moles and the iterations. The moles are in `n`. The `out` struct `RmCombustionEquilibrium` has these fields: `t`, `n_total`, `iterations`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, `s_r` is outside the range of the data, or the inner solve fails. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double n[2] = {0.0, 0.0};
+  double work[10] = {0.0};
+  RmCombustionEquilibrium out;
+  int32_t code = rm_combustion_equilibrium_sp(sys, 26.0, 1.0, opts, n, 2, work, 10, &out, &detail);
+  printf("code=%d t=%.15g n_total=%.15g iterations=%.15g\n", (int)code, out.t, out.n_total, (double)out.iterations);
+  printf("n = %.15g, %.15g\n", n[0], n[1]);
+  ```
+
+  ```text
+  code=0 t=1263.85889516631 n_total=1 iterations=63
+  n = 0.000366086163144847, 0.999633913836856
+  ```
+
+- **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
+
+### `solve_dense`
+
+- **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_solve_dense_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_solve_dense(size_t n, double *a, size_t a_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `size_t` | count | Number of equations | at least 1 |
+  | `a` | `double *` | see meaning | the `n` by `n` numbers, row by row. The caller owns the memory | must not be NULL, even for an empty list |
+  | `a_len` | `size_t` | count | Number of elements of `a`, not bytes | must match the list |
+  | `b` | `double *` | see meaning | the `n` right-hand numbers. The caller owns the memory | must not be NULL, even for an empty list |
+  | `b_len` | `size_t` | count | Number of elements of `b`, not bytes | must match the list |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** Nothing. The answer replaces `b`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when a size is wrong, a number is not finite, or the matrix is singular (has no single answer). A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double a[4] = {2.0, 0.0, 0.0, 4.0};
+  double b[2] = {6.0, 8.0};
+  int32_t code = rm_combustion_solve_dense(2, a, 4, b, 2, &detail);
+  printf("code=%d b = %.15g, %.15g\n", (int)code, b[0], b[1]);
+  ```
+
+  ```text
+  code=0 b = 3, 2
+  ```
+
+- **Method:** Gaussian elimination with partial pivoting.
+
+### `characteristic_velocity`
+
+- **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_characteristic_velocity_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_characteristic_velocity(double gamma, double r_specific, double t_c, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `r_specific` | `double` | J/(kg K) | the gas constant for one kilogram, in J/(kg K), above 0 | above 0 |
+  | `t_c` | `double` | K | the chamber temperature in K, above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The characteristic velocity in m/s. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_characteristic_velocity(1.4, 287.0, 3000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=1355.13104901334
+  ```
+
+- **Method:** It uses the closed-form relation for a gas with constant gamma.
+
+### `thrust_coefficient`
+
+- **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_thrust_coefficient_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_thrust_coefficient(double gamma, double pe_pc, double pa_pc, double area_ratio, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `pe_pc` | `double` | none | the exit pressure divided by the chamber pressure, above 0 and at most 1 | above 0 |
+  | `pa_pc` | `double` | none | See the plain words above | finite number |
+  | `area_ratio` | `double` | none | the exit area divided by the throat area, at least 1 | at least 1 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The thrust coefficient, with no unit. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_thrust_coefficient(1.4, 0.02, 0.0, 10.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=1.68617173534865
+  ```
+
+- **Method:** It uses the closed-form relation, with a term for the outside pressure.
+
+### `exhaust_velocity`
+
+- **In plain words:** Tells you how fast the gas leaves the nozzle.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_exhaust_velocity_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_exhaust_velocity(double gamma, double r_specific, double t_c, double pe_pc, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `r_specific` | `double` | J/(kg K) | in J/(kg K), above 0 | above 0 |
+  | `t_c` | `double` | K | in K, above 0 | above 0 |
+  | `pe_pc` | `double` | none | the exit pressure divided by the chamber pressure, above 0 and at most 1 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The exit speed in m/s. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_exhaust_velocity(1.4, 287.0, 3000.0, 0.02, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=2013.957462737
+  ```
+
+- **Method:** It uses the closed-form relation for an ideal, smooth expansion.
+
+### `area_ratio_from_mach`
+
+- **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_area_ratio_from_mach_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_area_ratio_from_mach(double gamma, double mach, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `mach` | `double` | none | above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The local area divided by the throat area. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `gamma` or `mach` is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_area_ratio_from_mach(1.4, 2.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=1.6875
+  ```
+
+- **Method:** It uses the closed-form area-Mach relation.
+
+### `pressure_ratio_from_mach`
+
+- **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_pressure_ratio_from_mach_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_pressure_ratio_from_mach(double gamma, double mach, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `mach` | `double` | none | above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The local pressure divided by the chamber pressure. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `gamma` or `mach` is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_pressure_ratio_from_mach(1.4, 2.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=0.127804525462951
+  ```
+
+- **Method:** It uses the closed-form smooth-flow pressure relation.
+
+### `mach_from_area_ratio`
+
+- **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mach_from_area_ratio_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mach_from_area_ratio(double gamma, double area_ratio, int32_t supersonic, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `area_ratio` | `double` | none | at least 1 | at least 1 |
+  | `supersonic` | `int32_t` | see meaning | true for the faster answer and false for the slower one | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The Mach number. At area ratio 1 it is 1. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the search has no answer in its range, or the search does not finish. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mach_from_area_ratio(1.4, 2.0, 1, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=2.19719812165219
+  ```
+
+- **Method:** It solves the area-Mach relation for the branch that you choose.
+
+### `normal_shock`
+
+- **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_normal_shock_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_normal_shock(double gamma, double mach, RmCombustionShock *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `mach` | `double` | none | the Mach number in front of the shock, at least 1 | at least 1 |
+  | `out` | `RmCombustionShock *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. The `out` struct `RmCombustionShock` has these fields: `mach`, `p_ratio`, `rho_ratio`, `t_ratio`, `p0_ratio`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `gamma` or `mach` is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  RmCombustionShock out;
+  int32_t code = rm_combustion_normal_shock(1.4, 2.0, &out, &detail);
+  printf("code=%d mach=%.15g p_ratio=%.15g rho_ratio=%.15g t_ratio=%.15g p0_ratio=%.15g\n", (int)code, out.mach, out.p_ratio, out.rho_ratio, out.t_ratio, out.p0_ratio);
+  ```
+
+  ```text
+  code=0 mach=0.577350269189626 p_ratio=4.5 rho_ratio=2.66666666666667 t_ratio=1.6875 p0_ratio=0.720873861484745
+  ```
+
+- **Method:** It uses the closed-form shock relations.
+
+### `mach_from_shock_pressure_ratio`
+
+- **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_mach_from_shock_pressure_ratio_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_mach_from_shock_pressure_ratio(double gamma, double p2_p1, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` | none | above 1 | finite number |
+  | `p2_p1` | `double` | none | the pressure behind the shock divided by the pressure in front, at least 1 | at least 1 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The Mach number in front of the shock. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `gamma` or `p2_p1` is not finite or not in its range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_mach_from_shock_pressure_ratio(1.4, 4.5, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=2
+  ```
+
+- **Method:** It inverts the closed-form shock relation.
+
+### `frozen_gamma`
+
+- **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_frozen_gamma_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_frozen_gamma(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles (0 or more, total above 0). The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K, inside every species range | inside every species range |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** Gamma, with no unit. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_frozen_gamma(thermo, 2, nmol, 2, 300.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=1.4
+  ```
+
+- **Method:** It divides the heat capacity by the heat capacity minus the total moles.
+
+### `frozen_sound_speed`
+
+- **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_frozen_sound_speed_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_frozen_sound_speed(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, const double *molar_mass, size_t molar_mass_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `molar_mass` | `const double *` | kg/mol | the mass of one mole of each species in kg/mol, above 0. The caller owns the memory | must not be NULL, even for an empty list |
+  | `molar_mass_len` | `size_t` | count | Number of elements of `molar_mass`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The speed of sound in m/s. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_frozen_sound_speed(thermo, 2, nmol, 2, molar, 2, 300.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=345.033313590433
+  ```
+
+- **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
+
+### `rocket_frozen`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_rocket_frozen_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_rocket_frozen(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, const double *molar_mass, size_t molar_mass_len, double t_c, double pc_pe, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `n` | `const double *` | mol | the moles in the chamber. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `molar_mass` | `const double *` | kg/mol | in kg/mol. The caller owns the memory | must not be NULL, even for an empty list |
+  | `molar_mass_len` | `size_t` | count | Number of elements of `molar_mass`, not bytes | must match the list |
+  | `t_c` | `double` | K | the chamber temperature in K | finite number |
+  | `pc_pe` | `double` | none | the chamber pressure divided by the exit pressure, above 1 | finite number |
+  | `out` | `RmCombustionRocket *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). The `out` struct `RmCombustionRocket` has these fields: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, a temperature is outside a species range, or an inner search fails. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  RmCombustionRocket out;
+  int32_t code = rm_combustion_rocket_frozen(thermo, 2, nmol, 2, molar, 2, 3000.0, 50.0, &out, &detail);
+  printf("code=%d t_chamber=%.15g t_throat=%.15g pt_pc=%.15g t_exit=%.15g velocity_exit=%.15g area_ratio=%.15g cstar=%.15g cf=%.15g isp_vacuum=%.15g\n", (int)code, out.t_chamber, out.t_throat, out.pt_pc, out.t_exit, out.velocity_exit, out.area_ratio, out.cstar, out.cf, out.isp_vacuum);
+  ```
+
+  ```text
+  code=0 t_chamber=3000 t_throat=2499.9999856889 pt_pc=0.528281777132766 t_exit=981.072841356875 velocity_exit=2001.45453408141 area_ratio=5.15847779033401 cstar=1346.71820656842 cf=1.48617173534865 isp_vacuum=2140.39485324985
+  ```
+
+- **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+### `rocket_shifting`
+
+- **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_rocket_shifting_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_rocket_shifting(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `system` | `RmCombustionSystem` | see meaning |  | finite number |
+  | `molar_mass` | `const double *` | kg/mol | in kg/mol. The caller owns the memory | must not be NULL, even for an empty list |
+  | `molar_mass_len` | `size_t` | count | Number of elements of `molar_mass`, not bytes | must match the list |
+  | `h_r` | `double` | mol K | the reactant enthalpy divided by R in mole kelvin | finite number |
+  | `pc_ratio` | `double` | none | the chamber pressure divided by the data pressure | finite number |
+  | `pc_pe` | `double` | none | the chamber pressure divided by the exit pressure, above 1 | finite number |
+  | `options` | `RmCombustionOptions` | see meaning |  | finite number |
+  | `n` | `double *` | mol | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `n_len` | `size_t` | count | Number of elements of `n`, not bytes | must match the list |
+  | `work` | `double *` | see meaning | as for `equilibrium_tp`. The caller owns the memory | must not be NULL, even for an empty list |
+  | `work_len` | `size_t` | count | Number of elements of `work`, not bytes | must match the list |
+  | `out` | `RmCombustionRocket *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** A rocket result, as for `rocket_frozen`. The exit moles are in `n`. The `out` struct `RmCombustionRocket` has these fields: `t_chamber`, `t_throat`, `pt_pc`, `t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum`. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, an equilibrium solve fails, or the throat search fails. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double n[2] = {0.0, 0.0};
+  double work[40] = {0.0};
+  RmCombustionRocket out;
+  int32_t code = rm_combustion_rocket_shifting(sys, molar, 2, 0.0, 100.0, 50.0, opts, n, 2, work, 40, &out, &detail);
+  printf("code=%d t_chamber=%.15g t_throat=%.15g pt_pc=%.15g t_exit=%.15g velocity_exit=%.15g area_ratio=%.15g cstar=%.15g cf=%.15g isp_vacuum=%.15g\n", (int)code, out.t_chamber, out.t_throat, out.pt_pc, out.t_exit, out.velocity_exit, out.area_ratio, out.cstar, out.cf, out.isp_vacuum);
+  ```
+
+  ```text
+  code=0 t_chamber=2780.85611097239 t_throat=2357.45770734249 pt_pc=0.534311818930981 t_exit=941.879316183456 velocity_exit=1929.29524162236 area_ratio=5.22638076136829 cstar=1296.73788227371 cf=1.48780664773941 isp_vacuum=2064.84016003141
+  ```
+
+- **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+### `reaction_s_r`
+
+- **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reaction_s_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reaction_s_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the signed coefficients. The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The reaction entropy divided by R. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `nu` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reaction_s_r(thermo, 2, nu, 2, 1000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=0
+  ```
+
+- **Method:** It adds the entropy of each species, weighted by its coefficient.
+
+### `reaction_cp_r`
+
+- **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reaction_cp_r_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reaction_cp_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the signed coefficients. The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The reaction heat capacity divided by R. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `nu` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reaction_cp_r(thermo, 2, nu, 2, 1000.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=0
+  ```
+
+- **Method:** It adds the heat capacity of each species, weighted by its coefficient.
+
+### `reaction_ln_kc`
+
+- **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reaction_ln_kc_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reaction_ln_kc(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double p_ref, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `thermo` | `const RmCombustionThermo *` | see meaning | the species. The caller owns the memory | must not be NULL, even for an empty list |
+  | `thermo_len` | `size_t` | count | Number of elements of `thermo`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the signed coefficients. The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `t` | `double` | K | the temperature in K | finite number |
+  | `p_ref` | `double` | none | the reference pressure in Pa, above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The natural logarithm of the concentration equilibrium constant. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reaction_ln_kc(thermo, 2, nu, 2, 1000.0, 1.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=10
+  ```
+
+- **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
+
+### `arrhenius_rate`
+
+- **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_arrhenius_rate_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_arrhenius_rate(double a, double b, double ea_r, double t, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `double` | see meaning | the rate factor, above 0 | above 0 |
+  | `b` | `double` | see meaning | the temperature exponent | finite number |
+  | `ea_r` | `double` | K | the activation energy divided by R in K | finite number |
+  | `t` | `double` | K | the temperature in K, above 0 | above 0 |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The rate constant, in logarithmic form. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid or the result is not finite. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_arrhenius_rate(1.0e6, 0.5, 1000.0, 800.0, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=8103579.38809259
+  ```
+
+- **Method:** It uses the Arrhenius formula in logarithmic form.
+
+### `reverse_rate_constant`
+
+- **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_reverse_rate_constant_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_reverse_rate_constant(double kf, double ln_kc, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `kf` | `double` | see meaning | the forward rate constant, 0 or more | finite number |
+  | `ln_kc` | `double` | see meaning | the natural logarithm of the concentration equilibrium constant | finite number |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The reverse rate constant. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid or the result is not finite. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_reverse_rate_constant(2.0, 0.5, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=1.21306131942527
+  ```
+
+- **Method:** It divides the forward rate constant by the equilibrium constant.
+
+### `rate_of_progress`
+
+- **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+- **Call:** The C declaration from the header. The function `rm_combustion_rate_of_progress_f32` has the same arguments with `float` and the `_f32` struct types.
+
+  ```c
+  int32_t rm_combustion_rate_of_progress(double kf, double kr, const double *conc, size_t conc_len, const double *nu, size_t nu_len, double *out, RmCombustionErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `kf` | `double` | see meaning | the forward and reverse rate constants | finite number |
+  | `kr` | `double` | see meaning | the forward and reverse rate constants | finite number |
+  | `conc` | `const double *` | mol/m3 | the concentrations (0 or more). The caller owns the memory | must not be NULL, even for an empty list |
+  | `conc_len` | `size_t` | count | Number of elements of `conc`, not bytes | must match the list |
+  | `nu` | `const double *` | see meaning | the signed coefficients, one for each concentration. The caller owns the memory | must not be NULL, even for an empty list |
+  | `nu_len` | `size_t` | count | Number of elements of `nu`, not bytes | must match the list |
+  | `out` | `double *` | see Result | Receives the result. The caller owns it | must not be NULL |
+  | `detail` | `RmCombustionErrorDetail *` | none | Optional error detail. Pass `NULL` to omit it. The caller owns it | may be NULL |
+
+- **Result:** The net rate. The return value is an `int32_t` status code. Zero is success. Read `out` only after success.
+
+- **Errors:** The call returns a non-zero code when an input is not valid, the lists differ in length, or the result is not finite. A required pointer that is null gives `RM_COMBUSTION_NULL_POINTER`. Read the kind with `rm_combustion_error_kind(code)`. Read `detail.field` and `detail.reason` to see what to correct.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_combustion_rate_of_progress(2.0, 1.0, nmol, 2, nu, 2, &out, &detail);
+  printf("code=%d out=%.15g\n", (int)code, out);
+  ```
+
+  ```text
+  code=0 out=0
+  ```
+
+- **Method:** It uses the law of mass action for the forward and the reverse step.
+
+## Errors
 
 Computations return `int32_t`: zero is success. For an error, the low byte is the
 kind, obtained with `rm_combustion_error_kind(code)` (equivalently `code & 255`).
@@ -136,7 +1868,51 @@ A convergence error uses `index` for its iteration count. A zero numeric field
 without its flag is not a diagnostic value. Error text crosses the boundary only
 through this struct, not through stored error state.
 
-## Threads
+- Correct the argument that the position names. `detail.field` gives the name, and `detail.reason` gives the cause.
+- A required pointer that is null returns `RM_COMBUSTION_NULL_POINTER`. Required pointers are checked first, in argument order.
+
+## Number types
+
+Computation names are `rm_combustion_` followed by the Rust free-function name.
+The unsuffixed function uses Rust `f64` / C `double`; `_f32` uses Rust `f32` /
+C `float`, including corresponding struct types. The three fixed helpers have no
+precision suffix. No C species-polynomial constructor is exported.
+
+Slice arguments are pointer/`size_t` length pairs; lengths count elements, not
+bytes. Required pointers must be non-null even for an empty slice. Supply aligned,
+initialized, live buffers, with byte lengths representable by Rust `isize`.
+Buffers, result structs, and error detail must be disjoint. Mutable buffers can
+change on a core error; do not assume rollback. Read scalar or struct outputs only
+after success. The final argument of a computation is optional caller-owned
+`RmCombustionErrorDetail *detail`; pass `NULL` to omit it.
+
+`RmCombustionThermo` holds `ctx`, inclusive temperature bounds `t_low`, `t_high`
+in K, and `eval(ctx, kind, t)`. The callback kinds are 0 for `cp/R`, 1 for
+`h/(R t)`, 2 for `s/R`, and 3 for `g/(R t)`. Bounds must be finite, positive,
+and ordered; the callback must be non-null, return the requested property, and
+must not unwind. The context may be null if the callback needs none. Keep the
+callback and context valid throughout the call. Use `_f32` descriptors for float
+computations. The callback supplies the species mathematics.
+
+`RmCombustionSystem` borrows descriptors, a row-major element-by-species formula
+matrix, and element totals `b`, each with its length. `RmCombustionOptions`
+supplies `tol` and `max_iter`; there is no C default-options function. The Rust
+defaults are `sqrt(EPSILON)` and 200, respectively. Equilibrium needs caller-owned
+moles `n` and `work`; query `equilibrium_work_len` before allocating workspace.
+All-positive finite starting moles request a warm start.
+
+Units follow the Rust API: temperature in K, moles in mol, molar mass in kg/mol,
+`r_specific` in J/(kg K), and pressure arguments as dimensionless ratios.
+Mixture `cp_r` and `s_r` are in mol; `h_r` and `u_r` in mol K.
+Reaction values use the caller's signed stoichiometric coefficients. See the
+[Rust function guide](../README.md#find-a-function) and [specs](../spec/) for
+individual domains, formulas, check order, and units.
+
+Result structs mirror Rust fields: equilibrium gives `t`, `n_total`, `iterations`
+and writes species moles to `n`. Rocket gives `t_chamber`, `t_throat`, `pt_pc`,
+`t_exit`, `velocity_exit`, `area_ratio`, `cstar`, `cf`, `isp_vacuum`;
+`isp_vacuum` is a velocity in m/s. Shock gives `mach`, `p_ratio`, `rho_ratio`,
+`t_ratio`, `p0_ratio`; detonation gives the first four of these fields.
 
 The library stores no process or thread error state. Each call uses caller-owned
 buffers and detail, so independent calls can run concurrently. Give concurrent
@@ -144,67 +1920,53 @@ calls disjoint writable memory and ensure any shared callback context is safe fo
 concurrent access. Static strings from the name and version helpers are immutable;
 `rm_combustion_version()` returns the core version as a nul-terminated string.
 
-## Function table
+## Accuracy
 
-Each computation row below denotes two C functions: the exact name shown and its
-`_f32` variant. Arguments are in declaration order, with C types in the header;
-`detail` is the optional final argument. Unless stated otherwise, `out` is a
-pointer receiving the result. The three helper rows denote one function each.
+The test values come from independent routes: a calculation with 40 digits in the Python library mpmath, a second check of the mathematics, and checks of properties such as round trips and atom balance. The validation report records 1,258 rows for double precision and 1,245 rows for single precision. The largest error is 1.736 times the allowed unit for double precision and 2.562 times for single precision. Both are for the Mach number inversion. The checks use toy species, not measured data of real substances. The C wrapper gives the bits of the Rust result for the chosen precision. See the [validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json).
 
-| C function | Arguments | Outputs | Rust function |
-|---|---|---|---|
-| `rm_combustion_equilibrium_work_len` | `elements, species, out, detail` | `out`: workspace count | `equilibrium_tp::equilibrium_work_len` |
-| `rm_combustion_mixture_cp_r` | `thermo, thermo_len, n, n_len, t, out, detail` | `out`: scalar | `mixture::mixture_cp_r` |
-| `rm_combustion_mixture_h_r` | `thermo, thermo_len, n, n_len, t, out, detail` | `out`: scalar | `mixture::mixture_h_r` |
-| `rm_combustion_mixture_s_r` | `thermo, thermo_len, n, n_len, t, p_ratio, out, detail` | `out`: scalar | `mixture::mixture_s_r` |
-| `rm_combustion_temperature_from_enthalpy` | `thermo, thermo_len, n, n_len, h_r, out, detail` | `out`: scalar | `mixture::temperature_from_enthalpy` |
-| `rm_combustion_temperature_from_entropy` | `thermo, thermo_len, n, n_len, s_r, p_ratio, out, detail` | `out`: scalar | `mixture::temperature_from_entropy` |
-| `rm_combustion_equilibrium_tp` | `system, t, p_ratio, options, n, n_len, work, work_len, out, detail` | `out`: equilibrium; `n`, `work` mutated | `equilibrium_tp::equilibrium_tp` |
-| `rm_combustion_equilibrium_hp` | `system, h_r, p_ratio, options, n, n_len, work, work_len, out, detail` | `out`: equilibrium; `n`, `work` mutated | `equilibrium_hs::equilibrium_hp` |
-| `rm_combustion_equilibrium_sp` | `system, s_r, p_ratio, options, n, n_len, work, work_len, out, detail` | `out`: equilibrium; `n`, `work` mutated | `equilibrium_hs::equilibrium_sp` |
-| `rm_combustion_solve_dense` | `n, a, a_len, b, b_len, detail` | `b` solution; `a` overwritten | `linalg::solve_dense` |
-| `rm_combustion_mixture_u_r` | `thermo, thermo_len, n, n_len, t, out, detail` | `out`: scalar | `flame::mixture_u_r` |
-| `rm_combustion_flame_temperature_hp` | `thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, out, detail` | `out`: scalar | `flame::flame_temperature_hp` |
-| `rm_combustion_flame_temperature_uv` | `thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, out, detail` | `out`: scalar | `flame::flame_temperature_uv` |
-| `rm_combustion_explosion_pressure_ratio` | `reactants, reactants_len, t_reactants, products, products_len, t_products, out, detail` | `out`: scalar | `flame::explosion_pressure_ratio` |
-| `rm_combustion_flame_temperature_hp_loss` | `thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, heat_loss_r, out, detail` | `out`: scalar | `flame::flame_temperature_hp_loss` |
-| `rm_combustion_preheat_temperature_hp` | `thermo, thermo_len, reactants, reactants_len, products, products_len, t_flame, out, detail` | `out`: scalar | `flame::preheat_temperature_hp` |
-| `rm_combustion_cj_detonation` | `gamma, q_rt, out, detail` | `out`: detonation | `flame::cj_detonation` |
-| `rm_combustion_element_totals` | `formula, formula_len, n, n_len, b, b_len, detail` | `b` element totals | `reaction::element_totals` |
-| `rm_combustion_stoichiometric_ratio` | `valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, out, detail` | `out`: scalar | `reaction::stoichiometric_ratio` |
-| `rm_combustion_equivalence_ratio` | `valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, ratio, out, detail` | `out`: scalar | `reaction::equivalence_ratio` |
-| `rm_combustion_reaction_h_r` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_h_r` |
-| `rm_combustion_reaction_ln_kp` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_ln_kp` |
-| `rm_combustion_reaction_s_r` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_s_r` |
-| `rm_combustion_reaction_cp_r` | `thermo, thermo_len, nu, nu_len, t, out, detail` | `out`: scalar | `reaction::reaction_cp_r` |
-| `rm_combustion_reaction_ln_kc` | `thermo, thermo_len, nu, nu_len, t, p_ref, out, detail` | `out`: scalar | `reaction::reaction_ln_kc` |
-| `rm_combustion_arrhenius_rate` | `a, b, ea_r, t, out, detail` | `out`: scalar | `reaction::arrhenius_rate` |
-| `rm_combustion_reverse_rate_constant` | `kf, ln_kc, out, detail` | `out`: scalar | `reaction::reverse_rate_constant` |
-| `rm_combustion_rate_of_progress` | `kf, kr, conc, conc_len, nu, nu_len, out, detail` | `out`: scalar | `reaction::rate_of_progress` |
-| `rm_combustion_frozen_gamma` | `thermo, thermo_len, n, n_len, t, out, detail` | `out`: scalar | `rocket_frozen::frozen_gamma` |
-| `rm_combustion_frozen_sound_speed` | `thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t, out, detail` | `out`: scalar | `rocket_frozen::frozen_sound_speed` |
-| `rm_combustion_rocket_frozen` | `thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t_c, pc_pe, out, detail` | `out`: rocket | `rocket_frozen::rocket_frozen` |
-| `rm_combustion_characteristic_velocity` | `gamma, r_specific, t_c, out, detail` | `out`: scalar | `rocket_gamma::characteristic_velocity` |
-| `rm_combustion_thrust_coefficient` | `gamma, pe_pc, pa_pc, area_ratio, out, detail` | `out`: scalar | `rocket_gamma::thrust_coefficient` |
-| `rm_combustion_exhaust_velocity` | `gamma, r_specific, t_c, pe_pc, out, detail` | `out`: scalar | `rocket_gamma::exhaust_velocity` |
-| `rm_combustion_area_ratio_from_mach` | `gamma, mach, out, detail` | `out`: scalar | `rocket_gamma::area_ratio_from_mach` |
-| `rm_combustion_pressure_ratio_from_mach` | `gamma, mach, out, detail` | `out`: scalar | `rocket_gamma::pressure_ratio_from_mach` |
-| `rm_combustion_mach_from_area_ratio` | `gamma, area_ratio, supersonic, out, detail` | `out`: scalar | `rocket_gamma::mach_from_area_ratio` |
-| `rm_combustion_normal_shock` | `gamma, mach, out, detail` | `out`: shock | `rocket_gamma::normal_shock` |
-| `rm_combustion_mach_from_shock_pressure_ratio` | `gamma, p2_p1, out, detail` | `out`: scalar | `rocket_gamma::mach_from_shock_pressure_ratio` |
-| `rm_combustion_rocket_shifting` | `system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out, detail` | `out`: rocket; `n`, `work` mutated | `rocket_shifting::rocket_shifting` |
-| `rm_combustion_error_kind` | `code` | Low-byte kind (return value) | ABI helper |
-| `rm_combustion_error_kind_name` | `code` | Static kind name (return value) | ABI helper |
-| `rm_combustion_version` | `void` | Static version (return value) | `VERSION` |
+## Release notes
 
-## Example
+- **Not in a registry:** the C library is in this repository and has no release number of its own. It has 83 functions and a header. The crate version is 0.1.2.
 
-[`capi/examples/example.c`](../capi/examples/example.c) is a C99 program using
-only the standard C library and this API. It checks each successful return,
-prints five computations from different modules (`%.15g`, `%.6g` for float, and `%zu` for the workspace count),
-and deliberately passes an invalid gamma to demonstrate diagnostics.
-The gate builds it against both static and shared libraries and compares each
-output byte-for-byte with the block below. No oracle fixture values are embedded.
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
+
+## Technical notes
+
+From the repository root, build with:
+
+```sh
+cargo build --release -p ricemath-combustion-capi
+```
+
+The header is `capi/include/ricemath_combustion.h`. It supports C99 and C++11
+(with `extern "C"`). On Linux, the build produces
+`target/release/libricemath_combustion_capi.a` and
+`target/release/libricemath_combustion_capi.so`.
+These commands build and run the example with each library:
+
+```sh
+cc -std=c99 -I capi/include capi/examples/example.c \
+  target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/example-static
+target/example-static
+cc -std=c99 -I capi/include capi/examples/example.c \
+  -L target/release -lricemath_combustion_capi -o target/example-shared
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/example-shared
+```
+
+The static link includes the Rust runtime's system libraries. The shared link
+requires the library on the runtime loader's search path; the command above sets
+it for one invocation. Library filenames and system link flags depend on the
+platform; these commands match the Linux gate.
+
+Generate the header with `python3 -I tools/gen_capi.py`; do not edit it by hand.
+`python3 -I tools/gen_capi.py --check` checks it against the ABI declarations in
+`capi/src/lib.rs`. The gate also compares the header's names with exported symbols.
+
+The gate builds `capi/examples/example.c` against both libraries and compares each output byte for byte with the block below. A second check compiles each example of this page with the lines above and compares its output with the block after it.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -215,3 +1977,10 @@ characteristic_velocity = 1355.13104901334
 arrhenius_rate_f32 = 8.10358e+06
 error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

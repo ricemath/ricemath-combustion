@@ -85,8 +85,9 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	text := docsRead(t, "README.md")
 	pos := 0
 	headings := []string{
-		"# combustion\n", "\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# combustion, for Go\n", "\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
+		"<!-- user-page -->",
 	}
 	for _, h := range headings {
 		i := strings.Index(text[pos:], h)
@@ -97,52 +98,39 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	}
 }
 
-func TestDocsReadmeHoldsTheExample(t *testing.T) {
-	text, src := docsRead(t, "README.md"), docsRead(t, "example_test.go")
-	part := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindStringSubmatch(src)
-	if part == nil {
-		t.Fatal("example_test.go has no marked part")
+// TestDocsPageExamples checks that each example of go/README.md is a checked example of
+// docs_examples_test.go: the code and the output on the page equal the test, and go test runs the test.
+func TestDocsPageExamples(t *testing.T) {
+	text, src := docsRead(t, "README.md"), docsRead(t, "docs_examples_test.go")
+	parts := regexp.MustCompile(`(?s)func (Example\w+)\(\) \{\n(.*?)\t// Output:\n(.*?)\n}\n`).FindAllStringSubmatch(src, -1)
+	if len(parts) < 40 {
+		t.Fatalf("want at least 40 page examples, got %d", len(parts))
 	}
-	want := make([]string, 0, 8)
-	for _, l := range strings.Split(strings.TrimRight(part[1], "\n\t"), "\n") {
-		want = append(want, strings.TrimPrefix(l, "\t"))
-	}
-	_, after, _ := strings.Cut(text, "```go\n")
-	code, _, _ := strings.Cut(after, "\n```")
-	_, body, ok := strings.Cut(code, "func main() {\n")
-	if !ok || !strings.HasPrefix(code, "package main\n") {
-		t.Fatal("go/README.md example is not a main program")
-	}
-	body = strings.TrimSuffix(body, "\n}")
-	got := make([]string, 0, 8)
-	for _, l := range strings.Split(body, "\n") {
-		got = append(got, strings.TrimPrefix(l, "\t"))
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("go/README.md code differs from the first marked part of example_test.go:\n%s", strings.Join(got, "\n"))
-	}
-	m := regexp.MustCompile(`(?s)// Output:\n(.*?)\n}`).FindStringSubmatch(src)
-	out := make([]string, 0, 4)
-	for _, l := range strings.Split(m[1], "\n") {
-		out = append(out, strings.TrimPrefix(strings.TrimSpace(l), "// "))
-	}
-	_, after, _ = strings.Cut(text, "```text\n")
-	block, _, _ := strings.Cut(after, "\n```")
-	have := strings.Split(block, "\n")
-	for i, l := range out {
-		if i >= len(have) || have[i] != l {
-			t.Errorf("go/README.md output line %d differs: want %q", i+1, l)
+	for _, p := range parts {
+		body := strings.Split(strings.TrimRight(p[2], "\n"), "\n")
+		code, wrapped := make([]string, 0, len(body)), make([]string, 0, len(body))
+		for _, l := range body {
+			code = append(code, strings.TrimPrefix(l, "\t"))
+			wrapped = append(wrapped, l)
 		}
-	}
-	if len(have) != len(out) {
-		t.Errorf("go/README.md output has %d lines, want %d", len(have), len(out))
+		lines := strings.Split(p[3], "\n")
+		out := make([]string, 0, len(lines))
+		for _, l := range lines {
+			out = append(out, strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(l), "//"), " "))
+		}
+		after := "\n```\n\nOutput:\n\n```text\n" + strings.Join(out, "\n") + "\n```\n"
+		bare := "```go\n" + strings.Join(code, "\n") + after
+		inMain := "func main() {\n" + strings.Join(wrapped, "\n") + "\n}\n```\n\nOutput:\n\n```text\n" + strings.Join(out, "\n") + "\n```\n"
+		if !strings.Contains(text, bare) && !strings.Contains(text, inMain) {
+			t.Errorf("go/README.md lacks the example %s with its output", p[1])
+		}
 	}
 }
 
 func TestDocsLinksResolve(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, link := range docsLinks(docsRead(t, name)) {
-			if strings.HasPrefix(link, "https://") {
+			if strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "#") {
 				continue
 			}
 			if strings.Contains(link, "://") || strings.HasPrefix(link, "/") || strings.HasPrefix(link, "..") {
@@ -159,7 +147,7 @@ func TestDocsLinksResolve(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	text := docsRead(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of go/CHANGELOG.md is %v, want %q", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {
