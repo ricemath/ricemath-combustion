@@ -83,29 +83,14 @@ package body Solver_Tests is
          end loop;
          raise Fixture_Error with "missing input " & Key;
       end Input;
-      function Error_Name (S : Status) return String;
-      function Error_Name (S : Status) return String is
-      begin
-         case S.Kind is
-            when Success        =>
-               return "-";
-
-            when Invalid_Input  =>
-               return "InvalidInput:" & S.Name;
-
-            when Out_Of_Range   =>
-               return "OutOfRange:" & S.Name;
-
-            when No_Solution    =>
-               return "NoSolution";
-
-            when No_Convergence =>
-               return "NoConvergence";
-
-            when Singular       =>
-               return "Singular";
-         end case;
-      end Error_Name;
+      function Error_Name (S : Status) return String
+      is (case S.Kind is
+            when Success        => "-",
+            when Invalid_Input  => "InvalidInput:" & S.Name,
+            when Out_Of_Range   => "OutOfRange:" & S.Name,
+            when No_Solution    => "NoSolution",
+            when No_Convergence => "NoConvergence",
+            when Singular       => "Singular");
       function Observe (S : Status; Value : Real) return Observation;
       function Observe (S : Status; Value : Real) return Observation is
          Name : constant String := Error_Name (S);
@@ -381,8 +366,37 @@ package body Solver_Tests is
             end;
          end loop;
       end Finishing_Limit;
+      procedure Weighted_Trace;
+      procedure Weighted_Trace is
+         Object    : aliased Species_Data :=
+           ([0.5, 1.0, 2.0],
+            [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+         Sp        : aliased Thermo_Array :=
+           [0 .. 1 => Object'Unchecked_Access];
+         Trace_C64 : constant Long_Float := 1.0E-8;
+         Trace     : constant Real := F.Exp (F.Ln (Real (Trace_C64)) - 1.0);
+         B         : aliased Real_Array := [2.0 * Trace, 1.0 - 2.0 * Trace];
+         A         : aliased Real_Array := [1.0, 0.0, 0.0, 1.0];
+         N         : Real_Array := [Trace, 1.0 - Trace];
+         W         : Real_Array (0 .. 15);
+         Result    : Equilibrium;
+         Error     : constant Status :=
+           E.Equilibrium_TP
+             ((Sp'Unchecked_Access, A'Unchecked_Access, B'Unchecked_Access),
+              1.0,
+              1.0,
+              (0.000001, 2),
+              N,
+              W,
+              Result);
+      begin
+         Assert
+           (Error.Kind = Success and Result.Iterations = 2, "weighted trace");
+      end Weighted_Trace;
       procedure Run is
       begin
+         Weighted_Trace;
          Dense_Properties;
          Finishing_Limit;
          Replay (Table, "solve_dense", Real'Machine_Mantissa, Evaluate'Access);

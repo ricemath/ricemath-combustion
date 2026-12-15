@@ -65,7 +65,9 @@ package body Ricemath_Combustion_Equilibrium_TP is
       Cold  : Real;
    begin
       for V of N loop
-         Total := Total + V;
+         if Warm then
+            Total := Total + V;
+         end if;
          Count := Count + 1.0;
       end loop;
       if not Warm then
@@ -130,16 +132,13 @@ package body Ricemath_Combustion_Equilibrium_TP is
             return Error;
          end if;
       end;
-      declare
-      begin
-         for J in 0 .. Logs'Length - 1 loop
-            Sum := 0.0;
-            for I in 0 .. E - 1 loop
-               Sum := Sum + Atom (J, I) * R (R'First + I);
-            end loop;
-            Steps (Steps'First + J) := -Mu (J) + Sum + R (R'Last);
+      for J in 0 .. Logs'Length - 1 loop
+         Sum := 0.0;
+         for I in 0 .. E - 1 loop
+            Sum := Sum + Atom (J, I) * R (R'First + I);
          end loop;
-      end;
+         Steps (Steps'First + J) := -Mu (J) + Sum + R (R'Last);
+      end loop;
       return (Success, 0, 0, "", "");
    end Assemble;
    procedure Factor
