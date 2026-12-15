@@ -8,6 +8,9 @@ package body Ricemath_Combustion_Flame is
 
    function Moles
      (Name : String; Count : Natural; N : Real_Array; Total : out Real)
+      return Status;
+   function Moles
+     (Name : String; Count : Natural; N : Real_Array; Total : out Real)
       return Status is
    begin
       Total := 0.0;
@@ -32,6 +35,7 @@ package body Ricemath_Combustion_Flame is
        then Ok
        else R.Invalid (Name, "must be finite and greater than 0"));
 
+   function Check_T (Name : String; T, Lo, Hi : Real) return Status;
    function Check_T (Name : String; T, Lo, Hi : Real) return Status is
       S : constant Status := Positive_Temperature (Name, T);
    begin
@@ -41,6 +45,8 @@ package body Ricemath_Combustion_Flame is
       return S;
    end Check_T;
 
+   function Search_Range
+     (Species : Thermo_Array; Lo, Hi : out Real) return Status;
    function Search_Range
      (Species : Thermo_Array; Lo, Hi : out Real) return Status
    is
@@ -86,6 +92,12 @@ package body Ricemath_Combustion_Flame is
       Nr, Np        : Real_Array;
       T_Known, Loss : Real;
       Mode          : Natural;
+      Value         : out Real) return Status;
+   function Solve
+     (Sp            : Thermo_Array;
+      Nr, Np        : Real_Array;
+      T_Known, Loss : Real;
+      Mode          : Natural;
       Value         : out Real) return Status
    is
       Total, Lo, Hi, Target : Real;
@@ -93,6 +105,7 @@ package body Ricemath_Combustion_Flame is
         (if Mode = 2 then "t_flame" else "t_reactants");
       function Balance (T : Real; V : out Real; N : Real_Array) return Status
       is (if Mode = 1 then Mixture_U_R (Sp, N, T, V) else H_R (Sp, N, T, V));
+      function Evaluate (T : Real; V : out Real) return Status;
       function Evaluate (T : Real; V : out Real) return Status is
          S : constant Status := Balance (T, V, (if Mode = 2 then Nr else Np));
       begin
@@ -190,28 +203,4 @@ package body Ricemath_Combustion_Flame is
       end if;
       return S3;
    end Explosion_Pressure_Ratio;
-   function CJ_Detonation
-     (Gamma, Q_RT : Real; Value : out Real_Array) return Status
-   is
-      H, Mach, M2, D, P, Rho, T : Real;
-   begin
-      Value := [others => 0.0];
-      if not F.Is_Finite (Gamma) or else Gamma <= 1.0 then
-         return R.Invalid ("gamma", "must be finite and > 1");
-      elsif not F.Is_Finite (Q_RT) or else Q_RT < 0.0 then
-         return R.Invalid ("q_rt", "must be finite and >= 0");
-      end if;
-      H := (Gamma * Gamma - 1.0) * Q_RT / (2.0 * Gamma);
-      Mach := F.Sqrt (1.0 + H) + F.Sqrt (H);
-      M2 := Mach * Mach;
-      D := 1.0 + Gamma * M2;
-      P := D / (Gamma + 1.0);
-      Rho := (Gamma + 1.0) * M2 / D;
-      T := P * D / ((Gamma + 1.0) * M2);
-      Value := [Mach, P, Rho, T];
-      if (for all V of Value => F.Is_Finite (V)) then
-         return Ok;
-      end if;
-      return R.Missing ("the detonation state is not finite");
-   end CJ_Detonation;
 end Ricemath_Combustion_Flame;

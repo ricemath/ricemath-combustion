@@ -52,11 +52,4 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
    function Explosion_Pressure_Ratio
      (Nr : Real_Array; Tr : Real; Np : Real_Array; Tp : Real; Value : out Real)
       return Status;
-   --  Dimensionless [Mach, p2/p1, rho2/rho1, T2/T1], q_rt=q/(R*T1).
-   --  h=(gamma*gamma-1)*q_rt/(2*gamma), Mach=sqrt(1+h)+sqrt(h).
-   --  Invalid_Input: gamma finite >1, then q_rt finite >=0.
-   --  No_Solution: nonfinite state. Value has four elements.
-   function CJ_Detonation
-     (Gamma, Q_RT : Real; Value : out Real_Array) return Status
-   with Pre => Value'Length = 4;
 end Ricemath_Combustion_Flame;
