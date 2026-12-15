@@ -156,6 +156,11 @@ Output:
 
 Method: Gaussian elimination with partial pivoting.
 
+Single-precision twin, same arguments:
+
+    # solve_dense_f32 takes the same arguments as solve_dense.
+    # Use: solve_dense_f32(...)
+
 =head2 equilibrium_work_len
 
 In plain words: Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
@@ -187,6 +192,11 @@ Output:
     10
 
 Method: It computes the size of the matrix and the vectors that the solver uses.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_work_len_f32 takes the same arguments as equilibrium_work_len.
+    # Use: equilibrium_work_len_f32(...)
 
 =head2 equilibrium_tp
 
@@ -247,6 +257,11 @@ Output:
 
 Method: It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
 
+Single-precision twin, same arguments:
+
+    # equilibrium_tp_f32 takes the same arguments as equilibrium_tp.
+    # Use: equilibrium_tp_f32(...)
+
 =head2 mixture_cp_r
 
 In plain words: Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
@@ -295,6 +310,11 @@ Output:
 
 Method: It adds the heat capacity of each species, weighted by its moles.
 
+Single-precision twin, same arguments:
+
+    # mixture_cp_r_f32 takes the same arguments as mixture_cp_r.
+    # Use: mixture_cp_r_f32(...)
+
 =head2 mixture_h_r
 
 In plain words: Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
@@ -342,6 +362,11 @@ Output:
     -750
 
 Method: It adds the enthalpy of each species, weighted by its moles.
+
+Single-precision twin, same arguments:
+
+    # mixture_h_r_f32 takes the same arguments as mixture_h_r.
+    # Use: mixture_h_r_f32(...)
 
 =head2 mixture_s_r
 
@@ -393,6 +418,11 @@ Output:
 
 Method: It adds the entropy of each species, the mixing term and the pressure term.
 
+Single-precision twin, same arguments:
+
+    # mixture_s_r_f32 takes the same arguments as mixture_s_r.
+    # Use: mixture_s_r_f32(...)
+
 =head2 temperature_from_enthalpy
 
 In plain words: Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
@@ -440,6 +470,11 @@ Output:
     1040
 
 Method: It searches the temperature range with a bracketing root search.
+
+Single-precision twin, same arguments:
+
+    # temperature_from_enthalpy_f32 takes the same arguments as temperature_from_enthalpy.
+    # Use: temperature_from_enthalpy_f32(...)
 
 =head2 temperature_from_entropy
 
@@ -490,6 +525,11 @@ Output:
     656.706
 
 Method: It searches the temperature range with a bracketing root search.
+
+Single-precision twin, same arguments:
+
+    # temperature_from_entropy_f32 takes the same arguments as temperature_from_entropy.
+    # Use: temperature_from_entropy_f32(...)
 
 =head2 equilibrium_hp
 
@@ -550,6 +590,11 @@ Output:
 
 Method: It searches the temperature at which the equilibrium mixture holds the given enthalpy.
 
+Single-precision twin, same arguments:
+
+    # equilibrium_hp_f32 takes the same arguments as equilibrium_hp.
+    # Use: equilibrium_hp_f32(...)
+
 =head2 equilibrium_sp
 
 In plain words: Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
@@ -609,6 +654,11 @@ Output:
 
 Method: It searches the temperature at which the equilibrium mixture has the given entropy.
 
+Single-precision twin, same arguments:
+
+    # equilibrium_sp_f32 takes the same arguments as equilibrium_sp.
+    # Use: equilibrium_sp_f32(...)
+
 =head2 mixture_u_r
 
 In plain words: Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
@@ -656,6 +706,11 @@ Output:
     -2250
 
 Method: It takes the enthalpy and subtracts the moles times the temperature.
+
+Single-precision twin, same arguments:
+
+    # mixture_u_r_f32 takes the same arguments as mixture_u_r.
+    # Use: mixture_u_r_f32(...)
 
 =head2 flame_temperature_hp
 
@@ -707,6 +762,11 @@ Output:
 
 Method: It finds the temperature at which the products hold the heat energy of the reactants.
 
+Single-precision twin, same arguments:
+
+    # flame_temperature_hp_f32 takes the same arguments as flame_temperature_hp.
+    # Use: flame_temperature_hp_f32(...)
+
 =head2 flame_temperature_uv
 
 In plain words: Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
@@ -757,6 +817,11 @@ Output:
 
 Method: It finds the temperature at which the products hold the internal energy of the reactants.
 
+Single-precision twin, same arguments:
+
+    # flame_temperature_uv_f32 takes the same arguments as flame_temperature_uv.
+    # Use: flame_temperature_uv_f32(...)
+
 =head2 explosion_pressure_ratio
 
 In plain words: Tells you how many times the pressure rises when a mixture burns in a closed vessel.
@@ -792,6 +857,11 @@ Output:
     3
 
 Method: It uses the ideal gas law for the total moles and the temperatures.
+
+Single-precision twin, same arguments:
+
+    # explosion_pressure_ratio_f32 takes the same arguments as explosion_pressure_ratio.
+    # Use: explosion_pressure_ratio_f32(...)
 
 =head2 flame_temperature_hp_loss
 
@@ -845,6 +915,11 @@ Output:
 
 Method: It finds the temperature at which the products hold the heat of the reactants minus the loss.
 
+Single-precision twin, same arguments:
+
+    # flame_temperature_hp_loss_f32 takes the same arguments as flame_temperature_hp_loss.
+    # Use: flame_temperature_hp_loss_f32(...)
+
 =head2 preheat_temperature_hp
 
 In plain words: Tells you how warm you must heat the reactants to reach a flame temperature that you want.
@@ -895,6 +970,11 @@ Output:
 
 Method: It computes the heat of the products and searches for the reactant temperature with that heat.
 
+Single-precision twin, same arguments:
+
+    # preheat_temperature_hp_f32 takes the same arguments as preheat_temperature_hp.
+    # Use: preheat_temperature_hp_f32(...)
+
 =head2 cj_detonation
 
 In plain words: Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
@@ -927,6 +1007,11 @@ Output:
     3.95606 9.54606 1.63946 5.82268
 
 Method: It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
+
+Single-precision twin, same arguments:
+
+    # cj_detonation_f32 takes the same arguments as cj_detonation.
+    # Use: cj_detonation_f32(...)
 
 =head2 element_totals
 
@@ -964,6 +1049,11 @@ Output:
 
 Method: It multiplies the formula matrix by the moles.
 
+Single-precision twin, same arguments:
+
+    # element_totals_f32 takes the same arguments as element_totals.
+    # Use: element_totals_f32(...)
+
 =head2 stoichiometric_ratio
 
 In plain words: Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
@@ -997,6 +1087,11 @@ Output:
     2
 
 Method: It divides the valence sum of the fuel by the valence sum of the oxidizer.
+
+Single-precision twin, same arguments:
+
+    # stoichiometric_ratio_f32 takes the same arguments as stoichiometric_ratio.
+    # Use: stoichiometric_ratio_f32(...)
 
 =head2 equivalence_ratio
 
@@ -1033,6 +1128,11 @@ Output:
     0.5
 
 Method: It divides the stoichiometric ratio by your ratio.
+
+Single-precision twin, same arguments:
+
+    # equivalence_ratio_f32 takes the same arguments as equivalence_ratio.
+    # Use: equivalence_ratio_f32(...)
 
 =head2 reaction_h_r
 
@@ -1082,6 +1182,11 @@ Output:
 
 Method: It adds the enthalpy of each species, weighted by its coefficient.
 
+Single-precision twin, same arguments:
+
+    # reaction_h_r_f32 takes the same arguments as reaction_h_r.
+    # Use: reaction_h_r_f32(...)
+
 =head2 reaction_ln_kp
 
 In plain words: Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
@@ -1129,6 +1234,11 @@ Output:
     10.2146
 
 Method: It adds the free energy of each species, weighted by its coefficient, and changes the sign.
+
+Single-precision twin, same arguments:
+
+    # reaction_ln_kp_f32 takes the same arguments as reaction_ln_kp.
+    # Use: reaction_ln_kp_f32(...)
 
 =head2 reaction_s_r
 
@@ -1178,6 +1288,11 @@ Output:
 
 Method: It adds the entropy of each species, weighted by its coefficient.
 
+Single-precision twin, same arguments:
+
+    # reaction_s_r_f32 takes the same arguments as reaction_s_r.
+    # Use: reaction_s_r_f32(...)
+
 =head2 reaction_cp_r
 
 In plain words: Tells you how the heat of a reaction changes when the temperature rises.
@@ -1225,6 +1340,11 @@ Output:
     1
 
 Method: It adds the heat capacity of each species, weighted by its coefficient.
+
+Single-precision twin, same arguments:
+
+    # reaction_cp_r_f32 takes the same arguments as reaction_cp_r.
+    # Use: reaction_cp_r_f32(...)
 
 =head2 reaction_ln_kc
 
@@ -1276,6 +1396,11 @@ Output:
 
 Method: It takes the logarithm of the pressure constant and adds a term for the change in moles.
 
+Single-precision twin, same arguments:
+
+    # reaction_ln_kc_f32 takes the same arguments as reaction_ln_kc.
+    # Use: reaction_ln_kc_f32(...)
+
 =head2 arrhenius_rate
 
 In plain words: Tells you how fast a reaction goes at a given temperature.
@@ -1312,6 +1437,11 @@ Output:
 
 Method: It uses the Arrhenius formula in logarithmic form.
 
+Single-precision twin, same arguments:
+
+    # arrhenius_rate_f32 takes the same arguments as arrhenius_rate.
+    # Use: arrhenius_rate_f32(...)
+
 =head2 reverse_rate_constant
 
 In plain words: Tells you how fast a reaction runs backward when you know its forward speed and its balance.
@@ -1343,6 +1473,11 @@ Output:
     13.5335
 
 Method: It divides the forward rate constant by the equilibrium constant.
+
+Single-precision twin, same arguments:
+
+    # reverse_rate_constant_f32 takes the same arguments as reverse_rate_constant.
+    # Use: reverse_rate_constant_f32(...)
 
 =head2 rate_of_progress
 
@@ -1379,6 +1514,11 @@ Output:
     0.5
 
 Method: It uses the law of mass action for the forward and the reverse step.
+
+Single-precision twin, same arguments:
+
+    # rate_of_progress_f32 takes the same arguments as rate_of_progress.
+    # Use: rate_of_progress_f32(...)
 
 =head2 frozen_gamma
 
@@ -1427,6 +1567,11 @@ Output:
     1.31579
 
 Method: It divides the heat capacity by the heat capacity minus the total moles.
+
+Single-precision twin, same arguments:
+
+    # frozen_gamma_f32 takes the same arguments as frozen_gamma.
+    # Use: frozen_gamma_f32(...)
 
 =head2 frozen_sound_speed
 
@@ -1477,6 +1622,11 @@ Output:
     1281.02
 
 Method: It uses gamma, the gas constant, the temperature and the mean molar mass.
+
+Single-precision twin, same arguments:
+
+    # frozen_sound_speed_f32 takes the same arguments as frozen_sound_speed.
+    # Use: frozen_sound_speed_f32(...)
 
 =head2 rocket_frozen
 
@@ -1531,6 +1681,11 @@ Output:
 
 Method: It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
 
+Single-precision twin, same arguments:
+
+    # rocket_frozen_f32 takes the same arguments as rocket_frozen.
+    # Use: rocket_frozen_f32(...)
+
 =head2 characteristic_velocity
 
 In plain words: Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
@@ -1564,6 +1719,11 @@ Output:
     1385.48
 
 Method: It uses the closed-form relation for a gas with constant gamma.
+
+Single-precision twin, same arguments:
+
+    # characteristic_velocity_f32 takes the same arguments as characteristic_velocity.
+    # Use: characteristic_velocity_f32(...)
 
 =head2 thrust_coefficient
 
@@ -1601,6 +1761,11 @@ Output:
 
 Method: It uses the closed-form relation, with a term for the outside pressure.
 
+Single-precision twin, same arguments:
+
+    # thrust_coefficient_f32 takes the same arguments as thrust_coefficient.
+    # Use: thrust_coefficient_f32(...)
+
 =head2 exhaust_velocity
 
 In plain words: Tells you how fast the gas leaves the nozzle.
@@ -1637,6 +1802,11 @@ Output:
 
 Method: It uses the closed-form relation for an ideal, smooth expansion.
 
+Single-precision twin, same arguments:
+
+    # exhaust_velocity_f32 takes the same arguments as exhaust_velocity.
+    # Use: exhaust_velocity_f32(...)
+
 =head2 area_ratio_from_mach
 
 In plain words: Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
@@ -1669,6 +1839,11 @@ Output:
 
 Method: It uses the closed-form area-Mach relation.
 
+Single-precision twin, same arguments:
+
+    # area_ratio_from_mach_f32 takes the same arguments as area_ratio_from_mach.
+    # Use: area_ratio_from_mach_f32(...)
+
 =head2 pressure_ratio_from_mach
 
 In plain words: Tells you how far the pressure drops in a nozzle at a given Mach number.
@@ -1700,6 +1875,11 @@ Output:
     0.127805
 
 Method: It uses the closed-form smooth-flow pressure relation.
+
+Single-precision twin, same arguments:
+
+    # pressure_ratio_from_mach_f32 takes the same arguments as pressure_ratio_from_mach.
+    # Use: pressure_ratio_from_mach_f32(...)
 
 =head2 mach_from_area_ratio
 
@@ -1734,6 +1914,11 @@ Output:
     2
 
 Method: It solves the area-Mach relation for the branch that you choose.
+
+Single-precision twin, same arguments:
+
+    # mach_from_area_ratio_f32 takes the same arguments as mach_from_area_ratio.
+    # Use: mach_from_area_ratio_f32(...)
 
 =head2 normal_shock
 
@@ -1800,6 +1985,11 @@ Output:
 
 Method: It inverts the closed-form shock relation.
 
+Single-precision twin, same arguments:
+
+    # mach_from_shock_pressure_ratio_f32 takes the same arguments as mach_from_shock_pressure_ratio.
+    # Use: mach_from_shock_pressure_ratio_f32(...)
+
 =head2 rocket_shifting
 
 In plain words: Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
@@ -1863,6 +2053,11 @@ Output:
     1809.52 5952.96 5.15848
 
 Method: It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+Single-precision twin, same arguments:
+
+    # rocket_shifting_f32 takes the same arguments as rocket_shifting.
+    # Use: rocket_shifting_f32(...)
 
 =head1 ERRORS
 
