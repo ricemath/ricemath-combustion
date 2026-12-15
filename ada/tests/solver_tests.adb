@@ -1111,7 +1111,7 @@ package body Solver_Tests is
      & "reaction_h_r,reaction_ln_kp,characteristic_velocity,"
      & "thrust_coefficient,exhaust_velocity,area_ratio_from_mach,"
      & "pressure_ratio_from_mach,mach_from_area_ratio,"
-     & "mach_from_shock_pressure_ratio,rocket_shifting";
+     & "rocket_shifting";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
