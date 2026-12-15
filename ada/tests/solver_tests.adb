@@ -475,59 +475,35 @@ package body Solver_Tests is
          X2   : aliased Species_Data := Load ("X2");
          Y2   : aliased Species_Data := Load ("Y2");
          X2Y  : aliased Species_Data := Load ("X2Y");
-         Sp   : aliased constant Thermo_Array :=
+         Sp   : constant Thermo_Array :=
            [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
          R    : constant Real_Array := [2.0, 1.0, 0.0];
          P    : constant Real_Array := [0.0, 0.0, 2.0];
          None : constant Real_Array (1 .. 0) := [];
          Nan  : constant Real := F.Nan;
          V    : Real;
-         procedure Bad (S : Status; Kind : Status_Kind; Name : String);
-         procedure Bad (S : Status; Kind : Status_Kind; Name : String) is
+         function Loss
+           (N : Real_Array; T : Real; P : Real_Array; L : Real) return Status
+         is (FL.Flame_Temperature_HP_Loss (Sp, N, T, P, L, V));
+         function Pre (N, P : Real_Array; T : Real) return Status
+         is (FL.Preheat_Temperature_HP (Sp, N, P, T, V));
+         procedure Bad
+           (S : Status; Name : String; Kind : Status_Kind := Invalid_Input);
+         procedure Bad
+           (S : Status; Name : String; Kind : Status_Kind := Invalid_Input) is
          begin
             Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
          end Bad;
       begin
-         Bad
-           (FL.Flame_Temperature_HP_Loss (Sp, None, Nan, None, Nan, V),
-            Invalid_Input,
-            "reactants");
-         Bad
-           (FL.Flame_Temperature_HP_Loss (Sp, R, Nan, None, Nan, V),
-            Invalid_Input,
-            "t_reactants");
-         Bad
-           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, None, Nan, V),
-            Invalid_Input,
-            "products");
-         Bad
-           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, Nan, V),
-            Invalid_Input,
-            "heat_loss_r");
-         Bad
-           (FL.Flame_Temperature_HP (Sp, R, 100.0, P, V),
-            Out_Of_Range,
-            "t_reactants");
-         Bad
-           (FL.Preheat_Temperature_HP (Sp, None, None, Nan, V),
-            Invalid_Input,
-            "reactants");
-         Bad
-           (FL.Preheat_Temperature_HP (Sp, R, None, Nan, V),
-            Invalid_Input,
-            "products");
-         Bad
-           (FL.Preheat_Temperature_HP (Sp, R, P, Nan, V),
-            Invalid_Input,
-            "t_flame");
-         Bad
-           (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V),
-            Invalid_Input,
-            "t_reactants");
-         Bad
-           (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
-            Invalid_Input,
-            "products");
+         Bad (Loss (None, Nan, None, Nan), "reactants");
+         Bad (Loss (R, Nan, None, Nan), "t_reactants");
+         Bad (Loss (R, 300.0, None, Nan), "products");
+         Bad (Loss (R, 300.0, P, Nan), "heat_loss_r");
+         Bad (Pre (None, None, Nan), "reactants");
+         Bad (Pre (R, None, Nan), "products");
+         Bad (Pre (R, P, Nan), "t_flame");
+         Bad (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V), "t_reactants");
+         Bad (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V), "products");
          for Mode in 0 .. 1 loop
             declare
                function Solve
@@ -536,8 +512,9 @@ package body Solver_Tests is
                    then FL.Flame_Temperature_HP (Sp, N, T, P, V)
                    else FL.Flame_Temperature_UV (Sp, N, T, P, V));
             begin
-               Bad (Solve (None, Nan, None), Invalid_Input, "reactants");
-               Bad (Solve (R, 300.0, None), Invalid_Input, "products");
+               Bad (Solve (None, Nan, None), "reactants");
+               Bad (Solve (R, 100.0, None), "t_reactants", Out_Of_Range);
+               Bad (Solve (R, 300.0, None), "products");
                Assert (Solve (P, 300.0, R).Kind = No_Solution, "no bracket");
                for T of Real_Array'[200.0, 6000.0] loop
                   Assert
