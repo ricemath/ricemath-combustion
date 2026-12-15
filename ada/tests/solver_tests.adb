@@ -405,25 +405,24 @@ package body Solver_Tests is
               N,
               Work);
       end TP_Row;
+      function CJ_Row (Row : Fields) return Observation;
+      function CJ_Row (Row : Fields) return Observation is
+         State : Real_Array (0 .. 3);
+         S     : constant Status :=
+           FL.CJ_Detonation (Num (Row, "gamma"), Num (Row, "q_rt"), State);
+         I     : constant Integer :=
+           Split ("m,p,rho,t", ',').Find_Index (Field (Table, Row, "index"))
+           - 1;
+      begin
+         return Observe (S, (if S.Kind = Success then State (I) else 0.0));
+      end CJ_Row;
       function Flame_Row (Row : Fields) return Observation;
       function Flame_Row (Row : Fields) return Observation is
          Fn : constant String := Field (Table, Row, "function");
          V  : Real := 0.0;
       begin
          if Fn = "cj_detonation" then
-            declare
-               State : Real_Array (0 .. 3);
-               S     : constant Status :=
-                 FL.CJ_Detonation
-                   (Num (Row, "gamma"), Num (Row, "q_rt"), State);
-               I     : constant Integer :=
-                 Split ("m,p,rho,t", ',').Find_Index
-                   (Field (Table, Row, "index"))
-                 - 1;
-            begin
-               return
-                 Observe (S, (if S.Kind = Success then State (I) else 0.0));
-            end;
+            return CJ_Row (Row);
          elsif Fn = "explosion_pressure_ratio" then
             declare
                S : constant Status :=
@@ -494,16 +493,16 @@ package body Solver_Tests is
       end Flame_Row;
       procedure Flame_Boundaries;
       procedure Flame_Boundaries is
-         X2     : aliased Species_Data := Load ("X2");
-         Y2     : aliased Species_Data := Load ("Y2");
-         X2Y    : aliased Species_Data := Load ("X2Y");
-         Sp     : aliased constant Thermo_Array :=
+         X2   : aliased Species_Data := Load ("X2");
+         Y2   : aliased Species_Data := Load ("Y2");
+         X2Y  : aliased Species_Data := Load ("X2Y");
+         Sp   : aliased constant Thermo_Array :=
            [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
-         R      : constant Real_Array := [2.0, 1.0, 0.0];
-         P      : constant Real_Array := [0.0, 0.0, 2.0];
-         None   : constant Real_Array (1 .. 0) := [];
-         Nan    : constant Real := F.Nan;
-         V, Hot : Real;
+         R    : constant Real_Array := [2.0, 1.0, 0.0];
+         P    : constant Real_Array := [0.0, 0.0, 2.0];
+         None : constant Real_Array (1 .. 0) := [];
+         Nan  : constant Real := F.Nan;
+         V    : Real;
          procedure Bad (S : Status; Kind : Status_Kind; Name : String);
          procedure Bad (S : Status; Kind : Status_Kind; Name : String) is
          begin
