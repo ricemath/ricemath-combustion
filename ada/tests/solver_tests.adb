@@ -821,7 +821,8 @@ package body Solver_Tests is
      & "temperature_from_enthalpy,temperature_from_entropy,mixture_u_r,"
      & "flame_temperature_hp,flame_temperature_uv,explosion_pressure_ratio,"
      & "element_totals,stoichiometric_ratio,equivalence_ratio,"
-     & "reaction_h_r,reaction_ln_kp,frozen_gamma,frozen_sound_speed,rocket_frozen";
+     & "reaction_h_r,reaction_ln_kp,frozen_gamma,frozen_sound_speed,"
+     & "rocket_frozen";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
