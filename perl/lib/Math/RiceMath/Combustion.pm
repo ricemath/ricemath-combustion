@@ -129,17 +129,17 @@ Inputs:
 
 =over 4
 
-=item C<n>
+=item *
 
-integer; none; The size of the system.; 1 or more.
+C<n>: integer; none; The size of the system.; 1 or more.
 
-=item C<a>
+=item *
 
-array reference of numbers; none; The matrix, row by row. The function changes it.; C<n*n> finite numbers.
+C<a>: array reference of numbers; none; The matrix, row by row. The function changes it.; C<n*n> finite numbers.
 
-=item C<b>
+=item *
 
-array reference of numbers; none; The right side. It holds the answer after the call.; C<n> finite numbers.
+C<b>: array reference of numbers; none; The right side. It holds the answer after the call.; C<n> finite numbers.
 
 =back
 
@@ -175,13 +175,13 @@ Inputs:
 
 =over 4
 
-=item C<elements>
+=item *
 
-integer; none; The number of elements.; 0 or more.
+C<elements>: integer; none; The number of elements.; 0 or more.
 
-=item C<species>
+=item *
 
-integer; none; The number of species.; 0 or more.
+C<species>: integer; none; The number of species.; 0 or more.
 
 =back
 
@@ -214,29 +214,29 @@ Inputs:
 
 =over 4
 
-=item C<system>
+=item *
 
-hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0.
+C<t>: number; K; The temperature.; Finite and above 0.
 
-=item C<p_ratio>
+=item *
 
-number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
-=item C<options>
+=item *
 
-hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
 
-=item C<work>
+=item *
 
-array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
 =back
 
@@ -288,17 +288,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -345,17 +345,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -402,21 +402,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=item C<p_ratio>
+=item *
 
-number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
 =back
 
@@ -463,17 +463,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<h_r>
+=item *
 
-number; mol K; The enthalpy divided by R.; Finite.
+C<h_r>: number; mol K; The enthalpy divided by R.; Finite.
 
 =back
 
@@ -520,21 +520,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<s_r>
+=item *
 
-number; mol; The entropy divided by R.; Finite.
+C<s_r>: number; mol; The entropy divided by R.; Finite.
 
-=item C<p_ratio>
+=item *
 
-number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
 =back
 
@@ -581,29 +581,29 @@ Inputs:
 
 =over 4
 
-=item C<system>
+=item *
 
-hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
 
-=item C<h_r>
+=item *
 
-number; mol K; The enthalpy divided by R.; Finite.
+C<h_r>: number; mol K; The enthalpy divided by R.; Finite.
 
-=item C<p_ratio>
+=item *
 
-number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
-=item C<options>
+=item *
 
-hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
 
-=item C<work>
+=item *
 
-array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
 =back
 
@@ -655,29 +655,29 @@ Inputs:
 
 =over 4
 
-=item C<system>
+=item *
 
-hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
 
-=item C<s_r>
+=item *
 
-number; mol; The entropy divided by R.; Finite.
+C<s_r>: number; mol; The entropy divided by R.; Finite.
 
-=item C<p_ratio>
+=item *
 
-number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
 
-=item C<options>
+=item *
 
-hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
 
-=item C<work>
+=item *
 
-array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
 =back
 
@@ -729,17 +729,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -786,21 +786,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<reactants>
+=item *
 
-array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
+C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item C<t_reactants>
+=item *
 
-number; K; The reactant temperature.; Above 0; inside the species range.
+C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
 
-=item C<products>
+=item *
 
-array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
+C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
 =back
 
@@ -847,21 +847,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<reactants>
+=item *
 
-array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
+C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item C<t_reactants>
+=item *
 
-number; K; The reactant temperature.; Above 0; inside the species range.
+C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
 
-=item C<products>
+=item *
 
-array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
+C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
 =back
 
@@ -908,21 +908,21 @@ Inputs:
 
 =over 4
 
-=item C<reactants>
+=item *
 
-array reference of numbers; mol; The moles of the reactants.; 0 or more.
+C<reactants>: array reference of numbers; mol; The moles of the reactants.; 0 or more.
 
-=item C<t_reactants>
+=item *
 
-number; K; The reactant temperature.; Above 0; inside the species range.
+C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
 
-=item C<products>
+=item *
 
-array reference of numbers; mol; The moles of the products.; 0 or more.
+C<products>: array reference of numbers; mol; The moles of the products.; 0 or more.
 
-=item C<t_products>
+=item *
 
-number; K; The product temperature.; Above 0.
+C<t_products>: number; K; The product temperature.; Above 0.
 
 =back
 
@@ -955,25 +955,25 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<reactants>
+=item *
 
-array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
+C<reactants>: array reference of numbers; mol; The moles of each species in the reactants.; Same length as C<thermo>.
 
-=item C<t_reactants>
+=item *
 
-number; K; The reactant temperature.; Above 0; inside the species range.
+C<t_reactants>: number; K; The reactant temperature.; Above 0; inside the species range.
 
-=item C<products>
+=item *
 
-array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
+C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
-=item C<heat_loss_r>
+=item *
 
-number; mol K; The heat lost, divided by R.; Finite.
+C<heat_loss_r>: number; mol K; The heat lost, divided by R.; Finite.
 
 =back
 
@@ -1020,21 +1020,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<reactants>
+=item *
 
-array reference of numbers; mol; The moles of the reactants.; Same length as C<thermo>.
+C<reactants>: array reference of numbers; mol; The moles of the reactants.; Same length as C<thermo>.
 
-=item C<products>
+=item *
 
-array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
+C<products>: array reference of numbers; mol; The moles of each species in the products.; Same length as C<thermo>.
 
-=item C<t_flame>
+=item *
 
-number; K; The flame temperature.; Above 0; inside the species range.
+C<t_flame>: number; K; The flame temperature.; Above 0; inside the species range.
 
 =back
 
@@ -1081,13 +1081,13 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<q_rt>
+=item *
 
-number; none; The heat released divided by R and the start temperature.; Finite and above 0.
+C<q_rt>: number; none; The heat released divided by R and the start temperature.; Finite and above 0.
 
 =back
 
@@ -1121,17 +1121,17 @@ Inputs:
 
 =over 4
 
-=item C<formula>
+=item *
 
-array reference of numbers; atoms; The number of atoms of each element in each species, row by row for each element.; Finite, 0 or more.
+C<formula>: array reference of numbers; atoms; The number of atoms of each element in each species, row by row for each element.; Finite, 0 or more.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; Same length as the species.
+C<n>: array reference of numbers; mol; The moles of each species.; Same length as the species.
 
-=item C<b>
+=item *
 
-array reference of numbers; mol; The element totals. The function writes them.; One for each element.
+C<b>: array reference of numbers; mol; The element totals. The function writes them.; One for each element.
 
 =back
 
@@ -1166,17 +1166,17 @@ Inputs:
 
 =over 4
 
-=item C<valence>
+=item *
 
-array reference of numbers; none; The valence of each element.; One value for each element.
+C<valence>: array reference of numbers; none; The valence of each element.; One value for each element.
 
-=item C<fuel>
+=item *
 
-array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
+C<fuel>: array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
 
-=item C<oxidizer>
+=item *
 
-array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
+C<oxidizer>: array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
 
 =back
 
@@ -1209,21 +1209,21 @@ Inputs:
 
 =over 4
 
-=item C<valence>
+=item *
 
-array reference of numbers; none; The valence of each element.; One value for each element.
+C<valence>: array reference of numbers; none; The valence of each element.; One value for each element.
 
-=item C<fuel>
+=item *
 
-array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
+C<fuel>: array reference of numbers; mol; The moles of each element in the fuel.; Same length as C<valence>.
 
-=item C<oxidizer>
+=item *
 
-array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
+C<oxidizer>: array reference of numbers; mol; The moles of each element in the oxidizer.; Same length as C<valence>.
 
-=item C<ratio>
+=item *
 
-number; none; The fuel to oxidizer ratio.; Above 0.
+C<ratio>: number; none; The fuel to oxidizer ratio.; Above 0.
 
 =back
 
@@ -1256,17 +1256,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1313,17 +1313,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1370,17 +1370,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1427,17 +1427,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1484,21 +1484,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species (products above 0, reactants below 0).; Same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
-=item C<p_ref>
+=item *
 
-number; none; The reference pressure.; Above 0.
+C<p_ref>: number; none; The reference pressure.; Above 0.
 
 =back
 
@@ -1545,21 +1545,21 @@ Inputs:
 
 =over 4
 
-=item C<a>
+=item *
 
-number; depends on the rate; The pre-exponential factor.; Finite and 0 or more.
+C<a>: number; depends on the rate; The pre-exponential factor.; Finite and 0 or more.
 
-=item C<b>
+=item *
 
-number; none; The temperature exponent.; Finite.
+C<b>: number; none; The temperature exponent.; Finite.
 
-=item C<ea_r>
+=item *
 
-number; K; The activation energy divided by R.; Finite.
+C<ea_r>: number; K; The activation energy divided by R.; Finite.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1592,13 +1592,13 @@ Inputs:
 
 =over 4
 
-=item C<kf>
+=item *
 
-number; depends on the reaction; The forward rate constant.; Finite and above 0.
+C<kf>: number; depends on the reaction; The forward rate constant.; Finite and above 0.
 
-=item C<ln_kc>
+=item *
 
-number; none; The natural logarithm of Kc.; Finite.
+C<ln_kc>: number; none; The natural logarithm of Kc.; Finite.
 
 =back
 
@@ -1631,21 +1631,21 @@ Inputs:
 
 =over 4
 
-=item C<kf>
+=item *
 
-number; depends on the reaction; The forward rate constant.; Finite and 0 or more.
+C<kf>: number; depends on the reaction; The forward rate constant.; Finite and 0 or more.
 
-=item C<kr>
+=item *
 
-number; none; See the call.; Finite.
+C<kr>: number; none; See the call.; Finite.
 
-=item C<conc>
+=item *
 
-array reference of numbers; mol/m3; The concentration of each species.; 0 or more.
+C<conc>: array reference of numbers; mol/m3; The concentration of each species.; 0 or more.
 
-=item C<nu>
+=item *
 
-array reference of numbers; none; The signed coefficient of each species.; Same length as C<conc>.
+C<nu>: array reference of numbers; none; The signed coefficient of each species.; Same length as C<conc>.
 
 =back
 
@@ -1678,17 +1678,17 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1735,21 +1735,21 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
+C<n>: array reference of numbers; mol; The moles of each species.; 0 or more; the total is above 0; same length as C<thermo>.
 
-=item C<molar_mass>
+=item *
 
-array reference of numbers; kg/mol; The molar mass of each species.; Above 0.
+C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0.
 
-=item C<t>
+=item *
 
-number; K; The temperature.; Finite and above 0; inside the range of each species.
+C<t>: number; K; The temperature.; Finite and above 0; inside the range of each species.
 
 =back
 
@@ -1796,25 +1796,25 @@ Inputs:
 
 =over 4
 
-=item C<thermo>
+=item *
 
-array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
+C<thermo>: array reference of species hash references; none; The species data, one value for each species.; Not empty. Each value must hold the temperature.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The moles in the chamber.; 0 or more; the total is above 0.
+C<n>: array reference of numbers; mol; The moles in the chamber.; 0 or more; the total is above 0.
 
-=item C<molar_mass>
+=item *
 
-array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
+C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
 
-=item C<t_c>
+=item *
 
-number; K; The chamber temperature.; Above 0; inside the species range.
+C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
 
-=item C<pc_pe>
+=item *
 
-number; none; The chamber pressure divided by the exit pressure.; Above 1.
+C<pc_pe>: number; none; The chamber pressure divided by the exit pressure.; Above 1.
 
 =back
 
@@ -1862,17 +1862,17 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<r_specific>
+=item *
 
-number; J/(kg K); The specific gas constant.; Above 0.
+C<r_specific>: number; J/(kg K); The specific gas constant.; Above 0.
 
-=item C<t_c>
+=item *
 
-number; K; The chamber temperature.; Above 0; inside the species range.
+C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
 
 =back
 
@@ -1905,21 +1905,21 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<pe_pc>
+=item *
 
-number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
+C<pe_pc>: number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
 
-=item C<ambient_pc>
+=item *
 
-number; none; The ambient pressure divided by the chamber pressure.; 0 or more.
+C<ambient_pc>: number; none; The ambient pressure divided by the chamber pressure.; 0 or more.
 
-=item C<area_ratio>
+=item *
 
-number; none; The exit area divided by the throat area.; 1 or more.
+C<area_ratio>: number; none; The exit area divided by the throat area.; 1 or more.
 
 =back
 
@@ -1952,21 +1952,21 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<r_specific>
+=item *
 
-number; J/(kg K); The specific gas constant.; Above 0.
+C<r_specific>: number; J/(kg K); The specific gas constant.; Above 0.
 
-=item C<t_c>
+=item *
 
-number; K; The chamber temperature.; Above 0; inside the species range.
+C<t_c>: number; K; The chamber temperature.; Above 0; inside the species range.
 
-=item C<pe_pc>
+=item *
 
-number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
+C<pe_pc>: number; none; The exit pressure divided by the chamber pressure.; Above 0 and below 1.
 
 =back
 
@@ -1999,13 +1999,13 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<mach>
+=item *
 
-number; none; The Mach number.; Above 0.
+C<mach>: number; none; The Mach number.; Above 0.
 
 =back
 
@@ -2038,13 +2038,13 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<mach>
+=item *
 
-number; none; The Mach number.; Above 0.
+C<mach>: number; none; The Mach number.; Above 0.
 
 =back
 
@@ -2077,17 +2077,17 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<area_ratio>
+=item *
 
-number; none; The exit area divided by the throat area.; 1 or more.
+C<area_ratio>: number; none; The exit area divided by the throat area.; 1 or more.
 
-=item C<supersonic>
+=item *
 
-integer, 0 or 1; none; C<true> for the supersonic answer, C<false> for the subsonic one.; none
+C<supersonic>: integer, 0 or 1; none; C<true> for the supersonic answer, C<false> for the subsonic one.; none
 
 =back
 
@@ -2120,13 +2120,13 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<mach>
+=item *
 
-number; none; The Mach number.; Above 0.
+C<mach>: number; none; The Mach number.; Above 0.
 
 =back
 
@@ -2160,13 +2160,13 @@ Inputs:
 
 =over 4
 
-=item C<gamma>
+=item *
 
-number; none; The heat capacity ratio.; Finite and above 1.
+C<gamma>: number; none; The heat capacity ratio.; Finite and above 1.
 
-=item C<p2_p1>
+=item *
 
-number; none; See the call.; Finite.
+C<p2_p1>: number; none; See the call.; Finite.
 
 =back
 
@@ -2199,37 +2199,37 @@ Inputs:
 
 =over 4
 
-=item C<system>
+=item *
 
-hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
 
-=item C<molar_mass>
+=item *
 
-array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
+C<molar_mass>: array reference of numbers; kg/mol; The molar mass of each species.; Above 0; same length as C<n>.
 
-=item C<h_r>
+=item *
 
-number; mol K; The reactant enthalpy divided by R.; Finite.
+C<h_r>: number; mol K; The reactant enthalpy divided by R.; Finite.
 
-=item C<pc_ratio>
+=item *
 
-number; none; The chamber pressure divided by the data pressure.; Above 0.
+C<pc_ratio>: number; none; The chamber pressure divided by the data pressure.; Above 0.
 
-=item C<pc_pe>
+=item *
 
-number; none; The chamber pressure divided by the exit pressure.; Above 1.
+C<pc_pe>: number; none; The chamber pressure divided by the exit pressure.; Above 1.
 
-=item C<options>
+=item *
 
-hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
 
-=item C<n>
+=item *
 
-array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
 
-=item C<work>
+=item *
 
-array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>.
 
 =back
 
