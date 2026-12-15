@@ -13,46 +13,6 @@ package body Ricemath_Combustion_Equilibrium_HS is
      Ricemath_Combustion_Equilibrium_TP (Real, Data, T_Range, G_RT);
    function Add (A, B : Iteration_Count) return Iteration_Count
    is (if A > Iteration_Count'Last - B then Iteration_Count'Last else A + B);
-   function Check
-     (S         : Data.System;
-      Target, P : Real;
-      O         : Options;
-      N, W      : Real_Array;
-      Entropy   : Boolean;
-      Lo, Hi    : out Real) return Status
-   is
-      A, B : Real;
-   begin
-      Lo := -Real'Last;
-      Hi := Real'Last;
-      if not F.Is_Finite (Target) then
-         return
-           R.Invalid ((if Entropy then "s_r" else "h_r"), "must be finite");
-      elsif not F.Is_Finite (P) or else P <= 0.0 then
-         return R.Invalid ("p_ratio", "must be finite and greater than 0");
-      elsif not F.Is_Finite (O.Tol) or else O.Tol <= 0.0 or else O.Tol >= 1.0
-      then
-         return
-           R.Invalid ("tol", "must be finite, greater than 0 and less than 1");
-      elsif O.Max_Iter = 0 then
-         return R.Invalid ("max_iter", "must be at least 1");
-      elsif N'Length /= S.Species'Length then
-         return R.Invalid ("n", "must have one value for each species");
-      elsif W'Length < E.Equilibrium_Work_Len (S.B'Length, S.Species'Length)
-      then
-         return R.Invalid ("work", "shorter than equilibrium_work_len");
-      end if;
-      for Sp of S.Species.all loop
-         T_Range (Sp.all, A, B);
-         Lo := Real'Max (Lo, A);
-         Hi := Real'Min (Hi, B);
-      end loop;
-      if S.Species'Length = 0 or else not (Lo < Hi) then
-         return
-           R.Missing ("the temperature ranges of the species do not overlap");
-      end if;
-      return (Success, 0, 0, "", "");
-   end Check;
    procedure Recover (Elements : Natural; N : out Real_Array; W : Real_Array)
    is
       Offset : constant Natural := (Elements + 1) * (Elements + 2);
@@ -130,7 +90,9 @@ package body Ricemath_Combustion_Equilibrium_HS is
    is
       Lo, Hi, T         : Real;
       Error             : constant Status :=
-        Check (S, Target, P, O, N, W, Entropy, Lo, Hi);
+        (if not F.Is_Finite (Target)
+         then R.Invalid ((if Entropy then "s_r" else "h_r"), "must be finite")
+         else E.Check_Inputs (S, P, O, N, W));
       Internal, Relaxed : Options;
       Iterations        : Iteration_Count := 0;
       Last_T            : Real := 0.0;
@@ -160,6 +122,14 @@ package body Ricemath_Combustion_Equilibrium_HS is
       if Error.Kind /= Success then
          return Error;
       end if;
+      declare
+         Range_Error : constant Status :=
+           E.Search_Range (S.Species.all, Lo, Hi);
+      begin
+         if Range_Error.Kind /= Success then
+            return Range_Error;
+         end if;
+      end;
       Internal :=
         (Real'Max (O.Tol, 64.0 * F.Epsilon), Add (O.Max_Iter, O.Max_Iter));
       Relaxed :=

@@ -1,9 +1,12 @@
 with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Roots;
+with Ricemath_Combustion_Equilibrium_TP;
 
 package body Ricemath_Combustion_Mixture is
    package F is new Ricemath_Combustion_Floats (Real);
    package R is new Ricemath_Combustion_Roots (Real);
+   package E is new
+     Ricemath_Combustion_Equilibrium_TP (Real, Data, T_Range, H_RT);
    function Moles
      (Count : Natural; N : Real_Array; Total : out Real) return Status is
    begin
@@ -86,11 +89,9 @@ package body Ricemath_Combustion_Mixture is
       Entropy   : Boolean;
       Value     : out Real) return Status
    is
-      Total : Real;
-      Error : constant Status := Moles (Thermo'Length, N, Total);
-      Lo    : Real := -Real'Last;
-      Hi    : Real := Real'Last;
-      A, B  : Real;
+      Total  : Real;
+      Error  : constant Status := Moles (Thermo'Length, N, Total);
+      Lo, Hi : Real;
       function Evaluate (T : Real; V : out Real) return Status is
          S : constant Status :=
            (if Entropy
@@ -110,15 +111,13 @@ package body Ricemath_Combustion_Mixture is
       elsif Entropy and then (not F.Is_Finite (P) or else P <= 0.0) then
          return R.Invalid ("p_ratio", "must be finite and greater than 0");
       end if;
-      for Sp of Thermo loop
-         T_Range (Sp.all, A, B);
-         Lo := Real'Max (Lo, A);
-         Hi := Real'Min (Hi, B);
-      end loop;
-      if Thermo'Length = 0 or else not (Lo < Hi) then
-         return
-           R.Missing ("the temperature ranges of the species do not overlap");
-      end if;
+      declare
+         Range_Error : constant Status := E.Search_Range (Thermo, Lo, Hi);
+      begin
+         if Range_Error.Kind /= Success then
+            return Range_Error;
+         end if;
+      end;
       return R.Root (Evaluate'Access, Lo, Hi, Value);
    end Inverse;
    function Temperature_From_Enthalpy

@@ -14,34 +14,33 @@ package body Ricemath_Combustion_Equilibrium_TP is
    is ((Elements + 1) * (Elements + 2) + 2 * Species);
    function Invalid (Name, Reason : String) return Status
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
-   function Check
-     (S : Data.System; T, P : Real; O : Options; N, W : Real_Array)
-      return Status;
-   function Check
-     (S : Data.System; T, P : Real; O : Options; N, W : Real_Array)
-      return Status
+   function Search_Range
+     (Species : Thermo_Array; Lo, Hi : out Real) return Status
    is
-      Lo   : Real := -Real'Last;
-      Hi   : Real := Real'Last;
       A, B : Real;
    begin
-      for Sp of S.Species.all loop
+      Lo := -Real'Last;
+      Hi := Real'Last;
+      for Sp of Species loop
          T_Range (Sp.all, A, B);
          Lo := Real'Max (Lo, A);
          Hi := Real'Min (Hi, B);
       end loop;
-      if S.Species'Length = 0 or else not (Lo < Hi) then
+      if Species'Length = 0 or else not (Lo < Hi) then
          declare
             Reason : constant String :=
               "the temperature ranges of the species do not overlap";
          begin
             return (No_Solution, 0, Reason'Length, "", Reason);
          end;
-      elsif not F.Is_Finite (T) or else T <= 0.0 then
-         return Invalid ("t", "must be finite and greater than 0");
-      elsif T < Lo or else T > Hi then
-         return (Out_Of_Range, 1, 0, "t", "");
-      elsif not F.Is_Finite (P) or else P <= 0.0 then
+      end if;
+      return (Success, 0, 0, "", "");
+   end Search_Range;
+   function Check_Inputs
+     (S : Data.System; P : Real; O : Options; N, W : Real_Array) return Status
+   is
+   begin
+      if not F.Is_Finite (P) or else P <= 0.0 then
          return Invalid ("p_ratio", "must be finite and greater than 0");
       elsif not F.Is_Finite (O.Tol) or else O.Tol <= 0.0 or else O.Tol >= 1.0
       then
@@ -55,6 +54,22 @@ package body Ricemath_Combustion_Equilibrium_TP is
          return Invalid ("work", "shorter than equilibrium_work_len");
       end if;
       return (Success, 0, 0, "", "");
+   end Check_Inputs;
+   function Check
+     (S : Data.System; T, P : Real; O : Options; N, W : Real_Array)
+      return Status
+   is
+      Lo, Hi : Real;
+      Error  : constant Status := Search_Range (S.Species.all, Lo, Hi);
+   begin
+      if Error.Kind /= Success then
+         return Error;
+      elsif not F.Is_Finite (T) or else T <= 0.0 then
+         return Invalid ("t", "must be finite and greater than 0");
+      elsif T < Lo or else T > Hi then
+         return (Out_Of_Range, 1, 0, "t", "");
+      end if;
+      return Check_Inputs (S, P, O, N, W);
    end Check;
    function Init (N : Real_Array; Logs : out Real_Array) return Real;
    function Init (N : Real_Array; Logs : out Real_Array) return Real is
