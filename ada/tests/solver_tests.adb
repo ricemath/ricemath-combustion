@@ -410,7 +410,18 @@ package body Solver_Tests is
          Fn : constant String := Field (Table, Row, "function");
          V  : Real := 0.0;
       begin
-         if Fn = "explosion_pressure_ratio" then
+         if Fn = "cj_detonation" then
+            declare
+               State : Real_Array (0 .. 3);
+               S : constant Status :=
+                 FL.CJ_Detonation (Num (Row, "gamma"), Num (Row, "q_rt"), State);
+               I : constant Natural :=
+                 Split ("m,p,rho,t", ',').Find_Index
+                   (Field (Table, Row, "index")) - 1;
+            begin
+               return Observe (S, State (I));
+            end;
+         elsif Fn = "explosion_pressure_ratio" then
             declare
                S : constant Status :=
                  FL.Explosion_Pressure_Ratio
@@ -505,7 +516,7 @@ package body Solver_Tests is
            (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
             = No_Solution,
             "loss beyond range");
-         for T in [200.0, 6000.0] loop
+         for T of Real_Array'[200.0, 6000.0] loop
             Assert
               (FL.Preheat_Temperature_HP (Sp, R, R, T, V).Kind = Success
                and then V = T,
@@ -555,10 +566,10 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
-         end if;
          elsif Fn in "mixture_u_r" | "flame_temperature_hp"
            | "flame_temperature_uv" | "flame_temperature_hp_loss"
            | "preheat_temperature_hp" | "explosion_pressure_ratio"
+           | "cj_detonation"
          then
             return Flame_Row (Row);
          end if;
