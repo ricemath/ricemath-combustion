@@ -31,7 +31,10 @@ ${block.replace('"$ADA_BUILD_ROOT/bin/run_tests"', ":")}
 test("Given no gprbuild, when Ada steps run, then all five steps skip", () => {
   const result = run("gprbuild");
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split("\n"), Array(5).fill("SKIPPED: gprbuild"));
+  assert.deepEqual(
+    result.stdout.trim().split("\n"),
+    Array(5).fill("SKIPPED: gprbuild"),
+  );
 });
 
 for (const tool of ["gnatformat", "gnatcheck", "gnatprove", "AUnit"]) {
@@ -55,20 +58,26 @@ test("Given all tools, when Ada steps run, then no step skips", () => {
 });
 
 function snapshot(folder) {
-  return readdirSync(folder).sort().flatMap((name) => {
-    const path = `${folder}/${name}`;
-    return statSync(path).isDirectory()
-      ? snapshot(path)
-      : [[path, readFileSync(path).toString("base64")]];
-  });
+  return readdirSync(folder)
+    .sort()
+    .flatMap((name) => {
+      const path = `${folder}/${name}`;
+      return statSync(path).isDirectory()
+        ? snapshot(path)
+        : [[path, readFileSync(path).toString("base64")]];
+    });
 }
 
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
-  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`], {
-    encoding: "utf8",
-    timeout: 55000,
-  });
+  const result = spawnSync(
+    "/bin/bash",
+    ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+    {
+      encoding: "utf8",
+      timeout: 55000,
+    },
+  );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
 });

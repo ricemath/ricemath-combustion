@@ -577,7 +577,7 @@ step "Ada: gnatcheck"
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: gprbuild\n'
 elif command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_combustion.gpr -U -rules -from=ada/gnatcheck.rules
+  nice -n 10 gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 else
   printf 'SKIPPED: gnatcheck\n'
 fi
