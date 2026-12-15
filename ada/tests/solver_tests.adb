@@ -1,4 +1,5 @@
 with Ricemath_Combustion_Mixture;
+with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Equilibrium_HS;
 with AUnit.Assertions;
 with Fixture_Support;
@@ -15,6 +16,7 @@ package body Solver_Tests is
    generic
       type Real is digits <>;
       File_Name : String;
+      Names     : String;
    package Checks is
       procedure Run;
    end Checks;
@@ -82,6 +84,8 @@ package body Solver_Tests is
       is (Property (S, T, V, 2));
       package M is new
         Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
+      package FL is new
+        Ricemath_Combustion_Flame (Real, D, Bounds, M.Mixture_H_R);
       package HS is new
         Ricemath_Combustion_Equilibrium_HS
           (Real,
@@ -401,6 +405,126 @@ package body Solver_Tests is
               N,
               Work);
       end TP_Row;
+      function Flame_Row (Row : Fields) return Observation;
+      function Flame_Row (Row : Fields) return Observation is
+         Fn : constant String := Field (Table, Row, "function");
+         V  : Real := 0.0;
+      begin
+         if Fn = "explosion_pressure_ratio" then
+            declare
+               S : constant Status :=
+                 FL.Explosion_Pressure_Ratio
+                   (List (Input (Row, "reactants")),
+                    Num (Row, "t_reactants"),
+                    List (Input (Row, "products")),
+                    Num (Row, "t_products"),
+                    V);
+            begin
+               return Observe (S, V);
+            end;
+         end if;
+         declare
+            Sn      : constant Fields := Split (Input (Row, "species"), ',');
+            Count   : constant Natural := Natural (Sn.Length);
+            type Species_Array is
+              array (Natural range <>) of aliased Species_Data;
+            Objects : Species_Array (0 .. Count - 1);
+            Sp      : aliased Thermo_Array := [0 .. Count - 1 => null];
+            function Get (Key : String) return Real_Array
+            is (List (Input (Row, Key)));
+            S       : Status;
+         begin
+            for J in Objects'Range loop
+               Objects (J) := Load (Sn.Element (J + 1));
+               Sp (J) := Objects (J)'Unchecked_Access;
+            end loop;
+            S :=
+              (if Fn = "mixture_u_r"
+               then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+               elsif Fn = "flame_temperature_hp"
+               then
+                 FL.Flame_Temperature_HP
+                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
+                    Get ("products"), V)
+               elsif Fn = "flame_temperature_uv"
+               then
+                 FL.Flame_Temperature_UV
+                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
+                    Get ("products"), V)
+               elsif Fn = "flame_temperature_hp_loss"
+               then
+                 FL.Flame_Temperature_HP_Loss
+                   (Sp, Get ("reactants"), Num (Row, "t_reactants"),
+                    Get ("products"), Num (Row, "heat_loss_r"), V)
+               else
+                 FL.Preheat_Temperature_HP
+                   (Sp, Get ("reactants"), Get ("products"),
+                    Num (Row, "t_flame"), V));
+            return Observe (S, V);
+         end;
+      end Flame_Row;
+      procedure Flame_Boundaries;
+      procedure Flame_Boundaries is
+         X2     : aliased Species_Data := Load ("X2");
+         Y2     : aliased Species_Data := Load ("Y2");
+         X2Y    : aliased Species_Data := Load ("X2Y");
+         Sp     : aliased Thermo_Array :=
+           [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
+         R      : constant Real_Array := [2.0, 1.0, 0.0];
+         P      : constant Real_Array := [0.0, 0.0, 2.0];
+         None   : constant Real_Array (1 .. 0) := [];
+         Nan    : constant Real := F.Nan;
+         V, Hot : Real;
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String);
+         procedure Bad (S : Status; Kind : Status_Kind; Name : String) is
+         begin
+            Assert (S.Kind = Kind and then S.Name = Name, "flame " & Name);
+         end Bad;
+      begin
+         Bad (FL.Flame_Temperature_HP_Loss (Sp, None, Nan, None, Nan, V),
+              Invalid_Input, "reactants");
+         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, Nan, None, Nan, V),
+              Invalid_Input, "t_reactants");
+         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, None, Nan, V),
+              Invalid_Input, "products");
+         Bad (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, Nan, V),
+              Invalid_Input, "heat_loss_r");
+         Bad (FL.Flame_Temperature_HP (Sp, R, 100.0, P, V),
+              Out_Of_Range, "t_reactants");
+         Bad (FL.Preheat_Temperature_HP (Sp, None, None, Nan, V),
+              Invalid_Input, "reactants");
+         Bad (FL.Preheat_Temperature_HP (Sp, R, None, Nan, V),
+              Invalid_Input, "products");
+         Bad (FL.Preheat_Temperature_HP (Sp, R, P, Nan, V),
+              Invalid_Input, "t_flame");
+         Bad (FL.Explosion_Pressure_Ratio (R, 0.0, P, 1.0, V),
+              Invalid_Input, "t_reactants");
+         Bad (FL.Explosion_Pressure_Ratio (R, 1.0, [1.0], 1.0, V),
+              Invalid_Input, "products");
+         Assert
+           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
+            = No_Solution,
+            "loss beyond range");
+         for T in [200.0, 6000.0] loop
+            Assert
+              (FL.Preheat_Temperature_HP (Sp, R, R, T, V).Kind = Success
+               and then V = T,
+               "preheat endpoint");
+         end loop;
+         Assert
+           (FL.Flame_Temperature_HP (Sp, R, 300.0, P, V).Kind = Success,
+            "hp");
+         Assert
+           (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, -100.0, Hot).Kind
+            = Success
+            and then Hot > V,
+            "heat added is hotter");
+         Assert
+           (FL.Explosion_Pressure_Ratio ([2.0], 300.0, [1.0], 1800.0, V).Kind
+            = Success
+            and then V = 3.0,
+            "pressure ratio");
+      end Flame_Boundaries;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
          Fn    : constant String := Field (Table, Row, "function");
@@ -431,6 +555,12 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
+         end if;
+         elsif Fn in "mixture_u_r" | "flame_temperature_hp"
+           | "flame_temperature_uv" | "flame_temperature_hp_loss"
+           | "preheat_temperature_hp" | "explosion_pressure_ratio"
+         then
+            return Flame_Row (Row);
          end if;
          return TP_Row (Row);
       end Evaluate;
@@ -522,17 +652,13 @@ package body Solver_Tests is
       end Weighted_Trace;
       procedure Run is
       begin
-         Weighted_Trace;
-         Dense_Properties;
-         Finishing_Limit;
-         for Name of
-           Split
-             ("solve_dense,equilibrium_work_len,equilibrium_tp,"
-              & "mixture_cp_r,mixture_h_r,mixture_s_r,"
-              & "temperature_from_enthalpy,temperature_from_entropy,"
-              & "equilibrium_hp,equilibrium_sp",
-              ',')
-         loop
+         if Names'Length > 0 and then Names (Names'First) = 's' then
+            Weighted_Trace;
+            Dense_Properties;
+            Finishing_Limit;
+            Flame_Boundaries;
+         end if;
+         for Name of Split (Names, ',') loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
          end loop;
       end Run;
