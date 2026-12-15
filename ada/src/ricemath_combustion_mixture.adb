@@ -7,6 +7,8 @@ package body Ricemath_Combustion_Mixture is
    package F is new Ricemath_Combustion_Floats (Real);
    package R is new Ricemath_Combustion_Roots (Real);
    function Moles
+     (Count : Natural; N : Real_Array; Total : out Real) return Status;
+   function Moles
      (Count : Natural; N : Real_Array; Total : out Real) return Status is
    begin
       Total := 0.0;
@@ -132,6 +134,7 @@ package body Ricemath_Combustion_Mixture is
       Lo         : Real := -Real'Last;
       Hi         : Real := Real'Last;
       A, B, Ln_P : Real;
+      function Evaluate (T : Real; V : out Real) return Status;
       function Evaluate (T : Real; V : out Real) return Status is
          S : constant Status :=
            (if Entropy

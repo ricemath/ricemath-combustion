@@ -265,6 +265,41 @@ package body Solver_Tests is
             end loop;
          end loop;
       end Verify;
+      procedure Mixture_Properties
+        (Sp : Thermo_Array; N : Real_Array; T : Real);
+      procedure Mixture_Properties
+        (Sp : Thermo_Array; N : Real_Array; T : Real)
+      is
+         V, Twice, Back, Ent, Press, Total : Real := 0.0;
+         Doubled                           : Real_Array := N;
+         Bound                             : constant Real :=
+           256.0 * F.Epsilon;
+         procedure Good (Error : Status);
+         procedure Good (Error : Status) is
+         begin
+            Assert (Error.Kind = Success, Error_Text (Error));
+         end Good;
+      begin
+         for J in N'Range loop
+            Doubled (J) := N (J) * 2.0;
+            Total := Total + N (J);
+         end loop;
+         Good (M.Mixture_H_R (Sp, N, T, V));
+         Good (M.Mixture_H_R (Sp, Doubled, T, Twice));
+         Assert
+           (abs (Twice - 2.0 * V) <= Bound * Real'Max (1.0, abs V),
+            "enthalpy scaling");
+         Good (M.Temperature_From_Enthalpy (Sp, N, V, Back));
+         Assert (abs (Back - T) <= Bound * T, "enthalpy inverse");
+         Good (M.Mixture_S_R (Sp, N, T, 1.0, Ent));
+         Good (M.Mixture_S_R (Sp, N, T, 10.0, Press));
+         Assert
+           (abs (Ent - Press - Total * F.Ln (10.0))
+            <= Bound * Real'Max (1.0, abs Ent),
+            "entropy pressure");
+         Good (M.Temperature_From_Entropy (Sp, N, Ent, 1.0, Back));
+         Assert (abs (Back - T) <= Bound * T, "entropy inverse");
+      end Mixture_Properties;
       function Mixture_Row (Row : Fields) return Observation;
       function Mixture_Row (Row : Fields) return Observation is
          Names   : constant Fields := Split (Input (Row, "species"), ',');
@@ -314,6 +349,9 @@ package body Solver_Tests is
          declare
             Error : constant Status := Call;
          begin
+            if Error.Kind = Success and then Fn = "mixture_cp_r" then
+               Mixture_Properties (Sp, N, Real (Number (Input (Row, "t"))));
+            end if;
             return Observe (Error, V);
          end;
       end Mixture_Row;
@@ -405,6 +443,30 @@ package body Solver_Tests is
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
             elsif Index = "t" then
+               declare
+                  V       : Real;
+                  Ent     : constant Boolean :=
+                    Field (Table, Row, "function") = "equilibrium_sp";
+                  Target  : constant Real :=
+                    Real
+                      (Number (Input (Row, (if Ent then "s_r" else "h_r"))));
+                  Checked : constant Status :=
+                    (if Ent
+                     then
+                       M.Mixture_S_R
+                         (Sp,
+                          N,
+                          Result.T,
+                          Real (Number (Input (Row, "p_ratio"))),
+                          V)
+                     else M.Mixture_H_R (Sp, N, Result.T, V));
+               begin
+                  Assert (Checked.Kind = Success, "equilibrium target call");
+                  Assert
+                    (abs (V - Target)
+                     <= 512.0 * F.Epsilon * Real'Max (100000.0, abs Target),
+                     "equilibrium target");
+               end;
                return Observe (Error, Result.T);
             elsif Index = "n_total" then
                if Input (Row, "p_ratio") = "1.0"
