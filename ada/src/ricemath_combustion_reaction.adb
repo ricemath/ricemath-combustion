@@ -67,8 +67,8 @@ package body Ricemath_Combustion_Reaction is
          declare
             S : constant Status :=
               (case Step is
-                 when 1 => Check_Vector ("valence", Valence),
-                 when 2 => Check_Vector ("fuel", Fuel),
+                 when 1      => Check_Vector ("valence", Valence),
+                 when 2      => Check_Vector ("fuel", Fuel),
                  when others => Check_Vector ("oxidizer", Oxidizer));
          begin
             if S.Kind /= Success then
@@ -94,8 +94,9 @@ package body Ricemath_Combustion_Reaction is
       return Status
    is
       Stoich : Real;
-      S : constant Status := Stoichiometric_Ratio (Valence, Fuel, Oxidizer, Stoich);
-      P : constant Status := Positive ("ratio", Ratio);
+      S      : constant Status :=
+        Stoichiometric_Ratio (Valence, Fuel, Oxidizer, Stoich);
+      P      : constant Status := Positive ("ratio", Ratio);
    begin
       Value := 0.0;
       if S.Kind /= Success then
@@ -123,6 +124,23 @@ package body Ricemath_Combustion_Reaction is
    is
       S : constant Status := Check_Nu (Sp'Length, Nu);
       V : Real;
+      function Evaluate (I : Natural; V : out Real) return Status;
+      function Evaluate (I : Natural; V : out Real) return Status is
+      begin
+         case P is
+            when Enthalpy      =>
+               return H_RT (Sp (Sp'First + I).all, T, V);
+
+            when Gibbs         =>
+               return G_RT (Sp (Sp'First + I).all, T, V);
+
+            when Entropy       =>
+               return S_R (Sp (Sp'First + I).all, T, V);
+
+            when Heat_Capacity =>
+               return Cp_R (Sp (Sp'First + I).all, T, V);
+         end case;
+      end Evaluate;
    begin
       Total := 0.0;
       if S.Kind /= Success then
@@ -130,22 +148,11 @@ package body Ricemath_Combustion_Reaction is
       end if;
       for I in 0 .. Sp'Length - 1 loop
          declare
-            Error : constant Status := (case P is
-            when Enthalpy      =>
-               H_RT (Sp (Sp'First + I).all, T, V),
-
-            when Gibbs         =>
-               G_RT (Sp (Sp'First + I).all, T, V),
-
-            when Entropy       =>
-               S_R (Sp (Sp'First + I).all, T, V),
-
-            when Heat_Capacity =>
-               Cp_R (Sp (Sp'First + I).all, T, V));
+            Error : constant Status := Evaluate (I, V);
          begin
-         if Error.Kind /= Success then
-            return Error;
-         end if;
+            if Error.Kind /= Success then
+               return Error;
+            end if;
          end;
          Total := Total + Nu (Nu'First + I) * V;
       end loop;
@@ -190,8 +197,8 @@ package body Ricemath_Combustion_Reaction is
          declare
             S : constant Status :=
               (case Step is
-                 when 1 => Check_Nu (Sp'Length, Nu),
-                 when 2 => Positive ("p_ref", P_Ref),
+                 when 1      => Check_Nu (Sp'Length, Nu),
+                 when 2      => Positive ("p_ref", P_Ref),
                  when others => Reaction_Ln_Kp (Sp, Nu, T, Kp));
          begin
             if S.Kind /= Success then
@@ -204,17 +211,16 @@ package body Ricemath_Combustion_Reaction is
    end Reaction_Ln_Kc;
 
    function Arrhenius_Rate
-     (A, B, Ea_R, T : Real; Value : out Real) return Status
-   is
+     (A, B, Ea_R, T : Real; Value : out Real) return Status is
    begin
       Value := 0.0;
       for Step in 1 .. 4 loop
          declare
             S : constant Status :=
               (case Step is
-                 when 1 => Positive ("a", A),
-                 when 2 => Finite ("b", B),
-                 when 3 => Finite ("ea_r", Ea_R),
+                 when 1      => Positive ("a", A),
+                 when 2      => Finite ("b", B),
+                 when 3      => Finite ("ea_r", Ea_R),
                  when others => Positive ("t", T));
          begin
             if S.Kind /= Success then
@@ -253,12 +259,17 @@ package body Ricemath_Combustion_Reaction is
          declare
             S : constant Status :=
               (case Step is
-                 when 1 => Nonnegative ("kf", Kf),
-                 when 2 => Nonnegative ("kr", Kr),
-                 when 3 => (if Conc'Length /= Nu'Length then
-                   R.Invalid ("conc", "must match nu length") else Ok),
-                 when 4 => (if (for some C of Conc => not F.Is_Finite (C) or else C < 0.0)
-                   then R.Invalid ("conc", "must be finite and nonnegative") else Ok),
+                 when 1      => Nonnegative ("kf", Kf),
+                 when 2      => Nonnegative ("kr", Kr),
+                 when 3      =>
+                   (if Conc'Length /= Nu'Length
+                    then R.Invalid ("conc", "must match nu length")
+                    else Ok),
+                 when 4      =>
+                   (if (for some C of Conc =>
+                          not F.Is_Finite (C) or else C < 0.0)
+                    then R.Invalid ("conc", "must be finite and nonnegative")
+                    else Ok),
                  when others => Check_Nu (Nu'Length, Nu));
          begin
             if S.Kind /= Success then

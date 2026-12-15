@@ -45,16 +45,22 @@ package body Ricemath_Combustion_Rocket_Frozen is
    is
       Gamma, Weight : Real;
       Total         : constant Real := [for Nj of N => Nj]'Reduce ("+", 0.0);
-      S             : Status := Frozen_Gamma (Sp, N, T, Gamma);
    begin
       V := 0.0;
-      if S.Kind = Success then
-         S := Mass (N, Molar_Mass, Weight);
-      end if;
-      if S.Kind = Success then
-         V := F.Sqrt (Gamma * Total * Gas_Constant * T / Weight);
-      end if;
-      return S;
+      for Step in 1 .. 2 loop
+         declare
+            S : constant Status :=
+              (if Step = 1
+               then Frozen_Gamma (Sp, N, T, Gamma)
+               else Mass (N, Molar_Mass, Weight));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+      end loop;
+      V := F.Sqrt (Gamma * Total * Gas_Constant * T / Weight);
+      return Ok;
    end Frozen_Sound_Speed;
    function Max_Flux
      (Flux  : not null access function (P : Real; V : out Real) return Status;
@@ -68,32 +74,50 @@ package body Ricemath_Combustion_Rocket_Frozen is
       X1     : Real := Lo + G * (Hi - Lo);
       X2     : Real := Hi - G * (Hi - Lo);
       F1, F2 : Real;
-      S      : Status := Flux (X1, F1);
    begin
       Value := 0.0;
-      if S.Kind /= Success then
-         return S;
-      end if;
-      S := Flux (X2, F2);
-      while S.Kind = Success and then Hi - Lo > F.Sqrt (F.Epsilon) * Hi loop
-         if F1 >= F2 then
-            Hi := X2;
-            X2 := X1;
-            F2 := F1;
-            X1 := Lo + G * (Hi - Lo);
-            S := Flux (X1, F1);
-         else
-            Lo := X1;
-            X1 := X2;
-            F1 := F2;
-            X2 := Hi - G * (Hi - Lo);
-            S := Flux (X2, F2);
-         end if;
+      for Step in 1 .. 2 loop
+         declare
+            S : constant Status :=
+              (if Step = 1 then Flux (X1, F1) else Flux (X2, F2));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
       end loop;
-      if S.Kind = Success then
-         Value := (Lo + Hi) / 2.0;
-      end if;
-      return S;
+      while Hi - Lo > F.Sqrt (F.Epsilon) * Hi loop
+         declare
+            Left : constant Boolean := F1 >= F2;
+            V    : Real;
+         begin
+            if Left then
+               Hi := X2;
+               X2 := X1;
+               F2 := F1;
+               X1 := Lo + G * (Hi - Lo);
+            else
+               Lo := X1;
+               X1 := X2;
+               F1 := F2;
+               X2 := Hi - G * (Hi - Lo);
+            end if;
+            declare
+               S : constant Status := Flux ((if Left then X1 else X2), V);
+            begin
+               if S.Kind /= Success then
+                  return S;
+               end if;
+            end;
+            if Left then
+               F1 := V;
+            else
+               F2 := V;
+            end if;
+         end;
+      end loop;
+      Value := (Lo + Hi) / 2.0;
+      return Ok;
    end Max_Flux;
    function Inputs
      (Sp            : Thermo_Array;
@@ -109,7 +133,6 @@ package body Ricemath_Combustion_Rocket_Frozen is
       Lo   : Real := -Real'Last;
       Hi   : Real := Real'Last;
       A, B : Real;
-      S    : Status := Ok;
    begin
       Total := 0.0;
       Weight := 0.0;
@@ -125,10 +148,13 @@ package body Ricemath_Combustion_Rocket_Frozen is
       if not F.Is_Finite (Total) or else Total <= 0.0 then
          return R.Invalid ("n", "the sum must be finite and greater than 0");
       end if;
-      S := Mass (N, Molar_Mass, Weight);
-      if S.Kind /= Success then
-         return S;
-      end if;
+      declare
+         S : constant Status := Mass (N, Molar_Mass, Weight);
+      begin
+         if S.Kind /= Success then
+            return S;
+         end if;
+      end;
       for Species of Sp loop
          T_Range (Species.all, A, B);
          Lo := Real'Max (Lo, A);
@@ -152,22 +178,26 @@ package body Ricemath_Combustion_Rocket_Frozen is
       Value         : out Rocket) return Status
    is
       Total, Weight, Hc, Sc, Pt, Tt, Ut, Te, Ue, Cstar : Real;
-      Pe                                               : Real;
-      S                                                : Status :=
-        Inputs (Sp, N, Molar_Mass, T_C, Pc_Pe, Total, Weight);
+      Pe                                               : Real := 0.0;
       function State (P : Real; T, U : out Real) return Status;
       function State (P : Real; T, U : out Real) return Status is
          H     : Real;
-         Error : Status := M.Temperature_From_Entropy (Sp, N, Sc, P, T);
+         Error : constant Status :=
+           M.Temperature_From_Entropy (Sp, N, Sc, P, T);
       begin
          U := 0.0;
-         if Error.Kind = Success then
-            Error := M.Mixture_H_R (Sp, N, T, H);
+         if Error.Kind /= Success then
+            return Error;
          end if;
-         if Error.Kind = Success then
-            U := F.Sqrt (2.0 * Gas_Constant * (Hc - H) / Weight);
-         end if;
-         return Error;
+         declare
+            E : constant Status := M.Mixture_H_R (Sp, N, T, H);
+         begin
+            if E.Kind /= Success then
+               return E;
+            end if;
+         end;
+         U := F.Sqrt (2.0 * Gas_Constant * (Hc - H) / Weight);
+         return Ok;
       end State;
       function Flux (P : Real; V : out Real) return Status;
       function Flux (P : Real; V : out Real) return Status is
@@ -179,31 +209,31 @@ package body Ricemath_Combustion_Rocket_Frozen is
       end Flux;
    begin
       Value := (others => 0.0);
-      if S.Kind /= Success then
-         return S;
-      end if;
-      S := M.Mixture_H_R (Sp, N, T_C, Hc);
-      if S.Kind = Success then
-         S := M.Mixture_S_R (Sp, N, T_C, 1.0, Sc);
-      end if;
-      if S.Kind = Success then
-         S := Max_Flux (Flux'Access, Pt);
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
-      Pe := 1.0 / Pc_Pe;
-      if Pe >= Pt then
-         return
-           R.Invalid ("pc_pe", "the exit pressure must be below the throat");
-      end if;
-      S := State (Pt, Tt, Ut);
-      if S.Kind = Success then
-         S := State (Pe, Te, Ue);
-      end if;
-      if S.Kind /= Success then
-         return S;
-      end if;
+      for Step in 1 .. 6 loop
+         declare
+            S : constant Status :=
+              (case Step is
+                 when 1      =>
+                   Inputs (Sp, N, Molar_Mass, T_C, Pc_Pe, Total, Weight),
+                 when 2      => M.Mixture_H_R (Sp, N, T_C, Hc),
+                 when 3      => M.Mixture_S_R (Sp, N, T_C, 1.0, Sc),
+                 when 4      => Max_Flux (Flux'Access, Pt),
+                 when 5      => State (Pt, Tt, Ut),
+                 when others => State (Pe, Te, Ue));
+         begin
+            if S.Kind /= Success then
+               return S;
+            end if;
+         end;
+         if Step = 4 then
+            Pe := 1.0 / Pc_Pe;
+            if Pe >= Pt then
+               return
+                 R.Invalid
+                   ("pc_pe", "the exit pressure must be below the throat");
+            end if;
+         end if;
+      end loop;
       Cstar := Total * Gas_Constant * Tt / (Pt * Weight * Ut);
       Value :=
         (T_C,

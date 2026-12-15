@@ -554,7 +554,6 @@ package body Solver_Tests is
          Objects : Species_Array (0 .. Count - 1);
          Sp      : aliased Thermo_Array := [0 .. Count - 1 => null];
          V       : Real := 0.0;
-         S       : Status := (Success, 0, 0, "", "");
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
@@ -567,9 +566,16 @@ package body Solver_Tests is
                Formula  : Real_Array :=
                  [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
                B        : Real_Array (0 .. Natural (Elements.Length) - 1);
+               function Compute return Status;
+               function Compute return Status is
+               begin
+                  Fill_Formula (Names, Elements, Formula);
+                  return
+                    RX.Element_Totals (Formula, List (Input (Row, "n")), B);
+               end Compute;
+               S        : constant Status := Compute;
             begin
-               Fill_Formula (Names, Elements, Formula);
-               S := RX.Element_Totals (Formula, List (Input (Row, "n")), B);
+
                for K in B'Range loop
                   if Index'Length > 2
                     and then Elements.Element (K + 1)
@@ -578,14 +584,18 @@ package body Solver_Tests is
                      V := B (K);
                   end if;
                end loop;
+               return Observe (S, V);
             end;
          else
-            S :=
-              (if Fn = "reaction_h_r"
-               then RX.Reaction_H_R (Sp, Nu, Num (Row, "t"), V)
-               else RX.Reaction_Ln_Kp (Sp, Nu, Num (Row, "t"), V));
+            declare
+               S : constant Status :=
+                 (if Fn = "reaction_h_r"
+                  then RX.Reaction_H_R (Sp, Nu, Num (Row, "t"), V)
+                  else RX.Reaction_Ln_Kp (Sp, Nu, Num (Row, "t"), V));
+            begin
+               return Observe (S, V);
+            end;
          end if;
-         return Observe (S, V);
       end Reaction_Row;
       function Frozen_Row (Row : Fields) return Observation;
       function Frozen_Row (Row : Fields) return Observation is
@@ -598,29 +608,39 @@ package body Solver_Tests is
          Sp      : Thermo_Array := [0 .. Count - 1 => null];
          N       : constant Real_Array := List (Input (Row, "n"));
          V       : Real := 0.0;
-         S       : Status := (Success, 0, 0, "", "");
          Result  : Rocket;
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
             Sp (J) := Objects (J)'Unchecked_Access;
          end loop;
-         if Fn = "frozen_gamma" then
-            S := RF.Frozen_Gamma (Sp, N, Num (Row, "t"), V);
-         elsif Fn = "frozen_sound_speed" then
-            S :=
-              RF.Frozen_Sound_Speed
-                (Sp, N, List (Input (Row, "molar_mass")), Num (Row, "t"), V);
-         else
-            S :=
-              RF.Rocket_Frozen
-                (Sp,
-                 N,
-                 List (Input (Row, "molar_mass")),
-                 Num (Row, "t_c"),
-                 Num (Row, "pc_pe"),
-                 Result);
-            if S.Kind = Success then
+         declare
+            function Compute return Status;
+            function Compute return Status is
+            begin
+               if Fn = "frozen_gamma" then
+                  return RF.Frozen_Gamma (Sp, N, Num (Row, "t"), V);
+               elsif Fn = "frozen_sound_speed" then
+                  return
+                    RF.Frozen_Sound_Speed
+                      (Sp,
+                       N,
+                       List (Input (Row, "molar_mass")),
+                       Num (Row, "t"),
+                       V);
+               end if;
+               return
+                 RF.Rocket_Frozen
+                   (Sp,
+                    N,
+                    List (Input (Row, "molar_mass")),
+                    Num (Row, "t_c"),
+                    Num (Row, "pc_pe"),
+                    Result);
+            end Compute;
+            S : constant Status := Compute;
+         begin
+            if S.Kind = Success and then Fn = "rocket_frozen" then
                declare
                   Index : constant String := Field (Table, Row, "index");
                begin
@@ -644,8 +664,8 @@ package body Solver_Tests is
                      else Result.Isp_Vacuum);
                end;
             end if;
-         end if;
-         return Observe (S, V);
+            return Observe (S, V);
+         end;
       end Frozen_Row;
       function Ratio_Row (Row : Fields) return Observation;
       function Ratio_Row (Row : Fields) return Observation is
