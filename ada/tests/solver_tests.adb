@@ -64,25 +64,40 @@ package body Solver_Tests is
          return Status
       is
          Sp : constant Species_Data := Species_Data (S);
-         A : constant Real_Array :=
+         A  : constant Real_Array :=
            (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
       begin
          Value := 0.0;
          if not F.Is_Finite (T) or else T <= 0.0 then
-            return (Invalid_Input, 1, 33, "t",
-                    "must be finite and greater than 0");
+            return
+              (Invalid_Input, 1, 33, "t", "must be finite and greater than 0");
          elsif T < Sp.Bounds (0) or else T > Sp.Bounds (2) then
             return (Out_Of_Range, 1, 0, "t", "");
          end if;
          case Kind is
-            when 0 => Value := A (1) + T * (A (2) + T *
-              (A (3) + T * (A (4) + T * A (5))));
-            when 1 => Value := A (1) + T * (A (2) / 2.0 + T *
-              (A (3) / 3.0 + T * (A (4) / 4.0 + T * A (5) / 5.0)))
-              + A (6) / T;
-            when others => Value := A (1) * F.Ln (T) + T *
-              (A (2) + T * (A (3) / 2.0 + T *
-              (A (4) / 3.0 + T * A (5) / 4.0))) + A (7);
+            when 0      =>
+               Value :=
+                 A (1) + T * (A (2) + T * (A (3) + T * (A (4) + T * A (5))));
+
+            when 1      =>
+               Value :=
+                 A (1)
+                 + T
+                   * (A (2)
+                      / 2.0
+                      + T
+                        * (A (3) / 3.0 + T * (A (4) / 4.0 + T * A (5) / 5.0)))
+                 + A (6) / T;
+
+            when others =>
+               Value :=
+                 A (1)
+                 * F.Ln (T)
+                 + T
+                   * (A (2)
+                      + T
+                        * (A (3) / 2.0 + T * (A (4) / 3.0 + T * A (5) / 4.0)))
+                 + A (7);
          end case;
          return (Success, 0, 0, "", "");
       end Property;
@@ -92,10 +107,16 @@ package body Solver_Tests is
       is (Property (S, T, V, 1));
       function Entropy (S : Thermo'Class; T : Real; V : out Real) return Status
       is (Property (S, T, V, 2));
-      package M is new Ricemath_Combustion_Mixture
-        (Real, D, Bounds, Cp, H, Entropy);
-      package HS is new Ricemath_Combustion_Equilibrium_HS
-        (Real, D, Bounds, Gibbs, H, Entropy);
+      package M is new
+        Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
+      package HS is new
+        Ricemath_Combustion_Equilibrium_HS
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       function List (Text : String) return Real_Array;
@@ -246,30 +267,43 @@ package body Solver_Tests is
       end Verify;
       function Mixture_Row (Row : Fields) return Observation;
       function Mixture_Row (Row : Fields) return Observation is
-         Names : constant Fields := Split (Input (Row, "species"), ',');
-         type Objects_Array is array (Natural range <>) of aliased Species_Data;
+         Names   : constant Fields := Split (Input (Row, "species"), ',');
+         type Objects_Array is
+           array (Natural range <>) of aliased Species_Data;
          Objects : Objects_Array (0 .. Natural (Names.Length) - 1);
-         Sp : Thermo_Array (Objects'Range);
-         N : constant Real_Array := List (Input (Row, "n"));
-         Fn : constant String := Field (Table, Row, "function");
-         V : Real := 0.0;
+         Sp      : Thermo_Array (Objects'Range);
+         N       : constant Real_Array := List (Input (Row, "n"));
+         Fn      : constant String := Field (Table, Row, "function");
+         V       : Real := 0.0;
          function Call return Status;
          function Call return Status is
          begin
             if Fn = "mixture_cp_r" then
-               return M.Mixture_Cp_R (Sp, N, Real (Number (Input (Row, "t"))), V);
+               return
+                 M.Mixture_Cp_R (Sp, N, Real (Number (Input (Row, "t"))), V);
             elsif Fn = "mixture_h_r" then
-               return M.Mixture_H_R (Sp, N, Real (Number (Input (Row, "t"))), V);
+               return
+                 M.Mixture_H_R (Sp, N, Real (Number (Input (Row, "t"))), V);
             elsif Fn = "mixture_s_r" then
-               return M.Mixture_S_R (Sp, N, Real (Number (Input (Row, "t"))),
-                 Real (Number (Input (Row, "p_ratio"))), V);
+               return
+                 M.Mixture_S_R
+                   (Sp,
+                    N,
+                    Real (Number (Input (Row, "t"))),
+                    Real (Number (Input (Row, "p_ratio"))),
+                    V);
             elsif Fn = "temperature_from_enthalpy" then
-               return M.Temperature_From_Enthalpy
-                 (Sp, N, Real (Number (Input (Row, "h_r"))), V);
+               return
+                 M.Temperature_From_Enthalpy
+                   (Sp, N, Real (Number (Input (Row, "h_r"))), V);
             else
-               return M.Temperature_From_Entropy
-                 (Sp, N, Real (Number (Input (Row, "s_r"))),
-                  Real (Number (Input (Row, "p_ratio"))), V);
+               return
+                 M.Temperature_From_Entropy
+                   (Sp,
+                    N,
+                    Real (Number (Input (Row, "s_r"))),
+                    Real (Number (Input (Row, "p_ratio"))),
+                    V);
             end if;
          end Call;
       begin
@@ -332,17 +366,38 @@ package body Solver_Tests is
                  N (0 .. N'Last - Boolean'Pos (Variant = "short_n"));
                WW : Real_Array renames
                  Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work"));
-               P : constant Real := Real (Number (Input (Row, "p_ratio")));
+               P  : constant Real := Real (Number (Input (Row, "p_ratio")));
             begin
                if Fn = "equilibrium_hp" then
-                  return HS.Equilibrium_HP (S,
-                    Real (Number (Input (Row, "h_r"))), P, O, NN, WW, Result);
+                  return
+                    HS.Equilibrium_HP
+                      (S,
+                       Real (Number (Input (Row, "h_r"))),
+                       P,
+                       O,
+                       NN,
+                       WW,
+                       Result);
                elsif Fn = "equilibrium_sp" then
-                  return HS.Equilibrium_SP (S,
-                    Real (Number (Input (Row, "s_r"))), P, O, NN, WW, Result);
+                  return
+                    HS.Equilibrium_SP
+                      (S,
+                       Real (Number (Input (Row, "s_r"))),
+                       P,
+                       O,
+                       NN,
+                       WW,
+                       Result);
                else
-                  return E.Equilibrium_TP (S,
-                    Real (Number (Input (Row, "t"))), P, O, NN, WW, Result);
+                  return
+                    E.Equilibrium_TP
+                      (S,
+                       Real (Number (Input (Row, "t"))),
+                       P,
+                       O,
+                       NN,
+                       WW,
+                       Result);
                end if;
             end Call;
             Error : constant Status := Call;
@@ -402,8 +457,10 @@ package body Solver_Tests is
                      else 0.0));
             end;
          end if;
-         if Fn = "equilibrium_tp" or Fn = "equilibrium_hp"
-           or Fn = "equilibrium_sp" then
+         if Fn = "equilibrium_tp"
+           or Fn = "equilibrium_hp"
+           or Fn = "equilibrium_sp"
+         then
             return TP_Row (Row);
          end if;
          return Mixture_Row (Row);
@@ -500,10 +557,12 @@ package body Solver_Tests is
          Dense_Properties;
          Finishing_Limit;
          for Name of
-           Split ("solve_dense,equilibrium_work_len,equilibrium_tp,"
-             & "mixture_cp_r,mixture_h_r,mixture_s_r,"
-             & "temperature_from_enthalpy,temperature_from_entropy,"
-             & "equilibrium_hp,equilibrium_sp", ',')
+           Split
+             ("solve_dense,equilibrium_work_len,equilibrium_tp,"
+              & "mixture_cp_r,mixture_h_r,mixture_s_r,"
+              & "temperature_from_enthalpy,temperature_from_entropy,"
+              & "equilibrium_hp,equilibrium_sp",
+              ',')
          loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
          end loop;
