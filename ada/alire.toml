@@ -4,4 +4,3 @@ description = "Ideal gas combustion thermochemistry for caller supplied species"
 authors = ["Kevin J. Rice"]
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_combustion.gpr"]
-

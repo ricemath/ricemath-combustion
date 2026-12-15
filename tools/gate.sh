@@ -559,7 +559,6 @@ print([(str(p), sha256(p.read_bytes()).hexdigest()) for p in sorted(Path("ada").
 ADA_SNAPSHOT
 }
 ada_before=$(ada_snapshot)
-# Given missing tools, when the Ada steps run, then all five skips match.
 node --input-type=module <<'ADA_GATE_TEST'
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
