@@ -13,6 +13,15 @@ package Ricemath_Combustion_Equilibrium_TP with SPARK_Mode => Off is
    --  (elements+1)*(elements+2)+2*species values, not bytes.
    --  Counts have no units; no errors.
    function Equilibrium_Work_Len (Elements, Species : Natural) return Natural;
+   --  Shared TP/HS validation: P is dimensionless, N is in mol, W is work.
+   --  Invalid_Input: p_ratio, tol, max_iter, n length, work length, in order.
+   function Check_Inputs
+     (S : Data.System; P : Real; O : Data.Options; N, W : Data.Real_Array)
+      return Ricemath_Combustion.Status;
+   --  Common species range in K; No_Solution if it is empty.
+   function Search_Range
+     (Species : Data.Thermo_Array; Lo, Hi : out Real)
+      return Ricemath_Combustion.Status;
    --  Minimize sum n_j*(g_j/(R*t)+ln(n_j/N)+ln p) subject to A*n=b.
    --  T is in K, P_Ratio has no unit, N and element totals are in mol.
    --  System must have valid species, formula and totals, as in System::new.

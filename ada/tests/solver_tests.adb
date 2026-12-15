@@ -1,3 +1,5 @@
+with Ricemath_Combustion_Mixture;
+with Ricemath_Combustion_Equilibrium_HS;
 with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Combustion;
@@ -34,26 +36,60 @@ package body Solver_Tests is
          Lo := Species_Data (S).Bounds (0);
          Hi := Species_Data (S).Bounds (2);
       end Bounds;
-      function Gibbs
-        (S : Thermo'Class; T : Real; Value : out Real) return Status;
-      function Gibbs
-        (S : Thermo'Class; T : Real; Value : out Real) return Status
+      function Property
+        (S : Thermo'Class; T : Real; Value : out Real; Kind : Natural)
+         return Status;
+      function Property
+        (S : Thermo'Class; T : Real; Value : out Real; Kind : Natural)
+         return Status
       is
          Sp : constant Species_Data := Species_Data (S);
          A  : constant Real_Array :=
            (if T <= Sp.Bounds (1) then Sp.Low else Sp.High);
+         function Term (I : Positive) return Real
+         is (A (I)
+             / Real
+                 (case Kind is
+                    when 0      => 1,
+                    when 1      => I,
+                    when 2      => I - 1,
+                    when others => I * (I - 1)));
       begin
+         Value := 0.0;
+         if T < Sp.Bounds (0) or else T > Sp.Bounds (2) then
+            return (Out_Of_Range, 1, 0, "t", "");
+         end if;
+         Value := Term (5);
+         for I in reverse 2 .. 4 loop
+            Value := Term (I) + T * Value;
+         end loop;
          Value :=
-           A (1)
-           * (1.0 - F.Ln (T))
-           - T
-             * (A (2)
-                / 2.0
-                + T * (A (3) / 6.0 + T * (A (4) / 12.0 + T * (A (5) / 20.0))))
-           + A (6) / T
-           - A (7);
+           (case Kind is
+              when 0      => A (1) + T * Value,
+              when 1      => A (1) + T * Value + A (6) / T,
+              when 2      => A (1) * F.Ln (T) + T * Value + A (7),
+              when others =>
+                A (1) * (1.0 - F.Ln (T)) - T * Value + A (6) / T - A (7));
          return (Success, 0, 0, "", "");
-      end Gibbs;
+      end Property;
+      function Gibbs (S : Thermo'Class; T : Real; V : out Real) return Status
+      is (Property (S, T, V, 3));
+      function Cp (S : Thermo'Class; T : Real; V : out Real) return Status
+      is (Property (S, T, V, 0));
+      function H (S : Thermo'Class; T : Real; V : out Real) return Status
+      is (Property (S, T, V, 1));
+      function Entropy (S : Thermo'Class; T : Real; V : out Real) return Status
+      is (Property (S, T, V, 2));
+      package M is new
+        Ricemath_Combustion_Mixture (Real, D, Bounds, Cp, H, Entropy);
+      package HS is new
+        Ricemath_Combustion_Equilibrium_HS
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       function List (Text : String) return Real_Array;
@@ -83,6 +119,8 @@ package body Solver_Tests is
          end loop;
          raise Fixture_Error with "missing input " & Key;
       end Input;
+      function Num (Row : Fields; Key : String) return Real
+      is (Real (Number (Input (Row, Key))));
       function Error_Name (S : Status) return String
       is (case S.Kind is
             when Success        => "-",
@@ -202,67 +240,114 @@ package body Solver_Tests is
             end loop;
          end loop;
       end Verify;
-      function TP_Row (Row : Fields) return Observation;
-      function TP_Row (Row : Fields) return Observation is
-         Names    : constant Fields := Split (Input (Row, "species"), ',');
-         Elements : constant Fields := Split (Input (Row, "elements"), ',');
-         Count    : constant Natural := Natural (Names.Length);
-         type Species_Array is
-           array (Natural range <>) of aliased Species_Data;
-         Objects  : Species_Array (0 .. Count - 1);
-         Sp       : aliased Thermo_Array := [0 .. Count - 1 => null];
-         B        : aliased constant Real_Array := List (Input (Row, "b"));
-         Formula  : aliased Real_Array :=
-           [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
-         N        : Real_Array (Objects'Range) := [others => 0.0];
-         Work     :
-           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
-         O        : Options := (F.Sqrt (F.Epsilon), 200);
-         Result   : Equilibrium;
-         Variant  : constant String := Field (Table, Row, "variant");
-         Index    : constant String := Field (Table, Row, "index");
+      procedure Mixture_Properties
+        (Sp : Thermo_Array; N : Real_Array; T : Real);
+      procedure Mixture_Properties
+        (Sp : Thermo_Array; N : Real_Array; T : Real)
+      is
+         V, Twice, Back, Ent, Press, Total : Real := 0.0;
+         Doubled                           : Real_Array := N;
+         Bound                             : constant Real :=
+           256.0 * F.Epsilon;
+         procedure Good (Error : Status);
+         procedure Good (Error : Status) is
+         begin
+            Assert (Error.Kind = Success, Error_Text (Error));
+         end Good;
       begin
-         for J in Objects'Range loop
-            Objects (J) := Load (Names.Element (J + 1));
-            Sp (J) := Objects (J)'Unchecked_Access;
+         for J in N'Range loop
+            Doubled (J) := N (J) * 2.0;
+            Total := Total + N (J);
          end loop;
-         Fill_Formula (Names, Elements, Formula);
-         --  System::new rejects bad setup before the Rust TP call.
-         if (for some V of B => not F.Is_Finite (V) or else V < 0.0)
-           or else (for all V of B => V = 0.0)
+         Good (M.Mixture_H_R (Sp, N, T, V));
+         Good (M.Mixture_H_R (Sp, Doubled, T, Twice));
+         Assert
+           (abs (Twice - 2.0 * V) <= Bound * Real'Max (1.0, abs V),
+            "enthalpy scaling");
+         Good (M.Temperature_From_Enthalpy (Sp, N, V, Back));
+         Assert (abs (Back - T) <= Bound * T, "enthalpy inverse");
+         Good (M.Mixture_S_R (Sp, N, T, 1.0, Ent));
+         Good (M.Mixture_S_R (Sp, N, T, 10.0, Press));
+         Assert
+           (abs (Ent - Press - Total * F.Ln (10.0))
+            <= Bound * Real'Max (1.0, abs Ent),
+            "entropy pressure");
+         Good (M.Temperature_From_Entropy (Sp, N, Ent, 1.0, Back));
+         Assert (abs (Back - T) <= Bound * T, "entropy inverse");
+      end Mixture_Properties;
+      function Mixture_Row
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation;
+      function Mixture_Row
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation
+      is
+         Fn    : constant String := Field (Table, Row, "function");
+         V     : Real := 0.0;
+         Error : constant Status :=
+           (if Fn = "mixture_cp_r"
+            then M.Mixture_Cp_R (Sp, N, Num (Row, "t"), V)
+            elsif Fn = "mixture_h_r"
+            then M.Mixture_H_R (Sp, N, Num (Row, "t"), V)
+            elsif Fn = "mixture_s_r"
+            then M.Mixture_S_R (Sp, N, Num (Row, "t"), Num (Row, "p_ratio"), V)
+            elsif Fn = "temperature_from_enthalpy"
+            then M.Temperature_From_Enthalpy (Sp, N, Num (Row, "h_r"), V)
+            else
+              M.Temperature_From_Entropy
+                (Sp, N, Num (Row, "s_r"), Num (Row, "p_ratio"), V));
+      begin
+         if Error.Kind = Success and then Fn = "mixture_cp_r" then
+            Mixture_Properties (Sp, N, Num (Row, "t"));
+         end if;
+         return Observe (Error, V);
+      end Mixture_Row;
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Equilibrium_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
+      is
+         Variant : constant String := Field (Table, Row, "variant");
+         Index   : constant String := Field (Table, Row, "index");
+         Fn      : constant String := Field (Table, Row, "function");
+         O       : constant Options :=
+           (F.Sqrt (F.Epsilon), (if Variant = "max_iter_1" then 1 else 200));
+         Result  : Equilibrium;
+         P       : constant Real := Num (Row, "p_ratio");
+         NN      : Real_Array renames
+           N (0 .. N'Last - Boolean'Pos (Variant = "short_n"));
+         WW      : Real_Array renames
+           Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work"));
+      begin
+         if (for some V of S.B.all => not F.Is_Finite (V) or else V < 0.0)
+           or else (for all V of S.B.all => V = 0.0)
          then
             return Observe ((Invalid_Input, 1, 0, "b", ""), 0.0);
-         end if;
-         if Variant = "short_formula" then
+         elsif Variant = "short_formula" then
             return Observe ((Invalid_Input, 7, 0, "formula", ""), 0.0);
          end if;
-         if Variant = "max_iter_1" then
-            O.Max_Iter := 1;
-         end if;
          declare
-            S     : constant D.System :=
-              (Sp'Unchecked_Access,
-               Formula'Unchecked_Access,
-               B'Unchecked_Access);
             Error : constant Status :=
-              E.Equilibrium_TP
-                (S,
-                 Real (Number (Input (Row, "t"))),
-                 Real (Number (Input (Row, "p_ratio"))),
-                 O,
-                 N (0 .. N'Last - Boolean'Pos (Variant = "short_n")),
-                 Work (0 .. Work'Last - Boolean'Pos (Variant = "short_work")),
-                 Result);
+              (if Fn = "equilibrium_hp"
+               then
+                 HS.Equilibrium_HP (S, Num (Row, "h_r"), P, O, NN, WW, Result)
+               elsif Fn = "equilibrium_sp"
+               then
+                 HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, NN, WW, Result)
+               else
+                 E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
          begin
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
+            elsif Index = "t" then
+               return Observe (Error, Result.T);
             elsif Index = "n_total" then
                if Input (Row, "p_ratio") = "1.0"
+                 and then Field (Table, Row, "function") = "equilibrium_tp"
                  and then Input (Row, "b") = "2.0,1.0"
-                 and then Real (Number (Input (Row, "t")))
-                          in 1500.0 | 3000.0 | 5000.0
+                 and then Num (Row, "t") in 1500.0 | 3000.0 | 5000.0
                then
-                  Verify (S, Real (Number (Input (Row, "t"))), N);
+                  Verify (S, Num (Row, "t"), N);
                end if;
                return Observe (Error, Result.N_Total);
             else
@@ -270,10 +355,51 @@ package body Solver_Tests is
                  Observe
                    (Error,
                     N
-                      (Names.Find_Index (Index (Index'First + 2 .. Index'Last))
+                      (Split (Input (Row, "species"), ',').Find_Index
+                         (Index (Index'First + 2 .. Index'Last))
                        - 1));
             end if;
          end;
+      end Equilibrium_Row;
+      function TP_Row (Row : Fields) return Observation;
+      function TP_Row (Row : Fields) return Observation is
+         Names      : constant Fields := Split (Input (Row, "species"), ',');
+         Fn         : constant String := Field (Table, Row, "function");
+         Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
+         Elements   : constant Fields :=
+           Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
+         Count      : constant Natural := Natural (Names.Length);
+         type Species_Array is
+           array (Natural range <>) of aliased Species_Data;
+         Objects    : Species_Array (0 .. Count - 1);
+         Sp         : aliased Thermo_Array := [0 .. Count - 1 => null];
+         B          : aliased constant Real_Array :=
+           (if Is_Mixture then [0 => 1.0] else List (Input (Row, "b")));
+         Formula    : aliased Real_Array :=
+           [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
+         N          : Real_Array :=
+           (if Is_Mixture
+            then List (Input (Row, "n"))
+            else Real_Array'[Objects'Range => 0.0]);
+         Work       :
+           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
+      begin
+         for J in Objects'Range loop
+            Objects (J) := Load (Names.Element (J + 1));
+            Sp (J) := Objects (J)'Unchecked_Access;
+         end loop;
+         if Is_Mixture then
+            return Mixture_Row (Row, Sp, N);
+         end if;
+         Fill_Formula (Names, Elements, Formula);
+         return
+           Equilibrium_Row
+             (Row,
+              (Sp'Unchecked_Access,
+               Formula'Unchecked_Access,
+               B'Unchecked_Access),
+              N,
+              Work);
       end TP_Row;
       function Evaluate (Row : Fields) return Observation;
       function Evaluate (Row : Fields) return Observation is
@@ -400,7 +526,12 @@ package body Solver_Tests is
          Dense_Properties;
          Finishing_Limit;
          for Name of
-           Split ("solve_dense,equilibrium_work_len,equilibrium_tp", ',')
+           Split
+             ("solve_dense,equilibrium_work_len,equilibrium_tp,"
+              & "mixture_cp_r,mixture_h_r,mixture_s_r,"
+              & "temperature_from_enthalpy,temperature_from_entropy,"
+              & "equilibrium_hp,equilibrium_sp",
+              ',')
          loop
             Replay (Table, Name, Real'Machine_Mantissa, Evaluate'Access);
          end loop;
