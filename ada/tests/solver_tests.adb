@@ -365,11 +365,19 @@ package body Solver_Tests is
             end if;
          end;
       end Equilibrium_Row;
+      function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
          Fn         : constant String := Field (Table, Row, "function");
          Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
+         Is_Flame   : constant Boolean :=
+           Fn
+           in "mixture_u_r"
+            | "flame_temperature_hp"
+            | "flame_temperature_uv"
+            | "flame_temperature_hp_loss"
+            | "preheat_temperature_hp";
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
@@ -382,7 +390,7 @@ package body Solver_Tests is
          Formula    : aliased Real_Array :=
            [0 .. Count * Natural (Elements.Length) - 1 => 0.0];
          N          : Real_Array :=
-           (if Is_Mixture
+           (if Is_Mixture and then not Is_Flame
             then List (Input (Row, "n"))
             else Real_Array'[Objects'Range => 0.0]);
          Work       :
@@ -392,7 +400,9 @@ package body Solver_Tests is
             Objects (J) := Load (Names.Element (J + 1));
             Sp (J) := Objects (J)'Unchecked_Access;
          end loop;
-         if Is_Mixture then
+         if Is_Flame then
+            return Flame_Row (Row, Sp);
+         elsif Is_Mixture then
             return Mixture_Row (Row, Sp, N);
          end if;
          Fill_Formula (Names, Elements, Formula);
@@ -416,80 +426,49 @@ package body Solver_Tests is
       begin
          return Observe (S, (if S.Kind = Success then State (I) else 0.0));
       end CJ_Row;
-      function Flame_Row (Row : Fields) return Observation;
-      function Flame_Row (Row : Fields) return Observation is
+      function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation
+      is
          Fn : constant String := Field (Table, Row, "function");
-         V  : Real := 0.0;
+         V  : Real;
+         function Get (Key : String) return Real_Array
+         is (List (Input (Row, Key)));
+         S  : constant Status :=
+           (if Fn = "mixture_u_r"
+            then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+            elsif Fn = "preheat_temperature_hp"
+            then
+              FL.Preheat_Temperature_HP
+                (Sp,
+                 Get ("reactants"),
+                 Get ("products"),
+                 Num (Row, "t_flame"),
+                 V)
+            elsif Fn = "flame_temperature_hp_loss"
+            then
+              FL.Flame_Temperature_HP_Loss
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 Num (Row, "heat_loss_r"),
+                 V)
+            elsif Fn = "flame_temperature_uv"
+            then
+              FL.Flame_Temperature_UV
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 V)
+            else
+              FL.Flame_Temperature_HP
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 V));
       begin
-         if Fn = "cj_detonation" then
-            return CJ_Row (Row);
-         elsif Fn = "explosion_pressure_ratio" then
-            declare
-               S : constant Status :=
-                 FL.Explosion_Pressure_Ratio
-                   (List (Input (Row, "reactants")),
-                    Num (Row, "t_reactants"),
-                    List (Input (Row, "products")),
-                    Num (Row, "t_products"),
-                    V);
-            begin
-               return Observe (S, V);
-            end;
-         end if;
-         declare
-            Sn      : constant Fields := Split (Input (Row, "species"), ',');
-            Count   : constant Natural := Natural (Sn.Length);
-            type Species_Array is
-              array (Natural range <>) of aliased Species_Data;
-            Objects : Species_Array (0 .. Count - 1);
-            Sp      : aliased Thermo_Array := [0 .. Count - 1 => null];
-            function Get (Key : String) return Real_Array
-            is (List (Input (Row, Key)));
-         begin
-            for J in Objects'Range loop
-               Objects (J) := Load (Sn.Element (J + 1));
-               Sp (J) := Objects (J)'Unchecked_Access;
-            end loop;
-            declare
-               S : constant Status :=
-                 (if Fn = "mixture_u_r"
-                  then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
-                  elsif Fn = "flame_temperature_hp"
-                  then
-                    FL.Flame_Temperature_HP
-                      (Sp,
-                       Get ("reactants"),
-                       Num (Row, "t_reactants"),
-                       Get ("products"),
-                       V)
-                  elsif Fn = "flame_temperature_uv"
-                  then
-                    FL.Flame_Temperature_UV
-                      (Sp,
-                       Get ("reactants"),
-                       Num (Row, "t_reactants"),
-                       Get ("products"),
-                       V)
-                  elsif Fn = "flame_temperature_hp_loss"
-                  then
-                    FL.Flame_Temperature_HP_Loss
-                      (Sp,
-                       Get ("reactants"),
-                       Num (Row, "t_reactants"),
-                       Get ("products"),
-                       Num (Row, "heat_loss_r"),
-                       V)
-                  else
-                    FL.Preheat_Temperature_HP
-                      (Sp,
-                       Get ("reactants"),
-                       Get ("products"),
-                       Num (Row, "t_flame"),
-                       V));
-            begin
-               return Observe (S, V);
-            end;
-         end;
+         return Observe (S, V);
       end Flame_Row;
       procedure Flame_Boundaries;
       procedure Flame_Boundaries is
@@ -675,16 +654,21 @@ package body Solver_Tests is
                             (Index (Index'First + 2 .. Index'Last)))
                      else 0.0));
             end;
-         elsif Fn
-               in "mixture_u_r"
-                | "flame_temperature_hp"
-                | "flame_temperature_uv"
-                | "flame_temperature_hp_loss"
-                | "preheat_temperature_hp"
-                | "explosion_pressure_ratio"
-                | "cj_detonation"
-         then
-            return Flame_Row (Row);
+         elsif Fn = "cj_detonation" then
+            return CJ_Row (Row);
+         elsif Fn = "explosion_pressure_ratio" then
+            declare
+               V : Real;
+               S : constant Status :=
+                 FL.Explosion_Pressure_Ratio
+                   (List (Input (Row, "reactants")),
+                    Num (Row, "t_reactants"),
+                    List (Input (Row, "products")),
+                    Num (Row, "t_products"),
+                    V);
+            begin
+               return Observe (S, V);
+            end;
          end if;
          return TP_Row (Row);
       end Evaluate;

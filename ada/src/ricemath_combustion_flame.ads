@@ -45,11 +45,10 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
    --  Reactant temperature in K with H_reactants(T) = H_products(t_flame).
    --  Errors: reactants, products, range, t_flame.
    function Preheat_Temperature_HP
-     (Thermo    : Thermo_Array;
-      Reactants : Real_Array;
-      Products  : Real_Array;
-      T_Flame   : Real;
-      Value     : out Real) return Status;
+     (Thermo              : Thermo_Array;
+      Reactants, Products : Real_Array;
+      T_Flame             : Real;
+      Value               : out Real) return Status;
    --  p2/p1 = (sum products) t_products / ((sum reactants) t_reactants),
    --  no unit. Errors: reactants, t_reactants, products, t_products.
    function Explosion_Pressure_Ratio

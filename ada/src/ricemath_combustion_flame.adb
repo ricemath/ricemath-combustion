@@ -180,11 +180,10 @@ package body Ricemath_Combustion_Flame is
          (Thermo, Reactants, Products, T_Reactants, Heat_Loss_R, 3, Value));
 
    function Preheat_Temperature_HP
-     (Thermo    : Thermo_Array;
-      Reactants : Real_Array;
-      Products  : Real_Array;
-      T_Flame   : Real;
-      Value     : out Real) return Status
+     (Thermo              : Thermo_Array;
+      Reactants, Products : Real_Array;
+      T_Flame             : Real;
+      Value               : out Real) return Status
    is (Solve (Thermo, Reactants, Products, T_Flame, 0.0, 2, Value));
 
    function Explosion_Pressure_Ratio
