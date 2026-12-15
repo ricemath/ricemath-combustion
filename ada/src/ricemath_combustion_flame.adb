@@ -183,16 +183,17 @@ package body Ricemath_Combustion_Flame is
       return Status
    is
       Total_R, Total_P : Real;
-      S0     : constant Status := Moles ("reactants", Nr'Length, Nr, Total_R);
-      S1     : constant Status :=
+      S0               : constant Status :=
+        Moles ("reactants", Nr'Length, Nr, Total_R);
+      S1               : constant Status :=
         (if S0.Kind = Success
          then Positive_Temperature ("t_reactants", Tr)
          else S0);
-      S2     : constant Status :=
+      S2               : constant Status :=
         (if S1.Kind = Success
          then Moles ("products", Nr'Length, Np, Total_P)
          else S1);
-      S3     : constant Status :=
+      S3               : constant Status :=
         (if S2.Kind = Success
          then Positive_Temperature ("t_products", Tp)
          else S2);
