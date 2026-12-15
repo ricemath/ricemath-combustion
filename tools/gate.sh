@@ -576,6 +576,99 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: gate branch regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import test from "node:test";
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('\nstep "Ada: build with warnings as errors"\n');
+const end = gate.indexOf('\nstep "C library: header is generated"\n', start);
+assert.ok(start >= 0 && end > start);
+const block = gate.slice(start, end);
+function run(missing = "", fails = "") {
+  const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
+  const script = `set -euo pipefail
+step() { :; }
+command() { [[ "$2" != '${missing}' ]]; }
+nice() { shift 2; "$@"; }
+gprls() { [[ '${missing}' != AUnit ]]; }
+${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner")}`;
+  return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+}
+for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
+  test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
+    const result = run(tool);
+    assert.equal(result.status, 0, result.stderr);
+    const count = tool === "gprbuild" ? 5 : tool ? 1 : 0;
+    assert.equal(result.stdout, `${"SKIPPED"}: ${tool}\n`.repeat(count));
+  });
+  if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
+    assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
+  });
+}
+function snapshot(folder) {
+  return readdirSync(folder).sort().flatMap((name) => {
+    const path = `${folder}/${name}`;
+    return statSync(path).isDirectory() ? snapshot(path) : [[path, readFileSync(path).toString("base64")]];
+  });
+}
+test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
+  const before = snapshot("ada");
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+    { encoding: "utf8", timeout: 55000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(snapshot("ada"), before);
+});
+ADA_GATE_TESTS
+step "Ada: build with warnings as errors"
+ADA_BUILD_ROOT="$PWD/target/ada"
+export ADA_BUILD_ROOT
+mkdir -p "$ADA_BUILD_ROOT"
+ada_check() {
+  local tool="$1"
+  shift
+  if ! command -v gprbuild >/dev/null 2>&1; then
+    printf '%s: gprbuild\n' SKIPPED
+  elif ! command -v "$tool" >/dev/null 2>&1; then
+    printf '%s: %s\n' SKIPPED "$tool"
+  else
+    nice -n 10 "$tool" "$@"
+  fi
+}
+ada_check gprbuild -p -j2 -P ada/ricemath_combustion.gpr
+step "Ada: gnatformat --check"
+ada_check gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+step "Ada: gnatcheck"
+ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+step "Ada: gnatprove level 2 silver (SPARK units)"
+ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
+step "Ada: AUnit tests (Float and Long_Float)"
+cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_combustion.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "tests";
+   for Exec_Dir use "bin";
+   for Main use ("combustion_tests.adb");
+   package Compiler renames Ricemath_Combustion.Compiler;
+   package Binder is
+      for Default_Switches ("Ada") use ("-z");
+   end Binder;
+end Tests;
+ADA_TEST_PROJECT
+if ! command -v gprbuild >/dev/null 2>&1; then
+  printf '%s: gprbuild\n' SKIPPED
+elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
+  "$ADA_BUILD_ROOT/bin/combustion_tests"
+else
+  printf '%s: AUnit\n' SKIPPED
+fi
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
