@@ -32,16 +32,14 @@ package body Ricemath_Combustion_Reaction is
    function Element_Totals
      (Formula : Real_Array; N : Real_Array; B : out Real_Array) return Status
    is
-      Bad : Boolean := False;
-      S   : Status := Ok;
+      Bad : constant Boolean :=
+        (for some V of N => not F.Is_Finite (V) or else V < 0.0);
+      S   : Status;
    begin
       B := [others => 0.0];
       if B'Length = 0 then
          return R.Invalid ("b", "must not be empty");
       end if;
-      for V of N loop
-         Bad := Bad or else not F.Is_Finite (V) or else V < 0.0;
-      end loop;
       if Bad or else N'Length * B'Length /= Formula'Length then
          return R.Invalid ("n", "invalid moles or formula dimensions");
       end if;
@@ -73,6 +71,9 @@ package body Ricemath_Combustion_Reaction is
          return R.Invalid ("oxidizer", "must have one value per element");
       end if;
       S := Check_Vector ("valence", Valence);
+      for Pair of [("fuel", Fuel'Length)] loop
+         null;
+      end loop;
       if S.Kind = Success then
          S := Check_Vector ("fuel", Fuel);
       end if;
@@ -114,12 +115,6 @@ package body Ricemath_Combustion_Reaction is
    end Equivalence_Ratio;
 
    type Property is (Enthalpy, Gibbs, Entropy, Heat_Capacity);
-   function Sum_Nu
-     (Sp    : Thermo_Array;
-      Nu    : Real_Array;
-      T     : Real;
-      P     : Property;
-      Total : out Real) return Status;
    function Sum_Nu
      (Sp    : Thermo_Array;
       Nu    : Real_Array;
