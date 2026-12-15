@@ -771,7 +771,7 @@ env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/t
   RICEMATH_COMBUSTION_WHEEL="$PWD/${wheels[0]}" target/wheel-venv/bin/python -I python/ci/replay_installed.py
 
 step "Perl: perl -c and podchecker (perl/)"
-mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
   if [[ "$f" == *.pm ]]; then

@@ -35,18 +35,18 @@ The program measures `f32` and `f64` separately.
 
 | Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |
 |---|---|---|---|---|---|
-| nasa7_cp_r_batch | f32 | 64 | 14.201 | 11.869 | 39.432 |
-| nasa7_h_rt_batch | f32 | 64 | 20.443 | 19.482 | 53.847 |
-| nasa7_cp_r_batch | f32 | 1000 | 20.061 | 21.761 | 54.539 |
-| nasa7_h_rt_batch | f32 | 1000 | 18.017 | 16.446 | 44.632 |
-| nasa7_cp_r_batch | f32 | 100000 | 13.763 | 10.897 | 42.883 |
-| nasa7_h_rt_batch | f32 | 100000 | 18.182 | 16.208 | 29.766 |
-| nasa7_cp_r_batch | f64 | 64 | 28.145 | 22.117 | 66.253 |
-| nasa7_h_rt_batch | f64 | 64 | 25.359 | 25.795 | 52.067 |
-| nasa7_cp_r_batch | f64 | 1000 | 14.861 | 12.405 | 26.777 |
-| nasa7_h_rt_batch | f64 | 1000 | 24.652 | 18.910 | 29.678 |
-| nasa7_cp_r_batch | f64 | 100000 | 14.903 | 12.690 | 26.869 |
-| nasa7_h_rt_batch | f64 | 100000 | 20.775 | 19.274 | 23.484 |
+| nasa7_cp_r_batch | f32 | 64 | 16.288 | 8.646 | 29.012 |
+| nasa7_h_rt_batch | f32 | 64 | 12.201 | 14.577 | 43.026 |
+| nasa7_cp_r_batch | f32 | 1000 | 9.669 | 10.495 | 50.331 |
+| nasa7_h_rt_batch | f32 | 1000 | 17.986 | 16.234 | 31.822 |
+| nasa7_cp_r_batch | f32 | 100000 | 13.173 | 6.469 | 32.811 |
+| nasa7_h_rt_batch | f32 | 100000 | 16.350 | 9.127 | 30.652 |
+| nasa7_cp_r_batch | f64 | 64 | 13.346 | 11.815 | 27.449 |
+| nasa7_h_rt_batch | f64 | 64 | 11.683 | 10.470 | 19.880 |
+| nasa7_cp_r_batch | f64 | 1000 | 11.140 | 12.198 | 24.844 |
+| nasa7_h_rt_batch | f64 | 1000 | 10.956 | 12.873 | 30.223 |
+| nasa7_cp_r_batch | f64 | 100000 | 10.464 | 12.216 | 23.644 |
+| nasa7_h_rt_batch | f64 | 100000 | 15.178 | 11.138 | 22.256 |
 
 AVX2 gives no speed gain in this run. It is slower than both scalar paths in every row.
 This is less gain than expected. These measurements do not support a speed claim for this workload.
