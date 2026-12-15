@@ -578,10 +578,8 @@ package body Solver_Tests is
            Load ("X2Y");
          Sp                                    : constant Thermo_Array :=
            [X2'Unchecked_Access, Y2'Unchecked_Access, X2Y'Unchecked_Access];
-         R                                     : constant Real_Array :=
-           [2.0, 1.0, 0.0];
-         P                                     : constant Real_Array :=
-           [0.0, 0.0, 2.0];
+         R                                     : Real_Array := [2.0, 1.0, 0.0];
+         P                                     : Real_Array := [0.0, 0.0, 2.0];
          V, Hot, U, H0, Hp, U0, Up, Back, Zero : Real;
          Bound                                 : constant Real :=
            256.0 * F.Epsilon;
@@ -591,24 +589,38 @@ package body Solver_Tests is
             Assert (S.Kind = Success, Error_Text (S));
          end Good;
       begin
-         for T of Real_Array'[350.0, 600.0] loop
-            Good (FL.Flame_Temperature_HP (Sp, R, T, P, V));
-            Good (FL.Flame_Temperature_UV (Sp, R, T, P, U));
-            Good (M.Mixture_H_R (Sp, R, T, H0));
-            Good (M.Mixture_H_R (Sp, P, V, Hp));
-            Good (FL.Mixture_U_R (Sp, R, T, U0));
-            Good (FL.Mixture_U_R (Sp, P, U, Up));
-            Assert (abs (Hp - H0) <= Bound * abs H0, "H balance");
-            Assert (abs (Up - U0) <= Bound * abs U0, "U balance");
-            Assert (U > V, "constant volume is hotter");
-            Good (FL.Preheat_Temperature_HP (Sp, R, P, V, Back));
-            Assert (abs (Back - T) <= Bound * T, "preheat inverse");
-            Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 0.0, Zero));
-            Assert (Zero = V, "zero loss operation order");
-            Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 100.0, Hot));
-            Assert (Hot < V, "loss cools flame");
-            Good (FL.Mixture_U_R (Sp, R, T, U0));
-            Assert (U0 = H0 - 3.0 * T, "U operation order");
+         --  Float property bound: 256 eps relative, with exact test inputs.
+         for Mode in 0 .. 2 loop
+            R :=
+              (case Mode is
+                 when 1      => [2.0, 2.0, 0.0],
+                 when 2      => [2.0, 0.5, 0.0],
+                 when others => [2.0, 1.0, 0.0]);
+            P :=
+              (case Mode is
+                 when 1      => [0.0, 1.0, 2.0],
+                 when 2      => [1.0, 0.0, 1.0],
+                 when others => [0.0, 0.0, 2.0]);
+            for T of Real_Array'[350.0, 600.0] loop
+               Good (FL.Flame_Temperature_HP (Sp, R, T, P, V));
+               Good (FL.Flame_Temperature_UV (Sp, R, T, P, U));
+               Good (M.Mixture_H_R (Sp, R, T, H0));
+               Good (M.Mixture_H_R (Sp, P, V, Hp));
+               Good (FL.Mixture_U_R (Sp, R, T, U0));
+               Good (FL.Mixture_U_R (Sp, P, U, Up));
+               Assert (abs (Hp - H0) <= Bound * abs H0, "H balance");
+               Assert (abs (Up - U0) <= Bound * abs U0, "U balance");
+               Assert (U > V, "constant volume is hotter");
+               Good (FL.Preheat_Temperature_HP (Sp, R, P, V, Back));
+               Assert (abs (Back - T) <= Bound * T, "preheat inverse");
+               Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 0.0, Zero));
+               Assert (Zero = V, "zero loss operation order");
+               Good (FL.Flame_Temperature_HP_Loss (Sp, R, T, P, 100.0, Hot));
+               Assert (Hot < V, "loss cools flame");
+               Good (FL.Mixture_U_R (Sp, R, T, U0));
+               Assert
+                 (U0 = H0 - (R (0) + R (1) + R (2)) * T, "U operation order");
+            end loop;
          end loop;
          Assert
            (FL.Flame_Temperature_HP_Loss (Sp, R, 300.0, P, 1.0E9, V).Kind
