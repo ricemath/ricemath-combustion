@@ -538,7 +538,6 @@ package body Solver_Tests is
             Invalid_Input,
             "t_products");
       end Flame_Boundaries;
-      function Reaction_Row (Row : Fields) return Observation;
       function Reaction_Row (Row : Fields) return Observation is
          Fn      : constant String := Field (Table, Row, "function");
          Index   : constant String := Field (Table, Row, "index");
@@ -584,7 +583,6 @@ package body Solver_Tests is
          end if;
          return Observe (S, V);
       end Reaction_Row;
-      function Ratio_Row (Row : Fields) return Observation;
       function Ratio_Row (Row : Fields) return Observation is
          Val : constant Real_Array := List (Input (Row, "valence"));
          Fu  : constant Real_Array := List (Input (Row, "fuel"));

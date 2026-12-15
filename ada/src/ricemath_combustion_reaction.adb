@@ -112,12 +112,6 @@ package body Ricemath_Combustion_Reaction is
       Nu    : Real_Array;
       T     : Real;
       P     : Property;
-      Total : out Real) return Status;
-   function Sum_Nu
-     (Sp    : Thermo_Array;
-      Nu    : Real_Array;
-      T     : Real;
-      P     : Property;
       Total : out Real) return Status
    is
       S : Status := Check_Nu (Sp'Length, Nu);

@@ -1,5 +1,4 @@
 with Ricemath_Combustion; use Ricemath_Combustion;
-
 generic
    type Real is digits <>;
    with package Data is new Ricemath_Combustion.Numerics (Real);
@@ -15,8 +14,7 @@ generic
    with
      function Cp_R
        (Sp : Data.Thermo'Class; T : Real; V : out Real) return Status;
-package Ricemath_Combustion_Reaction with SPARK_Mode => Off is
-   --  SPARK off: native floating point sums.
+package Ricemath_Combustion_Reaction with SPARK_Mode => Off is  --  SPARK off: native floating point sums.
    use Data;
    --  b_i = sum_j formula(i,j) n_j, in mol. Formula: one row per element.
    --  Errors: b (empty), n (moles or size), formula (not finite).
@@ -57,8 +55,7 @@ package Ricemath_Combustion_Reaction with SPARK_Mode => Off is
    --  kr = kf exp(-ln_kc). Errors: kf, ln_kc, result.
    function Reverse_Rate_Constant
      (Kf, Ln_Kc : Real; Value : out Real) return Status;
-   --  Net rate = kf prod c^-nu (nu<0) - kr prod c^nu (nu>0).
-   --  Errors: kf, kr, conc (length, values), nu, result.
+   --  Net rate = kf prod c^-nu - kr prod c^nu. Errors: kf, kr, conc, nu, result.
    function Rate_Of_Progress
      (Kf, Kr : Real; Conc, Nu : Real_Array; Value : out Real) return Status;
 end Ricemath_Combustion_Reaction;
