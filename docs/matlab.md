@@ -687,6 +687,48 @@ fprintf('%s\n', ricemath.combustion.version());
 
 - **Method:** It returns the version text of the C library.
 
+### `falloff_rate_lindemann`
+
+**In plain words:** Gives the rate constant of a reaction whose speed depends on pressure, with the Lindemann form.
+
+- **Call:** `ricemath.combustion.falloff_rate_lindemann(k0, kinf, m)`, or `[result, err] = ricemath.combustion.falloff_rate_lindemann(k0, kinf, m)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+
+**Inputs:** `k0`, the low-pressure rate constant. `kinf`, the high-pressure rate constant. `m`, the third-body concentration.
+
+**Result:** The rate constant.
+
+**Errors:** k0 and kinf and m must be finite and positive.
+
+**Method:** It follows the published falloff formula; the Rust function has the same name.
+
+### `falloff_rate_troe`
+
+**In plain words:** Gives the rate constant of a pressure-dependent reaction with the Troe form.
+
+- **Call:** `ricemath.combustion.falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2)`, or `[result, err] = ricemath.combustion.falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+
+**Inputs:** `k0`, `kinf` and `m` as for `falloff_rate_lindemann`. `t` in K. `a`, `t3`, `t1` and `t2` are the Troe parameters. `has_t2` is 0 or 1; `t2` is read only when it is 1.
+
+**Result:** The rate constant.
+
+**Errors:** an input is not valid.
+
+**Method:** It follows the published falloff formula; the Rust function has the same name.
+
+### `falloff_rate_sri`
+
+**In plain words:** Gives the rate constant of a pressure-dependent reaction with the SRI form.
+
+- **Call:** `ricemath.combustion.falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e)`, or `[result, err] = ricemath.combustion.falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e)` to get the error as a value. In MATLAB and Octave the function returns the error in `err` and an empty `result`; the page section Errors shows how to raise it as an exception.
+
+**Inputs:** `k0`, `kinf` and `m` as for `falloff_rate_lindemann`. `t` in K. `a`, `b`, `c`, `d` and `e` are the SRI parameters.
+
+**Result:** The rate constant.
+
+**Errors:** an input is not valid.
+
+**Method:** It follows the published falloff formula; the Rust function has the same name.
+
 ## Errors
 
 A call `result = ricemath.combustion.f(...)` throws an error on failure. Catch it with `try ... catch caught`, and read `caught.identifier`. A call `[result, err] = ricemath.combustion.f(...)` does not throw for a library error. It gives `err = []` on success, or `result = []` and an error struct on failure. Conversion errors (for example a complex input) may still throw.
