@@ -6,6 +6,7 @@ The formulas are written from the mathematics. This script shares no code with t
 from __future__ import annotations
 
 import pathlib
+from collections.abc import Sequence
 from typing import Any
 
 import mpmath
@@ -26,7 +27,7 @@ sri 1.0e2 7.0e7 3 1800 0.3,-150,900,1.2,-0.05
 """
 
 
-def rate(lib: Any, num: Any, method: str, fields: list[str]) -> Any:
+def rate(lib: Any, num: Any, method: str, fields: Sequence[str]) -> Any:
     """Return the falloff rate constant in the arithmetic of `lib` with numbers `num`."""
     k0, kinf, m, t = (num(v) for v in fields[:4])
     p = [num(v) for v in fields[4].split(",") if v != "-"]
