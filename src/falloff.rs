@@ -50,7 +50,7 @@ fn finite_result<T: Float>(value: T) -> Result<T, Error> {
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::reaction::falloff_rate_lindemann;
+/// use ricemath_combustion::falloff::falloff_rate_lindemann;
 /// assert_eq!(falloff_rate_lindemann(2.0_f64, 4.0, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
@@ -86,7 +86,7 @@ pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::reaction::falloff_rate_troe;
+/// use ricemath_combustion::falloff::falloff_rate_troe;
 /// let k = falloff_rate_troe(1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.6, 100.0, 2000.0], None)?;
 /// assert!(k > 0.0 && k < 2.0e6);
 /// # Ok::<(), ricemath_combustion::Error>(())
@@ -147,7 +147,7 @@ pub fn falloff_rate_troe<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::reaction::falloff_rate_sri;
+/// use ricemath_combustion::falloff::falloff_rate_sri;
 /// let k = falloff_rate_sri(1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.54, 201.0, 1024.0, 1.0, 0.0])?;
 /// assert!(k > 0.0 && k < 2.0e6);
 /// # Ok::<(), ricemath_combustion::Error>(())
