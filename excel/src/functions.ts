@@ -418,7 +418,17 @@ export function falloff_rate_lindemann(k0: number, kinf: number, m: number): num
  * @param t2 Troe parameter T**, in K; read only when has_t2 is TRUE.
  * @param has_t2 TRUE to use the t2 term.
  * @returns Rate constant in the units of kinf. */
-export function falloff_rate_troe(k0: number, kinf: number, m: number, t: number, a: number, t3: number, t1: number, t2: number, has_t2: boolean): number {
+export function falloff_rate_troe(
+  k0: number,
+  kinf: number,
+  m: number,
+  t: number,
+  a: number,
+  t3: number,
+  t1: number,
+  t2: number,
+  has_t2: boolean,
+): number {
   return call(() => engine().f64.falloffRateTroe(k0, kinf, m, t, a, t3, t1, t2, has_t2));
 }
 
@@ -434,7 +444,17 @@ export function falloff_rate_troe(k0: number, kinf: number, m: number, t: number
  * @param d SRI parameter d, no unit.
  * @param e SRI parameter e, no unit.
  * @returns Rate constant in the units of kinf. */
-export function falloff_rate_sri(k0: number, kinf: number, m: number, t: number, a: number, b: number, c: number, d: number, e: number): number {
+export function falloff_rate_sri(
+  k0: number,
+  kinf: number,
+  m: number,
+  t: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+): number {
   return call(() => engine().f64.falloffRateSri(k0, kinf, m, t, a, b, c, d, e));
 }
 
