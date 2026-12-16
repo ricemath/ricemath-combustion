@@ -117,6 +117,11 @@ fn non_physical_inputs() {
     for bad in [-1.0, f64::NAN, f64::INFINITY] {
         assert_eq!(name_of(falloff_rate_lindemann(1.0, 1.0, bad)), "m");
     }
+}
+
+#[test]
+fn non_physical_broadening_parameters() {
+    let p = [0.6, 100.0, 2000.0];
     let nan = f64::NAN;
     assert_eq!(
         name_of(falloff_rate_troe(
