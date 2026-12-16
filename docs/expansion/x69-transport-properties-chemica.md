@@ -29,3 +29,30 @@ transport function in `src/` or `spec/`. The only mention is in `PLAN.md`, secti
 No public function was added, so no reference test was added and the no_std status is unchanged.
 A follow-up needs: a PLAN row with module `transport`, a lib.rs line, an oracle generator in
 `tools/oracle` (mpmath collision integrals), and an owner decision on the methods.
+
+## Chemical kinetics
+
+Search (2026-12-16): `grep -rniE "arrhenius|lindemann|troe|falloff|kinetic|rate const" src`.
+`PLAN.md` "Later (not 0.1)" deferred chemical kinetics from release 0.1. No decision and no licence
+forbids these formulas. All functions are generic over `Float` (`f32`, `f64`), `no_std`, use `libm`
+and return `Result<T, Error>`.
+
+| Function | Status | Signature, path or reason |
+|---|---|---|
+| Arrhenius and modified Arrhenius rate constant | already present | `reaction::arrhenius_rate(a: T, b: T, ea_r: T, t: T)` in `src/reaction.rs` (`b = 0` is the plain form) |
+| Reverse rate constant from the equilibrium constant | already present | `reaction::reverse_rate_constant(kf: T, ln_kc: T)` in `src/reaction.rs` |
+| Equilibrium constant in concentrations | already present | `reaction::reaction_ln_kc(thermo: &[S], nu: &[T], t: T, p_ref: T)` in `src/reaction.rs` |
+| Mass-action rate of progress | already present | `reaction::rate_of_progress(kf: T, kr: T, conc: &[T], nu: &[T])` in `src/reaction.rs` |
+| Falloff, Lindemann | built | `reaction::falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>` |
+| Falloff, Troe | built | `reaction::falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>` |
+| Falloff, SRI | built | `reaction::falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>` |
+| Species and mechanism data set | left out | named in `PLAN.md` "Later (not 0.1)": it needs a licence check of the data source and an owner decision. It is outside this task. The caller passes all rate parameters |
+| Chemically activated (bimolecular) falloff, pressure-log and Chebyshev rate forms, third-body efficiency sums | left out | not named by the task. The caller computes `m` |
+| Python, C, WebAssembly and other language bindings of the falloff functions | left out | the task adds functions to the Rust crate only |
+
+The falloff functions are not re-exported at the crate root, as the other kinetics functions are not.
+Their contract is in `spec/kinetics.yaml`. No source text was read for the formulas (`read: none`);
+they are written from the mathematics. The reference values of `tests/falloff.rs` are in
+`tests/data/falloff.tsv`, made by `tests/data/gen_falloff.py` with mpmath 1.3.0 at 40 digits. The
+formulas of the script and of the crate were written by the same author: the test finds coding and
+rounding faults, not a wrong formula.

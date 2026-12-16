@@ -51,7 +51,9 @@ def main() -> None:
     lines = ["# gen_falloff.py, mpmath, 40 digits", "name\tk0\tkinf\tm\tt\tparams\tk"]
     for name, k0, kinf, m, t, p in CASES:
         value = rate(name, mpf(k0), mpf(kinf), mpf(m), mpf(t), [mpf(v) for v in p])
-        lines.append("\t".join([name, k0, kinf, m, t, ",".join(p) or "-", nstr(value, 25)]))
+        lines.append(
+            "\t".join([name, k0, kinf, m, t, ",".join(p) or "-", nstr(value, 25)])
+        )
     out = pathlib.Path(__file__).with_name("falloff.tsv")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
