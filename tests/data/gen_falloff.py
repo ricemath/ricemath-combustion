@@ -6,118 +6,59 @@ The formulas are written from the mathematics. This script shares no code with t
 from __future__ import annotations
 
 import pathlib
+from typing import Any
 
+import mpmath
 import numpy as np
-from mpmath import exp, log10, mp, mpf, nstr
 
-mp.dps = 40
-
-# name, k0, kinf, m, t, parameters (Troe: a t3 t1 [t2]; SRI: a b c d e)
-CASES = [
-    ("falloff_rate_lindemann", "1.5e3", "2.0e6", "40", "1000", []),
-    ("falloff_rate_lindemann", "3.0e8", "5.0e4", "12", "700", []),
-    ("falloff_rate_lindemann", "2.0", "4.0", "2.0", "300", []),
-    (
-        "falloff_rate_troe",
-        "1.5e3",
-        "2.0e6",
-        "40",
-        "1000",
-        ["0.6", "100", "2000", "5000"],
-    ),
-    ("falloff_rate_troe", "3.0e8", "5.0e4", "12", "700", ["0.7", "200", "1500"]),
-    (
-        "falloff_rate_troe",
-        "1.0e2",
-        "7.0e7",
-        "3",
-        "1800",
-        ["0.45", "150", "900", "3500"],
-    ),
-    ("falloff_rate_troe", "2.0e5", "1.0e5", "0.5", "2500", ["0.9", "300", "3000"]),
-    (
-        "falloff_rate_sri",
-        "1.5e3",
-        "2.0e6",
-        "40",
-        "1000",
-        ["0.54", "201", "1024", "1", "0"],
-    ),
-    (
-        "falloff_rate_sri",
-        "3.0e8",
-        "5.0e4",
-        "12",
-        "700",
-        ["1.1", "700", "1500", "0.8", "0.1"],
-    ),
-    (
-        "falloff_rate_sri",
-        "1.0e2",
-        "7.0e7",
-        "3",
-        "1800",
-        ["0.3", "-150", "900", "1.2", "-0.05"],
-    ),
-]
+# method, k0, kinf, m, t, parameters (Troe: a t3 t1 [t2]; SRI: a b c d e; "-": none)
+CASES = """
+lindemann 1.5e3 2.0e6 40 1000 -
+lindemann 3.0e8 5.0e4 12 700 -
+lindemann 2.0 4.0 2.0 300 -
+troe 1.5e3 2.0e6 40 1000 0.6,100,2000,5000
+troe 3.0e8 5.0e4 12 700 0.7,200,1500
+troe 1.0e2 7.0e7 3 1800 0.45,150,900,3500
+troe 2.0e5 1.0e5 0.5 2500 0.9,300,3000
+sri 1.5e3 2.0e6 40 1000 0.54,201,1024,1,0
+sri 3.0e8 5.0e4 12 700 1.1,700,1500,0.8,0.1
+sri 1.0e2 7.0e7 3 1800 0.3,-150,900,1.2,-0.05
+"""
 
 
-def rate(name: str, state: list[mpf], p: list[mpf]) -> mpf:
-    """Return the falloff rate constant of one method at the state `k0, kinf, m, t`."""
-    k0, kinf, m, t = state
+def rate(lib: Any, num: Any, method: str, fields: list[str]) -> Any:
+    """Return the falloff rate constant in the arithmetic of `lib` with numbers `num`."""
+    k0, kinf, m, t = (num(v) for v in fields[:4])
+    p = [num(v) for v in fields[4].split(",") if v != "-"]
     pr = k0 * m / kinf
-    f = mpf(1)
-    if name == "falloff_rate_troe":
-        fc = (1 - p[0]) * exp(-t / p[1]) + p[0] * exp(-t / p[2])
+    f = num(1)
+    if method == "troe":
+        fc = (1 - p[0]) * lib.exp(-t / p[1]) + p[0] * lib.exp(-t / p[2])
         if len(p) > 3:
-            fc += exp(-p[3] / t)
-        lf = log10(fc)
-        c = mpf("-0.4") - mpf("0.67") * lf
-        n = mpf("0.75") - mpf("1.27") * lf
-        u = log10(pr) + c
-        f = mpf(10) ** (lf / (1 + (u / (n - mpf("0.14") * u)) ** 2))
-    elif name == "falloff_rate_sri":
+            fc += lib.exp(-p[3] / t)
+        lf = lib.log10(fc)
+        u = lib.log10(pr) - num("0.4") - num("0.67") * lf
+        n = num("0.75") - num("1.27") * lf
+        f = num(10) ** (lf / (1 + (u / (n - num("0.14") * u)) ** 2))
+    elif method == "sri":
         a, b, c, d, e = p
-        x = 1 / (1 + log10(pr) ** 2)
-        f = d * (a * exp(-b / t) + exp(-t / c)) ** x * t**e
+        x = 1 / (1 + lib.log10(pr) ** 2)
+        f = d * (a * lib.exp(-b / t) + lib.exp(-t / c)) ** x * t**e
     return kinf * pr / (1 + pr) * f
 
 
-def rate_float64(name: str, state: list[float], p: list[float]) -> float:
-    """Return the same rate constant with numpy in float64 (route X)."""
-    k0, kinf, m, t = state
-    pr = np.float64(k0) * m / kinf
-    f = np.float64(1.0)
-    if name == "falloff_rate_troe":
-        fc = (1 - p[0]) * np.exp(-t / p[1]) + p[0] * np.exp(-t / p[2])
-        if len(p) > 3:
-            fc += np.exp(-p[3] / t)
-        lf = np.log10(fc)
-        u = np.log10(pr) - 0.4 - 0.67 * lf
-        f = 10.0 ** (lf / (1 + np.square(u / (0.75 - 1.27 * lf - 0.14 * u))))
-    elif name == "falloff_rate_sri":
-        a, b, c, d, e = p
-        base = a * np.exp(-b / t) + np.exp(-t / c)
-        f = d * np.power(base, 1 / (1 + np.square(np.log10(pr)))) * np.power(t, e)
-    return float(kinf * pr / (1 + pr) * f)
-
-
 def main() -> None:
-    """Write the reference table."""
+    """Write the reference table: mpmath (`k`) and numpy float64 (`k_x`)."""
     lines = [
         "# gen_falloff.py, mpmath 40 digits (k), numpy float64 (k_x)",
         "name\tk0\tkinf\tm\tt\tparams\tk\tk_x",
     ]
-    for name, k0, kinf, m, t, p in CASES:
-        value = rate(name, [mpf(v) for v in (k0, kinf, m, t)], [mpf(v) for v in p])
-        other = rate_float64(
-            name, [float(v) for v in (k0, kinf, m, t)], [float(v) for v in p]
-        )
-        lines.append(
-            "\t".join(
-                [name, k0, kinf, m, t, ",".join(p) or "-", nstr(value, 25), repr(other)]
-            )
-        )
+    for case in CASES.split("\n")[1:-1]:
+        method, *fields = case.split()
+        with mpmath.workdps(40):
+            k = str(mpmath.nstr(rate(mpmath, mpmath.mpf, method, fields), 25))
+        k_x = repr(float(rate(np, np.float64, method, fields)))
+        lines.append("\t".join([f"falloff_rate_{method}", *fields, k, k_x]))
     out = pathlib.Path(__file__).with_name("falloff.tsv")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
