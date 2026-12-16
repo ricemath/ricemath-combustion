@@ -179,7 +179,7 @@ mod tests {
     use super::*;
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
-        assert_eq!(usize::try_from(super::rm_combustion_wasm_function_count()), Ok(FUNCTION_NAMES.len()));
+        assert_eq!(usize::try_from(rm_combustion_wasm_function_count()), Ok(FUNCTION_NAMES.len()));
         for function in [0, 43, u32::MAX] {
             STATE.with(|s| s.borrow_mut().out.push(1.0));
             assert_eq!(run::<f64>(function), 100);
