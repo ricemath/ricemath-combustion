@@ -85,8 +85,8 @@ Recorded decisions that defer the work:
 
 | Function | Status | Reason or evidence |
 |---|---|---|
-| frozen gamma: `frozen_gamma<T, S>(thermo, n, t)` | already present | `src/rocket_frozen.rs` |
-| frozen sound speed: `frozen_sound_speed<T, S>(thermo: &[S], n: &[T], molar_mass: &[T], t: T) -> Result<T, Error>` | already present | `src/rocket_frozen.rs` |
+| frozen gamma: `frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>` | already present | `src/rocket_frozen.rs` |
+| frozen sound speed: `frozen_sound_speed<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], molar_mass: &[T], t: T) -> Result<T, Error>` | already present | `src/rocket_frozen.rs` |
 | equilibrium (shifting) cp | left out | deferred by PLAN.md; needs combined Newton; no oracle fixture |
 | equilibrium gamma (isentropic exponent) | left out | same |
 | equilibrium sound speed | left out | same; the check "equilibrium < frozen" waits for the function |
@@ -103,3 +103,9 @@ needs to release the 0.1 scope, build the combined Newton system, approve an ora
 | Ions, charge check | none | none | both |
 | Combined Newton | none | non-convergence error | combined iteration |
 | Equilibrium cp, gamma, sound speed | none | frozen gamma, frozen sound speed | all three equilibrium forms |
+
+No function was built, so no reference test was added. The checks "equilibrium sound speed is
+lower than frozen" and "non-reacting equilibrium values equal frozen values" have no function to
+test yet. `docs/sverif/expansion.md` ("Later-list reconciliation") also records that the
+deferral of equilibrium cp, gamma and sound speed still holds; its candidates S1 and S2 are
+proposals, not an authorization.
