@@ -25,3 +25,41 @@ Recorded decisions that defer the work:
 No public function was added. no_std status is unchanged. To build this later the owner needs to
 (a) release the 0.1 scope, (b) approve an oracle generator for a condensed-phase case, and
 (c) decide the species-data licence question.
+
+## Ions
+
+Search of `src/` (2026-12-15): `grep -rniE "electron|charge|ionized" src` finds no hit about
+charged species. `System` holds elements and formula counts only; there is no electron species
+and no charge-balance row. No ion function exists.
+
+Recorded decisions that defer the work:
+
+- `PLAN.md`, "Adjustments to the plan row THERMO-8", item 3: no ions in 0.1.
+- `PLAN.md`, section "Later (not 0.1)": ions are a later release.
+- `AGENTS.md` 1.4 and 2: the crate holds no species data, and fixtures come only from
+  `tools/oracle`. A published ionized case (for example in NASA RP-1311) needs real species
+  data, and a row may not change `tools/` or `tests/fixtures/`, so no independent reference
+  value can be made in this task.
+
+| Function | Status | Reason or evidence |
+|---|---|---|
+| ionized equilibrium with electron species and charge balance | left out | deferred by PLAN.md; no oracle fixture |
+| charge-sum check (sum of species charges is zero) | left out | needs the ion solver |
+
+## Combined Newton
+
+Search of `src/` (2026-12-15): `equilibrium_tp` solves the gas phase only, with a Newton system
+in `ln n` and element multipliers (`src/equilibrium_tp.rs`). `equilibrium_hp` and `equilibrium_sp`
+wrap it in a root search on the temperature. `PLAN.md`, adjustment 5 states that this is not the
+combined Newton system with `d ln T` of Gordon and McBride (NASA RP-1311), and "Later (not 0.1)"
+lists that system as a later release. No combined gas, condensed and ionized Newton function
+exists, and it depends on the condensed and ion parts, which are both left out.
+
+| Function | Status | Reason or evidence |
+|---|---|---|
+| combined Newton iteration (gas, condensed, ions) | left out | deferred by PLAN.md; depends on condensed and ion functions that are left out |
+| non-convergence returns the crate error | already present | `equilibrium_tp` returns `Error::NoConvergence` and does not panic (`src/equilibrium_tp.rs`, doc line 100) |
+
+No public function was added. No Rust code, test or fixture changed. To build this later the
+owner needs to release the 0.1 scope, approve oracle generators for ionized and condensed
+cases, and decide the species-data licence question.
