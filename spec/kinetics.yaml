@@ -2,17 +2,23 @@ name: kinetics
 module: reaction
 status: implemented
 row: COMBUST-ARRHENIUS-AND-RATE-OF-PROGRESS
-items: [arrhenius_rate, reverse_rate_constant, rate_of_progress]
+items: [arrhenius_rate, reverse_rate_constant, rate_of_progress, falloff_rate_lindemann, falloff_rate_troe, falloff_rate_sri]
 signatures: |
   pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error>
   pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error>
   pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error>
-summary: "Arrhenius, reverse equilibrium rate constant, and one-reaction mass-action rate"
+  pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>
+  pub fn falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>
+  pub fn falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>
+summary: "Arrhenius, reverse equilibrium rate constant, and one-reaction mass-action rate; Lindemann, Troe and SRI falloff (reference values in tests/falloff.rs)"
 fixture: ../data/kinetics.tsv arrhenius_rate reverse_rate_constant rate_of_progress
 formula: "kf=A t^b exp(-ea_r/t); kr=kf exp(-ln Kc); q=kf product(c_j^-nu_j for nu_j<0)-kr product(c_j^nu_j for nu_j>0)"
 range_note: "Validate scalar inputs in argument order; concentrations and signed stoichiometry have matching lengths. Products accumulate by species index."
 citations:
   - source: "Ideal-gas chemical kinetics"
+    locator: "missing"
+    read: none
+  - source: "Lindemann (1922); Gilbert, Luther and Troe (1983); Stewart, Larson and Golden (1989)"
     locator: "missing"
     read: none
 validation:
