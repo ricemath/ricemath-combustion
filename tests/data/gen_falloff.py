@@ -8,7 +8,6 @@ from __future__ import annotations
 import pathlib
 
 import numpy as np
-
 from mpmath import exp, log10, mp, mpf, nstr
 
 mp.dps = 40
