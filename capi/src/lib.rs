@@ -625,6 +625,21 @@ impl<T> From<[T; 5]> for RmCombustionShock<T> {
         }
     }
 }
+#[rustfmt::skip]
+unsafe fn falloff_troe<T: Float>(k0: T, kinf: T, m: T, t: T, a: T, t3: T, t1: T, t2: T, has_t2: i32, out: *mut T) -> Result<(), Error> {
+    let t2 = match has_t2 {
+        0 => None,
+        1 => Some(t2),
+        _ => return Err(Error::InvalidInput { name: "has_t2", reason: "must be 0 or 1" }),
+    };
+    // SAFETY: checked non-null output, writable and disjoint by contract.
+    unsafe { store(ricemath_combustion::falloff::falloff_rate_troe(k0, kinf, m, t, [a, t3, t1], t2), out) }
+}
+#[rustfmt::skip]
+unsafe fn falloff_sri<T: Float>(k0: T, kinf: T, m: T, t: T, a: T, b: T, c: T, d: T, e: T, out: *mut T) -> Result<(), Error> {
+    // SAFETY: checked non-null output, writable and disjoint by contract.
+    unsafe { store(ricemath_combustion::falloff::falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e]), out) }
+}
 unsafe fn mach_area<T: Float>(
     gamma: T,
     area_ratio: T,
@@ -706,6 +721,9 @@ export!("Shifting-equilibrium rocket performance.", rm_combustion_rocket_shiftin
     }
     adapter()
 }));
+export!("Lindemann falloff rate constant.", rm_combustion_falloff_rate_lindemann, rm_combustion_falloff_rate_lindemann_f32, (k0: scalar, kinf: scalar, m: scalar, out: buffer), bridge!(ricemath_combustion::falloff::falloff_rate_lindemann, (sc(k0), sc(kinf), sc(m)), out));
+export!("Troe falloff rate constant; has_t2 is 0 or 1 and t2 is read only when 1.", rm_combustion_falloff_rate_troe, rm_combustion_falloff_rate_troe_f32, (k0: scalar, kinf: scalar, m: scalar, t: scalar, a: scalar, t3: scalar, t1: scalar, t2: scalar, has_t2: flag, out: buffer), falloff_troe);
+export!("SRI falloff rate constant.", rm_combustion_falloff_rate_sri, rm_combustion_falloff_rate_sri_f32, (k0: scalar, kinf: scalar, m: scalar, t: scalar, a: scalar, b: scalar, c: scalar, d: scalar, e: scalar, out: buffer), falloff_sri);
 /// Returns the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
