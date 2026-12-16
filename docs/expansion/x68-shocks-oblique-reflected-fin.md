@@ -47,3 +47,5 @@ for one gamma are closed form and can be written from Anderson, "Modern Compress
 NACA Report 1135; the author of this note did not read these, so the locators are not recorded).
 (c) For the finite-area combustor, decide the model (Rayleigh-line heat addition or the
 Gordon-McBride finite-area-combustor iteration) and the contraction-ratio inputs.
+
+C and wasm/TypeScript part (X68-C): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no C ABI or wasm export was added.

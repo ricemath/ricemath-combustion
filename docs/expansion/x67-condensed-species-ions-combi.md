@@ -109,3 +109,5 @@ lower than frozen" and "non-reacting equilibrium values equal frozen values" hav
 test yet. `docs/sverif/expansion.md` ("Later-list reconciliation") also records that the
 deferral of equilibrium cp, gamma and sound speed still holds; its candidates S1 and S2 are
 proposals, not an authorization.
+
+C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): this file lists nothing built, so no export, test or type declaration was added for X67.
