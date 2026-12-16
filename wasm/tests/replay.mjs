@@ -69,7 +69,8 @@ for (const line of (await readFile(tsvPath, 'utf8')).split('\n')) {
   if (have.join(',') !== want.join(',')) diffs.push(`${at}: bits ${have.join(',') || '-'}, native ${resultsText}`);
 }
 if (end !== rows) diffs.push(`count ${rows} differs from END ${end}`);
-for (const name of m.functionNames) if (!seen.has(name)) diffs.push(`function ${name} has no line`);
+// The falloff functions are replayed against their own fixture by falloff.mjs.
+for (const name of m.functionNames) if (!seen.has(name) && !name.startsWith('falloff_')) diffs.push(`function ${name} has no line`);
 
 // Three named members against `call`.
 const coefficients = [3.5, 0, 0, 0, 0, 0, 10];
