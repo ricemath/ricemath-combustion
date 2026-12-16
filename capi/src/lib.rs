@@ -626,7 +626,11 @@ impl<T> From<[T; 5]> for RmCombustionShock<T> {
     }
 }
 #[rustfmt::skip]
-fn falloff_troe<T: Float>() -> unsafe fn(T, T, T, T, T, T, T, T, i32, *mut T) -> Result<(), Error> {
+type TroeCall<T> = unsafe fn(T, T, T, T, T, T, T, T, i32, *mut T) -> Result<(), Error>;
+#[rustfmt::skip]
+type SriCall<T> = unsafe fn(T, T, T, T, T, T, T, T, T, *mut T) -> Result<(), Error>;
+#[rustfmt::skip]
+fn falloff_troe<T: Float>() -> TroeCall<T> {
     |k0, kinf, m, t, a, t3, t1, t2, has_t2, out| {
         let t2 = match has_t2 {
             0 => None,
@@ -638,7 +642,7 @@ fn falloff_troe<T: Float>() -> unsafe fn(T, T, T, T, T, T, T, T, i32, *mut T) ->
     }
 }
 #[rustfmt::skip]
-fn falloff_sri<T: Float>() -> unsafe fn(T, T, T, T, T, T, T, T, T, *mut T) -> Result<(), Error> {
+fn falloff_sri<T: Float>() -> SriCall<T> {
     |k0, kinf, m, t, a, b, c, d, e, out| {
         // SAFETY: checked non-null output, writable and disjoint by contract.
         unsafe { store(ricemath_combustion::falloff::falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e]), out) }
