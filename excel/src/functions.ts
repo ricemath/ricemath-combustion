@@ -396,6 +396,68 @@ export function arrhenius_rate(a: number, b: number, ea_r: number, t: number): n
   return call(() => engine().f64.arrheniusRate(a, b, ea_r, t));
 }
 
+/** Compute the Lindemann falloff rate constant.
+ * @customfunction FALLOFF_RATE_LINDEMANN
+ * @param k0 Low-pressure limit rate constant, finite, nonnegative.
+ * @param kinf High-pressure limit rate constant, finite, positive.
+ * @param m Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.
+ * @returns Rate constant in the units of kinf. */
+export function falloff_rate_lindemann(k0: number, kinf: number, m: number): number {
+  return call(() => engine().f64.falloffRateLindemann(k0, kinf, m));
+}
+
+/** Compute the Troe falloff rate constant.
+ * @customfunction FALLOFF_RATE_TROE
+ * @param k0 Low-pressure limit rate constant, finite, nonnegative.
+ * @param kinf High-pressure limit rate constant, finite, positive.
+ * @param m Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.
+ * @param t Finite positive temperature in K.
+ * @param a Troe parameter a, no unit.
+ * @param t3 Troe parameter T***, in K.
+ * @param t1 Troe parameter T*, in K.
+ * @param t2 Troe parameter T**, in K; read only when has_t2 is TRUE.
+ * @param has_t2 TRUE to use the t2 term.
+ * @returns Rate constant in the units of kinf. */
+export function falloff_rate_troe(
+  k0: number,
+  kinf: number,
+  m: number,
+  t: number,
+  a: number,
+  t3: number,
+  t1: number,
+  t2: number,
+  has_t2: boolean,
+): number {
+  return call(() => engine().f64.falloffRateTroe(k0, kinf, m, t, a, t3, t1, t2, has_t2));
+}
+
+/** Compute the SRI falloff rate constant.
+ * @customfunction FALLOFF_RATE_SRI
+ * @param k0 Low-pressure limit rate constant, finite, nonnegative.
+ * @param kinf High-pressure limit rate constant, finite, positive.
+ * @param m Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.
+ * @param t Finite positive temperature in K.
+ * @param a SRI parameter a, no unit.
+ * @param b SRI parameter b, in K.
+ * @param c SRI parameter c, in K.
+ * @param d SRI parameter d, no unit.
+ * @param e SRI parameter e, no unit.
+ * @returns Rate constant in the units of kinf. */
+export function falloff_rate_sri(
+  k0: number,
+  kinf: number,
+  m: number,
+  t: number,
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+): number {
+  return call(() => engine().f64.falloffRateSri(k0, kinf, m, t, a, b, c, d, e));
+}
+
 /** Compute the reverse rate constant from ln Kc.
  * @customfunction REVERSE_RATE_CONSTANT
  * @param kf Finite nonnegative forward rate constant, reaction-dependent units.

@@ -103,6 +103,14 @@ static void CAT(values, S)(void) \
     CK(c == 0 && out == (T)1); \
     c = FN(reverse_rate_constant, S)((T)4, (T)0, &out, &d); \
     CK(c == 0 && out == (T)4); \
+    c = FN(falloff_rate_lindemann, S)((T)1, (T)1, (T)1, &out, &d); \
+    CK(c == 0 && out == (T)0.5); \
+    c = FN(falloff_rate_troe, S)((T)1, (T)1, (T)1, (T)1000, (T)0.6, (T)100, (T)2000, (T)0, 0, &out, &d); \
+    CK(c == 0 && out > (T)0 && out < (T)0.5); \
+    c = FN(falloff_rate_troe, S)((T)1, (T)1, (T)1, (T)1000, (T)0.6, (T)100, (T)2000, (T)0, 2, &out, &d); \
+    CK(c != 0); \
+    c = FN(falloff_rate_sri, S)((T)1, (T)1, (T)1, (T)1000, (T)0.5, (T)100, (T)1000, (T)1, (T)0, &out, &d); \
+    CK(c == 0 && out > (T)0); \
     c = FN(area_ratio_from_mach, S)((T)3, (T)1, &out, &d); \
     CK(c == 0 && out == (T)1); \
     c = FN(pressure_ratio_from_mach, S)((T)1.5, (T)2, &out, &d); \
