@@ -1,7 +1,5 @@
 //! Pressure-dependent falloff rate constants: Lindemann, Troe and SRI.
-//!
-//! The contract is in `spec/falloff.yaml`; the reference values are in `tests/falloff.rs`.
-//! The caller gives all rate parameters. There are no ports to other languages yet.
+//! The contract is in `spec/falloff.yaml`. The caller gives all rate parameters.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
@@ -24,11 +22,7 @@ fn falloff_base<T: Float>(k0: T, kinf: T, m: T) -> Result<Option<(T, T)>, Error>
 }
 
 fn finite_result<T: Float>(value: T) -> Result<T, Error> {
-    if value.is_finite() {
-        Ok(value)
-    } else {
-        Err(invalid("result", "must be finite"))
-    }
+    crate::error::check_finite("result", value).map(|()| value)
 }
 
 /// Computes a falloff rate constant by the Lindemann form, `kinf Pr / (1 + Pr)`.
@@ -58,10 +52,7 @@ fn finite_result<T: Float>(value: T) -> Result<T, Error> {
 /// # See also
 /// [`falloff_rate_troe`] and [`falloff_rate_sri`].
 pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error> {
-    match falloff_base(k0, kinf, m)? {
-        Some((kl, _)) => finite_result(kl),
-        None => Ok(T::ZERO),
-    }
+    falloff_base(k0, kinf, m)?.map_or(Ok(T::ZERO), |(kl, _)| finite_result(kl))
 }
 
 /// Computes a falloff rate constant with the Troe broadening factor.
@@ -119,8 +110,7 @@ pub fn falloff_rate_troe<T: Float>(
     let Some((kl, lg_pr)) = base else {
         return Ok(T::ZERO);
     };
-    let ln_10 = T::from_f64(core::f64::consts::LN_10);
-    let lg_fc = f_cent.ln() / ln_10;
+    let lg_fc = f_cent.ln() / T::from_f64(core::f64::consts::LN_10);
     let x = lg_pr - T::from_f64(0.4) - T::from_f64(0.67) * lg_fc;
     let n = T::from_f64(0.75) - T::from_f64(1.27) * lg_fc;
     let f1 = x / (n - T::from_f64(0.14) * x);

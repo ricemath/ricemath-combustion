@@ -6,11 +6,14 @@ The formulas are written from the mathematics. This script shares no code with t
 from __future__ import annotations
 
 import pathlib
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING
 
 import mpmath
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+    from types import ModuleType
 
 # method, k0, kinf, m, t, parameters (Troe: a t3 t1 [t2]; SRI: a b c d e; "-": none)
 CASES = """
@@ -27,8 +30,10 @@ sri 1.0e2 7.0e7 3 1800 0.3,-150,900,1.2,-0.05
 """
 
 
-def rate(lib: Any, num: Any, method: str, fields: Sequence[str]) -> Any:
-    """Return the falloff rate constant in the arithmetic of `lib` with numbers `num`."""
+def rate(
+    lib: ModuleType, num: Callable, method: str, fields: Sequence[str], out: Callable
+) -> str:
+    """Return `out` of the rate constant, computed with `lib` functions and `num`."""
     k0, kinf, m, t = (num(v) for v in fields[:4])
     p = [num(v) for v in fields[4].split(",") if v != "-"]
     pr = k0 * m / kinf
@@ -45,7 +50,7 @@ def rate(lib: Any, num: Any, method: str, fields: Sequence[str]) -> Any:
         a, b, c, d, e = p
         x = 1 / (1 + lib.log10(pr) ** 2)
         f = d * (a * lib.exp(-b / t) + lib.exp(-t / c)) ** x * t**e
-    return kinf * pr / (1 + pr) * f
+    return out(kinf * pr / (1 + pr) * f)
 
 
 def main() -> None:
@@ -57,8 +62,8 @@ def main() -> None:
     for case in CASES.split("\n")[1:-1]:
         method, *fields = case.split()
         with mpmath.workdps(40):
-            k = str(mpmath.nstr(rate(mpmath, mpmath.mpf, method, fields), 25))
-        k_x = repr(float(rate(np, np.float64, method, fields)))
+            k = rate(mpmath, mpmath.mpf, method, fields, lambda v: mpmath.nstr(v, 25))
+        k_x = rate(np, np.float64, method, fields, lambda v: repr(float(v)))
         lines.append("\t".join([f"falloff_rate_{method}", *fields, k, k_x]))
     out = pathlib.Path(__file__).with_name("falloff.tsv")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

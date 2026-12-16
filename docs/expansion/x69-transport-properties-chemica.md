@@ -32,7 +32,6 @@ A follow-up needs: a PLAN row with module `transport`, a lib.rs line, an oracle 
 
 ## Chemical kinetics
 
-Search (2026-12-16): `grep -rniE "arrhenius|lindemann|troe|falloff|kinetic|rate const" src`.
 `PLAN.md` "Later (not 0.1)" deferred chemical kinetics from release 0.1. No decision and no licence
 forbids these formulas. All functions are generic over `Float` (`f32`, `f64`), `no_std`, use `libm`
 and return `Result<T, Error>`.
@@ -50,10 +49,7 @@ and return `Result<T, Error>`.
 | Chemically activated (bimolecular) falloff, pressure-log and Chebyshev rate forms, third-body efficiency sums | left out | not named by the task. The caller computes `m` |
 | Python, C, WebAssembly and other language bindings of the falloff functions | left out | the task adds functions to the Rust crate only |
 
-The falloff functions are in `src/falloff.rs`, not re-exported at the crate root; their contract is in
-`spec/falloff.yaml`. The Go port test (`TestEveryRustFunctionHasAGoFunction`) lists the ported modules
-by name and does not include `falloff`: ports to Go and the other languages need a follow-up task. No source text was read for the formulas (`read: none`);
-they are written from the mathematics. The reference values of `tests/falloff.rs` are in
-`tests/data/falloff.tsv`, made by `tests/data/gen_falloff.py` with mpmath 1.3.0 at 40 digits. The
-formulas of the script and of the crate were written by the same author: the test finds coding and
-rounding faults, not a wrong formula.
+The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). Ports to
+other languages need a follow-up task. No source text was read for the formulas. The reference values
+(`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
+and rounding faults, not a wrong formula.

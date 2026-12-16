@@ -20,7 +20,7 @@ validation:
     what: "mpmath at 40 digits; relative 1e-13 (f64), 5e-5 (f32)"
     test: tests/falloff.rs
   - route: X
-    what: "numpy float64"
+    what: "numpy float64, same formula text as route O"
     test: tests/falloff.rs
   - route: P
     what: "unit broadening gives Lindemann; SRI proportional to d; Troe below Lindemann"
