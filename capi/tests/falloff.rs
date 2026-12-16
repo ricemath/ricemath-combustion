@@ -1,33 +1,11 @@
 //! Given the falloff fixture rows, the C exports return the Rust core bits (f64 and f32).
-#![expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "a malformed fixture row must fail the test"
-)]
 use ricemath_combustion::falloff;
 use ricemath_combustion_capi::*;
 
-trait Cast {
-    fn cast(x: f64) -> Self;
-}
-impl Cast for f64 {
-    fn cast(x: f64) -> Self {
-        x
-    }
-}
-impl Cast for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "fixture values are rounded to single precision on purpose"
-    )]
-    fn cast(x: f64) -> Self {
-        x as f32
-    }
-}
-
 /// Row layout: name (ends in the kind), k0, kinf, m, t, then the parameter list.
-/// Gives the kind (0 Lindemann, 1 Troe, 2 SRI) and the numbers in that order.
-fn rows() -> Vec<(u8, Vec<f64>)> {
+/// Gives the kind (0 Lindemann, 1 Troe, 2 SRI) and the number texts in that order.
+#[cfg(test)]
+fn rows() -> Vec<(u8, Vec<&'static str>)> {
     include_str!("../../tests/data/falloff.tsv")
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("name"))
@@ -40,9 +18,9 @@ fn rows() -> Vec<(u8, Vec<f64>)> {
             } else {
                 2
             };
-            let mut v: Vec<f64> = c[1..5].iter().map(|x| x.parse().unwrap()).collect();
+            let mut v = c[1..5].to_vec();
             if c[5] != "-" {
-                v.extend(c[5].split(',').map(|x| x.parse::<f64>().unwrap()));
+                v.extend(c[5].split(','));
             }
             (kind, v)
         })
@@ -56,7 +34,7 @@ macro_rules! agree {
             let rows = rows();
             assert!(rows.len() >= 10);
             for (kind, row) in rows {
-                let v: Vec<$t> = row.iter().map(|x| Cast::cast(*x)).collect();
+                let v: Vec<$t> = row.iter().map(|x| x.parse().unwrap()).collect();
                 let (mut out, mut d) = (<$t>::default(), RmCombustionErrorDetail::default());
                 let (code, want) = match kind {
                     0 => (
