@@ -26,8 +26,9 @@ CASES = [
 ]
 
 
-def rate(name: str, k0: mpf, kinf: mpf, m: mpf, t: mpf, p: list[mpf]) -> mpf:
-    """Return the falloff rate constant of one method."""
+def rate(name: str, state: list[mpf], p: list[mpf]) -> mpf:
+    """Return the falloff rate constant of one method at the state `k0, kinf, m, t`."""
+    k0, kinf, m, t = state
     pr = k0 * m / kinf
     f = mpf(1)
     if name == "troe":
@@ -50,7 +51,7 @@ def main() -> None:
     """Write the reference table."""
     lines = ["# gen_falloff.py, mpmath, 40 digits", "name\tk0\tkinf\tm\tt\tparams\tk"]
     for name, k0, kinf, m, t, p in CASES:
-        value = rate(name, mpf(k0), mpf(kinf), mpf(m), mpf(t), [mpf(v) for v in p])
+        value = rate(name, [mpf(v) for v in (k0, kinf, m, t)], [mpf(v) for v in p])
         lines.append(
             "\t".join([name, k0, kinf, m, t, ",".join(p) or "-", nstr(value, 25)])
         )
