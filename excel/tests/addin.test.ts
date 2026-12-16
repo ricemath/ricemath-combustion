@@ -22,7 +22,7 @@ function sandbox(run: (dir: string, cli: (...args: string[]) => string) => void)
     rmSync(dir, { recursive: true, force: true });
   }
 }
-await test("Given JSDoc, when generated and checked, then 40 functions match and drift names the function", (): void => {
+await test("Given JSDoc, when generated and checked, then 43 functions match and drift names the function", (): void => {
   sandbox((dir, cli): void => {
     assert.match(cli("functions-json"), /^0 /);
     assert.match(cli("functions-json", "--check"), /^0 /);
@@ -31,7 +31,7 @@ await test("Given JSDoc, when generated and checked, then 40 functions match and
     const metadata = JSON.parse(original) as {
       functions: { id: string; parameters: { name: string; description: string }[] }[];
     };
-    assert.equal(metadata.functions.length, 40);
+    assert.equal(metadata.functions.length, 43);
     const mixture = metadata.functions.find((fn): boolean => fn.id === "MIXTURE_CP_R");
     assert.match(
       mixture?.parameters.find((param): boolean => param.name === "t")?.description ?? "",
