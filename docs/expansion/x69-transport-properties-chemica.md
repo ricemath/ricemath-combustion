@@ -47,9 +47,10 @@ and return `Result<T, Error>`.
 | Falloff, SRI | built | `falloff::falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>` |
 | Species and mechanism data set | left out | named in `PLAN.md` "Later (not 0.1)": it needs a licence check of the data source and an owner decision. It is outside this task. The caller passes all rate parameters |
 | Chemically activated (bimolecular) falloff, pressure-log and Chebyshev rate forms, third-body efficiency sums | left out | not named by the task. The caller computes `m` |
-| Python, C, WebAssembly and other language bindings of the falloff functions | left out | the task adds functions to the Rust crate only |
+| C, WebAssembly/TypeScript, MATLAB and Excel custom function bindings of the falloff functions | built | follow-up task `COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-C`; checked by `capi/tests/falloff.rs` and `wasm/tests/falloff.mjs` |
+| Python, Go, Perl, Ada and Excel XLL bindings of the falloff functions | left out | not named by the C and WebAssembly task |
 
-The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). Ports to
-other languages need a follow-up task. No source text was read for the formulas. The reference values
+The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The other
+ports need a follow-up task. No source text was read for the formulas. The reference values
 (`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
 and rounding faults, not a wrong formula.
