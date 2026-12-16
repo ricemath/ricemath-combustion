@@ -165,7 +165,7 @@ int32_t rm_combustion_rocket_shifting_f32(RmCombustionSystem_f32 system, const f
 /* Lindemann falloff rate constant. */
 int32_t rm_combustion_falloff_rate_lindemann(double k0, double kinf, double m, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_falloff_rate_lindemann_f32(float k0, float kinf, float m, float *out, RmCombustionErrorDetail *detail);
-/* Troe falloff rate constant; has_t2 is 0 or 1 and t2 is read only when 1. */
+/* Troe falloff rate constant; `has_t2` is 0 or 1 and `t2` is read only when 1. */
 int32_t rm_combustion_falloff_rate_troe(double k0, double kinf, double m, double t, double a, double t3, double t1, double t2, int32_t has_t2, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_falloff_rate_troe_f32(float k0, float kinf, float m, float t, float a, float t3, float t1, float t2, int32_t has_t2, float *out, RmCombustionErrorDetail *detail);
 /* SRI falloff rate constant. */
