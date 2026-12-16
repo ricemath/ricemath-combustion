@@ -18,12 +18,13 @@ pub enum Fault {
 impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
 /// Stable function numbers, in C export declaration order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 40] = [
+pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"equilibrium_work_len", c"mixture_cp_r", c"mixture_h_r", c"mixture_s_r", c"temperature_from_enthalpy", c"temperature_from_entropy", c"equilibrium_tp", c"equilibrium_hp",
     c"equilibrium_sp", c"solve_dense", c"mixture_u_r", c"flame_temperature_hp", c"flame_temperature_uv", c"explosion_pressure_ratio", c"flame_temperature_hp_loss", c"preheat_temperature_hp",
     c"cj_detonation", c"element_totals", c"stoichiometric_ratio", c"equivalence_ratio", c"reaction_h_r", c"reaction_ln_kp", c"reaction_s_r", c"reaction_cp_r",
     c"reaction_ln_kc", c"arrhenius_rate", c"reverse_rate_constant", c"rate_of_progress", c"frozen_gamma", c"frozen_sound_speed", c"rocket_frozen", c"characteristic_velocity",
     c"thrust_coefficient", c"exhaust_velocity", c"area_ratio_from_mach", c"pressure_ratio_from_mach", c"mach_from_area_ratio", c"normal_shock", c"mach_from_shock_pressure_ratio", c"rocket_shifting",
+    c"falloff_rate_lindemann", c"falloff_rate_troe", c"falloff_rate_sri",
 ];
 #[derive(Default)]
 #[rustfmt::skip]
@@ -106,6 +107,9 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
         37 => { let gamma = r.scalar::<T>()?; let mach = r.scalar::<T>()?; r.end()?; out.extend(core_api::rocket_gamma::normal_shock(gamma, mach)?.map(Float::to_f64)); },
         38 => { let gamma = r.scalar::<T>()?; let p2_p1 = r.scalar::<T>()?; r.end()?; out.push(core_api::rocket_gamma::mach_from_shock_pressure_ratio(gamma, p2_p1)?.to_f64()); },
         39 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let molar_mass = r.list::<T>(false)?; let h_r = r.scalar::<T>()?; let pc_ratio = r.scalar::<T>()?; let pc_pe = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; rocket(core_api::rocket_shifting::rocket_shifting(&system, &molar_mass, h_r, pc_ratio, pc_pe, &options, &mut n, &mut work)?, out); out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); },
+        40 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; r.end()?; out.push(core_api::falloff::falloff_rate_lindemann(k0, kinf, m)?.to_f64()); },
+        41 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; let t = r.scalar::<T>()?; let a = r.scalar::<T>()?; let t3 = r.scalar::<T>()?; let t1 = r.scalar::<T>()?; let t2 = r.scalar::<T>()?; let has_t2 = r.flag()?; r.end()?; out.push(core_api::falloff::falloff_rate_troe(k0, kinf, m, t, [a, t3, t1], has_t2.then_some(t2))?.to_f64()); },
+        42 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; let t = r.scalar::<T>()?; let a = r.scalar::<T>()?; let b = r.scalar::<T>()?; let c = r.scalar::<T>()?; let d = r.scalar::<T>()?; let e = r.scalar::<T>()?; r.end()?; out.push(core_api::falloff::falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e])?.to_f64()); },
         _ => return Err(Fault::BadCall("unknown function")),
     }
     Ok(())
@@ -121,6 +125,8 @@ fn params(function: u32) -> &'static [&'static [&'static str]] {
         26 => &[&["kf"], &["ln_kc"], &["out"]], 27 => &[&["kf"], &["kr"], &["conc"], &["conc_len"], &["nu"], &["nu_len"], &["out"]], 29 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t"], &["out"]], 30 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t_c"], &["pc_pe"], &["out"]],
         31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]], 32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]], 33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]], 34 | 35 | 37 => &[&["gamma"], &["mach"], &["out"]],
         36 => &[&["gamma"], &["area_ratio"], &["supersonic"], &["out"]], 38 => &[&["gamma"], &["p2_p1"], &["out"]], 39 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["h_r"], &["pc_ratio"], &["pc_pe"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        40 => &[&["k0"], &["kinf"], &["m"], &["out"]], 41 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["t3"], &["t1"], &["t2"], &["has_t2"], &["out"]],
+        42 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["b"], &["c"], &["d"], &["e"], &["out"]],
         _ => &[],
     }
 }
@@ -244,6 +250,10 @@ mod tests {
         check!(36,[],[1.4,2.0,1.0],mach_from_area_ratio(f(1.4),f(2.0),true));
         verify::<T>(37,&[1.4,2.0],&normal_shock(f(1.4),f(2.0))?.map(Float::to_f64));
         check!(38,[],[1.4,2.0],mach_from_shock_pressure_ratio(f(1.4),f(2.0)));
+        check!(40,[],[1.0,1.0,1.0],core_api::falloff::falloff_rate_lindemann(T::ONE,T::ONE,T::ONE));
+        check!(41,[],[1.5e3,2.0e6,40.0,1000.0,0.6,100.0,2000.0,5000.0,1.0],core_api::falloff::falloff_rate_troe(f(1.5e3),f(2.0e6),f(40.0),f(1000.0),[f(0.6),f(100.0),f(2000.0)],Some(f(5000.0))));
+        check!(41,[],[1.5e3,2.0e6,40.0,1000.0,0.6,100.0,2000.0,0.0,0.0],core_api::falloff::falloff_rate_troe(f(1.5e3),f(2.0e6),f(40.0),f(1000.0),[f(0.6),f(100.0),f(2000.0)],None));
+        check!(42,[],[1.5e3,2.0e6,40.0,1000.0,0.54,201.0,1024.0,1.0,0.0],core_api::falloff::falloff_rate_sri(f(1.5e3),f(2.0e6),f(40.0),f(1000.0),[f(0.54),f(201.0),f(1024.0),T::ONE,T::ZERO]));
         let mut moles = n; let mut work = [T::ZERO;8]; let h = core_api::mixture_h_r(&sp,&n,f(3000.0))?;
         let value = core_api::rocket_shifting(&system,&mass,h,T::ONE,f(10.0),&options,&mut moles,&mut work)?;
         let mut expected = [value.t_chamber,value.t_throat,value.pt_pc,value.t_exit,value.velocity_exit,value.area_ratio,value.cstar,value.cf,value.isp_vacuum].map(Float::to_f64).to_vec(); expected.extend(moles.map(Float::to_f64)); expected.extend(work.map(Float::to_f64));
