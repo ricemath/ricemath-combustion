@@ -168,7 +168,7 @@ export!("Returns the result slot count.", rm_combustion_wasm_result_len, (), u32
 #[rustfmt::skip]
 export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr, (), u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
 #[rustfmt::skip]
-export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 40);
+export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 43);
 export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
 export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
 #[rustfmt::skip]
