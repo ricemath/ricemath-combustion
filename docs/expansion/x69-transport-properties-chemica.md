@@ -43,15 +43,16 @@ and return `Result<T, Error>`.
 | Reverse rate constant from the equilibrium constant | already present | `reaction::reverse_rate_constant(kf: T, ln_kc: T)` in `src/reaction.rs` |
 | Equilibrium constant in concentrations | already present | `reaction::reaction_ln_kc(thermo: &[S], nu: &[T], t: T, p_ref: T)` in `src/reaction.rs` |
 | Mass-action rate of progress | already present | `reaction::rate_of_progress(kf: T, kr: T, conc: &[T], nu: &[T])` in `src/reaction.rs` |
-| Falloff, Lindemann | built | `reaction::falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>` |
-| Falloff, Troe | built | `reaction::falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>` |
-| Falloff, SRI | built | `reaction::falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>` |
+| Falloff, Lindemann | built | `falloff::falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>` |
+| Falloff, Troe | built | `falloff::falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>` |
+| Falloff, SRI | built | `falloff::falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>` |
 | Species and mechanism data set | left out | named in `PLAN.md` "Later (not 0.1)": it needs a licence check of the data source and an owner decision. It is outside this task. The caller passes all rate parameters |
 | Chemically activated (bimolecular) falloff, pressure-log and Chebyshev rate forms, third-body efficiency sums | left out | not named by the task. The caller computes `m` |
 | Python, C, WebAssembly and other language bindings of the falloff functions | left out | the task adds functions to the Rust crate only |
 
-The falloff functions are not re-exported at the crate root, as the other kinetics functions are not.
-Their contract is in `spec/kinetics.yaml`. No source text was read for the formulas (`read: none`);
+The falloff functions are in `src/falloff.rs`, not re-exported at the crate root; their contract is in
+`spec/falloff.yaml`. The Go port test (`TestEveryRustFunctionHasAGoFunction`) lists the ported modules
+by name and does not include `falloff`: ports to Go and the other languages need a follow-up task. No source text was read for the formulas (`read: none`);
 they are written from the mathematics. The reference values of `tests/falloff.rs` are in
 `tests/data/falloff.tsv`, made by `tests/data/gen_falloff.py` with mpmath 1.3.0 at 40 digits. The
 formulas of the script and of the crate were written by the same author: the test finds coding and
