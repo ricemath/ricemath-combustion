@@ -26,6 +26,8 @@ const layouts: Record<string, string> = Object.fromEntries(
     "T L L N": "preheat_temperature_hp frozen_sound_speed",
     "L L E": "element_totals stoichiometric_ratio",
     "L L L N": "equivalence_ratio",
+    // Not in the native fixture results; wasm/tests/falloff.mjs checks their values.
+    "-": "falloff_rate_lindemann falloff_rate_troe falloff_rate_sri",
   }).flatMap(([layout, names]): [string, string][] =>
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
@@ -75,7 +77,12 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
     replayed++;
     seen.add(name);
   }
-  assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
+  assert.deepEqual(
+    [...seen].sort(),
+    Object.keys(functions)
+      .filter((name): boolean => !name.startsWith("falloff_"))
+      .sort(),
+  );
   console.log(`Excel replay: ${String(replayed)} f64; 0 unbound lines`);
 });
 await test("Given tables, when parsed, then comments and none work", async (): Promise<void> => {
