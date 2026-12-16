@@ -11,7 +11,10 @@ impl Cast for f64 {
     }
 }
 impl Cast for f32 {
-    #[expect(clippy::cast_possible_truncation, reason = "fixture values are rounded to single precision on purpose")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "fixture values are rounded to single precision on purpose"
+    )]
     fn cast(x: f64) -> Self {
         x as f32
     }
@@ -59,14 +62,44 @@ macro_rules! agree {
                         let t2 = v.get(7).copied();
                         (
                             unsafe {
-                                $troe(v[0], v[1], v[2], v[3], v[4], v[5], v[6], t2.unwrap_or(0.0), i32::from(t2.is_some()), &mut out, &mut d)
+                                $troe(
+                                    v[0],
+                                    v[1],
+                                    v[2],
+                                    v[3],
+                                    v[4],
+                                    v[5],
+                                    v[6],
+                                    t2.unwrap_or(0.0),
+                                    i32::from(t2.is_some()),
+                                    &mut out,
+                                    &mut d,
+                                )
                             },
-                            falloff::falloff_rate_troe(v[0], v[1], v[2], v[3], [v[4], v[5], v[6]], t2),
+                            falloff::falloff_rate_troe(
+                                v[0],
+                                v[1],
+                                v[2],
+                                v[3],
+                                [v[4], v[5], v[6]],
+                                t2,
+                            ),
                         )
                     }
                     _ => (
-                        unsafe { $sri(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], &mut out, &mut d) },
-                        falloff::falloff_rate_sri(v[0], v[1], v[2], v[3], [v[4], v[5], v[6], v[7], v[8]]),
+                        unsafe {
+                            $sri(
+                                v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], &mut out,
+                                &mut d,
+                            )
+                        },
+                        falloff::falloff_rate_sri(
+                            v[0],
+                            v[1],
+                            v[2],
+                            v[3],
+                            [v[4], v[5], v[6], v[7], v[8]],
+                        ),
                     ),
                 };
                 assert_eq!(code, 0);
@@ -75,17 +108,50 @@ macro_rules! agree {
         }
     };
 }
-agree!(f64_bits, f64, rm_combustion_falloff_rate_lindemann, rm_combustion_falloff_rate_troe, rm_combustion_falloff_rate_sri);
-agree!(f32_bits, f32, rm_combustion_falloff_rate_lindemann_f32, rm_combustion_falloff_rate_troe_f32, rm_combustion_falloff_rate_sri_f32);
+agree!(
+    f64_bits,
+    f64,
+    rm_combustion_falloff_rate_lindemann,
+    rm_combustion_falloff_rate_troe,
+    rm_combustion_falloff_rate_sri
+);
+agree!(
+    f32_bits,
+    f32,
+    rm_combustion_falloff_rate_lindemann_f32,
+    rm_combustion_falloff_rate_troe_f32,
+    rm_combustion_falloff_rate_sri_f32
+);
 
 #[test]
 fn bad_input_gives_error_codes() {
     let (mut out, mut d) = (0.0, RmCombustionErrorDetail::default());
     let code = unsafe { rm_combustion_falloff_rate_lindemann(-1.0, 1.0, 1.0, &mut out, &mut d) };
     assert_eq!(code & 255, 1);
-    assert_ne!(unsafe { rm_combustion_falloff_rate_troe(1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2, &mut out, &mut d) }, 0);
     assert_ne!(
-        unsafe { rm_combustion_falloff_rate_sri(1.0, 1.0, 1.0, 1000.0, 0.5, 100.0, 1000.0, 1.0, 0.0, core::ptr::null_mut(), &mut d) },
+        unsafe {
+            rm_combustion_falloff_rate_troe(
+                1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2, &mut out, &mut d,
+            )
+        },
+        0
+    );
+    assert_ne!(
+        unsafe {
+            rm_combustion_falloff_rate_sri(
+                1.0,
+                1.0,
+                1.0,
+                1000.0,
+                0.5,
+                100.0,
+                1000.0,
+                1.0,
+                0.0,
+                core::ptr::null_mut(),
+                &mut d,
+            )
+        },
         0
     );
 }
