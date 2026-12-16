@@ -63,3 +63,43 @@ exists, and it depends on the condensed and ion parts, which are both left out.
 No public function was added. No Rust code, test or fixture changed. To build this later the
 owner needs to release the 0.1 scope, approve oracle generators for ionized and condensed
 cases, and decide the species-data licence question.
+
+## Equilibrium cp, gamma and sound speed
+
+Search of `src/` (2026-12-15): `grep -rniE "sound|gamma_s|isentropic" src` finds only the frozen
+functions in `src/rocket_frozen.rs` and the ideal-gas relations in `src/rocket_gamma.rs`. No
+shifting-equilibrium `cp`, isentropic exponent or sound speed exists. `rocket_shifting` gets its
+exit state by an equilibrium root search at fixed entropy and pressure (`equilibrium_sp`), not by
+composition derivatives.
+
+Recorded decisions that defer the work:
+
+- `PLAN.md`, section "Later (not 0.1)": "derivatives of the equilibrium (equilibrium `cp`, gamma
+  and speed of sound)" is a later release.
+- The derivatives need the composition response to `d ln T` and `d ln P` from the combined Newton
+  system of Gordon and McBride (NASA RP-1311). That system is left out (see above).
+- `AGENTS.md` 2.1 and 2.2: an independent reference value needs a new oracle generator under
+  `tools/` and a fixture; a row may not change either. Writing a reference value by hand is not
+  allowed.
+- `AGENTS.md` 3.1: a row may not add to `src/lib.rs`, so a new public function cannot be exported.
+
+| Function | Status | Reason or evidence |
+|---|---|---|
+| frozen gamma: `frozen_gamma<T, S>(thermo, n, t)` | already present | `src/rocket_frozen.rs` |
+| frozen sound speed: `frozen_sound_speed<T, S>(thermo: &[S], n: &[T], molar_mass: &[T], t: T) -> Result<T, Error>` | already present | `src/rocket_frozen.rs` |
+| equilibrium (shifting) cp | left out | deferred by PLAN.md; needs combined Newton; no oracle fixture |
+| equilibrium gamma (isentropic exponent) | left out | same |
+| equilibrium sound speed | left out | same; the check "equilibrium < frozen" waits for the function |
+
+No public function was added. No Rust code, test or fixture changed. To build this later the owner
+needs to release the 0.1 scope, build the combined Newton system, approve an oracle generator
+(mpmath, finite differences of equilibrium states) and allow the export in `src/lib.rs`.
+
+## Summary of all X67 functions
+
+| Part | Built | Already present | Left out |
+|---|---|---|---|
+| Condensed species, phase check | none | none | both |
+| Ions, charge check | none | none | both |
+| Combined Newton | none | non-convergence error | combined iteration |
+| Equilibrium cp, gamma, sound speed | none | frozen gamma, frozen sound speed | all three equilibrium forms |
