@@ -8,3 +8,4 @@ ruff, gofmt -l, and go vet passed. Next: golangci-lint and go test, then confirm
 golangci-lint and go test passed (109 tests). A one-line revert showed sloppyReassign still matches `err =`; restored `err :=`. v1 tags plus govet/staticcheck/errcheck report nothing in falloff.go. check_lints.py is ok. Baselines had no row for these files. Next: tools/gate.sh.
 - 2026-12-17T04:49:19Z launcher: no commit for 60 s; 252 s elapsed. Files changed so far: docs/worker-notes/demand-e277ec2270824daba8f2b13d72b0ad0c.md.
 - 2026-12-17T04:55:13Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: docs/worker-notes/demand-e277ec2270824daba8f2b13d72b0ad0c.md, go/falloff.go, python/tests/test_falloff.py.
+- 2026-12-17T04:56:17Z launcher: no commit for 61 s; 671 s elapsed. Files changed so far: docs/worker-notes/demand-e277ec2270824daba8f2b13d72b0ad0c.md, go/falloff.go, python/tests/test_falloff.py.
