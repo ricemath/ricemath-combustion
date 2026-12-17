@@ -30,10 +30,10 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm; do
   require_tool "$tool"
 done
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -731,7 +731,7 @@ test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example.txt
 
 step "R package in r/: generated wrappers are current, build, install, testthat"
-bash r/tests/run.sh
+PATH="$HOME/.local/rlang/bin:$PATH" bash r/tests/run.sh
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
@@ -808,6 +808,12 @@ cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" RICEMATH_COMBUSTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Fortran: fpm build and tests (iso_c_binding over the C library)"
+cargo build --offline --locked $J --release -p ricemath-combustion-capi
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/fortran/fixture_results.tsv
+bash fortran/run_tests.sh "$PWD/target/fortran/fixture_results.tsv"
 
 step "Perl: standalone CPAN tarball test outside the repository"
 gate_root=$PWD

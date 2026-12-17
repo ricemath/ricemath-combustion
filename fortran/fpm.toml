@@ -1,0 +1,15 @@
+name = "ricemath_combustion"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath-combustion C library"
+
+[build]
+auto-executables = false
+auto-tests = true
+link = ["ricemath_combustion_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
