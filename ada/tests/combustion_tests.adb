@@ -1,4 +1,5 @@
 with Solver_Tests;
+with Falloff_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixture_Support;
@@ -232,6 +233,13 @@ package body Combustion_Tests is
       Solver_Tests.Run;
    end Solvers;
 
+   procedure Falloff (Item : in out Fixture);
+   procedure Falloff (Item : in out Fixture) is
+      pragma Unreferenced (Item);
+   begin
+      Falloff_Tests.Run;
+   end Falloff;
+
    package Caller is new AUnit.Test_Caller (Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -249,6 +257,7 @@ package body Combustion_Tests is
       Result.Add_Test
         (Caller.Create ("tolerance replay", Fixture_Replay'Access));
       Result.Add_Test (Caller.Create ("Ada solvers", Solvers'Access));
+      Result.Add_Test (Caller.Create ("Ada falloff", Falloff'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

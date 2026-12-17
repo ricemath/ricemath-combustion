@@ -1,3 +1,5 @@
+with Ricemath_Combustion; use Ricemath_Combustion;
+
 generic
    type Real is digits <>;
    --  SPARK off: native floating point math.
