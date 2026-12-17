@@ -7,6 +7,15 @@ use std::process::{Command, Output};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
+/// True when `python3` runs; otherwise prints the skip reason (these tests check repository tools only).
+fn python_available() -> bool {
+    let found = Command::new("python3").arg("--version").output().is_ok_and(|o| o.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not installed, and this test checks a repository tool");
+    }
+    found
+}
+
 fn probe(files: &[(&str, &str)], script: &str) -> Output {
     let root = std::env::temp_dir().join(format!(
         "combust-lint-{}-{}",
@@ -38,6 +47,9 @@ fn probe(files: &[(&str, &str)], script: &str) -> Output {
 
 #[test]
 fn conditional_expectations_require_reasons_and_count_each_lint() {
+    if !python_available() {
+        return;
+    }
     // Given conditional exceptions, when counted, then require reasons and include each lint.
     let output = probe(
         &[(
@@ -52,6 +64,9 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
 
 #[test]
 fn lint_names_with_digits_count_toward_the_baseline() {
+    if !python_available() {
+        return;
+    }
     // Given numbered Rust lint groups, when counted, then each consumes one baseline exception.
     let output = probe(
         &[(
@@ -65,6 +80,9 @@ fn lint_names_with_digits_count_toward_the_baseline() {
 
 #[test]
 fn exception_markers_cover_bindings_and_skip_build_directories() {
+    if !python_available() {
+        return;
+    }
     // Given binding markers and ignored build output, when counted, then include only sources.
     let output = probe(
         &[
@@ -85,6 +103,9 @@ fn exception_markers_cover_bindings_and_skip_build_directories() {
 
 #[test]
 fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
+    if !python_available() {
+        return;
+    }
     // Given a failed ruff process, when validating its baseline, then report the tool failure.
     let output = probe(
         &[
@@ -105,6 +126,9 @@ fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
 
 #[test]
 fn fixed_configuration_and_required_mutation_checks_pass() {
+    if !python_available() {
+        return;
+    }
     // Given the repository, when its checker and self-test run, then both accept the standard.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for args in [vec![], vec!["--self-test"]] {
