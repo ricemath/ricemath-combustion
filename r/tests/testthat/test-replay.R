@@ -54,7 +54,9 @@ arguments <- function(fn, row, single) {
   args <- list()
   for (a in setdiff(names(formals(fn)), "single")) {
     args[a] <- list(switch(a,
-      species = lapply(names, nasa7, single = single),
+      elements = if (!is.null(given$n_elements)) as.numeric(given$n_elements) else numbers(given$elements),
+      species = if (!is.null(given$n_species)) as.numeric(given$n_species) else
+        lapply(names, nasa7, single = single),
       formula = if (!is.null(given$formula)) numbers(given$formula) else {
         out <- formula_of(names, parts(given$elements))
         if (row$variant == "short_formula") head(out, -1) else out
@@ -107,7 +109,9 @@ run_file <- function(file, single) {
       fn <- getExportedValue("ricemathcombustion", function_name)
       some <- rows[rows[["function"]] == function_name, ]
       # The R functions make the output and work buffers, so a caller cannot make them short.
-      some <- some[!some$variant %in% c("short_n", "short_work"), ]
+      # The length of each R vector is its own length, so a vector that is short for the species
+      # list (case "short") cannot be made either.
+      some <- some[!some$variant %in% c("short_n", "short_work") & some$case != "short", ]
       failures <- character(0)
       for (i in seq_len(nrow(some))) {
         row <- some[i, ]
