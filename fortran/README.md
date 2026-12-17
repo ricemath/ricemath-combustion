@@ -71,7 +71,9 @@ Each function returns an `integer(c_int32_t)` status. The status 0 means success
 
 Each function takes its inputs, then the result variable, then `detail`. The arrays are passed with their length. `rm_version()` gives the version of the C library.
 
-### `rm_combustion_area_ratio_from_mach`
+### `area_ratio_from_mach`
+
+Fortran name: `rm_combustion_area_ratio_from_mach`.
 
 **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
 
@@ -83,7 +85,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form area-Mach relation.
 
-### `rm_combustion_arrhenius_rate`
+### `arrhenius_rate`
+
+Fortran name: `rm_combustion_arrhenius_rate`.
 
 **In plain words:** Tells you how fast a reaction goes at a given temperature.
 
@@ -95,7 +99,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the Arrhenius formula in logarithmic form.
 
-### `rm_combustion_characteristic_velocity`
+### `characteristic_velocity`
+
+Fortran name: `rm_combustion_characteristic_velocity`.
 
 **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
 
@@ -107,7 +113,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form relation for a gas with constant gamma.
 
-### `rm_combustion_cj_detonation`
+### `cj_detonation`
+
+Fortran name: `rm_combustion_cj_detonation`.
 
 **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
 
@@ -119,7 +127,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
 
-### `rm_combustion_element_totals`
+### `element_totals`
+
+Fortran name: `rm_combustion_element_totals`.
 
 **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
 
@@ -131,7 +141,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It multiplies the formula matrix by the moles.
 
-### `rm_combustion_equilibrium_hp`
+### `equilibrium_hp`
+
+Fortran name: `rm_combustion_equilibrium_hp`.
 
 **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
 
@@ -143,7 +155,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
 
-### `rm_combustion_equilibrium_sp`
+### `equilibrium_sp`
+
+Fortran name: `rm_combustion_equilibrium_sp`.
 
 **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
 
@@ -155,7 +169,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
 
-### `rm_combustion_equilibrium_tp`
+### `equilibrium_tp`
+
+Fortran name: `rm_combustion_equilibrium_tp`.
 
 **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
 
@@ -167,7 +183,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
 
-### `rm_combustion_equilibrium_work_len`
+### `equilibrium_work_len`
+
+Fortran name: `rm_combustion_equilibrium_work_len`.
 
 **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
 
@@ -179,7 +197,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It computes the size of the matrix and the vectors that the solver uses.
 
-### `rm_combustion_equivalence_ratio`
+### `equivalence_ratio`
+
+Fortran name: `rm_combustion_equivalence_ratio`.
 
 **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
 
@@ -191,7 +211,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It divides the stoichiometric ratio by your ratio.
 
-### `rm_combustion_exhaust_velocity`
+### `exhaust_velocity`
+
+Fortran name: `rm_combustion_exhaust_velocity`.
 
 **In plain words:** Tells you how fast the gas leaves the nozzle.
 
@@ -203,7 +225,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form relation for an ideal, smooth expansion.
 
-### `rm_combustion_explosion_pressure_ratio`
+### `explosion_pressure_ratio`
+
+Fortran name: `rm_combustion_explosion_pressure_ratio`.
 
 **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
 
@@ -215,7 +239,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the ideal gas law for the total moles and the temperatures.
 
-### `rm_combustion_flame_temperature_hp`
+### `flame_temperature_hp`
+
+Fortran name: `rm_combustion_flame_temperature_hp`.
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
 
@@ -227,7 +253,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
 
-### `rm_combustion_flame_temperature_hp_loss`
+### `flame_temperature_hp_loss`
+
+Fortran name: `rm_combustion_flame_temperature_hp_loss`.
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
 
@@ -239,7 +267,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
 
-### `rm_combustion_flame_temperature_uv`
+### `flame_temperature_uv`
+
+Fortran name: `rm_combustion_flame_temperature_uv`.
 
 **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
 
@@ -251,7 +281,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
 
-### `rm_combustion_frozen_gamma`
+### `frozen_gamma`
+
+Fortran name: `rm_combustion_frozen_gamma`.
 
 **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
 
@@ -263,7 +295,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It divides the heat capacity by the heat capacity minus the total moles.
 
-### `rm_combustion_frozen_sound_speed`
+### `frozen_sound_speed`
+
+Fortran name: `rm_combustion_frozen_sound_speed`.
 
 **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
 
@@ -275,7 +309,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
 
-### `rm_combustion_mach_from_area_ratio`
+### `mach_from_area_ratio`
+
+Fortran name: `rm_combustion_mach_from_area_ratio`.
 
 **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
 
@@ -287,7 +323,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It solves the area-Mach relation for the branch that you choose.
 
-### `rm_combustion_mach_from_shock_pressure_ratio`
+### `mach_from_shock_pressure_ratio`
+
+Fortran name: `rm_combustion_mach_from_shock_pressure_ratio`.
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
 
@@ -299,7 +337,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It inverts the closed-form shock relation.
 
-### `rm_combustion_mixture_cp_r`
+### `mixture_cp_r`
+
+Fortran name: `rm_combustion_mixture_cp_r`.
 
 **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
 
@@ -311,7 +351,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It adds the heat capacity of each species, weighted by its moles.
 
-### `rm_combustion_mixture_h_r`
+### `mixture_h_r`
+
+Fortran name: `rm_combustion_mixture_h_r`.
 
 **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
 
@@ -323,7 +365,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It adds the enthalpy of each species, weighted by its moles.
 
-### `rm_combustion_mixture_s_r`
+### `mixture_s_r`
+
+Fortran name: `rm_combustion_mixture_s_r`.
 
 **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
 
@@ -335,7 +379,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It adds the entropy of each species, the mixing term and the pressure term.
 
-### `rm_combustion_mixture_u_r`
+### `mixture_u_r`
+
+Fortran name: `rm_combustion_mixture_u_r`.
 
 **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
 
@@ -347,7 +393,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It takes the enthalpy and subtracts the moles times the temperature.
 
-### `rm_combustion_normal_shock`
+### `normal_shock`
+
+Fortran name: `rm_combustion_normal_shock`.
 
 **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
 
@@ -359,7 +407,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form shock relations.
 
-### `rm_combustion_preheat_temperature_hp`
+### `preheat_temperature_hp`
+
+Fortran name: `rm_combustion_preheat_temperature_hp`.
 
 **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
 
@@ -371,7 +421,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
 
-### `rm_combustion_pressure_ratio_from_mach`
+### `pressure_ratio_from_mach`
+
+Fortran name: `rm_combustion_pressure_ratio_from_mach`.
 
 **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
 
@@ -383,7 +435,9 @@ Each function takes its inputs, then the result variable, then `detail`. The arr
 
 **Method:** It uses the closed-form smooth-flow pressure relation.
 
-### `rm_combustion_rate_of_progress`
+### `rate_of_progress`
+
+Fortran name: `rm_combustion_rate_of_progress`.
 
 **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
 
@@ -402,7 +456,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-### `rm_combustion_reaction_cp_r`
+### `reaction_cp_r`
+
+Fortran name: `rm_combustion_reaction_cp_r`.
 
 **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
 
@@ -414,7 +470,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It adds the heat capacity of each species, weighted by its coefficient.
 
-### `rm_combustion_reaction_h_r`
+### `reaction_h_r`
+
+Fortran name: `rm_combustion_reaction_h_r`.
 
 **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
 
@@ -426,7 +484,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It adds the enthalpy of each species, weighted by its coefficient.
 
-### `rm_combustion_reaction_ln_kc`
+### `reaction_ln_kc`
+
+Fortran name: `rm_combustion_reaction_ln_kc`.
 
 **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
@@ -438,7 +498,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
 
-### `rm_combustion_reaction_ln_kp`
+### `reaction_ln_kp`
+
+Fortran name: `rm_combustion_reaction_ln_kp`.
 
 **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
 
@@ -450,7 +512,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It adds the free energy of each species, weighted by its coefficient, and changes the sign.
 
-### `rm_combustion_reaction_s_r`
+### `reaction_s_r`
+
+Fortran name: `rm_combustion_reaction_s_r`.
 
 **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
 
@@ -462,7 +526,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It adds the entropy of each species, weighted by its coefficient.
 
-### `rm_combustion_reverse_rate_constant`
+### `reverse_rate_constant`
+
+Fortran name: `rm_combustion_reverse_rate_constant`.
 
 **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
 
@@ -474,7 +540,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It divides the forward rate constant by the equilibrium constant.
 
-### `rm_combustion_rocket_frozen`
+### `rocket_frozen`
+
+Fortran name: `rm_combustion_rocket_frozen`.
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
 
@@ -486,7 +554,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
 
-### `rm_combustion_rocket_shifting`
+### `rocket_shifting`
+
+Fortran name: `rm_combustion_rocket_shifting`.
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
 
@@ -498,7 +568,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
 
-### `rm_combustion_solve_dense`
+### `solve_dense`
+
+Fortran name: `rm_combustion_solve_dense`.
 
 **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
 
@@ -510,7 +582,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** Gaussian elimination with partial pivoting.
 
-### `rm_combustion_stoichiometric_ratio`
+### `stoichiometric_ratio`
+
+Fortran name: `rm_combustion_stoichiometric_ratio`.
 
 **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
 
@@ -522,7 +596,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
 
-### `rm_combustion_temperature_from_enthalpy`
+### `temperature_from_enthalpy`
+
+Fortran name: `rm_combustion_temperature_from_enthalpy`.
 
 **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
 
@@ -534,7 +610,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It searches the temperature range with a bracketing root search.
 
-### `rm_combustion_temperature_from_entropy`
+### `temperature_from_entropy`
+
+Fortran name: `rm_combustion_temperature_from_entropy`.
 
 **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
 
@@ -546,7 +624,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It searches the temperature range with a bracketing root search.
 
-### `rm_combustion_thrust_coefficient`
+### `thrust_coefficient`
+
+Fortran name: `rm_combustion_thrust_coefficient`.
 
 **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
 
