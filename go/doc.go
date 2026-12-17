@@ -16,8 +16,10 @@
 // ([EquilibriumTp]), at fixed enthalpy ([EquilibriumHp]) and at fixed entropy
 // ([EquilibriumSp]). It has mixture functions ([MixtureCpR], [MixtureHR],
 // [MixtureSR]), flame temperature functions ([FlameTemperatureHp]), reaction
-// functions ([ReactionLnKp]) and rocket functions ([RocketFrozen],
-// [RocketShifting]). The function [SolveDense] solves a dense linear system.
+// functions ([ReactionLnKp]), pressure-dependent rates
+// ([FalloffRateLindemann], [FalloffRateTroe], [FalloffRateSri]) and rocket
+// functions ([RocketFrozen], [RocketShifting]). The function [SolveDense]
+// solves a dense linear system.
 //
 // # Types
 //

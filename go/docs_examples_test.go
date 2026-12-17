@@ -279,6 +279,28 @@ func ExampleRateOfProgress_page() {
 	// 0.5 <nil>
 }
 
+func ExampleFalloffRateLindemann_page() {
+	v, err := combustion.FalloffRateLindemann(2.0, 4.0, 2.0)
+	fmt.Printf("%.6g %v\n", v, err)
+	// Output:
+	// 2 <nil>
+}
+
+func ExampleFalloffRateTroe_page() {
+	t2 := 5000.0
+	v, err := combustion.FalloffRateTroe(2.0, 8.0, 1.0, 1000.0, [3]float64{0.6, 100, 2000}, &t2)
+	fmt.Printf("%.6g %v\n", v, err)
+	// Output:
+	// 0.728141 <nil>
+}
+
+func ExampleFalloffRateSri_page() {
+	v, err := combustion.FalloffRateSri(2.0, 8.0, 1.0, 1000.0, [5]float64{0.54, 201, 1024, 1, 0})
+	fmt.Printf("%.6g %v\n", v, err)
+	// Output:
+	// 1.381 <nil>
+}
+
 func ExampleFrozenGamma_page() {
 	a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
 	if err != nil {
