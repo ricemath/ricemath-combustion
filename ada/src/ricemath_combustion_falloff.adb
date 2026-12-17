@@ -20,13 +20,10 @@ package body Ricemath_Combustion_Falloff is
    function Finite (Name : String; V : Real) return Status
    is (if F.Is_Finite (V) then Ok else R.Invalid (Name, "must be finite"));
 
-   function Falloff_Base
-     (K0, Kinf, M : Real; B : out Base) return Status;
+   function Falloff_Base (K0, Kinf, M : Real; B : out Base) return Status;
 
    --  Checks k0, kinf and m, then gives the Lindemann value and log10 Pr.
-   function Falloff_Base
-     (K0, Kinf, M : Real; B : out Base) return Status
-   is
+   function Falloff_Base (K0, Kinf, M : Real; B : out Base) return Status is
    begin
       B := (False, 0.0, 0.0);
       for Step in 1 .. 2 loop
@@ -125,8 +122,7 @@ package body Ricemath_Combustion_Falloff is
          N     : constant Real := 0.75 - 1.27 * Lg_Fc;
          F1    : constant Real := X / (N - 0.14 * X);
       begin
-         return
-           Finish (B.Kl * F.Exp (F.Ln (F_Cent) / (1.0 + F1 * F1)), Value);
+         return Finish (B.Kl * F.Exp (F.Ln (F_Cent) / (1.0 + F1 * F1)), Value);
       end;
    end Falloff_Rate_Troe;
 

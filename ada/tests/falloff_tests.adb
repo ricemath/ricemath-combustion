@@ -23,14 +23,14 @@ package body Falloff_Tests is
       function Evaluate (Row : Fields; Value : out Real) return Status is
          function Get (Name : String) return Real
          is (Real (Number (Field (Table, Row, Name))));
-         Name   : constant String := Field (Table, Row, "name");
-         Text   : constant String := Field (Table, Row, "params");
-         K0     : constant Real := Get ("k0");
-         Kinf   : constant Real := Get ("kinf");
-         M      : constant Real := Get ("m");
-         T      : constant Real := Get ("t");
-         P      : array (1 .. 5) of Real := [others => 0.0];
-         Count  : Natural := 0;
+         Name  : constant String := Field (Table, Row, "name");
+         Text  : constant String := Field (Table, Row, "params");
+         K0    : constant Real := Get ("k0");
+         Kinf  : constant Real := Get ("kinf");
+         M     : constant Real := Get ("m");
+         T     : constant Real := Get ("t");
+         P     : array (1 .. 5) of Real := [others => 0.0];
+         Count : Natural := 0;
       begin
          if Text /= "-" then
             for Part of Fields'(Split (Text, ',')) loop
@@ -43,8 +43,14 @@ package body Falloff_Tests is
          elsif Name = "falloff_rate_troe" then
             return
               F.Falloff_Rate_Troe
-                (K0, Kinf, M, T, [P (1), P (2), P (3)], Value,
-                 Count = 4, P (4));
+                (K0,
+                 Kinf,
+                 M,
+                 T,
+                 [P (1), P (2), P (3)],
+                 Value,
+                 Count = 4,
+                 P (4));
          end if;
          Assert (Name = "falloff_rate_sri", "unknown method " & Name);
          return
@@ -85,10 +91,10 @@ package body Falloff_Tests is
    --  The same bad inputs and names as tests/falloff.rs.
    procedure Bad_Inputs;
    procedure Bad_Inputs is
-      P    : constant F.Troe_Parameters := [0.6, 100.0, 2000.0];
-      S    : constant F.Sri_Parameters := [0.5, 200.0, 1000.0, 1.0, 0.0];
-      Nan  : constant Long_Float := Number ("nan");
-      V    : Long_Float;
+      P   : constant F.Troe_Parameters := [0.6, 100.0, 2000.0];
+      S   : constant F.Sri_Parameters := [0.5, 200.0, 1000.0, 1.0, 0.0];
+      Nan : constant Long_Float := Number ("nan");
+      V   : Long_Float;
    begin
       for Bad of Fields'(Split ("0,-1,nan,inf", ',')) loop
          declare
@@ -99,30 +105,31 @@ package body Falloff_Tests is
             Expect (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, X, P, V), "t");
             Expect (F.Falloff_Rate_Sri (1.0, 1.0, 1.0, X, S, V), "t");
             Expect
-              (F.Falloff_Rate_Troe
-                 (1.0, 1.0, 1.0, 900.0, [0.5, X, 1.0], V), "t3");
+              (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, 900.0, [0.5, X, 1.0], V),
+               "t3");
             Expect
-              (F.Falloff_Rate_Troe
-                 (1.0, 1.0, 1.0, 900.0, [0.5, 1.0, X], V), "t1");
-            Expect
-              (F.Falloff_Rate_Sri
-                 (1.0, 1.0, 1.0, 900.0, [1.0, 1.0, X, 1.0, 0.0], V), "c");
+              (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, 900.0, [0.5, 1.0, X], V),
+               "t1");
             Expect
               (F.Falloff_Rate_Sri
-                 (1.0, 1.0, 1.0, 900.0, [1.0, 1.0, 1.0, X, 0.0], V), "d");
+                 (1.0, 1.0, 1.0, 900.0, [1.0, 1.0, X, 1.0, 0.0], V),
+               "c");
+            Expect
+              (F.Falloff_Rate_Sri
+                 (1.0, 1.0, 1.0, 900.0, [1.0, 1.0, 1.0, X, 0.0], V),
+               "d");
          end;
       end loop;
       for Bad of Fields'(Split ("-1,nan,inf", ',')) loop
          Expect (F.Falloff_Rate_Lindemann (1.0, 1.0, Number (Bad), V), "m");
       end loop;
       Expect
-        (F.Falloff_Rate_Troe
-           (1.0, 1.0, 1.0, 900.0, [Nan, 1.0, 1.0], V), "a");
+        (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, 900.0, [Nan, 1.0, 1.0], V), "a");
       Expect
         (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, 900.0, P, V, True, Nan), "t2");
       Expect
-        (F.Falloff_Rate_Troe
-           (1.0, 1.0, 1.0, 900.0, [9.0, 1.0E4, 1.0], V), "f_cent");
+        (F.Falloff_Rate_Troe (1.0, 1.0, 1.0, 900.0, [9.0, 1.0E4, 1.0], V),
+         "f_cent");
    end Bad_Inputs;
 
    procedure Sri_Errors_And_Limits;
@@ -145,16 +152,20 @@ package body Falloff_Tests is
       Check ([1.0, 1.0, 1000.0, 1.0, 1000.0], "result");
       Assert
         (F.Falloff_Rate_Lindemann (2.0, 3.0, 0.0, V).Kind = Success
-         and then V = 0.0, "Lindemann at m = 0");
+         and then V = 0.0,
+         "Lindemann at m = 0");
       Assert
         (F.Falloff_Rate_Troe (2.0, 3.0, 0.0, 1000.0, P, V).Kind = Success
-         and then V = 0.0, "Troe at m = 0");
+         and then V = 0.0,
+         "Troe at m = 0");
       Assert
         (F.Falloff_Rate_Sri (2.0, 3.0, 0.0, 1000.0, S, V).Kind = Success
-         and then V = 0.0, "SRI at m = 0");
+         and then V = 0.0,
+         "SRI at m = 0");
       Assert
         (F.Falloff_Rate_Lindemann (1.0E300, 7.0, 1.0E300, V).Kind = Success
-         and then abs (V - 7.0) < 1.0E-12, "high pressure limit");
+         and then abs (V - 7.0) < 1.0E-12,
+         "high pressure limit");
    end Sri_Errors_And_Limits;
 
    procedure Run is

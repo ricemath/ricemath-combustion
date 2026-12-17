@@ -10,6 +10,8 @@ t/00-dist.t
 t/01-smoke.t
 lib/Math/RiceMath/Combustion/FFI.pm
 lib/Math/RiceMath/Combustion/Error.pm
+lib/Math/RiceMath/Combustion/Falloff.pm
+t/04-falloff.t
 t/02-part2.t
 t/03-part3.t
 t/10-replay.t
