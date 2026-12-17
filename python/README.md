@@ -68,7 +68,7 @@ Each function has a 64-bit form (Python `float`) and a 32-bit form with the suff
 | Chemical equilibrium | [`equilibrium_work_len`](#equilibrium_work_len), [`equilibrium_tp`](#equilibrium_tp), [`equilibrium_hp`](#equilibrium_hp), [`equilibrium_sp`](#equilibrium_sp), [`element_totals`](#element_totals), [`solve_dense`](#solve_dense) |
 | Flames and explosions | [`flame_temperature_hp`](#flame_temperature_hp), [`flame_temperature_uv`](#flame_temperature_uv), [`flame_temperature_hp_loss`](#flame_temperature_hp_loss), [`preheat_temperature_hp`](#preheat_temperature_hp), [`explosion_pressure_ratio`](#explosion_pressure_ratio), [`cj_detonation`](#cj_detonation) |
 | Mixture ratios | [`stoichiometric_ratio`](#stoichiometric_ratio), [`equivalence_ratio`](#equivalence_ratio) |
-| Reactions and rates | [`reaction_h_r`](#reaction_h_r), [`reaction_s_r`](#reaction_s_r), [`reaction_cp_r`](#reaction_cp_r), [`reaction_ln_kp`](#reaction_ln_kp), [`reaction_ln_kc`](#reaction_ln_kc), [`arrhenius_rate`](#arrhenius_rate), [`reverse_rate_constant`](#reverse_rate_constant), [`rate_of_progress`](#rate_of_progress) |
+| Reactions and rates | [`reaction_h_r`](#reaction_h_r), [`reaction_s_r`](#reaction_s_r), [`reaction_cp_r`](#reaction_cp_r), [`reaction_ln_kp`](#reaction_ln_kp), [`reaction_ln_kc`](#reaction_ln_kc), [`arrhenius_rate`](#arrhenius_rate), [`reverse_rate_constant`](#reverse_rate_constant), [`rate_of_progress`](#rate_of_progress), [`falloff_rate_lindemann`](#falloff_rate_lindemann), [`falloff_rate_troe`](#falloff_rate_troe), [`falloff_rate_sri`](#falloff_rate_sri) |
 | Rockets | [`rocket_frozen`](#rocket_frozen), [`rocket_shifting`](#rocket_shifting), [`characteristic_velocity`](#characteristic_velocity), [`thrust_coefficient`](#thrust_coefficient), [`exhaust_velocity`](#exhaust_velocity) |
 | Nozzle flow and shocks | [`area_ratio_from_mach`](#area_ratio_from_mach), [`pressure_ratio_from_mach`](#pressure_ratio_from_mach), [`mach_from_area_ratio`](#mach_from_area_ratio), [`normal_shock`](#normal_shock), [`mach_from_shock_pressure_ratio`](#mach_from_shock_pressure_ratio) |
 
@@ -1189,6 +1189,120 @@ rate_of_progress = 1.75
 ```
 
 - **Method:** It uses the law of mass action for the forward and the reverse step.
+
+### `falloff_rate_lindemann`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the simplest blending rule.
+
+- **Call:** `falloff_rate_lindemann(k0: float, kinf: float, m: float) -> float`. The 32-bit form `falloff_rate_lindemann_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | `float` | rate unit * m3/mol | The low-pressure rate constant. | Above 0. |
+| `kinf` | `float` | rate unit | The high-pressure rate constant. | Above 0. |
+| `m` | `float` | mol/m3 | The third-body concentration. | 0 or more, and finite. |
+
+- **Result:** `float`. The rate constant, in the units of `kinf`.
+- **Errors:**
+  - Possible causes: an input is not valid or the result is not finite.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+- **Example:**
+
+```python
+import pyrmathcombustion as api
+
+value = api.falloff_rate_lindemann(1.5e3, 2.0e6, 40.0)
+print(f"falloff_rate_lindemann = {value:.10g}")
+```
+
+Output:
+
+```text
+falloff_rate_lindemann = 58252.42718
+```
+
+- **Method:** It multiplies the high-pressure rate by `Pr / (1 + Pr)`, where `Pr` is `k0 * m / kinf`.
+
+### `falloff_rate_troe`
+
+- **In plain words:** Tells you the speed of a pressure-dependent reaction with the Troe correction.
+
+- **Call:** `falloff_rate_troe(k0: float, kinf: float, m: float, t: float, a: float, t3: float, t1: float, t2: float, has_t2: int) -> float`. The 32-bit form `falloff_rate_troe_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | `float` | rate unit * m3/mol | The low-pressure rate constant. | Above 0. |
+| `kinf` | `float` | rate unit | The high-pressure rate constant. | Above 0. |
+| `m` | `float` | mol/m3 | The third-body concentration. | 0 or more, and finite. |
+| `t` | `float` | K | The temperature. | Above 0. |
+| `a` | `float` | none | The Troe center factor `a`. | Finite. |
+| `t3` | `float` | K | The Troe temperature `T***`. | Above 0. |
+| `t1` | `float` | K | The Troe temperature `T*`. | Above 0. |
+| `t2` | `float` | K | The Troe temperature `T**`. | Finite. Read only when `has_t2` is 1. |
+| `has_t2` | `int` | none | Whether to use `t2`. | 0 or 1. |
+
+- **Result:** `float`. The rate constant, in the units of `kinf`.
+- **Errors:**
+  - Possible causes: an input is not valid, `has_t2` is not 0 or 1, the center factor is not positive, or the result is not finite.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+- **Example:**
+
+```python
+import pyrmathcombustion as api
+
+value = api.falloff_rate_troe(1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 5000.0, 1)
+print(f"falloff_rate_troe = {value:.10g}")
+```
+
+Output:
+
+```text
+falloff_rate_troe = 36687.30768
+```
+
+- **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
+
+### `falloff_rate_sri`
+
+- **In plain words:** Tells you the speed of a pressure-dependent reaction with the SRI correction.
+
+- **Call:** `falloff_rate_sri(k0: float, kinf: float, m: float, t: float, a: float, b: float, c: float, d: float, e: float) -> float`. The 32-bit form `falloff_rate_sri_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | `float` | rate unit * m3/mol | The low-pressure rate constant. | Above 0. |
+| `kinf` | `float` | rate unit | The high-pressure rate constant. | Above 0. |
+| `m` | `float` | mol/m3 | The third-body concentration. | 0 or more, and finite. |
+| `t` | `float` | K | The temperature. | Above 0. |
+| `a` | `float` | none | The SRI parameter `a`. | Finite. |
+| `b` | `float` | K | The SRI parameter `b`. | Finite. |
+| `c` | `float` | K | The SRI parameter `c`. | Above 0. |
+| `d` | `float` | none | The SRI parameter `d`. | Above 0. |
+| `e` | `float` | none | The SRI parameter `e`. | Finite. |
+
+- **Result:** `float`. The rate constant, in the units of `kinf`.
+- **Errors:**
+  - Possible causes: an input is not valid, the broadening base is not positive, or the result is not finite.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+- **Example:**
+
+```python
+import pyrmathcombustion as api
+
+value = api.falloff_rate_sri(1.5e3, 2.0e6, 40.0, 1000.0, 0.54, 201.0, 1024.0, 1.0, 0.0)
+print(f"falloff_rate_sri = {value:.10g}")
+```
+
+Output:
+
+```text
+falloff_rate_sri = 54836.83918
+```
+
+- **Method:** It multiplies the Lindemann rate by the SRI broadening factor.
 
 #### Rockets
 

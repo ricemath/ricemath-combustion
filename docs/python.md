@@ -155,6 +155,12 @@ Keep callbacks, records and their backing buffers alive until the call returns; 
 | `reverse_rate_constant_f32` | `rm_combustion_reverse_rate_constant_f32` | `float` |
 | `rate_of_progress` | `rm_combustion_rate_of_progress` | `float` |
 | `rate_of_progress_f32` | `rm_combustion_rate_of_progress_f32` | `float` |
+| `falloff_rate_lindemann` | `rm_combustion_falloff_rate_lindemann` | `float` |
+| `falloff_rate_lindemann_f32` | `rm_combustion_falloff_rate_lindemann_f32` | `float` |
+| `falloff_rate_troe` | `rm_combustion_falloff_rate_troe` | `float` |
+| `falloff_rate_troe_f32` | `rm_combustion_falloff_rate_troe_f32` | `float` |
+| `falloff_rate_sri` | `rm_combustion_falloff_rate_sri` | `float` |
+| `falloff_rate_sri_f32` | `rm_combustion_falloff_rate_sri_f32` | `float` |
 | `frozen_gamma` | `rm_combustion_frozen_gamma` | `float` |
 | `frozen_gamma_f32` | `rm_combustion_frozen_gamma_f32` | `float` |
 | `frozen_sound_speed` | `rm_combustion_frozen_sound_speed` | `float` |
