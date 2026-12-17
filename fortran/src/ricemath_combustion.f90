@@ -82,11 +82,6 @@ module ricemath_combustion
       type(c_ptr), value :: text
       integer(c_size_t) :: n
     end function c_strlen
-    function rm_combustion_error_kind(code) bind(c, name="rm_combustion_error_kind") result(kind)
-      import :: c_int32_t
-      integer(c_int32_t), value :: code
-      integer(c_int32_t) :: kind
-    end function rm_combustion_error_kind
 
     ! Returns equilibrium workspace length in float values.
     function rm_combustion_equilibrium_work_len(elements, species, out, detail) &
@@ -99,7 +94,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_equilibrium_work_len
     ! Mixture heat capacity divided by R.
-    function rm_combustion_mixture_cp_r(thermo, thermo_len, n, n_len, t, out, detail) &
+    function rm_combustion_mixture_cp_r(thermo, thermo_len, n, n_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_mixture_cp_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -112,7 +108,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_mixture_cp_r
     ! Mixture enthalpy divided by R.
-    function rm_combustion_mixture_h_r(thermo, thermo_len, n, n_len, t, out, detail) &
+    function rm_combustion_mixture_h_r(thermo, thermo_len, n, n_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_mixture_h_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -125,7 +122,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_mixture_h_r
     ! Mixture entropy divided by R.
-    function rm_combustion_mixture_s_r(thermo, thermo_len, n, n_len, t, p_ratio, out, detail) &
+    function rm_combustion_mixture_s_r(thermo, thermo_len, n, n_len, &
+        t, p_ratio, out, detail) &
         bind(c, name="rm_combustion_mixture_s_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -139,7 +137,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_mixture_s_r
     ! Temperature at fixed mixture enthalpy.
-    function rm_combustion_temperature_from_enthalpy(thermo, thermo_len, n, n_len, h_r, out, detail) &
+    function rm_combustion_temperature_from_enthalpy(thermo, thermo_len, n, n_len, &
+        h_r, out, detail) &
         bind(c, name="rm_combustion_temperature_from_enthalpy") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -152,7 +151,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_temperature_from_enthalpy
     ! Temperature at fixed mixture entropy.
-    function rm_combustion_temperature_from_entropy(thermo, thermo_len, n, n_len, s_r, p_ratio, out, detail) &
+    function rm_combustion_temperature_from_entropy(thermo, thermo_len, n, n_len, &
+        s_r, p_ratio, out, detail) &
         bind(c, name="rm_combustion_temperature_from_entropy") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -166,7 +166,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_temperature_from_entropy
     ! Equilibrium at fixed temperature and pressure.
-    function rm_combustion_equilibrium_tp(system, t, p_ratio, options, n, n_len, work, work_len, out, detail) &
+    function rm_combustion_equilibrium_tp(system, t, p_ratio, options, &
+        n, n_len, work, work_len, &
+        out, detail) &
         bind(c, name="rm_combustion_equilibrium_tp") result(status)
       import
       type(rm_system), value :: system
@@ -182,7 +184,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_equilibrium_tp
     ! Equilibrium at fixed enthalpy and pressure.
-    function rm_combustion_equilibrium_hp(system, h_r, p_ratio, options, n, n_len, work, work_len, out, detail) &
+    function rm_combustion_equilibrium_hp(system, h_r, p_ratio, options, &
+        n, n_len, work, work_len, &
+        out, detail) &
         bind(c, name="rm_combustion_equilibrium_hp") result(status)
       import
       type(rm_system), value :: system
@@ -198,7 +202,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_equilibrium_hp
     ! Equilibrium at fixed entropy and pressure.
-    function rm_combustion_equilibrium_sp(system, s_r, p_ratio, options, n, n_len, work, work_len, out, detail) &
+    function rm_combustion_equilibrium_sp(system, s_r, p_ratio, options, &
+        n, n_len, work, work_len, &
+        out, detail) &
         bind(c, name="rm_combustion_equilibrium_sp") result(status)
       import
       type(rm_system), value :: system
@@ -214,7 +220,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_equilibrium_sp
     ! Solves a dimensionless dense system in place; b receives the solution.
-    function rm_combustion_solve_dense(n, a, a_len, b, b_len, detail) &
+    function rm_combustion_solve_dense(n, a, a_len, b, &
+        b_len, detail) &
         bind(c, name="rm_combustion_solve_dense") result(status)
       import
       integer(c_size_t), value :: n
@@ -226,7 +233,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_solve_dense
     ! Mixture internal energy divided by R.
-    function rm_combustion_mixture_u_r(thermo, thermo_len, n, n_len, t, out, detail) &
+    function rm_combustion_mixture_u_r(thermo, thermo_len, n, n_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_mixture_u_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -239,7 +247,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_mixture_u_r
     ! Adiabatic flame temperature at constant pressure.
-    function rm_combustion_flame_temperature_hp(thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, out, detail) &
+    function rm_combustion_flame_temperature_hp(thermo, thermo_len, reactants, reactants_len, &
+        t_reactants, products, products_len, out, &
+        detail) &
         bind(c, name="rm_combustion_flame_temperature_hp") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -254,7 +264,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_flame_temperature_hp
     ! Adiabatic flame temperature at constant volume.
-    function rm_combustion_flame_temperature_uv(thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, out, detail) &
+    function rm_combustion_flame_temperature_uv(thermo, thermo_len, reactants, reactants_len, &
+        t_reactants, products, products_len, out, &
+        detail) &
         bind(c, name="rm_combustion_flame_temperature_uv") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -269,7 +281,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_flame_temperature_uv
     ! Closed-vessel explosion pressure ratio.
-    function rm_combustion_explosion_pressure_ratio(reactants, reactants_len, t_reactants, products, products_len, t_products, out, detail) &
+    function rm_combustion_explosion_pressure_ratio(reactants, reactants_len, t_reactants, products, &
+        products_len, t_products, out, detail) &
         bind(c, name="rm_combustion_explosion_pressure_ratio") result(status)
       import
       real(c_double), intent(in) :: reactants(*)
@@ -283,7 +296,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_explosion_pressure_ratio
     ! Flame temperature at constant pressure with heat loss.
-    function rm_combustion_flame_temperature_hp_loss(thermo, thermo_len, reactants, reactants_len, t_reactants, products, products_len, heat_loss_r, out, detail) &
+    function rm_combustion_flame_temperature_hp_loss(thermo, thermo_len, reactants, reactants_len, &
+        t_reactants, products, products_len, heat_loss_r, &
+        out, detail) &
         bind(c, name="rm_combustion_flame_temperature_hp_loss") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -299,7 +314,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_flame_temperature_hp_loss
     ! Reactant temperature for a given flame temperature.
-    function rm_combustion_preheat_temperature_hp(thermo, thermo_len, reactants, reactants_len, products, products_len, t_flame, out, detail) &
+    function rm_combustion_preheat_temperature_hp(thermo, thermo_len, reactants, reactants_len, &
+        products, products_len, t_flame, out, &
+        detail) &
         bind(c, name="rm_combustion_preheat_temperature_hp") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -324,7 +341,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_cj_detonation
     ! Element totals of a species mixture; b receives the totals.
-    function rm_combustion_element_totals(formula, formula_len, n, n_len, b, b_len, detail) &
+    function rm_combustion_element_totals(formula, formula_len, n, n_len, &
+        b, b_len, detail) &
         bind(c, name="rm_combustion_element_totals") result(status)
       import
       real(c_double), intent(in) :: formula(*)
@@ -337,7 +355,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_element_totals
     ! Stoichiometric fuel-to-oxidizer ratio.
-    function rm_combustion_stoichiometric_ratio(valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, out, detail) &
+    function rm_combustion_stoichiometric_ratio(valence, valence_len, fuel, fuel_len, &
+        oxidizer, oxidizer_len, out, detail) &
         bind(c, name="rm_combustion_stoichiometric_ratio") result(status)
       import
       real(c_double), intent(in) :: valence(*)
@@ -351,7 +370,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_stoichiometric_ratio
     ! Equivalence ratio of a fuel and oxidizer mixture.
-    function rm_combustion_equivalence_ratio(valence, valence_len, fuel, fuel_len, oxidizer, oxidizer_len, ratio, out, detail) &
+    function rm_combustion_equivalence_ratio(valence, valence_len, fuel, fuel_len, &
+        oxidizer, oxidizer_len, ratio, out, &
+        detail) &
         bind(c, name="rm_combustion_equivalence_ratio") result(status)
       import
       real(c_double), intent(in) :: valence(*)
@@ -366,7 +387,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_equivalence_ratio
     ! Reaction enthalpy divided by R.
-    function rm_combustion_reaction_h_r(thermo, thermo_len, nu, nu_len, t, out, detail) &
+    function rm_combustion_reaction_h_r(thermo, thermo_len, nu, nu_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_reaction_h_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -379,7 +401,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reaction_h_r
     ! Natural logarithm of the equilibrium constant Kp.
-    function rm_combustion_reaction_ln_kp(thermo, thermo_len, nu, nu_len, t, out, detail) &
+    function rm_combustion_reaction_ln_kp(thermo, thermo_len, nu, nu_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_reaction_ln_kp") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -392,7 +415,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reaction_ln_kp
     ! Reaction entropy divided by R.
-    function rm_combustion_reaction_s_r(thermo, thermo_len, nu, nu_len, t, out, detail) &
+    function rm_combustion_reaction_s_r(thermo, thermo_len, nu, nu_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_reaction_s_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -405,7 +429,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reaction_s_r
     ! Reaction heat capacity divided by R.
-    function rm_combustion_reaction_cp_r(thermo, thermo_len, nu, nu_len, t, out, detail) &
+    function rm_combustion_reaction_cp_r(thermo, thermo_len, nu, nu_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_reaction_cp_r") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -418,7 +443,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reaction_cp_r
     ! Natural logarithm of the concentration equilibrium constant Kc.
-    function rm_combustion_reaction_ln_kc(thermo, thermo_len, nu, nu_len, t, p_ref, out, detail) &
+    function rm_combustion_reaction_ln_kc(thermo, thermo_len, nu, nu_len, &
+        t, p_ref, out, detail) &
         bind(c, name="rm_combustion_reaction_ln_kc") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -432,7 +458,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reaction_ln_kc
     ! Modified Arrhenius forward rate constant.
-    function rm_combustion_arrhenius_rate(a, b, ea_r, t, out, detail) &
+    function rm_combustion_arrhenius_rate(a, b, ea_r, t, &
+        out, detail) &
         bind(c, name="rm_combustion_arrhenius_rate") result(status)
       import
       real(c_double), value :: a
@@ -454,7 +481,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_reverse_rate_constant
     ! Net rate of progress of one reaction.
-    function rm_combustion_rate_of_progress(kf, kr, conc, conc_len, nu, nu_len, out, detail) &
+    function rm_combustion_rate_of_progress(kf, kr, conc, conc_len, &
+        nu, nu_len, out, detail) &
         bind(c, name="rm_combustion_rate_of_progress") result(status)
       import
       real(c_double), value :: kf
@@ -468,7 +496,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_rate_of_progress
     ! Frozen specific-heat ratio of a mixture.
-    function rm_combustion_frozen_gamma(thermo, thermo_len, n, n_len, t, out, detail) &
+    function rm_combustion_frozen_gamma(thermo, thermo_len, n, n_len, &
+        t, out, detail) &
         bind(c, name="rm_combustion_frozen_gamma") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -481,7 +510,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_frozen_gamma
     ! Frozen sound speed of a mixture.
-    function rm_combustion_frozen_sound_speed(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t, out, detail) &
+    function rm_combustion_frozen_sound_speed(thermo, thermo_len, n, n_len, &
+        molar_mass, molar_mass_len, t, out, &
+        detail) &
         bind(c, name="rm_combustion_frozen_sound_speed") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -496,7 +527,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_frozen_sound_speed
     ! Frozen-composition rocket performance.
-    function rm_combustion_rocket_frozen(thermo, thermo_len, n, n_len, molar_mass, molar_mass_len, t_c, pc_pe, out, detail) &
+    function rm_combustion_rocket_frozen(thermo, thermo_len, n, n_len, &
+        molar_mass, molar_mass_len, t_c, pc_pe, &
+        out, detail) &
         bind(c, name="rm_combustion_rocket_frozen") result(status)
       import
       type(rm_thermo), intent(in) :: thermo(*)
@@ -512,7 +545,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_rocket_frozen
     ! Characteristic velocity of a perfect gas.
-    function rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, detail) &
+    function rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, &
+        detail) &
         bind(c, name="rm_combustion_characteristic_velocity") result(status)
       import
       real(c_double), value :: gamma
@@ -523,7 +557,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_characteristic_velocity
     ! Thrust coefficient of a perfect gas.
-    function rm_combustion_thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio, out, detail) &
+    function rm_combustion_thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio, &
+        out, detail) &
         bind(c, name="rm_combustion_thrust_coefficient") result(status)
       import
       real(c_double), value :: gamma
@@ -535,7 +570,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_thrust_coefficient
     ! Exhaust velocity of a perfect gas.
-    function rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, out, detail) &
+    function rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, &
+        out, detail) &
         bind(c, name="rm_combustion_exhaust_velocity") result(status)
       import
       real(c_double), value :: gamma
@@ -567,7 +603,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_pressure_ratio_from_mach
     ! Mach number at an area ratio; supersonic is 0 or 1.
-    function rm_combustion_mach_from_area_ratio(gamma, area_ratio, supersonic, out, detail) &
+    function rm_combustion_mach_from_area_ratio(gamma, area_ratio, supersonic, out, &
+        detail) &
         bind(c, name="rm_combustion_mach_from_area_ratio") result(status)
       import
       real(c_double), value :: gamma
@@ -598,7 +635,10 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_mach_from_shock_pressure_ratio
     ! Shifting-equilibrium rocket performance.
-    function rm_combustion_rocket_shifting(system, molar_mass, molar_mass_len, h_r, pc_ratio, pc_pe, options, n, n_len, work, work_len, out, detail) &
+    function rm_combustion_rocket_shifting(system, molar_mass, molar_mass_len, h_r, &
+        pc_ratio, pc_pe, options, n, &
+        n_len, work, work_len, out, &
+        detail) &
         bind(c, name="rm_combustion_rocket_shifting") result(status)
       import
       type(rm_system), value :: system
@@ -617,7 +657,8 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_rocket_shifting
     ! Lindemann falloff rate constant.
-    function rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, detail) &
+    function rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, &
+        detail) &
         bind(c, name="rm_combustion_falloff_rate_lindemann") result(status)
       import
       real(c_double), value :: k0
@@ -628,7 +669,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_falloff_rate_lindemann
     ! Troe falloff rate constant; `has_t2` is 0 or 1 and `t2` is read only when 1.
-    function rm_combustion_falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail) &
+    function rm_combustion_falloff_rate_troe(k0, kinf, m, t, &
+        a, t3, t1, t2, &
+        has_t2, out, detail) &
         bind(c, name="rm_combustion_falloff_rate_troe") result(status)
       import
       real(c_double), value :: k0
@@ -645,7 +688,9 @@ module ricemath_combustion
       integer(c_int32_t) :: status
     end function rm_combustion_falloff_rate_troe
     ! SRI falloff rate constant.
-    function rm_combustion_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail) &
+    function rm_combustion_falloff_rate_sri(k0, kinf, m, t, &
+        a, b, c, d, &
+        e, out, detail) &
         bind(c, name="rm_combustion_falloff_rate_sri") result(status)
       import
       real(c_double), value :: k0
@@ -670,7 +715,6 @@ module ricemath_combustion
     end function rm_combustion_error_kind
   end interface
 
-  public :: rm_combustion_error_kind
   public :: rm_combustion_area_ratio_from_mach
   public :: rm_combustion_arrhenius_rate
   public :: rm_combustion_characteristic_velocity
