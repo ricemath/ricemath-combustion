@@ -110,6 +110,8 @@ test yet. `docs/sverif/expansion.md` ("Later-list reconciliation") also records 
 deferral of equilibrium cp, gamma and sound speed still holds; its candidates S1 and S2 are
 proposals, not an authorization.
 
+Go (`go/`): this file lists nothing built, so no Go function, test or port was added for X67.
+
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): this file lists nothing built, so no export, test or type declaration was added for X67.
 
 Python (ctypes and pyo3, `python/`): this file lists nothing built, so no Python binding or test was added for X67.
