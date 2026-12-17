@@ -33,7 +33,7 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm; do
   require_tool "$tool"
 done
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
