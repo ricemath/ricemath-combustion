@@ -9,4 +9,8 @@ permissions:
 jobs:
   platform-tests:
     name: platform tests
-    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # v1
+    with:
+      crate-name: ricemath-combustion
+      c-library-package: ricemath-combustion-capi
+      wasm-package: ricemath-combustion-wasm

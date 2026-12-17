@@ -13,9 +13,13 @@ permissions:
 jobs:
   wheels:
     name: wheels
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # v1
     with:
-      working-directory: python
+      python-package: pyrmathcombustion
+      c-library-package: ricemath-combustion-capi
+      replay-package: ricemath-combustion-wasm
+      replay-results-variable: RICEMATH_COMBUSTION_RESULTS
+      library-stem: ricemath_combustion_capi
   publish:
     name: publish to PyPI
     needs: wheels
