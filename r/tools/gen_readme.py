@@ -3,13 +3,14 @@
 Run `python3 -I r/tools/gen_readme.py`; `--check` fails when a written file is stale.
 """
 
+import importlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402
+check_pages = importlib.import_module("check_pages")
 
 TOP = """# Combustion functions for R
 
