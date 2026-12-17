@@ -36,8 +36,8 @@ rm_flag <- function(x, name) {
 
 rm_single <- function(single) rm_flag(single, "single") == 1L
 
-# The default tolerances of the library are not in the C header; these follow go/options.go.
-rm_default_tol <- function(single) if (isTRUE(single)) 1e-5 else 1e-12
+# The default is not in the C header; like go/options.go it is the square root of epsilon.
+rm_default_tol <- function(single) sqrt(if (isTRUE(single)) 2^-23 else .Machine$double.eps)
 
 rm_species <- function(species) {
   ok <- is.list(species) && all(vapply(species, function(s) {
