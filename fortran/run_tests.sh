@@ -3,7 +3,9 @@
 # The C library must be built first: cargo build --release -p ricemath-combustion-capi
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-export PATH="$PATH:$HOME/.local/rlang/bin"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+# fpm before 0.9 rejects --build-dir and still exits 0, so no test would run.
+fpm test --help 2>&1 | grep -q -- --build-dir || { echo "gate: ERROR: fpm is too old (no --build-dir)" >&2; exit 1; }
 export RICEMATH_COMBUSTION_RESULTS="${1:?results file}"
 export FPM_FFLAGS="-std=f2018 -Wall -Wextra -Werror -fcheck=all"
 export FPM_LDFLAGS="-L$root/target/release"
