@@ -13,7 +13,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Python]({B}python/README.md)",
         f"[JavaScript and TypeScript]({B}wasm/js/README.md)",
         f"[C]({B}docs/c-api.md)",
-        f"[R (under construction)]({UC}r)",
+        f"[R]({B}r/README.md)",
         f"[Perl]({B}docs/perl.md)",
         f"[Java (under construction)]({UC}java)",
         f"[Ada (under construction)]({UC}ada)",
@@ -39,7 +39,7 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 _BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
 BANNED = [*_BAN.split("|"), "not yet published", "names no overlap"]
-_PG = "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
+_PG = "README.md python/README.md wasm/js/README.md go/README.md r/README.md docs/*.md docs/pages/*.md"
 PAGES = _PG.split()
 FUNCTIONS = "docs/pages/functions.md"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
