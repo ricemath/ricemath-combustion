@@ -49,10 +49,11 @@ and return `Result<T, Error>`.
 | Species and mechanism data set | left out | named in `PLAN.md` "Later (not 0.1)": it needs a licence check of the data source and an owner decision. It is outside this task. The caller passes all rate parameters |
 | Chemically activated (bimolecular) falloff, pressure-log and Chebyshev rate forms, third-body efficiency sums | left out | not named by the task. The caller computes `m` |
 | C, WebAssembly/TypeScript, MATLAB and Excel custom function bindings of the falloff functions | built | follow-up task `COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-C`; checked by `capi/tests/falloff.rs` and `wasm/tests/falloff.mjs` |
+| Python bindings of the falloff functions | built | ctypes in `python/pyrmathcombustion/_native.py` and pyo3 in `python/pyo3/src/falloff.rs`; `python/tests/test_falloff.py` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs`, and `python/tests/test_pyo3_functions.py` checks that pyo3 matches ctypes |
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
-| Python, Perl, Ada and Excel XLL bindings of the falloff functions | left out | not named by this Go task |
+| Perl, Ada and Excel XLL bindings of the falloff functions | left out | not named by these tasks |
 
 The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
-functions are in package `combustion`. The Python, Perl, Ada and Excel XLL ports need a follow-up task. No source text was read for the formulas. The reference values
+functions are in package `combustion`. Perl, Ada and the Excel XLL still need a follow-up task. No source text was read for the formulas. The reference values
 (`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
 and rounding faults, not a wrong formula.
