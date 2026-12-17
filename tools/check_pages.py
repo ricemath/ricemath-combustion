@@ -18,7 +18,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Java (under construction)]({UC}java)",
         f"[Ada (under construction)]({UC}ada)",
         f"[Kotlin (under construction)]({UC}kotlin)",
-        f"[Fortran (under construction)]({UC}fortran)",
+        f"[Fortran]({B}fortran/README.md)",
         f"[MATLAB and Octave]({B}docs/matlab.md)",
         f"[C# and .NET (under construction)]({UC}csharp)",
         f"[Excel]({B}docs/excel.md)",
@@ -39,7 +39,7 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 _BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
 BANNED = [*_BAN.split("|"), "not yet published", "names no overlap"]
-_PG = "README.md python/README.md wasm/js/README.md go/README.md r/README.md"
+_PG = "README.md python/README.md wasm/js/README.md go/README.md r/README.md fortran/README.md"
 PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
