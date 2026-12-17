@@ -115,3 +115,5 @@ Go (`go/`): this file lists nothing built, so no Go function, test or port was a
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): this file lists nothing built, so no export, test or type declaration was added for X67.
 
 Python (ctypes and pyo3, `python/`): this file lists nothing built, so no Python binding or test was added for X67.
+
+Ada (`ada/`) and Perl (`perl/`): this file lists nothing built, so no Ada function, Perl binding or test was added for X67.

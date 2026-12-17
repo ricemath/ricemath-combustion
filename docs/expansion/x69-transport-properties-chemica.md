@@ -53,9 +53,10 @@ and return `Result<T, Error>`.
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
 | Ada port of the falloff functions | built | `Falloff_Rate_Lindemann`, `Falloff_Rate_Troe` and `Falloff_Rate_Sri` in the generic package `Ricemath_Combustion_Falloff` (`ada/src/`); `ada/tests/falloff_tests.adb` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs` |
 | Perl binding of the falloff functions | built | the `Falloff` module (`perl/lib/Math/RiceMath/Combustion/Falloff.pm`) over the C library, each with a `_f32` twin; `perl/t/04-falloff.t` replays `tests/data/falloff.tsv` at the same tolerance |
-| Excel XLL bindings of the falloff functions | left out | not named by these tasks |
+| MATLAB/Octave, Excel Office.js and Excel XLL bindings of the falloff functions | built | `ricemath.combustion.falloff_rate_*` (`matlab/generated/`), `COMBUSTION.FALLOFF_RATE_*` in `excel/src/functions.ts` and `excel-xll/src/udf_list.h`; `matlab/tests/test_falloff.m`, `excel/tests/falloff.test.ts` and `excel-xll/tests/falloff.h` replay `tests/data/falloff.tsv` at the f64 tolerance of `tests/falloff.rs` |
 
-The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
-functions are in package `combustion`. The Excel XLL still needs a follow-up task. No source text was read for the formulas. The reference values
+Transport properties list nothing built, so there is nothing to bind for that part in MATLAB/Octave
+or Excel. The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
+functions are in package `combustion`. No source text was read for the formulas. The reference values
 (`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
 and rounding faults, not a wrong formula.
