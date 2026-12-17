@@ -10,3 +10,4 @@ Read falloff.rs and tests/falloff.rs. Transport stays out. Added go/falloff.go a
 - 2026-12-17T00:17:50Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:18:53Z launcher: no commit for 61 s; 280 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:19:56Z launcher: no commit for 61 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
+- 2026-12-17T00:24:10Z launcher: no commit for 61 s; 597 s elapsed. Files changed so far: docs/expansion/x69-transport-properties-chemica.md, docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md, go/README.md, go/doc.go, go/docs_examples_test.go, go/falloff.go, go/falloff_test.go.
