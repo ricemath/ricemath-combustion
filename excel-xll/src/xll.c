@@ -163,6 +163,13 @@ static XLOPER12 *shifting_rocket(int32_t (*fn)(RmCombustionSystem system, const 
     for (size_t j = 0; j < n6; ++j) { cell(9+j, values[6][j]); }
     for (size_t j = 0; j < n7; ++j) { cell(9+n6+j, values[7][j]); } return row(9+n6+n7);
 }
+static XLOPER12 *troe(int32_t (*fn)(double k0, double kinf, double m, double t, double a, double t3, double t1, double t2, int32_t has_t2, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8) {
+    if (!integer(a8) || a8 > 1) { return error(xlerrNum); }
+    double out = {0}; int32_t code = fn(a0, a1, a2, a3, a4, a5, a6, a7, (int32_t)a8, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *sri(int32_t (*fn)(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8) {
+    double out = {0}; int32_t code = fn(a0, a1, a2, a3, a4, a5, a6, a7, a8, &out, NULL); return finish(code, out);
+}
 #define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape; __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape { return shape(rm_combustion_##fn, ARGS_##shape); }
 #include "udf_list.h"
 #undef UDF
