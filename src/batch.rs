@@ -23,7 +23,8 @@ pub enum BatchError {
     },
 }
 
-/// The name of the lane kernel in use: `"scalar"`, or `"avx2"` with the feature `simd`.
+/// The name of the lane kernel in use: `"scalar"`, `"avx2"`, or `"neon"`.
+/// SIMD kernels require both `simd` and `std`; otherwise the scalar kernel runs.
 ///
 /// # Usage
 ///
@@ -32,7 +33,7 @@ pub enum BatchError {
 /// # Examples
 ///
 /// ```
-/// assert!(matches!(ricemath_combustion::batch::batch_kernel(), "scalar" | "avx2"));
+/// assert!(matches!(ricemath_combustion::batch::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
 /// # See also
@@ -138,7 +139,7 @@ pub fn nasa7_h_rt_batch<T: Float>(
 ///
 /// # Usage
 ///
-/// Call this in a test to compare the AVX2 kernel with the scalar kernel.
+/// Call this in a test to compare the SIMD kernel with the scalar kernel.
 ///
 /// # Examples
 ///

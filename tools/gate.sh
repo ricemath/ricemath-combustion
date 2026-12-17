@@ -5,9 +5,11 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+# Keep tool caches in writable build space unless the caller chose another location.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -28,9 +30,10 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript; do
   require_tool "$tool"
 done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -494,12 +497,37 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
+step "cargo test --features simd (host SIMD kernel, forced scalar kernel)"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
 
+A64=aarch64-unknown-linux-gnu
+if rustup target list --installed | grep -qx "$A64"; then
+  step "cargo clippy --features simd for $A64 (NEON kernels)"
+  cargo clippy --offline --locked $J --features simd --all-targets --target "$A64" -- -D warnings
+else
+  step "cargo clippy --features simd for $A64 (NEON kernels)"
+  echo "SKIPPED: Rust target $A64 is not installed"
+fi
+if rustup target list --installed | grep -qx "$A64" && command -v qemu-aarch64 >/dev/null 2>&1 \
+  && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target "$A64" --test batch
+else
+  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
+  echo "SKIPPED: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target $A64 is missing"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
+
+step "cargo test --no-default-features --features simd (scalar fallback)"
+cargo test --offline --locked $J --no-default-features --features simd --test batch
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
@@ -539,7 +567,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -551,6 +580,99 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+step "Ada: gate branch regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import test from "node:test";
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('\nstep "Ada: build with warnings as errors"\n');
+const end = gate.indexOf('\nstep "C library: header is generated"\n', start);
+assert.ok(start >= 0 && end > start);
+const block = gate.slice(start, end);
+function run(missing = "", fails = "") {
+  const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
+  const script = `set -euo pipefail
+step() { :; }
+command() { [[ "$2" != '${missing}' ]]; }
+nice() { shift 2; "$@"; }
+gprls() { [[ '${missing}' != AUnit ]]; }
+${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner")}`;
+  return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+}
+for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
+  test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
+    const result = run(tool);
+    assert.equal(result.status, 0, result.stderr);
+    const count = tool === "gprbuild" ? 5 : tool ? 1 : 0;
+    assert.equal(result.stdout, `${"SKIPPED"}: ${tool}\n`.repeat(count));
+  });
+  if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
+    assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
+  });
+}
+function snapshot(folder) {
+  return readdirSync(folder).sort().flatMap((name) => {
+    const path = `${folder}/${name}`;
+    return statSync(path).isDirectory() ? snapshot(path) : [[path, readFileSync(path).toString("base64")]];
+  });
+}
+test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
+  const before = snapshot("ada");
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+    { encoding: "utf8", timeout: 55000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(snapshot("ada"), before);
+});
+ADA_GATE_TESTS
+step "Ada: build with warnings as errors"
+ADA_BUILD_ROOT="$PWD/target/ada"
+export ADA_BUILD_ROOT
+mkdir -p "$ADA_BUILD_ROOT"
+ada_check() {
+  local tool="$1"
+  shift
+  if ! command -v gprbuild >/dev/null 2>&1; then
+    printf '%s: gprbuild\n' SKIPPED
+  elif ! command -v "$tool" >/dev/null 2>&1; then
+    printf '%s: %s\n' SKIPPED "$tool"
+  else
+    nice -n 10 "$tool" "$@"
+  fi
+}
+ada_check gprbuild -p -j2 -P ada/ricemath_combustion.gpr
+step "Ada: gnatformat --check"
+ada_check gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+step "Ada: gnatcheck"
+ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+step "Ada: gnatprove level 2 silver (SPARK units)"
+ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
+step "Ada: AUnit tests (Float and Long_Float)"
+cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_combustion.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "tests";
+   for Exec_Dir use "bin";
+   for Main use ("combustion_tests.adb");
+   package Compiler renames Ricemath_Combustion.Compiler;
+   package Binder is
+      for Default_Switches ("Ada") use ("-z");
+   end Binder;
+end Tests;
+ADA_TEST_PROJECT
+if ! command -v gprbuild >/dev/null 2>&1; then
+  printf '%s: gprbuild\n' SKIPPED
+elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
+  "$ADA_BUILD_ROOT/bin/combustion_tests"
+else
+  printf '%s: AUnit\n' SKIPPED
+fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -592,6 +714,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wasm/combustion.wasm
 node wasm/tests/check-types.mjs target/wasm/combustion.wasm
+  node wasm/tests/falloff.mjs target/wasm/combustion.wasm
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/combustion.wasm target/wasm/fixture_results.tsv
 RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" node --test wasm/tests/readme.mjs
@@ -606,6 +729,9 @@ awk '
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example.txt
+
+step "R package in r/: generated wrappers are current, build, install, testthat"
+bash r/tests/run.sh
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
@@ -650,7 +776,7 @@ env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/t
   RICEMATH_COMBUSTION_WHEEL="$PWD/${wheels[0]}" target/wheel-venv/bin/python -I python/ci/replay_installed.py
 
 step "Perl: perl -c and podchecker (perl/)"
-mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
   if [[ "$f" == *.pm ]]; then

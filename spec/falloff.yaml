@@ -1,0 +1,28 @@
+name: falloff
+module: falloff
+status: implemented
+row: COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-RS-2
+items: [falloff_rate_lindemann, falloff_rate_troe, falloff_rate_sri]
+signatures: |
+  pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>
+  pub fn falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>
+  pub fn falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>
+summary: "Lindemann, Troe and SRI pressure falloff rate constants"
+fixture: ../data/falloff.tsv falloff_rate_lindemann falloff_rate_troe falloff_rate_sri
+formula: "Pr=k0 m/kinf; k=kinf Pr/(1+Pr) F; Lindemann F=1; Troe and SRI F as in the rustdoc of each function"
+range_note: "k0 and kinf finite and positive, m finite and nonnegative; checks in argument order"
+citations:
+  - source: "Lindemann (1922); Gilbert, Luther and Troe (1983); Stewart, Larson and Golden (1989)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits; relative 1e-13 (f64), 5e-5 (f32)"
+    test: tests/falloff.rs
+  - route: X
+    what: "numpy float64, same formula text as route O"
+    test: tests/falloff.rs
+  - route: P
+    what: "unit broadening gives Lindemann; SRI proportional to d; Troe below Lindemann"
+    test: tests/falloff.rs
+types: [f32, f64]

@@ -17,6 +17,13 @@ from pyrmathcombustion._errors import ERRORS
 
 oracle = part1.oracle
 NAMES = tuple(native.PROTOTYPES)[34:-3]
+# Falloff is absent from the results file. test_falloff.py replays tests/data/falloff.tsv.
+FALLOFF = {
+    name + suffix
+    for name in ("falloff_rate_lindemann", "falloff_rate_troe", "falloff_rate_sri")
+    for suffix in ("", "_f32")
+}
+REPLAY = tuple(name for name in NAMES if name not in FALLOFF)
 
 
 def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict:
@@ -61,7 +68,7 @@ def decode(name: str, values: list[float], types: dict, oracle: ct.CDLL) -> dict
 
 
 def rows() -> list:
-    """Require at least two distinct valid Rust inputs for all 46 new entry points."""
+    """Require at least two distinct valid Rust inputs for each replayed entry point."""
     records = [
         line.split("\t")[1:]
         for line in Path(os.environ["RICEMATH_COMBUSTION_RESULTS"]).read_text().splitlines()
@@ -70,9 +77,9 @@ def rows() -> list:
     scoped = [
         (name + ("_f32" if p == "f32" else ""), label, args, result, int(status), field)
         for p, name, label, args, result, status, field in records
-        if name + ("_f32" if p == "f32" else "") in NAMES
+        if name + ("_f32" if p == "f32" else "") in REPLAY
     ]
-    for name in NAMES:
+    for name in REPLAY:
         part1.require(
             len({row[2] for row in scoped if row[0] == name and row[4] == 0}) >= part1.REQUIRED,
             name,

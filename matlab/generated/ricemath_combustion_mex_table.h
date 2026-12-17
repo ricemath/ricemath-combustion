@@ -1034,6 +1034,51 @@ static mxArray *slice_rocket_shifting(const mxArray **inputs, bool narrow, RmCom
         return result;
     }
 }
+static int32_t call_falloff_rate_lindemann(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        float result;
+        int32_t code = rm_combustion_falloff_rate_lindemann_f32((float)(a[0]), (float)(a[1]), (float)(a[2]), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        double result;
+        int32_t code = rm_combustion_falloff_rate_lindemann(a[0], a[1], a[2], &result, detail);
+        if (code != 0) { return code; }
+        v[0] = result;
+        return code;
+    }
+}
+static int32_t call_falloff_rate_troe(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        float result;
+        int32_t code = rm_combustion_falloff_rate_troe_f32((float)(a[0]), (float)(a[1]), (float)(a[2]), (float)(a[3]), (float)(a[4]), (float)(a[5]), (float)(a[6]), (float)(a[7]), (int32_t)(checked_integer(a[8], false)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        double result;
+        int32_t code = rm_combustion_falloff_rate_troe(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], (int32_t)(checked_integer(a[8], false)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = result;
+        return code;
+    }
+}
+static int32_t call_falloff_rate_sri(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        float result;
+        int32_t code = rm_combustion_falloff_rate_sri_f32((float)(a[0]), (float)(a[1]), (float)(a[2]), (float)(a[3]), (float)(a[4]), (float)(a[5]), (float)(a[6]), (float)(a[7]), (float)(a[8]), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        double result;
+        int32_t code = rm_combustion_falloff_rate_sri(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], &result, detail);
+        if (code != 0) { return code; }
+        v[0] = result;
+        return code;
+    }
+}
 static const Binding bindings[] = {
     {"equilibrium_work_len", 2, 1, {NULL}, call_equilibrium_work_len, NULL},
     {"mixture_cp_r", 3, 0, {NULL}, NULL, slice_mixture_cp_r},
@@ -1075,4 +1120,7 @@ static const Binding bindings[] = {
     {"normal_shock", 2, 5, {"mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"}, call_normal_shock, NULL},
     {"mach_from_shock_pressure_ratio", 2, 1, {NULL}, call_mach_from_shock_pressure_ratio, NULL},
     {"rocket_shifting", 7, 0, {NULL}, NULL, slice_rocket_shifting},
+    {"falloff_rate_lindemann", 3, 1, {NULL}, call_falloff_rate_lindemann, NULL},
+    {"falloff_rate_troe", 9, 1, {NULL}, call_falloff_rate_troe, NULL},
+    {"falloff_rate_sri", 9, 1, {NULL}, call_falloff_rate_sri, NULL},
 };

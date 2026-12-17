@@ -1,6 +1,6 @@
 # combustion, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
@@ -136,6 +136,9 @@ Each function takes `float32` or `float64` through the type set `Float`. Pressur
 - [`ArrheniusRate`](#arrheniusrate)
 - [`ReverseRateConstant`](#reverserateconstant)
 - [`RateOfProgress`](#rateofprogress)
+- [`FalloffRateLindemann`](#falloffratelindemann)
+- [`FalloffRateTroe`](#falloffratetroe)
+- [`FalloffRateSri`](#falloffratesri)
 - [`DefaultOptions`](#defaultoptions)
 
 ### `NewNasa7`
@@ -159,8 +162,14 @@ Each function takes `float32` or `float64` through the type set `Float`. Pressur
 
 ```go
 sp, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
 lo, hi := sp.TRange()
-cp, _ := sp.CpR(500)
+cp, err := sp.CpR(500)
+if err != nil {
+	panic(err)
+}
 fmt.Println(err, lo, hi, cp)
 ```
 
@@ -190,8 +199,14 @@ Output:
 
 ```go
 sp, err := combustion.NewNasa9([]float64{200, 3000}, [][9]float64{{0, 0, 3.5, 0, 0, 0, 0, -1000, 5}})
+if err != nil {
+	panic(err)
+}
 lo, hi := sp.TRange()
-cp, _ := sp.CpR(500)
+cp, err := sp.CpR(500)
+if err != nil {
+	panic(err)
+}
 fmt.Println(err, lo, hi, cp)
 ```
 
@@ -221,8 +236,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
 fmt.Println(err, sys.Elements(), sys.Species())
@@ -254,8 +275,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.MixtureCpR(thermo, []float64{1, 2}, 500)
 fmt.Println(v, err)
@@ -287,8 +314,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.MixtureHR(thermo, []float64{1, 2}, 500)
 fmt.Println(v, err)
@@ -321,8 +354,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.MixtureSR(thermo, []float64{1, 2}, 500, 1)
 fmt.Printf("%.6g %v\n", v, err)
@@ -354,8 +393,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.TemperatureFromEnthalpy(thermo, []float64{1, 2}, 6000)
 fmt.Printf("%.6g %v\n", v, err)
@@ -388,8 +433,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.TemperatureFromEntropy(thermo, []float64{1, 2}, 100, 1)
 fmt.Printf("%.6g %v\n", v, err)
@@ -513,8 +564,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.ReactionHR(thermo, []float64{-1, 1}, 500)
 fmt.Println(v, err)
@@ -546,8 +603,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.ReactionLnKp(thermo, []float64{-1, 1}, 500)
 fmt.Printf("%.6g %v\n", v, err)
@@ -579,8 +642,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.MixtureUR(thermo, []float64{1, 2}, 500)
 fmt.Println(v, err)
@@ -613,8 +682,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.FlameTemperatureHp(thermo, []float64{1, 0}, 300, []float64{0, 1})
 fmt.Printf("%.6g %v\n", v, err)
@@ -647,8 +722,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.FlameTemperatureUv(thermo, []float64{1, 0}, 300, []float64{0, 1})
 fmt.Printf("%.6g %v\n", v, err)
@@ -713,8 +794,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.FlameTemperatureHpLoss(thermo, []float64{1, 0}, 300, []float64{0, 1}, 100)
 fmt.Printf("%.6g %v\n", v, err)
@@ -747,8 +834,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.PreheatTemperatureHp(thermo, []float64{1, 0}, []float64{0, 1}, 700)
 fmt.Printf("%.6g %v\n", v, err)
@@ -840,10 +933,19 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
@@ -880,10 +982,19 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
@@ -920,10 +1031,19 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
@@ -1227,8 +1347,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.FrozenGamma(thermo, []float64{1, 2}, 500)
 fmt.Printf("%.6g %v\n", v, err)
@@ -1261,8 +1387,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.FrozenSoundSpeed(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 500)
 fmt.Printf("%.6g %v\n", v, err)
@@ -1296,8 +1428,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 r, err := combustion.RocketFrozen(thermo, []float64{1, 2}, []float64{0.002, 0.004}, 2500, 50)
 fmt.Printf("%.6g %.6g %.6g %v\n", r.TExit, r.VelocityExit, r.AreaRatio, err)
@@ -1334,14 +1472,26 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
-sys, _ := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+sys, err := combustion.NewSystem(thermo, []float64{1, 2}, []float64{3})
+if err != nil {
+	panic(err)
+}
 n := []float64{1, 1}
 work := make([]float64, combustion.EquilibriumWorkLen(1, 2))
 opt := combustion.DefaultOptions[float64]()
-hR, _ := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+hR, err := combustion.MixtureHR(thermo, []float64{1, 1}, 2500)
+if err != nil {
+	panic(err)
+}
 r, err := combustion.RocketShifting(sys, []float64{0.002, 0.004}, hR, 1, 50, opt, n, work)
 fmt.Printf("%.6g %.6g %.6g %v\n", r.TChamber, r.VelocityExit, r.AreaRatio, err)
 ```
@@ -1372,8 +1522,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.ReactionSR(thermo, []float64{-1, 1}, 500)
 fmt.Printf("%.6g %v\n", v, err)
@@ -1405,8 +1561,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.ReactionCpR(thermo, []float64{-1, 1}, 500)
 fmt.Println(v, err)
@@ -1439,8 +1601,14 @@ Output:
 - **Example:**
 
 ```go
-a, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
-b, _ := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+a, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{3.5, 0, 0, 0, 0, -1000, 5}, [7]float64{3.5, 0, 0, 0, 0, -1000, 5})
+if err != nil {
+	panic(err)
+}
+b, err := combustion.NewNasa7(200.0, 1000.0, 3000.0, [7]float64{4.5, 0, 0, 0, 0, -3000, 6}, [7]float64{4.5, 0, 0, 0, 0, -3000, 6})
+if err != nil {
+	panic(err)
+}
 thermo := []combustion.Thermo[float64]{a, b}
 v, err := combustion.ReactionLnKc(thermo, []float64{-1, 1}, 500, 1)
 fmt.Printf("%.6g %v\n", v, err)
@@ -1544,6 +1712,98 @@ Output:
 ```
 
 - **Method:** It uses the law of mass action for the forward and the reverse step.
+
+### `FalloffRateLindemann`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the simplest blend of its two limits.
+
+- **Call:** `FalloffRateLindemann(k0, kinf, m)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0` | `T` | units of `kinf` times m³/mol | The low-pressure rate constant. | Finite and above 0. |
+  | `kinf` | `T` | the rate unit | The high-pressure rate constant. | Finite and above 0. |
+  | `m` | `T` | mol/m³ | The third-body concentration. | Finite and 0 or more. `0` gives `0`. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.FalloffRateLindemann(2.0, 4.0, 2.0)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+2 <nil>
+```
+
+- **Method:** It uses the Lindemann form, `kinf*Pr/(1+Pr)`, with `Pr = k0*m/kinf`.
+
+### `FalloffRateTroe`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the Troe correction.
+
+- **Call:** `FalloffRateTroe(k0, kinf, m, t, p, t2)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0`, `kinf`, `m` | `T` | see `FalloffRateLindemann` | As in `FalloffRateLindemann`. | As there. |
+  | `t` | `T` | K | The temperature. | Finite and above 0. |
+  | `p` | `[3]T` | none, K, K | The Troe parameters `[a, t3, t1]`. | `a` finite. `t3` and `t1` finite and above 0. |
+  | `t2` | `*T` | K | The optional fourth Troe parameter. | `nil` when absent. Otherwise finite. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the center factor is not positive, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+t2 := 5000.0
+v, err := combustion.FalloffRateTroe(2.0, 8.0, 1.0, 1000.0, [3]float64{0.6, 100, 2000}, &t2)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+0.728141 <nil>
+```
+
+- **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
+
+### `FalloffRateSri`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
+
+- **Call:** `FalloffRateSri(k0, kinf, m, t, p)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0`, `kinf`, `m` | `T` | see `FalloffRateLindemann` | As in `FalloffRateLindemann`. | As there. |
+  | `t` | `T` | K | The temperature. | Finite and above 0. |
+  | `p` | `[5]T` | see the method | The SRI parameters `[a, b, c, d, e]`. | `a`, `b` and `e` finite. `c` and `d` finite and above 0. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the SRI base is not positive, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.FalloffRateSri(2.0, 8.0, 1.0, 1000.0, [5]float64{0.54, 201, 1024, 1, 0})
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1.381 <nil>
+```
+
+- **Method:** It multiplies the Lindemann rate by the SRI broadening factor. Use `d = 1` and `e = 0` for the three-parameter form.
 
 ### `DefaultOptions`
 

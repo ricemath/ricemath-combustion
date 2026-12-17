@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript".split(
     " ",
   );
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -29,6 +29,7 @@ function runGate({
   missingComponent,
   missingJs,
   missingPytest,
+  cacheHome,
 } = {}) {
   let result;
   sandbox((root) => {
@@ -48,6 +49,8 @@ function runGate({
         body = `if [[ "$2" == --version ]]; then
   [[ "$1" != '${missingComponent}' ]]; exit $?
 fi
+printf 'cache: %s\\n' "$XDG_CACHE_HOME"
+printf 'checkout: %s\\n' "$PWD"
 echo 'unexpected cargo invocation' >&2
 exit 73`;
       if (tool === "rustup")
@@ -65,7 +68,7 @@ exit 0`;
       cwd: root,
       encoding: "utf8",
       timeout: 5000,
-      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: js },
+      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: js, ...(cacheHome === undefined ? {} : { XDG_CACHE_HOME: cacheHome }) },
     });
   });
   return result;
@@ -78,6 +81,21 @@ function failsEarly(options, message) {
   assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
+
+test("given no cache override when the gate builds then caches use the checkout", () => {
+  const result = runGate();
+  assert.equal(result.status, 73, result.stderr);
+  const checkout = /^checkout: (.+)$/m.exec(result.stdout)?.[1];
+  assert.ok(checkout, result.stdout);
+  assert.ok(result.stdout.includes(`cache: ${join(checkout, "target", "cache")}\n`), result.stdout);
+});
+
+test("given an explicit cache directory when the gate builds then it is preserved", () => {
+  const cacheHome = join(tmpdir(), "explicit-gate-cache");
+  const result = runGate({ cacheHome });
+  assert.equal(result.status, 73, result.stderr);
+  assert.ok(result.stdout.includes(`cache: ${cacheHome}\n`), result.stdout);
+});
 
 for (const tool of tools)
   test(`missing tool ${tool}`, () => {
@@ -159,7 +177,7 @@ test("only repository-file skips remain", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/,
+      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present|Rust target \S+ is not installed|qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target)/,
     );
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
@@ -370,26 +388,28 @@ test("crates.io package step fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow publishes with the organization token from a version tag only", () => {
-  const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal([...workflow.matchAll(/secrets\./g)].length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.doesNotMatch(workflow, /id-token/);
   const split = workflow.indexOf("\n  publish-crate:\n");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), split);
-  const publish = workflow.slice(split);
+  const publish = workflow.slice(split + 1).split(/\n {2}[^ \n]/)[0];
   assert.ok(split > 0 && check.length > 0);
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-combustion/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
-  assert.match(publish, /run: cargo publish --locked/);
-  assert.equal([...publish.matchAll(/if: steps\.exists\.outputs\.found == 'false'/g)].length, 1);
+  const publishSteps = publish.split(/\n {6}- /).slice(1);
+  const cargoSteps = publishSteps.filter((step) => /(?:^|\n {8})run: cargo publish --locked(?:\n|$)/.test(step));
+  assert.equal(cargoSteps.length, 1);
+  assert.match(cargoSteps[0], /^if: steps\.exists\.outputs\.found == 'false'\n/);
+  assert.match(
+    cargoSteps[0],
+    /\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}(?:\n|$)/,
+  );
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
@@ -399,4 +419,23 @@ test("release workflow publishes with the organization token from a version tag 
   for (const line of workflow.split("\n").filter((line) => /uses:/.test(line)))
     assert.match(line, /@[0-9a-f]{40} # \S/);
   assert.equal(checkPins(workflow).status, 0);
+}
+
+test("release workflow publishes with the organization token from a version tag only", () => {
+  // Given the release workflow, when checked, then only the guarded publish step uses the secret.
+  checkReleaseWorkflow(readFileSync(new URL("./release.yml", import.meta.url), "utf8"));
 });
+
+for (const location of ["job", "second step"])
+  test(`release workflow rejects the token at ${location} level`, () => {
+    // Given a misplaced token, when checked, then the release workflow is rejected.
+    const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+    const tokenEnv = "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    assert.ok(workflow.includes(tokenEnv));
+    const withoutToken = workflow.replace(tokenEnv, "");
+    const misplaced = location === "job"
+      ? withoutToken.replace("    environment: crates-io\n", "    environment: crates-io\n" + tokenEnv.replace(/^ {4}/gm, ""))
+      : withoutToken + "      - run: echo misplaced token\n" + tokenEnv;
+    assert.equal([...misplaced.matchAll(/secrets\./g)].length, 1);
+    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+  });

@@ -863,6 +863,165 @@
       }
     },
     {
+      "id": "FALLOFF_RATE_LINDEMANN",
+      "name": "FALLOFF_RATE_LINDEMANN",
+      "description": "Compute the Lindemann falloff rate constant.",
+      "parameters": [
+        {
+          "name": "k0",
+          "description": "Low-pressure limit rate constant, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kinf",
+          "description": "High-pressure limit rate constant, finite, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FALLOFF_RATE_TROE",
+      "name": "FALLOFF_RATE_TROE",
+      "description": "Compute the Troe falloff rate constant.",
+      "parameters": [
+        {
+          "name": "k0",
+          "description": "Low-pressure limit rate constant, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kinf",
+          "description": "High-pressure limit rate constant, finite, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite positive temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Troe parameter a, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t3",
+          "description": "Troe parameter T***, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Troe parameter T*, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Troe parameter T**, in K; read only when has_t2 is TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "has_t2",
+          "description": "TRUE to use the t2 term.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FALLOFF_RATE_SRI",
+      "name": "FALLOFF_RATE_SRI",
+      "description": "Compute the SRI falloff rate constant.",
+      "parameters": [
+        {
+          "name": "k0",
+          "description": "Low-pressure limit rate constant, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kinf",
+          "description": "High-pressure limit rate constant, finite, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite positive temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "SRI parameter a, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "SRI parameter b, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "SRI parameter c, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "SRI parameter d, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "SRI parameter e, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "REVERSE_RATE_CONSTANT",
       "name": "REVERSE_RATE_CONSTANT",
       "description": "Compute the reverse rate constant from ln Kc.",

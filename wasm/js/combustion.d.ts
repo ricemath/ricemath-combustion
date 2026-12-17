@@ -57,6 +57,9 @@ export interface Functions {
   areaRatioFromMach(gamma: number, mach: number): number;
   pressureRatioFromMach(gamma: number, mach: number): number;
   machFromAreaRatio(gamma: number, area_ratio: number, supersonic: boolean): number;
+  falloffRateLindemann(k0: number, kinf: number, m: number): number;
+  falloffRateTroe(k0: number, kinf: number, m: number, t: number, a: number, t3: number, t1: number, t2: number, has_t2: boolean): number;
+  falloffRateSri(k0: number, kinf: number, m: number, t: number, a: number, b: number, c: number, d: number, e: number): number;
   normalShock(gamma: number, mach: number): Shock;
   machFromShockPressureRatio(gamma: number, p2_p1: number): number;
   rocketShifting(system: System, molar_mass: Numbers, h_r: number, pc_ratio: number, pc_pe: number, options: Options, n: Numbers, work: Numbers): ShiftingRocket;

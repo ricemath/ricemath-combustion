@@ -1,6 +1,6 @@
 # @ricemath/combustion, for JavaScript and TypeScript
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
@@ -1369,6 +1369,98 @@ const options = { tol: 1e-10, max_iter: 200 };
   ```
 
 - **Method:** It uses the law of mass action for the forward and the reverse step.
+
+### `falloffRateLindemann`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the simplest blend of its two limits.
+
+- **Call:** `m.f64.falloffRateLindemann(k0, kinf, m)` returns `number`. `m.f32.falloffRateLindemann` has the same arguments and rounds floating inputs to single precision inside the module.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k0` | `number` | see meaning | the low-pressure rate constant | finite number, 0 or more |
+  | `kinf` | `number` | see meaning | the high-pressure rate constant | finite number, more than 0 |
+  | `m` | `number` | concentration | the concentration of the third body | finite number, 0 or more |
+
+- **Result:** The rate constant. In TypeScript the type is `number`.
+
+- **Errors:** The call throws `CombustionError` when an input is not valid or the result is not finite. Read `error.code` for the kind and `error.input` for the name of the argument to correct.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.falloffRateLindemann(2, 8, 1)));
+  ```
+
+  ```text
+  1.6000000000000003
+  ```
+
+- **Method:** It uses the Lindemann form of the falloff rate.
+
+### `falloffRateTroe`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the Troe correction.
+
+- **Call:** `m.f64.falloffRateTroe(k0, kinf, m, t, a, t3, t1, t2, has_t2)` returns `number`. `m.f32.falloffRateTroe` has the same arguments and rounds floating inputs to single precision inside the module.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k0`, `kinf`, `m` | `number` | see `falloffRateLindemann` | as in `falloffRateLindemann` | as there |
+  | `t` | `number` | K | the temperature | finite number, more than 0 |
+  | `a`, `t3`, `t1` | `number` | none, K, K | the Troe parameters | finite numbers |
+  | `t2` | `number` | K | the optional fourth Troe parameter | read only when `has_t2` is true |
+  | `has_t2` | `boolean` | none | says if `t2` is used | `true` or `false` |
+
+- **Result:** The rate constant. In TypeScript the type is `number`.
+
+- **Errors:** The call throws `CombustionError` when an input is not valid or the result is not finite. Read `error.code` for the kind and `error.input` for the name of the argument to correct.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.falloffRateTroe(2, 8, 1, 1000, 0.6, 100, 2000, 5000, true)));
+  ```
+
+  ```text
+  0.7281405426932892
+  ```
+
+- **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
+
+### `falloffRateSri`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
+
+- **Call:** `m.f64.falloffRateSri(k0, kinf, m, t, a, b, c, d, e)` returns `number`. `m.f32.falloffRateSri` has the same arguments and rounds floating inputs to single precision inside the module.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k0`, `kinf`, `m` | `number` | see `falloffRateLindemann` | as in `falloffRateLindemann` | as there |
+  | `t` | `number` | K | the temperature | finite number, more than 0 |
+  | `a`, `b`, `c`, `d`, `e` | `number` | see the method | the five SRI parameters | finite numbers |
+
+- **Result:** The rate constant. In TypeScript the type is `number`.
+
+- **Errors:** The call throws `CombustionError` when an input is not valid or the result is not finite. Read `error.code` for the kind and `error.input` for the name of the argument to correct.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.falloffRateSri(2, 8, 1, 1000, 0.54, 201, 1024, 1, 0)));
+  ```
+
+  ```text
+  1.3809952631735591
+  ```
+
+- **Method:** It multiplies the Lindemann rate by the SRI broadening factor.
 
 ## Errors
 

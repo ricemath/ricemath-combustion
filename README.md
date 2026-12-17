@@ -1,6 +1,6 @@
 # ricemath-combustion
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
@@ -31,7 +31,7 @@ Key facts about the crate:
 
 - `no_std`: the crate works without the standard library.
 - No allocation: you supply the output slices and the work slices.
-- No unsafe code.
+- No unsafe code with the default features.
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental operations use `libm`.
 - You supply the species coefficients and the composition. The crate contains no species database.
@@ -52,12 +52,28 @@ ricemath-combustion = "0.1"
 
 For `no_std`, use `ricemath-combustion = { version = "0.1", default-features = false }`.
 
+To turn on the optional `simd` feature, use:
+
+```toml
+ricemath-combustion = { version = "0.1", features = ["simd"] }
+```
+
+With `std`, this feature enables AVX2 on supported x86-64 processors and NEON on ARM64.
+It applies to `batch::nasa7_cp_r_batch` and `batch::nasa7_h_rt_batch`, for `f32` and `f64`.
+Other targets, and builds without `std`, use the scalar kernel.
+Batch results have the same bits as the scalar results.
+Each lane keeps the scalar operation order. No fused multiply-add is used.
+The feature is off by default. It permits unsafe code only in the SIMD modules.
+See `docs/benchmarks.md` for measured timings and the command to repeat them.
+
 - Supported Rust versions: 1.85 or newer (Rust edition 2024).
 - Supported platforms: any platform that Rust supports, with or without the standard library. The only dependency is `libm`.
 - Import the functions from the crate root. Example:
 
 ```rust,ignore
-use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
+use ricemath_combustion::{
+    Nasa7, mixture_h_r, temperature_from_enthalpy,
+};
 ```
 
 Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go, C, Perl, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
@@ -69,7 +85,9 @@ The coefficients and temperature bounds are synthetic inputs. They are not data 
 Each program runs in a function that returns `Result<(), Error>`. [Its test](https://github.com/ricemath/ricemath-combustion/blob/main/tests/doc_examples.rs) runs it and compares the printed result.
 
 ```rust
-use ricemath_combustion::{Error, Nasa7, mixture_h_r, temperature_from_enthalpy};
+use ricemath_combustion::{
+    Error, Nasa7, mixture_h_r, temperature_from_enthalpy,
+};
 
 fn main() -> Result<(), Error> {
     let c = [3.5, 5e-4, 0.0, 0.0, 0.0, -1200.0, 4.0];
@@ -99,7 +117,9 @@ fn main() -> Result<(), Error> {
     // The middle temperature is below the low temperature.
     match Nasa7::new(1000.0_f64, 200.0, 6000.0, c, c) {
         Ok(_) => println!("species made"),
-        Err(Error::InvalidInput { name, .. }) => println!("bad input: {name}"),
+        Err(Error::InvalidInput { name, .. }) => {
+            println!("bad input: {name}");
+        }
         Err(other) => return Err(other),
     }
     Ok(())
@@ -178,18 +198,22 @@ The crate root also exports `GAS_CONSTANT` (in J/(mol K)), `VERSION` (the packag
 - **Call:**
 
 ```rust,ignore
-pub fn new(t_low: T, t_mid: T, t_high: T, low: [T; 7], high: [T; 7]) -> Result<Self, Error>
+pub fn new(
+    t_low: T,
+    t_mid: T,
+    t_high: T,
+    low: [T; 7],
+    high: [T; 7],
+) -> Result<Self, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_low` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
-| `t_mid` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
-| `t_high` | `T` | K | `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. | 0 < `t_low` < `t_mid` < `t_high` |
-| `low` | `[T; 7]` | none | `low` and `high` are two lists of 7 finite numbers, with no unit. | none given |
-| `high` | `[T; 7]` | none | `low` and `high` are two lists of 7 finite numbers, with no unit. | none given |
+  - `t_low`: type `T`; unit K. `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. Limits: 0 < `t_low` < `t_mid` < `t_high`.
+  - `t_mid`: type `T`; unit K. `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. Limits: 0 < `t_low` < `t_mid` < `t_high`.
+  - `t_high`: type `T`; unit K. `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. Limits: 0 < `t_low` < `t_mid` < `t_high`.
+  - `low`: type `[T; 7]`; unit none. `low` and `high` are two lists of 7 finite numbers, with no unit. Limits: none given.
+  - `high`: type `[T; 7]`; unit none. `low` and `high` are two lists of 7 finite numbers, with no unit. Limits: none given.
 
 - **Result:** `Result<Self, Error>`. A species object that you can use in all mixture, reaction, flame and equilibrium functions.
   **Type `Nasa7<T>`:** one species with 7-term data. It has no public fields. Through the trait `Thermo`, its methods `t_range` (K), `cp_r`, `h_rt`, `s_r` and `g_rt` (no unit) give the heat data at a temperature.
@@ -226,10 +250,8 @@ pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `bounds` | `&[T]` | K | `bounds`, a rising list of temperatures in K, all above 0. | above 0 |
-| `coefficients` | `&[[T; 9]]` | none | `coefficients`, one list of 9 finite numbers for each interval. | none given |
+  - `bounds`: type `&[T]`; unit K. `bounds`, a rising list of temperatures in K, all above 0. Limits: above 0.
+  - `coefficients`: type `&[[T; 9]]`; unit none. `coefficients`, one list of 9 finite numbers for each interval. Limits: none given.
 
 - **Result:** `Result<Self, Error>`. A species object with the same use as the one from `Nasa7::new`.
   **Type `Nasa9<T>`:** one species with 9-term data in one to three intervals. It has no public fields. It has the same `Thermo` methods as `Nasa7`.
@@ -260,16 +282,18 @@ cp/R at 1000 K = 3.500
 - **Call:**
 
 ```rust,ignore
-pub fn new(thermo: &'a [S], formula: &'a [T], b: &'a [T]) -> Result<Self, Error>
+pub fn new(
+    thermo: &'a [S],
+    formula: &'a [T],
+    b: &'a [T],
+) -> Result<Self, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&'a [S]` | none | `thermo`, the list of species, not empty. | none given |
-| `formula` | `&'a [T]` | none | `formula`, the number of atoms of each element in each species, row by row for each element. | none given |
-| `b` | `&'a [T]` | none | `b`, the total moles of each element, not empty and not negative. | none given |
+  - `thermo`: type `&'a [S]`; unit none. `thermo`, the list of species, not empty. Limits: none given.
+  - `formula`: type `&'a [T]`; unit none. `formula`, the number of atoms of each element in each species, row by row for each element. Limits: none given.
+  - `b`: type `&'a [T]`; unit none. `b`, the total moles of each element, not empty and not negative. Limits: none given.
 
 - **Result:** `Result<Self, Error>`. A system object that the equilibrium functions read.
   **Type `System<T, S>`:** the species, the formula matrix and the element totals of an equilibrium problem. It has no public fields. Its methods `thermo`, `formula`, `b`, `elements` and `species` give back what you supplied and the counts.
@@ -346,16 +370,18 @@ max_iter = 0: invalid input max_iter: must be at least 1
 - **Call:**
 
 ```rust,ignore
-pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+pub fn mixture_cp_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles of each species (0 or more, total above 0). | above 0); 0 or more |
-| `t` | `T` | K | `t`, the temperature in K, above 0 and inside the range of each species. | above 0 and inside the range of each species; inside the range of each species |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles of each species (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `t`: type `T`; unit K. `t`, the temperature in K, above 0 and inside the range of each species. Limits: above 0 and inside the range of each species; inside the range of each species.
 
 - **Result:** `Result<T, Error>`. The heat capacity divided by R, in the unit of `n` (moles).
 - **Errors:**
@@ -387,16 +413,18 @@ Cp/R = 4.2500 mol
 - **Call:**
 
 ```rust,ignore
-pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+pub fn mixture_h_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
-| `t` | `T` | K | `t`, the temperature in K, inside the range of each species. | inside the range of each species |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside the range of each species. Limits: inside the range of each species.
 
 - **Result:** `Result<T, Error>`. The enthalpy divided by R, in mole kelvin.
 - **Errors:**
@@ -438,12 +466,10 @@ pub fn mixture_s_r<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
-| `t` | `T` | K | `t`, the temperature in K. | none given |
-| `p_ratio` | `T` | none | `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit. | above 0 |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `t`: type `T`; unit K. `t`, the temperature in K. Limits: none given.
+  - `p_ratio`: type `T`; unit none. `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The entropy divided by R, with the term for the mixing of the species.
 - **Errors:**
@@ -484,11 +510,9 @@ pub fn temperature_from_enthalpy<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
-| `h_r` | `T` | mol K | `h_r`, the enthalpy divided by R in mole kelvin. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `h_r`: type `T`; unit mol K. `h_r`, the enthalpy divided by R in mole kelvin. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The temperature in K.
 - **Errors:**
@@ -532,12 +556,10 @@ pub fn temperature_from_entropy<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles. | none given |
-| `s_r` | `T` | mol | `s_r`, the entropy divided by R. | none given |
-| `p_ratio` | `T` | none | `p_ratio`, the new pressure divided by the data pressure, above 0, no unit. | above 0 |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles. Limits: none given.
+  - `s_r`: type `T`; unit mol. `s_r`, the entropy divided by R. Limits: none given.
+  - `p_ratio`: type `T`; unit none. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The temperature in K.
 - **Errors:**
@@ -571,16 +593,18 @@ T = 1381.834 K
 - **Call:**
 
 ```rust,ignore
-pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(), Error>
+pub fn element_totals<T: Float>(
+    formula: &[T],
+    n: &[T],
+    b: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `formula` | `&[T]` | none | `formula`, the atoms of each element in each species (one row for each element, one column for each species). | none given |
-| `n` | `&[T]` | mol | `n`, the moles of each species (0 or more). | 0 or more |
-| `b` | `&mut [T]` | none | `b`, the output list for the totals. | none given |
+  - `formula`: type `&[T]`; unit none. `formula`, the atoms of each element in each species (one row for each element, one column for each species). Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles of each species (0 or more). Limits: 0 or more.
+  - `b`: type `&mut [T]`; unit none. `b`, the output list for the totals. Limits: none given.
 
 - **Result:** `Result<(), Error>`. The moles of atoms of each element, written into `b`.
 - **Errors:**
@@ -621,11 +645,9 @@ pub fn stoichiometric_ratio<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `valence` | `&[T]` | none | `valence`, the signed charge number of each element. | none given |
-| `fuel` | `&[T]` | none | `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | none given |
-| `oxidizer` | `&[T]` | none | `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | none given |
+  - `valence`: type `&[T]`; unit none. `valence`, the signed charge number of each element. Limits: none given.
+  - `fuel`: type `&[T]`; unit none. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). Limits: none given.
+  - `oxidizer`: type `&[T]`; unit none. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). Limits: none given.
 
 - **Result:** `Result<T, Error>`. The units of oxidizer for each unit of fuel.
 - **Errors:**
@@ -669,12 +691,10 @@ pub fn equivalence_ratio<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `valence` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
-| `fuel` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
-| `oxidizer` | `&[T]` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. | none given |
-| `ratio` | `T` | none | `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | above 0 |
+  - `valence`: type `&[T]`; unit none. `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. Limits: none given.
+  - `fuel`: type `&[T]`; unit none. `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. Limits: none given.
+  - `oxidizer`: type `&[T]`; unit none. `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. Limits: none given.
+  - `ratio`: type `T`; unit none. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The equivalence ratio, with no unit.
 - **Errors:**
@@ -708,16 +728,18 @@ phi = 0.5
 - **Call:**
 
 ```rust,ignore
-pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+pub fn reaction_h_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    nu: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `nu` | `&[T]` | none | `nu`, the coefficient of each species (negative for reactants, positive for products). | none given |
-| `t` | `T` | K | `t`, the temperature in K, inside the range of every species. | inside the range of every species |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `nu`: type `&[T]`; unit none. `nu`, the coefficient of each species (negative for reactants, positive for products). Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside the range of every species. Limits: inside the range of every species.
 
 - **Result:** `Result<T, Error>`. The reaction enthalpy divided by R, in K.
 - **Errors:**
@@ -755,16 +777,18 @@ dH/R = -2000.0 K
 - **Call:**
 
 ```rust,ignore
-pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    nu: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `nu` | `&[T]` | none | `nu`, the coefficient of each species (negative for reactants). | none given |
-| `t` | `T` | K | `t`, the temperature in K, inside the range of every species. | inside the range of every species |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `nu`: type `&[T]`; unit none. `nu`, the coefficient of each species (negative for reactants). Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside the range of every species. Limits: inside the range of every species.
 
 - **Result:** `Result<T, Error>`. The natural logarithm of the equilibrium constant, with no unit.
 - **Errors:**
@@ -802,16 +826,18 @@ ln Kp = 2.0000
 - **Call:**
 
 ```rust,ignore
-pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+pub fn mixture_u_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
-| `t` | `T` | K | `t`, the temperature in K, inside the range of each species. | inside the range of each species |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside the range of each species. Limits: inside the range of each species.
 
 - **Result:** `Result<T, Error>`. The internal energy divided by R, in mole kelvin.
 - **Errors:**
@@ -853,12 +879,10 @@ pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles of each species (0 or more, totals above 0). | above 0); 0 or more |
-| `t_reactants` | `T` | K | `t_reactants`, the start temperature in K, inside the common range. | inside the common range |
-| `products` | `&[T]` | mol | `reactants` and `products`, the moles of each species (0 or more, totals above 0). | above 0); 0 or more |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `reactants`: type `&[T]`; unit mol. `reactants` and `products`, the moles of each species (0 or more, totals above 0). Limits: above 0); 0 or more.
+  - `t_reactants`: type `T`; unit K. `t_reactants`, the start temperature in K, inside the common range. Limits: inside the common range.
+  - `products`: type `&[T]`; unit mol. `reactants` and `products`, the moles of each species (0 or more, totals above 0). Limits: above 0); 0 or more.
 
 - **Result:** `Result<T, Error>`. The flame temperature in K.
 - **Errors:**
@@ -907,12 +931,10 @@ pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
-| `t_reactants` | `T` | K | `t_reactants`, the start temperature in K, inside the common range. | inside the common range |
-| `products` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `reactants`: type `&[T]`; unit mol. `reactants` and `products`, the moles. Limits: none given.
+  - `t_reactants`: type `T`; unit K. `t_reactants`, the start temperature in K, inside the common range. Limits: inside the common range.
+  - `products`: type `&[T]`; unit mol. `reactants` and `products`, the moles. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The flame temperature in K.
 - **Errors:**
@@ -961,12 +983,10 @@ pub fn explosion_pressure_ratio<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles (equal lengths, totals above 0). | above 0) |
-| `t_reactants` | `T` | K | `t_reactants` and `t_products`, the temperatures in K, above 0. | above 0 |
-| `products` | `&[T]` | mol | `reactants` and `products`, the moles (equal lengths, totals above 0). | above 0) |
-| `t_products` | `T` | K | `t_reactants` and `t_products`, the temperatures in K, above 0. | above 0 |
+  - `reactants`: type `&[T]`; unit mol. `reactants` and `products`, the moles (equal lengths, totals above 0). Limits: above 0).
+  - `t_reactants`: type `T`; unit K. `t_reactants` and `t_products`, the temperatures in K, above 0. Limits: above 0.
+  - `products`: type `&[T]`; unit mol. `reactants` and `products`, the moles (equal lengths, totals above 0). Limits: above 0).
+  - `t_products`: type `T`; unit K. `t_reactants` and `t_products`, the temperatures in K, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The final pressure divided by the start pressure, with no unit.
 - **Errors:**
@@ -975,7 +995,12 @@ pub fn explosion_pressure_ratio<T: Float>(
 
 ```rust
 use ricemath_combustion::{Error, explosion_pressure_ratio};
-let ratio = explosion_pressure_ratio(&[1.0, 2.0], 300.0, &[2.0, 1.0], 2400.0)?;
+let ratio = explosion_pressure_ratio(
+    &[1.0, 2.0],
+    300.0,
+    &[2.0, 1.0],
+    2400.0,
+)?;
 println!("p2/p1 = {ratio:.3}");
 Ok::<(), Error>(())
 ```
@@ -1006,13 +1031,11 @@ pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
-| `reactants` | `&[T]` | mol | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
-| `t_reactants` | `T` | K | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
-| `products` | `&[T]` | mol | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
-| `heat_loss_r` | `T` | mol K | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | none given |
+  - `thermo`: type `&[S]`; unit none. As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. Limits: none given.
+  - `reactants`: type `&[T]`; unit mol. As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. Limits: none given.
+  - `t_reactants`: type `T`; unit K. As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. Limits: none given.
+  - `products`: type `&[T]`; unit mol. As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. Limits: none given.
+  - `heat_loss_r`: type `T`; unit mol K. As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The flame temperature in K.
 - **Errors:**
@@ -1032,7 +1055,9 @@ let species = [
 ];
 let reactants = [1.0, 0.0];
 let products = [0.0, 1.0];
-let t = flame_temperature_hp_loss(&species, &reactants, 300.0, &products, 500.0)?;
+let t = flame_temperature_hp_loss(
+    &species, &reactants, 300.0, &products, 500.0,
+)?;
 println!("T = {t:.2} K");
 Ok::<(), Error>(())
 ```
@@ -1062,12 +1087,10 @@ pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `reactants` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
-| `products` | `&[T]` | mol | `reactants` and `products`, the moles. | none given |
-| `t_flame` | `T` | K | `t_flame`, the wanted flame temperature in K, inside every species range. | inside every species range |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `reactants`: type `&[T]`; unit mol. `reactants` and `products`, the moles. Limits: none given.
+  - `products`: type `&[T]`; unit mol. `reactants` and `products`, the moles. Limits: none given.
+  - `t_flame`: type `T`; unit K. `t_flame`, the wanted flame temperature in K, inside every species range. Limits: inside every species range.
 
 - **Result:** `Result<T, Error>`. The start temperature of the reactants in K.
 - **Errors:**
@@ -1087,7 +1110,9 @@ let species = [
 ];
 let reactants = [1.0, 0.0];
 let products = [0.0, 1.0];
-let t = preheat_temperature_hp(&species, &reactants, &products, 1200.0)?;
+let t = preheat_temperature_hp(
+    &species, &reactants, &products, 1200.0,
+)?;
 println!("preheat = {t:.2} K");
 Ok::<(), Error>(())
 ```
@@ -1107,15 +1132,16 @@ preheat = 628.57 K
 - **Call:**
 
 ```rust,ignore
-pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>
+pub fn cj_detonation<T: Float>(
+    gamma: T,
+    q_rt: T,
+) -> Result<[T; 4], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1, no unit. | none given |
-| `q_rt` | `T` | none | `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | 0 or more |
+  - `gamma`: type `T`; unit none. `gamma`, above 1, no unit. Limits: none given.
+  - `q_rt`: type `T`; unit none. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. Limits: 0 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave.
 - **Errors:**
@@ -1150,10 +1176,8 @@ pub fn equilibrium_work_len(elements: usize, species: usize) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `usize` | none | `elements`, the number of elements. | none given |
-| `species` | `usize` | none | `species`, the number of species. | none given |
+  - `elements`: type `usize`; unit none. `elements`, the number of elements. Limits: none given.
+  - `species`: type `usize`; unit none. `species`, the number of species. Limits: none given.
 
 - **Result:** `usize`. The length that the `work` list must have.
 - **Errors:**
@@ -1199,14 +1223,12 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `system` | `&System` | none | `system`, the species and the atom totals. | none given |
-| `t` | `T` | K | `t`, the temperature in K, inside every species range. | inside every species range |
-| `p_ratio` | `T` | none | `p_ratio`, the pressure divided by the data pressure, above 0. | above 0 |
-| `options` | `&Options` | none | `options`, the iteration settings. | none given |
-| `n` | `&mut [T]` | mol | `n`, the list that receives the moles of each species. | none given |
-| `work` | `&mut [T]` | none | `work`, the work list. | none given |
+  - `system`: type `&System`; unit none. `system`, the species and the atom totals. Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside every species range. Limits: inside every species range.
+  - `p_ratio`: type `T`; unit none. `p_ratio`, the pressure divided by the data pressure, above 0. Limits: above 0.
+  - `options`: type `&Options`; unit none. `options`, the iteration settings. Limits: none given.
+  - `n`: type `&mut [T]`; unit mol. `n`, the list that receives the moles of each species. Limits: none given.
+  - `work`: type `&mut [T]`; unit none. `work`, the work list. Limits: none given.
 
 - **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the number of iterations. The moles of each species are in `n`.
   **Type `Equilibrium<T>`:** the result of an equilibrium solve. Its field `t` is the temperature in K. Its field `n_total` is the total moles of the gas, in mol. Its field `iterations` is the count of steps (a `u32`). The solver writes the moles of each species into `n`.
@@ -1216,7 +1238,9 @@ pub fn equilibrium_tp<T: Float, S: Thermo<T>>(
 - **Example:**
 
 ```rust
-use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_tp};
+use ricemath_combustion::{
+    Error, Nasa7, Options, System, equilibrium_tp,
+};
 let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
 let formula = [2.0, 1.0];
@@ -1224,7 +1248,14 @@ let b = [2.0];
 let system = System::new(&species, &formula, &b)?;
 let mut n = [0.0; 2];
 let mut work = [0.0; 10];
-let r = equilibrium_tp(&system, 1000.0, 1.0, &Options::default(), &mut n, &mut work)?;
+let r = equilibrium_tp(
+    &system,
+    1000.0,
+    1.0,
+    &Options::default(),
+    &mut n,
+    &mut work,
+)?;
 println!("T = {} K, total = {} mol, n = {n:?}", r.t, r.n_total);
 Ok::<(), Error>(())
 ```
@@ -1256,14 +1287,12 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `system` | `&System` | none | `system`. | none given |
-| `h_r` | `T` | mol K | `h_r`, the enthalpy divided by R in mole kelvin. | none given |
-| `p_ratio` | `T` | none | `p_ratio`, the pressure ratio, above 0. | above 0 |
-| `options` | `&Options` | none | `options`. | none given |
-| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
-| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+  - `system`: type `&System`; unit none. `system`. Limits: none given.
+  - `h_r`: type `T`; unit mol K. `h_r`, the enthalpy divided by R in mole kelvin. Limits: none given.
+  - `p_ratio`: type `T`; unit none. `p_ratio`, the pressure ratio, above 0. Limits: above 0.
+  - `options`: type `&Options`; unit none. `options`. Limits: none given.
+  - `n`: type `&mut [T]`; unit mol. `n` and `work` as for `equilibrium_tp`. Limits: none given.
+  - `work`: type `&mut [T]`; unit none. `n` and `work` as for `equilibrium_tp`. Limits: none given.
 
 - **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the iterations. The moles are in `n`.
 - **Errors:**
@@ -1272,7 +1301,9 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 - **Example:**
 
 ```rust
-use ricemath_combustion::{Error, Nasa7, Options, System, equilibrium_hp, mixture_h_r};
+use ricemath_combustion::{
+    Error, Nasa7, Options, System, equilibrium_hp, mixture_h_r,
+};
 let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
 let formula = [2.0, 1.0];
@@ -1281,7 +1312,14 @@ let system = System::new(&species, &formula, &b)?;
 let mut n = [0.0; 2];
 let mut work = [0.0; 10];
 let h_r = mixture_h_r(&species, &[1.0, 0.0], 1500.0)?;
-let r = equilibrium_hp(&system, h_r, 1.0, &Options::default(), &mut n, &mut work)?;
+let r = equilibrium_hp(
+    &system,
+    h_r,
+    1.0,
+    &Options::default(),
+    &mut n,
+    &mut work,
+)?;
 println!("T = {:.3} K, total = {:.4} mol", r.t, r.n_total);
 Ok::<(), Error>(())
 ```
@@ -1313,14 +1351,12 @@ pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `system` | `&System` | none | `system`. | none given |
-| `s_r` | `T` | mol | `s_r`, the entropy divided by R. | none given |
-| `p_ratio` | `T` | none | `p_ratio`, the pressure ratio, above 0. | above 0 |
-| `options` | `&Options` | none | `options`. | none given |
-| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
-| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+  - `system`: type `&System`; unit none. `system`. Limits: none given.
+  - `s_r`: type `T`; unit mol. `s_r`, the entropy divided by R. Limits: none given.
+  - `p_ratio`: type `T`; unit none. `p_ratio`, the pressure ratio, above 0. Limits: above 0.
+  - `options`: type `&Options`; unit none. `options`. Limits: none given.
+  - `n`: type `&mut [T]`; unit mol. `n` and `work` as for `equilibrium_tp`. Limits: none given.
+  - `work`: type `&mut [T]`; unit none. `n` and `work` as for `equilibrium_tp`. Limits: none given.
 
 - **Result:** `Result<Equilibrium<T>, Error>`. The temperature, the total moles and the iterations. The moles are in `n`.
 - **Errors:**
@@ -1330,7 +1366,8 @@ pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
 
 ```rust
 use ricemath_combustion::{
-    Error, Nasa7, Options, System, equilibrium_sp, equilibrium_tp, mixture_s_r,
+    Error, Nasa7, Options, System, equilibrium_sp, equilibrium_tp,
+    mixture_s_r,
 };
 let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
@@ -1342,7 +1379,14 @@ let mut work = [0.0; 10];
 let options = Options::default();
 equilibrium_tp(&system, 1500.0, 1.0, &options, &mut n, &mut work)?;
 let s_r = mixture_s_r(&species, &n, 1500.0, 1.0)?;
-let r = equilibrium_sp(&system, s_r, 1.0, &Options::default(), &mut n, &mut work)?;
+let r = equilibrium_sp(
+    &system,
+    s_r,
+    1.0,
+    &Options::default(),
+    &mut n,
+    &mut work,
+)?;
 println!("T = {:.3} K, total = {:.4} mol", r.t, r.n_total);
 Ok::<(), Error>(())
 ```
@@ -1362,16 +1406,18 @@ T = 1500.000 K, total = 2.0000 mol
 - **Call:**
 
 ```rust,ignore
-pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error>
+pub fn solve_dense<T: Float>(
+    n: usize,
+    a: &mut [T],
+    b: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | mol | `n`, the number of equations, at least 1. | at least 1 |
-| `a` | `&mut [T]` | none | `a`, the `n` by `n` numbers, row by row. | none given |
-| `b` | `&mut [T]` | none | `b`, the `n` right-hand numbers. | none given |
+  - `n`: type `usize`; unit mol. `n`, the number of equations, at least 1. Limits: at least 1.
+  - `a`: type `&mut [T]`; unit none. `a`, the `n` by `n` numbers, row by row. Limits: none given.
+  - `b`: type `&mut [T]`; unit none. `b`, the `n` right-hand numbers. Limits: none given.
 
 - **Result:** `Result<(), Error>`. Nothing. The answer replaces `b`.
 - **Errors:**
@@ -1403,16 +1449,18 @@ x = [0.8000, 1.4000]
 - **Call:**
 
 ```rust,ignore
-pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Result<T, Error>
+pub fn characteristic_velocity<T: Float>(
+    gamma: T,
+    r_specific: T,
+    t_c: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `r_specific` | `T` | J/(kg K) | `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. | above 0 |
-| `t_c` | `T` | K | `t_c`, the chamber temperature in K, above 0. | above 0 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `r_specific`: type `T`; unit J/(kg K). `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. Limits: above 0.
+  - `t_c`: type `T`; unit K. `t_c`, the chamber temperature in K, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The characteristic velocity in m/s.
 - **Errors:**
@@ -1452,12 +1500,10 @@ pub fn thrust_coefficient<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `pe_pc` | `T` | none | `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | above 0 and at most 1 |
-| `ambient_pc` | `T` | none | `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. | 0 or more; outside pressure divided by the chamber pressure |
-| `area_ratio` | `T` | none | `area_ratio`, the exit area divided by the throat area, at least 1. | at least 1 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `pe_pc`: type `T`; unit none. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. Limits: above 0 and at most 1.
+  - `ambient_pc`: type `T`; unit none. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. Limits: 0 or more; outside pressure divided by the chamber pressure.
+  - `area_ratio`: type `T`; unit none. `area_ratio`, the exit area divided by the throat area, at least 1. Limits: at least 1.
 
 - **Result:** `Result<T, Error>`. The thrust coefficient, with no unit.
 - **Errors:**
@@ -1487,17 +1533,20 @@ Cf = 1.6549
 - **Call:**
 
 ```rust,ignore
-pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> Result<T, Error>
+pub fn exhaust_velocity<T: Float>(
+    gamma: T,
+    r_specific: T,
+    t_c: T,
+    pe_pc: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `r_specific` | `T` | J/(kg K) | `r_specific` in J/(kg K), above 0. | above 0 |
-| `t_c` | `T` | K | `t_c` in K, above 0. | above 0 |
-| `pe_pc` | `T` | none | `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | above 0 and at most 1 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `r_specific`: type `T`; unit J/(kg K). `r_specific` in J/(kg K), above 0. Limits: above 0.
+  - `t_c`: type `T`; unit K. `t_c` in K, above 0. Limits: above 0.
+  - `pe_pc`: type `T`; unit none. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. Limits: above 0 and at most 1.
 
 - **Result:** `Result<T, Error>`. The exit speed in m/s.
 - **Errors:**
@@ -1527,15 +1576,16 @@ ve = 2537.27 m/s
 - **Call:**
 
 ```rust,ignore
-pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn area_ratio_from_mach<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `mach` | `T` | none | `mach`, above 0. | above 0 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `mach`: type `T`; unit none. `mach`, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The local area divided by the throat area.
 - **Errors:**
@@ -1565,15 +1615,16 @@ A/At = 3.4205
 - **Call:**
 
 ```rust,ignore
-pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn pressure_ratio_from_mach<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `mach` | `T` | none | `mach`, above 0. | above 0 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `mach`: type `T`; unit none. `mach`, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The local pressure divided by the chamber pressure.
 - **Errors:**
@@ -1612,11 +1663,9 @@ pub fn mach_from_area_ratio<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `area_ratio` | `T` | none | `area_ratio`, at least 1. | at least 1 |
-| `supersonic` | `bool` | none | `supersonic`, true for the faster answer and false for the slower one. | none given |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `area_ratio`: type `T`; unit none. `area_ratio`, at least 1. Limits: at least 1.
+  - `supersonic`: type `bool`; unit none. `supersonic`, true for the faster answer and false for the slower one. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The Mach number. At area ratio 1 it is 1.
 - **Errors:**
@@ -1647,15 +1696,16 @@ Mach = 2.6194
 - **Call:**
 
 ```rust,ignore
-pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+pub fn normal_shock<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<[T; 5], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `mach` | `T` | none | `mach`, the Mach number in front of the shock, at least 1. | at least 1 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `mach`: type `T`; unit none. `mach`, the Mach number in front of the shock, at least 1. Limits: at least 1.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure.
 - **Errors:**
@@ -1686,15 +1736,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
+pub fn mach_from_shock_pressure_ratio<T: Float>(
+    gamma: T,
+    p2_p1: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `T` | none | `gamma`, above 1. | none given |
-| `p2_p1` | `T` | front | `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | at least 1 |
+  - `gamma`: type `T`; unit none. `gamma`, above 1. Limits: none given.
+  - `p2_p1`: type `T`; unit front. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. Limits: at least 1.
 
 - **Result:** `Result<T, Error>`. The Mach number in front of the shock.
 - **Errors:**
@@ -1725,16 +1776,18 @@ Mach = 2.0000
 - **Call:**
 
 ```rust,ignore
-pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+pub fn frozen_gamma<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    n: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles (0 or more, total above 0). | above 0); 0 or more |
-| `t` | `T` | K | `t`, the temperature in K, inside every species range. | inside every species range |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles (0 or more, total above 0). Limits: above 0); 0 or more.
+  - `t`: type `T`; unit K. `t`, the temperature in K, inside every species range. Limits: inside every species range.
 
 - **Result:** `Result<T, Error>`. Gamma, with no unit.
 - **Errors:**
@@ -1776,12 +1829,10 @@ pub fn frozen_sound_speed<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles. | none given |
-| `molar_mass` | `&[T]` | kg/mol | `molar_mass`, the mass of one mole of each species in kg/mol, above 0. | above 0 |
-| `t` | `T` | K | `t`, the temperature in K. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles. Limits: none given.
+  - `molar_mass`: type `&[T]`; unit kg/mol. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. Limits: above 0.
+  - `t`: type `T`; unit K. `t`, the temperature in K. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The speed of sound in m/s.
 - **Errors:**
@@ -1827,13 +1878,11 @@ pub fn rocket_frozen<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `n` | `&[T]` | mol | `n`, the moles in the chamber. | none given |
-| `molar_mass` | `&[T]` | kg/mol | `molar_mass` in kg/mol. | none given |
-| `t_c` | `T` | K | `t_c`, the chamber temperature in K. | none given |
-| `pc_pe` | `T` | none | `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `n`: type `&[T]`; unit mol. `n`, the moles in the chamber. Limits: none given.
+  - `molar_mass`: type `&[T]`; unit kg/mol. `molar_mass` in kg/mol. Limits: none given.
+  - `t_c`: type `T`; unit K. `t_c`, the chamber temperature in K. Limits: none given.
+  - `pc_pe`: type `T`; unit none. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. Limits: none given.
 
 - **Result:** `Result<Rocket<T>, Error>`. A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s).
   **Type `Rocket<T>`:** the result of a rocket calculation. Its fields `t_chamber`, `t_throat` and `t_exit` are temperatures in K. Its fields `velocity_exit`, `cstar` and `isp_vacuum` are speeds in m/s (the vacuum specific impulse is a velocity, not seconds). Its fields `pt_pc`, `area_ratio` and `cf` have no unit. Its `cf` assumes that the ambient pressure equals the exit pressure.
@@ -1884,16 +1933,14 @@ pub fn rocket_shifting<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `system` | `&System` | none | `system`. | none given |
-| `molar_mass` | `&[T]` | kg/mol | `molar_mass` in kg/mol. | none given |
-| `h_r` | `T` | mol K | `h_r`, the reactant enthalpy divided by R in mole kelvin. | none given |
-| `pc_ratio` | `T` | none | `pc_ratio`, the chamber pressure divided by the data pressure. | none given |
-| `pc_pe` | `T` | none | `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | none given |
-| `options` | `&Options` | none | `options`. | none given |
-| `n` | `&mut [T]` | mol | `n` and `work` as for `equilibrium_tp`. | none given |
-| `work` | `&mut [T]` | none | `n` and `work` as for `equilibrium_tp`. | none given |
+  - `system`: type `&System`; unit none. `system`. Limits: none given.
+  - `molar_mass`: type `&[T]`; unit kg/mol. `molar_mass` in kg/mol. Limits: none given.
+  - `h_r`: type `T`; unit mol K. `h_r`, the reactant enthalpy divided by R in mole kelvin. Limits: none given.
+  - `pc_ratio`: type `T`; unit none. `pc_ratio`, the chamber pressure divided by the data pressure. Limits: none given.
+  - `pc_pe`: type `T`; unit none. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. Limits: none given.
+  - `options`: type `&Options`; unit none. `options`. Limits: none given.
+  - `n`: type `&mut [T]`; unit mol. `n` and `work` as for `equilibrium_tp`. Limits: none given.
+  - `work`: type `&mut [T]`; unit none. `n` and `work` as for `equilibrium_tp`. Limits: none given.
 
 - **Result:** `Result<Rocket<T>, Error>`. A rocket result, as for `rocket_frozen`. The exit moles are in `n`.
 - **Errors:**
@@ -1901,7 +1948,9 @@ pub fn rocket_shifting<T: Float, S: Thermo<T>>(
 - **Example:**
 
 ```rust
-use ricemath_combustion::{Error, Nasa7, Options, System, mixture_h_r, rocket_shifting};
+use ricemath_combustion::{
+    Error, Nasa7, Options, System, mixture_h_r, rocket_shifting,
+};
 let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 let species = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c)?; 2];
 let formula = [2.0, 1.0];
@@ -1942,16 +1991,18 @@ exit T = 490.5 K, exit velocity = 1916.2 m/s
 - **Call:**
 
 ```rust,ignore
-pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+pub fn reaction_s_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    nu: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
-| `t` | `T` | K | `t`, the temperature in K. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `nu`: type `&[T]`; unit none. `nu`, the signed coefficients. Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The reaction entropy divided by R.
 - **Errors:**
@@ -1990,16 +2041,18 @@ dS/R = 0.0000
 - **Call:**
 
 ```rust,ignore
-pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+pub fn reaction_cp_r<T: Float, S: Thermo<T>>(
+    thermo: &[S],
+    nu: &[T],
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
-| `t` | `T` | K | `t`, the temperature in K. | none given |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `nu`: type `&[T]`; unit none. `nu`, the signed coefficients. Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The reaction heat capacity divided by R.
 - **Errors:**
@@ -2048,12 +2101,10 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `thermo` | `&[S]` | none | `thermo`, the species. | none given |
-| `nu` | `&[T]` | none | `nu`, the signed coefficients. | none given |
-| `t` | `T` | K | `t`, the temperature in K. | none given |
-| `p_ref` | `T` | Pa | `p_ref`, the reference pressure in Pa, above 0. | above 0 |
+  - `thermo`: type `&[S]`; unit none. `thermo`, the species. Limits: none given.
+  - `nu`: type `&[T]`; unit none. `nu`, the signed coefficients. Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K. Limits: none given.
+  - `p_ref`: type `T`; unit Pa. `p_ref`, the reference pressure in Pa, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The natural logarithm of the concentration equilibrium constant.
 - **Errors:**
@@ -2092,17 +2143,20 @@ ln Kc = 2.0000
 - **Call:**
 
 ```rust,ignore
-pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error>
+pub fn arrhenius_rate<T: Float>(
+    a: T,
+    b: T,
+    ea_r: T,
+    t: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | none | `a`, the rate factor, above 0. | above 0 |
-| `b` | `T` | none | `b`, the temperature exponent. | none given |
-| `ea_r` | `T` | K | `ea_r`, the activation energy divided by R in K. | none given |
-| `t` | `T` | K | `t`, the temperature in K, above 0. | above 0 |
+  - `a`: type `T`; unit none. `a`, the rate factor, above 0. Limits: above 0.
+  - `b`: type `T`; unit none. `b`, the temperature exponent. Limits: none given.
+  - `ea_r`: type `T`; unit K. `ea_r`, the activation energy divided by R in K. Limits: none given.
+  - `t`: type `T`; unit K. `t`, the temperature in K, above 0. Limits: above 0.
 
 - **Result:** `Result<T, Error>`. The rate constant, in logarithmic form.
 - **Errors:**
@@ -2132,15 +2186,16 @@ kf = 1.758332e7
 - **Call:**
 
 ```rust,ignore
-pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error>
+pub fn reverse_rate_constant<T: Float>(
+    kf: T,
+    ln_kc: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `kf` | `T` | none | `kf`, the forward rate constant, 0 or more. | 0 or more |
-| `ln_kc` | `T` | none | `ln_kc`, the natural logarithm of the concentration equilibrium constant. | none given |
+  - `kf`: type `T`; unit none. `kf`, the forward rate constant, 0 or more. Limits: 0 or more.
+  - `ln_kc`: type `T`; unit none. `ln_kc`, the natural logarithm of the concentration equilibrium constant. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The reverse rate constant.
 - **Errors:**
@@ -2170,17 +2225,20 @@ kr = 9.957414e4
 - **Call:**
 
 ```rust,ignore
-pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error>
+pub fn rate_of_progress<T: Float>(
+    kf: T,
+    kr: T,
+    conc: &[T],
+    nu: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `kf` | `T` | none | `kf` and `kr`, the forward and reverse rate constants. | none given |
-| `kr` | `T` | none | `kf` and `kr`, the forward and reverse rate constants. | none given |
-| `conc` | `&[T]` | none | `conc`, the concentrations (0 or more). | 0 or more |
-| `nu` | `&[T]` | none | `nu`, the signed coefficients, one for each concentration. | none given |
+  - `kf`: type `T`; unit none. `kf` and `kr`, the forward and reverse rate constants. Limits: none given.
+  - `kr`: type `T`; unit none. `kf` and `kr`, the forward and reverse rate constants. Limits: none given.
+  - `conc`: type `&[T]`; unit none. `conc`, the concentrations (0 or more). Limits: 0 or more.
+  - `nu`: type `&[T]`; unit none. `nu`, the signed coefficients, one for each concentration. Limits: none given.
 
 - **Result:** `Result<T, Error>`. The net rate.
 - **Errors:**

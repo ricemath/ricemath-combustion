@@ -92,9 +92,16 @@ fn length_errors_write_nothing() {
 
 /// The name that `batch_kernel` must return on this machine with this build.
 fn expected_kernel() -> &'static str {
-    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if std::is_x86_feature_detected!("avx2") {
         return "avx2";
+    }
+    if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "aarch64"
+    )) {
+        return "neon";
     }
     "scalar"
 }

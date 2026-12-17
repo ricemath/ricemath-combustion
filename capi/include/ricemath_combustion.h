@@ -162,6 +162,15 @@ int32_t rm_combustion_mach_from_shock_pressure_ratio_f32(float gamma, float p2_p
 /* Shifting-equilibrium rocket performance. */
 int32_t rm_combustion_rocket_shifting(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_rocket_shifting_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pc_ratio, float pc_pe, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionRocket_f32 *out, RmCombustionErrorDetail *detail);
+/* Lindemann falloff rate constant. */
+int32_t rm_combustion_falloff_rate_lindemann(double k0, double kinf, double m, double *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_falloff_rate_lindemann_f32(float k0, float kinf, float m, float *out, RmCombustionErrorDetail *detail);
+/* Troe falloff rate constant; `has_t2` is 0 or 1 and `t2` is read only when 1. */
+int32_t rm_combustion_falloff_rate_troe(double k0, double kinf, double m, double t, double a, double t3, double t1, double t2, int32_t has_t2, double *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_falloff_rate_troe_f32(float k0, float kinf, float m, float t, float a, float t3, float t1, float t2, int32_t has_t2, float *out, RmCombustionErrorDetail *detail);
+/* SRI falloff rate constant. */
+int32_t rm_combustion_falloff_rate_sri(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e, double *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_falloff_rate_sri_f32(float k0, float kinf, float m, float t, float a, float b, float c, float d, float e, float *out, RmCombustionErrorDetail *detail);
 /* Returns the low-byte error kind. */
 int32_t rm_combustion_error_kind(int32_t code);
 /* Returns a static nul-terminated error kind name. */

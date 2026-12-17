@@ -56,6 +56,9 @@ const members = [
   ['normalShock', 'normal_shock', 'gamma mach'],
   ['machFromShockPressureRatio', 'mach_from_shock_pressure_ratio', 'gamma p2_p1'],
   ['rocketShifting', 'rocket_shifting', 'system molar_mass h_r pc_ratio pc_pe options n work'],
+  ['falloffRateLindemann', 'falloff_rate_lindemann', 'k0 kinf m'],
+  ['falloffRateTroe', 'falloff_rate_troe', 'k0 kinf m t a t3 t1 t2 has_t2'],
+  ['falloffRateSri', 'falloff_rate_sri', 'k0 kinf m t a b c d e'],
 ];
 const rocket = 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum';
 /** @type {Record<string, string>} */

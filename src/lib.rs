@@ -28,7 +28,7 @@
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 // Without the feature `simd` the crate has `#![forbid(unsafe_code)]`. With it, only the module
-// `simd/x86_64.rs` may use unsafe code.
+// `simd/x86_64.rs` and `simd/aarch64.rs` may use unsafe code.
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
@@ -44,9 +44,14 @@ mod thermo;
 #[path = "simd/x86_64.rs"]
 mod simd_x86;
 
+#[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+#[path = "simd/aarch64.rs"]
+mod simd_neon;
+
 pub mod batch;
 pub mod equilibrium_hs;
 pub mod equilibrium_tp;
+pub mod falloff;
 pub mod flame;
 pub mod linalg;
 pub mod mixture;

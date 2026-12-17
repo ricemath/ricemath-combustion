@@ -1,6 +1,6 @@
 # COMBUSTION, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
@@ -123,6 +123,9 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 | [`REACTION_CP_R`](#reaction_cp_r) | `=COMBUSTION.REACTION_CP_R(thermo, nu, t)` |
 | [`REACTION_LN_KC`](#reaction_ln_kc) | `=COMBUSTION.REACTION_LN_KC(thermo, nu, t, p_ref)` |
 | [`ARRHENIUS_RATE`](#arrhenius_rate) | `=COMBUSTION.ARRHENIUS_RATE(a, b, ea_r, t)` |
+| [`FALLOFF_RATE_LINDEMANN`](#falloff_rate_lindemann) | `=COMBUSTION.FALLOFF_RATE_LINDEMANN(k0, kinf, m)` |
+| [`FALLOFF_RATE_TROE`](#falloff_rate_troe) | `=COMBUSTION.FALLOFF_RATE_TROE(k0, kinf, m, t, a, t3, t1, t2, has_t2)` |
+| [`FALLOFF_RATE_SRI`](#falloff_rate_sri) | `=COMBUSTION.FALLOFF_RATE_SRI(k0, kinf, m, t, a, b, c, d, e)` |
 | [`REVERSE_RATE_CONSTANT`](#reverse_rate_constant) | `=COMBUSTION.REVERSE_RATE_CONSTANT(kf, ln_kc)` |
 | [`RATE_OF_PROGRESS`](#rate_of_progress) | `=COMBUSTION.RATE_OF_PROGRESS(kf, kr, conc, nu)` |
 
@@ -1023,6 +1026,84 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ```
 
 - **Method:** It uses the Arrhenius formula in logarithmic form.
+
+### `FALLOFF_RATE_LINDEMANN`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the simplest blending rule.
+- **Call:** `=COMBUSTION.FALLOFF_RATE_LINDEMANN(k0, kinf, m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | number in one cell | set by you | the low-pressure rate constant | Finite, nonnegative. |
+| `kinf` | number in one cell | set by you | the high-pressure rate constant | Finite, positive. |
+| `m` | number in one cell | set by you | the third-body concentration | Finite, nonnegative, units consistent with k0 and kinf. |
+
+- **Result:** The rate constant, in the units of kinf.
+- **Errors:** An input is not valid or the result is not finite. The cell shows `#NUM!` for a bad value. Point at the cell to read the message, then correct the input.
+- **Example:**
+
+```text
+=COMBUSTION.FALLOFF_RATE_LINDEMANN(1500, 2000000, 40) | 58252.4271845
+```
+
+- **Method:** It uses the Lindemann falloff form.
+
+### `FALLOFF_RATE_TROE`
+
+- **In plain words:** Tells you the speed of a pressure-dependent reaction with the Troe correction.
+- **Call:** `=COMBUSTION.FALLOFF_RATE_TROE(k0, kinf, m, t, a, t3, t1, t2, has_t2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | number in one cell | set by you | the low-pressure rate constant | Finite, nonnegative. |
+| `kinf` | number in one cell | set by you | the high-pressure rate constant | Finite, positive. |
+| `m` | number in one cell | set by you | the third-body concentration | Finite, nonnegative, units consistent with k0 and kinf. |
+| `t` | number in one cell | K | the temperature | Finite, positive. |
+| `a` | number in one cell | none | Troe parameter a | Finite. |
+| `t3` | number in one cell | K | Troe parameter T*** | Finite. |
+| `t1` | number in one cell | K | Troe parameter T* | Finite. |
+| `t2` | number in one cell | K | Troe parameter T** | Read only when has_t2 is true. |
+| `has_t2` | true or false | none | whether to use t2 | 1 or 0. |
+
+- **Result:** The rate constant, in the units of kinf.
+- **Errors:** An input is not valid or the result is not finite. The cell shows `#NUM!` for a bad value. Point at the cell to read the message, then correct the input.
+- **Example:**
+
+```text
+=COMBUSTION.FALLOFF_RATE_TROE(1500, 2000000, 40, 1000, 0.6, 100, 2000, 5000, 1) | 36687.3076846
+```
+
+- **Method:** It uses the Troe falloff form.
+
+### `FALLOFF_RATE_SRI`
+
+- **In plain words:** Tells you the speed of a pressure-dependent reaction with the SRI correction.
+- **Call:** `=COMBUSTION.FALLOFF_RATE_SRI(k0, kinf, m, t, a, b, c, d, e)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k0` | number in one cell | set by you | the low-pressure rate constant | Finite, nonnegative. |
+| `kinf` | number in one cell | set by you | the high-pressure rate constant | Finite, positive. |
+| `m` | number in one cell | set by you | the third-body concentration | Finite, nonnegative, units consistent with k0 and kinf. |
+| `t` | number in one cell | K | the temperature | Finite, positive. |
+| `a` | number in one cell | none | SRI parameter a | Finite. |
+| `b` | number in one cell | K | SRI parameter b | Finite. |
+| `c` | number in one cell | K | SRI parameter c | Finite. |
+| `d` | number in one cell | none | SRI parameter d | Finite. |
+| `e` | number in one cell | none | SRI parameter e | Finite. |
+
+- **Result:** The rate constant, in the units of kinf.
+- **Errors:** An input is not valid or the result is not finite. The cell shows `#NUM!` for a bad value. Point at the cell to read the message, then correct the input.
+- **Example:**
+
+```text
+=COMBUSTION.FALLOFF_RATE_SRI(1500, 2000000, 40, 1000, 0.54, 201, 1024, 1, 0) | 54836.8391787
+```
+
+- **Method:** It uses the SRI falloff form.
 
 ### `REVERSE_RATE_CONSTANT`
 
