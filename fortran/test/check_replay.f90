@@ -120,7 +120,7 @@ contains
     character(len=*), intent(in) :: row
     character(len=:), allocatable :: f(:)
     real(c_double), allocatable :: x(:), want(:)
-    real(c_double) :: got(8)
+    real(c_double), allocatable :: got(:)
     type(rm_error_detail) :: detail
     type(rm_detonation) :: det
     type(rm_shock) :: sh
@@ -133,6 +133,8 @@ contains
     call reals(trim(f(5)), x, nx)
     call reals(trim(f(6)), want, nw)
     read (f(7), *) expect
+    if (allocated(got)) deallocate (got)
+    allocate (got(max(8, nx * nx + nx + 8)))
     got = 0
     status = -1
     k = 0
