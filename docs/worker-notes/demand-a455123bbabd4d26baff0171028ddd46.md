@@ -1,0 +1,2 @@
+- Fix bloat finding (587 > 400 lines): trim Ada body/test and Perl module; Perl reuses FFI::make_function.
+- Same behaviour and checks; then run gnatformat, perltidy, focused tests, gate.
