@@ -21,7 +21,7 @@ static void must_at(int32_t code, int line) {
 static void one(const char *name, double value) { printf("%s %.17g\n", name, value); }
 
 int main(void) {
-    Species data[] = {{3.5, -1000.0, 2.0}, {4.5, -30000.0, 1.0}};
+    Species data[] = {{3.5, -1000.0, 2.0}, {4.5, -3000.0, 1.0}};
     RmCombustionThermo th[] = {{&data[0], 200.0, 6000.0, eval}, {&data[1], 200.0, 6000.0, eval}};
     const double reactants[] = {1.0, 0.0}, products[] = {0.0, 1.0};
     const double nu[] = {-1.0, 1.0}, conc[] = {2.0, 0.5};
@@ -29,7 +29,7 @@ int main(void) {
     RmCombustionDetonation cj = {0};
     RmCombustionShock shock = {0};
     double v = 0.0;
-    must(rm_combustion_flame_temperature_hp_loss(th, 2, reactants, 2, 300.0, products, 2, 20000.0, &v, &d));
+    must(rm_combustion_flame_temperature_hp_loss(th, 2, reactants, 2, 300.0, products, 2, 500.0, &v, &d));
     one("flame_temperature_hp_loss", v);
     must(rm_combustion_preheat_temperature_hp(th, 2, reactants, 2, products, 2, 4000.0, &v, &d));
     one("preheat_temperature_hp", v);

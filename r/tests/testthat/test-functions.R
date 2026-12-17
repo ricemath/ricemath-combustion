@@ -7,7 +7,7 @@ species_of <- function(cp, h, s) {
     c(cp, enthalpy, entropy, enthalpy - entropy)[kind + 1L]
   })
 }
-th <- list(species_of(3.5, -1000, 2), species_of(4.5, -30000, 1))
+th <- list(species_of(3.5, -1000, 2), species_of(4.5, -3000, 1))
 reactants <- c(1, 0)
 products <- c(0, 1)
 nu <- c(-1, 1)
@@ -17,7 +17,7 @@ test_that("functions without fixture rows agree with the C library", {
   c_result <- lapply(strsplit(lines, " "), function(x) as.numeric(x[-1]))
   names(c_result) <- vapply(strsplit(lines, " "), function(x) x[1], character(1))
   got <- list(
-    flame_temperature_hp_loss = flame_temperature_hp_loss(th, reactants, 300, products, 20000),
+    flame_temperature_hp_loss = flame_temperature_hp_loss(th, reactants, 300, products, 500),
     preheat_temperature_hp = preheat_temperature_hp(th, reactants, products, 4000),
     reaction_s_r = reaction_s_r(th, nu, 1000),
     reaction_cp_r = reaction_cp_r(th, nu, 1000),
