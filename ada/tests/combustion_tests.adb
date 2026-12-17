@@ -1,4 +1,5 @@
 with Solver_Tests;
+with Falloff_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixture_Support;
@@ -230,6 +231,7 @@ package body Combustion_Tests is
       pragma Unreferenced (Item);
    begin
       Solver_Tests.Run;
+      Falloff_Tests;
    end Solvers;
 
    package Caller is new AUnit.Test_Caller (Fixture);
