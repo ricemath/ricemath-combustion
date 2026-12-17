@@ -100,7 +100,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [ "$RUNNER_OS" = Linux ]; then flags=(-ldl -lpthread -lm); fi
-          cc -std=c99 -Wall -Wextra -Werror -I "$STAGE/include" smoke.c "$STAGE/lib/$STATIC" "${flags[@]}" -o smoke-static
+          cc -std=c99 -Wall -Wextra -Werror -I "$STAGE/include" smoke.c "$STAGE/lib/$STATIC" ${flags[@]+"${flags[@]}"} -o smoke-static
           ./smoke-static
           cc -std=c99 -Wall -Wextra -Werror -I "$STAGE/include" smoke.c "$STAGE/lib/$SHARED" -o smoke-shared
           LD_LIBRARY_PATH="$PWD/$STAGE/lib" DYLD_LIBRARY_PATH="$PWD/$STAGE/lib" ./smoke-shared
