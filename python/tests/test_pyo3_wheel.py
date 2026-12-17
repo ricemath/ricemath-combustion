@@ -130,7 +130,7 @@ def test_workflow_builds_and_publishes_on_py_tags() -> None:
     require("pypa/gh-action-pypi-publish@" in text, "no trusted publisher action")
     require("url: https://pypi.org/p/pyrmathcombustion" in text, "no pypi environment url")
     for use in re.findall(r"uses: (\S+)", text):
-        require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use), f"unpinned action {use}")
+        require(re.fullmatch(r"[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}", use), f"unpinned action {use}")
 
 
 def test_docs_describe_the_compiled_module() -> None:
