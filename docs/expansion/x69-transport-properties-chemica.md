@@ -52,7 +52,7 @@ and return `Result<T, Error>`.
 | Python bindings of the falloff functions | built | ctypes in `python/pyrmathcombustion/_native.py` and pyo3 in `python/pyo3/src/falloff.rs`; `python/tests/test_falloff.py` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs`, and `python/tests/test_pyo3_functions.py` checks that pyo3 matches ctypes |
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
 | Ada port of the falloff functions | built | `Falloff_Rate_Lindemann`, `Falloff_Rate_Troe` and `Falloff_Rate_Sri` in the generic package `Ricemath_Combustion_Falloff` (`ada/src/`); `ada/tests/falloff_tests.adb` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs` |
-| Perl binding of the falloff functions | built | module `Math::RiceMath::Combustion::Falloff` over the C library, each with a `_f32` twin; `perl/t/04-falloff.t` replays `tests/data/falloff.tsv` at the same tolerance |
+| Perl binding of the falloff functions | built | the `Falloff` module (`perl/lib/Math/RiceMath/Combustion/Falloff.pm`) over the C library, each with a `_f32` twin; `perl/t/04-falloff.t` replays `tests/data/falloff.tsv` at the same tolerance |
 | Excel XLL bindings of the falloff functions | left out | not named by these tasks |
 
 The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
