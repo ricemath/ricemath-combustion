@@ -8,7 +8,7 @@ import (
 // falloffBase checks k0, kinf and m. present is false at m = 0.
 // Otherwise it returns the Lindemann rate and log10 of the reduced pressure.
 func falloffBase[T Float](k0, kinf, m T) (kl, lg T, present bool, err error) {
-	if err = cmp.Or(checkPositive("k0", k0), checkPositive("kinf", kinf), inputUnless(isFinite(m) && m >= 0, "m", "must be finite and nonnegative")); err != nil {
+	if err := cmp.Or(checkPositive("k0", k0), checkPositive("kinf", kinf), inputUnless(isFinite(m) && m >= 0, "m", "must be finite and nonnegative")); err != nil {
 		return 0, 0, false, err
 	}
 	if m <= 0 {
