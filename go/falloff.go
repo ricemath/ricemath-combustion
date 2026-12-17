@@ -38,12 +38,12 @@ func FalloffRateTroe[T Float](k0, kinf, m, t T, p [3]T, t2 *T) (T, error) {
 		return 0, err
 	}
 	a, t3, t1 := p[0], p[1], p[2]
-	if err = cmp.Or(checkPositive("t", t), checkFinite("a", a), checkPositive("t3", t3), checkPositive("t1", t1)); err != nil {
+	if err := cmp.Or(checkPositive("t", t), checkFinite("a", a), checkPositive("t3", t3), checkPositive("t1", t1)); err != nil {
 		return 0, err
 	}
 	fCent := T((1-a)*exp(-t/t3)) + T(a*exp(-t/t1))
 	if t2 != nil {
-		if err = checkFinite("t2", *t2); err != nil {
+		if err := checkFinite("t2", *t2); err != nil {
 			return 0, err
 		}
 		fCent += exp(-(*t2) / t)
@@ -70,7 +70,7 @@ func FalloffRateSri[T Float](k0, kinf, m, t T, p [5]T) (T, error) {
 		return 0, err
 	}
 	a, b, c, d, e := p[0], p[1], p[2], p[3], p[4]
-	if err = cmp.Or(checkPositive("t", t), checkFinite("a", a), checkFinite("b", b), checkPositive("c", c), checkPositive("d", d), checkFinite("e", e)); err != nil {
+	if err := cmp.Or(checkPositive("t", t), checkFinite("a", a), checkFinite("b", b), checkPositive("c", c), checkPositive("d", d), checkFinite("e", e)); err != nil {
 		return 0, err
 	}
 	base := T(a*exp(-b/t)) + exp(-t/c)
