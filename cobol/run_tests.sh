@@ -7,7 +7,7 @@ results="$1"
 cobc --version | head -1 | grep -E 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' >/dev/null \
   || { echo "gate: ERROR: cobc is not GnuCOBOL 3 or later" >&2; exit 1; }
 mkdir -p "$root/target/cobol"
-export RICEMATH_COMBUSTION_RESULTS="$results"
-cobc -x -j -free -fstatic-call -I "$root/cobol/copybooks" \
+
+cobc -x -j="$results" -free -fstatic-call -I "$root/cobol/copybooks" \
   -o "$root/target/cobol/check_replay" "$root/cobol/test/check_replay.cob" \
   "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
