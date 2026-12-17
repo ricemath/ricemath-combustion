@@ -23,8 +23,8 @@ sub invoke {
     my $float = $suffix ? 'float' : 'double';
     $call{ $name . $suffix } //= $ffi->function(
         "rm_combustion_$name$suffix",
-        [   ( map { $_ eq 'T' ? $float : $_ } @{$types} ),
-            "$float*", 'record(Math::RiceMath::Combustion::FFI::Detail)*',
+        [   ( map { $_ eq 'T' ? $float : $_ } @{$types} ), "$float*",
+            'record(Math::RiceMath::Combustion::FFI::Detail)*',
         ],
         'sint32'
     );
@@ -49,12 +49,8 @@ sub troe {
     croak 'Wrong argument count' if @args != 5 && @args != 6;
     my ( $k0, $kinf, $m, $t, $p, $t2 ) = @args;
     croak 'Troe parameters must be [a, t3, t1]' if ref $p ne 'ARRAY' || @{$p} != 3;
-    return invoke(
-        'falloff_rate_troe',
-        $suffix,       [ ('T') x 8, 'sint32' ],
-        $k0,           $kinf, $m, $t, @{$p},
-        $t2 // 0,      defined $t2 ? 1 : 0
-    );
+    return invoke( 'falloff_rate_troe', $suffix, [ ('T') x 8, 'sint32' ],
+        $k0, $kinf, $m, $t, @{$p}, $t2 // 0, defined $t2 ? 1 : 0 );
 }
 
 sub sri {
@@ -65,12 +61,12 @@ sub sri {
     return invoke( 'falloff_rate_sri', $suffix, [ ('T') x 9 ], $k0, $kinf, $m, $t, @{$p} );
 }
 
-sub falloff_rate_lindemann     { return lindemann( q{},    @_ ); }
-sub falloff_rate_lindemann_f32 { return lindemann( '_f32', @_ ); }
-sub falloff_rate_troe          { return troe( q{},    @_ ); }
-sub falloff_rate_troe_f32      { return troe( '_f32', @_ ); }
-sub falloff_rate_sri           { return sri( q{},    @_ ); }
-sub falloff_rate_sri_f32       { return sri( '_f32', @_ ); }
+sub falloff_rate_lindemann     { my @args = @_; return lindemann( q{},    @args ); }
+sub falloff_rate_lindemann_f32 { my @args = @_; return lindemann( '_f32', @args ); }
+sub falloff_rate_troe          { my @args = @_; return troe( q{},    @args ); }
+sub falloff_rate_troe_f32      { my @args = @_; return troe( '_f32', @args ); }
+sub falloff_rate_sri           { my @args = @_; return sri( q{},    @args ); }
+sub falloff_rate_sri_f32       { my @args = @_; return sri( '_f32', @args ); }
 
 1;
 __END__

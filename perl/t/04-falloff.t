@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie qw(open close);
 use Test2::V0;
-use FindBin qw($Bin);
+use FindBin                             qw($Bin);
 use Math::RiceMath::Combustion::Falloff qw(
     falloff_rate_lindemann falloff_rate_troe falloff_rate_sri
 );
@@ -39,13 +39,13 @@ for my $line (@lines) {
 # Given a bad input, when called, then the error names the same field as Rust.
 my @troe = ( 0.6, 100, 2000 );
 for my $row (
-    [ 'k0',     sub { falloff_rate_lindemann( 0, 1, 1 ) } ],
-    [ 'kinf',   sub { falloff_rate_lindemann( 1, -1, 1 ) } ],
-    [ 'm',      sub { falloff_rate_lindemann( 1, 1, -1 ) } ],
-    [ 't',      sub { falloff_rate_troe( 1, 1, 1, 0, \@troe ) } ],
+    [ 'k0',     sub { falloff_rate_lindemann( 0,  1,  1 ) } ],
+    [ 'kinf',   sub { falloff_rate_lindemann( 1, -1,  1 ) } ],
+    [ 'm',      sub { falloff_rate_lindemann( 1,  1, -1 ) } ],
+    [ 't',      sub { falloff_rate_troe( 1, 1, 1, 0,   \@troe ) } ],
     [ 'f_cent', sub { falloff_rate_troe( 1, 1, 1, 900, [ 9, 1e4, 1 ] ) } ],
-    [ 'base',   sub { falloff_rate_sri( 1, 1, 1, 900, [ -9, 0, 1, 1, 0 ] ) } ],
-    [ 'result', sub { falloff_rate_sri( 1, 1, 1, 900, [ 1, 1, 1000, 1, 1000 ] ) } ],
+    [ 'base',   sub { falloff_rate_sri( 1, 1, 1, 900, [ -9, 0, 1,    1, 0 ] ) } ],
+    [ 'result', sub { falloff_rate_sri( 1, 1, 1, 900, [  1, 1, 1000, 1, 1000 ] ) } ],
     )
 {
     my ( $field, $call ) = @{$row};
@@ -54,8 +54,8 @@ for my $row (
     is( $error->field, $field, "error names $field" );
 }
 is( falloff_rate_lindemann( 2, 3, 0 ), 0, 'm = 0 gives 0' );
-like( dies { falloff_rate_troe( 1, 1, 1, 900, [1] ) },    qr/Troe[ ]parameters/xms, 'Troe list' );
-like( dies { falloff_rate_sri( 1, 1, 1, 900, [1] ) },     qr/SRI[ ]parameters/xms,  'SRI list' );
-like( dies { falloff_rate_lindemann( 1, 1 ) },            qr/argument[ ]count/xms,  'count' );
+like( dies { falloff_rate_troe( 1, 1, 1, 900, [1] ) }, qr/Troe[ ]parameters/xms, 'Troe list' );
+like( dies { falloff_rate_sri( 1, 1, 1, 900, [1] ) },  qr/SRI[ ]parameters/xms,  'SRI list' );
+like( dies { falloff_rate_lindemann( 1, 1 ) },         qr/argument[ ]count/xms,  'count' );
 done_testing();
 1;
