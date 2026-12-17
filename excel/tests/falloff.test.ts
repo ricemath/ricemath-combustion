@@ -10,8 +10,7 @@ function value(name: string, args: number[], params: number[]): number {
   const [a = 0, b = 0, c = 0, d = 0, e = 0] = params;
   if (name === "falloff_rate_lindemann") return functions.falloff_rate_lindemann(k0, kinf, m);
   if (name === "falloff_rate_troe") {
-    const hasT2 = params.length === 4 ? 1 : 0;
-    return functions.falloff_rate_troe(k0, kinf, m, t, a, b, c, d, hasT2);
+    return functions.falloff_rate_troe(k0, kinf, m, t, a, b, c, d, params.length === 4);
   }
   assert.equal(name, "falloff_rate_sri");
   return functions.falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e);
