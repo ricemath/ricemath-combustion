@@ -1,0 +1,125 @@
+with Ada.Text_IO;
+with Ada.Containers;
+with Ricemath_Combustion_Floats;
+with Ada.Characters.Handling;
+
+package body Fixture_Support is
+   use type Ada.Containers.Count_Type;
+   package F is new Ricemath_Combustion_Floats (Long_Float);
+   function Split
+     (Text : String; Separator : Character := ASCII.HT) return Fields
+   is
+      Result : Fields;
+      First  : Positive := Text'First;
+   begin
+      for I in Text'Range loop
+         if Text (I) = Separator then
+            Result.Append (Text (First .. I - 1));
+            First := I + 1;
+         end if;
+      end loop;
+      Result.Append (Text (First .. Text'Last));
+      return Result;
+   end Split;
+   procedure Add_Line
+     (Table : in out Fixture_Table; Text, Name : String; Line : Positive)
+   is
+      Values : constant Fields := Split (Text);
+   begin
+      if Text'Length > 0 and then Text (Text'First) = '#' then
+         return;
+      elsif Table.Columns.Is_Empty then
+         Table.Columns := Values;
+      elsif Values.Length /= Table.Columns.Length then
+         raise Fixture_Error
+           with Name & ":" & Line'Image & ": wrong field count";
+      else
+         Table.Rows.Append (Values);
+      end if;
+   end Add_Line;
+   function Read (Path : String) return Fixture_Table is
+      File   : Ada.Text_IO.File_Type;
+      Result : Fixture_Table;
+      Line   : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Line := Line + 1;
+         Add_Line (Result, Ada.Text_IO.Get_Line (File), Path, Line);
+      end loop;
+      Ada.Text_IO.Close (File);
+      if Result.Columns.Is_Empty then
+         raise Fixture_Error with Path & ": no header";
+      end if;
+      return Result;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
+   end Read;
+   function Field
+     (Table : Fixture_Table; Row : Fields; Name : String) return String
+   is (Row.Element (Table.Columns.Find_Index (Name)));
+   function Number (Text : String) return Long_Float is
+      Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
+   begin
+      return
+        (if Lower = "nan"
+         then F.Nan
+         elsif Lower = "inf" or else Lower = "+inf"
+         then F.Infinity
+         elsif Lower = "-inf"
+         then -F.Infinity
+         else Long_Float'Value (Text));
+   exception
+      when Constraint_Error =>
+         raise Fixture_Error with "bad number: " & Text;
+   end Number;
+   procedure Replay
+     (Table         : Fixture_Table;
+      Function_Name : String;
+      Bits          : Positive;
+      Evaluate      :
+        not null access function (Row : Fields) return Observation)
+   is
+      Count : Natural := 0;
+   begin
+      for Row of Table.Rows loop
+         if Field (Table, Row, "function") = Function_Name then
+            declare
+               function Get (Name : String) return String
+               is (Field (Table, Row, Name));
+               Got   : constant Observation := Evaluate (Row);
+               Valid : Boolean := Got.Error = Get ("error");
+            begin
+               Count := Count + 1;
+               if Valid and then Got.Error = "-" then
+                  declare
+                     Oracle : constant Long_Float := Number (Get ("o"));
+                     Unit   : constant Long_Float :=
+                       (if Get ("unit") = "eps" then 2.0**(1 - Bits) else 1.0);
+                     Bound  : constant Long_Float :=
+                       Number (Get ("k")) * Unit * Number (Get ("scale"));
+                     X      : constant String := Get ("x");
+                  begin
+                     Valid :=
+                       F.Is_Finite (Got.Value)
+                       and then abs (Got.Value - Oracle) <= Bound
+                       and then (X = "-"
+                                 or else abs (Got.Value - Number (X))
+                                         <= Bound + abs (Number (X) - Oracle));
+                  end;
+               end if;
+               if not Valid then
+                  raise Fixture_Error with Get ("case") & ": replay failed";
+               end if;
+            end;
+         end if;
+      end loop;
+      if Count = 0 then
+         raise Fixture_Error with Function_Name & ": no rows";
+      end if;
+   end Replay;
+end Fixture_Support;
