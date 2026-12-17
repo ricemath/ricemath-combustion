@@ -12,8 +12,8 @@ our @EXPORT_OK;
 # The C arguments of each form, then the length and error text of its parameter list.
 my %forms = (
     lindemann => ['k0 kinf m'],
-    troe => [ 'k0 kinf m t p1 p2 p3 t2 has_t2', 3, 'Troe parameters must be [a, t3, t1]' ],
-    sri  => [ 'k0 kinf m t p1 p2 p3 p4 p5',     5, 'SRI parameters must be [a, b, c, d, e]' ],
+    troe      => [ 'k0 kinf m t p1 p2 p3 t2 has_t2', 3, 'Troe parameters must be [a, t3, t1]' ],
+    sri       => [ 'k0 kinf m t p1 p2 p3 p4 p5',     5, 'SRI parameters must be [a, b, c, d, e]' ],
 );
 
 for my $form (qw(lindemann troe sri)) {
@@ -31,8 +31,10 @@ for my $form (qw(lindemann troe sri)) {
                 push @args, @{$p};
                 push @args, $t2 // 0, defined $t2 ? 1 : 0 if $form eq 'troe';
             }
-            $call //= Math::RiceMath::Combustion::FFI::make_function( "falloff_rate_$form",
-                [ split q{ }, $keys ], 'scalar', $suffix );
+            $call
+                //= Math::RiceMath::Combustion::FFI::make_function( "falloff_rate_$form",
+                [ split q{ }, $keys ],
+                'scalar', $suffix );
             return $call->(@args);
         };
     }

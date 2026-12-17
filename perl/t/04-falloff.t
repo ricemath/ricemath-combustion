@@ -24,7 +24,7 @@ for my $line (@lines) {
     my @p    = grep { $_ ne q{-} } split /,/xms, $text;
     my @args = ( $k0, $kinf, $m );
     push @args, $t, [ @p[ 0 .. 2 ] ], $p[3] if $name eq 'falloff_rate_troe';
-    push @args, $t, \@p                     if $name eq 'falloff_rate_sri';
+    push @args, $t, \@p if $name eq 'falloff_rate_sri';
     for my $case ( [ q{}, 1e-13 ], [ '_f32', 5e-5 ] ) {
         my ( $suffix, $tolerance ) = @{$case};
         my $value = Math::RiceMath::Combustion::Falloff->can( $name . $suffix )->(@args);
@@ -44,7 +44,7 @@ for my $row (
     my ( $field, $call ) = @{$row};
     is( dies { $call->(); }->field, $field, "error names $field" );
 }
-is( falloff_rate_lindemann( 2, 3, 0 ),                 0, 'm = 0 gives 0' );
+is( falloff_rate_lindemann( 2, 3, 0 ), 0, 'm = 0 gives 0' );
 like( dies { falloff_rate_troe( 1, 1, 1, 900, [1] ) }, qr/Troe[ ]parameters/xms, 'Troe list' );
 like( dies { falloff_rate_sri( 1, 1, 1, 900, [1] ) },  qr/SRI[ ]parameters/xms,  'SRI list' );
 like( dies { falloff_rate_lindemann( 1, 1 ) },         qr/argument[ ]count/xms,  'count' );
