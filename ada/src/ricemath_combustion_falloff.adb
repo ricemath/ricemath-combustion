@@ -120,8 +120,8 @@ package body Ricemath_Combustion_Falloff is
       declare
          Lg   : constant Real := Ln_Pr (K0, Kinf, M) / Ln_10;
          X    : constant Real := 1.0 / (1.0 + Lg * Lg);
-         Ln_F : constant Real := F.Ln (P (4)) + X * F.Ln (Core)
-           + P (5) * F.Ln (T);
+         Ln_F : constant Real :=
+           F.Ln (P (4)) + X * F.Ln (Core) + P (5) * F.Ln (T);
       begin
          return Finish (Lindemann (K0, Kinf, M) * F.Exp (Ln_F), Value);
       end;

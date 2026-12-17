@@ -53,7 +53,7 @@ for my $row (
     isa_ok( $error, 'Math::RiceMath::Combustion::Error::InvalidInput' );
     is( $error->field, $field, "error names $field" );
 }
-is( falloff_rate_lindemann( 2, 3, 0 ), 0, 'm = 0 gives 0' );
+is( falloff_rate_lindemann( 2, 3, 0 ),                 0, 'm = 0 gives 0' );
 like( dies { falloff_rate_troe( 1, 1, 1, 900, [1] ) }, qr/Troe[ ]parameters/xms, 'Troe list' );
 like( dies { falloff_rate_sri( 1, 1, 1, 900, [1] ) },  qr/SRI[ ]parameters/xms,  'SRI list' );
 like( dies { falloff_rate_lindemann( 1, 1 ) },         qr/argument[ ]count/xms,  'count' );
