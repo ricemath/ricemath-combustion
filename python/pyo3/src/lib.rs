@@ -9,6 +9,7 @@
 
 pub mod call;
 pub mod errors;
+pub mod falloff;
 pub mod linalg;
 pub mod rocket_gamma;
 
@@ -20,6 +21,7 @@ use pyo3::prelude::*;
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     errors::register(module)?;
     call::register(module)?;
+    falloff::register(module)?;
     rocket_gamma::register(module)?;
     linalg::register(module)
 }

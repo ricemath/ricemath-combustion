@@ -64,6 +64,9 @@ reaction_ln_kc thermo:t nu:p t:s p_ref:s out:b
 arrhenius_rate a:s b:s ea_r:s t:s out:b
 reverse_rate_constant kf:s ln_kc:s out:b
 rate_of_progress kf:s kr:s conc:p nu:p out:b
+falloff_rate_lindemann k0:s kinf:s m:s out:b
+falloff_rate_troe k0:s kinf:s m:s t:s a:s t3:s t1:s t2:s has_t2:i out:b
+falloff_rate_sri k0:s kinf:s m:s t:s a:s b:s c:s d:s e:s out:b
 frozen_gamma thermo:t n:p t:s out:b
 frozen_sound_speed thermo:t n:p molar_mass:p t:s out:b
 rocket_frozen thermo:t n:p molar_mass:p t_c:s pc_pe:s out:r
