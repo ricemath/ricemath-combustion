@@ -49,3 +49,5 @@ NACA Report 1135; the author of this note did not read these, so the locators ar
 Gordon-McBride finite-area-combustor iteration) and the contraction-ratio inputs.
 
 C and wasm/TypeScript part (X68-C): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no C ABI or wasm export was added.
+
+Python part (X68-PY): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no ctypes or pyo3 binding was added for this part.
