@@ -4,3 +4,4 @@ Port the public functions that docs/expansion/x69-transport-properties-chemica.m
 Transport rows are left out (no PLAN row, no oracle). Built kinetics are falloff_rate_lindemann, falloff_rate_troe and falloff_rate_sri.
 Go bindings of those three are listed as left out. Follow go/ layout and agree with Rust results. Then run tools/gate.sh.
 Next: read src/falloff.rs, go/reaction.go and the falloff tests, then add go/falloff.go and tests.
+- 2026-12-17T00:15:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
