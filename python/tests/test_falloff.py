@@ -10,8 +10,8 @@ import re
 from pathlib import Path
 
 import pyrmathcombustion as api
-from pyrmathcombustion import _errors
 import pytest
+from pyrmathcombustion import _errors
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tests" / "data" / "falloff.tsv"

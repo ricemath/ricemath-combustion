@@ -163,7 +163,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[],
     }
     result = result == NULL ? arrays[0] : result;
     for (size_t idx = 0; idx < mxGetNumberOfElements(prhs[1]); ++idx) {
-        double args[8] = {0};
+        double args[9] = {0};
         double values[9] = {0};
         for (int arg = 0; arg < binding->inputs; ++arg) {
             args[arg] = narrow ? (double)((const float *)mxGetData(prhs[arg + 1]))[idx] :

@@ -117,3 +117,5 @@ C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): this file lists nothin
 Python (ctypes and pyo3, `python/`): this file lists nothing built, so no Python binding or test was added for X67.
 
 MATLAB/Octave and Excel (Office.js and XLL): this file lists nothing built, so no MATLAB/Octave function, Excel function, test or port was added for X67.
+
+Ada (`ada/`) and Perl (`perl/`): this file lists nothing built, so no Ada function, Perl binding or test was added for X67.

@@ -51,9 +51,11 @@ and return `Result<T, Error>`.
 | C, WebAssembly/TypeScript, MATLAB and Excel custom function bindings of the falloff functions | built | follow-up task `COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-C`; checked by `capi/tests/falloff.rs` and `wasm/tests/falloff.mjs` |
 | Python bindings of the falloff functions | built | ctypes in `python/pyrmathcombustion/_native.py` and pyo3 in `python/pyo3/src/falloff.rs`; `python/tests/test_falloff.py` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs`, and `python/tests/test_pyo3_functions.py` checks that pyo3 matches ctypes |
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
-| Perl, Ada and Excel XLL bindings of the falloff functions | left out | not named by these tasks |
+| MATLAB/Octave, Excel Office.js and Excel XLL bindings of the falloff functions | built | `ricemath.combustion.falloff_rate_*` (`matlab/generated/`), `COMBUSTION.FALLOFF_RATE_*` in `excel/src/functions.ts` and `excel-xll/src/udf_list.h`; `matlab/tests/test_falloff.m`, `excel/tests/falloff.test.ts` and `excel-xll/tests/falloff.h` replay `tests/data/falloff.tsv` at the f64 tolerance of `tests/falloff.rs` |
+| Perl and Ada bindings of the falloff functions | left out | not named by these tasks |
 
-The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
-functions are in package `combustion`. Perl, Ada and the Excel XLL still need a follow-up task. No source text was read for the formulas. The reference values
+Transport properties list nothing built, so there is nothing to bind for that part in MATLAB/Octave
+or Excel. The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
+functions are in package `combustion`. Perl and Ada still need a follow-up task. No source text was read for the formulas. The reference values
 (`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
 and rounding faults, not a wrong formula.
