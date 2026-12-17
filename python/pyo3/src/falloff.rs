@@ -85,12 +85,7 @@ fn flag(py: Python<'_>, has_t2: i32) -> PyResult<bool> {
     match has_t2 {
         0 => Ok(false),
         1 => Ok(true),
-        _ => Err(raise_kind(
-            py,
-            1,
-            ("has_t2", "must be 0 or 1", None),
-            TROE,
-        )),
+        _ => Err(raise_kind(py, 1, ("has_t2", "must be 0 or 1", None), TROE)),
     }
 }
 
