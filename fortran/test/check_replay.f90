@@ -196,10 +196,16 @@ contains
       k = 13
       n = nint(x(1))
       la = nint(x(2))
-      lb = nx - 2 - la
+      la = max(la, 0)
+      lb = max(nx - 2 - la, 0)
       allocate (a(la), b(lb))
-      a = x(3:2 + la)
-      b = x(3 + la:2 + la + lb)
+      a = 0
+      b = 0
+      k = min(la, max(nx - 2, 0))
+      if (k > 0) a(1:k) = x(3:2 + k)
+      k = min(lb, max(nx - 2 - la, 0))
+      if (k > 0) b(1:k) = x(3 + la:2 + la + k)
+      k = 13
       status = rm_combustion_solve_dense(int(n, c_size_t), a, int(la, c_size_t), b, &
         int(lb, c_size_t), detail)
       m = n * n + n
