@@ -50,3 +50,6 @@ Gordon-McBride finite-area-combustor iteration) and the contraction-ratio inputs
 
 C and wasm/TypeScript part (X68-C): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no C ABI or wasm export was added.
 Go part (X68-GO): the document lists no oblique shock, reflected shock or finite-area combustor as built, and the repository has no such part, so no Go function was added.
+
+
+Python part (X68-PY): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no ctypes or pyo3 binding was added for this part.
