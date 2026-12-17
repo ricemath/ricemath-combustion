@@ -1,1 +1,0 @@
-Owner accepted 2 SIMD unsafe_code expects as irreducible; no product change. Verified check_lints ok, expects with reasons at src/simd/aarch64.rs:7 and x86_64.rs:6, baseline lines 6-7 unchanged. tests/simd_unsafe_expects.rs is absent.
