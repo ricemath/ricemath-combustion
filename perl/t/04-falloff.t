@@ -9,7 +9,6 @@ use Math::RiceMath::Combustion::Falloff qw(
     falloff_rate_lindemann falloff_rate_troe falloff_rate_sri
 );
 
-# Given a tree outside a git clone, skip: the Rust reference table is not there.
 plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 open my $file, '<', "$Bin/../../tests/data/falloff.tsv";

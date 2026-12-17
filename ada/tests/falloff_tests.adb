@@ -105,7 +105,6 @@ procedure Falloff_Tests is
          and then abs (V - 7.0) < 1.0E-12,
          "limits of m");
    end Bad_Inputs;
-
    procedure Single is new Replay_Falloff (Float);
    procedure Double is new Replay_Falloff (Long_Float);
 begin
