@@ -39,7 +39,7 @@ def load_rows() -> list[Row]:
     """Return one record per data row: name, numbers, parameter text, and both references."""
     found: list[Row] = []
     for line in TABLE.read_text(encoding="utf-8").splitlines():
-        if not line or line.startswith("#") or line.startswith("name"):
+        if not line or line.startswith(("#", "name")):
             continue
         name, k0, kinf, third, temperature, params, reference, route_x = line.split("\t")
         numbers = [float(k0), float(kinf), float(third), float(temperature)]
@@ -115,6 +115,6 @@ def test_bad_input_names_the_field() -> None:
     )
     for name, args, field in cases:
         for suffix in ("", "_f32"):
-            with pytest.raises(api.InvalidInput) as caught:
+            with pytest.raises(api.errors.ERRORS[1]) as caught:
                 getattr(api, name + suffix)(*args)
             assert caught.value.name == field
