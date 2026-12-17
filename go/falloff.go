@@ -43,7 +43,7 @@ func FalloffRateTroe[T Float](k0, kinf, m, t T, p [3]T, t2 *T) (T, error) {
 	}
 	fCent := T((1-a)*exp(-t/t3)) + T(a*exp(-t/t1))
 	if t2 != nil {
-		if err := checkFinite("t2", *t2); err != nil {
+		if err = checkFinite("t2", *t2); err != nil {
 			return 0, err
 		}
 		fCent += exp(-(*t2) / t)
