@@ -136,6 +136,9 @@ Each function takes `float32` or `float64` through the type set `Float`. Pressur
 - [`ArrheniusRate`](#arrheniusrate)
 - [`ReverseRateConstant`](#reverserateconstant)
 - [`RateOfProgress`](#rateofprogress)
+- [`FalloffRateLindemann`](#falloffratelindemann)
+- [`FalloffRateTroe`](#falloffratetroe)
+- [`FalloffRateSri`](#falloffratesri)
 - [`DefaultOptions`](#defaultoptions)
 
 ### `NewNasa7`
@@ -1709,6 +1712,98 @@ Output:
 ```
 
 - **Method:** It uses the law of mass action for the forward and the reverse step.
+
+### `FalloffRateLindemann`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the simplest blend of its two limits.
+
+- **Call:** `FalloffRateLindemann(k0, kinf, m)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0` | `T` | units of `kinf` times m³/mol | The low-pressure rate constant. | Finite and above 0. |
+  | `kinf` | `T` | the rate unit | The high-pressure rate constant. | Finite and above 0. |
+  | `m` | `T` | mol/m³ | The third-body concentration. | Finite and 0 or more. `0` gives `0`. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.FalloffRateLindemann(2.0, 4.0, 2.0)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+2 <nil>
+```
+
+- **Method:** It uses the Lindemann form, `kinf*Pr/(1+Pr)`, with `Pr = k0*m/kinf`.
+
+### `FalloffRateTroe`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the Troe correction.
+
+- **Call:** `FalloffRateTroe(k0, kinf, m, t, p, t2)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0`, `kinf`, `m` | `T` | see `FalloffRateLindemann` | As in `FalloffRateLindemann`. | As there. |
+  | `t` | `T` | K | The temperature. | Finite and above 0. |
+  | `p` | `[3]T` | none, K, K | The Troe parameters `[a, t3, t1]`. | `a` finite. `t3` and `t1` finite and above 0. |
+  | `t2` | `*T` | K | The optional fourth Troe parameter. | `nil` when absent. Otherwise finite. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the center factor is not positive, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+t2 := 5000.0
+v, err := combustion.FalloffRateTroe(2.0, 8.0, 1.0, 1000.0, [3]float64{0.6, 100, 2000}, &t2)
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+0.728141 <nil>
+```
+
+- **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
+
+### `FalloffRateSri`
+
+- **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
+
+- **Call:** `FalloffRateSri(k0, kinf, m, t, p)` returns `(T, error)`. The function is generic: `T` is `float32` or `float64`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k0`, `kinf`, `m` | `T` | see `FalloffRateLindemann` | As in `FalloffRateLindemann`. | As there. |
+  | `t` | `T` | K | The temperature. | Finite and above 0. |
+  | `p` | `[5]T` | see the method | The SRI parameters `[a, b, c, d, e]`. | `a`, `b` and `e` finite. `c` and `d` finite and above 0. |
+
+- **Result:** The rate constant, in the units of `kinf`. The Go type is `(T, error)`.
+- **Errors:** The error is not `nil` when an input is not valid, the SRI base is not positive, or the result is not finite. The error matches one of the sentinels in [Errors](#errors). Read the name or the reason in the error, then correct that input.
+- **Example:**
+
+```go
+v, err := combustion.FalloffRateSri(2.0, 8.0, 1.0, 1000.0, [5]float64{0.54, 201, 1024, 1, 0})
+fmt.Printf("%.6g %v\n", v, err)
+```
+
+Output:
+
+```text
+1.381 <nil>
+```
+
+- **Method:** It multiplies the Lindemann rate by the SRI broadening factor. Use `d = 1` and `e = 0` for the three-parameter form.
 
 ### `DefaultOptions`
 
