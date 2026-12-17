@@ -9,7 +9,10 @@ static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 /// True when `python3` runs; otherwise prints the skip reason (these tests check repository tools only).
 fn python_available() -> bool {
-    let found = Command::new("python3").arg("--version").output().is_ok_and(|o| o.status.success());
+    let found = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
     if !found {
         eprintln!("skipped: python3 is not installed, and this test checks a repository tool");
     }
