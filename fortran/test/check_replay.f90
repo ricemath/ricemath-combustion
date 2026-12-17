@@ -161,9 +161,10 @@ contains
       m = 1
     case ("rate_of_progress")
       k = 3
-      n = max((nx - 2) / 2, 0)
-      status = rm_combustion_rate_of_progress(x(1), x(2), x(3:2 + n), int(n, c_size_t), &
-        x(3 + n:2 + 2 * n), int(n, c_size_t), got(1), detail)
+      ! row layout: kf, kr, n, conc(1:n), nu(1:n)
+      n = max(min(nint(x(3)), (nx - 3) / 2), 0)
+      status = rm_combustion_rate_of_progress(x(1), x(2), x(4:3 + n), int(n, c_size_t), &
+        x(4 + n:3 + 2 * n), int(n, c_size_t), got(1), detail)
       m = 1
     case ("cj_detonation")
       k = 4
