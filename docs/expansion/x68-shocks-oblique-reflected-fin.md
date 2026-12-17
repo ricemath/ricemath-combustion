@@ -53,3 +53,5 @@ Go part (X68-GO): the document lists no oblique shock, reflected shock or finite
 
 
 Python part (X68-PY): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no ctypes or pyo3 binding was added for this part.
+
+Ada and Perl part (X68-ADAPL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no Ada port or Perl binding was added for this part.
