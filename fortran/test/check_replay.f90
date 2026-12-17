@@ -192,14 +192,15 @@ contains
       m = 1
     case ("solve_dense")
       k = 13
-      n = nint((-1.0d0 + sqrt(1.0d0 + 4.0d0 * real(nx, c_double))) / 2.0d0)
+      n = nint(x(1))
       allocate (a(n * n), b(n))
-      a = x(1:n * n)
-      b = x(n * n + 1:n * n + n)
+      a = x(3:n * n + 2)
+      b = x(n * n + 3:n * n + n + 2)
       status = rm_combustion_solve_dense(int(n, c_size_t), a, int(n * n, c_size_t), b, &
         int(n, c_size_t), detail)
-      got(1:n) = b
-      m = n
+      m = n * n + n
+      got(1:n * n) = a
+      got(n * n + 1:m) = b
     case default
       return
     end select
