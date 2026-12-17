@@ -449,9 +449,6 @@ step "user pages: plain words, Languages line, footer (standard-library check wi
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
-step "R package in r/: generated wrappers are current, build, install, testthat"
-bash r/tests/run.sh
-
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -732,6 +729,9 @@ awk '
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example.txt
+
+step "R package in r/: generated wrappers are current, build, install, testthat"
+bash r/tests/run.sh
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
