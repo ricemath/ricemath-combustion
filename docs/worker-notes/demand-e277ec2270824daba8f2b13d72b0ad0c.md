@@ -5,4 +5,5 @@ Clear four gocritic sloppyReassign sites in go/falloff.go by using `err :=` in t
 Next: edit those two files, then run ruff, gofmt, go vet, golangci-lint, and go test. The ruff baseline has no pair for this file; baseline.txt has no count for these two paths.
 Edited go/falloff.go (`err =` to `err :=` at the four if-inits) and moved `import pytest` above the `from` import. Next: ruff, gofmt, go vet, golangci-lint, go test.
 ruff, gofmt -l, and go vet passed. Next: golangci-lint and go test, then confirm sloppyReassign is gone.
+golangci-lint and go test passed (109 tests). A one-line revert showed sloppyReassign still matches `err =`; restored `err :=`. v1 tags plus govet/staticcheck/errcheck report nothing in falloff.go. check_lints.py is ok. Baselines had no row for these files. Next: tools/gate.sh.
 - 2026-12-17T04:49:19Z launcher: no commit for 60 s; 252 s elapsed. Files changed so far: docs/worker-notes/demand-e277ec2270824daba8f2b13d72b0ad0c.md.
