@@ -51,7 +51,9 @@ rm_species <- function(species) {
 rm_call <- function(symbol, ...) {
   out <- .Call(symbol, ..., PACKAGE = "ricemathcombustion")
   if (!is.null(out$error_code)) {
-    rm_stop(out$kind, out$field, out$reason, out$error_code, out$index)
+    # The C names are like invalid_input; the condition uses InvalidInput as the fixtures do.
+    kind <- gsub("(^|_)([a-z])", "\\U\\2", out$kind, perl = TRUE)
+    rm_stop(kind, out$field, out$reason, out$error_code, out$index)
   }
   out
 }

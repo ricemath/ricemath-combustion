@@ -4,7 +4,8 @@
 folder <- Sys.getenv("RICEMATH_COMBUSTION_FIXTURES")
 if (!nzchar(folder)) stop("set RICEMATH_COMBUSTION_FIXTURES to go/testdata/fixtures")
 read_table <- function(name) {
-  read.delim(file.path(folder, name), comment.char = "#", colClasses = "character", quote = "")
+  read.delim(file.path(folder, name), comment.char = "#", colClasses = "character", quote = "",
+    check.names = FALSE)
 }
 species_table <- read_table("species.tsv")
 
