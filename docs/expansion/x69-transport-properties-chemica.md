@@ -51,9 +51,11 @@ and return `Result<T, Error>`.
 | C, WebAssembly/TypeScript, MATLAB and Excel custom function bindings of the falloff functions | built | follow-up task `COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-C`; checked by `capi/tests/falloff.rs` and `wasm/tests/falloff.mjs` |
 | Python bindings of the falloff functions | built | ctypes in `python/pyrmathcombustion/_native.py` and pyo3 in `python/pyo3/src/falloff.rs`; `python/tests/test_falloff.py` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs`, and `python/tests/test_pyo3_functions.py` checks that pyo3 matches ctypes |
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
-| Perl, Ada and Excel XLL bindings of the falloff functions | left out | not named by these tasks |
+| Ada port of the falloff functions | built | `Falloff_Rate_Lindemann`, `Falloff_Rate_Troe` and `Falloff_Rate_Sri` in the generic package `Ricemath_Combustion_Falloff` (`ada/src/`); `ada/tests/falloff_tests.adb` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs` |
+| Perl binding of the falloff functions | built | module `Math::RiceMath::Combustion::Falloff` over the C library, each with a `_f32` twin; `perl/t/04-falloff.t` replays `tests/data/falloff.tsv` at the same tolerance |
+| Excel XLL bindings of the falloff functions | left out | not named by these tasks |
 
 The falloff functions are not re-exported at the crate root (contract: `spec/falloff.yaml`). The Go
-functions are in package `combustion`. Perl, Ada and the Excel XLL still need a follow-up task. No source text was read for the formulas. The reference values
+functions are in package `combustion`. The Excel XLL still needs a follow-up task. No source text was read for the formulas. The reference values
 (`tests/data/gen_falloff.py`, mpmath 1.3.0) and the crate have the same author: the test finds coding
 and rounding faults, not a wrong formula.
