@@ -57,4 +57,4 @@ rm_call <- function(symbol, ...) {
 }
 
 #' Version of the C library.
-version <- function() .Call("w_version", PACKAGE = "ricemathcombustion")
+library_version <- function() .Call("w_version", PACKAGE = "ricemathcombustion")

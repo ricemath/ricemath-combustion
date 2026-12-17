@@ -14,6 +14,11 @@ mkdir -p "$OUT/lib" "$OUT/build"
 export RICEMATH_COMBUSTION_INCLUDE="$ROOT/capi/include"
 export RICEMATH_COMBUSTION_LIB="$TARGET/release/libricemath_combustion_capi.a"
 export RICEMATH_COMBUSTION_FIXTURES="$ROOT/go/testdata/fixtures"
+python3 -I "$ROOT/r/tools/gen_readme.py" --check
+export RICEMATH_COMBUSTION_C_RESULTS="$OUT/c_results.txt"
+cc -std=c11 -Wall -Wextra -Werror -I "$ROOT/capi/include" "$ROOT/r/tests/c_results.c" \
+  "$RICEMATH_COMBUSTION_LIB" -lpthread -ldl -lm -o "$OUT/build/c_results"
+"$OUT/build/c_results" >"$RICEMATH_COMBUSTION_C_RESULTS"
 # R CMD build copies the sources, so no object file is written into r/.
 (cd "$OUT/build" && R CMD build --no-manual --no-build-vignettes "$ROOT/r")
 R CMD INSTALL --library="$OUT/lib" "$OUT"/build/ricemathcombustion_*.tar.gz

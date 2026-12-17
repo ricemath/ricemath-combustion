@@ -218,7 +218,7 @@ def generate():
 def main():
     files, exports = generate()
     namespace = ("useDynLib(ricemathcombustion, .registration = TRUE)\n"
-                 + "".join(f"export({e})\n" for e in [*exports, "version"]))
+                 + "".join(f"export({e})\n" for e in [*exports, "library_version"]))
     files[ROOT / "r/NAMESPACE"] = namespace
     if "--check" in sys.argv:
         stale = [str(p) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]

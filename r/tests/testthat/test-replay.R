@@ -64,8 +64,7 @@ arguments <- function(fn, row, single) {
       t2 = if (is.null(given$t2) || given$t2 %in% c("", "-")) NULL else as.numeric(given$t2),
       {
         if (is.null(given[[a]])) stop("no fixture input ", a, " for ", row$inputs)
-        if (a %in% c("a", "b", "fuel", "oxidizer", "valence", "reactants", "products", "conc",
-                     "nu", "molar_mass")) numbers(given[[a]]) else as.numeric(given[[a]])
+        numbers(given[[a]])
       }
     ))
   }
@@ -146,7 +145,7 @@ run_file("cases_f32.tsv", TRUE)
 
 test_that("every library function that has no fixture rows is known", {
   rows <- read_table("cases.tsv")
-  untested <- setdiff(getNamespaceExports("ricemathcombustion"), c(rows[["function"]], "version"))
+  untested <- setdiff(getNamespaceExports("ricemathcombustion"), c(rows[["function"]], "library_version"))
   # These have C results in test-functions.R.
   expect_setequal(untested, c_checked)
 })
