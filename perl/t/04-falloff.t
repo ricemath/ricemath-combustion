@@ -48,3 +48,5 @@ like( dies { falloff_rate_troe( 1, 1, 1, 900, [1] ) }, qr/Troe[ ]parameters/xms,
 like( dies { falloff_rate_sri( 1, 1, 1, 900, [1] ) },  qr/SRI[ ]parameters/xms,  'SRI list' );
 like( dies { falloff_rate_lindemann( 1, 1 ) },         qr/argument[ ]count/xms,  'count' );
 done_testing();
+
+1;
