@@ -64,7 +64,16 @@
 #define DECL_shifting_rocket (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, XLOPER12 *a5, XLOPER12 *a6, XLOPER12 *a7)
 #define ARGS_shifting_rocket a0, a1, a2, a3, a4, a5, a6, a7
 #define TYPES_shifting_rocket "QQQBBBQQQ$"
+#define DECL_troe (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8)
+#define ARGS_troe a0, a1, a2, a3, a4, a5, a6, a7, a8
+#define TYPES_troe "QBBBBBBBBB$"
+#define DECL_sri (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8)
+#define ARGS_sri a0, a1, a2, a3, a4, a5, a6, a7, a8
+#define TYPES_sri "QBBBBBBBBB$"
 #endif
+UDF(falloff_rate_lindemann, FALLOFF_RATE_LINDEMANN, three_scalars, "Lindemann falloff rate constant, in the units of kinf.")
+UDF(falloff_rate_troe, FALLOFF_RATE_TROE, troe, "Troe falloff rate constant, in the units of kinf; temperature (K); has_t2 is 0 or 1.")
+UDF(falloff_rate_sri, FALLOFF_RATE_SRI, sri, "SRI falloff rate constant, in the units of kinf; temperature (K).")
 UDF(equilibrium_work_len, EQUILIBRIUM_WORK_LEN, counts, "Workspace count (dimensionless).")
 UDF(mixture_cp_r, MIXTURE_CP_R, thermo_scalar, "Heat capacity/R (mol).")
 UDF(mixture_h_r, MIXTURE_H_R, thermo_scalar, "Enthalpy/R (mol K).")
