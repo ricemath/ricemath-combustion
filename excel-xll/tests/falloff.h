@@ -21,9 +21,9 @@ static int falloff_row(HMODULE dll, char **f) {
         Falloff9 fn; (void)memcpy((void *)&fn, (const void *)&proc, sizeof fn);
         if (strcmp(f[0], "falloff_rate_troe") == 0) {
             int has_t2 = np == 4;
+            invalid(fn(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], 2)); /* before got: the result buffer is shared */
             got = fn(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], has_t2);
             code = rm_combustion_falloff_rate_troe(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], has_t2, &want, NULL);
-            invalid(fn(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], 2));
         } else {
             got = fn(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], p[4]);
             code = rm_combustion_falloff_rate_sri(x[0], x[1], x[2], x[3], p[0], p[1], p[2], p[3], p[4], &want, NULL);
