@@ -32,8 +32,8 @@ static int falloff_row(HMODULE dll, char **f) {
     if (code != 0 || got->xltype != xltypeNum) { return 0; }
     same(got, want);
     for (size_t i = 6; i < 8; ++i) {
-        double reference = strtod(f[i], NULL); double difference = got->val.num - reference;
-        if (!(difference <= 1e-13 * reference && -difference <= 1e-13 * reference)) { return 0; }
+        double reference = strtod(f[i], NULL); double delta = got->val.num - reference;
+        if (!(delta <= 1e-13 * reference && -delta <= 1e-13 * reference)) { return 0; }
     }
     return 1;
 }
