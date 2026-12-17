@@ -1,2 +1,3 @@
-- Fix bloat finding (587 > 400 lines): trim Ada body/test and Perl module; Perl reuses FFI::make_function.
-- Same behaviour and checks; then run gnatformat, perltidy, focused tests, gate.
+- Fix bloat finding (587 > 400 lines): trimmed Ada body/test and Perl module; Perl reuses FFI::make_function.
+- Done: gnatformat --check clean, Ada tests build, perl/t/04-falloff.t passes, perlcritic ok.
+- Not run: tools/gate.sh and the Ada test binary (both refused by the permission mode).

@@ -7,7 +7,6 @@ package body Ricemath_Combustion_Falloff is
    Ok    : constant Status := (Success, 0, 0, "", "");
    Ln_10 : constant Real := Real (Long_Float'(2.302585092994045684));
 
-   --  The first failure of two checks.
    function "and" (Left, Right : Status) return Status
    is (if Left.Kind = Success then Right else Left);
    function Positive (Name : String; V : Real) return Status
@@ -16,7 +15,6 @@ package body Ricemath_Combustion_Falloff is
        else R.Invalid (Name, "must be finite and greater than 0"));
    function Finite (Name : String; V : Real) return Status
    is (if F.Is_Finite (V) then Ok else R.Invalid (Name, "must be finite"));
-   --  The checks of k0, kinf and m.
    function Inputs (K0, Kinf, M : Real) return Status
    is (Positive ("k0", K0)
        and Positive ("kinf", Kinf)

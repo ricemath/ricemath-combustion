@@ -10,7 +10,7 @@ procedure Falloff_Tests is
    use Fixture_Support;
    use Ricemath_Combustion;
 
-   --  Each row of the Rust table, at the tolerance of tests/falloff.rs.
+   --  Rows, tolerances and error names are those of tests/falloff.rs.
    generic
       type Real is digits <>;
    procedure Replay_Falloff (Tol : Long_Float);
@@ -64,7 +64,6 @@ procedure Falloff_Tests is
       end loop;
    end Replay_Falloff;
 
-   --  The same bad inputs and names as tests/falloff.rs.
    procedure Bad_Inputs;
    procedure Bad_Inputs is
       package F is new Ricemath_Combustion_Falloff (Long_Float);

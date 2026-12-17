@@ -59,10 +59,8 @@ C<Math::RiceMath::Combustion::Error::InvalidInput>.
 
 =head1 FUNCTIONS
 
-C<falloff_rate_lindemann($k0, $kinf, $m)>
-
-C<falloff_rate_troe($k0, $kinf, $m, $t, [$a, $t3, $t1], $t2)>, with C<$t2> (K) optional.
-
-C<falloff_rate_sri($k0, $kinf, $m, $t, [$a, $b, $c, $d, $e])>
+    falloff_rate_lindemann($k0, $kinf, $m)
+    falloff_rate_troe($k0, $kinf, $m, $t, [$a, $t3, $t1], $t2)    # $t2 (K) is optional
+    falloff_rate_sri($k0, $kinf, $m, $t, [$a, $b, $c, $d, $e])
 
 =cut

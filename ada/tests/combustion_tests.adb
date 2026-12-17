@@ -231,14 +231,8 @@ package body Combustion_Tests is
       pragma Unreferenced (Item);
    begin
       Solver_Tests.Run;
-   end Solvers;
-
-   procedure Falloff (Item : in out Fixture);
-   procedure Falloff (Item : in out Fixture) is
-      pragma Unreferenced (Item);
-   begin
       Falloff_Tests;
-   end Falloff;
+   end Solvers;
 
    package Caller is new AUnit.Test_Caller (Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -257,7 +251,6 @@ package body Combustion_Tests is
       Result.Add_Test
         (Caller.Create ("tolerance replay", Fixture_Replay'Access));
       Result.Add_Test (Caller.Create ("Ada solvers", Solvers'Access));
-      Result.Add_Test (Caller.Create ("Ada falloff", Falloff'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
