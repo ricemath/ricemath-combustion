@@ -4,6 +4,8 @@ with Ricemath_Combustion;
 with Ricemath_Combustion_Falloff;
 
 package body Falloff_Tests is
+   --  Every call writes V; the input checks read only the status.
+   pragma Warnings (Off, "*useless assignment*");
    use AUnit.Assertions;
    use Fixture_Support;
    use Ricemath_Combustion;
