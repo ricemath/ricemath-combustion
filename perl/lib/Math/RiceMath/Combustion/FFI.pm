@@ -148,7 +148,7 @@ sub argument_types {
             || ( ( $_ eq 'a' || $_ eq 'b' ) && $name ne 'arrhenius_rate' )
             || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
             : $name eq 'equilibrium_work_len' || $_ eq 'n' ? 'size_t'
-            : $_ eq 'supersonic'                           ? 'sint32'
+            : $_ eq 'supersonic' || $_ eq 'has_t2'         ? 'sint32'
             : $float
     } @{$keys};
 }

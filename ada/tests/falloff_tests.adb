@@ -52,8 +52,9 @@ package body Falloff_Tests is
                   F.Falloff_Rate_Sri
                     (K0, Kinf, M, T, [P (1), P (2), P (3), P (4), P (5)],
                      Value)).Kind = Success
-               and then (Name in "falloff_rate_lindemann"
-                           | "falloff_rate_troe" | "falloff_rate_sri"),
+               and then (Name = "falloff_rate_lindemann"
+                         or else Name = "falloff_rate_troe"
+                         or else Name = "falloff_rate_sri"),
                "call " & Name);
             for Column of Fields'(Split ("k,k_x", ',')) loop
                declare
