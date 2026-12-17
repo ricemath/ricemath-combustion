@@ -6,3 +6,4 @@ Go bindings of those three are listed as left out. Follow go/ layout and agree w
 Next: read src/falloff.rs, go/reaction.go and the falloff tests, then add go/falloff.go and tests.
 - 2026-12-17T00:15:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:16:47Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
+- 2026-12-17T00:17:50Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
