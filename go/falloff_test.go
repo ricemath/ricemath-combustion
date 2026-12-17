@@ -2,7 +2,10 @@ package combustion
 
 import (
 	"errors"
+	"fmt"
 	"math"
+	"os"
+	"strings"
 	"testing"
 
 	"ricemath.com/combustion/internal/fixture"
@@ -56,13 +59,17 @@ func falloffReplay[T Float](t *testing.T, rows [][]string, tol float64) {
 }
 
 func TestFalloffExampleText(t *testing.T) {
+	var b strings.Builder
 	v, err := FalloffRateLindemann(2.0, 4.0, 2.0)
-	t.Logf("L %.6g %v", v, err)
+	fmt.Fprintf(&b, "L %.6g %v\n", v, err)
 	t2 := 5000.0
 	v, err = FalloffRateTroe(2.0, 8.0, 1.0, 1000.0, [3]float64{0.6, 100, 2000}, &t2)
-	t.Logf("T %.6g %v", v, err)
+	fmt.Fprintf(&b, "T %.6g %v\n", v, err)
 	v, err = FalloffRateSri(2.0, 8.0, 1.0, 1000.0, [5]float64{0.54, 201, 1024, 1, 0})
-	t.Logf("S %.6g %v", v, err)
+	fmt.Fprintf(&b, "S %.6g %v\n", v, err)
+	if err := os.WriteFile("/tmp/falloff-examples.txt", []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestFalloffRateLindemannFalloffRateTroeFalloffRateSriReplay(t *testing.T) {
