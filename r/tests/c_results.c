@@ -13,10 +13,11 @@ static double eval(void *ctx, int32_t kind, double t) {
     return kind == 0 ? cp : kind == 1 ? h : kind == 2 ? s : h - s;
 }
 
-static void must(int32_t code) {
-    if (code != 0) exit(EXIT_FAILURE);
+static void must_at(int32_t code, int line) {
+    if (code != 0) { fprintf(stderr, "c_results: line %d: code %d\n", line, (int)code); exit(EXIT_FAILURE); }
 }
 
+#define must(x) must_at((x), __LINE__)
 static void one(const char *name, double value) { printf("%s %.17g\n", name, value); }
 
 int main(void) {
@@ -28,7 +29,7 @@ int main(void) {
     RmCombustionDetonation cj = {0};
     RmCombustionShock shock = {0};
     double v = 0.0;
-    must(rm_combustion_flame_temperature_hp_loss(th, 2, reactants, 2, 300.0, products, 2, 500.0, &v, &d));
+    must(rm_combustion_flame_temperature_hp_loss(th, 2, reactants, 2, 300.0, products, 2, 20000.0, &v, &d));
     one("flame_temperature_hp_loss", v);
     must(rm_combustion_preheat_temperature_hp(th, 2, reactants, 2, products, 2, 4000.0, &v, &d));
     one("preheat_temperature_hp", v);

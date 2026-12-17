@@ -17,7 +17,7 @@ test_that("functions without fixture rows agree with the C library", {
   c_result <- lapply(strsplit(lines, " "), function(x) as.numeric(x[-1]))
   names(c_result) <- vapply(strsplit(lines, " "), function(x) x[1], character(1))
   got <- list(
-    flame_temperature_hp_loss = flame_temperature_hp_loss(th, reactants, 300, products, 500),
+    flame_temperature_hp_loss = flame_temperature_hp_loss(th, reactants, 300, products, 20000),
     preheat_temperature_hp = preheat_temperature_hp(th, reactants, products, 4000),
     reaction_s_r = reaction_s_r(th, nu, 1000),
     reaction_cp_r = reaction_cp_r(th, nu, 1000),
