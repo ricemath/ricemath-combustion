@@ -111,6 +111,17 @@ contains
     end do
   end subroutine reals
 
+  ! Rows with few inputs still index the first values, so keep at least 8 elements.
+  subroutine pad(v)
+    real(c_double), allocatable, intent(inout) :: v(:)
+    real(c_double), allocatable :: w(:)
+    if (size(v) >= 8) return
+    allocate (w(8))
+    w = 0
+    w(1:size(v)) = v
+    call move_alloc(w, v)
+  end subroutine pad
+
   logical function same(a, b)
     real(c_double), intent(in) :: a, b
     same = transfer(a, 0_c_int64_t) == transfer(b, 0_c_int64_t)
@@ -131,6 +142,7 @@ contains
     call split(row, tab, f, nf)
     if (trim(f(2)) /= "f64") return
     call reals(trim(f(5)), x, nx)
+    call pad(x)
     call reals(trim(f(6)), want, nw)
     read (f(7), *) expect
     if (allocated(got)) deallocate (got)
@@ -149,7 +161,7 @@ contains
       m = 1
     case ("rate_of_progress")
       k = 3
-      n = (nx - 2) / 2
+      n = max((nx - 2) / 2, 0)
       status = rm_combustion_rate_of_progress(x(1), x(2), x(3:2 + n), int(n, c_size_t), &
         x(3 + n:2 + 2 * n), int(n, c_size_t), got(1), detail)
       m = 1
