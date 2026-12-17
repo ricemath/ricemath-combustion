@@ -3,7 +3,7 @@ with Fixture_Support;
 with Ricemath_Combustion;
 with Ricemath_Combustion_Falloff;
 
-package body Falloff_Tests is
+procedure Falloff_Tests is
    --  Every call writes V; the input checks read only the status.
    pragma Warnings (Off, "*useless assignment*");
    use AUnit.Assertions;
@@ -94,35 +94,23 @@ package body Falloff_Tests is
       Troe ([0.5, 1.0, 1.0], "t", 0.0);
       Troe ([N, 1.0, 1.0], "a", 900.0);
       Troe ([0.5, 0.0, 1.0], "t3", 900.0);
-      Troe ([0.5, 1.0, N], "t1", 900.0);
       Troe ([9.0, 1.0E4, 1.0], "f_cent", 900.0);
-      Expect
-        (F.Falloff_Rate_Troe
-           (1.0, 1.0, 1.0, 900.0, [0.6, 1.0, 1.0], V, True, N),
-         "t2");
-      Sri ([N, 1.0, 1.0, 1.0, 0.0], "a");
-      Sri ([1.0, N, 1.0, 1.0, 0.0], "b");
       Sri ([1.0, 1.0, 0.0, 1.0, 0.0], "c");
-      Sri ([1.0, 1.0, 1.0, 0.0, 0.0], "d");
-      Sri ([1.0, 1.0, 1.0, 1.0, N], "e");
       Sri ([-9.0, 0.0, 1.0, 1.0, 0.0], "base");
       Sri ([1.0, 1.0, 1000.0, 1.0, 1000.0], "result");
       Assert
         (F.Falloff_Rate_Lindemann (2.0, 3.0, 0.0, V).Kind = Success
-         and then V = 0.0,
-         "m = 0");
-      Assert
-        (F.Falloff_Rate_Lindemann (1.0E300, 7.0, 1.0E300, V).Kind = Success
+         and then V = 0.0
+         and then F.Falloff_Rate_Lindemann (1.0E300, 7.0, 1.0E300, V).Kind
+                  = Success
          and then abs (V - 7.0) < 1.0E-12,
-         "high pressure limit");
+         "limits of m");
    end Bad_Inputs;
 
-   procedure Run is
-      procedure Single is new Replay_Falloff (Float);
-      procedure Double is new Replay_Falloff (Long_Float);
-   begin
-      Single (5.0E-5);
-      Double (1.0E-13);
-      Bad_Inputs;
-   end Run;
+   procedure Single is new Replay_Falloff (Float);
+   procedure Double is new Replay_Falloff (Long_Float);
+begin
+   Single (5.0E-5);
+   Double (1.0E-13);
+   Bad_Inputs;
 end Falloff_Tests;

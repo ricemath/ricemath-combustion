@@ -237,7 +237,7 @@ package body Combustion_Tests is
    procedure Falloff (Item : in out Fixture) is
       pragma Unreferenced (Item);
    begin
-      Falloff_Tests.Run;
+      Falloff_Tests;
    end Falloff;
 
    package Caller is new AUnit.Test_Caller (Fixture);
