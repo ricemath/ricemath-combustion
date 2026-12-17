@@ -111,3 +111,5 @@ deferral of equilibrium cp, gamma and sound speed still holds; its candidates S1
 proposals, not an authorization.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): this file lists nothing built, so no export, test or type declaration was added for X67.
+
+Python (ctypes and pyo3, `python/`): this file lists nothing built, so no Python binding or test was added for X67.
