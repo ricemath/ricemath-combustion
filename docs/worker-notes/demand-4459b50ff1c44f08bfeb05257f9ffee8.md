@@ -7,6 +7,7 @@ Next: read src/falloff.rs, go/reaction.go and the falloff tests, then add go/fal
 Read falloff.rs and tests/falloff.rs. Transport stays out. Added go/falloff.go and go/falloff_test.go for the three built rates. Next: run the Go tests.
 Falloff tests passed (f64 relative 1e-13, f32 5e-5, identities, bad inputs). Lint clean. Next: full go test, then tools/gate.sh.
 Full go test: 109 passed. First gate run was killed during no_std tests; every step before that passed. Restarted tools/gate.sh detached. About 15 minutes remain. Next: wait for GATE GREEN.
+Gate reached Ada. Go steps were green, including race and the module copy. Ada proof hit "failed to create semaphore: Permission denied" and the 55 s regression test timed out. Retrying the gate.
 - 2026-12-17T00:15:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:16:47Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:17:50Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
