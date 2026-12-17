@@ -8,3 +8,4 @@ Next: read src/falloff.rs, go/reaction.go and the falloff tests, then add go/fal
 - 2026-12-17T00:16:47Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:17:50Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
 - 2026-12-17T00:18:53Z launcher: no commit for 61 s; 280 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
+- 2026-12-17T00:19:56Z launcher: no commit for 61 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-4459b50ff1c44f08bfeb05257f9ffee8.md.
