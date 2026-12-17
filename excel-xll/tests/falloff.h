@@ -1,5 +1,5 @@
-#ifndef RICEMATH_XLL_FALLOFF_C
-#define RICEMATH_XLL_FALLOFF_C
+#ifndef RICEMATH_XLL_FALLOFF_H
+#define RICEMATH_XLL_FALLOFF_H
 /* Included by harness.c. Replays tests/data/falloff.tsv: the XLL gives the bits of the C library
  * (the Rust core) and agrees with the reference values at the tolerance of tests/falloff.rs. */
 #include <stdlib.h>

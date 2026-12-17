@@ -51,7 +51,7 @@ and return `Result<T, Error>`.
 | C, WebAssembly/TypeScript, MATLAB and Excel custom function bindings of the falloff functions | built | follow-up task `COMBUST-X69-TRANSPORT-PROPERTIES-CHEMICA-C`; checked by `capi/tests/falloff.rs` and `wasm/tests/falloff.mjs` |
 | Python bindings of the falloff functions | built | ctypes in `python/pyrmathcombustion/_native.py` and pyo3 in `python/pyo3/src/falloff.rs`; `python/tests/test_falloff.py` replays `tests/data/falloff.tsv` at the tolerance of `tests/falloff.rs`, and `python/tests/test_pyo3_functions.py` checks that pyo3 matches ctypes |
 | Go bindings of the falloff functions | built | `FalloffRateLindemann`, `FalloffRateTroe` and `FalloffRateSri` in `go/falloff.go` |
-| MATLAB/Octave, Excel Office.js and Excel XLL bindings of the falloff functions | built | `ricemath.combustion.falloff_rate_*` (`matlab/generated/`), `COMBUSTION.FALLOFF_RATE_*` in `excel/src/functions.ts` and `excel-xll/src/udf_list.h`; `matlab/tests/test_falloff.m`, `excel/tests/falloff.test.ts` and `excel-xll/tests/falloff.c` replay `tests/data/falloff.tsv` at the f64 tolerance of `tests/falloff.rs` |
+| MATLAB/Octave, Excel Office.js and Excel XLL bindings of the falloff functions | built | `ricemath.combustion.falloff_rate_*` (`matlab/generated/`), `COMBUSTION.FALLOFF_RATE_*` in `excel/src/functions.ts` and `excel-xll/src/udf_list.h`; `matlab/tests/test_falloff.m`, `excel/tests/falloff.test.ts` and `excel-xll/tests/falloff.h` replay `tests/data/falloff.tsv` at the f64 tolerance of `tests/falloff.rs` |
 | Perl and Ada bindings of the falloff functions | left out | not named by these tasks |
 
 Transport properties list nothing built, so there is nothing to bind for that part in MATLAB/Octave
