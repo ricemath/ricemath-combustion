@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import pyrmathcombustion as api
+from pyrmathcombustion import _errors
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -115,6 +116,6 @@ def test_bad_input_names_the_field() -> None:
     )
     for name, args, field in cases:
         for suffix in ("", "_f32"):
-            with pytest.raises(api.errors.ERRORS[1]) as caught:
+            with pytest.raises(_errors.ERRORS[1]) as caught:
                 getattr(api, name + suffix)(*args)
             assert caught.value.name == field
