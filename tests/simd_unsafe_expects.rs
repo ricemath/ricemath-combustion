@@ -18,7 +18,7 @@ fn irreducible_simd_unsafe_code_expects_stay_with_a_reason() {
         let source = read(name);
         assert_eq!(source.matches("unsafe_code").count(), 1, "{name}");
         let (_, rest) = source
-            .split_once(concat!("#![exp", "ect(\n    unsafe_code,\n    reason = \""))
+            .split_once(concat!("#", "![expect(\n    unsafe_code,\n    reason = \""))
             .expect("file-level expect with a reason");
         let (reason, _) = rest.split_once('"').expect("end of reason");
         assert!(!reason.trim().is_empty(), "{name}");
