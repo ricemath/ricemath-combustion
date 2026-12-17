@@ -19,7 +19,7 @@ function test_falloff()
                 args = args(1:3);
             case 'falloff_rate_troe'
                 t2 = [params, 0];
-                args = [args, num2cell(t2(1:4)), {int32(numel(params) == 4)}];
+                args = [args, num2cell(t2(1:4)), {double(numel(params) == 4)}];
             otherwise
                 args = [args, num2cell(params)];
         end
