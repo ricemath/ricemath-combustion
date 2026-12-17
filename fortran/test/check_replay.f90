@@ -124,7 +124,7 @@ contains
     type(rm_error_detail) :: detail
     type(rm_detonation) :: det
     type(rm_shock) :: sh
-    integer :: nf, nx, nw, status, expect, k, m, n
+    integer :: nf, nx, nw, status, expect, k, m, n, la, lb
     integer(c_int32_t) :: sup
     real(c_double), allocatable :: a(:), b(:)
 
@@ -195,14 +195,18 @@ contains
     case ("solve_dense")
       k = 13
       n = nint(x(1))
-      allocate (a(n * n), b(n))
-      a = x(3:n * n + 2)
-      b = x(n * n + 3:n * n + n + 2)
-      status = rm_combustion_solve_dense(int(n, c_size_t), a, int(n * n, c_size_t), b, &
-        int(n, c_size_t), detail)
+      la = nint(x(2))
+      lb = nx - 2 - la
+      allocate (a(la), b(lb))
+      a = x(3:2 + la)
+      b = x(3 + la:2 + la + lb)
+      status = rm_combustion_solve_dense(int(n, c_size_t), a, int(la, c_size_t), b, &
+        int(lb, c_size_t), detail)
       m = n * n + n
-      got(1:n * n) = a
-      got(n * n + 1:m) = b
+      if (status == 0 .and. la == n * n .and. lb == n) then
+        got(1:n * n) = a
+        got(n * n + 1:m) = b
+      end if
     case default
       return
     end select
