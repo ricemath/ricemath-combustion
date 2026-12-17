@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
 OUT="$ROOT/target/r"
+export PATH="$PATH:$HOME/.local/rlang/bin"
 
 python3 -I "$ROOT/r/tools/gen_wrappers.py" --check
 cargo build -q -j 2 --release --manifest-path "$ROOT/Cargo.toml" -p ricemath-combustion-capi
