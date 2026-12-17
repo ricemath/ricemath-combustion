@@ -27,6 +27,7 @@ transport function in `src/` or `spec/`. The only mention is in `PLAN.md`, secti
 | mixture conductivity (Mason-Saxena) | left out | same |
 
 No public function was added, so no reference test was added and the no_std status is unchanged.
+The Go port adds no transport function: this file lists none as built.
 A follow-up needs: a PLAN row with module `transport`, a lib.rs line, an oracle generator in
 `tools/oracle` (mpmath collision integrals), and an owner decision on the methods.
 
