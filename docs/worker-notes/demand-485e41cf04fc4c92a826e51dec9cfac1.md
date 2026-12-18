@@ -1,2 +1,3 @@
 Cleared 51 ruff findings in r/tools/gen_wrappers.py and gen_readme.py (emit split into helpers); generators --check still ok; ruff baseline already empty, no MANIFEST entry.
 - 2026-12-18T06:16:51Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-485e41cf04fc4c92a826e51dec9cfac1.md, r/tools/gen_readme.py, r/tools/gen_wrappers.py.
+- 2026-12-18T06:17:51Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-485e41cf04fc4c92a826e51dec9cfac1.md, r/tools/gen_readme.py, r/tools/gen_wrappers.py.
