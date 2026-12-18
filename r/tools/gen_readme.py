@@ -90,17 +90,19 @@ BOTTOM = """## Release notes
 """
 
 
-def exported():
+def exported() -> list[str]:
+    """Return the names that r/NAMESPACE exports."""
     text = (ROOT / "r/NAMESPACE").read_text(encoding="utf-8")
-    return re.findall(r"^export\((\w+)\)$", text, re.M)
+    return re.findall(r"^export\((\w+)\)$", text, re.MULTILINE)
 
 
-def generate():
+def generate() -> dict[Path, str]:
+    """Return each file to write with its text."""
     page = (ROOT / check_pages.FUNCTIONS).read_text(encoding="utf-8")
     names = exported()
     known = {check_pages.norm(n): n for n in names}
     parts, seen = [], set()
-    for match in re.finditer(r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)", page, re.M | re.S):
+    for match in re.finditer(r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)", page, re.MULTILINE | re.DOTALL):
         key = check_pages.norm(match.group(1).strip("` "))
         key = key if key in known else key.removeprefix("new")
         if key in known and key not in seen:
@@ -122,10 +124,12 @@ def generate():
             ROOT / "r/man/ricemathcombustion-functions.Rd": man}
 
 
-def main():
+def main() -> None:
+    """Write the files, or with `--check` fail when one is stale."""
     files = generate()
     if "--check" in sys.argv:
-        stale = [str(p) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        stale = [str(p) for p, t in files.items()
+                 if not p.exists() or p.read_text(encoding="utf-8") != t]
         if stale:
             sys.exit("gen_readme: stale files: " + ", ".join(stale))
         print("gen_readme: ok")
