@@ -72,8 +72,10 @@ class _State:
 
 def _thermo(st: _State, params: list, index: int) -> None:
     sexp = st.arg("species", "rm_species(species)")
-    st.body.append(f"    size_t thermo_len = (size_t)XLENGTH({sexp});")
-    st.body.append(f"    RmCombustionThermo{st.sfx} *thermo = thermo_of{st.sfx}({sexp});")
+    st.body.extend((
+        f"    size_t thermo_len = (size_t)XLENGTH({sexp});",
+        f"    RmCombustionThermo{st.sfx} *thermo = thermo_of{st.sfx}({sexp});",
+    ))
     st.call += ["thermo", "thermo_len"]
     st.skip.add(params[index + 1][1])
 
@@ -83,23 +85,27 @@ def _system(st: _State) -> None:
     sexp = st.arg("species", "rm_species(species)")
     f = st.arg("formula", "rm_numbers(formula, 'formula')")
     b = st.arg("b", "rm_numbers(b, 'b')")
-    st.body.append(f"    size_t species_len = (size_t)XLENGTH({sexp});")
-    st.body.append(f"    RmCombustionSystem{sfx} system;")
-    st.body.append(f"    system.thermo = thermo_of{sfx}({sexp});")
-    st.body.append("    system.thermo_len = species_len;")
-    st.body.append(f"    system.formula = array{sfx}({f});")
-    st.body.append(f"    system.formula_len = (size_t)XLENGTH({f});")
-    st.body.append(f"    system.b = array{sfx}({b});")
-    st.body.append(f"    system.b_len = (size_t)XLENGTH({b});")
+    st.body.extend((
+        f"    size_t species_len = (size_t)XLENGTH({sexp});",
+        f"    RmCombustionSystem{sfx} system;",
+        f"    system.thermo = thermo_of{sfx}({sexp});",
+        "    system.thermo_len = species_len;",
+        f"    system.formula = array{sfx}({f});",
+        f"    system.formula_len = (size_t)XLENGTH({f});",
+        f"    system.b = array{sfx}({b});",
+        f"    system.b_len = (size_t)XLENGTH({b});",
+    ))
     st.call.append("system")
 
 
 def _options(st: _State) -> None:
     tol = st.arg("tol", "rm_number(tol, 'tol')")
     it = st.arg("max_iter", "rm_count(max_iter, 'max_iter')")
-    st.body.append(f"    RmCombustionOptions{st.sfx} options;")
-    st.body.append(f"    options.tol = ({st.real})asReal({tol});")
-    st.body.append(f"    options.max_iter = (uint32_t)asReal({it});")
+    st.body.extend((
+        f"    RmCombustionOptions{st.sfx} options;",
+        f"    options.tol = ({st.real})asReal({tol});",
+        f"    options.max_iter = (uint32_t)asReal({it});",
+    ))
     st.call.append("options")
 
 
@@ -107,12 +113,13 @@ def _output_array(st: _State, pname: str, length: str) -> None:
     real, sfx = st.real, st.sfx
     expr = st.outputs[pname]
     if expr is None:
-        st.body.append("    size_t work_len = 0;")
-        st.body.append(f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
-                       "system.b_len, species_len, &work_len, &detail);")
-        st.body.append("    if (sized != 0) return failure(sized, &detail);")
-        st.body.append(
-            f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));")
+        st.body.extend((
+            "    size_t work_len = 0;",
+            (f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
+             "system.b_len, species_len, &work_len, &detail);"),
+            "    if (sized != 0) return failure(sized, &detail);",
+            f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));",
+        ))
     else:
         st.body.append(f"    size_t {length} = {expr};")
         st.body.append(
@@ -129,8 +136,10 @@ def _array(st: _State, params: list, index: int, pname: str) -> None:
         _output_array(st, pname, length)
         return
     sexp = st.arg(pname, f"rm_numbers({pname}, '{pname}')")
-    st.body.append(f"    size_t {length} = (size_t)XLENGTH({sexp});")
-    st.body.append(f"    {st.real} *{pname} = array{st.sfx}({sexp});")
+    st.body.extend((
+        f"    size_t {length} = (size_t)XLENGTH({sexp});",
+        f"    {st.real} *{pname} = array{st.sfx}({sexp});",
+    ))
     st.call += [pname, length]
     if INOUT.get(st.name) == pname:
         st.result.append((pname, f"vector{st.sfx}({pname}, {length})"))
@@ -138,8 +147,10 @@ def _array(st: _State, params: list, index: int, pname: str) -> None:
 
 def _out_struct(st: _State, ctype: str) -> None:
     out_type = ctype.split(maxsplit=1)[0][len("RmCombustion"):]
-    st.body.append(f"    RmCombustion{out_type}{st.sfx} out;")
-    st.body.append("    memset(&out, 0, sizeof out);")
+    st.body.extend((
+        f"    RmCombustion{out_type}{st.sfx} out;",
+        "    memset(&out, 0, sizeof out);",
+    ))
     st.call.append("&out")
     st.result += [(field, f"ScalarReal((double)out.{field})") for field in FIELDS[out_type]]
 
@@ -215,17 +226,23 @@ def wrapper(name: str, params: list, *, single: bool) -> tuple:
              "    RmCombustionErrorDetail detail;",
              "    memset(&detail, 0, sizeof detail);"]
     lines += body
-    lines.append(f"    int32_t code = {name}{sfx}({', '.join(call)});")
-    lines.append("    if (code != 0) return failure(code, &detail);")
-    lines.append(f"    SEXP list = PROTECT(allocVector(VECSXP, {len(result)}));")
-    lines.append(f"    SEXP names = PROTECT(allocVector(STRSXP, {len(result)}));")
+    lines.extend((
+        f"    int32_t code = {name}{sfx}({', '.join(call)});",
+        "    if (code != 0) return failure(code, &detail);",
+        f"    SEXP list = PROTECT(allocVector(VECSXP, {len(result)}));",
+        f"    SEXP names = PROTECT(allocVector(STRSXP, {len(result)}));",
+    ))
     for i, (key, value) in enumerate(result):
-        lines.append(f"    SET_VECTOR_ELT(list, {i}, {value});")
-        lines.append(f'    SET_STRING_ELT(names, {i}, mkChar("{key}"));')
-    lines.append("    setAttrib(list, R_NamesSymbol, names);")
-    lines.append("    UNPROTECT(2);")
-    lines.append("    return list;")
-    lines.append("}")
+        lines.extend((
+            f"    SET_VECTOR_ELT(list, {i}, {value});",
+            f'    SET_STRING_ELT(names, {i}, mkChar("{key}"));',
+        ))
+    lines.extend((
+        "    setAttrib(list, R_NamesSymbol, names);",
+        "    UNPROTECT(2);",
+        "    return list;",
+        "}",
+    ))
     return "\n".join(lines), args, [key for key, _ in result]
 
 
