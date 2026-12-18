@@ -29,7 +29,7 @@ FIELDS = {
 }
 
 
-def prototypes(text):
+def prototypes(text: str) -> list:
     """Return (name, [(type, name)]) for every f64 function that returns a status code."""
     found = []
     for name, params in re.findall(r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.MULTILINE):
@@ -40,7 +40,8 @@ def prototypes(text):
     return found
 
 
-def outputs_of(name):
+def outputs_of(name: str) -> dict:
+    """Return the output arrays of function `name` (empty when it has none)."""
     for key, value in OUTPUT_ARRAYS.items():
         if name == key or (key == "rm_combustion_equilibrium" and name.startswith(key + "_")
                            and name != "rm_combustion_equilibrium_work_len"):
@@ -48,111 +49,157 @@ def outputs_of(name):
     return {}
 
 
-def emit(name, params, single):
-    """Return the C text of one wrapper and the R argument names with their R conversions."""
-    real = "float" if single else "double"
-    sfx = "_f32" if single else ""
-    outputs = outputs_of(name)
-    args, body, call, result, frees = [], [], [], [], []
-    skip = set()
-    out_type = None
+class _State:
+    """Collected pieces of one wrapper while its parameters are read."""
 
-    def arg(rname, convert):
-        args.append((rname, convert))
+    def __init__(self, name: str, real: str, sfx: str) -> None:
+        """Start with empty pieces for wrapper `name`."""
+        self.name = name
+        self.real = real
+        self.sfx = sfx
+        self.outputs = outputs_of(name)
+        self.args: list[tuple[str, str]] = []
+        self.body: list[str] = []
+        self.call: list[str] = []
+        self.result: list[tuple[str, str]] = []
+        self.skip: set[str] = set()
+
+    def arg(self, rname: str, convert: str) -> str:
+        """Record an R argument and return its C name."""
+        self.args.append((rname, convert))
         return rname + "_"
 
-    for index, (ctype, pname) in enumerate(params):
-        if pname in skip:
-            continue
-        if pname == "detail":
-            call.append("&detail")
-        elif ctype == "const RmCombustionThermo *":
-            sexp = arg("species", "rm_species(species)")
-            body.append(f"    size_t thermo_len = (size_t)XLENGTH({sexp});")
-            body.append(f"    RmCombustionThermo{sfx} *thermo = thermo_of{sfx}({sexp});")
-            call += ["thermo", "thermo_len"]
-            skip.add(params[index + 1][1])
-        elif ctype == "RmCombustionSystem":
-            sexp = arg("species", "rm_species(species)")
-            f = arg("formula", "rm_numbers(formula, 'formula')")
-            b = arg("b", "rm_numbers(b, 'b')")
-            body.append(f"    size_t species_len = (size_t)XLENGTH({sexp});")
-            body.append(f"    RmCombustionSystem{sfx} system;")
-            body.append(f"    system.thermo = thermo_of{sfx}({sexp});")
-            body.append("    system.thermo_len = species_len;")
-            body.append(f"    system.formula = array{sfx}({f});")
-            body.append(f"    system.formula_len = (size_t)XLENGTH({f});")
-            body.append(f"    system.b = array{sfx}({b});")
-            body.append(f"    system.b_len = (size_t)XLENGTH({b});")
-            call.append("system")
-        elif ctype == "RmCombustionOptions":
-            tol = arg("tol", "rm_number(tol, 'tol')")
-            it = arg("max_iter", "rm_count(max_iter, 'max_iter')")
-            body.append(f"    RmCombustionOptions{sfx} options;")
-            body.append(f"    options.tol = ({real})asReal({tol});")
-            body.append(f"    options.max_iter = (uint32_t)asReal({it});")
-            call.append("options")
-        elif ctype in ("const double *", "double *"):
-            length = params[index + 1][1]
-            skip.add(length)
-            if pname in outputs:
-                if outputs[pname] is None:
-                    body.append("    size_t work_len = 0;")
-                    body.append(f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
-                                "system.b_len, species_len, &work_len, &detail);")
-                    body.append("    if (sized != 0) return failure(sized, &detail);")
-                    body.append(f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));")
-                else:
-                    if "formula_len" in outputs[pname]:
-                        body.append(f"    size_t {length} = {outputs[pname]};")
-                    else:
-                        body.append(f"    size_t {length} = {outputs[pname]};")
-                    body.append(f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));")
-                    body.append(f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));")
-                    result.append((pname, f"vector{sfx}({pname}, {length})"))
-                call += [pname, length]
-            else:
-                sexp = arg(pname, f"rm_numbers({pname}, '{pname}')")
-                body.append(f"    size_t {length} = (size_t)XLENGTH({sexp});")
-                body.append(f"    {real} *{pname} = array{sfx}({sexp});")
-                call += [pname, length]
-                if INOUT.get(name) == pname:
-                    result.append((pname, f"vector{sfx}({pname}, {length})"))
-        elif ctype == "size_t *":
-            body.append("    size_t out = 0;")
-            call.append("&out")
-            result.append(("value", "ScalarReal((double)out)"))
-        elif ctype == "double *out":
-            raise ValueError(name)
-        elif ctype.startswith("RmCombustion") and ctype.endswith("*"):
-            out_type = ctype.split()[0][len("RmCombustion"):]
-            body.append(f"    RmCombustion{out_type}{sfx} out;")
-            body.append("    memset(&out, 0, sizeof out);")
-            call.append("&out")
-            for field in FIELDS[out_type]:
-                result.append((field, f"ScalarReal((double)out.{field})"))
-        elif ctype == "size_t":
-            sexp = arg(pname, f"rm_count({pname}, '{pname}')")
-            call.append(f"(size_t)asReal({sexp})")
-        elif ctype == "int32_t" and pname == "has_t2":
-            call.append("has_t2")
-        elif ctype == "int32_t":
-            sexp = arg(pname, f"rm_flag({pname}, '{pname}')")
-            call.append(f"(int32_t)asInteger({sexp})")
-        elif ctype == "double" and pname == "t2":
-            sexp = arg("t2", "if (is.null(t2)) NULL else rm_number(t2, 't2')")
-            body.append(f"    int32_t has_t2 = {sexp} != R_NilValue;")
-            call.append(f"has_t2 ? ({real})asReal({sexp}) : 0")
-        elif ctype == "double":
-            sexp = arg(pname, f"rm_number({pname}, '{pname}')")
-            call.append(f"({real})asReal({sexp})")
-        else:
-            raise ValueError(f"{name}: {ctype} {pname}")
-    # A scalar result is the last required pointer before detail.
-    return args, body, call, result, frees
+
+def _thermo(st: _State, params: list, index: int) -> None:
+    sexp = st.arg("species", "rm_species(species)")
+    st.body.append(f"    size_t thermo_len = (size_t)XLENGTH({sexp});")
+    st.body.append(f"    RmCombustionThermo{st.sfx} *thermo = thermo_of{st.sfx}({sexp});")
+    st.call += ["thermo", "thermo_len"]
+    st.skip.add(params[index + 1][1])
 
 
-def wrapper(name, params, single):
+def _system(st: _State) -> None:
+    sfx = st.sfx
+    sexp = st.arg("species", "rm_species(species)")
+    f = st.arg("formula", "rm_numbers(formula, 'formula')")
+    b = st.arg("b", "rm_numbers(b, 'b')")
+    st.body.append(f"    size_t species_len = (size_t)XLENGTH({sexp});")
+    st.body.append(f"    RmCombustionSystem{sfx} system;")
+    st.body.append(f"    system.thermo = thermo_of{sfx}({sexp});")
+    st.body.append("    system.thermo_len = species_len;")
+    st.body.append(f"    system.formula = array{sfx}({f});")
+    st.body.append(f"    system.formula_len = (size_t)XLENGTH({f});")
+    st.body.append(f"    system.b = array{sfx}({b});")
+    st.body.append(f"    system.b_len = (size_t)XLENGTH({b});")
+    st.call.append("system")
+
+
+def _options(st: _State) -> None:
+    tol = st.arg("tol", "rm_number(tol, 'tol')")
+    it = st.arg("max_iter", "rm_count(max_iter, 'max_iter')")
+    st.body.append(f"    RmCombustionOptions{st.sfx} options;")
+    st.body.append(f"    options.tol = ({st.real})asReal({tol});")
+    st.body.append(f"    options.max_iter = (uint32_t)asReal({it});")
+    st.call.append("options")
+
+
+def _output_array(st: _State, pname: str, length: str) -> None:
+    real, sfx = st.real, st.sfx
+    expr = st.outputs[pname]
+    if expr is None:
+        st.body.append("    size_t work_len = 0;")
+        st.body.append(f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
+                       "system.b_len, species_len, &work_len, &detail);")
+        st.body.append("    if (sized != 0) return failure(sized, &detail);")
+        st.body.append(
+            f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));")
+    else:
+        st.body.append(f"    size_t {length} = {expr};")
+        st.body.append(
+            f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));")
+        st.body.append(f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));")
+        st.result.append((pname, f"vector{sfx}({pname}, {length})"))
+    st.call += [pname, length]
+
+
+def _array(st: _State, params: list, index: int, pname: str) -> None:
+    length = params[index + 1][1]
+    st.skip.add(length)
+    if pname in st.outputs:
+        _output_array(st, pname, length)
+        return
+    sexp = st.arg(pname, f"rm_numbers({pname}, '{pname}')")
+    st.body.append(f"    size_t {length} = (size_t)XLENGTH({sexp});")
+    st.body.append(f"    {st.real} *{pname} = array{st.sfx}({sexp});")
+    st.call += [pname, length]
+    if INOUT.get(st.name) == pname:
+        st.result.append((pname, f"vector{st.sfx}({pname}, {length})"))
+
+
+def _out_struct(st: _State, ctype: str) -> None:
+    out_type = ctype.split(maxsplit=1)[0][len("RmCombustion"):]
+    st.body.append(f"    RmCombustion{out_type}{st.sfx} out;")
+    st.body.append("    memset(&out, 0, sizeof out);")
+    st.call.append("&out")
+    st.result += [(field, f"ScalarReal((double)out.{field})") for field in FIELDS[out_type]]
+
+
+def _scalar(st: _State, ctype: str, pname: str) -> bool:
+    """Handle the scalar types; return False when `ctype` is not one."""
+    if ctype == "size_t":
+        sexp = st.arg(pname, f"rm_count({pname}, '{pname}')")
+        st.call.append(f"(size_t)asReal({sexp})")
+    elif ctype == "int32_t" and pname == "has_t2":
+        st.call.append("has_t2")
+    elif ctype == "int32_t":
+        sexp = st.arg(pname, f"rm_flag({pname}, '{pname}')")
+        st.call.append(f"(int32_t)asInteger({sexp})")
+    elif ctype == "double" and pname == "t2":
+        sexp = st.arg("t2", "if (is.null(t2)) NULL else rm_number(t2, 't2')")
+        st.body.append(f"    int32_t has_t2 = {sexp} != R_NilValue;")
+        st.call.append(f"has_t2 ? ({st.real})asReal({sexp}) : 0")
+    elif ctype == "double":
+        sexp = st.arg(pname, f"rm_number({pname}, '{pname}')")
+        st.call.append(f"({st.real})asReal({sexp})")
+    else:
+        return False
+    return True
+
+
+def _param(st: _State, params: list, index: int) -> None:
+    ctype, pname = params[index]
+    if pname == "detail":
+        st.call.append("&detail")
+    elif ctype == "const RmCombustionThermo *":
+        _thermo(st, params, index)
+    elif ctype == "RmCombustionSystem":
+        _system(st)
+    elif ctype == "RmCombustionOptions":
+        _options(st)
+    elif ctype in ("const double *", "double *"):
+        _array(st, params, index, pname)
+    elif ctype == "size_t *":
+        st.body.append("    size_t out = 0;")
+        st.call.append("&out")
+        st.result.append(("value", "ScalarReal((double)out)"))
+    elif ctype.startswith("RmCombustion") and ctype.endswith("*"):
+        _out_struct(st, ctype)
+    elif not _scalar(st, ctype, pname):
+        message = f"{st.name}: {ctype} {pname}"
+        raise ValueError(message)
+
+
+def emit(name: str, params: list, single: bool) -> tuple[list, list, list, list, list]:  # noqa: FBT001
+    """Return the C text of one wrapper and the R argument names with their R conversions."""
+    st = _State(name, "float" if single else "double", "_f32" if single else "")
+    for index in range(len(params)):
+        if params[index][1] not in st.skip:
+            _param(st, params, index)
+    return st.args, st.body, st.call, st.result, []
+
+
+def wrapper(name: str, params: list, single: bool) -> tuple:  # noqa: FBT001
+    """Return the C text of one wrapper, its R arguments and its result keys."""
     real = "float" if single else "double"
     sfx = "_f32" if single else ""
     # Rewrite the scalar result `double *out` (it has no length parameter).
@@ -182,20 +229,23 @@ def wrapper(name, params, single):
     return "\n".join(lines), args, [key for key, _ in result]
 
 
-def r_function(name, args, keys):
+def r_function(name: str, args: list, keys: list) -> str:
+    """Return the R function that calls wrapper `name`."""
     short = name[len("rm_combustion_"):]
     names = [a for a, _ in args]
-    defaults = {"tol": "tol = rm_default_tol(single)", "max_iter": "max_iter = 200", "t2": "t2 = NULL",
-                "supersonic": "supersonic = TRUE"}
+    defaults = {"tol": "tol = rm_default_tol(single)", "max_iter": "max_iter = 200",
+                "t2": "t2 = NULL", "supersonic": "supersonic = TRUE"}
     signature = ", ".join([defaults.get(a, a) for a in names] + ["single = FALSE"])
     values = ", ".join(c for _, c in args)
     call = (f'rm_call(if (rm_single(single)) "w_{name}_f32" else "w_{name}"'
             + (f", {values}" if values else "") + ")")
-    tail = f"{call}$value" if keys == ["value"] else (f"{call}${keys[0]}" if len(keys) == 1 else call)
+    tail = f"{call}$value" if keys == ["value"] else (
+        f"{call}${keys[0]}" if len(keys) == 1 else call)
     return f"{short} <- function({signature}) {{\n  {tail}\n}}\n"
 
 
-def generate():
+def generate() -> tuple[dict, list]:
+    """Return the files to write and the exported function names."""
     c_parts, r_parts, table, exports = [], [], [], []
     for name, params in prototypes(HEADER.read_text(encoding="utf-8")):
         for single in (False, True):
@@ -215,13 +265,15 @@ def generate():
     return {C_OUT: c_text, R_OUT: r_text}, exports
 
 
-def main():
+def main() -> None:
+    """Write the files, or with `--check` fail when one is stale."""
     files, exports = generate()
     namespace = ("useDynLib(ricemathcombustion, .registration = TRUE)\n"
                  + "".join(f"export({e})\n" for e in [*exports, "library_version"]))
     files[ROOT / "r/NAMESPACE"] = namespace
     if "--check" in sys.argv:
-        stale = [str(p) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        stale = [str(p) for p, t in files.items()
+                 if not p.exists() or p.read_text(encoding="utf-8") != t]
         if stale:
             sys.exit("gen_wrappers: stale files: " + ", ".join(stale))
         print(f"gen_wrappers: ok ({len(exports)} functions)")
