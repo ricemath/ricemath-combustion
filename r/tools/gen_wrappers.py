@@ -121,10 +121,11 @@ def _output_array(st: _State, pname: str, length: str) -> None:
             f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));",
         ))
     else:
-        st.body.append(f"    size_t {length} = {expr};")
-        st.body.append(
-            f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));")
-        st.body.append(f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));")
+        st.body.extend((
+            f"    size_t {length} = {expr};",
+            f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));",
+            f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));",
+        ))
         st.result.append((pname, f"vector{sfx}({pname}, {length})"))
     st.call += [pname, length]
 
