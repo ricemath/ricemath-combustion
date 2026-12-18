@@ -32,7 +32,7 @@ FIELDS = {
 def prototypes(text):
     """Return (name, [(type, name)]) for every f64 function that returns a status code."""
     found = []
-    for name, params in re.findall(r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.M):
+    for name, params in re.findall(r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.MULTILINE):
         if name.endswith("_f32") or name == "rm_combustion_error_kind":
             continue
         pairs = [re.match(r"(.*?)(\w+)$", p.strip()).groups() for p in params.split(",")]
@@ -86,7 +86,7 @@ def emit(name, params, single):
             body.append(f"    system.b_len = (size_t)XLENGTH({b});")
             call.append("system")
         elif ctype == "RmCombustionOptions":
-            tol = arg("tol", f"rm_number(tol, 'tol')")
+            tol = arg("tol", "rm_number(tol, 'tol')")
             it = arg("max_iter", "rm_count(max_iter, 'max_iter')")
             body.append(f"    RmCombustionOptions{sfx} options;")
             body.append(f"    options.tol = ({real})asReal({tol});")
@@ -189,7 +189,7 @@ def r_function(name, args, keys):
                 "supersonic": "supersonic = TRUE"}
     signature = ", ".join([defaults.get(a, a) for a in names] + ["single = FALSE"])
     values = ", ".join(c for _, c in args)
-    call = (f"rm_call(if (rm_single(single)) \"w_{name}_f32\" else \"w_{name}\""
+    call = (f'rm_call(if (rm_single(single)) "w_{name}_f32" else "w_{name}"'
             + (f", {values}" if values else "") + ")")
     tail = f"{call}$value" if keys == ["value"] else (f"{call}${keys[0]}" if len(keys) == 1 else call)
     return f"{short} <- function({signature}) {{\n  {tail}\n}}\n"
@@ -205,7 +205,7 @@ def generate():
             table.append(f'    {{"w_{name}{sfx}", (DL_FUNC)&w_{name}{sfx}, {len(args)}}},')
         r_parts.append(r_function(name, args, keys))
         exports.append(name[len("rm_combustion_"):])
-    c_text = (f"/* {NOTE} */\n#include \"support.h\"\n\n" + "\n\n".join(c_parts)
+    c_text = (f'/* {NOTE} */\n#include "support.h"\n\n' + "\n\n".join(c_parts)
               + "\n\nstatic const R_CallMethodDef calls[] = {\n" + "\n".join(table)
               + '\n    {"w_version", (DL_FUNC)&w_version, 0},\n    {NULL, NULL, 0}\n};\n\n'
               + "void R_init_ricemathcombustion(DllInfo *dll) {\n"

@@ -92,7 +92,7 @@ BOTTOM = """## Release notes
 
 def exported():
     text = (ROOT / "r/NAMESPACE").read_text(encoding="utf-8")
-    return re.findall(r"^export\((\w+)\)$", text, re.M)
+    return re.findall(r"^export\((\w+)\)$", text, re.MULTILINE)
 
 
 def generate():
@@ -100,7 +100,7 @@ def generate():
     names = exported()
     known = {check_pages.norm(n): n for n in names}
     parts, seen = [], set()
-    for match in re.finditer(r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)", page, re.M | re.S):
+    for match in re.finditer(r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)", page, re.MULTILINE | re.DOTALL):
         key = check_pages.norm(match.group(1).strip("` "))
         key = key if key in known else key.removeprefix("new")
         if key in known and key not in seen:
