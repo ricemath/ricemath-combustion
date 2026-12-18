@@ -189,7 +189,7 @@ def _param(st: _State, params: list, index: int) -> None:
         raise ValueError(message)
 
 
-def emit(name: str, params: list, single: bool) -> tuple[list, list, list, list, list]:  # noqa: FBT001
+def emit(name: str, params: list, *, single: bool) -> tuple[list, list, list, list, list]:
     """Return the C text of one wrapper and the R argument names with their R conversions."""
     st = _State(name, "float" if single else "double", "_f32" if single else "")
     for index in range(len(params)):
@@ -198,14 +198,14 @@ def emit(name: str, params: list, single: bool) -> tuple[list, list, list, list,
     return st.args, st.body, st.call, st.result, []
 
 
-def wrapper(name: str, params: list, single: bool) -> tuple:  # noqa: FBT001
+def wrapper(name: str, params: list, *, single: bool) -> tuple:
     """Return the C text of one wrapper, its R arguments and its result keys."""
     real = "float" if single else "double"
     sfx = "_f32" if single else ""
     # Rewrite the scalar result `double *out` (it has no length parameter).
     scalar = len(params) >= 2 and params[-2] == ("double *", "out")
     inner = params[:-2] + params[-1:] if scalar else params
-    args, body, call, result, _ = emit(name, inner, single)
+    args, body, call, result, _ = emit(name, inner, single=single)
     if scalar:
         body.append(f"    {real} out = 0;")
         call.insert(len(call) - 1, "&out")
@@ -249,7 +249,7 @@ def generate() -> tuple[dict, list]:
     c_parts, r_parts, table, exports = [], [], [], []
     for name, params in prototypes(HEADER.read_text(encoding="utf-8")):
         for single in (False, True):
-            text, args, keys = wrapper(name, params, single)
+            text, args, keys = wrapper(name, params, single=single)
             sfx = "_f32" if single else ""
             c_parts.append(text)
             table.append(f'    {{"w_{name}{sfx}", (DL_FUNC)&w_{name}{sfx}, {len(args)}}},')
