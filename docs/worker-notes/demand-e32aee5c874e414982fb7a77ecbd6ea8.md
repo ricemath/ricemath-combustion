@@ -10,3 +10,4 @@ Rust tests, doctests, host SIMD checks, and cross-platform build checks have pas
 AArch64 SIMD tests passed under emulation; no_std tests are passing. Waiting for the remaining gate checks; no failures so far.
 The gate passed no_std tests, documentation checks, the microcontroller build, and Go lint; remaining language tests continue.
 Go race tests passed; the gate is completing Go cross builds. No changes or test failures require follow-up.
+Go cross-builds, Ada regression tests and proofs, and the C smoke test passed. Gate explicitly skipped unavailable gnatcheck and AUnit; WebAssembly checks are running.
