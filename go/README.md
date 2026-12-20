@@ -19,7 +19,7 @@ go test ./...
 To use the package in your own module, point your `go.mod` at the checkout:
 
 ```sh
-go mod edit -require=ricemath.com/combustion@v0.1.1
+go mod edit -require=ricemath.com/combustion@v0.1.2
 go mod edit -replace=ricemath.com/combustion=/path/to/ricemath-combustion/go
 ```
 
@@ -1872,8 +1872,8 @@ The Go functions take the steps of the Rust code. The `math` functions of Go are
 
 Newest first. Only the changes that a Go user can see are here.
 
-- Unreleased: the Go package is in the repository. It has a tag `go/v0.1.1` ready, but it is not released. `go get` does not work yet. Build it from a checkout.
-- The first Go version, 0.1.1, has every public function of the Rust crate: `SolveDense`, the mixture, reaction, flame, equilibrium and rocket functions, and the types `Thermo`, `Nasa7`, `Nasa9`, `System`, `Options`, `Equilibrium`, `Rocket` and the five error types.
+- Unreleased: the Go package is in the repository. It has a tag `go/v0.1.2` ready, but it is not released. `go get` does not work yet. Build it from a checkout.
+- The first Go version, 0.1.2, has every public function of the Rust crate: `SolveDense`, the mixture, reaction, flame, equilibrium and rocket functions, and the types `Thermo`, `Nasa7`, `Nasa9`, `System`, `Options`, `Equilibrium`, `Rocket` and the five error types.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) and in [go/CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/go/CHANGELOG.md).
 

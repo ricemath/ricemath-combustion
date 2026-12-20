@@ -682,7 +682,7 @@ fprintf('%s\n', ricemath.combustion.version());
 
 <!-- output -->
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the C library.

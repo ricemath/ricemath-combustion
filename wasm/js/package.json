@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/combustion",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Combustion thermochemistry in WebAssembly: equilibrium, flame temperature, rocket performance. The caller supplies species data.",
   "keywords": ["combustion", "equilibrium", "thermochemistry", "rocket", "no-std", "webassembly", "wasm"],
   "homepage": "https://github.com/ricemath/ricemath-combustion/blob/HEAD/docs/wasm.md",
