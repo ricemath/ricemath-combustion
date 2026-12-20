@@ -2313,6 +2313,12 @@ The table of citations, with the column that says if a source was read, is in [P
 
 Nothing yet.
 
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `nasa7_cp_r_batch` and `nasa7_h_rt_batch`: one call for many temperatures of one species. Each result has the same bits as the function for one temperature, or its error. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
+
 ### Rust 0.1.1 (2026-12-08)
 
 - Maintenance release of the crate.

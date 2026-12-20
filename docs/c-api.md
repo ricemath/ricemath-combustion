@@ -1926,7 +1926,7 @@ The test values come from independent routes: a calculation with 40 digits in th
 
 ## Release notes
 
-- **Not in a registry:** the C library is in this repository and has no release number of its own. It has 83 functions and a header. The crate version is 0.1.1.
+- **Not in a registry:** the C library is in this repository and has no release number of its own. It has 83 functions and a header. The crate version is 0.1.2.
 
 The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
 

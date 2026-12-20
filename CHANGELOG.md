@@ -4,6 +4,14 @@
 
 Nothing yet.
 
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new module `batch` with `nasa7_cp_r_batch` and `nasa7_h_rt_batch`. Each one computes the heat capacity or the enthalpy of one species for many temperatures in one call. Each result has the same bits as the function for one temperature, or its error.
+- Rust: if `t` and `out` have different lengths, a batch call gives `BatchError::LengthMismatch` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Rust: the opt-in feature `simd` lets the batch functions use AVX2 processor steps. The default build does not use it and has no unsafe code.
+- Python: no change to the functions or their results.
+
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
 - The npm package `@ricemath/combustion` is available. It runs the library as a WebAssembly module and has TypeScript types.
