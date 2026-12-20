@@ -14,3 +14,4 @@ Go cross-builds, Ada regression tests and proofs, and the C smoke test passed. G
 WebAssembly replay matched all 2196 fixture rows bit for bit. Gate continued through R and into Python tests; advisory Ruff output did not stop the gate. Awaiting the final status.
 Python ctypes tests finished with 2355 passed and 11 skipped; PyO3 unit tests passed. Release binding build is running; no implementation follow-up is needed.
 All 12 PyO3 integration tests passed; the Python wheel built successfully. Gate continues with wheel installation and replay checks.
+Installed-wheel checks passed; Perl syntax, POD, lint, and tests are passing so far. Continuing the declared gate without editing unrelated files.
