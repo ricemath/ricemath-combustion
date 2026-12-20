@@ -18,3 +18,4 @@ Installed-wheel checks passed; Perl syntax, POD, lint, and tests are passing so 
 Perl passed 1380 repository tests plus standalone package checks; Fortran replayed 439 rows without failures. MATLAB lint passed, and Octave checks are running.
 The gate continued past Octave; all 41 Excel tests passed and the add-in built. Windows XLL cross-build and lint checks are running.
 XLL cross-build and lint checks completed; the UDF runtime harness is running under Wine. Still waiting for the full gate result.
+Finished: nice -n 10 tools/gate.sh exited 0 with GATE GREEN. XLL replay had zero differences and 43 UDFs had zero failures. All eleven requested pins are updated; only uses lines changed in the three workflows, with this mandatory session note as the sole additional file.
