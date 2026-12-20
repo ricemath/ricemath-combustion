@@ -1746,6 +1746,7 @@ The library was compared with independent calculations: mpmath at 40 digits, num
 Newest first. The [full change log](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) has the other languages.
 
 - **Unreleased:** nothing yet.
+- **0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-11):** the PyPI package `pyrmathcombustion` is available. The [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md) has an example that you can run.
 
 ## Help

@@ -48,7 +48,7 @@ ok( -f 'examples/example.pl', 'distribution includes the checked example' );
 is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
-my @archives = glob 'Math-RiceMath-Combustion-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-Combustion-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was built' );
 
 if (@archives) {

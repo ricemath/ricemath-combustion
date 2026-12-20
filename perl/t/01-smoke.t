@@ -14,7 +14,7 @@ my $releases = 'https://github.com/ricemath/ricemath-combustion/releases';
 
 # Given the version, when checked, then it is a strict CPAN version.
 ok( version::is_strict($Math::RiceMath::Combustion::VERSION), 'version is strict' );
-is( $Math::RiceMath::Combustion::VERSION, 'v0.1.1', 'version is v0.1.1' );
+is( $Math::RiceMath::Combustion::VERSION, 'v0.1.2', 'version is v0.1.2' );
 
 # Given each platform, when the names are listed, then they match the platform.
 is( [ Math::RiceMath::Combustion::FFI::library_names('MSWin32') ],

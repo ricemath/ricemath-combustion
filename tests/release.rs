@@ -5,7 +5,7 @@ use std::path::Path;
 
 #[test]
 fn release_version_is_011_and_readme_lists_root_functions() {
-    assert_eq!(ricemath_combustion::VERSION, "0.1.1");
+    assert_eq!(ricemath_combustion::VERSION, "0.1.2");
 
     let readme = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
         .expect("README.md must be readable");

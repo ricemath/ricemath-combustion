@@ -1960,7 +1960,7 @@ Equal inputs and callback results give the result bits of the Rust core, because
 
 Newest first. Only the changes that a Perl user can see are here.
 
-- Unreleased: the Perl module version 0.1.1 is in the repository. It is not on CPAN. Build it from a checkout (see [Install](#install)).
+- Unreleased: the Perl module version 0.1.2 is in the repository. It is not on CPAN. Build it from a checkout (see [Install](#install)).
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
 
