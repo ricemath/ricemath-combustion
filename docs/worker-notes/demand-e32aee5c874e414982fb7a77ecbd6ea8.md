@@ -11,3 +11,4 @@ AArch64 SIMD tests passed under emulation; no_std tests are passing. Waiting for
 The gate passed no_std tests, documentation checks, the microcontroller build, and Go lint; remaining language tests continue.
 Go race tests passed; the gate is completing Go cross builds. No changes or test failures require follow-up.
 Go cross-builds, Ada regression tests and proofs, and the C smoke test passed. Gate explicitly skipped unavailable gnatcheck and AUnit; WebAssembly checks are running.
+WebAssembly replay matched all 2196 fixture rows bit for bit. Gate continued through R and into Python tests; advisory Ruff output did not stop the gate. Awaiting the final status.
