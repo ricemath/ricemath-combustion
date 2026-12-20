@@ -9,3 +9,4 @@ Waiting for the full offline gate; no further implementation edits are needed. F
 Rust tests, doctests, host SIMD checks, and cross-platform build checks have passed so far; the full gate continues without implementation changes.
 AArch64 SIMD tests passed under emulation; no_std tests are passing. Waiting for the remaining gate checks; no failures so far.
 The gate passed no_std tests, documentation checks, the microcontroller build, and Go lint; remaining language tests continue.
+Go race tests passed; the gate is completing Go cross builds. No changes or test failures require follow-up.
