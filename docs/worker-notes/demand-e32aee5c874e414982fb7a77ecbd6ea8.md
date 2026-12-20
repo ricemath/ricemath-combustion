@@ -16,3 +16,4 @@ Python ctypes tests finished with 2355 passed and 11 skipped; PyO3 unit tests pa
 All 12 PyO3 integration tests passed; the Python wheel built successfully. Gate continues with wheel installation and replay checks.
 Installed-wheel checks passed; Perl syntax, POD, lint, and tests are passing so far. Continuing the declared gate without editing unrelated files.
 Perl passed 1380 repository tests plus standalone package checks; Fortran replayed 439 rows without failures. MATLAB lint passed, and Octave checks are running.
+The gate continued past Octave; all 41 Excel tests passed and the add-in built. Windows XLL cross-build and lint checks are running.
