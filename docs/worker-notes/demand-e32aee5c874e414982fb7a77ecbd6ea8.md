@@ -17,3 +17,4 @@ All 12 PyO3 integration tests passed; the Python wheel built successfully. Gate 
 Installed-wheel checks passed; Perl syntax, POD, lint, and tests are passing so far. Continuing the declared gate without editing unrelated files.
 Perl passed 1380 repository tests plus standalone package checks; Fortran replayed 439 rows without failures. MATLAB lint passed, and Octave checks are running.
 The gate continued past Octave; all 41 Excel tests passed and the add-in built. Windows XLL cross-build and lint checks are running.
+XLL cross-build and lint checks completed; the UDF runtime harness is running under Wine. Still waiting for the full gate result.
