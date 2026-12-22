@@ -8,3 +8,4 @@ The full gate rejects Any annotations under ANN401. Switched to a TYPE_CHECKING-
 Direct mpmath type imports also failed static checking because arithmetic methods are installed dynamically. Added an arithmetic Protocol for oracle real values, preserving runtime mpmath imports and every numerical operation without lint exceptions.
 The arithmetic Protocol now passes pyright with zero errors and the gate's full Ruff configuration. Re-running the complete gate; no Rust code, reference tables, specs, plan, or language bindings changed.
 Final generator regression passed: original and protocol annotations produce byte-identical f64 and f32 tables. Full gate has passed Python lint and is running the existing Rust suite.
+The complete gate passed existing Rust workspace tests, documentation tests, validation-report checks, and host SIMD tests; platform and language checks continue. The independent generator regression confirms both tables remain byte-identical.
