@@ -243,7 +243,7 @@ fn solve<T: Float, S: Thermo<T>>(
     })
 }
 
-fn formula<T: Float, S>(system: &System<'_, T, S>, i: usize, j: usize) -> T {
+fn formula<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, i: usize, j: usize) -> T {
     system
         .formula()
         .get(i * system.species() + j)

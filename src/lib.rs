@@ -49,7 +49,9 @@ mod simd_x86;
 mod simd_neon;
 
 pub mod batch;
+pub mod equilibrium_derivatives;
 pub mod equilibrium_hs;
+pub mod equilibrium_newton;
 pub mod equilibrium_tp;
 pub mod falloff;
 pub mod flame;
