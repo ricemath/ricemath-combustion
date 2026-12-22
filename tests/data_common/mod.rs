@@ -16,7 +16,10 @@ impl Row {
         self.inputs[key].parse().unwrap()
     }
     pub(crate) fn list(&self, key: &str) -> Vec<f64> {
-        self.inputs[key].split(',').map(|v| v.parse().unwrap()).collect()
+        self.inputs[key]
+            .split(',')
+            .map(|v| v.parse().unwrap())
+            .collect()
     }
     pub(crate) fn names(&self, key: &str) -> Vec<String> {
         self.inputs[key].split(',').map(str::to_string).collect()
@@ -73,8 +76,14 @@ pub(crate) fn system_data(row: &Row) -> (Vec<Nasa7<f64>>, Vec<f64>, Vec<f64>) {
         let [lo, mid, hi]: [f64; 3] = floats(f[4]).try_into().unwrap();
         let (low, high) = f[5].split_once('|').unwrap();
         thermo.push(
-            Nasa7::new(lo, mid, hi, floats(low).try_into().unwrap(), floats(high).try_into().unwrap())
-                .unwrap(),
+            Nasa7::new(
+                lo,
+                mid,
+                hi,
+                floats(low).try_into().unwrap(),
+                floats(high).try_into().unwrap(),
+            )
+            .unwrap(),
         );
         masses.push(f[3].parse().unwrap());
         atoms.push(
@@ -89,7 +98,12 @@ pub(crate) fn system_data(row: &Row) -> (Vec<Nasa7<f64>>, Vec<f64>, Vec<f64>) {
     let formula = row
         .names("elements")
         .iter()
-        .flat_map(|e| atoms.iter().map(|a| a.get(e).copied().unwrap_or(0.0)).collect::<Vec<_>>())
+        .flat_map(|e| {
+            atoms
+                .iter()
+                .map(|a| a.get(e).copied().unwrap_or(0.0))
+                .collect::<Vec<_>>()
+        })
         .collect();
     (thermo, formula, masses)
 }

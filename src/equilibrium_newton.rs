@@ -125,7 +125,15 @@ pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
     check_finite("h_r", h_r)?;
-    solve(system, Mode::Hp(h_r), ("t_start", t_start), p_ratio, options, n, work)
+    solve(
+        system,
+        Mode::Hp(h_r),
+        ("t_start", t_start),
+        p_ratio,
+        options,
+        n,
+        work,
+    )
 }
 
 /// Equilibrium at assigned entropy `s_r` (`S/R`, mol, with the mixing term) and `p_ratio`.
@@ -162,7 +170,15 @@ pub fn equilibrium_newton_sp<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
     check_finite("s_r", s_r)?;
-    solve(system, Mode::Sp(s_r), ("t_start", t_start), p_ratio, options, n, work)
+    solve(
+        system,
+        Mode::Sp(s_r),
+        ("t_start", t_start),
+        p_ratio,
+        options,
+        n,
+        work,
+    )
 }
 
 fn solve<T: Float, S: Thermo<T>>(
@@ -230,10 +246,18 @@ fn solve<T: Float, S: Thermo<T>>(
             return Ok(Equilibrium::new(t, total, it));
         }
         let trace = T::from_f64(1e-8).ln();
-        let start = if dln.abs() > dlt.abs() { dln.abs() } else { dlt.abs() };
+        let start = if dln.abs() > dlt.abs() {
+            dln.abs()
+        } else {
+            dlt.abs()
+        };
         let size = ln_n.iter().zip(n.iter()).fold(start, |size, (&ln_j, &dj)| {
             let frac = ln_j - ln_total;
-            let term = if frac > trace { dj.abs() } else { frac.exp() * dj.abs() };
+            let term = if frac > trace {
+                dj.abs()
+            } else {
+                frac.exp() * dj.abs()
+            };
             if term > size { term } else { size }
         });
         finishing = full && size <= options.tol;
@@ -321,7 +345,13 @@ fn assemble<T: Float, S: Thermo<T>>(
             for (col, cell) in row.iter_mut().enumerate() {
                 *cell = *cell + c * factor(col) * nj;
             }
-            let base = if k < e { -(c * nj) } else if k == e { -nj } else { T::ZERO };
+            let base = if k < e {
+                -(c * nj)
+            } else if k == e {
+                -nj
+            } else {
+                T::ZERO
+            };
             *slot = *slot + base + c * nj * mu;
         }
     }
@@ -424,5 +454,9 @@ fn step_factor<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T, dlt: T) -
     }
     let limited = big > T::TWO;
     let lam1 = if limited { T::TWO / big } else { T::ONE };
-    if lam2 < lam1 { (lam2, false) } else { (lam1, !limited) }
+    if lam2 < lam1 {
+        (lam2, false)
+    } else {
+        (lam1, !limited)
+    }
 }

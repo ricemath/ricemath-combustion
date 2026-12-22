@@ -17,7 +17,8 @@ fn replay_reference_rows() {
         let b = row.list("b");
         let system = System::new(&thermo, &formula, &b).unwrap();
         let mut n = vec![0.0; thermo.len()];
-        let mut work = vec![0.0; equilibrium_derivatives_work_len(system.elements(), system.species())];
+        let mut work =
+            vec![0.0; equilibrium_derivatives_work_len(system.elements(), system.species())];
         let (t, p, o) = (row.num("t"), row.num("p_ratio"), &Options::default());
         let d = equilibrium_derivatives(&system, t, p, o, &mut n, &mut work).unwrap();
         let got = match row.index.as_str() {
@@ -28,7 +29,13 @@ fn replay_reference_rows() {
             "gamma_s" => d.gamma_s,
             _ => equilibrium_sound_speed(&system, t, p, &masses, o, &mut n, &mut work).unwrap(),
         };
-        assert!((got - row.o).abs() <= row.bound, "{} {}: {got} vs {}", row.function, row.index, row.o);
+        assert!(
+            (got - row.o).abs() <= row.bound,
+            "{} {}: {got} vs {}",
+            row.function,
+            row.index,
+            row.o
+        );
     }
 }
 
@@ -44,7 +51,8 @@ fn nonreacting_mixture_equals_frozen() {
     let d = equilibrium_derivatives(&system, 1500.0, 1.0, &o, &mut n, &mut work).unwrap();
     let g = frozen_gamma(&one, &[1.0], 1500.0).unwrap();
     assert!((d.gamma - g).abs() < 1e-12 && (d.gamma_s - g).abs() < 1e-12);
-    let a = equilibrium_sound_speed(&system, 1500.0, 1.0, &masses[..1], &o, &mut n, &mut work).unwrap();
+    let a =
+        equilibrium_sound_speed(&system, 1500.0, 1.0, &masses[..1], &o, &mut n, &mut work).unwrap();
     let f = ricemath_combustion::frozen_sound_speed(&one, &[1.0], &masses[..1], 1500.0).unwrap();
     assert!((a - f).abs() < 1e-9 * f);
 }
@@ -59,9 +67,26 @@ fn invalid_inputs_are_named() {
         Error::InvalidInput { name, .. } | Error::OutOfRange { name, .. } => name,
         other => panic!("{other:?}"),
     };
-    assert_eq!(name(equilibrium_derivatives(&system, 7000.0, 1.0, &o, &mut n, &mut w).unwrap_err()), "t");
-    assert_eq!(name(equilibrium_derivatives(&system, 1500.0, -1.0, &o, &mut n, &mut w).unwrap_err()), "p_ratio");
-    assert_eq!(name(equilibrium_derivatives(&system, 1500.0, 1.0, &o, &mut n, &mut w[..4]).unwrap_err()), "work");
-    assert_eq!(name(equilibrium_sound_speed(&system, 1500.0, 1.0, &[0.0], &o, &mut n, &mut w).unwrap_err()), "molar_mass");
-    assert_eq!(name(equilibrium_sound_speed(&system, 1500.0, 1.0, &[], &o, &mut n, &mut w).unwrap_err()), "molar_mass");
+    assert_eq!(
+        name(equilibrium_derivatives(&system, 7000.0, 1.0, &o, &mut n, &mut w).unwrap_err()),
+        "t"
+    );
+    assert_eq!(
+        name(equilibrium_derivatives(&system, 1500.0, -1.0, &o, &mut n, &mut w).unwrap_err()),
+        "p_ratio"
+    );
+    assert_eq!(
+        name(equilibrium_derivatives(&system, 1500.0, 1.0, &o, &mut n, &mut w[..4]).unwrap_err()),
+        "work"
+    );
+    assert_eq!(
+        name(
+            equilibrium_sound_speed(&system, 1500.0, 1.0, &[0.0], &o, &mut n, &mut w).unwrap_err()
+        ),
+        "molar_mass"
+    );
+    assert_eq!(
+        name(equilibrium_sound_speed(&system, 1500.0, 1.0, &[], &o, &mut n, &mut w).unwrap_err()),
+        "molar_mass"
+    );
 }

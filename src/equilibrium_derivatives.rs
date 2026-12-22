@@ -92,7 +92,10 @@ pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<EquilibriumDerivatives<T>, Error> {
     if work.len() < equilibrium_derivatives_work_len(system.elements(), system.species()) {
-        return Err(invalid("work", "shorter than equilibrium_derivatives_work_len"));
+        return Err(invalid(
+            "work",
+            "shorter than equilibrium_derivatives_work_len",
+        ));
     }
     let eq = equilibrium_tp(system, t, p_ratio, options, n, work)?;
     let e = system.elements();
@@ -106,7 +109,9 @@ pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(
     for (sp, &nj) in system.thermo().iter().zip(n.iter()) {
         cp_frozen = cp_frozen + nj * sp.cp_r(eq.t)?;
     }
-    let rows = matrix.chunks_exact_mut(m).zip(rhs_t.iter_mut().zip(rhs_p.iter_mut()));
+    let rows = matrix
+        .chunks_exact_mut(m)
+        .zip(rhs_t.iter_mut().zip(rhs_p.iter_mut()));
     for (k, (row, (rt, rp))) in rows.enumerate() {
         let (mut sum_a, mut sum_ah) = (T::ZERO, T::ZERO);
         for (i, cell) in row.iter_mut().enumerate() {
@@ -189,7 +194,10 @@ pub fn equilibrium_sound_speed<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<T, Error> {
     if molar_mass.len() != system.species() {
-        return Err(invalid("molar_mass", "must have one value for each species"));
+        return Err(invalid(
+            "molar_mass",
+            "must have one value for each species",
+        ));
     }
     for &mass in molar_mass {
         check_positive("molar_mass", mass)?;
