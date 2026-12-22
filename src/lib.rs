@@ -74,6 +74,9 @@ pub use outcome::{Equilibrium, Rocket};
 pub use system::System;
 pub use thermo::{GAS_CONSTANT, Thermo};
 
+pub use equilibrium_condensed::{equilibrium_condensed_tp, equilibrium_condensed_work_len};
+pub use equilibrium_ions::{equilibrium_ions_tp, equilibrium_ions_work_len};
+
 // Root-level re-exports of all implemented function modules.
 pub use linalg::solve_dense;
 pub use mixture::{
@@ -108,5 +111,3 @@ mod tests {
     }
 }
 
-pub use equilibrium_condensed::{equilibrium_condensed_tp, equilibrium_condensed_work_len};
-pub use equilibrium_ions::{equilibrium_ions_tp, equilibrium_ions_work_len};

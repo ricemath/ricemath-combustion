@@ -14,7 +14,7 @@ fn independent_references_and_gibbs_decrease() {
         let mut w = vec![0.0; equilibrium_condensed_work_len(2, 3)];
         // Both cold and deliberately excessive solid warm starts must select the same phases.
         for mut n in [[0.0; 3], [bx, by, 10.0 * bx]] {
-            let r = equilibrium_condensed_tp(&sys, 2, 1000.0, p, &Options::default(), &mut n, &mut w).unwrap();
+            let r = equilibrium_condensed_tp(&sys, 2, 1000.0, p, &Options::default(), &mut n, &mut w).unwrap_or_else(|e| panic!("{f:?}, n={n:?}: {e:?}"));
             let expected = [number(f[5]), by, number(f[6])];
             for (&v, &o) in n.iter().zip(&expected) {
                 assert!((v-o).abs() <= number(f[7]) * (bx+by), "{f:?}: {n:?}");

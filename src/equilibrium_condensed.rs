@@ -218,15 +218,22 @@ pub(crate) fn solve<T: Float, S: Thermo<T>>(
         let lam = if size>T::TWO { T::TWO/size } else { T::ONE };
         total = total+lam*dn;
         let mut solid_size = T::ZERO;
+        let mut removed = false;
         for (j,((nj,log),&step)) in n.iter_mut().zip(logs.iter_mut()).zip(steps.iter()).enumerate() {
             if j<gas { *log = *log+lam*step; *nj = log.exp(); }
             else {
                 *nj = *nj+lam*step;
+                if *nj < T::ZERO {
+                    *nj = T::ZERO;
+                    if let Some(flag) = active.get_mut(j) { *flag = T::ZERO; }
+                    removed = true;
+                }
                 let relative = step.abs()/total.exp();
                 if relative>solid_size { solid_size = relative; }
             }
         }
         if !n.iter().all(|v| v.is_finite()) { break; }
+        if removed { continue; }
         if size<=options.tol && solid_size<=options.tol && problem.balanced(n,options.tol) {
             if update_phases(&problem,n,active,rhs,options.tol) { continue; }
             let gas_total = n.iter().take(gas).copied().fold(T::ZERO, |s,v| s+v);

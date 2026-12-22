@@ -74,7 +74,7 @@ pub fn equilibrium_ions_tp<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
     if charges.len()!=system.species()
-        || !charges.iter().all(|v| v.is_finite() && libm::floor(v.to_f64())==v.to_f64())
+        || !charges.iter().all(|v| v.is_finite() && (libm::floor(v.to_f64())-v.to_f64()).abs()<=0.0)
         || !charges.iter().any(|v| *v>T::ZERO) {
         return Err(invalid("charges","one finite integer per species and at least one cation required"));
     }
