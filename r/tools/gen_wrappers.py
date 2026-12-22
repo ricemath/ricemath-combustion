@@ -231,7 +231,10 @@ def _out_struct(st: _State, ctype: str) -> None:
             st.result.append(
                 (
                     parent,
-                    f"record_result((const char *[]){{{names}}}, (const double[]){{{values}}}, {len(children)})",
+                    (
+                        f"record_result((const char *[]){{{names}}}, "
+                        f"(const double[]){{{values}}}, {len(children)})"
+                    ),
                 )
             )
         else:
@@ -373,7 +376,16 @@ def generate() -> tuple[dict, list]:
         exports.append(name[len("rm_combustion_") :])
     c_text = (
         f'/* {NOTE} */\n#include "support.h"\n\n'
-        + "static SEXP record_result(const char **keys, const double *values, int count) {\n    SEXP result = PROTECT(allocVector(VECSXP, count));\n    SEXP names = PROTECT(allocVector(STRSXP, count));\n    for (int i = 0; i < count; ++i) {\n        SET_VECTOR_ELT(result, i, ScalarReal(values[i]));\n        SET_STRING_ELT(names, i, mkChar(keys[i]));\n    }\n    setAttrib(result, R_NamesSymbol, names);\n    UNPROTECT(2);\n    return result;\n}\n"
+        "static SEXP record_result(const char **keys, const double *values, int count) {\n"
+        "    SEXP result = PROTECT(allocVector(VECSXP, count));\n"
+        "    SEXP names = PROTECT(allocVector(STRSXP, count));\n"
+        "    for (int i = 0; i < count; ++i) {\n"
+        "        SET_VECTOR_ELT(result, i, ScalarReal(values[i]));\n"
+        "        SET_STRING_ELT(names, i, mkChar(keys[i]));\n"
+        "    }\n"
+        "    setAttrib(result, R_NamesSymbol, names);\n"
+        "    UNPROTECT(2);\n"
+        "    return result;\n}\n"
         + "\n\n".join(c_parts)
         + "\n\nstatic const R_CallMethodDef calls[] = {\n"
         + "\n".join(table)
