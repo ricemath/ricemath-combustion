@@ -19,13 +19,34 @@ public final class ErrorThreadTest {
         }
     }
 
+    private static void missingPlatform() {
+        System.setProperty("os.name", "MissingOS");
+        System.setProperty("os.arch", "riscv64");
+        try {
+            Combustion.version();
+            throw new AssertionError("missing platform loaded");
+        } catch (ExceptionInInitializerError e) {
+            if (!(e.getCause() instanceof CombustionException cause)
+                    || cause.kind() != ErrorKind.LIBRARY_NOT_FOUND
+                    || !cause.getMessage().contains("missingos-riscv64")
+                    || !cause.getMessage().contains("ricemath.combustion.lib")) {
+                throw new AssertionError("incomplete loader diagnostic", e);
+            }
+        }
+        System.out.println("missingPlatform PASS");
+    }
+
     /**
      * Runs the checks.
      *
-     * @param args unused
+     * @param args use missing-platform to test an absent jar resource
      * @throws Exception when a thread fails
      */
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("missing-platform")) {
+            missingPlatform();
+            return;
+        }
         try {
             Combustion.areaRatioFromMach(0.5, 2.0);
             check(false, "gamma 0.5 must fail");
