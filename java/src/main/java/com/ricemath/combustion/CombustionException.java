@@ -13,15 +13,25 @@ public final class CombustionException extends RuntimeException {
     private static final int EXPECTED_VALUE = 8;
     private static final int FOUND_VALUE = 16;
 
+    /** A field of the error. */
     private final ErrorKind kind;
+    /** A field of the error. */
     private final int argument;
+    /** A field of the error. */
     private final int set;
+    /** A field of the error. */
     private final long expected;
+    /** A field of the error. */
     private final long found;
+    /** A field of the error. */
     private final long index;
+    /** A field of the error. */
     private final double expectedValue;
+    /** A field of the error. */
     private final double foundValue;
+    /** A field of the error. */
     private final String field;
+    /** A field of the error. */
     private final String reason;
 
     CombustionException(ErrorKind kind, String message) {
