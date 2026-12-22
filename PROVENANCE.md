@@ -46,4 +46,11 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 | Turns, S. R., *An Introduction to Combustion* | flame temperature, stoichiometry, equilibrium constants | none |
 | Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
 | Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
+<<<<<<< HEAD
 | https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf | 2026-12-22 | 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097 | docs/sources/nasa-rp-1311-part1.pdf |
+=======
+
+The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
+momentum and energy conservation with the final gas at rest. No source text was read
+(`read: none`, `locator: missing`); no fitted constant is used.
+>>>>>>> 4806e0c137519503f263014a6669317e6c4593e0

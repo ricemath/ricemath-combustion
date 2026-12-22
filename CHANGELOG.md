@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- Rust: `reflected_shock` gives the reflected Mach number and pressure, density and temperature ratios for a normal shock reflected from a closed end, for one gamma. No existing API or calculation changed.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

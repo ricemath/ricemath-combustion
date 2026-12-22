@@ -150,6 +150,7 @@ used. The owner then decides on a new generator run.
 | EQUILIBRIUM-TP | `equilibrium_tp`: `equilibrium_tp`, `equilibrium_work_len` | - |
 | FLAME-TEMPERATURE | `flame`: 4 functions | - |
 | ROCKET-IDEAL-GAMMA | `rocket_gamma`: 6 functions | - |
+| REFLECTED-SHOCK-RS | `reflected_shock`: closed-end normal reflection for one gamma; spec and test `reflected_shock` | - |
 | ROCKET-FROZEN | `rocket_frozen`: 3 functions and the crate-internal `max_flux` | - |
 | EQUILIBRIUM-HP-SP | `equilibrium_hs`: `equilibrium_hp`, `equilibrium_sp` | EQUILIBRIUM-TP |
 | ROCKET-SHIFTING-EQUILIBRIUM | `rocket_shifting`: `rocket_shifting` | EQUILIBRIUM-HP-SP, ROCKET-FROZEN |
@@ -166,7 +167,7 @@ the six rows without a dependency run in parallel without conflicts.
 
 Condensed species and phase checks (the full Gordon-McBride method with condensed phases), ions,
 the combined Newton system with `d ln T`, derivatives of the equilibrium (equilibrium `cp`, gamma
-and speed of sound), Chapman-Jouguet detonations and shocks, finite-area combustors, transport
+and speed of sound), oblique shocks (covered by `ricemath-fluid-compressible`), finite-area combustors, transport
 properties, chemical kinetics, a species data set (after a licence check of the data source and an
 owner decision), units, the Python package (its own repository), calculator pages, a C ABI and
 other languages, the platform matrix.
