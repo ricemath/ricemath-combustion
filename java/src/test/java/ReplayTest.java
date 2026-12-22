@@ -148,6 +148,7 @@ public final class ReplayTest {
      * @throws Exception when a file cannot be read
      */
     public static void main(String[] args) throws Exception {
+        shocksAndFac();
         Map<String, Species> all = species(Path.of("tests/fixtures/species.tsv"));
         Map<String, Integer> counts = new TreeMap<>();
         int bad = 0;
@@ -180,5 +181,86 @@ public final class ReplayTest {
             throw new AssertionError(bad + " rows differ");
         }
         System.out.println("ReplayTest ok");
+    }
+
+    private static void shocksAndFac() throws Exception {
+        for (boolean single : new boolean[] {false, true}) {
+            double eps = single ? Math.ulp(1.0f) : Math.ulp(1.0);
+            String suffix = single ? "_f32" : "";
+            for (String line : Files.readAllLines(Path.of("tests/data/reflected_shock" + suffix + ".tsv"))) {
+                if (line.startsWith("#") || line.startsWith("name")) { continue; }
+                String[] c = line.split("\t"); double g = Double.parseDouble(c[1]), m = Double.parseDouble(c[2]);
+                double[] values;
+                if (single) {
+                    var r = Combustion.reflectedShock((float) g, (float) m);
+                    values = new double[] {r.mach(), r.pRatio(), r.rhoRatio(), r.tRatio()};
+                } else {
+                    var r = Combustion.reflectedShock(g, m);
+                    values = new double[] {r.mach(), r.pRatio(), r.rhoRatio(), r.tRatio()};
+                }
+                double[] oracle = list(c[3]), scale = list(c[4]);
+                for (int i = 0; i < values.length; i++) {
+                    if (Math.abs(values[i] - oracle[i]) > 32 * eps * scale[i]) { throw new AssertionError("reflected shock " + line); }
+                }
+            }
+            try {
+                if (single) { Combustion.reflectedShock(1.4f, 0.0f); }
+                else { Combustion.reflectedShock(1.4, 0.0); }
+                throw new AssertionError("invalid shock accepted");
+            } catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
+            for (String line : Files.readAllLines(Path.of("tests/data/rocket_finite_area" + suffix + ".tsv"))) {
+                if (line.startsWith("#") || line.startsWith("name")) { continue; }
+                String[] c = line.split("\t");
+                double[][] coef = c[1].equals("0") ? new double[][] {{3.5, 0, 0, 0, 0, 0, 0}}
+                        : new double[][] {{3.5, .0001, 0, 0, 0, 0, 0}, {4, .0002, 0, 0, 0, 1000, -3}};
+                double[] args = {Double.parseDouble(c[3]), Double.parseDouble(c[4]), Double.parseDouble(c[5]), Double.parseDouble(c[2])};
+                double[] oracle = list(c[6]); double rtol = Double.parseDouble(c[8]);
+                double[] plain = null;
+                for (boolean explicit : new boolean[] {false, true}) {
+                    double[] actual;
+                    if (single) {
+                        var th = new Combustion.ThermoF32[coef.length]; float[] f = new float[coef.length], mass = new float[coef.length];
+                        for (int j = 0; j < coef.length; j++) {
+                            double[] a = coef[j].clone(); for (int k = 0; k < a.length; k++) { a[k] = (float) a[k]; }
+                            var sp = new Species("synthetic", new double[][] {a, a}, new double[] {100, 1000, 6000}, Map.of());
+                            th[j] = new Combustion.ThermoF32(100, 6000, (q, t) -> (float) nasa7(sp, q, t)); f[j] = 1; mass[j] = .028f;
+                        }
+                        var sys = new Combustion.SpeciesSystemF32(th, f, new float[] {1});
+                        float[] ni = new float[f.length], nc = new float[f.length], ne = new float[f.length];
+                        var r = explicit ? Combustion.rocketFiniteAreaWithOptions(sys, mass, (float) args[0], (float) args[1], (float) args[2], (float) args[3], new Combustion.OptionsF32((float) Math.sqrt(Math.ulp(1.0f)), 200), ni, nc, ne)
+                                : Combustion.rocketFiniteArea(sys, mass, (float) args[0], (float) args[1], (float) args[2], (float) args[3], ni, nc, ne);
+                        var z = r.rocket();
+                        actual = new double[] {r.injector().t(), r.injector().pRatio(), r.injector().velocity(), r.injector().nTotal(), r.combustor().t(), r.combustor().pRatio(), r.combustor().velocity(), r.combustor().nTotal(), r.pInfRatio(), z.tChamber(), z.tThroat(), z.ptPc(), z.tExit(), z.velocityExit(), z.areaRatio(), z.cstar(), z.cf(), z.ispVacuum(), ni.length > 1 ? ni[1] : 0, nc.length > 1 ? nc[1] : 0, ne.length > 1 ? ne[1] : 0};
+                        try { Combustion.rocketFiniteArea(sys, mass, (float) args[0], (float) args[1], (float) args[2], 0f, ni, nc, ne); throw new AssertionError("invalid FAC accepted"); }
+                        catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
+                    } else {
+                        var th = new Thermo[coef.length]; double[] f = new double[coef.length], mass = new double[coef.length];
+                        for (int j = 0; j < coef.length; j++) {
+                            double[] a = coef[j]; var sp = new Species("synthetic", new double[][] {a, a}, new double[] {100, 1000, 6000}, Map.of());
+                            th[j] = new Thermo(100, 6000, (q, t) -> nasa7(sp, q, t)); f[j] = 1; mass[j] = .028;
+                        }
+                        var sys = new Combustion.SpeciesSystem(th, f, new double[] {1});
+                        double[] ni = new double[f.length], nc = new double[f.length], ne = new double[f.length];
+                        var r = explicit ? Combustion.rocketFiniteAreaWithOptions(sys, mass, args[0], args[1], args[2], args[3], new Combustion.Options(Math.sqrt(Math.ulp(1.0)), 200), ni, nc, ne)
+                                : Combustion.rocketFiniteArea(sys, mass, args[0], args[1], args[2], args[3], ni, nc, ne);
+                        var z = r.rocket();
+                        actual = new double[] {r.injector().t(), r.injector().pRatio(), r.injector().velocity(), r.injector().nTotal(), r.combustor().t(), r.combustor().pRatio(), r.combustor().velocity(), r.combustor().nTotal(), r.pInfRatio(), z.tChamber(), z.tThroat(), z.ptPc(), z.tExit(), z.velocityExit(), z.areaRatio(), z.cstar(), z.cf(), z.ispVacuum(), ni.length > 1 ? ni[1] : 0, nc.length > 1 ? nc[1] : 0, ne.length > 1 ? ne[1] : 0};
+                        try { Combustion.rocketFiniteArea(sys, mass, args[0], args[1], args[2], 0, ni, nc, ne); throw new AssertionError("invalid FAC accepted"); }
+                        catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
+                    }
+                    for (int i = 0; i < actual.length; i++) {
+                        if (Math.abs(actual[i] - oracle[i]) > rtol * Math.max(1, Math.abs(oracle[i]))) { throw new AssertionError("FAC " + single + " index " + i + ": " + actual[i] + " vs " + oracle[i]); }
+                    }
+                    if (plain == null) { plain = actual; }
+                    else if (!java.util.Arrays.equals(plain, actual)) { throw new AssertionError("default/options results differ"); }
+                }
+            }
+        }
+        var bad = new Thermo(100, 6000, (q, t) -> { throw new IllegalStateException("callback failure"); });
+        try {
+            Combustion.rocketFiniteArea(new Combustion.SpeciesSystem(new Thermo[] {bad}, new double[] {1}, new double[] {1}), new double[] {.028}, 10500, 10, 10, 2, new double[1], new double[1], new double[1]);
+            throw new AssertionError("callback error lost");
+        } catch (IllegalStateException expected) { /* Callback failure returns through Java. */ }
+        System.out.println("Reflected shock and FAC reference replay ok (f64/f32, defaults/options)");
     }
 }
