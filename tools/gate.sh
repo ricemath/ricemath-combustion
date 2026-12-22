@@ -606,7 +606,7 @@ assert pom.findtext("m:url", namespaces=ns) == "https://ricemath.com"
 assert {x.findtext("m:name", namespaces=ns) for x in pom.findall("m:licenses/m:license", ns)} == {"MIT", "Apache-2.0"}
 for license in pom.findall("m:licenses/m:license", ns):
     assert license.findtext("m:url", namespaces=ns)
-assert not pom.findall(".//m:dependency", ns), "Java jar must have no dependency"
+assert not pom.findall(".//m:dependency", ns), "Java jar must contain no dependency"
 plugins = {p.findtext("m:artifactId", namespaces=ns): p for p in pom.findall("m:build/m:plugins/m:plugin", ns)}
 for artifact, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
     assert plugins[artifact].findtext("m:version", namespaces=ns)
