@@ -97,3 +97,27 @@ fn invalid_inputs_are_named() {
         "work"
     );
 }
+
+#[test]
+fn favorable_phase_can_replace_an_earlier_phase() {
+    // Given X,Y,Z gas, XY(s) and XY2(s), when phases compete, then XY2 leaves.
+    let sp = [
+        Constant(0.0),
+        Constant(0.0),
+        Constant(0.0),
+        Constant(-10.0),
+        Constant(-13.0),
+    ];
+    let formula = [
+        1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+    ];
+    let sys = System::new(&sp, &formula, &[1.0, 1.0, 1.0]).unwrap();
+    let mut n = [0.0; 5];
+    let mut w = vec![0.0; equilibrium_condensed_work_len(3, 5)];
+    equilibrium_condensed_tp(&sys, 3, 1000.0, 1.0, &Options::default(), &mut n, &mut w).unwrap();
+    for f in fields(include_str!("data/equilibrium_phase_switch.tsv")) {
+        for (&v, expected) in n.iter().zip(f.iter().skip(1).take(5)) {
+            assert!((v - number(expected)).abs() < number(f[6]), "{n:?}");
+        }
+    }
+}

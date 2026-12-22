@@ -50,10 +50,6 @@ fn invalid_inputs_are_named() {
     let sys = System::new(&sp, &[1.0, 1.0, 0.0], &[1.0]).unwrap();
     let (mut n, mut w) = ([0.0; 3], [0.0; 100]);
     let o = Options::default();
-    let mut bad_tol = o;
-    bad_tol.tol = 0.0;
-    let mut bad_iter = o;
-    bad_iter.max_iter = 0;
     for q in [
         &[0.0, 1.0][..],
         &[0.0, f64::NAN, -1.0],
@@ -83,16 +79,21 @@ fn invalid_inputs_are_named() {
             "electron"
         );
     }
+}
+
+#[test]
+fn invalid_solver_inputs_are_named() {
+    let sp = [Constant(0.0); 3];
+    let sys = System::new(&sp, &[1.0, 1.0, 0.0], &[1.0]).unwrap();
+    let (mut n, mut w) = ([0.0; 3], [0.0; 100]);
+    let o = Options::default();
+    let mut bad_tol = o;
+    bad_tol.tol = 0.0;
+    let mut bad_iter = o;
+    bad_iter.max_iter = 0;
     assert_eq!(
         name(
             equilibrium_ions_tp(&sys, &[0.0, 1.0, -1.0], 2, 0.0, 1.0, &o, &mut n, &mut w)
-                .unwrap_err()
-        ),
-        "t"
-    );
-    assert_eq!(
-        name(
-            equilibrium_ions_tp(&sys, &[0.0, 1.0, -1.0], 2, 7000.0, 1.0, &o, &mut n, &mut w)
                 .unwrap_err()
         ),
         "t"

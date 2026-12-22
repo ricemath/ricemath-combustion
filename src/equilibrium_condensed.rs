@@ -3,7 +3,7 @@
 //! NASA RP-1311 part 1, section 2.3 supplies the reduced Gibbs equations;
 //! section 3.4, equation (3.7), supplies the phase inclusion test. Read directly.
 //! Gas species come first. Condensed activities are unity, their volumes negligible.
-//! A converged negative condensed amount removes that phase; the most negative
+//! A negative condensed amount removes that phase; the most negative
 //! inactive reduced chemical potential adds one phase. Degenerate coexistence
 //! can give `Singular`. No phase-transition temperatures or species data are built in.
 
