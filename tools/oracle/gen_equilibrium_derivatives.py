@@ -20,6 +20,12 @@ POINTS = [(2500.0, 1.0), (3000.0, 10.0), (1500.0, 0.1)]
 STEP = mpf("1e-8")
 
 
+def state(prob: fm.Problem, species: list, tt: mpf, pp: mpf) -> tuple[mpf, mpf, mpf]:
+    """Return enthalpy, entropy and total moles at an equilibrium state."""
+    n = fm.eq_tp(prob, tt, pp)[0]
+    return fm.mix_h(species, n, tt), fm.mix_s(species, n, tt, pp), mp.fsum(n)
+
+
 def main() -> None:
     """Write tests/data/equilibrium_derivatives.tsv (float64)."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -37,14 +43,10 @@ def main() -> None:
             for t0, p0 in POINTS:
                 t, p = mpf(t0), mpf(p0)
 
-                def state(tt: mpf, pp: mpf) -> tuple[mpf, mpf, mpf]:
-                    n = fm.eq_tp(prob, tt, pp)[0]
-                    return fm.mix_h(lst, n, tt), fm.mix_s(lst, n, tt, pp), mp.fsum(n)
-
                 tu, td = t * (1 + STEP), t * (1 - STEP)
                 pu, pd = p * (1 + STEP), p * (1 - STEP)
-                (hu, su, nu), (hd, sd, nd) = state(tu, p), state(td, p)
-                (_, spu, npu), (_, spd, npd) = state(t, pu), state(t, pd)
+                (hu, su, nu), (hd, sd, nd) = state(prob, lst, tu, p), state(prob, lst, td, p)
+                (_, spu, npu), (_, spd, npd) = state(prob, lst, t, pu), state(prob, lst, t, pd)
                 n0 = fm.eq_tp(prob, t, p)[0]
                 total = mp.fsum(n0)
                 cp = (hu - hd) / (tu - td)
