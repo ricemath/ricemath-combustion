@@ -10,3 +10,4 @@ Python ctypes binding suite passed (2355 passed, 11 skipped); pyo3 checks are pr
 Pyo3 tests and wheel installation/replay passed; Perl lint passed and its test suite is running. No further implementation edits are needed.
 Perl checkout and standalone distribution tests passed, as did Fortran replay. MATLAB generated-header and lint checks passed; gate is running Octave tests next.
 Gate continued through Octave and Excel; all 41 Excel custom-function tests passed. XLL cross compilation and static checks are now running; awaiting final gate result.
+Finished: all 11 reported unused-parameter findings are fixed. Vulture (100% confidence), Ruff and all four focused reflected-shock tests passed. Full tools/gate.sh exited 0 with final line GATE GREEN; no numerical implementation or reference data changed.
