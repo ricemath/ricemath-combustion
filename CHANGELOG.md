@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Rust: combined Newton equilibrium with the temperature in the system (`equilibrium_newton_tp`, `_hp`, `_sp`) and equilibrium `cp`, gamma_s and sound speed (`equilibrium_derivatives`, `equilibrium_sound_speed`).
+- Rust: `reflected_shock` gives the reflected Mach number and pressure, density and temperature ratios for a normal shock reflected from a closed end, for one gamma. No existing API or calculation changed.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

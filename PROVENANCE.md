@@ -47,3 +47,7 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 | Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
 | Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
 | Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf, fetched 2026-12-22, sha256 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097, file docs/sources/nasa-rp-1311-part1.pdf (not in the published package) | terms: NASA record states work of the US Government, public use permitted | equations only (not copied text): 2.49a to 2.49c, 2.50, 2.70 to 2.74 (equilibrium cp, volume derivatives, gamma_s, sound speed) and the linearised iteration conditions of section 2.4 | direct |
+
+The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
+momentum and energy conservation with the final gas at rest. No source text was read
+(`read: none`, `locator: missing`); no fitted constant is used.
