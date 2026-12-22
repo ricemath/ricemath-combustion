@@ -51,3 +51,16 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
 momentum and energy conservation with the final gas at rest. No source text was read
 (`read: none`, `locator: missing`); no fitted constant is used.
+
+## Condensed species and ions (2026-12-22)
+
+NASA RP-1311 part 1, Gordon and McBride (1994), already fetched 2026-12-22:
+https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf
+Local file: `docs/sources/nasa-rp-1311-part1.pdf`; SHA-256
+`6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097`.
+The document report form, field 12a, states “Unclassified - Unlimited”.
+The existing record identifies US Government work and public use permission.
+Used directly: section 2.3 (species potentials and reduced Gibbs iteration),
+section 3.4, equation (3.7) (phase inclusion and removal), and section 3.7,
+equation (3.12) (charge conservation). No species constants or code copied.
+The Cargo include list excludes `docs/sources/`.
