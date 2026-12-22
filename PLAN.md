@@ -166,7 +166,10 @@ the six rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-Condensed species and phase checks (the full Gordon-McBride method with condensed phases), ions,
+Fixed-temperature condensed phase selection and ideal-gas ions are implemented in the
+`equilibrium_condensed` and `equilibrium_ions` modules. Assigned-enthalpy/entropy phase
+solves and simultaneous condensed-ion mixtures remain later work (see X67).
+
 Chapman-Jouguet detonations and shocks, oblique shocks (covered by `ricemath-fluid-compressible`), transport
 properties, chemical kinetics, a species data set (after a licence check of the data source and an
 owner decision), units, the Python package (its own repository), calculator pages, a C ABI and

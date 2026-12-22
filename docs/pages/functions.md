@@ -28,6 +28,50 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Species data and setup
 
+### equilibrium_condensed_work_len
+
+**In plain words:** Tells you how much work memory to reserve for phase equilibrium.
+
+**Inputs:** Element and species counts; the size expression must fit `usize`.
+**Result:** Number of float values, not bytes. No error is returned.
+**Example:** `equilibrium_condensed::equilibrium_condensed_work_len(2, 3)` returns 68.
+
+### equilibrium_condensed_tp
+
+**In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
+
+**Inputs:** A Rust `System`, number of gas species, temperature in K, positive pressure
+ratio, options, output moles and work memory. Gas species come first; each remaining
+species is a pure condensed phase. Temperature must be inside every species data range.
+**Result:** Equilibrium temperature, gas mole total and iteration count; `n` receives mol amounts.
+**Errors:** Invalid counts, pressure, options or slice sizes; temperature outside data;
+singular constraints or failure to converge. See the Rust API for ordered checks.
+**Example:** `equilibrium_condensed::equilibrium_condensed_tp(&system, gas_count, 1200.0,
+1.0, &Options::default(), &mut n, &mut work)`.
+Use the default options first, then change tolerance or iteration limit as needed.
+
+### equilibrium_ions_work_len
+
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
+
+**Inputs:** Element and species counts; the size expression must fit `usize`.
+**Result:** Number of float values. No error is returned.
+**Example:** `equilibrium_ions::equilibrium_ions_work_len(1, 3)` returns 54.
+
+### equilibrium_ions_tp
+
+**In plain words:** Finds charged gas amounts while keeping total charge zero.
+
+**Inputs:** A Rust `System`, integer charges per species (positive for cations), electron
+index, temperature in K, positive pressure ratio, options, output moles and work memory.
+The electron is atomless with charge -1; all species data come from the caller.
+**Result:** Gas total including electrons, temperature, iteration count and mol amounts in `n`.
+**Errors:** Invalid charges or electron, invalid temperature, pressure, options or slices,
+singular constraints or failure to converge. Temperature must fit all species data.
+**Example:** `equilibrium_ions::equilibrium_ions_tp(&system, &[0.0, 1.0, -1.0], 2, 1500.0,
+1.0, &Options::default(), &mut n, &mut work)`.
+Start with default options; adjust tolerance or the iteration limit afterwards.
+
 ### Nasa7::new
 
 **In plain words:** Builds the heat data of one species from the 7-term NASA numbers. You need it before you can use any mixture function with that species. The library holds no species data. You supply the numbers.

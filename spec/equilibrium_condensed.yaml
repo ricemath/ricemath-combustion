@@ -1,0 +1,28 @@
+# Public fixed-temperature phase/charge equilibrium API.
+name: equilibrium_condensed
+module: equilibrium_condensed
+status: implemented
+row: COMBUST-CONDENSED-IONS-RS
+items: [equilibrium_condensed_work_len, equilibrium_condensed_tp]
+signatures: |
+  pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize
+  pub fn equilibrium_condensed_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, gas_species: usize, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+summary: "ideal gas and pure condensed phases, active phase selection"
+fixture: ../data/equilibrium_condensed.tsv equilibrium_condensed_tp
+formula: "reduced Gibbs Newton equations in gas log amounts and total gas moles; linear condensed amounts; add most negative inactive reduced potential, remove negative amount"
+range_note: "common t range in K; p_ratio > 0; options validated; n in mol; correct work length; 1 <= gas_species <= species; every formula column contains atoms; no dense plasma or finite condensed volume; Singular for dependent constraints; NoConvergence on exhaustion"
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311 part 1"
+    locator: "section 2.3 and section 3.4, equation (3.7)"
+    read: direct
+validation:
+  - route: O
+    what: "60-digit mpmath closed-form synthetic references, tools/oracle/gen_equilibrium_condensed.py"
+    test: tests/equilibrium_condensed.rs
+  - route: X
+    what: "independent mpmath findroot verification in generator (S substitutes for external package); no crate code called"
+    test: tests/equilibrium_condensed.rs
+  - route: P
+    what: "element balance, nonnegative phases, Gibbs energy no greater than gas-only, input errors, f32/f64"
+    test: tests/equilibrium_condensed.rs
+types: [f32, f64]

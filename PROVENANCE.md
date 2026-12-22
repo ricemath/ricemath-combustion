@@ -46,11 +46,25 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 | Turns, S. R., *An Introduction to Combustion* | flame temperature, stoichiometry, equilibrium constants | none |
 | Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
 | Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
 | Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf, fetched 2026-12-22, sha256 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097, file docs/sources/nasa-rp-1311-part1.pdf (not in the published package) | terms: NASA record states work of the US Government, public use permitted | equations only (not copied text): 2.49a to 2.49c, 2.50, 2.70 to 2.74 (equilibrium cp, volume derivatives, gamma_s, sound speed) and the linearised iteration conditions of section 2.4 | direct |
 
 The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
 momentum and energy conservation with the final gas at rest. No source text was read
 (`read: none`, `locator: missing`); no fitted constant is used.
+
+## Condensed species and ions (2026-12-22)
+
+NASA RP-1311 part 1, Gordon and McBride (1994), already fetched 2026-12-22:
+https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf
+Local file: `docs/sources/nasa-rp-1311-part1.pdf`; SHA-256
+`6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097`.
+The document report form, field 12a, states “Unclassified - Unlimited”.
+The existing record identifies US Government work and public use permission.
+Used directly: section 2.3 (species potentials and reduced Gibbs iteration),
+section 3.4, equation (3.7) (phase inclusion and removal), and section 3.7,
+equation (3.12) (charge conservation). No species constants or code copied.
+The Cargo include list excludes `docs/sources/`.
 
 ## Directly read report for the finite-area combustor
 
