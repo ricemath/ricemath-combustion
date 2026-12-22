@@ -8,3 +8,4 @@ Plan: copy template workflows, set env, keep old publish + replay step, drop ret
 - 2026-12-22T19:02:12Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/ci-template.md, docs/worker-notes/demand-0082cde2fcc14135b6db9cedb2e0f4ee.md.
 - 2026-12-22T19:03:13Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/ci-template.md, docs/worker-notes/demand-0082cde2fcc14135b6db9cedb2e0f4ee.md.
 - 2026-12-22T19:04:13Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/ci-template.md, docs/worker-notes/demand-0082cde2fcc14135b6db9cedb2e0f4ee.md.
+- 2026-12-22T19:05:14Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/ci-template.md, docs/worker-notes/demand-0082cde2fcc14135b6db9cedb2e0f4ee.md.
