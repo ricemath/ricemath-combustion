@@ -6,12 +6,9 @@ import argparse
 import importlib
 import pathlib
 import platform
-from typing import TYPE_CHECKING
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import mpf
+from mpmath import mpf
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
