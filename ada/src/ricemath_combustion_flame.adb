@@ -178,4 +178,38 @@ package body Ricemath_Combustion_Flame is
       end if;
       return S3;
    end Explosion_Pressure_Ratio;
+
+   function CJ_Detonation
+     (Gamma, Q_RT : Real; Value : out CJ_Values) return Status
+   is
+      One : constant Real := 1.0;
+      Two : constant Real := 2.0;
+   begin
+      Value := [others => 0.0];
+      if not (F.Is_Finite (Gamma) and then Gamma > One) then
+         return R.Invalid ("gamma", "must be finite and > 1");
+      end if;
+      if not (F.Is_Finite (Q_RT) and then Q_RT >= 0.0) then
+         return R.Invalid ("q_rt", "must be finite and >= 0");
+      end if;
+      declare
+         H    : constant Real := (Gamma * Gamma - One) * Q_RT / (Two * Gamma);
+         Mach : constant Real := F.Sqrt (One + H) + F.Sqrt (H);
+         M2   : constant Real := Mach * Mach;
+         D    : constant Real := One + Gamma * M2;
+         P    : constant Real := D / (Gamma + One);
+         Rho  : constant Real := (Gamma + One) * M2 / D;
+         T    : constant Real := P * D / ((Gamma + One) * M2);
+      begin
+         if F.Is_Finite (Mach)
+           and then F.Is_Finite (P)
+           and then F.Is_Finite (Rho)
+           and then F.Is_Finite (T)
+         then
+            Value := (Mach, P, Rho, T);
+            return Ok;
+         end if;
+      end;
+      return R.Missing ("the detonation state is not finite");
+   end CJ_Detonation;
 end Ricemath_Combustion_Flame;
