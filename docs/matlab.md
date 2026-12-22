@@ -479,7 +479,7 @@ The MATLAB and Octave package has only `version` today. The other functions of t
 Call `ricemath.combustion.reflected_shock(gamma, mach)`.
 Give dimensionless finite gamma above one and incident Mach at least one.
 The result holds reflected Mach relative to region 2 and the pressure, density and
- temperature ratios of region 3 over region 2. Invalid inputs raise an input error.
+temperature ratios of region 3 over region 2. Invalid inputs raise an input error.
 Pass `single` inputs for single precision.
 
 ```matlab
