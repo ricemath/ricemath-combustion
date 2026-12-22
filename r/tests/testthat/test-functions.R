@@ -56,7 +56,6 @@ test_that("rejected input raises a condition and R goes on", {
 })
 
 
-c_checked <- c(c_checked, "reflected_shock", "rocket_finite_area", "rocket_finite_area_with_options")
 
 test_that("reflected shock and FAC agree with expansion references in both precisions", {
   root <- normalizePath(file.path(Sys.getenv("RICEMATH_COMBUSTION_FIXTURES"), "../../.."))

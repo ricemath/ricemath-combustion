@@ -1693,6 +1693,7 @@ mach_from_shock_pressure_ratio = 2
 
 ```python
 import pyrmathcombustion as api
+
 r = api.reflected_shock(1.4, 1.0)
 print(r.mach, r.p_ratio, r.rho_ratio, r.t_ratio)
 # 1.0 1.0 1.0 1.0
@@ -1721,7 +1722,7 @@ The 32-bit form `reflected_shock_f32` takes the same arguments, uses single prec
 
 ```python
 # uses species setup
-ni, nc, ne, work = [0., 0.], [0., 0.], [0., 0.], [0.] * 10
+ni, nc, ne, work = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0] * 10
 r = api.rocket_finite_area(system, [0.028, 0.056], 5000, 10, 100, 2, ni, nc, ne, work)
 assert r.injector.velocity == 0.0
 ```
@@ -1758,8 +1759,10 @@ The 32-bit form `rocket_finite_area_f32` takes the same arguments, uses single p
 
 ```python
 # uses species setup
-ni, nc, ne, work = [0., 0.], [0., 0.], [0., 0.], [0.] * 10
-r = api.rocket_finite_area_with_options(system, [0.028, 0.056], 5000, 10, 100, 2, options, ni, nc, ne, work)
+ni, nc, ne, work = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0] * 10
+r = api.rocket_finite_area_with_options(
+    system, [0.028, 0.056], 5000, 10, 100, 2, options, ni, nc, ne, work
+)
 assert r.injector.velocity == 0.0
 ```
 
