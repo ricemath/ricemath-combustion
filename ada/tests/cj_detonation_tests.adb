@@ -120,22 +120,27 @@ procedure Cj_Detonation_Tests is
       use type FL.CJ_Values;
       Nan : constant Long_Float := Number ("nan");
       V   : FL.CJ_Values;
-      S   : Status := FL.CJ_Detonation (Nan, Nan, V);
+      procedure Check_Error (S : Status; Name, Message : String);
+      procedure Check_Error (S : Status; Name, Message : String) is
+      begin
+         Assert (S.Kind = Invalid_Input and then S.Name = Name, Message);
+      end Check_Error;
    begin
-      Assert (S.Kind = Invalid_Input and then S.Name = "gamma", "gamma first");
-      S := FL.CJ_Detonation (1.0, -1.0, V);
-      Assert (S.Kind = Invalid_Input and then S.Name = "gamma", "gamma 1");
-      S := FL.CJ_Detonation (1.4, Nan, V);
-      Assert (S.Kind = Invalid_Input and then S.Name = "q_rt", "q_rt nan");
-      S := FL.CJ_Detonation (1.4, 0.0, V);
-      Assert
-        (S.Kind = Success
-         and then V
-                  = (Mach      => 1.0,
-                     P_Ratio   => 1.0,
-                     Rho_Ratio => 1.0,
-                     T_Ratio   => 1.0),
-         "zero heat gives ones");
+      Check_Error (FL.CJ_Detonation (Nan, Nan, V), "gamma", "gamma first");
+      Check_Error (FL.CJ_Detonation (1.0, -1.0, V), "gamma", "gamma 1");
+      Check_Error (FL.CJ_Detonation (1.4, Nan, V), "q_rt", "q_rt nan");
+      declare
+         S : constant Status := FL.CJ_Detonation (1.4, 0.0, V);
+      begin
+         Assert
+           (S.Kind = Success
+            and then V
+                     = (Mach      => 1.0,
+                        P_Ratio   => 1.0,
+                        Rho_Ratio => 1.0,
+                        T_Ratio   => 1.0),
+            "zero heat gives ones");
+      end;
    end Bad_Inputs;
 begin
    Replay_F64 ("tests/data/cjdetonation.tsv");

@@ -3,7 +3,7 @@ with Interfaces;
 package Ricemath_Combustion
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    subtype Iteration_Count is Interfaces.Unsigned_32;
    type Status_Kind is
      (Success,
