@@ -1,7 +1,10 @@
-function test_falloff()
+function checked = test_falloff()
     % TEST_FALLOFF Replay tests/data/falloff.tsv at the tolerance of tests/falloff.rs.
     % Copyright (c) 2026 Kevin J. Rice
     test_shocks_fac();
+    replay_expansion();
+    checked = {'reflected_shock', 'rocket_finite_area', ...
+               'rocket_finite_area_with_options'};
     here = fileparts(mfilename('fullpath'));
     lines = strsplit(fileread(fullfile(here, '..', '..', 'tests', 'data', 'falloff.tsv')), "\n");
     rows = 0;
@@ -76,4 +79,85 @@ function value = constant_cp(kind, t)
     % Copyright (c) 2026 Kevin J. Rice
     values = [3.5, 3.5, 3.5 * log(t), 3.5 - 3.5 * log(t)];
     value = values(kind + 1);
+end
+
+function replay_expansion()
+    % REPLAY_EXPANSION Read independent shock and FAC references in place.
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    for narrow = [false, true]
+        suffix = '';
+        convert = @double;
+        if narrow
+            suffix = '_f32';
+            convert = @single;
+        end
+        epsilon = double(eps(convert(1)));
+        lines = strsplit(fileread(fullfile(root, 'tests', 'data', ...
+                                           ['reflected_shock' suffix '.tsv'])), "\n");
+        for idx = 1:numel(lines)
+            if ~strncmp(lines{idx}, 'reflected_shock', 15)
+                continue
+            end
+            c = strsplit(strtrim(lines{idx}), "\t");
+            r = ricemath.combustion.reflected_shock(convert(str2double(c{2})), ...
+                                                    convert(str2double(c{3})));
+            actual = double([r.mach, r.p_ratio, r.rho_ratio, r.t_ratio]);
+            oracle = str2double(strsplit(c{4}, ','));
+            scale = str2double(strsplit(c{5}, ','));
+            assert(all(abs(actual - oracle) <= 32 * epsilon * scale));
+        end
+        lines = strsplit(fileread(fullfile(root, 'tests', 'data', ...
+                                           ['rocket_finite_area' suffix '.tsv'])), "\n");
+        for idx = 1:numel(lines)
+            if ~strncmp(lines{idx}, 'rocket_finite_area', 18)
+                continue
+            end
+            c = strsplit(strtrim(lines{idx}), "\t");
+            coefficients = convert([3.5, 0, 0, 0]);
+            if strcmp(c{2}, '1')
+                coefficients = convert([3.5, 0.0001, 0, 0; 4, 0.0002, 1000, -3]);
+            end
+            species = repmat(struct('t_low', 100, 't_high', 6000, ...
+                                    'eval', @constant_cp), 1, size(coefficients, 1));
+            for j = 1:numel(species)
+                a = coefficients(j, :);
+                species(j).eval = @(kind, t) polynomial_cp(a, kind, t);
+            end
+            n = convert(zeros(1, numel(species)));
+            sys = struct('thermo', species, 'formula', convert(ones(size(n))), ...
+                         'b', convert(1));
+            args = {sys, convert(0.028 * ones(size(n))), convert(str2double(c{4})), ...
+                    convert(str2double(c{5})), convert(str2double(c{6})), ...
+                    convert(str2double(c{3}))};
+            r = ricemath.combustion.rocket_finite_area(args{:}, n, n, n);
+            actual = fac_values(r);
+            oracle = str2double(strsplit(c{7}, ','));
+            assert(all(abs(actual - oracle) <= str2double(c{9}) * max(1, abs(oracle))));
+        end
+    end
+end
+
+function value = polynomial_cp(a, kind, t)
+    % POLYNOMIAL_CP Synthetic linear heat capacity with formation terms.
+    h = a(1) + a(2) * t / 2 + a(3) / t;
+    entropy = a(1) * log(t) + a(2) * t + a(4);
+    values = [a(1) + a(2) * t, h, entropy, h - entropy];
+    value = values(kind + 1);
+end
+
+function values = fac_values(r)
+    % FAC_VALUES Match the expansion table's documented station and nozzle order.
+    values = double([r.injector.t, r.injector.p_ratio, r.injector.velocity, ...
+                     r.injector.n_total, r.combustor.t, r.combustor.p_ratio, ...
+                     r.combustor.velocity, r.combustor.n_total, r.p_inf_ratio, ...
+                     r.rocket.t_chamber, r.rocket.t_throat, r.rocket.pt_pc, ...
+                     r.rocket.t_exit, r.rocket.velocity_exit, r.rocket.area_ratio, ...
+                     r.rocket.cstar, r.rocket.cf, r.rocket.isp_vacuum]);
+    for n = {r.n_injector, r.n_combustor, r.n_exit}
+        if numel(n{1}) > 1
+            values(end + 1) = double(n{1}(2));
+        else
+            values(end + 1) = 0;
+        end
+    end
 end
