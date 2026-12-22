@@ -1,6 +1,7 @@
 function test_falloff()
     % TEST_FALLOFF Replay tests/data/falloff.tsv at the tolerance of tests/falloff.rs.
     % Copyright (c) 2026 Kevin J. Rice
+    test_shocks_fac();
     here = fileparts(mfilename('fullpath'));
     lines = strsplit(fileread(fullfile(here, '..', '..', 'tests', 'data', 'falloff.tsv')), "\n");
     rows = 0;
@@ -77,5 +78,3 @@ function value = constant_cp(kind, t)
     value = values(kind + 1);
 end
 
-%!test
-%! test_shocks_fac();
