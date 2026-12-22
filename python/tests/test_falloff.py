@@ -6,12 +6,14 @@ Agreement uses the tolerance of `tests/falloff.rs`: 1e-13 for f64 and 5e-5 for f
 against both reference columns.
 """
 
+import ctypes as ct
+import math
 import re
 from pathlib import Path
 
 import pyrmathcombustion as api
 import pytest
-from pyrmathcombustion import _errors
+from pyrmathcombustion import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tests" / "data" / "falloff.tsv"
@@ -136,11 +138,6 @@ def test_bad_input_names_the_field() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_reflected_shock_and_fac_references(suffix: str) -> None:
     """Given expansion references, when ctypes runs, then all fields meet Rust bounds."""
-    import ctypes as ct
-    import math
-
-    from pyrmathcombustion import _functions, _native
-
     types = _native.TYPES[suffix]
     eps = 2**-23 if suffix else 2**-52
     shock = _functions.FUNCTIONS["reflected_shock" + suffix]

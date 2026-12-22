@@ -1760,7 +1760,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
 ```python
-r = reflected_shock(1.4, 1.0)
+import pyrmathcombustion as api
+r = api.reflected_shock(1.4, 1.0)
 print(r.mach, r.p_ratio, r.rho_ratio, r.t_ratio)
 # 1.0 1.0 1.0 1.0
 ```
@@ -1775,7 +1776,17 @@ The single precision form uses the `_f32` suffix.
 **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
 ```python
-r = rocket_finite_area(system, mass, 10500, 10, 10, 2, ni, nc, ne, work)
+import ctypes
+import pyrmathcombustion as api
+from pyrmathcombustion import _native
+T = _native.TYPES[""]
+callback = T["f"](lambda ctx, kind, t: (3.5, 3.5, 3.5 * __import__("math").log(t), 3.5 - 3.5 * __import__("math").log(t))[kind])
+sp = (T["t"]._type_ * 1)(T["t"]._type_(None, 100, 6000, callback))
+f = (ctypes.c_double * 1)(1)
+system = T["y"](sp, 1, f, 1, f, 1)
+mass = [0.028]
+ni, nc, ne, work = [0.0], [0.0], [0.0], [0.0] * 8
+r = api.rocket_finite_area(system, mass, 10500, 10, 10, 2, ni, nc, ne, work)
 ```
 
 Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
@@ -1801,7 +1812,18 @@ This form uses default tolerance and 200 iterations.
 **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
 
 ```python
-r = rocket_finite_area_with_options(system, mass, 10500, 10, 10, 2, options, ni, nc, ne, work)
+import ctypes
+import pyrmathcombustion as api
+from pyrmathcombustion import _native
+T = _native.TYPES[""]
+callback = T["f"](lambda ctx, kind, t: (3.5, 3.5, 3.5 * __import__("math").log(t), 3.5 - 3.5 * __import__("math").log(t))[kind])
+sp = (T["t"]._type_ * 1)(T["t"]._type_(None, 100, 6000, callback))
+f = (ctypes.c_double * 1)(1)
+system = T["y"](sp, 1, f, 1, f, 1)
+mass = [0.028]
+ni, nc, ne, work = [0.0], [0.0], [0.0], [0.0] * 8
+options = T["o"](2**-26, 200)
+r = api.rocket_finite_area_with_options(system, mass, 10500, 10, 10, 2, options, ni, nc, ne, work)
 ```
 
 Give a species system, masses in kg/mol, enthalpy divided by R in mol K,

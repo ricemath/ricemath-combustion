@@ -76,14 +76,10 @@ FIELDS = {
 def prototypes(text: str) -> list:
     """Return (name, [(type, name)]) for every f64 function that returns a status code."""
     found = []
-    for name, params in re.findall(
-        r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.MULTILINE
-    ):
+    for name, params in re.findall(r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.MULTILINE):
         if name.endswith("_f32") or name == "rm_combustion_error_kind":
             continue
-        pairs = [
-            re.match(r"(.*?)(\w+)$", p.strip()).groups() for p in params.split(",")
-        ]
+        pairs = [re.match(r"(.*?)(\w+)$", p.strip()).groups() for p in params.split(",")]
         found.append((name, [(t.strip(), n) for t, n in pairs]))
     return found
 
@@ -220,9 +216,26 @@ def _out_struct(st: _State, ctype: str) -> None:
         )
     )
     st.call.append("&out")
-    st.result += [
-        (field, f"ScalarReal((double)out.{field})") for field in FIELDS[out_type]
-    ]
+    fields = FIELDS[out_type]
+    parents = {field.split(".", 1)[0] for field in fields if "." in field}
+    seen = set()
+    for field in fields:
+        parent = field.split(".", 1)[0]
+        if parent in parents:
+            if parent in seen:
+                continue
+            seen.add(parent)
+            children = [f.split(".", 1)[1] for f in fields if f.startswith(parent + ".")]
+            names = ", ".join('"' + f + '"' for f in children)
+            values = ", ".join("(double)out." + parent + "." + f for f in children)
+            st.result.append(
+                (
+                    parent,
+                    f"record_result((const char *[]){{{names}}}, (const double[]){{{values}}}, {len(children)})",
+                )
+            )
+        else:
+            st.result.append((field, f"ScalarReal((double)out.{field})"))
 
 
 def _scalar(st: _State, ctype: str, pname: str) -> bool:
@@ -270,9 +283,7 @@ def _param(st: _State, params: list, index: int) -> None:
         raise ValueError(message)
 
 
-def emit(
-    name: str, params: list, *, single: bool
-) -> tuple[list, list, list, list, list]:
+def emit(name: str, params: list, *, single: bool) -> tuple[list, list, list, list, list]:
     """Return the C text of one wrapper and the R argument names with their R conversions."""
     st = _State(name, "float" if single else "double", "_f32" if single else "")
     for index in range(len(params)):
@@ -344,9 +355,7 @@ def r_function(name: str, args: list, keys: list) -> str:
         + ")"
     )
     tail = (
-        f"{call}$value"
-        if keys == ["value"]
-        else (f"{call}${keys[0]}" if len(keys) == 1 else call)
+        f"{call}$value" if keys == ["value"] else (f"{call}${keys[0]}" if len(keys) == 1 else call)
     )
     return f"{short} <- function({signature}) {{\n  {tail}\n}}\n"
 
@@ -359,13 +368,12 @@ def generate() -> tuple[dict, list]:
             text, args, keys = wrapper(name, params, single=single)
             sfx = "_f32" if single else ""
             c_parts.append(text)
-            table.append(
-                f'    {{"w_{name}{sfx}", (DL_FUNC)&w_{name}{sfx}, {len(args)}}},'
-            )
+            table.append(f'    {{"w_{name}{sfx}", (DL_FUNC)&w_{name}{sfx}, {len(args)}}},')
         r_parts.append(r_function(name, args, keys))
         exports.append(name[len("rm_combustion_") :])
     c_text = (
         f'/* {NOTE} */\n#include "support.h"\n\n'
+        + "static SEXP record_result(const char **keys, const double *values, int count) {\n    SEXP result = PROTECT(allocVector(VECSXP, count));\n    SEXP names = PROTECT(allocVector(STRSXP, count));\n    for (int i = 0; i < count; ++i) {\n        SET_VECTOR_ELT(result, i, ScalarReal(values[i]));\n        SET_STRING_ELT(names, i, mkChar(keys[i]));\n    }\n    setAttrib(result, R_NamesSymbol, names);\n    UNPROTECT(2);\n    return result;\n}\n"
         + "\n\n".join(c_parts)
         + "\n\nstatic const R_CallMethodDef calls[] = {\n"
         + "\n".join(table)
@@ -387,9 +395,7 @@ def main() -> None:
     files[ROOT / "r/NAMESPACE"] = namespace
     if "--check" in sys.argv:
         stale = [
-            str(p)
-            for p, t in files.items()
-            if not p.exists() or p.read_text(encoding="utf-8") != t
+            str(p) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t
         ]
         if stale:
             sys.exit("gen_wrappers: stale files: " + ", ".join(stale))

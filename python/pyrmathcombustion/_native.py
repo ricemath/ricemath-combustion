@@ -79,7 +79,13 @@ mach_from_area_ratio gamma:s area_ratio:s supersonic:i out:b
 normal_shock gamma:s mach:s out:h
 mach_from_shock_pressure_ratio gamma:s p2_p1:s out:b
 rocket_shifting system:y molar_mass:p h_r:s pc_ratio:s pc_pe:s options:o n:b work:b out:r"""
-LAYOUTS += "\nreflected_shock gamma:s mach:s out:j\nrocket_finite_area system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s n_injector:b n_combustor:b n_exit:b work:b out:a\nrocket_finite_area_with_options system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s options:o n_injector:b n_combustor:b n_exit:b work:b out:a"
+LAYOUTS += (
+    "\nreflected_shock gamma:s mach:s out:j"
+    "\nrocket_finite_area system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s"
+    " n_injector:b n_combustor:b n_exit:b work:b out:a"
+    "\nrocket_finite_area_with_options system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s"
+    " ac_at:s options:o n_injector:b n_combustor:b n_exit:b work:b out:a"
+)
 STRUCTS = """t Thermo ctx:v t_low:s t_high:s eval:f
 o Options tol:s max_iter:u
 e Equilibrium t:s n_total:s iterations:u

@@ -10,9 +10,7 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def composite_argument(
-    typ: str, var: str, source: str, scalar: str, suffix: str
-) -> list[str]:
+def composite_argument(typ: str, var: str, source: str, scalar: str, suffix: str) -> list[str]:
     """Build caller-owned system, option and workspace storage."""
     if typ == "RmCombustionSystem":
         return [
@@ -47,16 +45,11 @@ def composite_argument(
             "        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"
         )
         if var == "work"
-        else (
-            f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);"
-        )
+        else (f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
     )
     return [
         count,
-        (
-            f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
-            f"sizeof({scalar}));"
-        ),
+        (f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, sizeof({scalar}));"),
     ]
 
 
@@ -122,9 +115,7 @@ def slice_binding(
         lines.append("    if (narrow) {" if narrow else "    else {")
         params, buffers = [], []
         for typ, raw in args[:-1]:
-            idx = next(
-                (i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0
-            )
+            idx = next((i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0)
             declarations, expr, buffer = slice_argument(
                 typ, raw, f"inputs[{idx}]", (name, scalar, suffix, structs)
             )
@@ -143,9 +134,7 @@ def slice_binding(
         )
         fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
-            lines.append(
-                "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);"
-            )
+            lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
             parents = set()
             for field in fields:
                 cast = "(double)" if narrow or field == "iterations" else ""
@@ -155,15 +144,16 @@ def slice_binding(
                     target = parent + "_result"
                     if parent not in parents:
                         parents.add(parent)
-                        lines.append(f"        mxArray *{target} = mxCreateStructMatrix(1, 1, 0, NULL);")
+                        lines.append(
+                            f"        mxArray *{target} = mxCreateStructMatrix(1, 1, 0, NULL);"
+                        )
                         lines.append(f'        set_result(result, "{parent}", {target});')
                 lines.append(
                     f'        set_result({target}, "{leaf if dot else field}", '
                     f"numeric_result({cast}out.{field}, narrow));"
                 )
             lines.extend(
-                f'        set_result(result, "{b}", '
-                f"vector_result({b}, {b}_len, narrow));"
+                f'        set_result(result, "{b}", vector_result({b}, {b}_len, narrow));'
                 for b in buffers
             )
         else:
@@ -203,14 +193,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
             continue
         args = [part.strip().rsplit(" ", 1) for part in params.split(",")]
         inputs, output = args[:-2], args[-2]
-        if output[1] != "*out" or any(
-            t not in {"double", "size_t", "int32_t"} for t, _ in inputs
-        ):
+        if output[1] != "*out" or any(t not in {"double", "size_t", "int32_t"} for t, _ in inputs):
             inputs, usage, adapter = slice_binding(name, args, structs)
             table.extend(adapter)
-            entries.append(
-                f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},'
-            )
+            entries.append(f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},')
             help_lines = [
                 f"function [result, err] = {name}({usage})",
                 f"% {name.upper()} {description}",
@@ -266,9 +252,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
                 for idx, field in enumerate(fields or [""])
             )
-            table.extend(
-                ["        return code;", "    } else {" if narrow else "    }\n}"]
-            )
+            table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
         fields_c = ", ".join(f'"{field}"' for field in fields) or "NULL"
         entries.append(
             f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
@@ -290,16 +274,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "kf": "caller rate units",
         }
         help_lines.extend(
-            f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
-            for typ, arg in inputs
+            f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})." for typ, arg in inputs
         )
         help_lines.extend(
             [
                 f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
-                (
-                    "% Errors: ricemath:combustion:<C kind name>; "
-                    "[result, err] returns err instead."
-                ),
+                ("% Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead."),
                 f"% {COPYRIGHT}",
                 "if nargout > 1",
                 f"    [result, err] = ricemath_combustion_call('{name}', {usage});",
@@ -338,9 +318,7 @@ def main() -> int:
         if names:
             print("\n".join(names))
         return 0
-    stale = {
-        str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()
-    } - files.keys()
+    stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = False
     for name in sorted(files.keys() | stale):
         path = DEST / name
