@@ -1,6 +1,6 @@
 # Release notes
 
-- Add reflected-shock and finite-area C exports and Java methods in both precisions; extend ctypes records and header generators.
+- Add reflected-shock and finite-area C exports and Java methods in both precisions; extend the MATLAB and R header generators.
 
 ## Unreleased
 

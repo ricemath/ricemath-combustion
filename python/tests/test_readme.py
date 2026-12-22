@@ -97,7 +97,7 @@ EXAMPLES = examples()
 def test_readme_examples_found() -> None:
     """Given the readme, when its blocks are read, then each function has an example block."""
     functions = re.findall(r"^### `(\w+)`$", README, re.MULTILINE)
-    assert len(functions) == 46
+    assert len(functions) == 43
     assert len(EXAMPLES) >= len(functions) + 3
     assert len(EXAMPLES) == sum(lang == "python" for lang, _ in fenced_blocks(README))
     assert all(expected.strip() for code, expected, _ in EXAMPLES if "print(" in code)

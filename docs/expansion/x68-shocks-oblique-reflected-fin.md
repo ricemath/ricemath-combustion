@@ -90,10 +90,9 @@ C now exports reflected shock, finite-area rocket and the explicit-options varia
 for double and float. Java offers the same three functions with record results,
 automatic workspace and callback exception containment. C and Java replay both
 reference tables in place with the Rust tolerances and check invalid input.
-The ctypes registry includes the new exports and nested result records.
 The MATLAB and R header generators now recognize the new result types.
 
-The remaining language work is not complete: direct PyO3 wrappers, Perl,
+The remaining language work is not complete: Python ctypes and PyO3 wrappers, Perl,
 MATLAB/Octave validation and user documentation, R user documentation,
 Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in.
 These languages are capable of supporting the functions; none is excluded.
@@ -103,4 +102,4 @@ R now has generated nested records and reference replay for both precisions.
 MATLAB/Octave generated adapters now compile and smoke-test both precisions,
 invalid inputs, nested station/nozzle records, and default/options equivalence.
 Their complete reference replay and user-page examples remain follow-up work.
-The Python ctypes layer replays both tables; direct PyO3 wrappers remain pending.
+Python ctypes and direct PyO3 wrappers remain pending together.
