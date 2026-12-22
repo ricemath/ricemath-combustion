@@ -315,9 +315,10 @@ impl<T: Float, S: Thermo<T>> Flow<'_, '_, T, S> {
         )?;
         let h = crate::mixture_h_r(self.system.thermo(), n, r.t)?;
         let dh = self.h0 - h;
-        if !dh.is_finite() || dh < -T::from_f64(64.0) * T::EPSILON * self.h0.abs() {
-            #[cfg(feature = "std")]
-            std::eprintln!("q={q:?}, h0={:?}, h={h:?}, dh={dh:?}, t={:?}", self.h0, r.t);
+        // HP/SP inversions and equilibrium sums contribute rounding independently.
+        // A near-stagnation negative difference within that budget represents zero.
+
+        if !dh.is_finite() || dh < -T::from_f64(256.0) * T::EPSILON * (self.h0.abs() + h.abs()) {
             return Err(Error::NoSolution {
                 reason: "negative or nonfinite kinetic energy",
             });
