@@ -313,17 +313,17 @@ fn assemble<T: Float, S: Thermo<T>>(
     let (ln_n, ln_total) = logs;
     let e = system.elements();
     let m = e + 2;
-    matrix.iter_mut().for_each(|v| *v = T::ZERO);
-    rhs.iter_mut().for_each(|v| *v = T::ZERO);
+    matrix.fill(T::ZERO);
+    rhs.fill(T::ZERO);
     let total = ln_total.exp();
-    let (mut sum_nh, mut cp_f, mut sum_ns) = (T::ZERO, T::ZERO, T::ZERO);
+    let (mut enthalpy_sum, mut cp_f, mut entropy_sum) = (T::ZERO, T::ZERO, T::ZERO);
     for (j, sp) in system.thermo().iter().enumerate() {
         let nj = ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
         let h = sp.h_rt(t)?;
         let mu = mu_of(sp, t, ln_n, ln_total, lnp, j)?;
         let state_s = h - mu;
-        sum_nh = sum_nh + nj * h;
-        sum_ns = sum_ns + nj * state_s;
+        enthalpy_sum = enthalpy_sum + nj * h;
+        entropy_sum = entropy_sum + nj * state_s;
         cp_f = cp_f + nj * sp.cp_r(t)?;
         // Row and column factors of species j: elements, the mole sum, the state.
         let factor = |k: usize| -> T {
@@ -345,26 +345,26 @@ fn assemble<T: Float, S: Thermo<T>>(
             for (col, cell) in row.iter_mut().enumerate() {
                 *cell = *cell + c * factor(col) * nj;
             }
-            let base = if k < e {
-                -(c * nj)
-            } else if k == e {
-                -nj
-            } else {
-                T::ZERO
+            let base = match k.cmp(&e) {
+                core::cmp::Ordering::Less => -(c * nj),
+                core::cmp::Ordering::Equal => -nj,
+                core::cmp::Ordering::Greater => T::ZERO,
             };
             *slot = *slot + base + c * nj * mu;
         }
     }
     for (k, (row, slot)) in matrix.chunks_exact_mut(m).zip(rhs.iter_mut()).enumerate() {
-        if k < e {
-            *slot = *slot + system.b().get(k).copied().unwrap_or(T::ZERO);
-        } else if k == e {
-            *slot = *slot + total;
-            if let Some(cell) = row.get_mut(e) {
-                *cell = *cell - total;
+        match k.cmp(&e) {
+            core::cmp::Ordering::Less => {
+                *slot = *slot + system.b().get(k).copied().unwrap_or(T::ZERO);
             }
-        } else {
-            match mode {
+            core::cmp::Ordering::Equal => {
+                *slot = *slot + total;
+                if let Some(cell) = row.get_mut(e) {
+                    *cell = *cell - total;
+                }
+            }
+            core::cmp::Ordering::Greater => match mode {
                 Mode::Tp => {
                     *slot = T::ZERO;
                     if let Some(cell) = row.get_mut(k) {
@@ -372,12 +372,12 @@ fn assemble<T: Float, S: Thermo<T>>(
                     }
                 }
                 Mode::Hp(h_r) => {
-                    *slot = h_r / t - sum_nh;
+                    *slot = h_r / t - enthalpy_sum;
                 }
                 Mode::Sp(s_r) => {
-                    *slot = s_r - sum_ns;
+                    *slot = s_r - entropy_sum;
                 }
-            }
+            },
         }
     }
     if !matches!(mode, Mode::Tp) {
@@ -409,12 +409,10 @@ fn fill_state_row<T: Float, S: Thermo<T>>(
             _ => h,
         };
         for (col, cell) in last.iter_mut().enumerate() {
-            let f = if col < e {
-                formula(system, col, j)
-            } else if col == e {
-                T::ONE
-            } else {
-                h
+            let f = match col.cmp(&e) {
+                core::cmp::Ordering::Less => formula(system, col, j),
+                core::cmp::Ordering::Equal => T::ONE,
+                core::cmp::Ordering::Greater => h,
             };
             *cell = *cell + c * f * nj;
         }

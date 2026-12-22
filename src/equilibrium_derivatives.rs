@@ -143,19 +143,20 @@ pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(
         let h = sp.h_rt(eq.t)?;
         reaction = reaction + nj * h * (dlnn_t + sum + h);
     }
-    let cp_r = cp_frozen + reaction;
-    let dlnv_dlnt = T::ONE + dlnn_t;
-    let dlnv_dlnp = dlnn_p - T::ONE;
-    let cv_r = cp_r + total * dlnv_dlnt * dlnv_dlnt / dlnv_dlnp;
-    let gamma = cp_r / cv_r;
+    let heat_capacity = cp_frozen + reaction;
+    let thermal_expansion = T::ONE + dlnn_t;
+    let pressure_response = dlnn_p - T::ONE;
+    let isochoric_capacity =
+        heat_capacity + total * thermal_expansion * thermal_expansion / pressure_response;
+    let gamma = heat_capacity / isochoric_capacity;
     Ok(EquilibriumDerivatives {
         equilibrium: eq,
-        cp_r,
-        cv_r,
-        dlnv_dlnt,
-        dlnv_dlnp,
+        cp_r: heat_capacity,
+        cv_r: isochoric_capacity,
+        dlnv_dlnt: thermal_expansion,
+        dlnv_dlnp: pressure_response,
         gamma,
-        gamma_s: -gamma / dlnv_dlnp,
+        gamma_s: -gamma / pressure_response,
     })
 }
 
