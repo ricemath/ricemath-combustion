@@ -149,18 +149,7 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<FiniteAreaRocket<T>, Error> {
     validate(system, molar_mass, input, options)?;
-    for (name, len) in [
-        ("n_injector", n_injector.len()),
-        ("n_combustor", n_combustor.len()),
-        ("n_exit", n_exit.len()),
-    ] {
-        if len != system.species() {
-            return Err(invalid(name, "must have one value for each species"));
-        }
-    }
-    if work.len() < crate::equilibrium_work_len(system.elements(), system.species()) {
-        return Err(invalid("work", "shorter than equilibrium_work_len"));
-    }
+    validate_buffers(system, n_injector, n_combustor, n_exit, work)?;
     let inj = crate::equilibrium_hp(
         system,
         input.h_r,
@@ -229,7 +218,7 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
                 injector,
                 combustor,
                 p_inf_ratio: pinf,
-                rocket: nozzle(flow, throat, exit),
+                rocket: nozzle(&flow, throat, exit),
             });
         }
         pinf = pinf * (input.pinj_ratio / predicted);
@@ -238,6 +227,28 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
     Err(Error::NoConvergence {
         iterations: options.max_iter,
     })
+}
+
+fn validate_buffers<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    ni: &[T],
+    nc: &[T],
+    ne: &[T],
+    work: &[T],
+) -> Result<(), Error> {
+    for (name, len) in [
+        ("n_injector", ni.len()),
+        ("n_combustor", nc.len()),
+        ("n_exit", ne.len()),
+    ] {
+        if len != system.species() {
+            return Err(invalid(name, "must have one value for each species"));
+        }
+    }
+    if work.len() < crate::equilibrium_work_len(system.elements(), system.species()) {
+        return Err(invalid("work", "shorter than equilibrium_work_len"));
+    }
+    Ok(())
 }
 
 fn validate<T: Float, S: Thermo<T>>(
@@ -319,7 +330,7 @@ fn characteristic<T: Float, S>(f: &Flow<'_, '_, T, S>, t: CombustorState<T>) -> 
     f.pinf * t.n_total * T::from_f64(GAS_CONSTANT) * t.t / (t.p_ratio * f.mass * t.velocity)
 }
 fn nozzle<T: Float, S>(
-    f: Flow<'_, '_, T, S>,
+    f: &Flow<'_, '_, T, S>,
     t: CombustorState<T>,
     e: CombustorState<T>,
 ) -> Rocket<T> {
