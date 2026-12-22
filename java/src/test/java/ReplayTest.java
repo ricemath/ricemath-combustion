@@ -79,7 +79,6 @@ public final class ReplayTest {
     }
 
     private static double call(String fn, Map<String, String> in, String index, Map<String, Species> all) {
-        Combustion c = null;
         switch (fn) {
             case "area_ratio_from_mach":
                 return Combustion.areaRatioFromMach(d(in, "gamma"), d(in, "mach"));
