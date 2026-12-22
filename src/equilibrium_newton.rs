@@ -70,7 +70,7 @@ pub fn equilibrium_newton_work_len(elements: usize, species: usize) -> usize {
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
-/// let (mut n, mut work) = ([1.0], [0.0; 12]);
+/// let (mut n, mut work) = ([1.0], [0.0; 14]);
 /// let r = equilibrium_newton_tp(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert_eq!((n[0], r.n_total), (1.0, 1.0));
 /// ```
@@ -108,7 +108,7 @@ pub fn equilibrium_newton_tp<T: Float, S: Thermo<T>>(
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
 /// let h = mixture_h_r(&sp, &[1.0], 1800.0).unwrap();
-/// let (mut n, mut work) = ([1.0], [0.0; 12]);
+/// let (mut n, mut work) = ([1.0], [0.0; 14]);
 /// let r = equilibrium_newton_hp(&system, h, 1.0, 1200.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 1800.0).abs() < 1e-6);
 /// ```
@@ -153,7 +153,7 @@ pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// let system = System::new(&sp, &[2.0], &[2.0]).unwrap();
 /// let s = mixture_s_r(&sp, &[1.0], 1800.0, 1.0).unwrap();
-/// let (mut n, mut work) = ([1.0], [0.0; 12]);
+/// let (mut n, mut work) = ([1.0], [0.0; 14]);
 /// let r = equilibrium_newton_sp(&system, s, 1.0, 1200.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 1800.0).abs() < 1e-6);
 /// ```
