@@ -18,6 +18,18 @@ root = importlib.import_module("scipy.optimize").root
 class OracleReal(SupportsFloat, Protocol):
     """Arithmetic needed from a high-precision real without binding its dynamic class."""
 
+    def __abs__(self) -> Self:
+        """Return the absolute value."""
+        ...
+
+    def __gt__(self, other: float | Self) -> bool:
+        """Compare with a smaller real."""
+        ...
+
+    def __le__(self, other: float | Self) -> bool:
+        """Compare with a greater or equal real."""
+        ...
+
     def __add__(self, other: float | Self) -> Self:
         """Add another real."""
         ...
