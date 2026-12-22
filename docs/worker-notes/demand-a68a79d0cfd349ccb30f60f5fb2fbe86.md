@@ -11,3 +11,4 @@ Final generator regression passed: original and protocol annotations produce byt
 The complete gate passed existing Rust workspace tests, documentation tests, validation-report checks, and host SIMD tests; platform and language checks continue. The independent generator regression confirms both tables remain byte-identical.
 Gate progress: no_std and platform checks passed; Ada build, format, and proof passed, with the gate reporting gnatcheck skipped. Remaining language checks are running.
 C header/build/smoke checks and WebAssembly replay passed (2196 rows, equal bits). Gate continues through Python and other bindings; it also reports AUnit skipped in this environment.
+Python ctypes tests passed (2355 passed, 11 skipped), pyo3 tests passed, and built-wheel replay passed. Full gate continues with Perl and remaining bindings.
