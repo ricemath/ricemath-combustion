@@ -12,3 +12,4 @@ The no_std test suite, SIMD checks, warning-free documentation build and microco
 Go lint, race-detector tests and benchmark checks passed; Go cross-builds and the remaining binding checks are still running. No implementation changes are pending.
 C header/symbol checks and smoke tests passed, and WebAssembly replay matched 2196 fixture rows bit for bit. Ada's available checks passed (gnatcheck and AUnit were skipped by the existing gate); R and later bindings are running.
 Python ctypes tests passed (2355 passed, 11 skipped); pyo3 builds and later binding checks are continuing. The existing Python lint step printed findings in unchanged files but continued under the declared gate; no unrelated files were altered.
+Pyo3 unit/replay tests and the wheel install/replay passed. Perl and the remaining integrations are running; all new tests remain fast and the original numerical modules are unchanged.
