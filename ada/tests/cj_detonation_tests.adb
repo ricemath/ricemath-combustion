@@ -24,15 +24,11 @@ procedure Cj_Detonation_Tests is
          Hi := 0.0;
       end Bounds;
       function H
-        (Sp    : D.Thermo_Array;
-         N     : D.Real_Array;
-         T     : Real;
-         Value : out Real) return Status;
+        (Sp : D.Thermo_Array; N : D.Real_Array; T : Real; Value : out Real)
+         return Status;
       function H
-        (Sp    : D.Thermo_Array;
-         N     : D.Real_Array;
-         T     : Real;
-         Value : out Real) return Status
+        (Sp : D.Thermo_Array; N : D.Real_Array; T : Real; Value : out Real)
+         return Status
       is
          pragma Unreferenced (Sp, N, T);
       begin
@@ -120,8 +116,7 @@ procedure Cj_Detonation_Tests is
          Value := 0.0;
          return (Success, 0, 0, "", "");
       end H;
-      package FL is new
-        Ricemath_Combustion_Flame (Long_Float, D, Bounds, H);
+      package FL is new Ricemath_Combustion_Flame (Long_Float, D, Bounds, H);
       use type FL.CJ_Values;
       Nan : constant Long_Float := Number ("nan");
       V   : FL.CJ_Values;
@@ -135,8 +130,11 @@ procedure Cj_Detonation_Tests is
       S := FL.CJ_Detonation (1.4, 0.0, V);
       Assert
         (S.Kind = Success
-         and then V = (Mach => 1.0, P_Ratio => 1.0, Rho_Ratio => 1.0,
-                       T_Ratio => 1.0),
+         and then V
+                  = (Mach      => 1.0,
+                     P_Ratio   => 1.0,
+                     Rho_Ratio => 1.0,
+                     T_Ratio   => 1.0),
          "zero heat gives ones");
    end Bad_Inputs;
 begin
