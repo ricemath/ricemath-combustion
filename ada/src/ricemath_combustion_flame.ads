@@ -46,9 +46,10 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
       Rho_Ratio : Real;
       T_Ratio   : Real;
    end record;
-   --  One gamma on both sides. Gamma: finite, above 1. Q_RT = q/(R T1): finite,
-   --  at least 0, no unit. Q_RT = 0 gives all ones. Errors, in order: gamma,
-   --  q_rt (Invalid_Input); No_Solution for a result that is not finite.
+   --  One gamma on both sides. Gamma: finite, above 1. Q_RT = q/(R T1):
+   --  finite, at least 0, no unit. Q_RT = 0 gives all ones. Errors, in
+   --  order: gamma, q_rt (Invalid_Input); No_Solution for a result that is
+   --  not finite.
    function CJ_Detonation
      (Gamma, Q_RT : Real; Value : out CJ_Values) return Status;
 end Ricemath_Combustion_Flame;

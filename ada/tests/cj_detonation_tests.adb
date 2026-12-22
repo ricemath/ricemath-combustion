@@ -122,6 +122,7 @@ procedure Cj_Detonation_Tests is
       end H;
       package FL is new
         Ricemath_Combustion_Flame (Long_Float, D, Bounds, H);
+      use type FL.CJ_Values;
       Nan : constant Long_Float := Number ("nan");
       V   : FL.CJ_Values;
       S   : Status := FL.CJ_Detonation (Nan, Nan, V);

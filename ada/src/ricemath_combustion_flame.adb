@@ -185,7 +185,7 @@ package body Ricemath_Combustion_Flame is
       One : constant Real := 1.0;
       Two : constant Real := 2.0;
    begin
-      Value := [others => 0.0];
+      Value := (others => 0.0);
       if not (F.Is_Finite (Gamma) and then Gamma > One) then
          return R.Invalid ("gamma", "must be finite and > 1");
       end if;
