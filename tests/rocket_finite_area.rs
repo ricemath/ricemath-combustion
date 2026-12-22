@@ -167,6 +167,34 @@ fn values<T: Float>(
     actual
 }
 
+fn state_balances<T: Float>(
+    sp: &[Nasa7<T>],
+    r: ricemath_combustion::rocket_finite_area::FiniteAreaRocket<T>,
+    args: FiniteAreaInput<T>,
+    compositions: [&[T]; 3],
+    rtol: f64,
+) {
+    let [ni, nc, ne] = compositions;
+    // Given an equilibrium FAC, when states are replayed, then conserve energy and entropy.
+    let h0 = ricemath_combustion::mixture_h_r(&sp, ni, r.injector.t)
+        .unwrap()
+        .to_f64();
+    let hc = ricemath_combustion::mixture_h_r(&sp, nc, r.combustor.t)
+        .unwrap()
+        .to_f64();
+    let kinetic =
+        r.combustor.velocity.to_f64().powi(2) * 0.028 / (2.0 * ricemath_combustion::GAS_CONSTANT);
+    assert!((hc + kinetic - h0).abs() < rtol * h0.abs());
+    let sc = ricemath_combustion::mixture_s_r(&sp, nc, r.combustor.t, r.combustor.p_ratio)
+        .unwrap()
+        .to_f64();
+    let se =
+        ricemath_combustion::mixture_s_r(&sp, ne, r.rocket.t_exit, args.pinj_ratio / args.pinj_pe)
+            .unwrap()
+            .to_f64();
+    assert!((sc - se).abs() < rtol * sc.abs());
+}
+
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
     let mut independent = 0;
@@ -206,8 +234,8 @@ fn replay<T: Float>(text: &str) {
             vec![T::ZERO; sp.len()],
         );
         let mut work = vec![T::ZERO; ricemath_combustion::equilibrium_work_len(1, sp.len())];
-        let r =
-            rocket_finite_area(&system, &mass, args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
+        let r = rocket_finite_area(&system, &mass, args, &mut ni, &mut nc, &mut ne, &mut work)
+            .unwrap_or_else(|e| panic!("mode {mode}, input {args:?}: {e:?}"));
         let actual = values(r, &ni, &nc, &ne);
         let oracle: Vec<f64> = cols[6].split(',').map(|s| s.parse().unwrap()).collect();
         let rtol: f64 = cols[8].parse().unwrap();
@@ -225,28 +253,7 @@ fn replay<T: Float>(text: &str) {
             }
             independent += 1;
         }
-        // Given an equilibrium FAC, when states are replayed, then conserve energy and entropy.
-        let h0 = ricemath_combustion::mixture_h_r(&sp, &ni, r.injector.t)
-            .unwrap()
-            .to_f64();
-        let hc = ricemath_combustion::mixture_h_r(&sp, &nc, r.combustor.t)
-            .unwrap()
-            .to_f64();
-        let kinetic = r.combustor.velocity.to_f64().powi(2) * 0.028
-            / (2.0 * ricemath_combustion::GAS_CONSTANT);
-        assert!((hc + kinetic - h0).abs() < rtol * h0.abs());
-        let sc = ricemath_combustion::mixture_s_r(&sp, &nc, r.combustor.t, r.combustor.p_ratio)
-            .unwrap()
-            .to_f64();
-        let se = ricemath_combustion::mixture_s_r(
-            &sp,
-            &ne,
-            r.rocket.t_exit,
-            args.pinj_ratio / args.pinj_pe,
-        )
-        .unwrap()
-        .to_f64();
-        assert!((sc - se).abs() < rtol * sc.abs());
+        state_balances(&sp, r, args, [&ni, &nc, &ne], rtol);
         rows += 1;
     }
     assert_eq!(rows, 20);
