@@ -512,3 +512,42 @@ test("Given missing Central secrets, when the publish preflight runs, then it fa
   assert.match(result.stderr, /Maven Central secrets are not set/);
   assert.match(result.stderr, /maven-central/);
 });
+
+test("Given a Central lookup, when publication checks the version, then only 404 permits upload", () => {
+  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
+  const block = text.split("      - name: Skip a version already on Maven Central\n")[1].split("      - name:")[0];
+  const script = block.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n");
+  const python = script.split("python3 - <<'PY'\n")[1].split("\nPY")[0];
+  sandbox((root) => {
+    mkdirSync(join(root, "java"));
+    const pom = readFileSync(new URL("../../java/pom.xml", import.meta.url), "utf8");
+    writeFileSync(join(root, "java/pom.xml"), pom);
+    const version = pom.match(/<version>([^<]+)<\/version>/)[1];
+    for (const status of [200, 404, 500]) {
+      const mock = `import urllib.request, urllib.error
+class Response:
+    status = 200
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+def lookup(url, timeout):
+    assert timeout == 30
+    if ${status} != 200:
+        raise urllib.error.HTTPError(url, ${status}, 'test response', {}, None)
+    return Response()
+urllib.request.urlopen = lookup
+`;
+      const output = join(root, `output-${status}`);
+      const result = spawnSync("python3", ["-I", "-c", mock + python], {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 1000,
+        env: { PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_REF_NAME: `v${version}` },
+      });
+      assert.equal(result.status, status === 500 ? 1 : 0, result.stderr);
+      if (status !== 500) {
+        assert.equal(readFileSync(output, "utf8"), `exists=${status === 200}\n`);
+      }
+      if (status === 200) assert.match(result.stdout, /version already exists on Maven Central/);
+    }
+  });
+});
