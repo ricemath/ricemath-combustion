@@ -50,7 +50,7 @@ fn balances<T: Float>() {
         for v in ni.into_iter().chain(nc).chain(ne) {
             assert!((v.to_f64() - 1.0).abs() < 64.0 * eps);
         }
-        if area == 10000.0 {
+        if area > 9999.0 {
             let infinite = ricemath_combustion::rocket_shifting(
                 &sys,
                 &mass,
@@ -137,6 +137,36 @@ fn invalid_arguments_and_options() {
     }
 }
 
+fn values<T: Float>(
+    r: ricemath_combustion::rocket_finite_area::FiniteAreaRocket<T>,
+    ni: &[T],
+    nc: &[T],
+    ne: &[T],
+) -> Vec<T> {
+    let mut actual = vec![
+        r.injector.t,
+        r.injector.p_ratio,
+        r.injector.velocity,
+        r.injector.n_total,
+        r.combustor.t,
+        r.combustor.p_ratio,
+        r.combustor.velocity,
+        r.combustor.n_total,
+        r.p_inf_ratio,
+        r.rocket.t_chamber,
+        r.rocket.t_throat,
+        r.rocket.pt_pc,
+        r.rocket.t_exit,
+        r.rocket.velocity_exit,
+        r.rocket.area_ratio,
+        r.rocket.cstar,
+        r.rocket.cf,
+        r.rocket.isp_vacuum,
+    ];
+    actual.extend([ni.get(1), nc.get(1), ne.get(1)].map(|v| v.copied().unwrap_or(T::ZERO)));
+    actual
+}
+
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
     let mut independent = 0;
@@ -178,27 +208,7 @@ fn replay<T: Float>(text: &str) {
         let mut work = vec![T::ZERO; ricemath_combustion::equilibrium_work_len(1, sp.len())];
         let r =
             rocket_finite_area(&system, &mass, args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
-        let mut actual = vec![
-            r.injector.t,
-            r.injector.p_ratio,
-            r.injector.velocity,
-            r.injector.n_total,
-            r.combustor.t,
-            r.combustor.p_ratio,
-            r.combustor.velocity,
-            r.combustor.n_total,
-            r.p_inf_ratio,
-            r.rocket.t_chamber,
-            r.rocket.t_throat,
-            r.rocket.pt_pc,
-            r.rocket.t_exit,
-            r.rocket.velocity_exit,
-            r.rocket.area_ratio,
-            r.rocket.cstar,
-            r.rocket.cf,
-            r.rocket.isp_vacuum,
-        ];
-        actual.extend([ni.get(1), nc.get(1), ne.get(1)].map(|v| v.copied().unwrap_or(T::ZERO)));
+        let actual = values(r, &ni, &nc, &ne);
         let oracle: Vec<f64> = cols[6].split(',').map(|s| s.parse().unwrap()).collect();
         let rtol: f64 = cols[8].parse().unwrap();
         assert_eq!(actual.len(), oracle.len());

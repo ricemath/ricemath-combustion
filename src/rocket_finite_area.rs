@@ -295,6 +295,16 @@ impl<T: Float, S: Thermo<T>> Flow<'_, '_, T, S> {
                 "the exit pressure must be below the throat",
             ));
         }
+        if q == T::ONE {
+            let r =
+                crate::equilibrium_tp(self.system, self.tinf, self.pinf, self.options, n, work)?;
+            return Ok(CombustorState {
+                t: self.tinf,
+                p_ratio: self.pinf,
+                velocity: T::ZERO,
+                n_total: r.n_total,
+            });
+        }
         let r = crate::equilibrium_sp(
             self.system,
             self.entropy,
@@ -310,7 +320,7 @@ impl<T: Float, S: Thermo<T>> Flow<'_, '_, T, S> {
                 reason: "negative or nonfinite kinetic energy",
             });
         }
-        let velocity = if q == T::ONE || dh < T::ZERO {
+        let velocity = if dh < T::ZERO {
             T::ZERO
         } else {
             (T::TWO * T::from_f64(GAS_CONSTANT) * dh / self.mass).sqrt()
