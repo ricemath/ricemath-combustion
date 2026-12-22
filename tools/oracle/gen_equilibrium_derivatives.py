@@ -11,6 +11,11 @@ import importlib
 import pathlib
 import platform
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from formulas import Problem
+    from mpmath.ctx_mp_python import mpf as MpFloat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 gen = importlib.import_module("gen_fixtures")
@@ -20,7 +25,7 @@ POINTS = [(2500.0, 1.0), (3000.0, 10.0), (1500.0, 0.1)]
 STEP = mpf("1e-8")
 
 
-def state(prob: fm.Problem, species: list, tt: mpf, pp: mpf) -> tuple[mpf, mpf, mpf]:
+def state(prob: Problem, species: list, tt: MpFloat, pp: MpFloat) -> tuple[MpFloat, MpFloat, MpFloat]:
     """Return enthalpy, entropy and total moles at an equilibrium state."""
     n = fm.eq_tp(prob, tt, pp)[0]
     return fm.mix_h(species, n, tt), fm.mix_s(species, n, tt, pp), mp.fsum(n)
