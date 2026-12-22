@@ -77,4 +77,3 @@ function value = constant_cp(kind, t)
     values = [3.5, 3.5, 3.5 * log(t), 3.5 - 3.5 * log(t)];
     value = values(kind + 1);
 end
-
