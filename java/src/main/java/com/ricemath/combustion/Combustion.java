@@ -2488,4 +2488,204 @@ public final class Combustion {
             return out.get(ValueLayout.JAVA_FLOAT, 0);
         }
     }
+    /** Closed-end reflection; Mach is relative to region 2, ratios are region 3 over region 2.
+     * @param mach the mach value
+     * @param pRatio the pRatio value
+     * @param rhoRatio the rhoRatio value
+     * @param tRatio the tRatio value
+     */
+    public record ReflectedShock(double mach, double pRatio, double rhoRatio, double tRatio) { }
+
+    /** Station temperature in K, static/reference pressure, velocity in m/s and total moles.
+     * @param t the t value
+     * @param pRatio the pRatio value
+     * @param velocity the velocity value
+     * @param nTotal the nTotal value
+     */
+    public record CombustorState(double t, double pRatio, double velocity, double nTotal) { }
+
+    /** Injector and combustor states, fictitious stagnation/reference pressure, and nozzle performance.
+     * @param injector the injector value
+     * @param combustor the combustor value
+     * @param pInfRatio the pInfRatio value
+     * @param rocket the rocket value
+     */
+    public record FiniteAreaRocket(CombustorState injector, CombustorState combustor, double pInfRatio, Rocket rocket) { }
+
+    /** Closed-end reflection for finite gamma above one and incident Mach at least one.
+     * @param gamma specific-heat ratio
+     * @param mach incident Mach number
+     * @return reflected Mach and pressure, density, temperature jumps
+     * @throws CombustionException for invalid gamma or Mach
+     */
+    public static ReflectedShock reflectedShock(double gamma, double mach) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment out = arena.allocate(32, 8);
+            int status = Library.call("rm_combustion_reflected_shock", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS, ValueLayout.ADDRESS), gamma, mach, out, detail);
+            check(status, detail, new Callbacks());
+            return new ReflectedShock(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8), out.get(ValueLayout.JAVA_DOUBLE, 16), out.get(ValueLayout.JAVA_DOUBLE, 24));
+        }
+    }
+    private static CombustorState readStation(MemorySegment s, long offset) {
+        return new CombustorState(s.get(ValueLayout.JAVA_DOUBLE, offset), s.get(ValueLayout.JAVA_DOUBLE, offset + 8), s.get(ValueLayout.JAVA_DOUBLE, offset + 16), s.get(ValueLayout.JAVA_DOUBLE, offset + 24));
+    }
+    /** Equilibrium finite-area combustor and nozzle.
+     * @param system species and element totals
+     * @param molarMass masses in kg/mol
+     * @param hR enthalpy divided by R in mol K
+     * @param pinjRatio injector/reference pressure, positive
+     * @param pinjPe injector/exit pressure, above one
+     * @param acAt combustor/throat area, at least one
+     * @param nInjector output composition, one slot per species
+     * @param nCombustor output composition, one slot per species
+     * @param nExit output composition, one slot per species
+     * @return station states and nozzle performance
+     * @throws CombustionException for invalid inputs, species ranges or failed equilibrium
+     */
+    public static FiniteAreaRocket rocketFiniteArea(SpeciesSystem system, double[] molarMass, double hR, double pinjRatio, double pinjPe, double acAt, double[] nInjector, double[] nCombustor, double[] nExit) {
+        return finiteAreaCall(system, molarMass, hR, pinjRatio, pinjPe, acAt, null, nInjector, nCombustor, nExit);
+    }
+    /** Equilibrium finite-area combustor and nozzle.
+     * @param system species and element totals
+     * @param molarMass masses in kg/mol
+     * @param hR enthalpy divided by R in mol K
+     * @param pinjRatio injector/reference pressure, positive
+     * @param pinjPe injector/exit pressure, above one
+     * @param acAt combustor/throat area, at least one
+     * @param options equilibrium tolerance and iteration limit
+     * @param nInjector output composition, one slot per species
+     * @param nCombustor output composition, one slot per species
+     * @param nExit output composition, one slot per species
+     * @return station states and nozzle performance
+     * @throws CombustionException for invalid inputs, species ranges or failed equilibrium
+     */
+    public static FiniteAreaRocket rocketFiniteAreaWithOptions(SpeciesSystem system, double[] molarMass, double hR, double pinjRatio, double pinjPe, double acAt, Options options, double[] nInjector, double[] nCombustor, double[] nExit) {
+        java.util.Objects.requireNonNull(options);
+        return finiteAreaCall(system, molarMass, hR, pinjRatio, pinjPe, acAt, options, nInjector, nCombustor, nExit);
+    }
+    private static FiniteAreaRocket finiteAreaCall(SpeciesSystem system, double[] molarMass, double hR, double pinjRatio, double pinjPe, double acAt, Options options, double[] nInjector, double[] nCombustor, double[] nExit) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment sys = systemSeg(arena, system, cb);
+            MemorySegment mass = seg(arena, molarMass);
+            MemorySegment ni = seg(arena, nInjector), nc = seg(arena, nCombustor), ne = seg(arena, nExit);
+            long workLen = equilibriumWorkLen(system.b().length, system.thermo().length);
+            MemorySegment work = arena.allocate(workLen * 8);
+            MemorySegment out = arena.allocate(144, 8);
+            java.util.List<MemoryLayout> layouts = new java.util.ArrayList<>(java.util.List.of(SYSTEM, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
+            java.util.List<Object> values = new java.util.ArrayList<>(java.util.List.of(sys, mass, (long) molarMass.length, hR, pinjRatio, pinjPe, acAt));
+            if (options != null) {
+                layouts.add(OPTIONS); values.add(optionsSeg(arena, options));
+            }
+            layouts.addAll(java.util.List.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+            values.addAll(java.util.List.of(ni, (long) nInjector.length, nc, (long) nCombustor.length, ne, (long) nExit.length, work, workLen, out, detail));
+            String name = "rm_combustion_rocket_finite_area" + (options == null ? "" : "_with_options") + "";
+            int status = Library.call(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(MemoryLayout[]::new)), values.toArray());
+            check(status, detail, cb);
+            copyBack(ni, nInjector); copyBack(nc, nCombustor); copyBack(ne, nExit);
+            return new FiniteAreaRocket(readStation(out, 0), readStation(out, 32), out.get(ValueLayout.JAVA_DOUBLE, 64), readRocket(out.asSlice(72)));
+        }
+    }
+    /** Closed-end reflection; Mach is relative to region 2, ratios are region 3 over region 2.
+     * @param mach the mach value
+     * @param pRatio the pRatio value
+     * @param rhoRatio the rhoRatio value
+     * @param tRatio the tRatio value
+     */
+    public record ReflectedShockF32(float mach, float pRatio, float rhoRatio, float tRatio) { }
+
+    /** Station temperature in K, static/reference pressure, velocity in m/s and total moles.
+     * @param t the t value
+     * @param pRatio the pRatio value
+     * @param velocity the velocity value
+     * @param nTotal the nTotal value
+     */
+    public record CombustorStateF32(float t, float pRatio, float velocity, float nTotal) { }
+
+    /** Injector and combustor states, fictitious stagnation/reference pressure, and nozzle performance.
+     * @param injector the injector value
+     * @param combustor the combustor value
+     * @param pInfRatio the pInfRatio value
+     * @param rocket the rocket value
+     */
+    public record FiniteAreaRocketF32(CombustorStateF32 injector, CombustorStateF32 combustor, float pInfRatio, RocketF32 rocket) { }
+
+    /** Closed-end reflection for finite gamma above one and incident Mach at least one.
+     * @param gamma specific-heat ratio
+     * @param mach incident Mach number
+     * @return reflected Mach and pressure, density, temperature jumps
+     * @throws CombustionException for invalid gamma or Mach
+     */
+    public static ReflectedShockF32 reflectedShock(float gamma, float mach) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment out = arena.allocate(16, 4);
+            int status = Library.call("rm_combustion_reflected_shock_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS, ValueLayout.ADDRESS), gamma, mach, out, detail);
+            check(status, detail, new Callbacks());
+            return new ReflectedShockF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4), out.get(ValueLayout.JAVA_FLOAT, 8), out.get(ValueLayout.JAVA_FLOAT, 12));
+        }
+    }
+    private static CombustorStateF32 readStationF32(MemorySegment s, long offset) {
+        return new CombustorStateF32(s.get(ValueLayout.JAVA_FLOAT, offset), s.get(ValueLayout.JAVA_FLOAT, offset + 4), s.get(ValueLayout.JAVA_FLOAT, offset + 8), s.get(ValueLayout.JAVA_FLOAT, offset + 12));
+    }
+    /** Equilibrium finite-area combustor and nozzle.
+     * @param system species and element totals
+     * @param molarMass masses in kg/mol
+     * @param hR enthalpy divided by R in mol K
+     * @param pinjRatio injector/reference pressure, positive
+     * @param pinjPe injector/exit pressure, above one
+     * @param acAt combustor/throat area, at least one
+     * @param nInjector output composition, one slot per species
+     * @param nCombustor output composition, one slot per species
+     * @param nExit output composition, one slot per species
+     * @return station states and nozzle performance
+     * @throws CombustionException for invalid inputs, species ranges or failed equilibrium
+     */
+    public static FiniteAreaRocketF32 rocketFiniteArea(SpeciesSystemF32 system, float[] molarMass, float hR, float pinjRatio, float pinjPe, float acAt, float[] nInjector, float[] nCombustor, float[] nExit) {
+        return finiteAreaCall(system, molarMass, hR, pinjRatio, pinjPe, acAt, null, nInjector, nCombustor, nExit);
+    }
+    /** Equilibrium finite-area combustor and nozzle.
+     * @param system species and element totals
+     * @param molarMass masses in kg/mol
+     * @param hR enthalpy divided by R in mol K
+     * @param pinjRatio injector/reference pressure, positive
+     * @param pinjPe injector/exit pressure, above one
+     * @param acAt combustor/throat area, at least one
+     * @param options equilibrium tolerance and iteration limit
+     * @param nInjector output composition, one slot per species
+     * @param nCombustor output composition, one slot per species
+     * @param nExit output composition, one slot per species
+     * @return station states and nozzle performance
+     * @throws CombustionException for invalid inputs, species ranges or failed equilibrium
+     */
+    public static FiniteAreaRocketF32 rocketFiniteAreaWithOptions(SpeciesSystemF32 system, float[] molarMass, float hR, float pinjRatio, float pinjPe, float acAt, OptionsF32 options, float[] nInjector, float[] nCombustor, float[] nExit) {
+        java.util.Objects.requireNonNull(options);
+        return finiteAreaCall(system, molarMass, hR, pinjRatio, pinjPe, acAt, options, nInjector, nCombustor, nExit);
+    }
+    private static FiniteAreaRocketF32 finiteAreaCall(SpeciesSystemF32 system, float[] molarMass, float hR, float pinjRatio, float pinjPe, float acAt, OptionsF32 options, float[] nInjector, float[] nCombustor, float[] nExit) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment sys = systemSeg(arena, system, cb);
+            MemorySegment mass = seg(arena, molarMass);
+            MemorySegment ni = seg(arena, nInjector), nc = seg(arena, nCombustor), ne = seg(arena, nExit);
+            long workLen = equilibriumWorkLenF32(system.b().length, system.thermo().length);
+            MemorySegment work = arena.allocate(workLen * 4);
+            MemorySegment out = arena.allocate(72, 4);
+            java.util.List<MemoryLayout> layouts = new java.util.ArrayList<>(java.util.List.of(SYSTEM_F32, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
+            java.util.List<Object> values = new java.util.ArrayList<>(java.util.List.of(sys, mass, (long) molarMass.length, hR, pinjRatio, pinjPe, acAt));
+            if (options != null) {
+                layouts.add(OPTIONS_F32); values.add(optionsSeg(arena, options));
+            }
+            layouts.addAll(java.util.List.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+            values.addAll(java.util.List.of(ni, (long) nInjector.length, nc, (long) nCombustor.length, ne, (long) nExit.length, work, workLen, out, detail));
+            String name = "rm_combustion_rocket_finite_area" + (options == null ? "" : "_with_options") + "_f32";
+            int status = Library.call(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(MemoryLayout[]::new)), values.toArray());
+            check(status, detail, cb);
+            copyBack(ni, nInjector); copyBack(nc, nCombustor); copyBack(ne, nExit);
+            return new FiniteAreaRocketF32(readStationF32(out, 0), readStationF32(out, 16), out.get(ValueLayout.JAVA_FLOAT, 32), readRocketF32(out.asSlice(36)));
+        }
+    }
 }
