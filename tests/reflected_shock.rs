@@ -58,3 +58,40 @@ fn conservation_and_limits_f32() {
     properties::<f32>();
     invalid::<f32>();
 }
+
+fn replay<T: Float>(text: &str) {
+    let mut rows = 0;
+    let mut independent = 0;
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 7);
+        let g = T::from_f64(c[1].parse().unwrap());
+        let m = T::from_f64(c[2].parse().unwrap());
+        let actual = reflected_shock(g, m).unwrap();
+        let columns = c[3].split(',').zip(c[4].split(','))
+            .zip(c[5].split(',')).zip(c[6].split(','));
+        for (y, (((o, scale), s), x)) in actual.iter().zip(columns) {
+            let oracle = o.parse::<f64>().unwrap();
+            let bound = 32.0 * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+            assert!((y.to_f64() - oracle).abs() <= bound, "{line}: {y:?}, bound {bound}");
+            assert!((s.parse::<f64>().unwrap() - oracle).abs() <= f64::EPSILON * oracle);
+            if x != "-" {
+                assert!((x.parse::<f64>().unwrap() - oracle).abs() <= 1e-9 * oracle);
+                independent += 1;
+            }
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 48);
+    assert!(independent >= 180);
+}
+
+#[test]
+fn independent_references_f64() {
+    replay::<f64>(include_str!("data/reflected_shock.tsv"));
+}
+
+#[test]
+fn independent_references_f32() {
+    replay::<f32>(include_str!("data/reflected_shock_f32.tsv"));
+}
