@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- Rust: combined Newton equilibrium with the temperature in the system (`equilibrium_newton_tp`, `_hp`, `_sp`) and equilibrium `cp`, gamma_s and sound speed (`equilibrium_derivatives`, `equilibrium_sound_speed`).
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
