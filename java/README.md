@@ -591,6 +591,7 @@ Each method is a `public static` method of `com.ricemath.combustion.Combustion`.
 **It fails when:** an input is not valid, the lists differ in length, or the result is not finite.
 
 ### falloffRateLindemann
+
 **In plain words:** Tells you the rate constant of a reaction whose speed depends on the pressure, by the Lindemann form.
 
 **Java:** `double Combustion.falloffRateLindemann(double k0, double kinf, double m)`
@@ -602,6 +603,7 @@ Each method is a `public static` method of `com.ricemath.combustion.Combustion`.
 **It fails when:** an input is not valid.
 
 ### falloffRateTroe
+
 **In plain words:** Tells you the rate constant of a pressure-dependent reaction, by the Troe form.
 
 **Java:** `double Combustion.falloffRateTroe(double k0, double kinf, double m, double t, double a, double t3, double t1)` and the same with a last argument `double t2` for the fourth Troe term.
@@ -613,6 +615,7 @@ Each method is a `public static` method of `com.ricemath.combustion.Combustion`.
 **It fails when:** an input is not valid.
 
 ### falloffRateSri
+
 **In plain words:** Tells you the rate constant of a pressure-dependent reaction, by the SRI form.
 
 **Java:** `double Combustion.falloffRateSri(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e)`
