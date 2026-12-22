@@ -1,0 +1,30 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: equilibrium_newton
+module: equilibrium_newton
+status: implemented
+row: COMBUST-COMBINED-NEWTON-RS
+items: [equilibrium_newton_work_len, equilibrium_newton_tp, equilibrium_newton_hp, equilibrium_newton_sp]
+signatures: |
+  pub fn equilibrium_newton_work_len(elements: usize, species: usize) -> usize
+  pub fn equilibrium_newton_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+  pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, h_r: T, p_ratio: T, t_start: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+  pub fn equilibrium_newton_sp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, s_r: T, p_ratio: T, t_start: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+summary: "gas-phase equilibrium by one Newton system in the element potentials, d ln N and d ln T, for assigned (t, p), (h, p) or (s, p)"
+fixture: ../data/equilibrium_newton.tsv equilibrium_newton_tp equilibrium_newton_hp equilibrium_newton_sp
+formula: "linearised conditions mu_j = sum_i a_ij pi_i with d ln n_j = -mu_j + sum_i a_ij pi_i + d ln N + h_j d ln T; rows: element balances, mole sum, and H/R or S/R (the frozen cp on the diagonal of the state row)"
+range_note: "t or t_start in the common range; p_ratio > 0; h_r and s_r finite; Options::validate; n of the species length; work of equilibrium_newton_work_len; Singular; NoConvergence at max_iter"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, section 2.4 (iteration equations with d ln T)"
+    locator: "section 2.4"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath 40 digits: element-potential solution; root search for h and s (tools/oracle/gen_equilibrium_newton.py); bound 1e-9 |o| + 1e-12 n"
+    test: tests/equilibrium_newton.rs
+  - route: X
+    what: "agreement with equilibrium_tp and equilibrium_hp of the crate (independent algorithm)"
+    test: tests/equilibrium_newton.rs
+  - route: P
+    what: "one invalid input for each argument with a limit"
+    test: tests/equilibrium_newton.rs
+types: [f32, f64]
