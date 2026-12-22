@@ -12,3 +12,4 @@ The complete gate passed existing Rust workspace tests, documentation tests, val
 Gate progress: no_std and platform checks passed; Ada build, format, and proof passed, with the gate reporting gnatcheck skipped. Remaining language checks are running.
 C header/build/smoke checks and WebAssembly replay passed (2196 rows, equal bits). Gate continues through Python and other bindings; it also reports AUnit skipped in this environment.
 Python ctypes tests passed (2355 passed, 11 skipped), pyo3 tests passed, and built-wheel replay passed. Full gate continues with Perl and remaining bindings.
+Perl repository tests passed (1380 tests), standalone distribution passed, and Fortran replay passed (439 rows). MATLAB source lint passed; gateway and remaining language checks continue.
