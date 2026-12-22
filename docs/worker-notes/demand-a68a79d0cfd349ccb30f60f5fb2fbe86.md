@@ -9,3 +9,4 @@ Gate progressed through Ada and into Python binding tests. Its Python lint phase
 Python ctypes binding suite passed (2355 passed, 11 skipped); pyo3 checks are progressing. The focused repair remains complete and Vulture clean; waiting for the remaining gate checks.
 Pyo3 tests and wheel installation/replay passed; Perl lint passed and its test suite is running. No further implementation edits are needed.
 Perl checkout and standalone distribution tests passed, as did Fortran replay. MATLAB generated-header and lint checks passed; gate is running Octave tests next.
+Gate continued through Octave and Excel; all 41 Excel custom-function tests passed. XLL cross compilation and static checks are now running; awaiting final gate result.
