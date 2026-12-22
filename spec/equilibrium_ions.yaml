@@ -1,0 +1,28 @@
+# Public fixed-temperature phase/charge equilibrium API.
+name: equilibrium_ions
+module: equilibrium_ions
+status: implemented
+row: COMBUST-CONDENSED-IONS-RS
+items: [equilibrium_ions_work_len, equilibrium_ions_tp]
+signatures: |
+  pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize
+  pub fn equilibrium_ions_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, charges: &[T], electron: usize, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+summary: "ideal gas ions, caller-supplied electron, signed charge row"
+fixture: ../data/equilibrium_ions.tsv equilibrium_ions_tp
+formula: "reduced Gibbs Newton equations in gas log amounts and total gas moles; extra signed constraint sum charge_j n_j = 0"
+range_note: "common t range in K; p_ratio > 0; options validated; n in mol; correct work length; integer signed charges, atomless electron of charge -1, at least one cation; no dense plasma or finite condensed volume; Singular for dependent constraints; NoConvergence on exhaustion"
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311 part 1"
+    locator: "section 2.3 and section 3.7, equation (3.12)"
+    read: direct
+validation:
+  - route: O
+    what: "60-digit mpmath closed-form synthetic references, tools/oracle/gen_equilibrium_ions.py"
+    test: tests/equilibrium_ions.rs
+  - route: X
+    what: "independent mpmath findroot verification in generator (S substitutes for external package); no crate code called"
+    test: tests/equilibrium_ions.rs
+  - route: P
+    what: "relative charge neutrality, atom balance, input errors, f32/f64"
+    test: tests/equilibrium_ions.rs
+types: [f32, f64]

@@ -1,0 +1,5 @@
+# generator: tools/oracle/gen_equilibrium_condensed.py 1.0; date 2026-12-22
+# Python 3.14.4; mpmath 1.3.0; precision 60 digits
+# numpy/scipy not used; tolerance column times (bx+by); O closed form, S findroot
+function	nx	ny	nz	nxy	nxy2	tol
+equilibrium_condensed_tp	0.00682998718236386876553465264773744780907344158	0.00682998718236386876553465264773744780907344158	1.0	0.993170012817636131234465347352262552190926558	0.0	0.0000000001
