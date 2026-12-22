@@ -6,23 +6,63 @@ import argparse
 import importlib
 import pathlib
 import platform
+from typing import Protocol, Self, SupportsFloat
 
 import numpy as np
-from mpmath import mpf
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 root = importlib.import_module("scipy.optimize").root
 
 
-def incident(g: mpf, m: mpf) -> mpf:
+class OracleReal(SupportsFloat, Protocol):
+    """Arithmetic needed from a high-precision real without binding its dynamic class."""
+
+    def __add__(self, other: float | Self) -> Self:
+        """Add another real."""
+        ...
+
+    def __radd__(self, other: float | Self) -> Self:
+        """Add to another real."""
+        ...
+
+    def __sub__(self, other: float | Self) -> Self:
+        """Subtract another real."""
+        ...
+
+    def __rsub__(self, other: float | Self) -> Self:
+        """Subtract from another real."""
+        ...
+
+    def __mul__(self, other: float | Self) -> Self:
+        """Multiply by another real."""
+        ...
+
+    def __rmul__(self, other: float | Self) -> Self:
+        """Multiply another real."""
+        ...
+
+    def __truediv__(self, other: float | Self) -> Self:
+        """Divide by another real."""
+        ...
+
+    def __rtruediv__(self, other: float | Self) -> Self:
+        """Divide another real by this value."""
+        ...
+
+    def __pow__(self, exponent: int) -> Self:
+        """Raise to an integer power."""
+        ...
+
+
+def incident(g: OracleReal, m: OracleReal) -> OracleReal:
     """Return u2/a2 from incident mass, momentum and ideal-gas jumps."""
     density = (g + 1) * m**2 / ((g - 1) * m**2 + 2)
     pressure = (2 * g * m**2 - g + 1) / (g + 1)
     return m * (1 - 1 / density) / mp.sqrt(pressure / density)
 
 
-def closed(g: mpf, m: mpf) -> tuple[mpf, ...]:
+def closed(g: OracleReal, m: OracleReal) -> tuple[OracleReal, ...]:
     """Route O: eliminate the reflection speed analytically at 80 digits."""
     a = (g + 1) * incident(g, m) / 2
     mr = (a + mp.sqrt(a**2 + 4)) / 2
@@ -31,7 +71,7 @@ def closed(g: mpf, m: mpf) -> tuple[mpf, ...]:
     return mr, pressure, density, pressure / density
 
 
-def solved(g: mpf, m: mpf) -> tuple[mpf, ...]:
+def solved(g: OracleReal, m: OracleReal) -> tuple[OracleReal, ...]:
     """Route S: solve energy after eliminating pressure and density by conservation."""
     v = incident(g, m)
     # With a2=1, mass gives rho=(v+s)/s and momentum gives p=1+g*v*(v+s).
@@ -44,7 +84,7 @@ def solved(g: mpf, m: mpf) -> tuple[mpf, ...]:
     return mr, pressure, density, pressure / density
 
 
-def independent(g: float, v: float, seed: tuple[mpf, ...]) -> list[float]:
+def independent(g: float, v: float, seed: tuple[OracleReal, ...]) -> list[float]:
     """Route X: scipy solve of mass, momentum and energy in the front frame."""
     mr, pressure, density, _ = map(float, seed)
     speed = mr / density
