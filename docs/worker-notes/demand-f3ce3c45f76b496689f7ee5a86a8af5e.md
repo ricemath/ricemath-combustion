@@ -1,0 +1,1 @@
+Plan: generate java/ FFM binding from header with a one-off script, replay tests/fixtures/cases.tsv rows (non-thermo funcs + thermo via Java NASA7), coverage test, gate step, README, page-line updates. Turn budget 30.
