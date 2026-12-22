@@ -13,11 +13,11 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 ///
 /// # Usage
 /// Counts are dimensionless; use sizes that fit the `usize` expression in
-/// [`crate::equilibrium_condensed_work_len`]. No errors are returned.
+/// [`crate::equilibrium_condensed::equilibrium_condensed_work_len`]. No errors are returned.
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::equilibrium_ions_work_len;
+/// use ricemath_combustion::equilibrium_ions::equilibrium_ions_work_len;
 /// assert_eq!(equilibrium_ions_work_len(1, 3), 54);
 /// ```
 ///
@@ -25,7 +25,7 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 /// [`equilibrium_ions_tp()`] uses this caller-owned workspace.
 #[must_use]
 pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize {
-    crate::equilibrium_condensed_work_len(elements, species)
+    crate::equilibrium_condensed::equilibrium_condensed_work_len(elements, species)
 }
 
 /// Equilibrium of ideal-gas ions at `t` in K and positive reference-pressure ratio.
@@ -49,8 +49,8 @@ pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize {
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::{Nasa7, Options, System, equilibrium_ions_tp,
-///     equilibrium_ions_work_len};
+/// use ricemath_combustion::{Nasa7, Options, System};
+/// use ricemath_combustion::equilibrium_ions::{equilibrium_ions_tp, equilibrium_ions_work_len};
 /// let c = [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap(); 3];
 /// let sys = System::new(&sp, &[1.0, 1.0, 0.0], &[1.0]).unwrap();

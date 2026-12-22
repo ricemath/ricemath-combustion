@@ -19,7 +19,7 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::equilibrium_condensed_work_len;
+/// use ricemath_combustion::equilibrium_condensed::equilibrium_condensed_work_len;
 /// assert_eq!(equilibrium_condensed_work_len(2, 3), 68);
 /// ```
 ///
@@ -53,7 +53,8 @@ pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize 
 ///
 /// # Examples
 /// ```
-/// use ricemath_combustion::{Nasa7, System, Options, equilibrium_condensed_tp,
+/// use ricemath_combustion::{Nasa7, System, Options};
+/// use ricemath_combustion::equilibrium_condensed::{equilibrium_condensed_tp,
 ///     equilibrium_condensed_work_len};
 /// let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap(); 2];
@@ -66,7 +67,7 @@ pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize 
 /// ```
 ///
 /// # See also
-/// [`crate::equilibrium_ions_tp`] includes a charge conservation row.
+/// [`crate::equilibrium_ions::equilibrium_ions_tp`] includes a charge conservation row.
 pub fn equilibrium_condensed_tp<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     gas_species: usize,
