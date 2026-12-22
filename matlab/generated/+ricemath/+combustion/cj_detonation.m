@@ -4,7 +4,7 @@ function [result, err] = cj_detonation(gamma, q_rt)
 % Inputs: real arrays; singleton dimensions broadcast; single selects f32.
 % gamma: dimensionless (double).
 % q_rt: dimensionless (double).
-% Output: numeric array.
+% Output: mach, p_ratio, rho_ratio, t_ratio.
 % Errors: ricemath:combustion:<C kind name>; [result, err] returns err instead.
 % Copyright (c) 2026 Kevin J. Rice
 if nargout > 1

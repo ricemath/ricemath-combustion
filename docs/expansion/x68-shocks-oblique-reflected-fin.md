@@ -94,6 +94,8 @@ The ctypes registry includes the new exports and nested result records.
 The MATLAB and R header generators now recognize the new result types.
 
 The remaining language work is not complete: direct PyO3 wrappers, Perl,
-MATLAB/Octave validation and user documentation, R validation and user documentation,
+MATLAB/Octave validation and user documentation, R user documentation,
 Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in.
 These languages are capable of supporting the functions; none is excluded.
+
+R now has generated nested records and reference replay for both precisions.

@@ -65,6 +65,8 @@ test_that("reflected shock and FAC agree with expansion references in both preci
     read <- function(name) read.delim(file.path(root, "tests/data", paste0(name, suffix, ".tsv")), comment.char = "#", check.names = FALSE)
     numbers <- function(text) as.numeric(strsplit(text, ",", fixed = TRUE)[[1]])
     rows <- read("reflected_shock")
+    # R's decimal parser overflows on the exact finite endpoint in these generated rows.
+    rows$mach[is.infinite(rows$mach)] <- .Machine$double.xmax
     for (i in seq_len(nrow(rows))) {
       r <- reflected_shock(rows$gamma[i], rows$mach[i], single = single)
       actual <- unlist(r, use.names = FALSE)

@@ -172,9 +172,9 @@ def slice_binding(
 def generate() -> tuple[dict[str, str], list[str]]:
     """Return generated paths and contents, and skipped slice/buffer/callback names."""
     header = (ROOT / "capi/include/ricemath_combustion.h").read_text()
-    structs = dict(re.findall(r"typedef struct \{ ([^{}]+) \} (\w+);", header))
+    structs = re.findall(r"typedef struct \{ ([^{}]+) \} (\w+);", header)
     nested = {}
-    for body, name in structs.items():
+    for body, name in structs:
         fields = []
         for typ, field in re.findall(r"(\w+) (\w+);", body):
             fields.extend(

@@ -467,16 +467,22 @@ static mxArray *slice_preheat_temperature_hp(const mxArray **inputs, bool narrow
 }
 static int32_t call_cj_detonation(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
     if (narrow) {
-        RmCombustionDetonation result;
+        RmCombustionDetonation_f32 result;
         int32_t code = rm_combustion_cj_detonation_f32((float)(a[0]), (float)(a[1]), &result, detail);
         if (code != 0) { return code; }
-        v[0] = (double)result;
+        v[0] = (double)result.mach;
+        v[1] = (double)result.p_ratio;
+        v[2] = (double)result.rho_ratio;
+        v[3] = (double)result.t_ratio;
         return code;
     } else {
         RmCombustionDetonation result;
         int32_t code = rm_combustion_cj_detonation(a[0], a[1], &result, detail);
         if (code != 0) { return code; }
-        v[0] = result;
+        v[0] = result.mach;
+        v[1] = result.p_ratio;
+        v[2] = result.rho_ratio;
+        v[3] = result.t_ratio;
         return code;
     }
 }
@@ -1321,7 +1327,7 @@ static const Binding bindings[] = {
     {"explosion_pressure_ratio", 4, 0, {NULL}, NULL, slice_explosion_pressure_ratio},
     {"flame_temperature_hp_loss", 5, 0, {NULL}, NULL, slice_flame_temperature_hp_loss},
     {"preheat_temperature_hp", 4, 0, {NULL}, NULL, slice_preheat_temperature_hp},
-    {"cj_detonation", 2, 1, {NULL}, call_cj_detonation, NULL},
+    {"cj_detonation", 2, 4, {"mach", "p_ratio", "rho_ratio", "t_ratio"}, call_cj_detonation, NULL},
     {"element_totals", 3, 0, {NULL}, NULL, slice_element_totals},
     {"stoichiometric_ratio", 3, 0, {NULL}, NULL, slice_stoichiometric_ratio},
     {"equivalence_ratio", 4, 0, {NULL}, NULL, slice_equivalence_ratio},
