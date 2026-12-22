@@ -42,7 +42,9 @@ def load_rows() -> list[Row]:
     for line in TABLE.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith(("#", "name")):
             continue
-        name, k0, kinf, third, temperature, params, reference, route_x = line.split("\t")
+        name, k0, kinf, third, temperature, params, reference, route_x = line.split(
+            "\t"
+        )
         numbers = [float(k0), float(kinf), float(third), float(temperature)]
         found.append((name, numbers, params, float(reference), float(route_x)))
     return found
@@ -81,9 +83,15 @@ def test_each_built_function_is_callable() -> None:
     assert len(ROWS) == 10
 
 
-@pytest.mark.parametrize(("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)])
-@pytest.mark.parametrize("row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)])
-def test_rows_agree_with_the_rust_reference(suffix: str, tolerance: float, row: Row) -> None:
+@pytest.mark.parametrize(
+    ("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)]
+)
+@pytest.mark.parametrize(
+    "row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)]
+)
+def test_rows_agree_with_the_rust_reference(
+    suffix: str, tolerance: float, row: Row
+) -> None:
     """Given a falloff row, when that form runs, then it meets the Rust test tolerance."""
     name, numbers, params, reference, route_x = row
     value = getattr(api, name + suffix)(*arguments(name, numbers, params))
@@ -108,10 +116,22 @@ def test_bad_input_names_the_field() -> None:
     cases = (
         ("falloff_rate_lindemann", (-1.0, 1.0, 1.0), "k0"),
         ("falloff_rate_lindemann", (1.0, 1.0, -1.0), "m"),
-        ("falloff_rate_troe", (1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2), "has_t2"),
+        (
+            "falloff_rate_troe",
+            (1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2),
+            "has_t2",
+        ),
         ("falloff_rate_troe", (1.0, 1.0, 1.0, -1.0, 0.6, 100.0, 2000.0, 0.0, 0), "t"),
-        ("falloff_rate_troe", (1.0, 1.0, 1.0, 900.0, 9.0, 1.0e4, 1.0, 0.0, 0), "f_cent"),
-        ("falloff_rate_sri", (1.0, 1.0, 1.0, 1000.0, 0.5, 200.0, 1000.0, 0.0, 0.0), "d"),
+        (
+            "falloff_rate_troe",
+            (1.0, 1.0, 1.0, 900.0, 9.0, 1.0e4, 1.0, 0.0, 0),
+            "f_cent",
+        ),
+        (
+            "falloff_rate_sri",
+            (1.0, 1.0, 1.0, 1000.0, 0.5, 200.0, 1000.0, 0.0, 0.0),
+            "d",
+        ),
         ("falloff_rate_sri", (1.0, 1.0, 1.0, 900.0, -9.0, 0.0, 1.0, 1.0, 0.0), "base"),
     )
     for name, args, field in cases:
@@ -119,3 +139,108 @@ def test_bad_input_names_the_field() -> None:
             with pytest.raises(_errors.ERRORS[1]) as caught:
                 getattr(api, name + suffix)(*args)
             assert caught.value.name == field
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_reflected_shock_and_fac_references(suffix: str) -> None:
+    """Given expansion references, when ctypes runs, then all fields meet Rust bounds."""
+    import ctypes as ct
+    import math
+
+    from pyrmathcombustion import _functions, _native
+
+    types = _native.TYPES[suffix]
+    eps = 2**-23 if suffix else 2**-52
+    shock = _functions.FUNCTIONS["reflected_shock" + suffix]
+    for line in (
+        (ROOT / "tests/data" / f"reflected_shock{suffix}.tsv").read_text().splitlines()
+    ):
+        if line.startswith(("#", "function")):
+            continue
+        c = line.split("\t")
+        result = shock(float(c[1]), float(c[2]))
+        for field, reference, scale in zip(
+            ("mach", "p_ratio", "rho_ratio", "t_ratio"),
+            c[3].split(","),
+            c[4].split(","),
+            strict=True,
+        ):
+            assert abs(getattr(result, field) - float(reference)) <= 32 * eps * float(
+                scale
+            )
+    with pytest.raises(_errors.InvalidInput):
+        shock(1.4, 0)
+
+    def thermo(a: list[float]) -> object:
+        rounded = [types["s"](v).value for v in a]
+
+        def evaluate(_ctx: object, kind: int, t: float) -> float:
+            a0, a1, _, _, _, a5, a6 = rounded
+            cp = a0 + a1 * t
+            h = a0 + a1 * t / 2 + a5 / t
+            sr = a0 * math.log(t) + a1 * t + a6
+            return (cp, h, sr, h - sr)[kind]
+
+        return types["t"]._type_(None, 100, 6000, types["f"](evaluate))
+
+    for line in (
+        (ROOT / "tests/data" / f"rocket_finite_area{suffix}.tsv")
+        .read_text()
+        .splitlines()
+    ):
+        if line.startswith(("#", "function")):
+            continue
+        c = line.split("\t")
+        coef = (
+            [[3.5, 0, 0, 0, 0, 0, 0]]
+            if c[1] == "0"
+            else [[3.5, 0.0001, 0, 0, 0, 0, 0], [4, 0.0002, 0, 0, 0, 1000, -3]]
+        )
+        sp = [thermo(a) for a in coef]
+        descriptors = (types["t"]._type_ * len(sp))(*sp)
+        formula, total = (types["s"] * len(sp))(*([1] * len(sp))), (types["s"] * 1)(1)
+        system = types["y"](descriptors, len(sp), formula, len(sp), total, 1)
+        args = [
+            system,
+            [0.028] * len(sp),
+            float(c[3]),
+            float(c[4]),
+            float(c[5]),
+            float(c[2]),
+        ]
+        expected = [float(x) for x in c[6].split(",")]
+        previous = None
+        for explicit in (False, True):
+            ni, nc, ne, work = (
+                [0.0] * len(sp),
+                [0.0] * len(sp),
+                [0.0] * len(sp),
+                [0.0] * (6 + 2 * len(sp)),
+            )
+            options = [types["o"](math.sqrt(eps), 200)] if explicit else []
+            name = "rocket_finite_area" + ("_with_options" if explicit else "") + suffix
+            result = _functions.FUNCTIONS[name](*args, *options, ni, nc, ne, work)
+            values = [
+                getattr(station, field)
+                for station in (result.injector, result.combustor)
+                for field in ("t", "p_ratio", "velocity", "n_total")
+            ]
+            values += [result.p_inf_ratio]
+            values += [
+                getattr(result.rocket, field) for field, _ in types["r"]._fields_
+            ]
+            values += [n[1] if len(n) > 1 else 0 for n in (ni, nc, ne)]
+            assert len(values) == len(expected)
+            assert all(
+                abs(v - o) <= float(c[8]) * max(1, abs(o))
+                for v, o in zip(values, expected, strict=True)
+            )
+            if previous is not None:
+                assert previous == values
+            previous = values
+            bad = args.copy()
+            bad[-1] = 0
+            with pytest.raises(_errors.InvalidInput):
+                _functions.FUNCTIONS[name](*bad, *options, ni, nc, ne, work)
+            assert isinstance(result.injector.t, float)
+            assert ct.sizeof(types["a"]) == 18 * ct.sizeof(types["s"])
