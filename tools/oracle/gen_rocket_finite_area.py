@@ -72,11 +72,31 @@ def reference(mode: int, area: float, h0: float, pi: float, ratio: float) -> tup
     qc, uc, bc = state(tc)
     pinf = pi / (qc * (1 + uc * uc / (gas * tc)))
     te = bisect(lambda t: state(t)[0] - pi / (ratio * pinf), ti / 10, tt)
-    qe, ue, be = state(te)
+    _qe, ue, be = state(te)
     cs = gas * tt / (qt * ut)
-    values = [ti, pi, 0, 1, tc, pinf * qc, uc, 1, pinf,
-              ti, tt, qt, te, ue, flux(tt) / flux(te), cs, ue / cs,
-              ue + gas * te / ue, bi, bc, be]
+    values = [
+        ti,
+        pi,
+        0,
+        1,
+        tc,
+        pinf * qc,
+        uc,
+        1,
+        pinf,
+        ti,
+        tt,
+        qt,
+        te,
+        ue,
+        flux(tt) / flux(te),
+        cs,
+        ue / cs,
+        ue + gas * te / ue,
+        bi,
+        bc,
+        be,
+    ]
     return values, (float(ti), float(tt), float(tc), float(te))
 
 
@@ -88,9 +108,9 @@ class FloatMath:
     exp = staticmethod(np.exp)
 
 
-def independent(mode: int, area: float, h0: float, pi: float, ratio: float,
-                seed: tuple) -> list[float]:
+def independent(mode: int, inputs: list[float], seed: tuple) -> list[float]:
     """Route X: solve sonic and chamber balances together in float64."""
+    area, h0, pi, ratio = inputs
     gas = float(GAS) / 0.028
     ti = opt.brentq(lambda t: properties(t, mode, FloatMath)[0] - h0, 100, 6000)
     _, si, bi = properties(ti, mode, FloatMath)
@@ -101,15 +121,18 @@ def independent(mode: int, area: float, h0: float, pi: float, ratio: float,
         hc, sc, _ = properties(tc, mode, FloatMath)
         he, se, _ = properties(te, mode, FloatMath)
         qt, qc, qe = np.exp(np.array([st, sc, se]) - si)
-        ut, uc, ue = np.sqrt(2 * gas * (h0 - np.array([ht, hc, he])))
+        ut, uc, _ue = np.sqrt(2 * gas * (h0 - np.array([ht, hc, he])))
         dt = tt * 1e-5
         hp, sp, _ = properties(tt + dt, mode, FloatMath)
         hm, sm, _ = properties(tt - dt, mode, FloatMath)
         # dh/dT and ds/dT include composition derivatives along equilibrium.
         sonic = (sp - sm) / (2 * dt) - (hp - hm) / (4 * dt * (h0 - ht)) - 1 / tt
-        return [sonic * tt, (qc * uc / tc) / (qt * ut / tt) - 1 / area,
-                pinf * qc * (1 + uc * uc / (gas * tc)) / pi - 1,
-                pinf * qe * ratio / pi - 1]
+        return [
+            sonic * tt,
+            (qc * uc / tc) / (qt * ut / tt) - 1 / area,
+            pinf * qc * (1 + uc * uc / (gas * tc)) / pi - 1,
+            pinf * qe * ratio / pi - 1,
+        ]
 
     _, tt0, tc0, te0 = seed
     # Ac/At=1 is a double area root; enforce the same sonic temperature there.
@@ -126,9 +149,29 @@ def independent(mode: int, area: float, h0: float, pi: float, ratio: float,
     qt, qc, qe = np.exp(np.array([st, sc, se]) - si)
     ut, uc, ue = np.sqrt(2 * gas * (h0 - np.array([ht, hc, he])))
     cs = gas * tt / (qt * ut)
-    return [ti, pi, 0, 1, tc, pinf * qc, uc, 1, pinf, ti, tt, qt, te, ue,
-            (qt * ut / tt) / (qe * ue / te), cs, ue / cs, ue + gas * te / ue,
-            bi, bc, be]
+    return [
+        ti,
+        pi,
+        0,
+        1,
+        tc,
+        pinf * qc,
+        uc,
+        1,
+        pinf,
+        ti,
+        tt,
+        qt,
+        te,
+        ue,
+        (qt * ut / tt) / (qe * ue / te),
+        cs,
+        ue / cs,
+        ue + gas * te / ue,
+        bi,
+        bc,
+        be,
+    ]
 
 
 def main() -> None:
@@ -139,26 +182,42 @@ def main() -> None:
     mp.mp.dps = 70
     digest = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
     for suffix, typ, bound in (("", float, "1e-6"), ("_f32", np.float32, "1e-2")):
-        lines = [f"# generator: tools/oracle/gen_rocket_finite_area.py 1.0; date {args.date}",
-                 f"# sha256 {digest}; Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {scipy.__version__}; precision 70 digits",
-                 "# bound per field: rtol * max(1, abs(o)); X checked to 1e-7 relative",
-                 "function\tmode\tarea\th_r\tpinj\tpinj_pe\to\tx\trtol"]
+        lines = [
+            f"# generator: tools/oracle/gen_rocket_finite_area.py 1.0; date {args.date}",
+            (
+                f"# sha256 {digest}; Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 70 digits"
+            ),
+            "# bound per field: rtol * max(1, abs(o)); X checked to 1e-7 relative",
+            "function\tmode\tarea\th_r\tpinj\tpinj_pe\to\tx\trtol",
+        ]
         for mode in (0, 1):
             for area in (1, 1.01, 2, 5, 100):
                 for h in (7000, 10500):
                     inputs = [mp.mpf(float(typ(v))) for v in (area, h, 10, 20)]
                     oracle, seed = reference(mode, *inputs)
-                    x = independent(mode, *map(float, inputs), seed)
-                    if x and any(abs(float(o) - v) > 1e-7 * max(1, abs(float(o)))
-                                 for o, v in zip(oracle, x, strict=True)):
+                    x = independent(mode, list(map(float, inputs)), seed)
+                    if x and any(
+                        abs(float(o) - v) > 1e-7 * max(1, abs(float(o)))
+                        for o, v in zip(oracle, x, strict=True)
+                    ):
                         msg = "independent routes disagree"
                         raise ArithmeticError(msg)
-                    lines.append("\t".join(["rocket_finite_area", str(mode),
-                        *map(str, inputs), ",".join(map(str, oracle)),
-                        ",".join(map(str, x)) if x else "-", bound]))
+                    lines.append(
+                        "\t".join(
+                            [
+                                "rocket_finite_area",
+                                str(mode),
+                                *map(str, inputs),
+                                ",".join(map(str, oracle)),
+                                ",".join(map(str, x)) if x else "-",
+                                bound,
+                            ]
+                        )
+                    )
         (ROOT / "tests" / "data" / f"rocket_finite_area{suffix}.tsv").write_text(
-            "\n".join(lines) + "\n", encoding="utf-8")
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":

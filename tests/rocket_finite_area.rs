@@ -136,3 +136,66 @@ fn invalid_arguments_and_options() {
         );
     }
 }
+
+fn replay<T: Float>(text: &str) {
+    let mut rows = 0;
+    let mut independent = 0;
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let cols: Vec<_> = line.split('\t').collect();
+        let mode: usize = cols[1].parse().unwrap();
+        let mut sp = species::<T>().to_vec();
+        if mode == 1 {
+            let a = [3.5, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
+            let b = [4.0, 0.0002, 0.0, 0.0, 0.0, 1000.0, -3.0].map(T::from_f64);
+            sp = [a, b].map(|c| Nasa7::new(T::from_f64(100.0), T::from_f64(1000.0),
+                T::from_f64(6000.0), c, c).unwrap()).to_vec();
+        }
+        let formula = vec![T::ONE; sp.len()];
+        let totals = [T::ONE];
+        let system = System::new(&sp, &formula, &totals).unwrap();
+        let mass = vec![T::from_f64(0.028); sp.len()];
+        let args = FiniteAreaInput {
+            ac_at: T::from_f64(cols[2].parse().unwrap()),
+            h_r: T::from_f64(cols[3].parse().unwrap()),
+            pinj_ratio: T::from_f64(cols[4].parse().unwrap()),
+            pinj_pe: T::from_f64(cols[5].parse().unwrap()),
+        };
+        let (mut ni, mut nc, mut ne) = (vec![T::ZERO; sp.len()], vec![T::ZERO; sp.len()], vec![T::ZERO; sp.len()]);
+        let mut work = vec![T::ZERO; ricemath_combustion::equilibrium_work_len(1, sp.len())];
+        let r = rocket_finite_area(&system, &mass, args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
+        let mut actual = vec![r.injector.t, r.injector.p_ratio, r.injector.velocity, r.injector.n_total,
+            r.combustor.t, r.combustor.p_ratio, r.combustor.velocity, r.combustor.n_total,
+            r.p_inf_ratio, r.rocket.t_chamber, r.rocket.t_throat, r.rocket.pt_pc,
+            r.rocket.t_exit, r.rocket.velocity_exit, r.rocket.area_ratio, r.rocket.cstar,
+            r.rocket.cf, r.rocket.isp_vacuum];
+        actual.extend([ni.get(1), nc.get(1), ne.get(1)].map(|v| v.copied().unwrap_or(T::ZERO)));
+        let oracle: Vec<f64> = cols[6].split(',').map(|s| s.parse().unwrap()).collect();
+        let rtol: f64 = cols[8].parse().unwrap();
+        assert_eq!(actual.len(), oracle.len());
+        for (i, (&value, &o)) in actual.iter().zip(&oracle).enumerate() {
+            assert!((value.to_f64() - o).abs() <= rtol * o.abs().max(1.0),
+                "mode {mode}, area {:?}, index {i}: {value:?} vs {o}", args.ac_at);
+        }
+        if cols[7] != "-" {
+            for (x, &o) in cols[7].split(',').zip(&oracle) {
+                assert!((x.parse::<f64>().unwrap() - o).abs() <= 1e-7 * o.abs().max(1.0));
+            }
+            independent += 1;
+        }
+        // Given an equilibrium FAC, when states are replayed, then conserve energy and entropy.
+        let h0 = ricemath_combustion::mixture_h_r(&sp, &ni, r.injector.t).unwrap().to_f64();
+        let hc = ricemath_combustion::mixture_h_r(&sp, &nc, r.combustor.t).unwrap().to_f64();
+        let kinetic = r.combustor.velocity.to_f64().powi(2) * 0.028 / (2.0 * ricemath_combustion::GAS_CONSTANT);
+        assert!((hc + kinetic - h0).abs() < rtol * h0.abs());
+        let sc = ricemath_combustion::mixture_s_r(&sp, &nc, r.combustor.t, r.combustor.p_ratio).unwrap().to_f64();
+        let se = ricemath_combustion::mixture_s_r(&sp, &ne, r.rocket.t_exit, args.pinj_ratio / args.pinj_pe).unwrap().to_f64();
+        assert!((sc - se).abs() < rtol * sc.abs());
+        rows += 1;
+    }
+    assert_eq!(rows, 20);
+    assert_eq!(independent, 16);
+}
+#[test]
+fn independent_balances_f64() { replay::<f64>(include_str!("data/rocket_finite_area.tsv")); }
+#[test]
+fn independent_balances_f32() { replay::<f32>(include_str!("data/rocket_finite_area_f32.tsv")); }
