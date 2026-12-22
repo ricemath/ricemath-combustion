@@ -86,7 +86,6 @@ pub use nasa9::Nasa9;
 pub use reaction::{
     element_totals, equivalence_ratio, reaction_h_r, reaction_ln_kp, stoichiometric_ratio,
 };
-pub use reflected_shock::reflected_shock;
 pub use rocket_frozen::{frozen_gamma, frozen_sound_speed, rocket_frozen};
 pub use rocket_gamma::{
     area_ratio_from_mach, characteristic_velocity, exhaust_velocity, mach_from_area_ratio,

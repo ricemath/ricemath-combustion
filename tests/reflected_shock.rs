@@ -1,5 +1,6 @@
 //! Closed-end reflected-shock references and conservation checks.
-use ricemath_combustion::{Error, Float, reflected_shock};
+use ricemath_combustion::reflected_shock::reflected_shock;
+use ricemath_combustion::{Error, Float};
 
 fn properties<T: Float>() {
     let eps = T::EPSILON.to_f64();

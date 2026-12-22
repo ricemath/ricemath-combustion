@@ -444,7 +444,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 **It fails when:** `gamma` is not finite or is at most 1, then `mach` is not finite or is less than 1 (`Error::InvalidInput`).
 
-**Example (Rust):** `let state = ricemath_combustion::reflected_shock(1.4_f64, 2.0)?;`. The same call accepts `f32`. No options are needed.
+**Example (Rust):** `let state = ricemath_combustion::reflected_shock::reflected_shock(1.4_f64, 2.0)?;`. The same call accepts `f32`. No options are needed.
 
 **Method:** Mass, momentum and energy conservation with gas at rest behind the reflected shock. The derivation is in `src/reflected_shock.rs`. Oblique shocks belong to `ricemath-fluid-compressible`.
 

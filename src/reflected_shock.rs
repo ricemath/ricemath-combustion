@@ -51,7 +51,7 @@ use crate::{Error, Float};
 /// # Examples
 ///
 /// ```
-/// use ricemath_combustion::reflected_shock;
+/// use ricemath_combustion::reflected_shock::reflected_shock;
 /// let [mr, pressure, density, temperature] = reflected_shock(1.4_f64, 2.0)?;
 /// assert!(mr > 1.0 && pressure > 1.0 && density > 1.0 && temperature > 1.0);
 /// assert_eq!(reflected_shock(1.4_f32, 1.0)?, [1.0; 4]);

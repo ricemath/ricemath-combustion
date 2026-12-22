@@ -2,9 +2,10 @@
 
 ## Rust reflected normal shock (2026-12-22)
 
-Implemented in `src/reflected_shock.rs`, available through its public module and at the crate root:
+Implemented in `src/reflected_shock.rs`, available through its public module:
 
 ```rust
+// ricemath_combustion::reflected_shock
 pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error>
 ```
 
