@@ -32,7 +32,7 @@ Each package is generic in the floating point type `Real`. Use `Float` or `Long_
 
 Each function returns a `Status` and gives its result in an `out` parameter. A `Status` with the kind `Success` means that the call worked. Any other kind is an error. Units are the units of the Rust functions: K, mol, and R-scaled quantities (Cp/R, H/R in mol K, S/R in mol).
 
-Not in this language: frozen_gamma, frozen_sound_speed, rocket_frozen, rocket_shifting, cj_detonation.
+Not in this language: frozen_gamma, frozen_sound_speed, rocket_frozen, rocket_shifting.
 
 ## Functions
 
@@ -459,6 +459,36 @@ if Status.Kind /= Success then
    Put_Line (Error_Text (Status));
 end if;
 ```
+
+### CJ_Detonation
+
+**In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+**Where:** the generic package `Ricemath_Combustion_Flame`. The result type `CJ_Values` is in the same package.
+
+**Ada call:**
+
+```ada
+type CJ_Values is record
+   Mach      : Real;
+   P_Ratio   : Real;
+   Rho_Ratio : Real;
+   T_Ratio   : Real;
+end record;
+function CJ_Detonation
+  (Gamma, Q_RT : Real; Value : out CJ_Values) return Status;
+```
+
+**Units, limits and errors:** `Gamma` is above 1, no unit. `Q_RT` is the heat released divided by R times the start temperature, 0 or more, no unit. `Value` holds the Mach number of the wave and the ratios of pressure, density and temperature behind it, in the order of the Rust result. With `Q_RT` = 0 all four are 1. Errors, in order: `gamma`, then `q_rt` (kind `Invalid_Input`, with the argument name in `Name`). The kind `No_Solution` means that the result is not finite.
+
+**Example:**
+
+```ada
+Status := Flame.CJ_Detonation (1.4, 0.0, Detonation);
+Put_Line (Detonation.Mach'Image & Detonation.P_Ratio'Image);
+```
+
+Output: `Success` and four values of 1.0, as in the Rust example.
 
 ### Element_Totals
 

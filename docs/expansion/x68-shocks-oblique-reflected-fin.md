@@ -54,6 +54,6 @@ Go part (X68-GO): the document lists no oblique shock, reflected shock or finite
 
 Python part (X68-PY): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no ctypes or pyo3 binding was added for this part.
 
-Ada and Perl part (X68-ADAPL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no Ada port or Perl binding was added for this part.
+Ada and Perl part (X68-ADAPL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no Perl binding was added for this part. The Ada port of the built CJ detonation is now in `ada/src/ricemath_combustion_flame.ads` (`CJ_Detonation`, record `CJ_Values`), tested in `ada/tests/cj_detonation_tests.adb` and described in `docs/ada.md`.
 
 MATLAB/Octave and Excel part (X68-MLXL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no MATLAB, Octave, Office.js or XLL function was added for this part.

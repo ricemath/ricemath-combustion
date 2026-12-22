@@ -1,0 +1,5 @@
+COMBUST-CJ-DETONATION-ADA: add CJ_Detonation to the Ada flame package
+
+Record CJ_Values with four fields, errors gamma then q_rt, test against both tsv files, page, changelog and x68 note.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
