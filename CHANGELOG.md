@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: new function `CJ_Detonation` in `Ricemath_Combustion_Flame`. It gives the Chapman-Jouguet detonation state as the record `CJ_Values` for `Float` and `Long_Float`, with the checks and errors of the Rust function `cj_detonation`.
 - Rust: fixed-temperature condensed-phase selection and ideal-gas ions with caller-supplied electron data and charge balance.
 - Add Rust equilibrium finite-area combustor and nozzle performance with injector/end states and independent reference tests.
 

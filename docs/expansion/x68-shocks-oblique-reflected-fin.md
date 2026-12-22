@@ -83,3 +83,7 @@ Left out: frozen FAC flow (the report only permits equilibrium FAC), assigned
 mass-flow-per-area input (only the requested area-ratio input is implemented),
 and all language bindings (reserved for subsequent tasks). No requested Rust
 finite-area functionality remains deferred.
+
+## Ada CJ detonation
+
+The native Ada port of CJ detonation is in `ada/src/ricemath_combustion_flame.ads` and `.adb`. `CJ_Detonation` returns `CJ_Values` for `Float` and `Long_Float`; see `docs/ada.md`. Reflected-shock and finite-area combustor bindings remain separate tasks.
