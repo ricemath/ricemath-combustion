@@ -11,7 +11,9 @@ fixture: ../data/rocket_finite_area.tsv rocket_finite_area
 formula: |
   Injector HP equilibrium at h_r, pinj_ratio, zero velocity. Mass from injector moles and masses.
   Start pinf=pinj. HP equilibrium at h_r,pinf gives fictitious stagnation state h0,s0.
-  State(q): SP equilibrium at s0,pinf*q; u=sqrt(2 R (h0-h)/mass).
+  State(q): SP equilibrium at s0,pinf*q; u=sqrt(2 R (h0-h)/mass). At q=1 replay
+  the stagnation TP state with zero velocity. Negative energy differences within
+  256 eps (|h0|+|h|) are clamped to zero to cover independent HP/SP rounding.
   Throat maximizes q*u/(N*T) with existing max_flux. Subsonic chamber root on [qt,1]
   matches flux_t/ac_at; at ac_at=1 use throat. Recompute chamber velocity by continuity
   to avoid energy subtraction cancellation at large ac_at. pinj_pred=pc+pinf*uc/(ac_at*cstar).

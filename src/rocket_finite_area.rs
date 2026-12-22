@@ -184,6 +184,7 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
         let pt = max_flux(|q| Ok(flux(flow.state(q, n_exit, work)?)))?;
         let throat = flow.state(pt, n_exit, work)?;
         let target = flux(throat) / input.ac_at;
+        check_derived(target)?;
         let qc = if input.ac_at == T::ONE {
             pt
         } else {
@@ -218,7 +219,7 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
                 injector,
                 combustor,
                 p_inf_ratio: pinf,
-                rocket: nozzle(&flow, throat, exit),
+                rocket: nozzle(&flow, throat, exit)?,
             });
         }
         pinf = pinf * (input.pinj_ratio / predicted);
@@ -328,6 +329,11 @@ impl<T: Float, S: Thermo<T>> Flow<'_, '_, T, S> {
         } else {
             (T::TWO * T::from_f64(GAS_CONSTANT) * dh / self.mass).sqrt()
         };
+        if !velocity.is_finite() {
+            return Err(Error::NoSolution {
+                reason: "nonfinite flow velocity",
+            });
+        }
         Ok(CombustorState {
             t: r.t,
             p_ratio: self.pinf * q,
@@ -346,10 +352,10 @@ fn nozzle<T: Float, S>(
     f: &Flow<'_, '_, T, S>,
     t: CombustorState<T>,
     e: CombustorState<T>,
-) -> Rocket<T> {
+) -> Result<Rocket<T>, Error> {
     let cstar =
         f.pinf * t.n_total * T::from_f64(GAS_CONSTANT) * t.t / (t.p_ratio * f.mass * t.velocity);
-    Rocket::from_array([
+    let values = [
         f.tinf,
         t.t,
         t.p_ratio / f.pinf,
@@ -359,7 +365,11 @@ fn nozzle<T: Float, S>(
         cstar,
         e.velocity / cstar,
         e.velocity + e.n_total * T::from_f64(GAS_CONSTANT) * e.t / (f.mass * e.velocity),
-    ])
+    ];
+    for value in values {
+        check_derived(value)?;
+    }
+    Ok(Rocket::from_array(values))
 }
 fn check_derived<T: Float>(value: T) -> Result<(), Error> {
     if value.is_finite() && value > T::ZERO {
@@ -372,7 +382,7 @@ fn check_derived<T: Float>(value: T) -> Result<(), Error> {
 }
 fn check_mass<T: Float>(n: &[T], masses: &[T], expected: T) -> Result<(), Error> {
     let actual = n.iter().zip(masses).fold(T::ZERO, |a, (&n, &m)| a + n * m);
-    if (actual / expected - T::ONE).abs() > T::from_f64(64.0) * T::EPSILON.sqrt() {
+    if (actual / expected - T::ONE).abs() > T::from_f64(256.0) * T::EPSILON {
         return Err(Error::NoSolution {
             reason: "molar masses do not conserve reaction mass",
         });
