@@ -34,7 +34,52 @@ Already present: `rocket_gamma::normal_shock(gamma, mach) -> Result<[T; 5], Erro
 | Item | Status and reason |
 |---|---|
 | Oblique shock | Covered by `ricemath-fluid-compressible`; outside this Rust task. |
-| Finite-area combustor | Still deferred: PLAN.md adjustment 4 uses an infinite-area chamber; the finite-area model needs an owner decision. |
+| Finite-area combustor | Implemented in Rust below; bindings remain separate tasks. |
 | Reflected-shock bindings in C, wasm/TypeScript, Go, Python, Ada, Perl, MATLAB/Octave and Excel | Left to subsequent language tasks; this task changes only the Rust API and its references and documentation. Use the signature and result order above. |
 
 All Rust reflected-shock functionality requested by REFLECTED-SHOCK-RS is implemented.
+
+## Rust finite-area combustor (2026-12-22)
+
+`rocket_finite_area` is a public module. NASA RP-1311 Part I sections 6.1, 6.2 and
+6.4 were read directly; equations and provenance are recorded in the spec and
+PROVENANCE.md. No upstream code, fitted starting estimates or species data is used.
+
+```rust
+pub fn rocket_finite_area<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>,
+    n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T],
+) -> Result<FiniteAreaRocket<T>, Error>
+pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>,
+    options: &Options<T>, n_injector: &mut [T], n_combustor: &mut [T],
+    n_exit: &mut [T], work: &mut [T],
+) -> Result<FiniteAreaRocket<T>, Error>
+```
+
+Inputs: `FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at }`, where `h_r` is in
+mol K, `pinj_ratio > 0` is injector/reference pressure, `pinj_pe > 1` is
+injector/exit pressure, and `ac_at >= 1` is chamber/throat area. All are finite.
+Masses are positive kg/mol, one per species, and must conserve reaction mass.
+Each output composition has one slot per species, in system element normalization;
+work length is `equilibrium_work_len(elements, species)`.
+
+`FiniteAreaRocket { injector, combustor, p_inf_ratio, rocket }` contains two
+`CombustorState { t, p_ratio, velocity, n_total }` values (K, static/reference
+pressure, m/s, mol). Injector velocity is zero; the combustor end is subsonic,
+sonic at area one. The three caller slices preserve the full station compositions.
+`p_inf_ratio` is the fictitious stagnation/reference pressure. The embedded
+`Rocket` uses fictitious stagnation temperature and pressure in `t_chamber`,
+`pt_pc` and `cstar`, as in RP-1311 equation 6.11. Its remaining fields have the
+existing Rocket units and conventions: `cf` is momentum-only; `isp_vacuum` is m/s.
+The exit must be below the throat pressure. No allocation or new errors are needed.
+
+The independent generator writes separate f64/f32 tables from 70-digit mpmath
+balances and float64 SciPy simultaneous balances. Tests cover both precisions,
+chemical-equilibrium composition changes, momentum/energy/continuity, nozzle
+entropy, invalid inputs and the infinite-area limit. The old functions are unchanged.
+
+Left out: frozen FAC flow (the report only permits equilibrium FAC), assigned
+mass-flow-per-area input (only the requested area-ratio input is implemented),
+and all language bindings (reserved for subsequent tasks). No requested Rust
+finite-area functionality remains deferred.

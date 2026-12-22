@@ -1,0 +1,44 @@
+name: rocket_finite_area
+module: rocket_finite_area
+status: implemented
+row: FINITE-AREA-COMBUSTOR-RS
+items: [rocket_finite_area, rocket_finite_area_with_options]
+signatures: |
+  pub fn rocket_finite_area<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>, n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T]) -> Result<FiniteAreaRocket<T>, Error>
+  pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>, options: &Options<T>, n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T]) -> Result<FiniteAreaRocket<T>, Error>
+summary: "gas-phase equilibrium finite-area constant-section combustor and isentropic nozzle"
+fixture: ../data/rocket_finite_area.tsv rocket_finite_area
+formula: |
+  Injector HP equilibrium at h_r, pinj_ratio, zero velocity. Mass from injector moles and masses.
+  Start pinf=pinj. HP equilibrium at h_r,pinf gives fictitious stagnation state h0,s0.
+  State(q): SP equilibrium at s0,pinf*q; u=sqrt(2 R (h0-h)/mass).
+  Throat maximizes q*u/(N*T) with existing max_flux. Subsonic chamber root on [qt,1]
+  matches flux_t/ac_at; at ac_at=1 use throat. Recompute chamber velocity by continuity
+  to avoid energy subtraction cancellation at large ac_at. pinj_pred=pc+pinf*uc/(ac_at*cstar).
+  Stop at |pinj_pred/pinj-1|<=64 eps; otherwise pinf*=pinj/pinj_pred, at most max_iter steps.
+  Recompute exit at pinj_ratio/pinj_pe below throat; return three compositions.
+  cstar=pinf*N_t*R*T_t/(pt*mass*ut), Ae/At=flux_t/flux_e, cf=ue/cstar (momentum only),
+  isp_vacuum=ue+N_e*R*T_e/(mass*ue). All pressure references in Rocket are pinf.
+range_note: |
+  kg/mol masses, K temperatures, mol K h_r, m/s velocities and vacuum impulse.
+  Validation order: molar_mass length and positive finite entries; finite h_r; positive
+  finite pinj_ratio; finite pinj_pe>1; finite ac_at>=1; options; three composition lengths;
+  work length >= equilibrium_work_len. Each output holds system-normalized mole amounts.
+  Temperature-range and solver errors propagate. Inconsistent mass and nonfinite derived
+  states give NoSolution. Pressure iteration exhaustion gives NoConvergence.
+  Supersonic exit required. Equilibrium gas phase only; no species data, no allocation.
+citations:
+  - source: "Gordon and McBride (1994), NASA RP-1311 Part I, supplied PDF in docs/sources/"
+    locator: "sections 6.1, 6.2.1-6.2.8, 6.4; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath 70-digit chemical-equilibrium balances, temperature-parameterized sonic derivative and bisection; synthetic constant-cp gas and variable-cp isomers; generator digest and tolerances in tables"
+    test: tests/rocket_finite_area.rs
+  - route: X
+    what: "scipy float64 simultaneous sonic, area, momentum and exit-pressure residuals; 16 rows per type, ac_at=1 double root omitted; reference agreement <=1e-7 relative"
+    test: tests/rocket_finite_area.rs
+  - route: P
+    what: "both types: momentum, energy, continuity, nozzle entropy, element conservation, sonic area, large-area limit; invalid arguments/options/buffers; default and explicit options"
+    test: tests/rocket_finite_area.rs
+types: [f32, f64]

@@ -1,5 +1,8 @@
 # Release notes
 
+- Add Rust equilibrium finite-area combustor and nozzle performance with injector/end states and independent reference tests.
+
+
 ## Unreleased
 
 - Rust: `reflected_shock` gives the reflected Mach number and pressure, density and temperature ratios for a normal shock reflected from a closed end, for one gamma. No existing API or calculation changed.
