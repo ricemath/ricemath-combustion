@@ -60,8 +60,8 @@ function test_shocks_fac()
         assert(r.injector.velocity == 0);
         assert(r.combustor.p_ratio < r.injector.p_ratio);
         options = struct('tol', sqrt(double(eps(convert(1)))), 'max_iter', 200);
-        with_options = ricemath.combustion.rocket_finite_area_with_options( ...
-            args{:}, options, ns, ns, ns);
+        handle = @ricemath.combustion.rocket_finite_area_with_options;
+        with_options = handle(args{:}, options, ns, ns, ns);
         assert(isequal(r, with_options));
         args{6} = convert(0);
         [unused, err] = ricemath.combustion.rocket_finite_area(args{:}, ns, ns, ns);
