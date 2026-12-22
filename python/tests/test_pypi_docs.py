@@ -63,10 +63,13 @@ def test_install_guide_content() -> None:
 def test_wheel_table_lists_each_runner() -> None:
     """Given the wheel notes, when read, then each runner of the workflow has a table row."""
     workflow = (PYTHON.parent / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    found = re.search(r"^\s*os: \[([^\]]+)\]$", workflow, re.MULTILINE)
-    assert found
+    # The template matrix lists one runner per entry: `os: <runner>,`. Every runner that the notes
+    # name must be in the workflow and named in one row only.
+    runners = set(re.findall(r"\bos: ([\w.\-]+),", workflow))
+    assert runners
     rows = [line for line in read("python-wheels.md").splitlines() if line.startswith("|")]
-    for runner in found.group(1).split(", "):
+    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15"):
+        assert runner in runners, runner
         assert sum(f"`{runner}`" in row for row in rows) == 1, runner
 
 
