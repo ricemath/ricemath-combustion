@@ -3,3 +3,4 @@ I will derive reflected-shock equations and generate independent reference value
 I will write failing Rust tests first, then implement and document the public API.
 I will run focused tests and the configured gate while preserving existing results.
 The new test first failed because the API was absent; the derived implementation is now written. Conservation residual bounds must account for cancellation of reflected-front speed in highly compressed gas; independent references come next.
+Both precision tables and all four focused tests pass; the spec, public API docs, expansion signatures, provenance and release note are written. Spec checking passes; I am resolving lint findings and running the full gate next.

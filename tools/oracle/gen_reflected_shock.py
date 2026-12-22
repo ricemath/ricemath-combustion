@@ -86,7 +86,8 @@ def write_table(folder: pathlib.Path, typ: type, suffix: str, date: str) -> None
                f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}; "
                f"precision 80 decimal digits; type {typ.__name__}"),
               "# Bound: 32 eps scale; scale = |o| + |gamma do/dgamma| + |mach do/dmach|.",
-              "# O: analytic jumps; S: mpmath energy root; X: scipy conservation root, drop beyond 1e-9.",
+              ("# O: analytic jumps; S: mpmath energy root; "
+               "X: scipy conservation root, drop beyond 1e-9."),
               "function\tgamma\tmach\toracle\tscale\ts\tx"]
     (folder / f"reflected_shock{suffix}.tsv").write_text(
         "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
