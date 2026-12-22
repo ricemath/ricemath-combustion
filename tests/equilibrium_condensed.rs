@@ -20,12 +20,8 @@ fn check_reference<T: Float>(f: &[&str], p: f64, gc: f64, bx: f64, by: f64) {
     let cv = T::from_f64;
     let sp = [Constant(cv(0.0)), Constant(cv(0.0)), Constant(cv(gc))];
     let b = [cv(bx), cv(by)];
-    let sys = System::new(
-        &sp,
-        &[cv(1.0), cv(0.0), cv(1.0), cv(0.0), cv(1.0), cv(0.0)],
-        &b,
-    )
-    .unwrap();
+    let formula = [cv(1.0), cv(0.0), cv(1.0), cv(0.0), cv(1.0), cv(0.0)];
+    let sys = System::new(&sp, &formula, &b).unwrap();
     let mut w = vec![cv(0.0); equilibrium_condensed_work_len(2, 3)];
     // Both cold and deliberately excessive solid warm starts must select the same phases.
     for mut n in [[cv(0.0); 3], [cv(bx), cv(by), cv(10.0 * bx)]] {

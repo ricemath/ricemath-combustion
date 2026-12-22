@@ -18,7 +18,8 @@ fn check_reference<T: Float>(f: &[&str], p: f64, gi: f64, ge: f64, b: f64) {
     let cv = T::from_f64;
     let sp = [Constant(cv(0.0)), Constant(cv(gi)), Constant(cv(ge))];
     let totals = [cv(b)];
-    let sys = System::new(&sp, &[cv(1.0), cv(1.0), cv(0.0)], &totals).unwrap();
+    let formula = [cv(1.0), cv(1.0), cv(0.0)];
+    let sys = System::new(&sp, &formula, &totals).unwrap();
     let mut w = vec![cv(0.0); equilibrium_ions_work_len(1, 3)];
     let mut n = [cv(0.0); 3];
     equilibrium_ions_tp(

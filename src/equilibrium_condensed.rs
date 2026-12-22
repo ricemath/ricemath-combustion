@@ -270,6 +270,48 @@ pub(crate) fn solve<T: Float, S: Thermo<T>>(
         }
     }
     total = total.ln();
+    iterate(
+        &problem,
+        t,
+        options,
+        n,
+        Buffers {
+            matrix,
+            rhs,
+            logs,
+            steps,
+            active,
+        },
+        total,
+    )
+}
+
+struct Buffers<'a, T> {
+    matrix: &'a mut [T],
+    rhs: &'a mut [T],
+    logs: &'a mut [T],
+    steps: &'a mut [T],
+    active: &'a mut [T],
+}
+
+fn iterate<T: Float, S: Thermo<T>>(
+    problem: &Problem<'_, '_, T, S>,
+    t: T,
+    options: &Options<T>,
+    n: &mut [T],
+    buffers: Buffers<'_, T>,
+    mut total: T,
+) -> Result<Equilibrium<T>, Error> {
+    let gas = problem.gas;
+    let e = problem.constraints();
+    let m = e + 1 + n.len() - gas;
+    let Buffers {
+        matrix,
+        rhs,
+        logs,
+        steps,
+        active,
+    } = buffers;
     for it in 1..=options.max_iter {
         problem.assemble(n, logs, total, active, matrix, rhs);
         crate::solve_dense(m, matrix, rhs)?;
@@ -323,7 +365,7 @@ pub(crate) fn solve<T: Float, S: Thermo<T>>(
             continue;
         }
         if size <= options.tol && solid_size <= options.tol && problem.balanced(n, options.tol) {
-            if update_phases(&problem, n, active, rhs, options.tol) {
+            if update_phases(problem, n, active, rhs, options.tol) {
                 continue;
             }
             let gas_total = n.iter().take(gas).copied().fold(T::ZERO, |s, v| s + v);
