@@ -58,6 +58,7 @@ pub mod mixture;
 pub mod nasa7;
 pub mod nasa9;
 pub mod reaction;
+pub mod reflected_shock;
 pub mod rocket_frozen;
 pub mod rocket_gamma;
 pub mod rocket_shifting;
@@ -91,6 +92,7 @@ pub use rocket_gamma::{
     pressure_ratio_from_mach, thrust_coefficient,
 };
 pub use rocket_shifting::rocket_shifting;
+pub use reflected_shock::reflected_shock;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

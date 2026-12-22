@@ -21,9 +21,9 @@ fn properties<T: Float>() {
             let v = mach * (1.0 - 1.0 / incident[2]) / incident[3].sqrt();
             let s = mr - v;
             assert!(mr > 1.0 && s > 0.0 && p > 1.0 && rho > 1.0 && t > 1.0);
-            assert!((rho * s - mr).abs() <= 128.0 * eps * mr);
+            assert!((rho * s - mr).abs() <= 128.0 * eps * rho * mr);
             assert!((p / gamma + rho * s * s - (1.0 / gamma + mr * mr)).abs()
-                <= 128.0 * eps * mr * mr);
+                <= 128.0 * eps * rho * mr * mr);
             let energy = 1.0 / (gamma - 1.0) + mr * mr / 2.0;
             assert!((t / (gamma - 1.0) + s * s / 2.0 - energy).abs()
                 <= 128.0 * eps * energy);

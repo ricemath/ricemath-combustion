@@ -2,3 +2,4 @@ I will inspect the plan and existing shock APIs before adding missing Rust funct
 I will derive reflected-shock equations and generate independent reference values.
 I will write failing Rust tests first, then implement and document the public API.
 I will run focused tests and the configured gate while preserving existing results.
+The new test first failed because the API was absent; the derived implementation is now written. Conservation residual bounds must account for cancellation of reflected-front speed in highly compressed gas; independent references come next.
