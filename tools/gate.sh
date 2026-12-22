@@ -581,6 +581,21 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
+require_tool javac
+require_tool java
+require_tool javadoc
+JAVA_OUT="$PWD/target/java"
+mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/doc"
+JAVA_LIB="$PWD/target/release/libricemath_combustion_capi.so"
+[ -f "$JAVA_LIB" ] || cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/combustion/*.java
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/classes" java/src/test/java/*.java
+for jt in CoverageTest ReplayTest ErrorThreadTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.combustion.lib="$JAVA_LIB" -cp "$JAVA_OUT/classes" "$jt"
+done
+javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" -sourcepath java/src/main/java com.ricemath.combustion
+
 step "Ada: gate branch regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";

@@ -1,6 +1,6 @@
 # ricemath-combustion
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -434,6 +434,20 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 **Method:** It uses the closed-form shock relations.
 
+### reflected_shock
+
+**In plain words:** Gives the state when a normal shock reaches a closed end and reflects, bringing the gas to rest at the wall.
+
+**Inputs:** Dimensionless finite `gamma > 1` and incident `mach >= 1`. The incident shock travels into gas at rest; gamma is constant throughout.
+
+**Result:** `[Mr, p3/p2, rho3/rho2, T3/T2]`, all dimensionless. Region 2 is the gas behind the incident shock; region 3 is the gas behind the reflected shock. `Mr` is the reflected front's Mach number relative to region 2. Mach 1 returns four ones.
+
+**It fails when:** `gamma` is not finite or is at most 1, then `mach` is not finite or is less than 1 (`Error::InvalidInput`).
+
+**Example (Rust):** `let state = ricemath_combustion::reflected_shock::reflected_shock(1.4_f64, 2.0)?;`. The same call accepts `f32`. No options are needed.
+
+**Method:** Mass, momentum and energy conservation with gas at rest behind the reflected shock. The derivation is in `src/reflected_shock.rs`. Oblique shocks belong to `ricemath-fluid-compressible`.
+
 ### mach_from_shock_pressure_ratio
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
@@ -483,6 +497,28 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 **It fails when:** an input is not valid, a temperature is outside a species range, or an inner search fails.
 
 **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+### rocket_finite_area
+
+**Use:** Find gas-phase rocket performance with a constant-area combustor.
+
+**Inputs:** A system, kg/mol masses and `FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at }`.
+Use mol K for `h_r`, positive injector/reference pressure for `pinj_ratio`,
+injector/exit pressure above one for `pinj_pe`, and chamber/throat area at least one for `ac_at`.
+Give three mole output slices and work memory of `equilibrium_work_len` entries.
+
+**Result:** Injector and combustor-end temperature (K), static pressure ratio,
+velocity (m/s), total moles, and nozzle performance. Each station has its own
+composition output. `p_inf_ratio` is the fictitious stagnation pressure ratio;
+the nested rocket uses this pressure for `pt_pc` and `cstar`.
+
+**It fails when:** A value or slice length is invalid, the exit is above the throat,
+a state is outside the species temperature range, or a solve cannot converge.
+
+**Example:** `rocket_finite_area(&system, &masses, input, &mut inj, &mut end, &mut exit, &mut work)`.
+
+**Options:** `rocket_finite_area_with_options` takes `&Options` after `input`.
+Both functions and their input and result types are in the `rocket_finite_area` module.
 
 ### rocket_shifting
 

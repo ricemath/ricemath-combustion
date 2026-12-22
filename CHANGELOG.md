@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Ada: new function `CJ_Detonation` in `Ricemath_Combustion_Flame`. It gives the Chapman-Jouguet detonation state as the record `CJ_Values` for `Float` and `Long_Float`, with the checks and errors of the Rust function `cj_detonation`.
+- Add Rust equilibrium finite-area combustor and nozzle performance with injector/end states and independent reference tests.
+
+- Rust: combined Newton equilibrium with the temperature in the system (`equilibrium_newton_tp`, `_hp`, `_sp`) and equilibrium `cp`, gamma_s and sound speed (`equilibrium_derivatives`, `equilibrium_sound_speed`).
+- Rust: `reflected_shock` gives the reflected Mach number and pressure, density and temperature ratios for a normal shock reflected from a closed end, for one gamma. No existing API or calculation changed.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

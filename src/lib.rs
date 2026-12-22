@@ -49,7 +49,9 @@ mod simd_x86;
 mod simd_neon;
 
 pub mod batch;
+pub mod equilibrium_derivatives;
 pub mod equilibrium_hs;
+pub mod equilibrium_newton;
 pub mod equilibrium_tp;
 pub mod falloff;
 pub mod flame;
@@ -58,6 +60,8 @@ pub mod mixture;
 pub mod nasa7;
 pub mod nasa9;
 pub mod reaction;
+pub mod reflected_shock;
+pub mod rocket_finite_area;
 pub mod rocket_frozen;
 pub mod rocket_gamma;
 pub mod rocket_shifting;

@@ -1,59 +1,89 @@
 # X68: oblique and reflected shocks, finite-area combustor
 
-## Search (2026-12-16)
+## Rust reflected normal shock (2026-12-22)
 
-`grep -rniE "oblique|reflected|finite" src` finds no oblique-shock, reflected-shock or
-finite-area-combustor function. The only hits for "finite" are `is_finite` checks and the input
-rule "finite" in `src/equilibrium_hs.rs`, `src/float.rs`, `src/solver.rs` and `src/reaction.rs`.
+Implemented in `src/reflected_shock.rs`, available through its public module:
 
-Already present (not part of this task):
+```rust
+// ricemath_combustion::reflected_shock
+pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error>
+```
 
-- `rocket_gamma::normal_shock(gamma, mach) -> Result<[T; 5], Error>` (spec `spec/normalshock.yaml`,
-  test `tests/normalshock.rs`).
-- `rocket_gamma::mach_from_shock_pressure_ratio(gamma, p2_p1)`.
-- `flame::cj_detonation(gamma, q_rt) -> Result<[T; 4], Error>` (spec `spec/cjdetonation.yaml`,
-  test `tests/cjdetonation.rs`). The "CJ detonation built" note in the task title refers to this.
+Inputs are dimensionless finite `gamma > 1`, followed by finite incident `mach >= 1`.
+The incident front travels into gas at rest. Gamma is the same in every region.
+The result is `[Mr, p3/p2, rho3/rho2, T3/T2]`: region 2 is behind the incident front;
+region 3 is behind the reflected front and at rest at the wall. `Mr` is measured
+relative to the moving gas of region 2. Mach 1 gives four ones. Both float types work.
+Invalid inputs give `Error::InvalidInput` naming `gamma` first, then `mach`.
+No options, allocation or work memory are required.
 
-## Decisions that defer the work
+The module derives its equations from mass, momentum and energy jumps. No paper,
+report, book, fitted constant or upstream code was used (`read: none`, `locator: missing`).
+`spec/reflected_shock.yaml` records the method and the validation routes.
+`tools/oracle/gen_reflected_shock.py` generates both `tests/data/reflected_shock*.tsv`
+tables: 80-digit analytic jumps, a separate mpmath energy solve and a SciPy conservation
+solve. `tests/reflected_shock.rs` replays them and checks conservation, weak limits,
+invalid arguments and extreme finite inputs.
 
-- `PLAN.md`, section "Later (not 0.1)": "Chapman-Jouguet detonations and shocks, finite-area
-  combustors" are listed as later. The CJ detonation and the normal shock were later added as rows;
-  no row exists for oblique shocks, reflected shocks or finite-area combustors.
-- `PLAN.md`, adjustment 4: the rocket model is the infinite-area chamber (chamber at rest). A
-  finite-area combustor changes the model (chamber Mach number, contraction ratio, Rayleigh
-  heat-addition and an iteration on the injector pressure). It needs an owner decision on the model.
-- `AGENTS.md` 2.1 and 2.2: fixtures come only from `tools/oracle`; a row may not change `tools/` or
-  `tests/fixtures/`. The task requires tests with independent reference values (mpmath or a
-  published table). No oracle generator for oblique or reflected shocks exists, and this task may
-  not add one. A value typed by hand into a test would break the fixture rule.
-- `AGENTS.md` 3.1: a function row edits only its own module, test and spec files. A new row needs
-  its own module, spec and a PLAN row; this task has no such row.
+Already present: `rocket_gamma::normal_shock(gamma, mach) -> Result<[T; 5], Error>`,
+`rocket_gamma::mach_from_shock_pressure_ratio(gamma, p2_p1) -> Result<T, Error>` and
+`flame::cj_detonation(gamma, q_rt) -> Result<[T; 4], Error>`.
 
-| Function | Status | Reason |
-|---|---|---|
-| oblique shock (theta-beta-M, weak and strong branch, detachment check) | left out | no PLAN row, no oracle fixture (AGENTS.md 2) |
-| reflected shock (incident normal shock reflected from a wall, one gamma) | left out | same |
-| finite-area combustor (contraction ratio, chamber Mach number) | left out | PLAN.md adjustment 4 and "Later"; model decision needed |
-| normal shock | already present | `rocket_gamma::normal_shock` |
-| CJ detonation | already present | `flame::cj_detonation` |
+## Left out and binding follow-up
 
-No public function was added, so no reference test was added and no_std status is unchanged.
+| Item | Status and reason |
+|---|---|
+| Oblique shock | Covered by `ricemath-fluid-compressible`; outside this Rust task. |
+| Finite-area combustor | Implemented in Rust below; bindings remain separate tasks. |
+| Reflected-shock bindings in C, wasm/TypeScript, Go, Python, Ada, Perl, MATLAB/Octave and Excel | Left to subsequent language tasks; this task changes only the Rust API and its references and documentation. Use the signature and result order above. |
 
-## What the owner needs to do to build them
+All Rust reflected-shock functionality requested by REFLECTED-SHOCK-RS is implemented.
 
-(a) Add a PLAN row for each function (module, spec, test file). (b) Approve an oracle generator in
-`tools/oracle/formulas.py` with mpmath (the theta-beta-M relation and the reflected-shock relation
-for one gamma are closed form and can be written from Anderson, "Modern Compressible Flow", and
-NACA Report 1135; the author of this note did not read these, so the locators are not recorded).
-(c) For the finite-area combustor, decide the model (Rayleigh-line heat addition or the
-Gordon-McBride finite-area-combustor iteration) and the contraction-ratio inputs.
+## Rust finite-area combustor (2026-12-22)
 
-C and wasm/TypeScript part (X68-C): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no C ABI or wasm export was added.
-Go part (X68-GO): the document lists no oblique shock, reflected shock or finite-area combustor as built, and the repository has no such part, so no Go function was added.
+`rocket_finite_area` is a public module. NASA RP-1311 Part I sections 6.1, 6.2 and
+6.4 were read directly; equations and provenance are recorded in the spec and
+PROVENANCE.md. No upstream code, fitted starting estimates or species data is used.
 
+```rust
+pub fn rocket_finite_area<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>,
+    n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T],
+) -> Result<FiniteAreaRocket<T>, Error>
+pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>,
+    options: &Options<T>, n_injector: &mut [T], n_combustor: &mut [T],
+    n_exit: &mut [T], work: &mut [T],
+) -> Result<FiniteAreaRocket<T>, Error>
+```
 
-Python part (X68-PY): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no ctypes or pyo3 binding was added for this part.
+Inputs: `FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at }`, where `h_r` is in
+mol K, `pinj_ratio > 0` is injector/reference pressure, `pinj_pe > 1` is
+injector/exit pressure, and `ac_at >= 1` is chamber/throat area. All are finite.
+Masses are positive kg/mol, one per species, and must conserve reaction mass.
+Each output composition has one slot per species, in system element normalization;
+work length is `equilibrium_work_len(elements, species)`.
 
-Ada and Perl part (X68-ADAPL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no Perl binding was added for this part. The Ada port of the built CJ detonation is now in `ada/src/ricemath_combustion_flame.ads` (`CJ_Detonation`, record `CJ_Values`), tested in `ada/tests/cj_detonation_tests.adb` and described in `docs/ada.md`.
+`FiniteAreaRocket { injector, combustor, p_inf_ratio, rocket }` contains two
+`CombustorState { t, p_ratio, velocity, n_total }` values (K, static/reference
+pressure, m/s, mol). Injector velocity is zero; the combustor end is subsonic,
+sonic at area one. The three caller slices preserve the full station compositions.
+`p_inf_ratio` is the fictitious stagnation/reference pressure. The embedded
+`Rocket` uses fictitious stagnation temperature and pressure in `t_chamber`,
+`pt_pc` and `cstar`, as in RP-1311 equation 6.11. Its remaining fields have the
+existing Rocket units and conventions: `cf` is momentum-only; `isp_vacuum` is m/s.
+The exit must be below the throat pressure. No allocation or new errors are needed.
 
-MATLAB/Octave and Excel part (X68-MLXL): the document lists no oblique shock, reflected shock or finite-area combustor as built, so no MATLAB, Octave, Office.js or XLL function was added for this part.
+The independent generator writes separate f64/f32 tables from 70-digit mpmath
+balances and float64 SciPy simultaneous balances. Tests cover both precisions,
+chemical-equilibrium composition changes, momentum/energy/continuity, nozzle
+entropy, invalid inputs and the infinite-area limit. The old functions are unchanged.
+
+Left out: frozen FAC flow (the report only permits equilibrium FAC), assigned
+mass-flow-per-area input (only the requested area-ratio input is implemented),
+and all language bindings (reserved for subsequent tasks). No requested Rust
+finite-area functionality remains deferred.
+
+## Ada CJ detonation
+
+The native Ada port of CJ detonation is in `ada/src/ricemath_combustion_flame.ads` and `.adb`. `CJ_Detonation` returns `CJ_Values` for `Float` and `Long_Float`; see `docs/ada.md`. Reflected-shock and finite-area combustor bindings remain separate tasks.
