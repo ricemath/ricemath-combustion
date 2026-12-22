@@ -231,7 +231,11 @@ public final class ReplayTest {
                                 : Combustion.rocketFiniteArea(sys, mass, (float) args[0], (float) args[1], (float) args[2], (float) args[3], ni, nc, ne);
                         var z = r.rocket();
                         actual = new double[] {r.injector().t(), r.injector().pRatio(), r.injector().velocity(), r.injector().nTotal(), r.combustor().t(), r.combustor().pRatio(), r.combustor().velocity(), r.combustor().nTotal(), r.pInfRatio(), z.tChamber(), z.tThroat(), z.ptPc(), z.tExit(), z.velocityExit(), z.areaRatio(), z.cstar(), z.cf(), z.ispVacuum(), ni.length > 1 ? ni[1] : 0, nc.length > 1 ? nc[1] : 0, ne.length > 1 ? ne[1] : 0};
-                        try { Combustion.rocketFiniteArea(sys, mass, (float) args[0], (float) args[1], (float) args[2], 0f, ni, nc, ne); throw new AssertionError("invalid FAC accepted"); }
+                        try {
+                            if (explicit) { Combustion.rocketFiniteAreaWithOptions(sys, mass, (float) args[0], (float) args[1], (float) args[2], 0f, new Combustion.OptionsF32((float) Math.sqrt(Math.ulp(1.0f)), 200), ni, nc, ne); }
+                            else { Combustion.rocketFiniteArea(sys, mass, (float) args[0], (float) args[1], (float) args[2], 0f, ni, nc, ne); }
+                            throw new AssertionError("invalid FAC accepted");
+                        }
                         catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
                     } else {
                         var th = new Thermo[coef.length]; double[] f = new double[coef.length], mass = new double[coef.length];
@@ -245,7 +249,11 @@ public final class ReplayTest {
                                 : Combustion.rocketFiniteArea(sys, mass, args[0], args[1], args[2], args[3], ni, nc, ne);
                         var z = r.rocket();
                         actual = new double[] {r.injector().t(), r.injector().pRatio(), r.injector().velocity(), r.injector().nTotal(), r.combustor().t(), r.combustor().pRatio(), r.combustor().velocity(), r.combustor().nTotal(), r.pInfRatio(), z.tChamber(), z.tThroat(), z.ptPc(), z.tExit(), z.velocityExit(), z.areaRatio(), z.cstar(), z.cf(), z.ispVacuum(), ni.length > 1 ? ni[1] : 0, nc.length > 1 ? nc[1] : 0, ne.length > 1 ? ne[1] : 0};
-                        try { Combustion.rocketFiniteArea(sys, mass, args[0], args[1], args[2], 0, ni, nc, ne); throw new AssertionError("invalid FAC accepted"); }
+                        try {
+                            if (explicit) { Combustion.rocketFiniteAreaWithOptions(sys, mass, args[0], args[1], args[2], 0, new Combustion.Options(Math.sqrt(Math.ulp(1.0)), 200), ni, nc, ne); }
+                            else { Combustion.rocketFiniteArea(sys, mass, args[0], args[1], args[2], 0, ni, nc, ne); }
+                            throw new AssertionError("invalid FAC accepted");
+                        }
                         catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
                     }
                     for (int i = 0; i < actual.length; i++) {

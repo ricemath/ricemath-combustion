@@ -119,8 +119,14 @@ macro_rules! fac_replay {
                         let bits: Vec<_> = actual.iter().map(|v| v.to_bits()).collect();
                         if let Some(want) = &first { assert_eq!(&bits, want); } else { first = Some(bits); }
                         // SAFETY: buffers remain valid; invalid area exercises the input check.
-                        let code = unsafe { $plain(system, masses.as_ptr(), masses.len(), h, pi, pe, 0.0,
-                            ni.as_mut_ptr(), ni.len(), nc.as_mut_ptr(), nc.len(), ne.as_mut_ptr(), ne.len(), work.as_mut_ptr(), work.len(), out.as_mut_ptr(), &raw mut detail) };
+                        let code = unsafe { if explicit {
+                            $opts(system, masses.as_ptr(), masses.len(), h, pi, pe, 0.0,
+                                RmCombustionOptions { tol: (<$t>::EPSILON).sqrt(), max_iter: 200 },
+                                ni.as_mut_ptr(), ni.len(), nc.as_mut_ptr(), nc.len(), ne.as_mut_ptr(), ne.len(), work.as_mut_ptr(), work.len(), out.as_mut_ptr(), &raw mut detail)
+                        } else {
+                            $plain(system, masses.as_ptr(), masses.len(), h, pi, pe, 0.0,
+                                ni.as_mut_ptr(), ni.len(), nc.as_mut_ptr(), nc.len(), ne.as_mut_ptr(), ne.len(), work.as_mut_ptr(), work.len(), out.as_mut_ptr(), &raw mut detail)
+                        }};
                         assert_eq!(code & 255, RM_COMBUSTION_INVALID_INPUT);
                     }
                     count += 1;

@@ -71,6 +71,9 @@ function test_shocks_fac()
         [unused, err] = ricemath.combustion.rocket_finite_area(args{:}, ns, ns, ns);
         assert(~isempty(err));
         assert(isempty(unused));
+        [unused, err] = handle(args{:}, options, ns, ns, ns);
+        assert(~isempty(err));
+        assert(isempty(unused));
     end
 end
 
