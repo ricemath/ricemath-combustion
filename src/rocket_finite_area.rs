@@ -91,7 +91,14 @@ pub fn rocket_finite_area<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<FiniteAreaRocket<T>, Error> {
     rocket_finite_area_with_options(
-        system, molar_mass, input, &Options::default(), n_injector, n_combustor, n_exit, work,
+        system,
+        molar_mass,
+        input,
+        &Options::default(),
+        n_injector,
+        n_combustor,
+        n_exit,
+        work,
     )
 }
 
@@ -142,8 +149,11 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<FiniteAreaRocket<T>, Error> {
     validate(system, molar_mass, input, options)?;
-    for (name, len) in [("n_injector", n_injector.len()), ("n_combustor", n_combustor.len()),
-        ("n_exit", n_exit.len())] {
+    for (name, len) in [
+        ("n_injector", n_injector.len()),
+        ("n_combustor", n_combustor.len()),
+        ("n_exit", n_exit.len()),
+    ] {
         if len != system.species() {
             return Err(invalid(name, "must have one value for each species"));
         }
@@ -151,51 +161,100 @@ pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(
     if work.len() < crate::equilibrium_work_len(system.elements(), system.species()) {
         return Err(invalid("work", "shorter than equilibrium_work_len"));
     }
-    let inj = crate::equilibrium_hp(system, input.h_r, input.pinj_ratio, options, n_injector, work)?;
-    let injector = CombustorState { t: inj.t, p_ratio: input.pinj_ratio, velocity: T::ZERO, n_total: inj.n_total };
-    let mass = n_injector.iter().zip(molar_mass).fold(T::ZERO, |a, (&n, &m)| a + n * m);
+    let inj = crate::equilibrium_hp(
+        system,
+        input.h_r,
+        input.pinj_ratio,
+        options,
+        n_injector,
+        work,
+    )?;
+    let injector = CombustorState {
+        t: inj.t,
+        p_ratio: input.pinj_ratio,
+        velocity: T::ZERO,
+        n_total: inj.n_total,
+    };
+    let mass = n_injector
+        .iter()
+        .zip(molar_mass)
+        .fold(T::ZERO, |a, (&n, &m)| a + n * m);
     check_derived(mass)?;
     let mut pinf = input.pinj_ratio;
     for _ in 0..options.max_iter {
         let inf = crate::equilibrium_hp(system, input.h_r, pinf, options, n_exit, work)?;
-        let flow = Flow { system, options, pinf, mass, tinf: inf.t,
+        let flow = Flow {
+            system,
+            options,
+            pinf,
+            mass,
+            tinf: inf.t,
             h0: crate::mixture_h_r(system.thermo(), n_exit, inf.t)?,
-            entropy: crate::mixture_s_r(system.thermo(), n_exit, inf.t, pinf)? };
+            entropy: crate::mixture_s_r(system.thermo(), n_exit, inf.t, pinf)?,
+        };
         let pt = max_flux(|q| Ok(flux(flow.state(q, n_exit, work)?)))?;
         let throat = flow.state(pt, n_exit, work)?;
         let target = flux(throat) / input.ac_at;
-        let qc = if input.ac_at == T::ONE { pt } else {
-            crate::solver::root(|q| Ok(flux(flow.state(q, n_exit, work)?) - target), pt, T::ONE)?
+        let qc = if input.ac_at == T::ONE {
+            pt
+        } else {
+            crate::solver::root(
+                |q| Ok(flux(flow.state(q, n_exit, work)?) - target),
+                pt,
+                T::ONE,
+            )?
         };
         n_combustor.copy_from_slice(n_exit);
         let mut combustor = flow.state(qc, n_combustor, work)?;
         // Continuity avoids cancellation of kinetic energy for very large Ac/At.
         combustor.velocity = target * combustor.n_total * combustor.t / combustor.p_ratio;
-        let predicted = combustor.p_ratio + pinf * combustor.velocity
-            / (input.ac_at * characteristic(&flow, throat));
+        let predicted = combustor.p_ratio
+            + pinf * combustor.velocity / (input.ac_at * characteristic(&flow, throat));
         check_derived(predicted)?;
         if (predicted / input.pinj_ratio - T::ONE).abs() <= T::from_f64(64.0) * T::EPSILON {
-            let exit = flow.state(T::ONE / input.pinj_pe * input.pinj_ratio / pinf, n_exit, work)?;
+            let exit = flow.state(
+                T::ONE / input.pinj_pe * input.pinj_ratio / pinf,
+                n_exit,
+                work,
+            )?;
             if exit.p_ratio >= throat.p_ratio {
-                return Err(invalid("pinj_pe", "the exit pressure must be below the throat"));
+                return Err(invalid(
+                    "pinj_pe",
+                    "the exit pressure must be below the throat",
+                ));
             }
             check_mass(n_combustor, molar_mass, mass)?;
             check_mass(n_exit, molar_mass, mass)?;
-            return Ok(FiniteAreaRocket { injector, combustor, p_inf_ratio: pinf,
-                rocket: nozzle(flow, throat, exit) });
+            return Ok(FiniteAreaRocket {
+                injector,
+                combustor,
+                p_inf_ratio: pinf,
+                rocket: nozzle(flow, throat, exit),
+            });
         }
         pinf = pinf * (input.pinj_ratio / predicted);
         check_derived(pinf)?;
     }
-    Err(Error::NoConvergence { iterations: options.max_iter })
+    Err(Error::NoConvergence {
+        iterations: options.max_iter,
+    })
 }
 
-fn validate<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, masses: &[T],
-    input: FiniteAreaInput<T>, options: &Options<T>) -> Result<(), Error> {
+fn validate<T: Float, S: Thermo<T>>(
+    system: &System<'_, T, S>,
+    masses: &[T],
+    input: FiniteAreaInput<T>,
+    options: &Options<T>,
+) -> Result<(), Error> {
     if masses.len() != system.species() {
-        return Err(invalid("molar_mass", "must have one value for each species"));
+        return Err(invalid(
+            "molar_mass",
+            "must have one value for each species",
+        ));
     }
-    for &m in masses { check_positive("molar_mass", m)?; }
+    for &m in masses {
+        check_positive("molar_mass", m)?;
+    }
     check_finite("h_r", input.h_r)?;
     check_positive("pinj_ratio", input.pinj_ratio)?;
     if !(input.pinj_pe.is_finite() && input.pinj_pe > T::ONE) {
@@ -219,38 +278,80 @@ struct Flow<'a, 'b, T, S> {
 impl<T: Float, S: Thermo<T>> Flow<'_, '_, T, S> {
     fn state(&self, q: T, n: &mut [T], work: &mut [T]) -> Result<CombustorState<T>, Error> {
         check_derived(q)?;
-        if q > T::ONE { return Err(invalid("pinj_pe", "the exit pressure must be below the throat")); }
-        let r = crate::equilibrium_sp(self.system, self.entropy, self.pinf * q, self.options, n, work)?;
+        if q > T::ONE {
+            return Err(invalid(
+                "pinj_pe",
+                "the exit pressure must be below the throat",
+            ));
+        }
+        let r = crate::equilibrium_sp(
+            self.system,
+            self.entropy,
+            self.pinf * q,
+            self.options,
+            n,
+            work,
+        )?;
         let h = crate::mixture_h_r(self.system.thermo(), n, r.t)?;
         let dh = self.h0 - h;
         if !dh.is_finite() || dh < -T::from_f64(64.0) * T::EPSILON * self.h0.abs() {
-            return Err(Error::NoSolution { reason: "negative or nonfinite kinetic energy" });
+            return Err(Error::NoSolution {
+                reason: "negative or nonfinite kinetic energy",
+            });
         }
-        let velocity = if q == T::ONE || dh < T::ZERO { T::ZERO } else {
+        let velocity = if q == T::ONE || dh < T::ZERO {
+            T::ZERO
+        } else {
             (T::TWO * T::from_f64(GAS_CONSTANT) * dh / self.mass).sqrt()
         };
-        Ok(CombustorState { t: r.t, p_ratio: self.pinf * q, velocity, n_total: r.n_total })
+        Ok(CombustorState {
+            t: r.t,
+            p_ratio: self.pinf * q,
+            velocity,
+            n_total: r.n_total,
+        })
     }
 }
-fn flux<T: Float>(s: CombustorState<T>) -> T { s.p_ratio * s.velocity / (s.n_total * s.t) }
+fn flux<T: Float>(s: CombustorState<T>) -> T {
+    s.p_ratio * s.velocity / (s.n_total * s.t)
+}
 fn characteristic<T: Float, S>(f: &Flow<'_, '_, T, S>, t: CombustorState<T>) -> T {
     f.pinf * t.n_total * T::from_f64(GAS_CONSTANT) * t.t / (t.p_ratio * f.mass * t.velocity)
 }
-fn nozzle<T: Float, S>(f: Flow<'_, '_, T, S>, t: CombustorState<T>, e: CombustorState<T>) -> Rocket<T> {
-    let cstar = f.pinf * t.n_total * T::from_f64(GAS_CONSTANT) * t.t / (t.p_ratio * f.mass * t.velocity);
-    Rocket::from_array([f.tinf, t.t, t.p_ratio / f.pinf, e.t, e.velocity,
-        flux(t) / flux(e), cstar, e.velocity / cstar,
-        e.velocity + e.n_total * T::from_f64(GAS_CONSTANT) * e.t / (f.mass * e.velocity)])
+fn nozzle<T: Float, S>(
+    f: Flow<'_, '_, T, S>,
+    t: CombustorState<T>,
+    e: CombustorState<T>,
+) -> Rocket<T> {
+    let cstar =
+        f.pinf * t.n_total * T::from_f64(GAS_CONSTANT) * t.t / (t.p_ratio * f.mass * t.velocity);
+    Rocket::from_array([
+        f.tinf,
+        t.t,
+        t.p_ratio / f.pinf,
+        e.t,
+        e.velocity,
+        flux(t) / flux(e),
+        cstar,
+        e.velocity / cstar,
+        e.velocity + e.n_total * T::from_f64(GAS_CONSTANT) * e.t / (f.mass * e.velocity),
+    ])
 }
 fn check_derived<T: Float>(value: T) -> Result<(), Error> {
-    if value.is_finite() && value > T::ZERO { Ok(()) } else {
-        Err(Error::NoSolution { reason: "nonfinite or nonpositive derived flow state" })
+    if value.is_finite() && value > T::ZERO {
+        Ok(())
+    } else {
+        Err(Error::NoSolution {
+            reason: "nonfinite or nonpositive derived flow state",
+        })
     }
 }
 fn check_mass<T: Float>(n: &[T], masses: &[T], expected: T) -> Result<(), Error> {
     let actual = n.iter().zip(masses).fold(T::ZERO, |a, (&n, &m)| a + n * m);
     if (actual / expected - T::ONE).abs() > T::from_f64(64.0) * T::EPSILON.sqrt() {
-        return Err(Error::NoSolution { reason: "molar masses do not conserve reaction mass" });
+        return Err(Error::NoSolution {
+            reason: "molar masses do not conserve reaction mass",
+        });
     }
     Ok(())
 }

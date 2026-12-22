@@ -6,7 +6,14 @@ use ricemath_combustion::{Error, Float, Nasa7, Options, System};
 
 fn species<T: Float>() -> [Nasa7<T>; 1] {
     let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0].map(T::from_f64);
-    [Nasa7::new(T::from_f64(100.0), T::from_f64(1000.0), T::from_f64(6000.0), c, c).unwrap()]
+    [Nasa7::new(
+        T::from_f64(100.0),
+        T::from_f64(1000.0),
+        T::from_f64(6000.0),
+        c,
+        c,
+    )
+    .unwrap()]
 }
 fn input<T: Float>(area: f64) -> FiniteAreaInput<T> {
     FiniteAreaInput {
@@ -24,7 +31,8 @@ fn balances<T: Float>() {
     let (mut ni, mut nc, mut ne, mut work) = ([T::ZERO], [T::ZERO], [T::ZERO], [T::ZERO; 8]);
     for area in [1.0, 1.001, 2.0, 5.0, 10000.0] {
         let args = input(area);
-        let r = rocket_finite_area(&sys, &mass, args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
+        let r =
+            rocket_finite_area(&sys, &mass, args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
         let eps = T::EPSILON.to_f64().sqrt();
         let pi = r.injector.p_ratio.to_f64();
         let pc = r.combustor.p_ratio.to_f64();
@@ -32,7 +40,9 @@ fn balances<T: Float>() {
         let uc = r.combustor.velocity.to_f64();
         let gas = ricemath_combustion::GAS_CONSTANT / mass[0].to_f64();
         assert!((pi - pc * (1.0 + uc * uc / (gas * tc))).abs() < 64.0 * eps * pi);
-        assert!((3.5 * gas * tc + uc * uc / 2.0 - 3.5 * gas * 3000.0).abs() < 64.0 * eps * gas * 3000.0);
+        assert!(
+            (3.5 * gas * tc + uc * uc / 2.0 - 3.5 * gas * 3000.0).abs() < 64.0 * eps * gas * 3000.0
+        );
         let flux_c = pc * uc / tc;
         let flux_t = r.p_inf_ratio.to_f64() * gas / r.rocket.cstar.to_f64();
         assert!((flux_t / flux_c - area).abs() < 128.0 * eps * area);
@@ -41,24 +51,54 @@ fn balances<T: Float>() {
             assert!((v.to_f64() - 1.0).abs() < 64.0 * eps);
         }
         if area == 10000.0 {
-            let infinite = ricemath_combustion::rocket_shifting(&sys, &mass, args.h_r,
-                args.pinj_ratio, args.pinj_pe, &Options::default(), &mut ne, &mut work).unwrap();
-            assert!((r.rocket.velocity_exit / infinite.velocity_exit - T::ONE).abs().to_f64() < 64.0 * eps);
+            let infinite = ricemath_combustion::rocket_shifting(
+                &sys,
+                &mass,
+                args.h_r,
+                args.pinj_ratio,
+                args.pinj_pe,
+                &Options::default(),
+                &mut ne,
+                &mut work,
+            )
+            .unwrap();
+            assert!(
+                (r.rocket.velocity_exit / infinite.velocity_exit - T::ONE)
+                    .abs()
+                    .to_f64()
+                    < 64.0 * eps
+            );
             assert!((r.p_inf_ratio / args.pinj_ratio - T::ONE).abs().to_f64() < 64.0 * eps);
         }
     }
 }
 #[test]
-fn balances_and_infinite_limit_f64() { balances::<f64>(); }
+fn balances_and_infinite_limit_f64() {
+    balances::<f64>();
+}
 #[test]
-fn balances_and_infinite_limit_f32() { balances::<f32>(); }
+fn balances_and_infinite_limit_f32() {
+    balances::<f32>();
+}
 
 #[test]
 fn invalid_arguments_and_options() {
     let sp = species::<f64>();
     let sys = System::new(&sp, &[1.0], &[1.0]).unwrap();
     let (mut ni, mut nc, mut ne, mut work) = ([0.0], [0.0], [0.0], [0.0; 8]);
-    for name in ["h_r", "pinj_ratio", "pinj_pe", "ac_at", "molar_mass", "n_injector", "n_combustor", "n_exit", "work", "tol", "max_iter"] {
+    for name in [
+        "h_r",
+        "pinj_ratio",
+        "pinj_pe",
+        "ac_at",
+        "molar_mass",
+        "n_injector",
+        "n_combustor",
+        "n_exit",
+        "work",
+        "tol",
+        "max_iter",
+    ] {
         let mut args = input(2.0);
         let mut mass = [0.028];
         let mut options = Options::default();
@@ -72,11 +112,27 @@ fn invalid_arguments_and_options() {
             "max_iter" => options.max_iter = 0,
             _ => (),
         }
-        let result = rocket_finite_area_with_options(&sys, &mass, args, &options,
-            if name == "n_injector" { &mut [] } else { &mut ni },
-            if name == "n_combustor" { &mut [] } else { &mut nc },
+        let result = rocket_finite_area_with_options(
+            &sys,
+            &mass,
+            args,
+            &options,
+            if name == "n_injector" {
+                &mut []
+            } else {
+                &mut ni
+            },
+            if name == "n_combustor" {
+                &mut []
+            } else {
+                &mut nc
+            },
             if name == "n_exit" { &mut [] } else { &mut ne },
-            if name == "work" { &mut [] } else { &mut work });
-        assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name), "{name}: {result:?}");
+            if name == "work" { &mut [] } else { &mut work },
+        );
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name),
+            "{name}: {result:?}"
+        );
     }
 }
