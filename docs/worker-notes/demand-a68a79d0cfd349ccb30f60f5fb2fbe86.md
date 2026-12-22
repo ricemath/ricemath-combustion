@@ -7,3 +7,4 @@ A direct import still exposes dynamic mpmath classes to pyright, so the final fi
 The full gate rejects Any annotations under ANN401. Switched to a TYPE_CHECKING-only import of the concrete mpmath mpf class; runtime imports and arithmetic stay unchanged. The temporary-directory output comparison passed for both float types.
 Direct mpmath type imports also failed static checking because arithmetic methods are installed dynamically. Added an arithmetic Protocol for oracle real values, preserving runtime mpmath imports and every numerical operation without lint exceptions.
 The arithmetic Protocol now passes pyright with zero errors and the gate's full Ruff configuration. Re-running the complete gate; no Rust code, reference tables, specs, plan, or language bindings changed.
+Final generator regression passed: original and protocol annotations produce byte-identical f64 and f32 tables. Full gate has passed Python lint and is running the existing Rust suite.
