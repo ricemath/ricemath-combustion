@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Rust: fixed-temperature condensed-phase selection and ideal-gas ions with caller-supplied electron data and charge balance.
+- Add Rust equilibrium finite-area combustor and nozzle performance with injector/end states and independent reference tests.
 
 - Rust: combined Newton equilibrium with the temperature in the system (`equilibrium_newton_tp`, `_hp`, `_sp`) and equilibrium `cp`, gamma_s and sound speed (`equilibrium_derivatives`, `equilibrium_sound_speed`).
 - Rust: `reflected_shock` gives the reflected Mach number and pressure, density and temperature ratios for a normal shock reflected from a closed end, for one gamma. No existing API or calculation changed.

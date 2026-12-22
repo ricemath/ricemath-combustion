@@ -542,6 +542,28 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
 
+### rocket_finite_area
+
+**Use:** Find gas-phase rocket performance with a constant-area combustor.
+
+**Inputs:** A system, kg/mol masses and `FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at }`.
+Use mol K for `h_r`, positive injector/reference pressure for `pinj_ratio`,
+injector/exit pressure above one for `pinj_pe`, and chamber/throat area at least one for `ac_at`.
+Give three mole output slices and work memory of `equilibrium_work_len` entries.
+
+**Result:** Injector and combustor-end temperature (K), static pressure ratio,
+velocity (m/s), total moles, and nozzle performance. Each station has its own
+composition output. `p_inf_ratio` is the fictitious stagnation pressure ratio;
+the nested rocket uses this pressure for `pt_pc` and `cstar`.
+
+**It fails when:** A value or slice length is invalid, the exit is above the throat,
+a state is outside the species temperature range, or a solve cannot converge.
+
+**Example:** `rocket_finite_area(&system, &masses, input, &mut inj, &mut end, &mut exit, &mut work)`.
+
+**Options:** `rocket_finite_area_with_options` takes `&Options` after `input`.
+Both functions and their input and result types are in the `rocket_finite_area` module.
+
 ### rocket_shifting
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.

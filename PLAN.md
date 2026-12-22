@@ -154,6 +154,7 @@ used. The owner then decides on a new generator run.
 | ROCKET-FROZEN | `rocket_frozen`: 3 functions and the crate-internal `max_flux` | - |
 | EQUILIBRIUM-HP-SP | `equilibrium_hs`: `equilibrium_hp`, `equilibrium_sp` | EQUILIBRIUM-TP |
 | ROCKET-SHIFTING-EQUILIBRIUM | `rocket_shifting`: `rocket_shifting` | EQUILIBRIUM-HP-SP, ROCKET-FROZEN |
+| FINITE-AREA-COMBUSTOR-RS | `rocket_finite_area`: equilibrium constant-area combustor and nozzle; independent references and station compositions | ROCKET-SHIFTING-EQUILIBRIUM |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | C-LIBRARY-1 to -8 | C library (83 functions), header, error details, replay and thread tests, document and example | release 0.1 |
 | WASM-1 to -4 | WebAssembly module, JavaScript wrapper, types check, fixture replay, document and Node example | C-LIBRARY-1 to -8 |
@@ -169,7 +170,7 @@ Fixed-temperature condensed phase selection and ideal-gas ions are implemented i
 `equilibrium_condensed` and `equilibrium_ions` modules. Assigned-enthalpy/entropy phase
 solves and simultaneous condensed-ion mixtures remain later work (see X67).
 
-Chapman-Jouguet detonations and shocks, oblique shocks (covered by `ricemath-fluid-compressible`), finite-area combustors, transport
+Chapman-Jouguet detonations and shocks, oblique shocks (covered by `ricemath-fluid-compressible`), transport
 properties, chemical kinetics, a species data set (after a licence check of the data source and an
 owner decision), units, the Python package (its own repository), calculator pages, a C ABI and
 other languages, the platform matrix.
