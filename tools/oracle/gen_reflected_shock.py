@@ -6,24 +6,26 @@ import argparse
 import importlib
 import pathlib
 import platform
-from typing import Any
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import mpf
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 root = importlib.import_module("scipy.optimize").root
 
 
-# mpmath provides its numeric classes dynamically; its values are untyped here.
-def incident(g: Any, m: Any) -> Any:
+def incident(g: mpf, m: mpf) -> mpf:
     """Return u2/a2 from incident mass, momentum and ideal-gas jumps."""
     density = (g + 1) * m**2 / ((g - 1) * m**2 + 2)
     pressure = (2 * g * m**2 - g + 1) / (g + 1)
     return m * (1 - 1 / density) / mp.sqrt(pressure / density)
 
 
-def closed(g: Any, m: Any) -> tuple[Any, ...]:
+def closed(g: mpf, m: mpf) -> tuple[mpf, ...]:
     """Route O: eliminate the reflection speed analytically at 80 digits."""
     a = (g + 1) * incident(g, m) / 2
     mr = (a + mp.sqrt(a**2 + 4)) / 2
@@ -32,7 +34,7 @@ def closed(g: Any, m: Any) -> tuple[Any, ...]:
     return mr, pressure, density, pressure / density
 
 
-def solved(g: Any, m: Any) -> tuple[Any, ...]:
+def solved(g: mpf, m: mpf) -> tuple[mpf, ...]:
     """Route S: solve energy after eliminating pressure and density by conservation."""
     v = incident(g, m)
     # With a2=1, mass gives rho=(v+s)/s and momentum gives p=1+g*v*(v+s).
@@ -45,7 +47,7 @@ def solved(g: Any, m: Any) -> tuple[Any, ...]:
     return mr, pressure, density, pressure / density
 
 
-def independent(g: float, v: float, seed: tuple[Any, ...]) -> list[float]:
+def independent(g: float, v: float, seed: tuple[mpf, ...]) -> list[float]:
     """Route X: scipy solve of mass, momentum and energy in the front frame."""
     mr, pressure, density, _ = map(float, seed)
     speed = mr / density
