@@ -1,0 +1,4 @@
+I will inspect the plan and existing shock APIs before adding missing Rust functionality.
+I will derive reflected-shock equations and generate independent reference values.
+I will write failing Rust tests first, then implement and document the public API.
+I will run focused tests and the configured gate while preserving existing results.
