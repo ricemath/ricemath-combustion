@@ -15,3 +15,4 @@ Python ctypes tests passed (2355 passed, 11 skipped); pyo3 builds and later bind
 Pyo3 unit/replay tests and the wheel install/replay passed. Perl and the remaining integrations are running; all new tests remain fast and the original numerical modules are unchanged.
 Perl's 1380 tests and standalone distribution test passed; Fortran replay had zero failures in 439 rows. MATLAB lint and MEX checks passed and Octave tests are running, followed by Excel.
 Excel's 41 Node tests passed and its add-in built; Octave replay reported zero differences in checked rows. The final Windows XLL cross-build and static checks are running.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN. All requested Rust functionality, generated references, derivation, specs and docs are complete; original numerical code and reference files are unchanged.
