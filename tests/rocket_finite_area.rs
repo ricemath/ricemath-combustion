@@ -176,20 +176,20 @@ fn state_balances<T: Float>(
 ) {
     let [ni, nc, ne] = compositions;
     // Given an equilibrium FAC, when states are replayed, then conserve energy and entropy.
-    let h0 = ricemath_combustion::mixture_h_r(&sp, ni, r.injector.t)
+    let h0 = ricemath_combustion::mixture_h_r(sp, ni, r.injector.t)
         .unwrap()
         .to_f64();
-    let hc = ricemath_combustion::mixture_h_r(&sp, nc, r.combustor.t)
+    let hc = ricemath_combustion::mixture_h_r(sp, nc, r.combustor.t)
         .unwrap()
         .to_f64();
     let kinetic =
         r.combustor.velocity.to_f64().powi(2) * 0.028 / (2.0 * ricemath_combustion::GAS_CONSTANT);
     assert!((hc + kinetic - h0).abs() < rtol * h0.abs());
-    let sc = ricemath_combustion::mixture_s_r(&sp, nc, r.combustor.t, r.combustor.p_ratio)
+    let sc = ricemath_combustion::mixture_s_r(sp, nc, r.combustor.t, r.combustor.p_ratio)
         .unwrap()
         .to_f64();
     let se =
-        ricemath_combustion::mixture_s_r(&sp, ne, r.rocket.t_exit, args.pinj_ratio / args.pinj_pe)
+        ricemath_combustion::mixture_s_r(sp, ne, r.rocket.t_exit, args.pinj_ratio / args.pinj_pe)
             .unwrap()
             .to_f64();
     assert!((sc - se).abs() < rtol * sc.abs());
@@ -266,4 +266,114 @@ fn independent_balances_f64() {
 #[test]
 fn independent_balances_f32() {
     replay::<f32>(include_str!("data/rocket_finite_area_f32.tsv"));
+}
+
+#[test]
+fn finite_limits_errors_and_validation_order() {
+    let sp = species::<f64>();
+    let sys = System::new(&sp, &[1.0], &[1.0]).unwrap();
+    let (mut ni, mut nc, mut ne, mut work) = ([0.0], [0.0], [0.0], [0.0; 8]);
+    for field in ["pinj_ratio", "pinj_pe", "ac_at"] {
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+            let mut args = input(2.0);
+            match field {
+                "pinj_ratio" => args.pinj_ratio = value,
+                "pinj_pe" => args.pinj_pe = value,
+                _ => args.ac_at = value,
+            }
+            let error =
+                rocket_finite_area(&sys, &[0.028], args, &mut ni, &mut nc, &mut ne, &mut work);
+            assert!(matches!(error, Err(Error::InvalidInput { name, .. }) if name == field));
+        }
+    }
+    let mut args = input(2.0);
+    args.h_r = f64::NAN;
+    assert!(matches!(
+        rocket_finite_area(&sys, &[], args, &mut ni, &mut nc, &mut ne, &mut work),
+        Err(Error::InvalidInput {
+            name: "molar_mass",
+            ..
+        })
+    ));
+    args = input(2.0);
+    args.pinj_pe = 1.01;
+    assert!(matches!(
+        rocket_finite_area(&sys, &[0.028], args, &mut ni, &mut nc, &mut ne, &mut work),
+        Err(Error::InvalidInput {
+            name: "pinj_pe",
+            ..
+        })
+    ));
+    args = input(2.0);
+    args.h_r = 1e9;
+    assert!(matches!(
+        rocket_finite_area(&sys, &[0.028], args, &mut ni, &mut nc, &mut ne, &mut work),
+        Err(Error::NoSolution { .. })
+    ));
+    // Given explicit defaults, when used, then the plain call has identical bits.
+    args = input(2.0);
+    let plain =
+        rocket_finite_area(&sys, &[0.028], args, &mut ni, &mut nc, &mut ne, &mut work).unwrap();
+    ni.fill(0.0);
+    nc.fill(0.0);
+    ne.fill(0.0);
+    let explicit = rocket_finite_area_with_options(
+        &sys,
+        &[0.028],
+        args,
+        &Options::default(),
+        &mut ni,
+        &mut nc,
+        &mut ne,
+        &mut work,
+    )
+    .unwrap();
+    assert_eq!(
+        values(plain, &ni, &nc, &ne)
+            .iter()
+            .map(|v| v.to_bits())
+            .collect::<Vec<_>>(),
+        values(explicit, &ni, &nc, &ne)
+            .iter()
+            .map(|v| v.to_bits())
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn dissociation_conserves_elements_and_mass() {
+    let coefs = [
+        [3.5, 0., 0., 0., 0., -5000., 2.],
+        [2.5, 0., 0., 0., 0., 0., 0.],
+    ];
+    let sp = coefs.map(|c| Nasa7::new(100.0_f64, 1000., 6000., c, c).unwrap());
+    let sys = System::new(&sp, &[2., 1.], &[2.]).unwrap();
+    let (mut ni, mut nc, mut ne, mut work) = ([0.; 2], [0.; 2], [0.; 2], [0.; 10]);
+    let args = FiniteAreaInput {
+        h_r: 7000.,
+        pinj_ratio: 10.,
+        pinj_pe: 20.,
+        ac_at: 3.,
+    };
+    let r = rocket_finite_area(
+        &sys,
+        &[0.028, 0.014],
+        args,
+        &mut ni,
+        &mut nc,
+        &mut ne,
+        &mut work,
+    )
+    .unwrap();
+    for n in [ni, nc, ne] {
+        assert!((2. * n[0] + n[1] - 2.).abs() < 1e-8);
+        assert!((0.028 * n[0] + 0.014 * n[1] - 0.028).abs() < 1e-10);
+    }
+    assert!((ni[1] - ne[1]).abs() > 1e-3);
+    let density_c = r.combustor.p_ratio * 0.028
+        / (r.combustor.n_total * r.combustor.t * ricemath_combustion::GAS_CONSTANT);
+    assert!(
+        (r.combustor.p_ratio + density_c * r.combustor.velocity.powi(2) - args.pinj_ratio).abs()
+            < 1e-8
+    );
 }
