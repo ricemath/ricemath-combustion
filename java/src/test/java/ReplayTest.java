@@ -188,7 +188,7 @@ public final class ReplayTest {
             double eps = single ? Math.ulp(1.0f) : Math.ulp(1.0);
             String suffix = single ? "_f32" : "";
             for (String line : Files.readAllLines(Path.of("tests/data/reflected_shock" + suffix + ".tsv"))) {
-                if (line.startsWith("#") || line.startsWith("name")) { continue; }
+                if (line.startsWith("#") || line.startsWith("name") || line.startsWith("function") || line.startsWith("case")) { continue; }
                 String[] c = line.split("\t"); double g = Double.parseDouble(c[1]), m = Double.parseDouble(c[2]);
                 double[] values;
                 if (single) {
@@ -209,7 +209,7 @@ public final class ReplayTest {
                 throw new AssertionError("invalid shock accepted");
             } catch (com.ricemath.combustion.CombustionException expected) { /* Expected input error. */ }
             for (String line : Files.readAllLines(Path.of("tests/data/rocket_finite_area" + suffix + ".tsv"))) {
-                if (line.startsWith("#") || line.startsWith("name")) { continue; }
+                if (line.startsWith("#") || line.startsWith("name") || line.startsWith("function") || line.startsWith("case")) { continue; }
                 String[] c = line.split("\t");
                 double[][] coef = c[1].equals("0") ? new double[][] {{3.5, 0, 0, 0, 0, 0, 0}}
                         : new double[][] {{3.5, .0001, 0, 0, 0, 0, 0}, {4, .0002, 0, 0, 0, 1000, -3}};
