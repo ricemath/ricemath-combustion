@@ -485,10 +485,12 @@ function CJ_Detonation
 
 ```ada
 Status := Flame.CJ_Detonation (1.4, 0.0, Detonation);
-Put_Line (Detonation.Mach'Image & Detonation.P_Ratio'Image);
+Put_Line
+  (Detonation.Mach'Image & Detonation.P_Ratio'Image
+   & Detonation.Rho_Ratio'Image & Detonation.T_Ratio'Image);
 ```
 
-Output: `Success` and four values of 1.0, as in the Rust example.
+The status is `Success`. The output is four values of 1.0. The Ada test checks all four fields.
 
 ### Element_Totals
 
