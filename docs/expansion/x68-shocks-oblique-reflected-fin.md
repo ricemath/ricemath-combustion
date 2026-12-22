@@ -99,3 +99,8 @@ Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in.
 These languages are capable of supporting the functions; none is excluded.
 
 R now has generated nested records and reference replay for both precisions.
+
+MATLAB/Octave generated adapters now compile and smoke-test both precisions,
+invalid inputs, nested station/nozzle records, and default/options equivalence.
+Their complete reference replay and user-page examples remain follow-up work.
+The Python ctypes layer replays both tables; direct PyO3 wrappers remain pending.
