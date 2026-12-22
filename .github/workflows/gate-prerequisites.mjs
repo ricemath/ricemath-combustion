@@ -439,3 +439,56 @@ for (const location of ["job", "second step"])
     assert.equal([...misplaced.matchAll(/secrets\./g)].length, 1);
     assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
   });
+
+function checkMavenWorkflow(text) {
+  assert.match(text, /^on:\n {2}push:\n {4}tags: \['v\*'\]\n {2}workflow_dispatch:/m);
+  const publish = text.split("\n  publish:\n")[1];
+  assert.ok(publish, "publish job exists");
+  assert.match(publish, /^ {4}if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)$/m);
+  assert.match(publish, /^ {4}needs: replay$/m);
+  assert.match(publish, /^ {4}environment: maven-central$/m);
+  assert.match(publish, /version already exists on Maven Central/);
+  assert.match(publish, /Maven Central secrets are not set/);
+  assert.match(publish, /MAVEN_CENTRAL_USERNAME/);
+  assert.match(publish, /MAVEN_CENTRAL_PASSWORD/);
+  assert.match(publish, /MAVEN_GPG_PRIVATE_KEY/);
+  assert.match(publish, /MAVEN_GPG_PASSPHRASE/);
+  assert.match(publish, /mvn .* -Pcentral deploy/);
+  assert.equal(checkPins(text).status, 0);
+  const uses = text.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
+  assert.ok(uses.length > 0);
+  for (const line of uses) {
+    assert.doesNotMatch(line, /uses: ricemath\//);
+    assert.doesNotMatch(line, /\.github\/workflows\//);
+  }
+  const c = readFileSync(new URL("./c-release.yml", import.meta.url), "utf8");
+  const targets = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+  assert.equal(targets.length, 5);
+  for (const [, target, runner] of targets) {
+    assert.match(text, new RegExp(`target: ${target}\\n\\s+os: ${runner}`));
+  }
+  assert.match(text, /needs: native/);
+  assert.match(text, /needs: package/);
+  assert.match(text, /merge-multiple: true/);
+  assert.match(text, /-Djava.library.path= .*ReplayTest/);
+}
+
+test("Given Maven workflow, when checked, then tags alone publish the tested multi-platform jar", () => {
+  checkMavenWorkflow(readFileSync(new URL("./maven.yml", import.meta.url), "utf8"));
+});
+
+test("Given unsafe Maven workflow mutations, when checked, then each is rejected", () => {
+  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
+  for (const [before, after] of [
+    ["github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", "true"],
+    ["environment: maven-central", "environment: other"],
+    ["needs: replay", "needs: package"],
+    ["3d3c42e5aac5ba805825da76410c181273ba90b1", "v7"],
+    ["actions/checkout@", "ricemath/checkout@"],
+    ["aarch64-apple-darwin", "missing-target"],
+    ["Maven Central secrets are not set", "missing"],
+  ]) {
+    assert.ok(text.includes(before));
+    assert.throws(() => checkMavenWorkflow(text.replace(before, after)));
+  }
+});
