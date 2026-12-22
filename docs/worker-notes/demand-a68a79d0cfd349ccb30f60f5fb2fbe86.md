@@ -10,3 +10,4 @@ The full gate now passes pages, specs, rustdoc, formatting and workspace clippy 
 The workspace tests and all 60 doctests passed, including reflected-shock docs and the original reference replays. The gate is continuing through SIMD, no_std, platform and language checks.
 The no_std test suite, SIMD checks, warning-free documentation build and microcontroller build passed. The gate has reached Go and the remaining binding checks; existing fixture hashes remain intact.
 Go lint, race-detector tests and benchmark checks passed; Go cross-builds and the remaining binding checks are still running. No implementation changes are pending.
+C header/symbol checks and smoke tests passed, and WebAssembly replay matched 2196 fixture rows bit for bit. Ada's available checks passed (gnatcheck and AUnit were skipped by the existing gate); R and later bindings are running.
