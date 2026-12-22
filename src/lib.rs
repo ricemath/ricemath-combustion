@@ -61,6 +61,7 @@ pub mod nasa7;
 pub mod nasa9;
 pub mod reaction;
 pub mod reflected_shock;
+pub mod rocket_finite_area;
 pub mod rocket_frozen;
 pub mod rocket_gamma;
 pub mod rocket_shifting;
