@@ -1,5 +1,7 @@
 # Release notes
 
+- Add reflected-shock and finite-area C exports and Java methods in both precisions; extend ctypes records and header generators.
+
 ## Unreleased
 
 - Rust: fixed-temperature condensed-phase selection and ideal-gas ions with caller-supplied electron data and charge balance.

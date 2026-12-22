@@ -83,3 +83,17 @@ Left out: frozen FAC flow (the report only permits equilibrium FAC), assigned
 mass-flow-per-area input (only the requested area-ratio input is implemented),
 and all language bindings (reserved for subsequent tasks). No requested Rust
 finite-area functionality remains deferred.
+
+## Language binding progress (2026-12-22)
+
+C now exports reflected shock, finite-area rocket and the explicit-options variant
+for double and float. Java offers the same three functions with record results,
+automatic workspace and callback exception containment. C and Java replay both
+reference tables in place with the Rust tolerances and check invalid input.
+The ctypes registry includes the new exports and nested result records.
+The MATLAB and R header generators now recognize the new result types.
+
+The remaining language work is not complete: direct PyO3 wrappers, Perl,
+MATLAB/Octave validation and user documentation, R validation and user documentation,
+Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in.
+These languages are capable of supporting the functions; none is excluded.

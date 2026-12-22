@@ -650,6 +650,18 @@ Both functions and their input and result types are in the `rocket_finite_area` 
 
 **Method:** It uses the law of mass action for the forward and the reverse step.
 
+### reflected_shock
+
+**In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+### rocket_finite_area
+
+**In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+### rocket_finite_area_with_options
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

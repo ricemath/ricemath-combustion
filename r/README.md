@@ -581,6 +581,10 @@ Both functions and their input and result types are in the `rocket_finite_area` 
 
 **Method:** It uses the law of mass action for the forward and the reverse step.
 
+### rocket_finite_area_with_options
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
