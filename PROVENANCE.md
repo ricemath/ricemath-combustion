@@ -47,3 +47,7 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 | Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
 | Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
+momentum and energy conservation with the final gas at rest. No source text was read
+(`read: none`, `locator: missing`); no fitted constant is used.
