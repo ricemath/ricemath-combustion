@@ -13,10 +13,7 @@ ThermoKind = IntEnum("ThermoKind", "CP_R H_RT S_R G_RT", start=0)
 RESULTS = {
     key: make_dataclass(
         name,
-        [
-            (field, int if kind == ct.c_uint32 else float)
-            for field, kind in TYPES[""][key]._fields_
-        ],
+        [(field, int if kind == ct.c_uint32 else float) for field, kind in TYPES[""][key]._fields_],
         frozen=True,
     )
     for key, name in (
@@ -49,9 +46,7 @@ def factory(name: str) -> object:
     params, _ = PROTOTYPES[name]
     keys = [key for key, _ in params if key != "out" and not key.endswith("_len")]
     keys = ["ambient_pc" if key == "pa_pc" else key for key in keys]
-    signature = Signature(
-        [Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in keys]
-    )
+    signature = Signature([Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in keys])
     types = TYPES["_f32" if name.endswith("_f32") else ""]
 
     def invoke(*args: object, **kwargs: object) -> object:
@@ -59,9 +54,7 @@ def factory(name: str) -> object:
         if "ambient_pc" in bound:
             bound["pa_pc"] = bound.pop("ambient_pc")
         buffers = {
-            key: ((types["t"]._type_ if kind == "t" else types["s"]) * len(bound[key]))(
-                *bound[key]
-            )
+            key: ((types["t"]._type_ if kind == "t" else types["s"]) * len(bound[key]))(*bound[key])
             for key, kind in params
             if kind in {"p", "b", "t"} and key != "out"
         }

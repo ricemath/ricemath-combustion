@@ -42,9 +42,7 @@ def load_rows() -> list[Row]:
     for line in TABLE.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith(("#", "name")):
             continue
-        name, k0, kinf, third, temperature, params, reference, route_x = line.split(
-            "\t"
-        )
+        name, k0, kinf, third, temperature, params, reference, route_x = line.split("\t")
         numbers = [float(k0), float(kinf), float(third), float(temperature)]
         found.append((name, numbers, params, float(reference), float(route_x)))
     return found
@@ -83,15 +81,9 @@ def test_each_built_function_is_callable() -> None:
     assert len(ROWS) == 10
 
 
-@pytest.mark.parametrize(
-    ("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)]
-)
-@pytest.mark.parametrize(
-    "row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)]
-)
-def test_rows_agree_with_the_rust_reference(
-    suffix: str, tolerance: float, row: Row
-) -> None:
+@pytest.mark.parametrize(("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)])
+@pytest.mark.parametrize("row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)])
+def test_rows_agree_with_the_rust_reference(suffix: str, tolerance: float, row: Row) -> None:
     """Given a falloff row, when that form runs, then it meets the Rust test tolerance."""
     name, numbers, params, reference, route_x = row
     value = getattr(api, name + suffix)(*arguments(name, numbers, params))
@@ -152,9 +144,7 @@ def test_reflected_shock_and_fac_references(suffix: str) -> None:
     types = _native.TYPES[suffix]
     eps = 2**-23 if suffix else 2**-52
     shock = _functions.FUNCTIONS["reflected_shock" + suffix]
-    for line in (
-        (ROOT / "tests/data" / f"reflected_shock{suffix}.tsv").read_text().splitlines()
-    ):
+    for line in (ROOT / "tests/data" / f"reflected_shock{suffix}.tsv").read_text().splitlines():
         if line.startswith(("#", "function")):
             continue
         c = line.split("\t")
@@ -165,9 +155,7 @@ def test_reflected_shock_and_fac_references(suffix: str) -> None:
             c[4].split(","),
             strict=True,
         ):
-            assert abs(getattr(result, field) - float(reference)) <= 32 * eps * float(
-                scale
-            )
+            assert abs(getattr(result, field) - float(reference)) <= 32 * eps * float(scale)
     with pytest.raises(_errors.InvalidInput):
         shock(1.4, 0)
 
@@ -183,11 +171,7 @@ def test_reflected_shock_and_fac_references(suffix: str) -> None:
 
         return types["t"]._type_(None, 100, 6000, types["f"](evaluate))
 
-    for line in (
-        (ROOT / "tests/data" / f"rocket_finite_area{suffix}.tsv")
-        .read_text()
-        .splitlines()
-    ):
+    for line in (ROOT / "tests/data" / f"rocket_finite_area{suffix}.tsv").read_text().splitlines():
         if line.startswith(("#", "function")):
             continue
         c = line.split("\t")
@@ -226,9 +210,7 @@ def test_reflected_shock_and_fac_references(suffix: str) -> None:
                 for field in ("t", "p_ratio", "velocity", "n_total")
             ]
             values += [result.p_inf_ratio]
-            values += [
-                getattr(result.rocket, field) for field, _ in types["r"]._fields_
-            ]
+            values += [getattr(result.rocket, field) for field, _ in types["r"]._fields_]
             values += [n[1] if len(n) > 1 else 0 for n in (ni, nc, ne)]
             assert len(values) == len(expected)
             assert all(

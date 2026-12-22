@@ -146,10 +146,19 @@ def slice_binding(
             lines.append(
                 "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);"
             )
+            parents = set()
             for field in fields:
                 cast = "(double)" if narrow or field == "iterations" else ""
+                parent, dot, leaf = field.partition(".")
+                target = "result"
+                if dot:
+                    target = parent + "_result"
+                    if parent not in parents:
+                        parents.add(parent)
+                        lines.append(f"        mxArray *{target} = mxCreateStructMatrix(1, 1, 0, NULL);")
+                        lines.append(f'        set_result(result, "{parent}", {target});')
                 lines.append(
-                    f'        set_result(result, "{field}", '
+                    f'        set_result({target}, "{leaf if dot else field}", '
                     f"numeric_result({cast}out.{field}, narrow));"
                 )
             lines.extend(
