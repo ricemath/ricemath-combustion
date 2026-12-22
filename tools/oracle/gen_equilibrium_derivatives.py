@@ -11,10 +11,12 @@ import importlib
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 if TYPE_CHECKING:
     from formulas import Problem
+
+    OracleFloat: TypeAlias = Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 gen = importlib.import_module("gen_fixtures")
@@ -25,8 +27,8 @@ STEP = mpf("1e-8")
 
 
 def state(
-    prob: Problem, species: list, tt: Any, pp: Any,
-) -> tuple[Any, Any, Any]:
+    prob: Problem, species: list, tt: OracleFloat, pp: OracleFloat,
+) -> tuple[OracleFloat, OracleFloat, OracleFloat]:
     """Return enthalpy, entropy and total moles at an equilibrium state."""
     n = fm.eq_tp(prob, tt, pp)[0]
     return fm.mix_h(species, n, tt), fm.mix_s(species, n, tt, pp), mp.fsum(n)
