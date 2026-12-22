@@ -1689,6 +1689,8 @@ mach_from_shock_pressure_ratio = 2
 
 **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
+**Example:**
+
 ```python
 import pyrmathcombustion as api
 r = api.reflected_shock(1.4, 1.0)
@@ -1700,16 +1702,22 @@ print(r.mach, r.p_ratio, r.rho_ratio, r.t_ratio)
 1.0 1.0 1.0 1.0
 ```
 
-Give dimensionless finite `gamma > 1` and incident `mach >= 1`. The result holds
+**Inputs:** Give dimensionless finite `gamma > 1` and incident `mach >= 1`. **Result:** `ReflectedShock`. The result holds
 reflected Mach relative to region 2 and pressure, density and temperature ratios
-of region 3 to region 2. Invalid inputs name `gamma` first, then `mach`.
+of region 3 to region 2. **Errors:** Invalid inputs name `gamma` first, then `mach`.
 The single precision form uses the `_f32` suffix.
+
+**Method:** Mass, momentum and energy jumps give the reflected compressive root.
+
+The 32-bit form `reflected_shock_f32` takes the same arguments and uses single precision.
 
 ### `rocket_finite_area`
 
 **Call:** `rocket_finite_area(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> FiniteAreaRocket`
 
 **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+**Example:**
 
 ```python
 # uses species setup
@@ -1718,11 +1726,11 @@ r = api.rocket_finite_area(system, [0.028, 0.056], 5000, 10, 100, 2, ni, nc, ne,
 assert r.injector.velocity == 0.0
 ```
 
-Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
+**Inputs:** Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
 positive injector/reference pressure, injector/exit pressure above one, and
 combustor/throat area at least one. Each composition buffer has one slot per species.
 The work buffer needs `equilibrium_work_len(elements, species)` slots.
-The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
+**Result:** `FiniteAreaRocket`. The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
 fictitious stagnation/reference pressure, and a Rocket record. The three buffers hold
 the station compositions. Nozzle `t_chamber`, `pt_pc` and `cstar` use fictitious
 stagnation conditions. The exit must be below throat pressure.
@@ -1732,15 +1740,21 @@ formula and element total of one, and mass 0.028 kg/mol, this call gives
 `injector.t = 3000 K`, `injector.velocity = 0 m/s`, and each composition is one mole.
 The reference replay tests check this example in both precisions.
 
-Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
+**Errors:** Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
 range errors, no-solution errors and iteration-limit errors propagate.
 This form uses default tolerance and 200 iterations.
+
+**Method:** Equilibrium energy, momentum and continuity balances set the chamber state; the nozzle expands at constant entropy.
+
+The 32-bit form `rocket_finite_area_f32` takes the same arguments and uses single precision.
 
 ### `rocket_finite_area_with_options`
 
 **Call:** `rocket_finite_area_with_options(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, options: object, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> FiniteAreaRocket`
 
 **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+**Example:**
 
 ```python
 # uses species setup
@@ -1749,11 +1763,11 @@ r = api.rocket_finite_area_with_options(system, [0.028, 0.056], 5000, 10, 100, 2
 assert r.injector.velocity == 0.0
 ```
 
-Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
+**Inputs:** Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
 positive injector/reference pressure, injector/exit pressure above one, and
 combustor/throat area at least one. Each composition buffer has one slot per species.
 The work buffer needs `equilibrium_work_len(elements, species)` slots.
-The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
+**Result:** `FiniteAreaRocket`. The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
 fictitious stagnation/reference pressure, and a Rocket record. The three buffers hold
 the station compositions. Nozzle `t_chamber`, `pt_pc` and `cstar` use fictitious
 stagnation conditions. The exit must be below throat pressure.
@@ -1763,9 +1777,13 @@ formula and element total of one, and mass 0.028 kg/mol, this call gives
 `injector.t = 3000 K`, `injector.velocity = 0 m/s`, and each composition is one mole.
 The reference replay tests check this example in both precisions.
 
-Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
+**Errors:** Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
 range errors, no-solution errors and iteration-limit errors propagate.
 This form takes tolerance and maximum iterations in `options`.
+
+**Method:** Equilibrium energy, momentum and continuity balances set the chamber state; the nozzle expands at constant entropy.
+
+The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments and uses single precision.
 
 ## Errors
 
