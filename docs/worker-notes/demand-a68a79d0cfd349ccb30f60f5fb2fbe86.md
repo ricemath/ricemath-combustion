@@ -13,3 +13,4 @@ Go lint, race-detector tests and benchmark checks passed; Go cross-builds and th
 C header/symbol checks and smoke tests passed, and WebAssembly replay matched 2196 fixture rows bit for bit. Ada's available checks passed (gnatcheck and AUnit were skipped by the existing gate); R and later bindings are running.
 Python ctypes tests passed (2355 passed, 11 skipped); pyo3 builds and later binding checks are continuing. The existing Python lint step printed findings in unchanged files but continued under the declared gate; no unrelated files were altered.
 Pyo3 unit/replay tests and the wheel install/replay passed. Perl and the remaining integrations are running; all new tests remain fast and the original numerical modules are unchanged.
+Perl's 1380 tests and standalone distribution test passed; Fortran replay had zero failures in 439 rows. MATLAB lint and MEX checks passed and Octave tests are running, followed by Excel.
