@@ -740,29 +740,29 @@ unsafe fn finite_area<T: Float>(
     workspace: (*mut T, usize),
     out: *mut RmCombustionFiniteAreaRocket<T>,
 ) -> Result<(), Error> {
-    // SAFETY: export checked pointers; caller guarantees lengths and disjoint buffers.
-    unsafe {
-        let thermo = descriptors(system.thermo, system.thermo_len);
-        let sys = System::new(
-            thermo,
-            input(system.formula, system.formula_len),
-            input(system.b, system.b_len),
-        )?;
-        let [(ni, il), (nc, cl), (ne, el)] = stations;
-        store(
-            ricemath_combustion::rocket_finite_area::rocket_finite_area_with_options(
-                &sys,
-                input(masses.0, masses.1),
-                args,
-                options,
-                output(ni, il),
-                output(nc, cl),
-                output(ne, el),
-                output(workspace.0, workspace.1),
-            ),
-            out,
-        )
-    }
+    // SAFETY: export checked descriptors; caller guarantees their length.
+    let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
+    // SAFETY: export checked formula; caller guarantees its length.
+    let formula = unsafe { input(system.formula, system.formula_len) };
+    // SAFETY: export checked totals; caller guarantees their length.
+    let totals = unsafe { input(system.b, system.b_len) };
+    let sys = System::new(thermo, formula, totals)?;
+    // SAFETY: export checked masses; caller guarantees their length.
+    let masses = unsafe { input(masses.0, masses.1) };
+    let [(ni, il), (nc, cl), (ne, el)] = stations;
+    // SAFETY: export checked injector buffer; caller guarantees exclusive storage.
+    let ni = unsafe { output(ni, il) };
+    // SAFETY: export checked combustor buffer; caller guarantees exclusive storage.
+    let nc = unsafe { output(nc, cl) };
+    // SAFETY: export checked exit buffer; caller guarantees exclusive storage.
+    let ne = unsafe { output(ne, el) };
+    // SAFETY: export checked workspace; caller guarantees exclusive storage.
+    let work = unsafe { output(workspace.0, workspace.1) };
+    let result = ricemath_combustion::rocket_finite_area::rocket_finite_area_with_options(
+        &sys, masses, args, options, ni, nc, ne, work,
+    );
+    // SAFETY: export checked out; caller guarantees writable disjoint storage.
+    unsafe { store(result, out) }
 }
 unsafe fn mach_area<T: Float>(
     gamma: T,

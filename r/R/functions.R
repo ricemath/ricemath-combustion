@@ -112,6 +112,18 @@ rate_of_progress <- function(kf, kr, conc, nu, single = FALSE) {
   rm_call(if (rm_single(single)) "w_rm_combustion_rate_of_progress_f32" else "w_rm_combustion_rate_of_progress", rm_number(kf, 'kf'), rm_number(kr, 'kr'), rm_numbers(conc, 'conc'), rm_numbers(nu, 'nu'))$value
 }
 
+reflected_shock <- function(gamma, mach, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_reflected_shock_f32" else "w_rm_combustion_reflected_shock", rm_number(gamma, 'gamma'), rm_number(mach, 'mach'))
+}
+
+rocket_finite_area <- function(species, formula, b, molar_mass, h_r, pinj_ratio, pinj_pe, ac_at, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_rocket_finite_area_f32" else "w_rm_combustion_rocket_finite_area", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_numbers(molar_mass, 'molar_mass'), rm_number(h_r, 'h_r'), rm_number(pinj_ratio, 'pinj_ratio'), rm_number(pinj_pe, 'pinj_pe'), rm_number(ac_at, 'ac_at'))
+}
+
+rocket_finite_area_with_options <- function(species, formula, b, molar_mass, h_r, pinj_ratio, pinj_pe, ac_at, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_rocket_finite_area_with_options_f32" else "w_rm_combustion_rocket_finite_area_with_options", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_numbers(molar_mass, 'molar_mass'), rm_number(h_r, 'h_r'), rm_number(pinj_ratio, 'pinj_ratio'), rm_number(pinj_pe, 'pinj_pe'), rm_number(ac_at, 'ac_at'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
 frozen_gamma <- function(species, n, t, single = FALSE) {
   rm_call(if (rm_single(single)) "w_rm_combustion_frozen_gamma_f32" else "w_rm_combustion_frozen_gamma", rm_species(species), rm_numbers(n, 'n'), rm_number(t, 't'))$value
 }

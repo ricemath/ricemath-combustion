@@ -114,8 +114,14 @@ def generate() -> tuple[dict[str, str], list[str]]:
     """Return generated paths and contents, and skipped slice/buffer/callback names."""
     header = (ROOT / "capi/include/ricemath_combustion.h").read_text()
     structs = dict(re.findall(r"typedef struct \{ ([^{}]+) \} (\w+);", header))
-    structs = {name: re.findall(r"(?:double|uint32_t) (\w+);", body)
-               for body, name in structs.items()}
+    nested = {}
+    for body, name in structs.items():
+        fields = []
+        for typ, field in re.findall(r"(\w+) (\w+);", body):
+            fields.extend([field] if typ in {"double", "uint32_t"} else
+                          [field + "." + child for child in nested.get(typ, [])])
+        nested[name] = fields
+    structs = nested
     files = {"miss_hit.cfg": "enable: false\n"}
     table, entries, skipped = [], [], []
     for description, name, params in re.findall(

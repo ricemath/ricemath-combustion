@@ -16,8 +16,16 @@ RESULTS = {
         [(field, int if kind == ct.c_uint32 else float) for field, kind in TYPES[""][key]._fields_],
         frozen=True,
     )
-    for key, name in (("e", "Equilibrium"), ("d", "Detonation"), ("r", "Rocket"), ("h", "Shock"))
+    for key, name in (("e", "Equilibrium"), ("d", "Detonation"), ("r", "Rocket"), ("h", "Shock"), ("j", "ReflectedShock"), ("k", "CombustorState"), ("a", "FiniteAreaRocket"))
 }
+
+
+def record(key: str, value: object) -> object:
+    """Copy ABI results, including nested station and nozzle records."""
+    nested = {"injector": "k", "combustor": "k", "rocket": "r"} if key == "a" else {}
+    return RESULTS[key](*(record(nested[field], getattr(value, field))
+                          if field in nested else getattr(value, field)
+                          for field, _ in TYPES[""][key]._fields_))
 
 
 def factory(name: str) -> object:
@@ -55,8 +63,7 @@ def factory(name: str) -> object:
                 bound[key][:] = buffers[key][:]
         check(code, detail)
         if result_kind in RESULTS:
-            values = (getattr(output, field) for field, _ in types[result_kind]._fields_)
-            return RESULTS[result_kind](*values)
+            return record(result_kind, output)
         return output.value if result_kind else None
 
     invoke.__name__, invoke.__doc__ = name, f"Call Rust {name}; buffers update in place."

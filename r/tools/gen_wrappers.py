@@ -17,6 +17,7 @@ OUTPUT_ARRAYS = {
     "rm_combustion_element_totals": {"b": "n_len == 0 ? 0 : formula_len / n_len"},
     "rm_combustion_equilibrium": {"n": "species_len", "work": None},
     "rm_combustion_rocket_shifting": {"n": "species_len", "work": None},
+    **{name: {"n_injector": "species_len", "n_combustor": "species_len", "n_exit": "species_len", "work": None} for name in ("rm_combustion_rocket_finite_area", "rm_combustion_rocket_finite_area_with_options")},
 }
 # Arrays that the library changes in place: the wrapper passes a copy and returns it.
 INOUT = {"rm_combustion_solve_dense": "b"}
@@ -25,6 +26,8 @@ FIELDS = {
     "Detonation": ["mach", "p_ratio", "rho_ratio", "t_ratio"],
     "Rocket": ["t_chamber", "t_throat", "pt_pc", "t_exit", "velocity_exit", "area_ratio",
                "cstar", "cf", "isp_vacuum"],
+    "ReflectedShock": ["mach", "p_ratio", "rho_ratio", "t_ratio"],
+    "FiniteAreaRocket": [*[f"{station}.{field}" for station in ("injector", "combustor") for field in ("t", "p_ratio", "velocity", "n_total")], "p_inf_ratio", *["rocket." + field for field in ("t_chamber", "t_throat", "pt_pc", "t_exit", "velocity_exit", "area_ratio", "cstar", "cf", "isp_vacuum")]],
     "Shock": ["mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"],
 }
 
