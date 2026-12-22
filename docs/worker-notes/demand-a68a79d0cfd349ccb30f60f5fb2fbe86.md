@@ -14,3 +14,4 @@ C header/build/smoke checks and WebAssembly replay passed (2196 rows, equal bits
 Python ctypes tests passed (2355 passed, 11 skipped), pyo3 tests passed, and built-wheel replay passed. Full gate continues with Perl and remaining bindings.
 Perl repository tests passed (1380 tests), standalone distribution passed, and Fortran replay passed (439 rows). MATLAB source lint passed; gateway and remaining language checks continue.
 MATLAB/Octave checks completed; Excel type/lint/build checks and all 41 Node tests passed. Gate is running Windows XLL checks. Final source changes remain limited to generator typing and this required work record.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN. Pyright reports zero errors, full-config Ruff passes, all four reflected-shock Rust tests pass, and original/protocol annotations generate byte-identical reference tables for f64 and f32. No numerical code or fixture changes were made.
