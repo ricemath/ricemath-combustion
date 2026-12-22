@@ -34,12 +34,12 @@ def main() -> None:
             assert abs(sx-nx)+abs(sc-solid) < mp.mpf("1e-50")
         else:
             assert gc-mp.log(p*bx/(bx+by)) >= 0
-        rows.append(["equilibrium_condensed_tp", p, gc, bx, by, nx, solid, mp.mpf("2e-6")])
+        rows.append(["equilibrium_condensed_tp", p, gc, bx, by, nx, solid, mp.mpf("1e-10"), mp.mpf("2e-6")])
     dest = pathlib.Path(__file__).resolve().parents[2] / "tests/data/equilibrium_condensed.tsv"
     header = (f"# generator: tools/oracle/gen_equilibrium_condensed.py 1.0; date {args.date}\n"
               f"# Python {platform.python_version()}; mpmath {mp.__version__}; precision 60 digits\n"
               "# numpy/scipy not used; tolerance column times (bx+by); O closed form, S findroot\n")
-    dest.write_text(header + "function\tp\tgc\tbx\tby\tnx\tnc\ttol\n" + "\n".join(
+    dest.write_text(header + "function\tp\tgc\tbx\tby\tnx\tnc\ttol64\ttol32\n" + "\n".join(
         "\t".join(mp.nstr(v, 45) if not isinstance(v, str) else v for v in row)
         for row in rows) + "\n", encoding="utf-8")
 

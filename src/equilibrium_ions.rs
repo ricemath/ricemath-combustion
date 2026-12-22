@@ -25,7 +25,7 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 /// [`equilibrium_ions_tp()`] uses this caller-owned workspace.
 #[must_use]
 pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize {
-    crate::equilibrium_condensed_work_len(elements,species)
+    crate::equilibrium_condensed_work_len(elements, species)
 }
 
 /// Equilibrium of ideal-gas ions at `t` in K and positive reference-pressure ratio.
@@ -73,19 +73,37 @@ pub fn equilibrium_ions_tp<T: Float, S: Thermo<T>>(
     n: &mut [T],
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
-    if charges.len()!=system.species()
-        || !charges.iter().all(|v| v.is_finite() && (libm::floor(v.to_f64())-v.to_f64()).abs()<=0.0)
-        || !charges.iter().any(|v| *v>T::ZERO) {
-        return Err(invalid("charges","one finite integer per species and at least one cation required"));
+    if charges.len() != system.species()
+        || !charges
+            .iter()
+            .all(|v| v.is_finite() && (libm::floor(v.to_f64()) - v.to_f64()).abs() <= 0.0)
+        || !charges.iter().any(|v| *v > T::ZERO)
+    {
+        return Err(invalid(
+            "charges",
+            "one finite integer per species and at least one cation required",
+        ));
     }
-    if charges.get(electron).copied()!=Some(-T::ONE)
-        || (0..system.elements()).any(|i| atom(system,i,electron)!=T::ZERO) {
-        return Err(invalid("electron","must index an atomless species of charge -1"));
+    if charges.get(electron).copied() != Some(-T::ONE)
+        || (0..system.elements()).any(|i| atom(system, i, electron) != T::ZERO)
+    {
+        return Err(invalid(
+            "electron",
+            "must index an atomless species of charge -1",
+        ));
     }
     for j in 0..system.species() {
-        if j!=electron && !(0..system.elements()).any(|i| atom(system,i,j)>T::ZERO) {
-            return Err(invalid("formula","only the electron may be atomless"));
+        if j != electron && !(0..system.elements()).any(|i| atom(system, i, j) > T::ZERO) {
+            return Err(invalid("formula", "only the electron may be atomless"));
         }
     }
-    solve(system,(system.species(),Some(charges)),t,p_ratio,options,n,work)
+    solve(
+        system,
+        (system.species(), Some(charges)),
+        t,
+        p_ratio,
+        options,
+        n,
+        work,
+    )
 }

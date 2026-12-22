@@ -29,12 +29,12 @@ def main() -> None:
         sx = mp.findroot(lambda z: mp.log(p)+2*z-mp.log(b*b-mp.exp(2*z))+gi+ge,
                          mp.log(x))
         assert abs(mp.exp(sx)-x) < mp.mpf("1e-50")
-        rows.append(["equilibrium_ions_tp", p, gi, ge, b, b-x, x, mp.mpf("2e-6")])
+        rows.append(["equilibrium_ions_tp", p, gi, ge, b, b-x, x, mp.mpf("1e-10"), mp.mpf("2e-6")])
     dest = pathlib.Path(__file__).resolve().parents[2] / "tests/data/equilibrium_ions.tsv"
     header = (f"# generator: tools/oracle/gen_equilibrium_ions.py 1.0; date {args.date}\n"
               f"# Python {platform.python_version()}; mpmath {mp.__version__}; precision 60 digits\n"
               "# numpy/scipy not used; tol times b for neutral, times x for ions; O closed form, S findroot\n")
-    dest.write_text(header + "function\tp\tgi\tge\tb\tn0\tx\ttol\n" + "\n".join(
+    dest.write_text(header + "function\tp\tgi\tge\tb\tn0\tx\ttol64\ttol32\n" + "\n".join(
         "\t".join(mp.nstr(v, 45) if not isinstance(v, str) else v for v in row)
         for row in rows) + "\n", encoding="utf-8")
 
