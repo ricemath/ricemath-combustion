@@ -492,3 +492,23 @@ test("Given unsafe Maven workflow mutations, when checked, then each is rejected
     assert.throws(() => checkMavenWorkflow(text.replace(before, after)));
   }
 });
+
+test("Given missing Central secrets, when the publish preflight runs, then it fails with a clear diagnostic", () => {
+  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
+  const block = text.split("      - name: Require publication secrets\n")[1].split("      - uses:")[0];
+  const script = block.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n");
+  const result = spawnSync("bash", ["-eu", "-c", script], {
+    encoding: "utf8",
+    timeout: 1000,
+    env: {
+      PATH: process.env.PATH,
+      MAVEN_CENTRAL_USERNAME: "",
+      MAVEN_CENTRAL_PASSWORD: "",
+      MAVEN_GPG_PRIVATE_KEY: "",
+      MAVEN_GPG_PASSPHRASE: "",
+    },
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Maven Central secrets are not set/);
+  assert.match(result.stderr, /maven-central/);
+});
