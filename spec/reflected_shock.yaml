@@ -1,0 +1,26 @@
+name: reflected_shock
+module: reflected_shock
+status: implemented
+row: REFLECTED-SHOCK-RS
+items: [reflected_shock]
+signatures: |
+  pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error>
+summary: "closed-end normal-shock reflection for one calorically perfect gas"
+fixture: ../data/reflected_shock.tsv reflected_shock
+formula: "module doc derivation and operation order; Mr - 1/Mr = (gamma+1) u2/(2 a2), followed by normal jumps"
+range_note: "all quantities dimensionless; finite gamma > 1 checked first, then finite incident mach >= 1; [Mr, p3/p2, rho3/rho2, T3/T2]; Mach 1 gives four ones"
+citations:
+  - source: "Mass, momentum and energy jump conditions with the reflected gas at rest (derived here)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 80 digits analytic jumps; independent mpmath energy root (S); rounded inputs; 32 eps times |o| + |gamma do/dgamma| + |mach do/dmach|"
+    test: tests/reflected_shock.rs
+  - route: X
+    what: "scipy float64 root of mass, momentum and energy in the reflected-front frame; values farther than 1e-9 relative dropped"
+    test: tests/reflected_shock.rs
+  - route: P
+    what: "both types: sonic identity, weak limit, compression, temperature ratio, wall-rest mass/momentum/energy balance, validation order, largest finite inputs"
+    test: tests/reflected_shock.rs
+types: [f32, f64]

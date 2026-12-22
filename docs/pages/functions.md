@@ -434,6 +434,20 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 **Method:** It uses the closed-form shock relations.
 
+### reflected_shock
+
+**In plain words:** Gives the state when a normal shock reaches a closed end and reflects, bringing the gas to rest at the wall.
+
+**Inputs:** Dimensionless finite `gamma > 1` and incident `mach >= 1`. The incident shock travels into gas at rest; gamma is constant throughout.
+
+**Result:** `[Mr, p3/p2, rho3/rho2, T3/T2]`, all dimensionless. Region 2 is the gas behind the incident shock; region 3 is the gas behind the reflected shock. `Mr` is the reflected front's Mach number relative to region 2. Mach 1 returns four ones.
+
+**It fails when:** `gamma` is not finite or is at most 1, then `mach` is not finite or is less than 1 (`Error::InvalidInput`).
+
+**Example (Rust):** `let state = ricemath_combustion::reflected_shock(1.4_f64, 2.0)?;`. The same call accepts `f32`. No options are needed.
+
+**Method:** Mass, momentum and energy conservation with gas at rest behind the reflected shock. The derivation is in `src/reflected_shock.rs`. Oblique shocks belong to `ricemath-fluid-compressible`.
+
 ### mach_from_shock_pressure_ratio
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.

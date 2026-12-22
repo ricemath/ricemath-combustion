@@ -72,13 +72,11 @@ pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error> {
     let b = T::ONE / gamma;
     let h = (gamma - T::ONE) / gamma;
     let d = ((mach - T::ONE) / mach) * (T::ONE + q);
-    let a = (T::ONE + b) * d
-        / ((T::TWO - h * q * q) * (h + T::TWO * b * q * q)).sqrt();
+    let a = (T::ONE + b) * d / ((T::TWO - h * q * q) * (h + T::TWO * b * q * q)).sqrt();
     let mr = (a + (a * a + T::TWO * T::TWO).sqrt()) / T::TWO;
     let jump = (mr - T::ONE) * (mr + T::ONE);
     let pressure = T::ONE + (T::TWO / (T::ONE + b)) * jump;
     let r = T::ONE / mr;
-    let density = T::ONE + (T::TWO * b) * (T::ONE - r * r)
-        / (h + T::TWO * b * r * r);
+    let density = T::ONE + (T::TWO * b) * (T::ONE - r * r) / (h + T::TWO * b * r * r);
     Ok([mr, pressure, density, pressure / density])
 }
