@@ -144,10 +144,12 @@ def slice_binding(
                     target = parent + "_result"
                     if parent not in parents:
                         parents.add(parent)
-                        lines.append(
-                            f"        mxArray *{target} = mxCreateStructMatrix(1, 1, 0, NULL);"
+                        lines.extend(
+                            (
+                                f"        mxArray *{target} = mxCreateStructMatrix(1, 1, 0, NULL);",
+                                f'        set_result(result, "{parent}", {target});',
+                            )
                         )
-                        lines.append(f'        set_result(result, "{parent}", {target});')
                 lines.append(
                     f'        set_result({target}, "{leaf if dot else field}", '
                     f"numeric_result({cast}out.{field}, narrow));"
@@ -167,6 +169,48 @@ def slice_binding(
         lines.extend(["        return result;", "    }"])
     lines.append("}")
     return inputs, ", ".join(n for _, n in inputs), lines
+
+
+def scalar_binding(
+    name: str, inputs: list[list[str]], output: list[str], fields: list[str]
+) -> list[str]:
+    """Generate a scalar adapter for both C floating-point precisions."""
+    table = []
+    table.append(
+        f"static int32_t call_{name}(const double *a, bool narrow, "
+        "double *v, RmCombustionErrorDetail *detail) {\n    if (narrow) {"
+    )
+    for narrow in (True, False):
+        suffix = "_f32" if narrow else ""
+        kind = output[0].replace("double", "float") if narrow else output[0]
+        if narrow and fields:
+            kind += suffix
+        params_c = []
+        for idx, (typ, _) in enumerate(inputs):
+            cast = "float" if narrow and typ == "double" else typ
+            source = (
+                f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})"
+                if typ in {"size_t", "int32_t"}
+                else f"a[{idx}]"
+            )
+            params_c.append(source if cast == "double" else f"({cast})({source})")
+        table.extend(
+            [
+                f"        {kind} result;",
+                (
+                    f"        int32_t code = rm_combustion_{name}"
+                    f"{suffix}({', '.join(params_c)}, &result, detail);"
+                ),
+                "        if (code != 0) { return code; }",
+            ]
+        )
+        convert = "(double)" if narrow or kind == "size_t" else ""
+        table.extend(
+            f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
+            for idx, field in enumerate(fields or [""])
+        )
+        table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
+    return table
 
 
 def generate() -> tuple[dict[str, str], list[str]]:
@@ -219,40 +263,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
             continue
         fields = structs.get(output[0], [])
-        table.append(
-            f"static int32_t call_{name}(const double *a, bool narrow, "
-            "double *v, RmCombustionErrorDetail *detail) {\n    if (narrow) {"
-        )
-        for narrow in (True, False):
-            suffix = "_f32" if narrow else ""
-            kind = output[0].replace("double", "float") if narrow else output[0]
-            if narrow and fields:
-                kind += suffix
-            params_c = []
-            for idx, (typ, _) in enumerate(inputs):
-                cast = "float" if narrow and typ == "double" else typ
-                source = (
-                    f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})"
-                    if typ in {"size_t", "int32_t"}
-                    else f"a[{idx}]"
-                )
-                params_c.append(source if cast == "double" else f"({cast})({source})")
-            table.extend(
-                [
-                    f"        {kind} result;",
-                    (
-                        f"        int32_t code = rm_combustion_{name}"
-                        f"{suffix}({', '.join(params_c)}, &result, detail);"
-                    ),
-                    "        if (code != 0) { return code; }",
-                ]
-            )
-            convert = "(double)" if narrow or kind == "size_t" else ""
-            table.extend(
-                f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
-                for idx, field in enumerate(fields or [""])
-            )
-            table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
+        table.extend(scalar_binding(name, inputs, output, fields))
         fields_c = ", ".join(f'"{field}"' for field in fields) or "NULL"
         entries.append(
             f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
