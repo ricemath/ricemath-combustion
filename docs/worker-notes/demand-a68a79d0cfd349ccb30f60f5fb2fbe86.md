@@ -7,3 +7,4 @@ Vulture executable passed at 100% confidence with no findings. Normalized AST co
 Gate also passed no_std Rust tests, SIMD tests, rustdoc, microcontroller compilation and Go checks; continuing through remaining binding checks with no changes to numerical code or reference files.
 Gate progressed through Ada and into Python binding tests. Its Python lint phase printed existing diagnostics but continued; awaiting the gate exit and final marker before reporting success.
 Python ctypes binding suite passed (2355 passed, 11 skipped); pyo3 checks are progressing. The focused repair remains complete and Vulture clean; waiting for the remaining gate checks.
+Pyo3 tests and wheel installation/replay passed; Perl lint passed and its test suite is running. No further implementation edits are needed.
