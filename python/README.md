@@ -1709,7 +1709,7 @@ The single precision form uses the `_f32` suffix.
 
 **Method:** Mass, momentum and energy jumps give the reflected compressive root.
 
-The 32-bit form `reflected_shock_f32` takes the same arguments and uses single precision.
+The 32-bit form `reflected_shock_f32` takes the same arguments, uses single precision and returns a `ReflectedShock`.
 
 ### `rocket_finite_area`
 
@@ -1746,7 +1746,7 @@ This form uses default tolerance and 200 iterations.
 
 **Method:** Equilibrium energy, momentum and continuity balances set the chamber state; the nozzle expands at constant entropy.
 
-The 32-bit form `rocket_finite_area_f32` takes the same arguments and uses single precision.
+The 32-bit form `rocket_finite_area_f32` takes the same arguments, uses single precision and returns a `FiniteAreaRocket`.
 
 ### `rocket_finite_area_with_options`
 
@@ -1783,7 +1783,7 @@ This form takes tolerance and maximum iterations in `options`.
 
 **Method:** Equilibrium energy, momentum and continuity balances set the chamber state; the nozzle expands at constant entropy.
 
-The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments and uses single precision.
+The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments, uses single precision and returns a `FiniteAreaRocket`.
 
 ## Errors
 

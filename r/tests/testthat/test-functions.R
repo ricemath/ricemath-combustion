@@ -54,3 +54,49 @@ test_that("rejected input raises a condition and R goes on", {
   expect_identical(solve_dense(2, c(2, 0, 0, 4), c(6, 8)), c(3, 2))
   expect_true(nzchar(library_version()))
 })
+
+
+c_checked <- c(c_checked, "reflected_shock", "rocket_finite_area", "rocket_finite_area_with_options")
+
+test_that("reflected shock and FAC agree with expansion references in both precisions", {
+  root <- normalizePath(file.path(Sys.getenv("RICEMATH_COMBUSTION_FIXTURES"), "../../.."))
+  for (single in c(FALSE, TRUE)) {
+    suffix <- if (single) "_f32" else ""
+    epsilon <- if (single) 2^-23 else .Machine$double.eps
+    read <- function(name) read.delim(file.path(root, "tests/data", paste0(name, suffix, ".tsv")), comment.char = "#", check.names = FALSE)
+    numbers <- function(text) as.numeric(strsplit(text, ",", fixed = TRUE)[[1]])
+    rows <- read("reflected_shock")
+    for (i in seq_len(nrow(rows))) {
+      r <- reflected_shock(rows$gamma[i], rows$mach[i], single = single)
+      actual <- unlist(r, use.names = FALSE)
+      expect_true(all(abs(actual - numbers(rows$oracle[i])) <= 32 * epsilon * numbers(rows$scale[i])))
+    }
+    expect_error(reflected_shock(1.4, 0, single = single))
+    rows <- read("rocket_finite_area")
+    for (i in seq_len(nrow(rows))) {
+      coefficients <- if (rows$mode[i] == 0) list(c(3.5, 0, 0, 0)) else list(c(3.5, .0001, 0, 0), c(4, .0002, 1000, -3))
+      species <- lapply(coefficients, function(a) {
+        if (single) a <- readBin(writeBin(a, raw(), size = 4), "numeric", n = length(a), size = 4)
+        list(t_low = 100, t_high = 6000, eval = function(kind, t) {
+          cp <- a[1] + a[2] * t
+          h <- a[1] + a[2] * t / 2 + a[3] / t
+          entropy <- a[1] * log(t) + a[2] * t + a[4]
+          c(cp, h, entropy, h - entropy)[kind + 1]
+        })
+      })
+      args <- list(species = species, formula = rep(1, length(species)), b = 1, molar_mass = rep(.028, length(species)), h_r = rows$h_r[i], pinj_ratio = rows$pinj[i], pinj_pe = rows$pinj_pe[i], ac_at = rows$area[i], single = single)
+      first <- NULL
+      for (name in c("rocket_finite_area", "rocket_finite_area_with_options")) {
+        result <- do.call(get(name), args)
+        actual <- c(unlist(result[c("injector", "combustor", "p_inf_ratio", "rocket")], use.names = FALSE), vapply(result[c("n_injector", "n_combustor", "n_exit")], function(n) if (length(n) > 1) n[2] else 0, 0))
+        oracle <- numbers(rows$o[i])
+        expect_true(all(abs(actual - oracle) <= rows$rtol[i] * pmax(1, abs(oracle))))
+        if (!is.null(first)) expect_identical(actual, first)
+        first <- actual
+        bad <- args
+        bad$ac_at <- 0
+        expect_error(do.call(get(name), bad))
+      }
+    }
+  }
+})
