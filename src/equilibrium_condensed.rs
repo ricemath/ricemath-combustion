@@ -37,7 +37,8 @@ pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize 
 /// The first `gas_species` columns of `system` are gases; the rest are pure solids
 /// or liquids. `1 <= gas_species <= species`. Formula columns must contain atoms.
 /// `n` has one mol amount per species; finite positive gas amounts and nonnegative
-/// solid amounts give a warm start, otherwise a cold start is used. `n_total` is
+/// solid amounts give a gas warm start, otherwise a cold start is used.
+/// Phase selection always starts with no condensed phases. `n_total` is
 /// gas moles only. `work` needs [`equilibrium_condensed_work_len`] values.
 /// `t` must lie in the common data range. Pressure uses the data reference pressure.
 /// Use the plain call below first; then adjust `Options::tol` or `max_iter` if needed.
@@ -199,8 +200,7 @@ pub(crate) fn solve<T: Float, S: Thermo<T>>(
             *log = nj.ln();
             total = total+*nj;
         } else {
-            if !warm { *nj = T::ZERO; }
-            if let Some(v) = active.get_mut(j) { *v = if *nj>T::ZERO { T::ONE } else { T::ZERO }; }
+            *nj = T::ZERO;
         }
     }
     total = total.ln();
@@ -246,14 +246,6 @@ pub(crate) fn solve<T: Float, S: Thermo<T>>(
 fn update_phases<T: Float, S: Thermo<T>>(
     problem: &Problem<'_, '_, T, S>, n: &mut [T], active: &mut [T], rhs: &[T], tol: T,
 ) -> bool {
-    let mut removed = false;
-    for (j,(nj,flag)) in n.iter_mut().zip(active.iter_mut()).enumerate().skip(problem.gas) {
-        if *nj<T::ZERO { *nj = T::ZERO; *flag = T::ZERO; removed = true; }
-        // A zero-length step can also leave a phase at exactly zero; keep it until
-        // the complementarity test or a later negative amount resolves its status.
-        let _ = j;
-    }
-    if removed { return true; }
     let mut worst = -tol;
     let mut add = None;
     for (j,flag) in active.iter().enumerate().take(n.len()).skip(problem.gas) {
