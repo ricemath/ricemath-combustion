@@ -22,47 +22,47 @@ class OracleReal(SupportsFloat, Protocol):
         """Return the absolute value."""
         ...
 
-    def __gt__(self, other: float | Self) -> bool:
+    def __gt__(self, _other: float | Self) -> bool:
         """Compare with a smaller real."""
         ...
 
-    def __le__(self, other: float | Self) -> bool:
+    def __le__(self, _other: float | Self) -> bool:
         """Compare with a greater or equal real."""
         ...
 
-    def __add__(self, other: float | Self) -> Self:
+    def __add__(self, _other: float | Self) -> Self:
         """Add another real."""
         ...
 
-    def __radd__(self, other: float | Self) -> Self:
+    def __radd__(self, _other: float | Self) -> Self:
         """Add to another real."""
         ...
 
-    def __sub__(self, other: float | Self) -> Self:
+    def __sub__(self, _other: float | Self) -> Self:
         """Subtract another real."""
         ...
 
-    def __rsub__(self, other: float | Self) -> Self:
+    def __rsub__(self, _other: float | Self) -> Self:
         """Subtract from another real."""
         ...
 
-    def __mul__(self, other: float | Self) -> Self:
+    def __mul__(self, _other: float | Self) -> Self:
         """Multiply by another real."""
         ...
 
-    def __rmul__(self, other: float | Self) -> Self:
+    def __rmul__(self, _other: float | Self) -> Self:
         """Multiply another real."""
         ...
 
-    def __truediv__(self, other: float | Self) -> Self:
+    def __truediv__(self, _other: float | Self) -> Self:
         """Divide by another real."""
         ...
 
-    def __rtruediv__(self, other: float | Self) -> Self:
+    def __rtruediv__(self, _other: float | Self) -> Self:
         """Divide another real by this value."""
         ...
 
-    def __pow__(self, exponent: int) -> Self:
+    def __pow__(self, _exponent: int) -> Self:
         """Raise to an integer power."""
         ...
 
