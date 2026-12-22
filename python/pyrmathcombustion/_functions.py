@@ -13,19 +13,35 @@ ThermoKind = IntEnum("ThermoKind", "CP_R H_RT S_R G_RT", start=0)
 RESULTS = {
     key: make_dataclass(
         name,
-        [(field, int if kind == ct.c_uint32 else float) for field, kind in TYPES[""][key]._fields_],
+        [
+            (field, int if kind == ct.c_uint32 else float)
+            for field, kind in TYPES[""][key]._fields_
+        ],
         frozen=True,
     )
-    for key, name in (("e", "Equilibrium"), ("d", "Detonation"), ("r", "Rocket"), ("h", "Shock"), ("j", "ReflectedShock"), ("k", "CombustorState"), ("a", "FiniteAreaRocket"))
+    for key, name in (
+        ("e", "Equilibrium"),
+        ("d", "Detonation"),
+        ("r", "Rocket"),
+        ("h", "Shock"),
+        ("j", "ReflectedShock"),
+        ("k", "CombustorState"),
+        ("a", "FiniteAreaRocket"),
+    )
 }
 
 
 def record(key: str, value: object) -> object:
     """Copy ABI results, including nested station and nozzle records."""
     nested = {"injector": "k", "combustor": "k", "rocket": "r"} if key == "a" else {}
-    return RESULTS[key](*(record(nested[field], getattr(value, field))
-                          if field in nested else getattr(value, field)
-                          for field, _ in TYPES[""][key]._fields_))
+    return RESULTS[key](
+        *(
+            record(nested[field], getattr(value, field))
+            if field in nested
+            else getattr(value, field)
+            for field, _ in TYPES[""][key]._fields_
+        )
+    )
 
 
 def factory(name: str) -> object:
@@ -33,7 +49,9 @@ def factory(name: str) -> object:
     params, _ = PROTOTYPES[name]
     keys = [key for key, _ in params if key != "out" and not key.endswith("_len")]
     keys = ["ambient_pc" if key == "pa_pc" else key for key in keys]
-    signature = Signature([Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in keys])
+    signature = Signature(
+        [Parameter(key, Parameter.POSITIONAL_OR_KEYWORD) for key in keys]
+    )
     types = TYPES["_f32" if name.endswith("_f32") else ""]
 
     def invoke(*args: object, **kwargs: object) -> object:
@@ -41,7 +59,9 @@ def factory(name: str) -> object:
         if "ambient_pc" in bound:
             bound["pa_pc"] = bound.pop("ambient_pc")
         buffers = {
-            key: ((types["t"]._type_ if kind == "t" else types["s"]) * len(bound[key]))(*bound[key])
+            key: ((types["t"]._type_ if kind == "t" else types["s"]) * len(bound[key]))(
+                *bound[key]
+            )
             for key, kind in params
             if kind in {"p", "b", "t"} and key != "out"
         }
@@ -66,7 +86,10 @@ def factory(name: str) -> object:
             return record(result_kind, output)
         return output.value if result_kind else None
 
-    invoke.__name__, invoke.__doc__ = name, f"Call Rust {name}; buffers update in place."
+    invoke.__name__, invoke.__doc__ = (
+        name,
+        f"Call Rust {name}; buffers update in place.",
+    )
     invoke.__signature__ = signature
     return invoke
 

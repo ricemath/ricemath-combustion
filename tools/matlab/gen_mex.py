@@ -10,37 +10,59 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def composite_argument(typ: str, var: str, source: str, scalar: str,
-                       suffix: str) -> list[str]:
+def composite_argument(
+    typ: str, var: str, source: str, scalar: str, suffix: str
+) -> list[str]:
     """Build caller-owned system, option and workspace storage."""
     if typ == "RmCombustionSystem":
-        return [f'        const mxArray *th = required_field({source}, 0, "thermo");',
-                f'        const mxArray *fm = required_field({source}, 0, "formula");',
-                f'        const mxArray *bt = required_field({source}, 0, "b");',
-                (f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), "
+        return [
+            f'        const mxArray *th = required_field({source}, 0, "thermo");',
+            f'        const mxArray *fm = required_field({source}, 0, "formula");',
+            f'        const mxArray *bt = required_field({source}, 0, "b");',
+            (
+                f"        RmCombustionSystem{suffix} system = {{thermo_data(th, narrow), "
                 "mxGetNumberOfElements(th), vector_input(fm, narrow), "
                 "mxGetNumberOfElements(fm), vector_input(bt, narrow), "
-                "mxGetNumberOfElements(bt)};")]
+                "mxGetNumberOfElements(bt)};"
+            ),
+        ]
     if typ == "RmCombustionOptions":
         cast = "(float)" if suffix else ""
-        return [("        double limit = checked_integer(scalar_input("
-                f'required_field({source}, 0, "max_iter")), true);'),
-                '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
-                (f"        RmCombustionOptions{suffix} options = {{{cast}scalar_input("
-                f'required_field({source}, 0, "tol")), (uint32_t)limit}};')]
-    count = ("        size_t work_len = 0;\n"
-             "        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, "
-             "system.thermo_len, &work_len, detail);\n"
-             "        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }") \
-        if var == "work" else (
-            f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);")
-    return [count, (f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
-            f"sizeof({scalar}));")]
+        return [
+            (
+                "        double limit = checked_integer(scalar_input("
+                f'required_field({source}, 0, "max_iter")), true);'
+            ),
+            '        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }',
+            (
+                f"        RmCombustionOptions{suffix} options = {{{cast}scalar_input("
+                f'required_field({source}, 0, "tol")), (uint32_t)limit}};'
+            ),
+        ]
+    count = (
+        (
+            "        size_t work_len = 0;\n"
+            "        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, "
+            "system.thermo_len, &work_len, detail);\n"
+            "        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"
+        )
+        if var == "work"
+        else (
+            f"        size_t b_len = (size_t)checked_integer(scalar_input({source}), true);"
+        )
+    )
+    return [
+        count,
+        (
+            f"        {scalar} *{var} = mxCalloc({var}_len ? {var}_len : 1, "
+            f"sizeof({scalar}));"
+        ),
+    ]
 
 
-def slice_argument(typ: str, raw: str, source: str,
-                   context: tuple[str, str, str, dict[str, list[str]]]
-                   ) -> tuple[list[str], str, str]:
+def slice_argument(
+    typ: str, raw: str, source: str, context: tuple[str, str, str, dict[str, list[str]]]
+) -> tuple[list[str], str, str]:
     """Return declarations, the C expression and any returned mutable buffer."""
     name, scalar, suffix, structs = context
     var = raw.lstrip("*")
@@ -49,17 +71,28 @@ def slice_argument(typ: str, raw: str, source: str,
     if var == "out":
         kind = typ.replace("double", scalar) + (suffix if typ in structs else "")
         return [f"        {kind} out;"], "&out", ""
-    if typ in {"RmCombustionSystem", "RmCombustionOptions"} or var == "work" or (
-            var == "b" and name == "element_totals"):
-        return composite_argument(typ, var, source, scalar, suffix), var, (
-            "b" if var == "b" else "")
+    if (
+        typ in {"RmCombustionSystem", "RmCombustionOptions"}
+        or var == "work"
+        or (var == "b" and name == "element_totals")
+    ):
+        return (
+            composite_argument(typ, var, source, scalar, suffix),
+            var,
+            ("b" if var == "b" else ""),
+        )
     if raw.startswith("*"):
         helper = "thermo_data" if "Thermo" in typ else "vector_input"
         kind = typ.replace("double", scalar)
         kind += suffix if "Thermo" in typ else ""
-        return [f"        size_t {var}_len = mxGetNumberOfElements({source});",
-                f"        {kind} *{var} = {helper}({source}, narrow);"], var, (
-                    "" if typ.startswith("const") else var)
+        return (
+            [
+                f"        size_t {var}_len = mxGetNumberOfElements({source});",
+                f"        {kind} *{var} = {helper}({source}, narrow);",
+            ],
+            var,
+            ("" if typ.startswith("const") else var),
+        )
     value = f"scalar_input({source})"
     if typ == "size_t":
         value = f"checked_integer({value}, true)"
@@ -67,43 +100,70 @@ def slice_argument(typ: str, raw: str, source: str,
     return [], f"{cast}{value}", ""
 
 
-def slice_binding(name: str, args: list[list[str]], structs: dict[str, list[str]]
-                  ) -> tuple[list[tuple[str, str]], str, list[str]]:
+def slice_binding(
+    name: str, args: list[list[str]], structs: dict[str, list[str]]
+) -> tuple[list[tuple[str, str]], str, list[str]]:
     """Generate typed adapters; pointer lengths and workspace stay inside the gateway."""
-    inputs = [(t, n.lstrip("*")) for t, n in args[:-1]
-              if not n.endswith("_len") and n not in {"*out", "*work"}]
+    inputs = [
+        (t, n.lstrip("*"))
+        for t, n in args[:-1]
+        if not n.endswith("_len") and n not in {"*out", "*work"}
+    ]
     if name == "element_totals":
         inputs[-1] = ("size_t", "b_len")
-    lines = [(f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow, "
-             "RmCombustionErrorDetail *detail) {")]
+    lines = [
+        (
+            f"static mxArray *slice_{name}(const mxArray **inputs, bool narrow, "
+            "RmCombustionErrorDetail *detail) {"
+        )
+    ]
     for narrow in (True, False):
         suffix, scalar = ("_f32", "float") if narrow else ("", "double")
         lines.append("    if (narrow) {" if narrow else "    else {")
         params, buffers = [], []
         for typ, raw in args[:-1]:
-            idx = next((i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0)
+            idx = next(
+                (i for i, (_, n) in enumerate(inputs) if n == raw.lstrip("*")), 0
+            )
             declarations, expr, buffer = slice_argument(
-                typ, raw, f"inputs[{idx}]", (name, scalar, suffix, structs))
+                typ, raw, f"inputs[{idx}]", (name, scalar, suffix, structs)
+            )
             lines.extend(declarations)
             params.append(expr)
             if buffer:
                 buffers.append(buffer)
-        lines.extend([(f"        int32_t code = rm_combustion_{name}{suffix}("
-                      f"{', '.join(params)}, detail);"),
-                      "        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"])
+        lines.extend(
+            [
+                (
+                    f"        int32_t code = rm_combustion_{name}{suffix}("
+                    f"{', '.join(params)}, detail);"
+                ),
+                "        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }",
+            ]
+        )
         fields = structs.get(next((t for t, n in args if n == "*out"), ""), [])
         if fields:
-            lines.append("        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);")
+            lines.append(
+                "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);"
+            )
             for field in fields:
                 cast = "(double)" if narrow or field == "iterations" else ""
-                lines.append(f'        set_result(result, "{field}", '
-                             f'numeric_result({cast}out.{field}, narrow));')
-            lines.extend(f'        set_result(result, "{b}", '
-                         f'vector_result({b}, {b}_len, narrow));' for b in buffers)
+                lines.append(
+                    f'        set_result(result, "{field}", '
+                    f"numeric_result({cast}out.{field}, narrow));"
+                )
+            lines.extend(
+                f'        set_result(result, "{b}", '
+                f"vector_result({b}, {b}_len, narrow));"
+                for b in buffers
+            )
         else:
             cast = "(double)" if narrow else ""
-            result = (f"vector_result({buffers[-1]}, {buffers[-1]}_len, narrow)"
-                      if buffers else f"numeric_result({cast}out, narrow)")
+            result = (
+                f"vector_result({buffers[-1]}, {buffers[-1]}_len, narrow)"
+                if buffers
+                else f"numeric_result({cast}out, narrow)"
+            )
             lines.append(f"        mxArray *result = {result};")
         lines.extend(["        return result;", "    }"])
     lines.append("}")
@@ -118,8 +178,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for body, name in structs.items():
         fields = []
         for typ, field in re.findall(r"(\w+) (\w+);", body):
-            fields.extend([field] if typ in {"double", "uint32_t"} else
-                          [field + "." + child for child in nested.get(typ, [])])
+            fields.extend(
+                [field]
+                if typ in {"double", "uint32_t"}
+                else [field + "." + child for child in nested.get(typ, [])]
+            )
         nested[name] = fields
     structs = nested
     files = {"miss_hit.cfg": "enable: false\n"}
@@ -131,30 +194,40 @@ def generate() -> tuple[dict[str, str], list[str]]:
             continue
         args = [part.strip().rsplit(" ", 1) for part in params.split(",")]
         inputs, output = args[:-2], args[-2]
-        if output[1] != "*out" or any(t not in {"double", "size_t", "int32_t"}
-                                      for t, _ in inputs):
+        if output[1] != "*out" or any(
+            t not in {"double", "size_t", "int32_t"} for t, _ in inputs
+        ):
             inputs, usage, adapter = slice_binding(name, args, structs)
             table.extend(adapter)
-            entries.append(f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},')
-            help_lines = [f"function [result, err] = {name}({usage})",
-                          f"% {name.upper()} {description}",
-                          "% Slice inputs: real vectors in C row order; single selects f32.",
-                          "% Thermo: struct array with t_low, t_high, eval(kind, t).",
-                          "% System: struct with thermo, formula, b; options: tol, max_iter.",
-                          "% Workspace is automatic; mutable n is returned in result.n.",
-                          "% Dense solve returns b; element_totals takes an output count b_len.",
-                          "% Buffers return as columns; other outputs retain C field names.",
-                          "% Errors: ricemath:combustion:<C kind name>.", f"% {COPYRIGHT}",
-                          "if nargout > 1",
-                          f"    [result, err] = ricemath_combustion_call('{name}', {{{usage}}});",
-                          "else",
-                          f"    result = ricemath_combustion_call('{name}', {{{usage}}});",
-                          "end", "end", ""]
+            entries.append(
+                f'    {{"{name}", {len(inputs)}, 0, {{NULL}}, NULL, slice_{name}}},'
+            )
+            help_lines = [
+                f"function [result, err] = {name}({usage})",
+                f"% {name.upper()} {description}",
+                "% Slice inputs: real vectors in C row order; single selects f32.",
+                "% Thermo: struct array with t_low, t_high, eval(kind, t).",
+                "% System: struct with thermo, formula, b; options: tol, max_iter.",
+                "% Workspace is automatic; mutable n is returned in result.n.",
+                "% Dense solve returns b; element_totals takes an output count b_len.",
+                "% Buffers return as columns; other outputs retain C field names.",
+                "% Errors: ricemath:combustion:<C kind name>.",
+                f"% {COPYRIGHT}",
+                "if nargout > 1",
+                f"    [result, err] = ricemath_combustion_call('{name}', {{{usage}}});",
+                "else",
+                f"    result = ricemath_combustion_call('{name}', {{{usage}}});",
+                "end",
+                "end",
+                "",
+            ]
             files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
             continue
         fields = structs.get(output[0], [])
-        table.append(f"static int32_t call_{name}(const double *a, bool narrow, "
-                     "double *v, RmCombustionErrorDetail *detail) {\n    if (narrow) {")
+        table.append(
+            f"static int32_t call_{name}(const double *a, bool narrow, "
+            "double *v, RmCombustionErrorDetail *detail) {\n    if (narrow) {"
+        )
         for narrow in (True, False):
             suffix = "_f32" if narrow else ""
             kind = output[0].replace("double", "float") if narrow else output[0]
@@ -163,44 +236,79 @@ def generate() -> tuple[dict[str, str], list[str]]:
             params_c = []
             for idx, (typ, _) in enumerate(inputs):
                 cast = "float" if narrow and typ == "double" else typ
-                source = f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})" \
-                    if typ in {"size_t", "int32_t"} else f"a[{idx}]"
+                source = (
+                    f"checked_integer(a[{idx}], {str(typ == 'size_t').lower()})"
+                    if typ in {"size_t", "int32_t"}
+                    else f"a[{idx}]"
+                )
                 params_c.append(source if cast == "double" else f"({cast})({source})")
-            table.extend([f"        {kind} result;", (f"        int32_t code = rm_combustion_{name}"
-                          f"{suffix}({', '.join(params_c)}, &result, detail);"),
-                          "        if (code != 0) { return code; }"])
+            table.extend(
+                [
+                    f"        {kind} result;",
+                    (
+                        f"        int32_t code = rm_combustion_{name}"
+                        f"{suffix}({', '.join(params_c)}, &result, detail);"
+                    ),
+                    "        if (code != 0) { return code; }",
+                ]
+            )
             convert = "(double)" if narrow or kind == "size_t" else ""
-            table.extend(f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
-                         for idx, field in enumerate(fields or [""]))
-            table.extend(["        return code;", "    } else {" if narrow else "    }\n}"])
+            table.extend(
+                f"        v[{idx}] = {convert}result{'.' + field if field else ''};"
+                for idx, field in enumerate(fields or [""])
+            )
+            table.extend(
+                ["        return code;", "    } else {" if narrow else "    }\n}"]
+            )
         fields_c = ", ".join(f'"{field}"' for field in fields) or "NULL"
-        entries.append(f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
-                       f'{{{fields_c}}}, call_{name}, NULL}},')
+        entries.append(
+            f'    {{"{name}", {len(inputs)}, {len(fields) or 1}, '
+            f"{{{fields_c}}}, call_{name}, NULL}},"
+        )
         usage = ", ".join(arg for _, arg in inputs)
-        help_lines = [f"function [result, err] = {name}({usage})",
-                          f"% {name.upper()} {description}",
-                      f"% Usage: result = ricemath.combustion.{name}({usage})",
-                      "% Inputs: real arrays; singleton dimensions broadcast; single selects f32."]
-        units = {"r_specific": "J/(kg K)", "t_c": "K", "t": "K", "ea_r": "K",
-                 "a": "caller rate units / K^b", "kf": "caller rate units"}
-        help_lines.extend(f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
-                          for typ, arg in inputs)
-        help_lines.extend([f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
-                           ("% Errors: ricemath:combustion:<C kind name>; "
-                            "[result, err] returns err instead."),
-                           f"% {COPYRIGHT}",
-                           "if nargout > 1",
-                          f"    [result, err] = ricemath_combustion_call('{name}', {usage});",
-                          "else",
-                          f"    result = ricemath_combustion_call('{name}', {usage});",
-                          "end", "end", ""])
+        help_lines = [
+            f"function [result, err] = {name}({usage})",
+            f"% {name.upper()} {description}",
+            f"% Usage: result = ricemath.combustion.{name}({usage})",
+            "% Inputs: real arrays; singleton dimensions broadcast; single selects f32.",
+        ]
+        units = {
+            "r_specific": "J/(kg K)",
+            "t_c": "K",
+            "t": "K",
+            "ea_r": "K",
+            "a": "caller rate units / K^b",
+            "kf": "caller rate units",
+        }
+        help_lines.extend(
+            f"% {arg}: {units.get(arg, 'dimensionless')} ({typ})."
+            for typ, arg in inputs
+        )
+        help_lines.extend(
+            [
+                f"% Output: {', '.join(fields) if fields else 'numeric array'}.",
+                (
+                    "% Errors: ricemath:combustion:<C kind name>; "
+                    "[result, err] returns err instead."
+                ),
+                f"% {COPYRIGHT}",
+                "if nargout > 1",
+                f"    [result, err] = ricemath_combustion_call('{name}', {usage});",
+                "else",
+                f"    result = ricemath_combustion_call('{name}', {usage});",
+                "end",
+                "end",
+                "",
+            ]
+        )
         files[f"+ricemath/+combustion/{name}.m"] = "\n".join(help_lines)
     table.extend(["static const Binding bindings[] = {", *entries, "};", ""])
     files["ricemath_combustion_mex_table.h"] = "\n".join(table)
     files["+ricemath/+combustion/version.m"] = (
         "function result = version()\n% VERSION Core library version.\n"
         "% Usage: result = ricemath.combustion.version(); no inputs; text output.\n"
-        f"% {COPYRIGHT}\nresult = ricemath_combustion_call('version');\nend\n")
+        f"% {COPYRIGHT}\nresult = ricemath_combustion_call('version');\nend\n"
+    )
     return files, skipped
 
 
@@ -213,12 +321,17 @@ def main() -> int:
     options = parser.parse_args()
     files, skipped = generate()
     if options.list or options.list_skipped:
-        names = skipped if options.list_skipped else sorted(
-            Path(p).stem for p in files if p.endswith(".m"))
+        names = (
+            skipped
+            if options.list_skipped
+            else sorted(Path(p).stem for p in files if p.endswith(".m"))
+        )
         if names:
             print("\n".join(names))
         return 0
-    stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
+    stale = {
+        str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()
+    } - files.keys()
     failed = False
     for name in sorted(files.keys() | stale):
         path = DEST / name
@@ -226,9 +339,16 @@ def main() -> int:
         expected = files.get(name, "")
         if options.check:
             if actual != expected or name in stale:
-                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
-                                                 expected.splitlines(keepends=True),
-                                                 fromfile=str(path), tofile="generated/" + name)))
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            actual.splitlines(keepends=True),
+                            expected.splitlines(keepends=True),
+                            fromfile=str(path),
+                            tofile="generated/" + name,
+                        )
+                    )
+                )
                 print(f"Generated file differs: {name}")
                 failed = True
         elif name in stale:

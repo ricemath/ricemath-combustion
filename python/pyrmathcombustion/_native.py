@@ -90,10 +90,10 @@ h Shock mach:s p_ratio:s rho_ratio:s t_ratio:s p0_ratio:s
 j ReflectedShock mach:s p_ratio:s rho_ratio:s t_ratio:s
 k CombustorState t:s p_ratio:s velocity:s n_total:s
 a FiniteAreaRocket injector:k combustor:k p_inf_ratio:s rocket:r
-y System thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z""".replace("\n ", " ")
-DIAGNOSTICS = (
-    "code:i set:u expected:q found:q index:q expected_value:x found_value:x field:c reason:r"
+y System thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z""".replace(
+    "\n ", " "
 )
+DIAGNOSTICS = "code:i set:u expected:q found:q index:q expected_value:x found_value:x field:c reason:r"
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     # fmt: off
@@ -106,7 +106,9 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     # fmt: on
     for row in ("detail ErrorDetail " + DIAGNOSTICS, *STRUCTS.splitlines()):
         key, name, *fields = row.split()
-        fields = [(field, types[kind]) for field, kind in (p.split(":") for p in fields)]
+        fields = [
+            (field, types[kind]) for field, kind in (p.split(":") for p in fields)
+        ]
         types[key] = type(name + suffix, (ct.Structure,), {"_fields_": fields})
         if key == "t":
             types[key] = ct.POINTER(types[key])
@@ -120,10 +122,15 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
             if kind in {"t", "p", "b"} and key != "out":
                 params.append((key + "_len", "z"))
         arguments = [
-            ct.POINTER(types[kind]) if key == "out" and kind not in {"p", "b", "c"} else types[kind]
+            ct.POINTER(types[kind])
+            if key == "out" and kind not in {"p", "b", "c"}
+            else types[kind]
             for key, kind in params
         ]
-        PROTOTYPES[name + suffix] = (params, [*arguments, ct.POINTER(TYPES[""]["detail"])])
+        PROTOTYPES[name + suffix] = (
+            params,
+            [*arguments, ct.POINTER(TYPES[""]["detail"])],
+        )
 DETAIL = TYPES[""]["detail"]
 PROTOTYPES = {
     name + suffix: PROTOTYPES[name + suffix]
