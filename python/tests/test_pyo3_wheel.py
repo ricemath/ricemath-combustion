@@ -122,12 +122,16 @@ def test_wheel_contents() -> None:
 def test_workflow_builds_and_publishes_on_py_tags() -> None:
     """Scenario 'workflow builds and publishes on py-v tags'."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
-    require("PyO3/maturin-action@" in text, "no maturin-action")
+    # The platform template builds with the maturin module, not with maturin-action.
+    require("maturin build --release --locked" in text, "no maturin build")
     require("cibuildwheel" not in text, "cibuildwheel is still in use")
-    platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"]
-    require(f"os: [{', '.join(platforms)}]" in text, "the platforms changed")
+    platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"]
+    for platform in platforms:
+        require(f"os: {platform}," in text, f"no wheel runner {platform}")
     require("secrets." not in text, "the workflow references a secret")
     require('tags: ["py-v*"]' in text, "the trigger is not py-v* tags")
+    require("replay_installed.py" in text, "no replay of this library")
+    require("catalog" not in text, "a step names the pilot feature catalog")
     require("  publish:" in text, "no publish job")
     require("pypa/gh-action-pypi-publish@" in text, "no trusted publisher action")
     require("url: https://pypi.org/p/pyrmathcombustion" in text, "no pypi environment url")

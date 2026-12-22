@@ -1,5 +1,6 @@
 with Solver_Tests;
 with Falloff_Tests;
+with Cj_Detonation_Tests;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixture_Support;
@@ -232,6 +233,7 @@ package body Combustion_Tests is
    begin
       Solver_Tests.Run;
       Falloff_Tests;
+      Cj_Detonation_Tests;
    end Solvers;
 
    package Caller is new AUnit.Test_Caller (Fixture);
