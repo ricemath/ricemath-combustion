@@ -85,7 +85,7 @@ pub fn equilibrium_newton_tp<T: Float, S: Thermo<T>>(
     n: &mut [T],
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
-    solve(system, Mode::Tp, "t", t, p_ratio, options, n, work)
+    solve(system, Mode::Tp, ("t", t), p_ratio, options, n, work)
 }
 
 /// Equilibrium at assigned enthalpy `h_r` (`H/R`, mol K) and `p_ratio`; finds `t`.
@@ -125,7 +125,7 @@ pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
     check_finite("h_r", h_r)?;
-    solve(system, Mode::Hp(h_r), "t_start", t_start, p_ratio, options, n, work)
+    solve(system, Mode::Hp(h_r), ("t_start", t_start), p_ratio, options, n, work)
 }
 
 /// Equilibrium at assigned entropy `s_r` (`S/R`, mol, with the mixing term) and `p_ratio`.
@@ -162,20 +162,19 @@ pub fn equilibrium_newton_sp<T: Float, S: Thermo<T>>(
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
     check_finite("s_r", s_r)?;
-    solve(system, Mode::Sp(s_r), "t_start", t_start, p_ratio, options, n, work)
+    solve(system, Mode::Sp(s_r), ("t_start", t_start), p_ratio, options, n, work)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn solve<T: Float, S: Thermo<T>>(
     system: &System<'_, T, S>,
     mode: Mode<T>,
-    t_name: &'static str,
-    t0: T,
+    start: (&'static str, T),
     p_ratio: T,
     options: &Options<T>,
     n: &mut [T],
     work: &mut [T],
 ) -> Result<Equilibrium<T>, Error> {
+    let (t_name, t0) = start;
     let range = common_range(system.thermo()).ok_or(Error::NoSolution {
         reason: "the temperature ranges of the species do not overlap",
     })?;
@@ -197,7 +196,7 @@ fn solve<T: Float, S: Thermo<T>>(
     let mut t = t0;
     let mut finishing = false;
     for it in 1..=options.max_iter {
-        assemble(system, mode, t, lnp, ln_n, ln_total, matrix, rhs)?;
+        assemble((system, mode, t, lnp), (ln_n, ln_total), matrix, rhs)?;
         crate::solve_dense(m, matrix, rhs)?;
         let dln = rhs.get(m - 2).copied().unwrap_or(T::ZERO);
         let dlt = rhs.get(m - 1).copied().unwrap_or(T::ZERO);
@@ -280,29 +279,25 @@ fn mu_of<T: Float, S: Thermo<T>>(
 }
 
 /// Fills the `m x m` matrix and right side (`m = e + 2`); sums run in species order.
-#[allow(clippy::too_many_arguments)]
 fn assemble<T: Float, S: Thermo<T>>(
-    system: &System<'_, T, S>,
-    mode: Mode<T>,
-    t: T,
-    lnp: T,
-    ln_n: &[T],
-    ln_total: T,
+    point: (&System<'_, T, S>, Mode<T>, T, T),
+    logs: (&[T], T),
     matrix: &mut [T],
     rhs: &mut [T],
 ) -> Result<(), Error> {
+    let (system, mode, t, lnp) = point;
+    let (ln_n, ln_total) = logs;
     let e = system.elements();
     let m = e + 2;
     matrix.iter_mut().for_each(|v| *v = T::ZERO);
     rhs.iter_mut().for_each(|v| *v = T::ZERO);
     let total = ln_total.exp();
-    let (mut sum_n, mut sum_nh, mut cp_f, mut sum_ns) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    let (mut sum_nh, mut cp_f, mut sum_ns) = (T::ZERO, T::ZERO, T::ZERO);
     for (j, sp) in system.thermo().iter().enumerate() {
         let nj = ln_n.get(j).copied().unwrap_or(T::ZERO).exp();
         let h = sp.h_rt(t)?;
         let mu = mu_of(sp, t, ln_n, ln_total, lnp, j)?;
         let state_s = h - mu;
-        sum_n = sum_n + nj;
         sum_nh = sum_nh + nj * h;
         sum_ns = sum_ns + nj * state_s;
         cp_f = cp_f + nj * sp.cp_r(t)?;
@@ -318,13 +313,11 @@ fn assemble<T: Float, S: Thermo<T>>(
                 T::ZERO
             }
         };
-        let state_row = match mode {
-            Mode::Tp => T::ZERO,
-            Mode::Hp(_) => h,
-            Mode::Sp(_) => state_s,
-        };
         for (k, (row, slot)) in matrix.chunks_exact_mut(m).zip(rhs.iter_mut()).enumerate() {
-            let c = if k == e + 1 { state_row } else { factor(k) };
+            if k > e {
+                continue;
+            }
+            let c = factor(k);
             for (col, cell) in row.iter_mut().enumerate() {
                 *cell = *cell + c * factor(col) * nj;
             }
@@ -341,7 +334,6 @@ fn assemble<T: Float, S: Thermo<T>>(
                 *cell = *cell - total;
             }
         } else {
-            row.iter_mut().for_each(|v| *v = T::ZERO);
             match mode {
                 Mode::Tp => {
                     *slot = T::ZERO;
@@ -358,26 +350,22 @@ fn assemble<T: Float, S: Thermo<T>>(
             }
         }
     }
-    let _ = sum_n;
     if !matches!(mode, Mode::Tp) {
-        fill_state_row(system, mode, t, lnp, ln_n, ln_total, cp_f, matrix, rhs)?;
+        fill_state_row(point, logs, cp_f, matrix, rhs)?;
     }
     Ok(())
 }
 
 /// The state row needs its own pass: the row factor times the column factors.
-#[allow(clippy::too_many_arguments)]
 fn fill_state_row<T: Float, S: Thermo<T>>(
-    system: &System<'_, T, S>,
-    mode: Mode<T>,
-    t: T,
-    lnp: T,
-    ln_n: &[T],
-    ln_total: T,
+    point: (&System<'_, T, S>, Mode<T>, T, T),
+    logs: (&[T], T),
     cp_f: T,
     matrix: &mut [T],
     rhs: &mut [T],
 ) -> Result<(), Error> {
+    let (system, mode, t, lnp) = point;
+    let (ln_n, ln_total) = logs;
     let e = system.elements();
     let m = e + 2;
     let (_, last) = matrix.split_at_mut((m - 1) * m);
