@@ -166,8 +166,7 @@ the six rows without a dependency run in parallel without conflicts.
 ## Later (not 0.1)
 
 Condensed species and phase checks (the full Gordon-McBride method with condensed phases), ions,
-the combined Newton system with `d ln T`, derivatives of the equilibrium (equilibrium `cp`, gamma
-and speed of sound), oblique shocks (covered by `ricemath-fluid-compressible`), finite-area combustors, transport
+Chapman-Jouguet detonations and shocks, oblique shocks (covered by `ricemath-fluid-compressible`), finite-area combustors, transport
 properties, chemical kinetics, a species data set (after a licence check of the data source and an
 owner decision), units, the Python package (its own repository), calculator pages, a C ABI and
 other languages, the platform matrix.

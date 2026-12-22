@@ -1,0 +1,29 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: equilibrium_derivatives
+module: equilibrium_derivatives
+status: implemented
+row: COMBUST-COMBINED-NEWTON-RS
+items: [equilibrium_derivatives_work_len, equilibrium_derivatives, equilibrium_sound_speed]
+signatures: |
+  pub fn equilibrium_derivatives_work_len(elements: usize, species: usize) -> usize
+  pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<EquilibriumDerivatives<T>, Error>
+  pub fn equilibrium_sound_speed<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, molar_mass: &[T], options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<T, Error>
+summary: "equilibrium heat capacity, volume derivatives, isentropic exponent and sound speed from the converged equilibrium matrix"
+fixture: ../data/equilibrium_derivatives.tsv equilibrium_derivatives
+formula: "cp = sum n cp + sum n h (d ln n/d ln T); dlnV/dlnT = 1 + dlnN/dlnT; dlnV/dlnP = -1 + dlnN/dlnP; cv = cp + N dvt^2/dvp; gamma_s = -gamma/dvp; a = sqrt(gamma_s N R t / m)"
+range_note: "as equilibrium_tp; molar_mass of the species length, each finite > 0; work of equilibrium_derivatives_work_len"
+citations:
+  - source: "Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, equations 2.49a to 2.49c, 2.50, 2.70 to 2.74"
+    locator: "eq. 2.49 to 2.74"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath 40 digits central differences of the equilibrium (tools/oracle/gen_equilibrium_derivatives.py); bound 1e-6 |o|"
+    test: tests/equilibrium_derivatives.rs
+  - route: X
+    what: "equilibrium and frozen gamma and sound speed agree for a mixture that does not react"
+    test: tests/equilibrium_derivatives.rs
+  - route: P
+    what: "one invalid input for each argument with a limit"
+    test: tests/equilibrium_derivatives.rs
+types: [f32, f64]
