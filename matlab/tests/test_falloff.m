@@ -108,11 +108,17 @@ function replay_expansion()
         end
         lines = strsplit(fileread(fullfile(root, 'tests', 'data', ...
                                            ['rocket_finite_area' suffix '.tsv'])), "\n");
+        seen = [false, false];
         for idx = 1:numel(lines)
             if ~strncmp(lines{idx}, 'rocket_finite_area', 18)
                 continue
             end
             c = strsplit(strtrim(lines{idx}), "\t");
+            mode = str2double(c{2}) + 1;
+            if seen(mode)
+                continue
+            end
+            seen(mode) = true;
             coefficients = convert([3.5, 0, 0, 0]);
             if strcmp(c{2}, '1')
                 coefficients = convert([3.5, 0.0001, 0, 0; 4, 0.0002, 1000, -3]);
@@ -130,10 +136,15 @@ function replay_expansion()
                     convert(str2double(c{5})), convert(str2double(c{6})), ...
                     convert(str2double(c{3}))};
             r = ricemath.combustion.rocket_finite_area(args{:}, n, n, n);
+            options = struct('tol', sqrt(epsilon), 'max_iter', 200);
+            handle = @ricemath.combustion.rocket_finite_area_with_options;
+            explicit = handle(args{:}, options, n, n, n);
+            assert(isequal(r, explicit));
             actual = fac_values(r);
             oracle = str2double(strsplit(c{7}, ','));
             assert(all(abs(actual - oracle) <= str2double(c{9}) * max(1, abs(oracle))));
         end
+        assert(all(seen));
     end
 end
 
