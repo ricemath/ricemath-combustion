@@ -11,8 +11,13 @@ import hashlib
 import importlib
 import pathlib
 import platform
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -21,7 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 GAS = "8.31446261815324"  # Crate SI gas constant, not a constant from RP-1311.
 
 
-def properties(t: float, mode: int, backend: object) -> tuple:
+def properties(t: float, mode: int, backend: ModuleType | type[FloatMath]) -> tuple:
     """Analytic chemical equilibrium of synthetic equal-mass isomers, at p/ref=1."""
     b = backend
     a = b.mpf("0.0001") if mode else 0
@@ -37,7 +42,7 @@ def properties(t: float, mode: int, backend: object) -> tuple:
     return na * ha + nb * hb, entropy, nb
 
 
-def bisect(f: object, lo: float, hi: float) -> float:
+def bisect(f: Callable[[float], float], lo: float, hi: float) -> float:
     """High-precision bracket solve with a fixed precision-based termination."""
     lower = f(lo)
     for _ in range(240):
@@ -97,7 +102,7 @@ def reference(mode: int, area: float, h0: float, pi: float, ratio: float) -> tup
         bc,
         be,
     ]
-    return values, (float(ti), float(tt), float(tc), float(te))
+    return values, tuple(map(float, (ti, tt, tc, te)))
 
 
 class FloatMath:
@@ -179,7 +184,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 70
     digest = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
     for suffix, typ, bound in (("", float, "1e-6"), ("_f32", np.float32, "1e-2")):
         lines = [
@@ -221,4 +225,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(70):
+        main()
