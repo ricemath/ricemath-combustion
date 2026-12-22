@@ -49,6 +49,8 @@ mod simd_x86;
 mod simd_neon;
 
 pub mod batch;
+pub mod equilibrium_condensed;
+pub mod equilibrium_ions;
 pub mod equilibrium_derivatives;
 pub mod equilibrium_hs;
 pub mod equilibrium_newton;
@@ -105,3 +107,6 @@ mod tests {
         assert_eq!(super::VERSION.split('.').count(), 3);
     }
 }
+
+pub use equilibrium_condensed::{equilibrium_condensed_tp, equilibrium_condensed_work_len};
+pub use equilibrium_ions::{equilibrium_ions_tp, equilibrium_ions_work_len};

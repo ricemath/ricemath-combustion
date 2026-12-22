@@ -27,6 +27,8 @@ fn invalid_inputs_are_named() {
     let sys = System::new(&sp,&[1.0,1.0,0.0],&[1.0]).unwrap();
     let (mut n,mut w) = ([0.0;3],[0.0;100]);
     let o = Options::default();
+    let mut bad_tol = o; bad_tol.tol=0.0;
+    let mut bad_iter = o; bad_iter.max_iter=0;
     for q in [&[0.0,1.0][..],&[0.0,f64::NAN,-1.0],&[0.0,0.5,-1.0],&[0.0,0.0,-1.0]] {
         assert_eq!(name(equilibrium_ions_tp(&sys,q,2,1000.0,1.0,&o,&mut n,&mut w).unwrap_err()),"charges");
     }
@@ -36,8 +38,8 @@ fn invalid_inputs_are_named() {
     assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,0.0,1.0,&o,&mut n,&mut w).unwrap_err()),"t");
     assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,7000.0,1.0,&o,&mut n,&mut w).unwrap_err()),"t");
     assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,f64::INFINITY,&o,&mut n,&mut w).unwrap_err()),"p_ratio");
-    assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&Options {tol:0.0,..o},&mut n,&mut w).unwrap_err()),"tol");
-    assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&Options {max_iter:0,..o},&mut n,&mut w).unwrap_err()),"max_iter");
+    assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&bad_tol,&mut n,&mut w).unwrap_err()),"tol");
+    assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&bad_iter,&mut n,&mut w).unwrap_err()),"max_iter");
     assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&o,&mut [],&mut w).unwrap_err()),"n");
     assert_eq!(name(equilibrium_ions_tp(&sys,&[0.0,1.0,-1.0],2,1000.0,1.0,&o,&mut n,&mut []).unwrap_err()),"work");
 }
