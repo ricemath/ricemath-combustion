@@ -1401,6 +1401,408 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 
 - **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
 
+### `equilibrium_newton_tp`
+
+- **In plain words:** Finds the make-up of a hot gas mixture at a given temperature and pressure, with the Newton method on the atom balance.
+
+- **Call:** `equilibrium_newton_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `t` | `float` | K | The temperature. | Above 0 and inside the range of the species data. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `Equilibrium`: the temperature `t`, the total moles `n_total` and the number of `iterations`. The moles of each species are in `n`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_newton_tp(system, 1000.0, 1.0, options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+Equilibrium(t=1000.0, n_total=1.9998848745741418, iterations=10)
+```
+
+- **Method:** It solves the equilibrium conditions with a Newton iteration; it gives the same state as `equilibrium_tp`.
+
+### `equilibrium_newton_hp`
+
+- **In plain words:** Finds the temperature and make-up of a gas mixture that has a given enthalpy at a given pressure, with the Newton method.
+
+- **Call:** `equilibrium_newton_hp(system: object, h_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `h_r` | `float` | K | The enthalpy divided by the gas constant R. | Finite. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `t_start` | `float` | K | The first guess of the temperature. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `Equilibrium`: the temperature `t` that was found, the total moles `n_total` and the number of `iterations`. The moles of each species are in `n`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_newton_hp(system, 1000.0, 1.0, 1000.0, options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+Equilibrium(t=498.2983865709172, n_total=1.999429380118388, iterations=9)
+```
+
+- **Method:** It adds the temperature to the Newton unknowns and keeps the enthalpy fixed.
+
+### `equilibrium_newton_sp`
+
+- **In plain words:** Finds the temperature and make-up of a gas mixture that has a given entropy at a given pressure, with the Newton method.
+
+- **Call:** `equilibrium_newton_sp(system: object, s_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `s_r` | `float` | none | The entropy divided by the gas constant R. | Finite. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `t_start` | `float` | K | The first guess of the temperature. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `Equilibrium`: the temperature `t` that was found, the total moles `n_total` and the number of `iterations`. The moles of each species are in `n`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_newton_sp(system, 50.0, 1.0, 1000.0, options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+Equilibrium(t=2203.0556903329752, n_total=1.999973962815865, iterations=11)
+```
+
+- **Method:** It adds the temperature to the Newton unknowns and keeps the entropy fixed.
+
+### `equilibrium_derivatives`
+
+- **In plain words:** Tells you how the equilibrium state changes when the temperature or the pressure changes a little.
+
+- **Call:** `equilibrium_derivatives(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_derivatives_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `t` | `float` | K | The temperature. | Above 0 and inside the range of the species data. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `EquilibriumDerivatives` (an immutable dataclass): the solved `equilibrium`, the heat capacities `cp_r` and `cv_r`, the slopes `dlnv_dlnt` and `dlnv_dlnp`, and the ratios `gamma` and `gamma_s`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_derivatives(system, 1000.0, 1.0, options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+EquilibriumDerivatives(equilibrium=Equilibrium(t=1000.0, n_total=1.9998848745741409, iterations=10), cp_r=5.000312353417279, cv_r=3.000070005472971, dlnv_dlnt=1.0001181496944338, dlnv_dlnp=-1.0000575560859977, gamma=1.6667318910209774, gamma_s=1.6666359659779928)
+```
+
+- **Method:** It solves the equilibrium and then solves the linear equations for the derivatives of the make-up.
+
+### `equilibrium_sound_speed`
+
+- **In plain words:** Tells you the speed of sound in a gas that stays in equilibrium.
+
+- **Call:** `equilibrium_sound_speed(system: object, t: float, p_ratio: float, molar_mass: MutableSequence[float], options: object, n: MutableSequence[float], work: MutableSequence[float]) -> float`. The 32-bit form `equilibrium_sound_speed_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `t` | `float` | K | The temperature. | Above 0 and inside the range of the species data. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `molar_mass` | `MutableSequence[float]` | kg/mol | The mass of one mole of each species. | Each above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** A `float`: the speed of sound in m/s. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_sound_speed(system, 1000.0, 1.0, [0.001, 0.002], options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+3722.4165242727863
+```
+
+- **Method:** It uses `gamma_s` of `equilibrium_derivatives` and the mean molar mass.
+
+### `equilibrium_condensed_tp`
+
+- **In plain words:** Finds the make-up of a mixture at a given temperature and pressure when some species are condensed (liquid or solid).
+
+- **Call:** `equilibrium_condensed_tp(system: object, gas_species: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_condensed_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `gas_species` | `int` | none | The number of species that are gas. The species after them are condensed. | From 0 to the number of species. |
+| `t` | `float` | K | The temperature. | Above 0 and inside the range of the species data. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `Equilibrium`: the temperature `t`, the total moles `n_total` and the number of `iterations`. The moles of each species are in `n`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.equilibrium_condensed_tp(system, 1, 1000.0, 1.0, options, [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+Equilibrium(t=1000.0, n_total=1.9999999999999987, iterations=6)
+```
+
+- **Method:** It solves the gas equilibrium and adds or drops the condensed species until the conditions hold.
+
+### `equilibrium_ions_tp`
+
+- **In plain words:** Finds the make-up of a mixture that has ions and electrons, at a given temperature and pressure.
+
+- **Call:** `equilibrium_ions_tp(system: object, charges: MutableSequence[float], electron: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_ions_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `charges` | `MutableSequence[float]` | e | The electric charge of each species, in units of the proton charge. | One whole number for each species; at least one positive. |
+| `electron` | `int` | none | The index of the electron species. | The index of an atomless species of charge -1. |
+| `t` | `float` | K | The temperature. | Above 0 and inside the range of the species data. |
+| `p_ratio` | `float` | none | The pressure divided by the pressure of the species data. | Above 0. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `Equilibrium`: the temperature `t`, the total moles `n_total` and the number of `iterations`. The moles of each species are in `n`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+  This example uses a system with no electron species, so it shows the error that the function gives. Use a system that has an atomless species of charge -1 for a real solve.
+
+```python
+# uses species setup
+try:
+    api.equilibrium_ions_tp(system, [1.0, 0.0], 1, 1000.0, 1.0, options, [1.0, 0.5], [0.0] * 4000)
+except api.errors.InvalidInput as error:
+    print(error)
+```
+
+Output:
+
+```text
+invalid_input: electron: must index an atomless species of charge -1
+```
+
+- **Method:** It adds the charge balance to the atom balance and solves for the ion and electron moles.
+
+### `reflected_shock`
+
+- **In plain words:** Tells you the state of a gas behind a shock that has been reflected by a wall.
+
+- **Call:** `reflected_shock(gamma: float, mach: float) -> object`. The 32-bit form `reflected_shock_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `float` | none | The ratio of heat capacities of the gas. | Above 1. |
+| `mach` | `float` | none | The Mach number of the incident shock. | At least 1. |
+
+- **Result:** `Detonation` (an immutable dataclass): `mach`, `p_ratio`, `rho_ratio` and `t_ratio` of the reflected shock.
+- **Errors:**
+  - Possible causes: `gamma` or `mach` is not finite or not in its range.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+
+- **Example:**
+
+```python
+import pyrmathcombustion as api
+
+print(api.reflected_shock(1.4, 2.0))
+```
+
+Output:
+
+```text
+Detonation(mach=1.7320508075688776, p_ratio=3.3333333333333344, rho_ratio=2.250000000000001, t_ratio=1.4814814814814814)
+```
+
+- **Method:** It uses the closed-form relations for a reflected shock.
+
+### `rocket_finite_area`
+
+- **In plain words:** Tells you the performance of a rocket whose combustor has a finite area, with the injector, combustor and exit states.
+
+- **Call:** `rocket_finite_area(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `molar_mass` | `MutableSequence[float]` | kg/mol | The mass of one mole of each species. | Each above 0. |
+| `h_r` | `float` | K | The enthalpy divided by the gas constant R. | Finite. |
+| `pinj_ratio` | `float` | none | The injector pressure divided by the pressure of the species data. | Above 0. |
+| `pinj_pe` | `float` | none | The injector pressure divided by the exit pressure. | Above 1. |
+| `ac_at` | `float` | none | The combustor area divided by the throat area. | Above 1. |
+| `n_injector` | `MutableSequence[float]` | mol | The moles of each species at the injector. The function writes the result here. | One value for each species. |
+| `n_combustor` | `MutableSequence[float]` | mol | The moles of each species at the end of the combustor. The function writes the result here. | One value for each species. |
+| `n_exit` | `MutableSequence[float]` | mol | The moles of each species at the exit. The function writes the result here. | One value for each species. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `FiniteAreaRocket` (an immutable dataclass): `injector` and `combustor` (each a `CombustorState` with `t`, `p_ratio`, `velocity` and `n_total`), `p_inf_ratio` and `rocket` (a `Rocket`). The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.rocket_finite_area(system, [0.001, 0.002], 15000.0, 1.0, 100.0, 2.0, [1.0, 0.5], [1.0, 0.5], [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+FiniteAreaRocket(injector=CombustorState(t=3298.1643861520492, p_ratio=1.0, velocity=0.0, n_total=1.9999869217312642), combustor=CombustorState(t=3203.237551916271, p_ratio=0.8709498758481345, velocity=1986.5202665911559, n_total=1.9999880401447305), p_inf_ratio=0.936916117358342, rocket=Rocket(t_chamber=3298.1634786372674, t_throat=2473.623124516823, pt_pc=0.48713982344765955, t_exit=536.5272834870609, velocity_exit=10714.80739547048, area_ratio=5.409237180707211, cstar=7211.162590739112, cf=1.4858640698562116, isp_vacuum=11131.140171471086))
+```
+
+- **Method:** It solves the injector state, the combustor state with momentum loss, and then the nozzle expansion.
+
+### `rocket_finite_area_with_options`
+
+- **In plain words:** The same as `rocket_finite_area`, with your own iteration settings.
+
+- **Call:** `rocket_finite_area_with_options(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, options: object, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | `object` | none | The species and the atom totals of the mixture. | Use the records described in [Species setup](#species-setup). |
+| `molar_mass` | `MutableSequence[float]` | kg/mol | The mass of one mole of each species. | Each above 0. |
+| `h_r` | `float` | K | The enthalpy divided by the gas constant R. | Finite. |
+| `pinj_ratio` | `float` | none | The injector pressure divided by the pressure of the species data. | Above 0. |
+| `pinj_pe` | `float` | none | The injector pressure divided by the exit pressure. | Above 1. |
+| `ac_at` | `float` | none | The combustor area divided by the throat area. | Above 1. |
+| `options` | `object` | none | The iteration settings: `tol` and `max_iter`. | Use the records described in [Species setup](#species-setup). |
+| `n_injector` | `MutableSequence[float]` | mol | The moles of each species at the injector. The function writes the result here. | One value for each species. |
+| `n_combustor` | `MutableSequence[float]` | mol | The moles of each species at the end of the combustor. The function writes the result here. | One value for each species. |
+| `n_exit` | `MutableSequence[float]` | mol | The moles of each species at the exit. The function writes the result here. | One value for each species. |
+| `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
+
+- **Result:** `FiniteAreaRocket`, as for `rocket_finite_area`. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Errors:**
+  - Possible causes: an input is not valid or the solver does not converge.
+  - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
+  - `NoConvergence` (also `ArithmeticError`): the iteration stops at its limit. Check the input data and the requested state. For functions with `options`, you can also relax `tol`, raise `max_iter` or change the start values.
+  - `Singular` (also `ArithmeticError`): the solver finds a zero pivot. Check the species data and atom totals.
+  - `OutOfRange` (also `ValueError`): a temperature is outside a species range. Supply data for the required temperatures.
+- **Example:**
+
+```python
+# uses species setup
+result = api.rocket_finite_area_with_options(system, [0.001, 0.002], 15000.0, 1.0, 100.0, 2.0, options, [1.0, 0.5], [1.0, 0.5], [1.0, 0.5], [0.0] * 4000)
+print(result)
+```
+
+Output:
+
+```text
+FiniteAreaRocket(injector=CombustorState(t=3298.1643861520492, p_ratio=1.0, velocity=0.0, n_total=1.9999869217312642), combustor=CombustorState(t=3203.2375519161833, p_ratio=0.8709498758481197, velocity=1986.520266591271, n_total=1.9999880401447345), p_inf_ratio=0.9369161173583384, rocket=Rocket(t_chamber=3298.1634786372674, t_throat=2473.6229278457554, pt_pc=0.48713972661984817, t_exit=536.5272834870514, velocity_exit=10714.807395470498, area_ratio=5.409237180707473, cstar=7211.162590738608, cf=1.485864069856318, isp_vacuum=11131.140171471097))
+```
+
+- **Method:** It is the method of `rocket_finite_area`, with the `tol` and `max_iter` of `options`.
+
 ### `characteristic_velocity`
 
 - **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
