@@ -275,7 +275,7 @@ mod tests {
     #[test]
     fn given_c_exports_when_counted_then_names_match() {
         let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split(", ").nth(1).unwrap_or("").trim_start_matches("rm_combustion_")).filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_bytes() == name.as_bytes())).collect();
+        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split_once("\", ").map_or("", |(_, rest)| rest).split(", ").next().unwrap_or("").trim_start_matches("rm_combustion_")).filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_bytes() == name.as_bytes())).collect();
         assert_eq!(names.len(), FUNCTION_NAMES.len());
         for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
     }
