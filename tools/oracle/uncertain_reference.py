@@ -207,7 +207,8 @@ def main() -> int:
                 )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(rows) + "\n")
-    print(f"wrote {len(rows)} rows to {OUT}")    return 0
+    print(f"wrote {len(rows)} rows to {OUT}")
+    return 0
 
 
 if __name__ == "__main__":
