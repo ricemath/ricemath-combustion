@@ -80,3 +80,5 @@ pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error> {
     let density = T::ONE + (T::TWO * b) * (T::ONE - r * r) / (h + T::TWO * b * r * r);
     Ok([mr, pressure, density, pressure / density])
 }
+
+pub use crate::uncertain::shocks::{reflected_shock_propagate, reflected_shock_u};
