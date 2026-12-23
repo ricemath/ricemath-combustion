@@ -1410,3 +1410,13 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 5 tests
 test length_errors_write_nothing ... ok
+test forced_scalar_kernel_passes ... ok
+test kernel_name ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.78s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
