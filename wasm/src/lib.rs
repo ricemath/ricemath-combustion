@@ -18,13 +18,15 @@ pub enum Fault {
 impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
 /// Stable function numbers, in C export declaration order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 43] = [
+pub const FUNCTION_NAMES: [&CStr; 53] = [
     c"equilibrium_work_len", c"mixture_cp_r", c"mixture_h_r", c"mixture_s_r", c"temperature_from_enthalpy", c"temperature_from_entropy", c"equilibrium_tp", c"equilibrium_hp",
     c"equilibrium_sp", c"solve_dense", c"mixture_u_r", c"flame_temperature_hp", c"flame_temperature_uv", c"explosion_pressure_ratio", c"flame_temperature_hp_loss", c"preheat_temperature_hp",
     c"cj_detonation", c"element_totals", c"stoichiometric_ratio", c"equivalence_ratio", c"reaction_h_r", c"reaction_ln_kp", c"reaction_s_r", c"reaction_cp_r",
     c"reaction_ln_kc", c"arrhenius_rate", c"reverse_rate_constant", c"rate_of_progress", c"frozen_gamma", c"frozen_sound_speed", c"rocket_frozen", c"characteristic_velocity",
     c"thrust_coefficient", c"exhaust_velocity", c"area_ratio_from_mach", c"pressure_ratio_from_mach", c"mach_from_area_ratio", c"normal_shock", c"mach_from_shock_pressure_ratio", c"rocket_shifting",
     c"falloff_rate_lindemann", c"falloff_rate_troe", c"falloff_rate_sri",
+    c"equilibrium_condensed_tp", c"equilibrium_derivatives", c"equilibrium_ions_tp", c"equilibrium_newton_tp", c"equilibrium_newton_hp", c"equilibrium_newton_sp", c"equilibrium_sound_speed", c"reflected_shock",
+    c"rocket_finite_area", c"rocket_finite_area_with_options",
 ];
 #[derive(Default)]
 #[rustfmt::skip]
@@ -63,6 +65,17 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 #[rustfmt::skip]
 fn rocket<T: Float>(v: core_api::Rocket<T>, out: &mut Vec<f64>) {
     out.extend([v.t_chamber,v.t_throat,v.pt_pc,v.t_exit,v.velocity_exit,v.area_ratio,v.cstar,v.cf,v.isp_vacuum].map(Float::to_f64));
+}
+#[rustfmt::skip]
+fn equilibrium<T: Float>(v: core_api::Equilibrium<T>, out: &mut Vec<f64>) { out.extend([v.t.to_f64(), v.n_total.to_f64(), f64::from(v.iterations)]); }
+#[rustfmt::skip]
+fn tail<T: Float>(n: Vec<T>, work: Vec<T>, out: &mut Vec<f64>) { out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); }
+#[rustfmt::skip]
+fn finite_input<T: Float>(r: &mut Reader<'_>) -> Result<core_api::rocket_finite_area::FiniteAreaInput<T>, Fault> { Ok(core_api::rocket_finite_area::FiniteAreaInput { h_r: r.scalar()?, pinj_ratio: r.scalar()?, pinj_pe: r.scalar()?, ac_at: r.scalar()? }) }
+#[rustfmt::skip]
+fn finite<T: Float>(v: core_api::rocket_finite_area::FiniteAreaRocket<T>, out: &mut Vec<f64>) {
+    for s in [v.injector, v.combustor] { out.extend([s.t, s.p_ratio, s.velocity, s.n_total].map(Float::to_f64)); }
+    out.push(v.p_inf_ratio.to_f64()); rocket(v.rocket, out);
 }
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
