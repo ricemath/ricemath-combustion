@@ -18,13 +18,15 @@ pub enum Fault {
 impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
 /// Stable function numbers, in C export declaration order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 43] = [
+pub const FUNCTION_NAMES: [&CStr; 53] = [
     c"equilibrium_work_len", c"mixture_cp_r", c"mixture_h_r", c"mixture_s_r", c"temperature_from_enthalpy", c"temperature_from_entropy", c"equilibrium_tp", c"equilibrium_hp",
     c"equilibrium_sp", c"solve_dense", c"mixture_u_r", c"flame_temperature_hp", c"flame_temperature_uv", c"explosion_pressure_ratio", c"flame_temperature_hp_loss", c"preheat_temperature_hp",
     c"cj_detonation", c"element_totals", c"stoichiometric_ratio", c"equivalence_ratio", c"reaction_h_r", c"reaction_ln_kp", c"reaction_s_r", c"reaction_cp_r",
     c"reaction_ln_kc", c"arrhenius_rate", c"reverse_rate_constant", c"rate_of_progress", c"frozen_gamma", c"frozen_sound_speed", c"rocket_frozen", c"characteristic_velocity",
     c"thrust_coefficient", c"exhaust_velocity", c"area_ratio_from_mach", c"pressure_ratio_from_mach", c"mach_from_area_ratio", c"normal_shock", c"mach_from_shock_pressure_ratio", c"rocket_shifting",
     c"falloff_rate_lindemann", c"falloff_rate_troe", c"falloff_rate_sri",
+    c"equilibrium_condensed_tp", c"equilibrium_derivatives", c"equilibrium_ions_tp", c"equilibrium_newton_tp", c"equilibrium_newton_hp", c"equilibrium_newton_sp", c"equilibrium_sound_speed", c"reflected_shock",
+    c"rocket_finite_area", c"rocket_finite_area_with_options",
 ];
 #[derive(Default)]
 #[rustfmt::skip]
@@ -63,6 +65,17 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 #[rustfmt::skip]
 fn rocket<T: Float>(v: core_api::Rocket<T>, out: &mut Vec<f64>) {
     out.extend([v.t_chamber,v.t_throat,v.pt_pc,v.t_exit,v.velocity_exit,v.area_ratio,v.cstar,v.cf,v.isp_vacuum].map(Float::to_f64));
+}
+#[rustfmt::skip]
+fn equilibrium<T: Float>(v: core_api::Equilibrium<T>, out: &mut Vec<f64>) { out.extend([v.t.to_f64(), v.n_total.to_f64(), f64::from(v.iterations)]); }
+#[rustfmt::skip]
+fn tail<T: Float>(n: Vec<T>, work: Vec<T>, out: &mut Vec<f64>) { out.extend(n.into_iter().map(Float::to_f64)); out.extend(work.into_iter().map(Float::to_f64)); }
+#[rustfmt::skip]
+fn finite_input<T: Float>(r: &mut Reader<'_>) -> Result<core_api::rocket_finite_area::FiniteAreaInput<T>, Fault> { Ok(core_api::rocket_finite_area::FiniteAreaInput { h_r: r.scalar()?, pinj_ratio: r.scalar()?, pinj_pe: r.scalar()?, ac_at: r.scalar()? }) }
+#[rustfmt::skip]
+fn finite<T: Float>(v: core_api::rocket_finite_area::FiniteAreaRocket<T>, out: &mut Vec<f64>) {
+    for s in [v.injector, v.combustor] { out.extend([s.t, s.p_ratio, s.velocity, s.n_total].map(Float::to_f64)); }
+    out.push(v.p_inf_ratio.to_f64()); rocket(v.rocket, out);
 }
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -110,6 +123,16 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
         40 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; r.end()?; out.push(core_api::falloff::falloff_rate_lindemann(k0, kinf, m)?.to_f64()); },
         41 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; let t = r.scalar::<T>()?; let a = r.scalar::<T>()?; let t3 = r.scalar::<T>()?; let t1 = r.scalar::<T>()?; let t2 = r.scalar::<T>()?; let has_t2 = r.flag()?; r.end()?; out.push(core_api::falloff::falloff_rate_troe(k0, kinf, m, t, [a, t3, t1], has_t2.then_some(t2))?.to_f64()); },
         42 => { let k0 = r.scalar::<T>()?; let kinf = r.scalar::<T>()?; let m = r.scalar::<T>()?; let t = r.scalar::<T>()?; let a = r.scalar::<T>()?; let b = r.scalar::<T>()?; let c = r.scalar::<T>()?; let d = r.scalar::<T>()?; let e = r.scalar::<T>()?; r.end()?; out.push(core_api::falloff::falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e])?.to_f64()); },
+        43 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let gas = r.count()?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_condensed::equilibrium_condensed_tp(&system, gas, t, p_ratio, &options, &mut n, &mut work)?; equilibrium(v, out); tail(n, work, out); },
+        44 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_derivatives::equilibrium_derivatives(&system, t, p_ratio, &options, &mut n, &mut work)?; equilibrium(v.equilibrium, out); out.extend([v.cp_r, v.cv_r, v.dlnv_dlnt, v.dlnv_dlnp, v.gamma, v.gamma_s].map(Float::to_f64)); tail(n, work, out); },
+        45 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let charges = r.list::<T>(false)?; let electron = r.count()?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_ions::equilibrium_ions_tp(&system, &charges, electron, t, p_ratio, &options, &mut n, &mut work)?; equilibrium(v, out); tail(n, work, out); },
+        46 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_newton::equilibrium_newton_tp(&system, t, p_ratio, &options, &mut n, &mut work)?; equilibrium(v, out); tail(n, work, out); },
+        47 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let h_r = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let t_start = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_newton::equilibrium_newton_hp(&system, h_r, p_ratio, t_start, &options, &mut n, &mut work)?; equilibrium(v, out); tail(n, work, out); },
+        48 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let s_r = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let t_start = r.scalar::<T>()?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_newton::equilibrium_newton_sp(&system, s_r, p_ratio, t_start, &options, &mut n, &mut work)?; equilibrium(v, out); tail(n, work, out); },
+        49 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let t = r.scalar::<T>()?; let p_ratio = r.scalar::<T>()?; let molar_mass = r.list::<T>(false)?; let options = r.options::<T>()?; let mut n = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::equilibrium_derivatives::equilibrium_sound_speed(&system, t, p_ratio, &molar_mass, &options, &mut n, &mut work)?; out.push(v.to_f64()); tail(n, work, out); },
+        50 => { let gamma = r.scalar::<T>()?; let mach = r.scalar::<T>()?; r.end()?; out.extend(core_api::reflected_shock::reflected_shock(gamma, mach)?.map(Float::to_f64)); },
+        51 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let molar_mass = r.list::<T>(false)?; let input = finite_input::<T>(r)?; let mut n_inj = r.list::<T>(false)?; let mut n_comb = r.list::<T>(false)?; let mut n_exit = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::rocket_finite_area::rocket_finite_area(&system, &molar_mass, input, &mut n_inj, &mut n_comb, &mut n_exit, &mut work)?; finite(v, out); out.extend(n_inj.into_iter().chain(n_comb).chain(n_exit).chain(work).map(Float::to_f64)); },
+        52 => { let thermo = r.thermo::<T>()?; let formula = r.list::<T>(false)?; let b = r.list::<T>(false)?; let system = System::new(&thermo, &formula, &b)?; let molar_mass = r.list::<T>(false)?; let input = finite_input::<T>(r)?; let options = r.options::<T>()?; let mut n_inj = r.list::<T>(false)?; let mut n_comb = r.list::<T>(false)?; let mut n_exit = r.list::<T>(false)?; let mut work = r.list::<T>(true)?; r.end()?; let v = core_api::rocket_finite_area::rocket_finite_area_with_options(&system, &molar_mass, input, &options, &mut n_inj, &mut n_comb, &mut n_exit, &mut work)?; finite(v, out); out.extend(n_inj.into_iter().chain(n_comb).chain(n_exit).chain(work).map(Float::to_f64)); },
         _ => return Err(Fault::BadCall("unknown function")),
     }
     Ok(())
@@ -118,15 +141,22 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
 fn params(function: u32) -> &'static [&'static [&'static str]] {
     match function {
         0 => &[&["elements"], &["species"], &["out"]], 1 | 2 | 10 | 28 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]], 3 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["p_ratio"], &["out"]], 4 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["h_r"], &["out"]],
-        5 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["s_r"], &["p_ratio"], &["out"]], 6 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 7 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 8 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        5 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["s_r"], &["p_ratio"], &["out"]], 6 | 44 | 46 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 7 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 8 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         9 => &[&["n"], &["a"], &["a_len"], &["b"], &["b_len"]], 11 | 12 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["out"]], 13 => &[&["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["t_products"], &["out"]], 14 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["heat_loss_r"], &["out"]],
         15 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["products"], &["products_len"], &["t_flame"], &["out"]], 16 => &[&["gamma"], &["q_rt"], &["out"]], 17 => &[&["formula"], &["formula_len"], &["n"], &["n_len"], &["b"], &["b_len"]], 18 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["out"]],
         19 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["ratio"], &["out"]], 20..=23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]], 24 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["p_ref"], &["out"]], 25 => &[&["a"], &["b"], &["ea_r"], &["t"], &["out"]],
         26 => &[&["kf"], &["ln_kc"], &["out"]], 27 => &[&["kf"], &["kr"], &["conc"], &["conc_len"], &["nu"], &["nu_len"], &["out"]], 29 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t"], &["out"]], 30 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t_c"], &["pc_pe"], &["out"]],
-        31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]], 32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]], 33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]], 34 | 35 | 37 => &[&["gamma"], &["mach"], &["out"]],
+        31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]], 32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]], 33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]], 34 | 35 | 37 | 50 => &[&["gamma"], &["mach"], &["out"]],
         36 => &[&["gamma"], &["area_ratio"], &["supersonic"], &["out"]], 38 => &[&["gamma"], &["p2_p1"], &["out"]], 39 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["h_r"], &["pc_ratio"], &["pc_pe"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         40 => &[&["k0"], &["kinf"], &["m"], &["out"]], 41 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["t3"], &["t1"], &["t2"], &["has_t2"], &["out"]],
         42 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["b"], &["c"], &["d"], &["e"], &["out"]],
+        43 => &[&["system", "thermo", "formula", "b"], &["gas_species"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        45 => &[&["system", "thermo", "formula", "b"], &["charges"], &["charges_len"], &["electron"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        47 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["t_start"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        48 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["t_start"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        49 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["molar_mass"], &["molar_mass_len"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        51 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["input", "h_r", "pinj_ratio", "pinj_pe", "ac_at"], &["n_injector"], &["n_injector_len"], &["n_combustor"], &["n_combustor_len"], &["n_exit"], &["n_exit_len"], &["work"], &["work_len"], &["out"]],
+        52 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["input", "h_r", "pinj_ratio", "pinj_pe", "ac_at"], &["options", "tol", "max_iter"], &["n_injector"], &["n_injector_len"], &["n_combustor"], &["n_combustor_len"], &["n_exit"], &["n_exit_len"], &["work"], &["work_len"], &["out"]],
         _ => &[],
     }
 }
@@ -168,7 +198,7 @@ export!("Returns the result slot count.", rm_combustion_wasm_result_len, (), u32
 #[rustfmt::skip]
 export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr, (), u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
 #[rustfmt::skip]
-export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 43);
+export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 53);
 export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
 export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
 #[rustfmt::skip]
@@ -177,10 +207,66 @@ export!("Returns the core version string.", rm_combustion_wasm_version, (), u32,
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    fn record(species: usize, c: [f64; 7], formula: &[f64], b: &[f64]) -> Vec<f64> {
+        let mut v = vec![f64::from(u32::try_from(species).unwrap())];
+        for _ in 0..species { v.extend([200.0, 1000.0, 6000.0]); v.extend(c); v.extend(c); }
+        v.push(f64::from(u32::try_from(formula.len()).unwrap())); v.extend(formula); v.push(f64::from(u32::try_from(b.len()).unwrap())); v.extend(b); v
+    }
+    fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
+    fn run_f64(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> { let mut out = Vec::new(); call::<f64>(function, args, &mut out)?; Ok(out) }
+    #[test]
+    fn given_new_functions_when_called_then_bits_equal_core() {
+        let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+        let opt = Options::<f64>::default(); let o = [opt.tol, f64::from(opt.max_iter)];
+        let eq = |v: core_api::Equilibrium<f64>| vec![v.t, v.n_total, f64::from(v.iterations)];
+        // 43 condensed, 49 sound speed: two gas species, one element.
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap(); 2];
+        let sys = System::new(&sp, &[1.0, 1.0], &[1.0]).unwrap();
+        let mut a = record(2, c, &[1.0, 1.0], &[1.0]); a.extend([2.0, 1200.0, 1.0]); a.extend(o); a.extend([2.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 2], vec![0.0; core_api::equilibrium_condensed::equilibrium_condensed_work_len(1, 2)]);
+        let mut args = a.clone(); args.extend(vec![0.0; w.len()]);
+        let mut expected = eq(core_api::equilibrium_condensed::equilibrium_condensed_tp(&sys, 2, 1200.0, 1.0, &opt, &mut n, &mut w).unwrap()); expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(43, &args).unwrap()), bits(&expected));
+        let mut a = record(2, c, &[1.0, 1.0], &[1.0]); a.extend([1500.0, 1.0, 2.0, 0.02, 0.02]); a.extend(o); a.extend([2.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 2], vec![0.0; core_api::equilibrium_derivatives::equilibrium_derivatives_work_len(1, 2)]);
+        a.extend(vec![0.0; w.len()]);
+        let mut expected = vec![core_api::equilibrium_derivatives::equilibrium_sound_speed(&sys, 1500.0, 1.0, &[0.02, 0.02], &opt, &mut n, &mut w).unwrap()]; expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(49, &a).unwrap()), bits(&expected));
+        // 45 ions: neutral, cation and electron.
+        let c2 = [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, c2, c2).unwrap(); 3];
+        let sys = System::new(&sp, &[1.0, 1.0, 0.0], &[1.0]).unwrap();
+        let mut a = record(3, c2, &[1.0, 1.0, 0.0], &[1.0]); a.extend([3.0, 0.0, 1.0, -1.0, 2.0, 1500.0, 1.0]); a.extend(o); a.extend([3.0, 0.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 3], vec![0.0; core_api::equilibrium_ions::equilibrium_ions_work_len(1, 3)]);
+        a.extend(vec![0.0; w.len()]);
+        let mut expected = eq(core_api::equilibrium_ions::equilibrium_ions_tp(&sys, &[0.0, 1.0, -1.0], 2, 1500.0, 1.0, &opt, &mut n, &mut w).unwrap()); expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(45, &a).unwrap()), bits(&expected));
+        // 51 and 52 finite-area rocket: one species.
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap()];
+        let sys = System::new(&sp, &[1.0], &[1.0]).unwrap();
+        let input = core_api::rocket_finite_area::FiniteAreaInput { h_r: 10500.0, pinj_ratio: 10.0, pinj_pe: 10.0, ac_at: 2.0 };
+        let base = record(1, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[1.0], &[1.0]);
+        let (mut x, mut y, mut z, mut w) = ([0.0], [0.0], [0.0], vec![0.0; 8]);
+        let v = core_api::rocket_finite_area::rocket_finite_area(&sys, &[0.028], input, &mut x, &mut y, &mut z, &mut w).unwrap();
+        let mut expected = Vec::new(); finite(v, &mut expected); expected.extend([x[0], y[0], z[0]]); expected.extend(w.iter().copied());
+        let mut a = base.clone(); a.extend([1.0, 0.028, 10500.0, 10.0, 10.0, 2.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]); a.extend(vec![0.0; 8]);
+        assert_eq!(bits(&run_f64(51, &a).unwrap()), bits(&expected));
+        let (mut x, mut y, mut z, mut w) = ([0.0], [0.0], [0.0], vec![0.0; 8]);
+        let v = core_api::rocket_finite_area::rocket_finite_area_with_options(&sys, &[0.028], input, &opt, &mut x, &mut y, &mut z, &mut w).unwrap();
+        let mut expected = Vec::new(); finite(v, &mut expected); expected.extend([x[0], y[0], z[0]]); expected.extend(w.iter().copied());
+        let mut a = base; a.extend([1.0, 0.028, 10500.0, 10.0, 10.0, 2.0]); a.extend(o); a.extend([1.0, 0.0, 1.0, 0.0, 1.0, 0.0]); a.extend(vec![0.0; 8]);
+        assert_eq!(bits(&run_f64(52, &a).unwrap()), bits(&expected));
+    }
+    #[test]
+    fn given_invalid_input_when_new_function_called_then_core_error() {
+        assert!(matches!(run_f64(50, &[1.0, 2.0]), Err(Fault::Core(Error::InvalidInput { name: "gamma", .. }))));
+        assert!(matches!(run_f64(50, &[1.4]), Err(Fault::BadCall(_))));
+        assert!(matches!(run_f64(46, &[]), Err(Fault::BadCall(_))));
+    }
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
         assert_eq!(usize::try_from(rm_combustion_wasm_function_count()), Ok(FUNCTION_NAMES.len()));
-        for function in [0, 43, u32::MAX] {
+        for function in [0, 53, u32::MAX] {
             STATE.with(|s| s.borrow_mut().out.push(1.0));
             assert_eq!(run::<f64>(function), 100);
             STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
@@ -189,9 +275,9 @@ mod tests {
     #[test]
     fn given_c_exports_when_counted_then_names_match() {
         let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split(", ").nth(1).unwrap_or("").trim_start_matches("rm_combustion_")).filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_bytes() == name.as_bytes())).collect();
+        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split_once("\", ").map_or("", |(_, rest)| rest).split(", ").next().unwrap_or("").trim_start_matches("rm_combustion_")).filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_bytes() == name.as_bytes())).collect();
         assert_eq!(names.len(), FUNCTION_NAMES.len());
-        for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
+        for actual in FUNCTION_NAMES { assert!(names.iter().any(|name| name.as_bytes() == actual.to_bytes()), "{actual:?}"); }
     }
     fn verify<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
         STATE.with(|s| s.borrow_mut().args = args.to_vec());

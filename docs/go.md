@@ -159,3 +159,24 @@ x = 1 -2 3
 true true
 the linear system is singular
 ```
+
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. A caller who wants a standard deviation uses the function with `U` at the end of its name. It takes one `Measured` (value, standard deviation) for each input, in the order of the plain function.
+
+```go
+// plain call
+k, err := combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0)
+
+// uncertain call: the same inputs, each one a Measured
+exact := combustion.Exact[float64]
+u, err := combustion.ArrheniusRateU(exact(1e10), exact(0.5), exact(8000.0), combustion.Measured[float64]{Value: 1000, StdDev: 10})
+fmt.Println(u) // value +/- std_dev
+```
+
+- The value of the result has the bits of the plain result. A standard deviation of 0 is an exact input.
+- `near_limit`: when the value plus or minus 2 standard deviations leaves the range of an input, `err` is nil, `Warning` names the input, and `String` shows it.
+- An output with no finite slope (for example Mach at `q_rt = 0` in `CjDetonationU`) has NaN and an `Err` (`*UnavailableError`, with the reason). A function with one output returns that error.
+- A negative, infinite or NaN standard deviation gives `*BadStdDevError`; a bad correlation matrix gives `*BadCorrelationError`. Both work with `errors.As`.
+- The form with `Propagate` at the end takes slices of values and standard deviations, an optional correlation matrix (nil for none) and gives the full gradient.
+- Functions: `ArrheniusRateU`, `ReverseRateConstantU`, `FalloffRateLindemannU`, `CjDetonationU`, `CharacteristicVelocityU`, `ThrustCoefficientU`, `ExhaustVelocityU`, `AreaRatioFromMachU`, `PressureRatioFromMachU`, `MachFromAreaRatioU`, `NormalShockU`, `MachFromShockPressureRatioU`, and the same names with `Propagate`. The Go package has no plain `ReflectedShock`, so it has no uncertain form of it.
