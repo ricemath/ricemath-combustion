@@ -61,9 +61,9 @@ static int check_near_limit(void) {
 
 /* The lower-level form with a correlation matrix and the gradient. */
 static int check_propagate(void) {
-    double x[2] = { 2.0, 1.0 };
-    double sd[2] = { 0.1, 0.1 };
-    double corr[4] = { 1.0, 0.5, 0.5, 1.0 };
+    const double x[2] = { 2.0, 1.0 };
+    const double sd[2] = { 0.1, 0.1 };
+    const double corr[4] = { 1.0, 0.5, 0.5, 1.0 };
     double v = 0.0;
     double s = 0.0;
     double g[2] = { 0.0, 0.0 };
