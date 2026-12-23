@@ -89,7 +89,8 @@ def test_reflected_shock_matches_reference() -> None:
 
 def test_reflected_shock_f32_runs() -> None:
     """Given a valid state, when called in f32, then the shock is finite."""
-    assert api.reflected_shock_f32(1.4, 2.0).p_ratio > 1.0
+    shock: Any = api.reflected_shock_f32(1.4, 2.0)
+    assert shock.p_ratio > 1.0
 
 
 def run_system(row: list[str]) -> tuple:
@@ -173,6 +174,6 @@ def test_invalid_inputs_raise_errors() -> None:
         ),
     ]
     for call in bad:
-        with pytest.raises(api.CombustionError):
+        with pytest.raises(api.errors.CombustionError):
             call()
     del keep
