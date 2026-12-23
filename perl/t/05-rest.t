@@ -13,6 +13,10 @@ my $LIB     = 'Math::RiceMath::Combustion';
 my $OPTIONS = { tol => 1e-12, max_iter => 100 };
 my %TABLE;
 
+# Given a tarball outside the checkout, the reference data is absent: skip.
+plan( skip_all => 'repository checkout required: tests/data is absent' )
+    if !-d File::Spec->catdir( $Bin, q{..}, q{..}, 'tests', 'data' );
+
 sub data_path {
     my ( $dir, $name ) = @_;
     return File::Spec->catfile( $Bin, q{..}, q{..}, 'tests', $dir, $name );
