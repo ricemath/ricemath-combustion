@@ -64,14 +64,9 @@ func EquilibriumDerivatives[T Float](s System[T], t, pRatio T, o Options[T], n, 
 	if err = SolveDense(m, b, rp); err != nil {
 		return zero, err
 	}
-	var reaction T
-	for j, sp := range s.thermo {
-		h, er := sp.HRt(eq.T)
-		if er != nil {
-			return zero, er
-		}
-		sum := orderedSum(e, func(i int) T { return coeff(i, j) * rt[i] })
-		reaction = T(T(n[j]*h)*(rt[e]+sum+h)) + reaction
+	reaction, err := derivativeReaction(s, eq.T, n, rt)
+	if err != nil {
+		return zero, err
 	}
 	cp, x, y := frozen+reaction, 1+rt[e], rp[e]-1
 	cv := cp + T(T(T(total*x)*x)/y)
@@ -96,4 +91,18 @@ func EquilibriumSoundSpeed[T Float](s System[T], t, pRatio T, molarMass []T, o O
 	}
 	mass := orderedSum(len(n), func(j int) T { return n[j] * molarMass[j] })
 	return sqrt(T(T(T(d.GammaS*d.Equilibrium.NTotal)*T(GasConstant))*d.Equilibrium.T) / mass), nil
+}
+
+func derivativeReaction[T Float](s System[T], t T, n, rt []T) (T, error) {
+	e := s.Elements()
+	var reaction T
+	for j, sp := range s.thermo {
+		h, er := sp.HRt(t)
+		if er != nil {
+			return 0, er
+		}
+		sum := orderedSum(e, func(i int) T { return s.formula[i*len(n)+j] * rt[i] })
+		reaction = T(T(n[j]*h)*(rt[e]+sum+h)) + reaction
+	}
+	return reaction, nil
 }

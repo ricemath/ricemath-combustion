@@ -63,12 +63,14 @@ type phaseProblem[T Float] struct {
 }
 
 func (l phaseProblem[T]) constraints() int { return l.s.Elements() + choose(l.charges != nil, 1, 0) }
+
 func (l phaseProblem[T]) atom(i, j int) T {
 	if i < l.s.Elements() {
 		return l.s.formula[i*l.s.Species()+j]
 	}
 	return l.charges[j]
 }
+
 func (l phaseProblem[T]) target(i int) T {
 	if i < l.s.Elements() {
 		return l.s.b[i]

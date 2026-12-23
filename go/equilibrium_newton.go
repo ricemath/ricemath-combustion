@@ -46,7 +46,7 @@ func (l newtonPoint[T]) factor(k, j int, h T) T {
 	return choose(k == e, T(1), h)
 }
 
-func (l newtonPoint[T]) properties(j int) (h, mu, cp T, err error) {
+func (l newtonPoint[T]) properties(j int) (h, mu T, err error) {
 	sp := l.s.thermo[j]
 	h, err = sp.HRt(l.t)
 	if err != nil {
@@ -57,7 +57,6 @@ func (l newtonPoint[T]) properties(j int) (h, mu, cp T, err error) {
 		return
 	}
 	mu = g + l.logs[j] - l.total + l.p
-	cp, err = sp.CpR(l.t)
 	return
 }
 
@@ -67,13 +66,17 @@ func (l newtonPoint[T]) assemble(a, r []T) error {
 	e, m := l.s.Elements(), l.s.Elements()+2
 	var hs, ss, cf T
 	for j := range l.logs {
-		h, mu, cp, err := l.properties(j)
+		h, mu, err := l.properties(j)
 		if err != nil {
 			return err
 		}
 		nj := exp(l.logs[j])
 		hs = T(nj*h) + hs
 		ss = T(nj*(h-mu)) + ss
+		cp, err := l.s.thermo[j].CpR(l.t)
+		if err != nil {
+			return err
+		}
 		cf = T(nj*cp) + cf
 		for k := 0; k <= e; k++ {
 			c := l.factor(k, j, h)
@@ -95,7 +98,7 @@ func (l newtonPoint[T]) assemble(a, r []T) error {
 	r[m-1] = choose(l.mode == 1, l.target/l.t-hs, l.target-ss)
 	var mus T
 	for j := range l.logs {
-		h, mu, _, err := l.properties(j)
+		h, mu, err := l.properties(j)
 		if err != nil {
 			return err
 		}
@@ -147,7 +150,7 @@ func newtonSolve[T Float](s System[T], mode int, target, t, p T, o Options[T], n
 		}
 		dn, dt := r[m-2], r[m-1]
 		for j := range n {
-			h, mu, _, err := l.properties(j)
+			h, mu, err := l.properties(j)
 			if err != nil {
 				return zero, err
 			}

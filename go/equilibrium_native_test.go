@@ -49,14 +49,7 @@ func TestEquilibriumNativeReferences(t *testing.T) {
 				}
 			}
 			if file == "equilibrium_newton" {
-				switch row[4] {
-				case "t":
-					got = eq.T
-				case "n_total":
-					got = eq.NTotal
-				default:
-					got = n[slices.Index(names, strings.TrimPrefix(row[4], "n:"))]
-				}
+				got = nativeValue(row[4], names, n, eq)
 			}
 			if err != nil || math.IsNaN(got) || abs(got-replayNum(row[6])) > replayNum(row[9])*replayNum(row[10]) {
 				t.Fatalf("%v: got %g, error %v", row, got, err)
@@ -81,5 +74,16 @@ func TestEquilibriumNativeInvalid(t *testing.T) {
 		if !errors.As(err, &invalid) || invalid.Name != []string{"p_ratio", "h_r", "s_r", "work", "molar_mass"}[i] {
 			t.Fatal(err)
 		}
+	}
+}
+
+func nativeValue(index string, names []string, n []float64, eq Equilibrium[float64]) float64 {
+	switch index {
+	case "t":
+		return eq.T
+	case "n_total":
+		return eq.NTotal
+	default:
+		return n[slices.Index(names, strings.TrimPrefix(index, "n:"))]
 	}
 }
