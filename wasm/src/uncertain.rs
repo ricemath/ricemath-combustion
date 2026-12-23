@@ -125,14 +125,62 @@ fn dispatch<T: Float>(
     text: &mut Vec<u8>,
 ) -> Result<(), Failure> {
     match function {
-        16 => go!(r, out, text, T, 2, many, flame::cj_detonation_propagate::<T>),
+        16 => go!(
+            r,
+            out,
+            text,
+            T,
+            2,
+            many,
+            flame::cj_detonation_propagate::<T>
+        ),
         25 => go!(r, out, text, T, 4, one, rx::arrhenius_rate_propagate::<T>),
-        26 => go!(r, out, text, T, 2, one, rx::reverse_rate_constant_propagate::<T>),
-        31 => go!(r, out, text, T, 3, one, rg::characteristic_velocity_propagate::<T>),
-        32 => go!(r, out, text, T, 4, one, rg::thrust_coefficient_propagate::<T>),
+        26 => go!(
+            r,
+            out,
+            text,
+            T,
+            2,
+            one,
+            rx::reverse_rate_constant_propagate::<T>
+        ),
+        31 => go!(
+            r,
+            out,
+            text,
+            T,
+            3,
+            one,
+            rg::characteristic_velocity_propagate::<T>
+        ),
+        32 => go!(
+            r,
+            out,
+            text,
+            T,
+            4,
+            one,
+            rg::thrust_coefficient_propagate::<T>
+        ),
         33 => go!(r, out, text, T, 4, one, rg::exhaust_velocity_propagate::<T>),
-        34 => go!(r, out, text, T, 2, one, rg::area_ratio_from_mach_propagate::<T>),
-        35 => go!(r, out, text, T, 2, one, rg::pressure_ratio_from_mach_propagate::<T>),
+        34 => go!(
+            r,
+            out,
+            text,
+            T,
+            2,
+            one,
+            rg::area_ratio_from_mach_propagate::<T>
+        ),
+        35 => go!(
+            r,
+            out,
+            text,
+            T,
+            2,
+            one,
+            rg::pressure_ratio_from_mach_propagate::<T>
+        ),
         36 => {
             let x = arr::<T, 2>(r)?;
             let flag = r.flag()?;
@@ -146,8 +194,24 @@ fn dispatch<T: Float>(
             )
         }
         37 => go!(r, out, text, T, 2, many, rg::normal_shock_propagate::<T>),
-        38 => go!(r, out, text, T, 2, one, rg::mach_from_shock_pressure_ratio_propagate::<T>),
-        40 => go!(r, out, text, T, 3, one, fo::falloff_rate_lindemann_propagate::<T>),
+        38 => go!(
+            r,
+            out,
+            text,
+            T,
+            2,
+            one,
+            rg::mach_from_shock_pressure_ratio_propagate::<T>
+        ),
+        40 => go!(
+            r,
+            out,
+            text,
+            T,
+            3,
+            one,
+            fo::falloff_rate_lindemann_propagate::<T>
+        ),
         50 => go!(r, out, text, T, 2, many, rs::reflected_shock_propagate::<T>),
         _ => Err(Fault::BadCall("no uncertain form for this function").into()),
     }
@@ -226,7 +290,8 @@ mod tests {
     fn given_exact_inputs_when_called_then_value_has_plain_bits_and_std_dev_zero() {
         let (code, out) = call(25, &[1e10, 0.5, 8000.0, 1000.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
         assert_eq!(code, 0);
-        let plain: f64 = ricemath_combustion::reaction::arrhenius_rate(1e10, 0.5, 8000.0, 1000.0).unwrap();
+        let plain: f64 =
+            ricemath_combustion::reaction::arrhenius_rate(1e10, 0.5, 8000.0, 1000.0).unwrap();
         assert_eq!(out[0].to_bits(), plain.to_bits());
         assert_eq!(out[1], 0.0);
     }

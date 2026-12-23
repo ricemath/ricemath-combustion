@@ -193,7 +193,13 @@ macro_rules! export { ($doc:literal, $name:ident, ($($p:ident: $ty:ty),*), $out:
 export!("Runs with f64 core arguments.", rm_combustion_wasm_call, (function: u32), i32, run::<f64>(function));
 export!("Runs an uncertain call in f64: one measured number for each input.", rm_combustion_wasm_call_u, (function: u32), i32, uncertain::run::<f64>(function));
 export!("Runs an uncertain call in f32.", rm_combustion_wasm_call_u_f32, (function: u32), i32, uncertain::run::<f32>(function));
-export!("Returns the address of the text lines of the last uncertain call.", rm_combustion_wasm_text_ptr, (), u32, uncertain::text_ptr());
+export!(
+    "Returns the address of the text lines of the last uncertain call.",
+    rm_combustion_wasm_text_ptr,
+    (),
+    u32,
+    uncertain::text_ptr()
+);
 export!("Rounds floating arguments to f32 and runs the f32 core.", rm_combustion_wasm_call_f32, (function: u32), i32, run::<f32>(function));
 #[rustfmt::skip]
 export!("Returns the result address.", rm_combustion_wasm_result_ptr, (), u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
