@@ -195,74 +195,78 @@ pub(crate) fn results<T: Bits>(kind: &str) -> Vec<String> {
             i,
             &one(mach_from_area_ratio(g, ar, false)),
         );
-        push(&mut out, kind, "normal_shock", i, &many(normal_shock(g, m)));
-        push(
-            &mut out,
-            kind,
-            "mach_from_shock_pressure_ratio",
-            i,
-            &one(mach_from_shock_pressure_ratio(g, ar)),
-        );
-        push(
-            &mut out,
-            kind,
-            "reflected_shock",
-            i,
-            &many(reflected_shock(g, m)),
-        );
-        push(
-            &mut out,
-            kind,
-            "cj_detonation",
-            i,
-            &many(cj_detonation(g, ar)),
-        );
-        let kk = [1.5e3, 3.0e2, 2.0e1];
-        let ki = [2.0e6, 5.0e5, 1.0e4];
-        let mm = [40.0, 0.5, 1.0e3];
-        let tt = [1000.0, 700.0, 1500.0];
-        let lnkc = [2.0, 1.0, 0.0];
-        let (k0, ki, mm, tt, lnkc) = (pick(kk), pick(ki), pick(mm), pick(tt), pick(lnkc));
-        push(
-            &mut out,
-            kind,
-            "falloff_rate_lindemann",
-            i,
-            &one(falloff_rate_lindemann(k0, ki, mm)),
-        );
-        let troe = [v(0.6), v(100.0), v(2000.0)];
-        let t2 = if i == 1 { Some(v(5000.0)) } else { None };
-        push(
-            &mut out,
-            kind,
-            "falloff_rate_troe",
-            i,
-            &one(falloff_rate_troe(k0, ki, mm, tt, troe, t2)),
-        );
-        let sri = [v(0.5), v(300.0), v(1200.0), v(1.0), v(0.1)];
-        push(
-            &mut out,
-            kind,
-            "falloff_rate_sri",
-            i,
-            &one(falloff_rate_sri(k0, ki, mm, tt, sri)),
-        );
-        push(
-            &mut out,
-            kind,
-            "arrhenius_rate",
-            i,
-            &one(arrhenius_rate(k0, v(0.5), v(5000.0), tt)),
-        );
-        push(
-            &mut out,
-            kind,
-            "reverse_rate_constant",
-            i,
-            &one(reverse_rate_constant(k0, lnkc)),
-        );
+        shock_results(&mut out, kind, i, g, m, ar);
+        rate_results::<T>(&mut out, kind, i);
     }
     out
+}
+
+fn shock_results<T: Bits>(out: &mut Vec<String>, kind: &str, i: usize, g: T, m: T, ar: T) {
+    push(out, kind, "normal_shock", i, &many(normal_shock(g, m)));
+    push(
+        out,
+        kind,
+        "mach_from_shock_pressure_ratio",
+        i,
+        &one(mach_from_shock_pressure_ratio(g, ar)),
+    );
+    push(
+        out,
+        kind,
+        "reflected_shock",
+        i,
+        &many(reflected_shock(g, m)),
+    );
+    push(out, kind, "cj_detonation", i, &many(cj_detonation(g, ar)));
+}
+
+fn rate_results<T: Bits>(out: &mut Vec<String>, kind: &str, i: usize) {
+    let v = T::from_f64;
+    let pick = |a: [f64; 3]| a.get(i).copied().map_or_else(|| v(1.0), v);
+    let kk = [1.5e3, 3.0e2, 2.0e1];
+    let ki = [2.0e6, 5.0e5, 1.0e4];
+    let mm = [40.0, 0.5, 1.0e3];
+    let tt = [1000.0, 700.0, 1500.0];
+    let lnkc = [2.0, 1.0, 0.0];
+    let (k0, ki, mm, tt, lnkc) = (pick(kk), pick(ki), pick(mm), pick(tt), pick(lnkc));
+    push(
+        out,
+        kind,
+        "falloff_rate_lindemann",
+        i,
+        &one(falloff_rate_lindemann(k0, ki, mm)),
+    );
+    let troe = [v(0.6), v(100.0), v(2000.0)];
+    let t2 = if i == 1 { Some(v(5000.0)) } else { None };
+    push(
+        out,
+        kind,
+        "falloff_rate_troe",
+        i,
+        &one(falloff_rate_troe(k0, ki, mm, tt, troe, t2)),
+    );
+    let sri = [v(0.5), v(300.0), v(1200.0), v(1.0), v(0.1)];
+    push(
+        out,
+        kind,
+        "falloff_rate_sri",
+        i,
+        &one(falloff_rate_sri(k0, ki, mm, tt, sri)),
+    );
+    push(
+        out,
+        kind,
+        "arrhenius_rate",
+        i,
+        &one(arrhenius_rate(k0, v(0.5), v(5000.0), tt)),
+    );
+    push(
+        out,
+        kind,
+        "reverse_rate_constant",
+        i,
+        &one(reverse_rate_constant(k0, lnkc)),
+    );
 }
 
 /// All lines of the data file, in order.
