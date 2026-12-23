@@ -538,13 +538,13 @@ unsafe fn ions_len(elements: usize, species: usize, out: *mut usize) -> Result<(
 }
 unsafe fn newton_tp<T: Float>(
     system: RmCombustionSystem<T>,
-    state: (T, T),
+    t: T,
+    p_ratio: T,
     options: RmCombustionOptions<T>,
     n: (*mut T, usize),
     work: (*mut T, usize),
     out: *mut RmCombustionEquilibrium<T>,
 ) -> Result<(), Error> {
-    let (t, p_ratio) = state;
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -637,13 +637,13 @@ unsafe fn sound_speed<T: Float>(
 unsafe fn condensed<T: Float>(
     system: RmCombustionSystem<T>,
     gas_species: usize,
-    state: (T, T),
+    t: T,
+    p_ratio: T,
     options: RmCombustionOptions<T>,
     n: (*mut T, usize),
     work: (*mut T, usize),
     out: *mut RmCombustionEquilibrium<T>,
 ) -> Result<(), Error> {
-    let (t, p_ratio) = state;
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
