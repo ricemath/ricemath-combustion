@@ -234,7 +234,7 @@ fn near_limit_gives_status_zero_and_a_note() {
     let code = unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(1.05, 0.1), &raw mut out, NULL) };
     assert_eq!(code, 0);
     assert_eq!(out.p_ratio.note, RM_COMBUSTION_NOTE_NEAR_LIMIT + 256 * 2);
-    let plain = ricemath_combustion::rocket_gamma::normal_shock(1.4, 1.05).unwrap();
+    let plain: [f64; 5] = ricemath_combustion::rocket_gamma::normal_shock(1.4_f64, 1.05_f64).unwrap();
     assert_eq!(out.p_ratio.value.to_bits(), plain[1].to_bits());
     let text = unsafe { std::ffi::CStr::from_ptr(rm_combustion_note_text(out.p_ratio.note)) };
     assert!(text.to_str().unwrap().starts_with("near_limit"));
@@ -246,14 +246,13 @@ fn near_limit_gives_status_zero_and_a_note() {
 }
 
 #[test]
-fn one_unavailable_output_keeps_the_others() {
+fn no_output_left_is_an_error_and_writes_nothing() {
     let mut out: RmCombustionDetonationU<f64> = unsafe { core::mem::zeroed() };
+    out.mach.value = 5.0;
+    let before = out;
     let code = unsafe { rm_combustion_cj_detonation_u(m(1.4, 0.0), m(0.0, 0.1), &raw mut out, NULL) };
-    assert_eq!(code, 0);
-    let all = [out.mach, out.p_ratio, out.rho_ratio, out.t_ratio];
-    let gone: Vec<_> = all.iter().filter(|o| o.note & 255 == RM_COMBUSTION_NOTE_UNAVAILABLE).collect();
-    assert!(!gone.is_empty() && gone.len() < 4);
-    assert!(gone.iter().all(|o| o.value.is_nan() && o.std_dev.is_nan()));
+    assert_eq!(code & 255, RM_COMBUSTION_UNAVAILABLE);
+    assert_eq!(out, before);
 }
 
 #[test]
