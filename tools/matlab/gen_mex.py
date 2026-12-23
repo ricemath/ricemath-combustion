@@ -10,8 +10,9 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def composite_argument(typ: str, var: str, source: str, scalar: str, suffix: str, name: str) -> list[str]:
+def composite_argument(typ: str, var: str, source: str, context: tuple[str, str, str]) -> list[str]:
     """Build caller-owned system, option and workspace storage."""
+    scalar, suffix, name = context
     if typ == "RmCombustionSystem":
         return [
             f'        const mxArray *th = required_field({source}, 0, "thermo");',
@@ -76,7 +77,7 @@ def slice_argument(
         or (var == "b" and name == "element_totals")
     ):
         return (
-            composite_argument(typ, var, source, scalar, suffix, name),
+            composite_argument(typ, var, source, (scalar, suffix, name)),
             var,
             ("b" if var == "b" else ""),
         )
@@ -166,11 +167,13 @@ def slice_binding(
             )
         elif name == "equilibrium_sound_speed":
             cast = "(double)" if narrow else ""
-            lines.extend([
-                "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);",
-                f'        set_result(result, "value", numeric_result({cast}out, narrow));',
-                '        set_result(result, "n", vector_result(n, n_len, narrow));',
-            ])
+            lines.extend(
+                [
+                    "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);",
+                    f'        set_result(result, "value", numeric_result({cast}out, narrow));',
+                    '        set_result(result, "n", vector_result(n, n_len, narrow));',
+                ]
+            )
         else:
             cast = "(double)" if narrow else ""
             result = (
