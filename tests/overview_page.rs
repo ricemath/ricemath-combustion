@@ -51,10 +51,12 @@ fn task_links_point_to_real_sections() {
     let tasks = bullets_after(&overview, "**What you can do with it**");
     assert!((3..=8).contains(&tasks.len()), "{tasks:?}");
     for line in &tasks {
-        let at = line.find("](#").expect("function link");
-        let rest = &line[at + 3..];
-        let name = &rest[..rest.find(')').expect("close")];
-        assert!(text.contains(&format!("\n### {name}\n")), "{name}");
+        assert!(line.contains("](#"), "function link: {line}");
+        for rest in line.split("](#").skip(1) {
+            let name = &rest[..rest.find(')').expect("close")];
+            assert!(text.contains(&format!("\n### {name}\n")), "{name}");
+            assert!(line.contains(&format!("[`{name}`](#{name})")), "{line}");
+        }
     }
 }
 
@@ -65,7 +67,13 @@ fn users_and_topics_are_listed() {
     let users = bullets_after(&overview, "**Who uses it**");
     assert!((2..=5).contains(&users.len()), "{users:?}");
     let topics = bullets_after(&overview, "**Main topics**");
-    assert!(topics.len() >= 3);
+    assert!(topics.len() >= 6);
+    for topic in [
+        "Flame temperature", "Equilibrium", "Rocket flow", "Heat properties",
+        "Reaction speed", "Shock waves",
+    ] {
+        assert!(topics.iter().any(|line| line.contains(topic)), "{topic}");
+    }
     for t in &topics {
         assert!(t.contains("](https://en.wikipedia.org/wiki/"), "{t}");
     }
@@ -90,11 +98,27 @@ fn visible(text: &str) -> String {
     let mut out = String::new();
     let mut skip_to: Option<char> = None;
     let mut prev = ' ';
+    let mut tag = String::new();
+    let mut in_tag = false;
     for c in text.chars() {
-        if let Some(end) = skip_to {
+        if in_tag {
+            tag.push(c);
+            if c == '>' {
+                if tag.starts_with("<abbr ") {
+                    out.push_str("<abbr>");
+                } else if tag == "</abbr>" {
+                    out.push_str("</abbr>");
+                }
+                tag.clear();
+                in_tag = false;
+            }
+        } else if let Some(end) = skip_to {
             if c == end {
                 skip_to = None;
             }
+        } else if c == '<' {
+            in_tag = true;
+            tag.push(c);
         } else if c == '`' {
             skip_to = Some('`');
         } else if c == '(' && prev == ']' {
@@ -114,27 +138,16 @@ fn terms_have_first_use_help_and_glossary_links() {
     let glossary = section(&text, "## Words to know");
     let overview = section(&text, "## In plain words");
     let shown = visible(&overview);
+    assert!(overview.contains("<abbr title=\"a fixed, very large count of molecules\">mol</abbr>"));
+    assert!(glossary.contains("**<abbr title=\"a flame that moves faster than sound and pushes a shock wave in front of it\">Detonation</abbr>:**"));
     for line in glossary.lines().filter(|l| l.starts_with("- **")) {
         let inner = &line[4..line.find(":**").expect("term end")];
-        let term = inner
-            .trim_start_matches("<abbr title=\"")
-            .rsplit(['>', '['])
-            .next()
-            .unwrap_or(inner);
-        let _ = term;
-        let plain: String = inner
-            .replace("</abbr>", "")
-            .split(['[', ']'])
-            .filter(|p| !p.contains("://"))
-            .collect::<Vec<_>>()
-            .join("");
-        let name = plain
-            .rsplit('>')
-            .next()
-            .unwrap_or("")
-            .replace(" (R)", "")
-            .replace("(https", "");
-        let name = name.split('(').next().unwrap_or("").trim().to_lowercase();
+        let name = if let Some(link) = inner.strip_prefix('[') {
+            link.split(']').next().expect("link label")
+        } else {
+            inner.split("\">").nth(1).expect("hover label")
+                .split("</abbr>").next().expect("hover end")
+        }.to_lowercase();
         if name.is_empty() {
             continue;
         }
