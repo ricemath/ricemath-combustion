@@ -1930,12 +1930,27 @@ Plain calls do not change: same signature, same return type, same result bits, n
 A caller who has a measured number can pass `(value, std_dev)` for any input instead of a plain number. The two calls side by side:
 
 ```perl
+use Math::RiceMath::Combustion qw(arrhenius_rate);
 my $k = arrhenius_rate( 1e10, 0.5, 8000, 1000 );
+print $k, "\n";
+```
+
+Output:
+
+```text
+106082597.403749
 ```
 
 ```perl
+use Math::RiceMath::Combustion qw(arrhenius_rate);
 my $k = arrhenius_rate( 1e10, 0.5, 8000, { value => 1000, std_dev => 10 } );
 print $k->{value}, q{ }, $k->{std_dev}, "\n";
+```
+
+Output:
+
+```text
+106082597.403749 9017020.77931867
 ```
 
 The result has the fields `value`, `std_dev` and `gradient` (one partial derivative for each input, in the order of the plain function). The value has the same bits as the plain result. A plain number mixed into the call counts as exact (`std_dev` 0).
