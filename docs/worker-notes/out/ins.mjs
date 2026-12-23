@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const p = 'wasm/js/README.md';
+let s = readFileSync(p, 'utf8');
+const sections = readFileSync('docs/worker-notes/out/sections.md', 'utf8');
+const table = readFileSync('docs/worker-notes/out/table.md', 'utf8');
+s = s.replace('\n## Errors\n', `\n${sections.trimEnd()}\n\n## Errors\n`);
+const lines = s.split('\n');
+let last = -1;
+for (let i = 105; i < 300; i++) if (lines[i].startsWith('| [`')) last = i;
+lines.splice(last + 1, 0, ...table.trimEnd().split('\n'));
+writeFileSync(p, lines.join('\n'));
+console.log('table row inserted after line', last + 1);
