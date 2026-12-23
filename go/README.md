@@ -1510,6 +1510,7 @@ Output:
 ### `ReflectedShock`
 
 - **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
 - **Call:** `ReflectedShock(gamma, mach)` returns `([4]T, error)`. `T` is `float32` or `float64`.
 - **Inputs:** `gamma` (none) is the heat-capacity ratio, finite and above 1. `mach` (none) is the incident shock Mach number, finite and at least 1.
 - **Result:** `[Mr, p3/p2, rho3/rho2, T3/T2]`, all without units. `Mr` is the Mach number of the reflected front. The ratios compare the wall gas with the gas behind the incident shock. Mach 1 gives four ones.
@@ -1530,6 +1531,7 @@ Output:
 ### `RocketFiniteArea`
 
 - **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
 - **Call:** `RocketFiniteArea(system, molarMass, in, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
 - **Inputs:** `system` is a `System[T]`. `molarMass` is in kg/mol, one value for each species. `in` is a `FiniteAreaInput[T]` with `HR` (mol K, finite), `PinjRatio` (above 0), `PinjPe` (above 1) and `AcAt` (combustor area / throat area, at least 1). `nInjector`, `nCombustor` and `nExit` are slices with one value for each species; the function writes the moles. `work` has at least `EquilibriumWorkLen(elements, species)` values.
 - **Result:** `FiniteAreaRocket[T]` with `Injector` and `Combustor` (each a `CombustorState[T]` with `T` in K, `PRatio`, `Velocity` in m/s and `NTotal` in mol), `PInfRatio` and `Rocket` (the same fields as for `RocketShifting`).
@@ -1562,6 +1564,7 @@ Output:
 ### `RocketFiniteAreaWithOptions`
 
 - **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
 - **Call:** `RocketFiniteAreaWithOptions(system, molarMass, in, options, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
 - **Inputs:** The same as `RocketFiniteArea`, and `options` (`Options[T]`: `Tol` between 0 and 1, `MaxIter` at least 1), checked after `AcAt` and before the slices.
 - **Result:** The same as `RocketFiniteArea`.
