@@ -737,18 +737,23 @@ project Tests is
    for Source_Dirs use ("$PWD/ada/tests");
    for Object_Dir use "tests";
    for Exec_Dir use "bin";
-   for Main use ("combustion_tests.adb");
+   for Main use ("combustion_tests.adb", "uncertain_tests.adb");
    package Compiler renames Ricemath_Combustion.Compiler;
    package Binder is
       for Default_Switches ("Ada") use ("-z");
    end Binder;
+   package Linker is
+      for Default_Switches ("Ada") use ("-L$PWD/target/release", "-lricemath_combustion_capi", "-ldl", "-lpthread", "-lm");
+   end Linker;
 end Tests;
 ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf '%s: gprbuild\n' SKIPPED
 elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+  cargo build --offline --locked $J --release -p ricemath-combustion-capi
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/combustion_tests"
+  "$ADA_BUILD_ROOT/bin/uncertain_tests"
 else
   printf '%s: AUnit\n' SKIPPED
 fi
