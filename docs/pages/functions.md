@@ -4,27 +4,60 @@
 
 ## In plain words
 
-When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens.
+
+You give it the data of each gas. It does the sums and gives you the answer.
+
+**What you can do with it**
+
+- Find how hot a flame gets in a burner with [`flame_temperature_hp`](#flame_temperature_hp). Use [`flame_temperature_uv`](#flame_temperature_uv) for a closed vessel.
+- Find which gases are in the hot mixture with [`equilibrium_tp`](#equilibrium_tp). It tells you, for example, how much water is in the flame when hydrogen burns in oxygen at a set pressure.
+- Find how much the pressure rises when a gas explodes in a closed vessel with [`explosion_pressure_ratio`](#explosion_pressure_ratio).
+- Find how fast the gas leaves a rocket <abbr title="a shaped tube that speeds up a hot gas">nozzle</abbr> with [`exhaust_velocity`](#exhaust_velocity).
+- Find how wide a nozzle must be to reach a given <abbr title="the speed of a flow divided by the speed of sound in that gas">Mach number</abbr> with [`area_ratio_from_mach`](#area_ratio_from_mach).
+- Check if a fuel mixture has too much or too little fuel with [`equivalence_ratio`](#equivalence_ratio). The <abbr title="a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1)">equivalence ratio</abbr> names the kind of mixture.
+- Find the state behind a <abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">detonation</abbr> with [`cj_detonation`](#cj_detonation).
+
+**Who uses it**
+
+- Rocket engineers use it to size a nozzle for a wanted exhaust speed.
+- Burner and engine designers use it to learn the flame temperature of a fuel mixture.
+- Safety engineers use it to find the pressure after a gas explosion in a closed vessel.
+- Researchers and students use it to check a <abbr title="burning fuel to release heat">combustion</abbr> model against a trusted calculation.
+
+**Main topics**
+
+- Flame temperature: how hot a burning mixture gets. Read about the [adiabatic flame temperature](https://en.wikipedia.org/wiki/Adiabatic_flame_temperature).
+- <abbr title="the final state of a mixture when its reactions have stopped changing it">Equilibrium</abbr> of gases: which gases are in the hot mixture. Read about [chemical equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium).
+- Rocket flow: how a nozzle speeds up the gas. Read about the [rocket engine nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle).
+- Heat properties: how much heat a mixture holds and needs. Read about [<abbr title="the heat that you add to warm a gas by one degree">heat capacity</abbr>](https://en.wikipedia.org/wiki/Heat_capacity).
+- Reaction speed: how fast a reaction runs. Read about the [Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation).
+- <abbr title="sudden jumps in pressure that travel through a gas">Shock waves</abbr>: how a sudden jump in pressure moves through a gas. Read about the [shock wave](https://en.wikipedia.org/wiki/Shock_wave).
+
+**A short worked example**
+
+Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, very large count of molecules">mol</abbr> of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
 
 ## Words to know
 
-- **Species:** one kind of molecule in a mixture, for example water or carbon dioxide.
-- **Mole:** a fixed, very large count of molecules. Chemists use it to state an amount.
-- **Enthalpy:** the heat energy in a gas at constant pressure.
-- **Internal energy:** the heat energy in a gas that is in a closed box of fixed size.
-- **Entropy:** a measure of how spread out the energy of a gas is. It stays the same in an ideal, smooth expansion.
-- **Heat capacity:** the heat that you add to warm a gas by one degree.
-- **Gas constant (R):** a fixed number that links the energy, the temperature and the amount of a gas. Many results in this library are divided by it, so they have no heat units.
-- **Equilibrium:** the final state of a mixture when its reactions have stopped changing it.
-- **Frozen flow:** a flow in which the mixture keeps the same make-up while it cools.
-- **Shifting flow:** a flow in which the mixture changes its make-up all the time to stay in equilibrium.
-- **Equivalence ratio:** a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
-- **Mach number:** the speed of a flow divided by the speed of sound in that gas.
-- **Nozzle:** a shaped tube that speeds up a hot gas.
-- **Throat:** the narrowest part of a nozzle.
-- **Gamma:** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
-- **NASA polynomial:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
-- **Pressure ratio:** a pressure divided by another pressure. It has no unit.
+- **[Species](https://en.wikipedia.org/wiki/Chemical_species):** one kind of molecule in a mixture, for example water or carbon dioxide.
+- **[Mole](https://en.wikipedia.org/wiki/Mole_(unit)):** a fixed, very large count of molecules. Chemists use it to state an amount.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** the heat energy in a gas at constant pressure.
+- **[Internal energy](https://en.wikipedia.org/wiki/Internal_energy):** the heat energy in a gas that is in a closed box of fixed size.
+- **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how spread out the energy of a gas is. It stays the same in an ideal, smooth expansion.
+- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** the heat that you add to warm a gas by one degree.
+- **[Gas constant](https://en.wikipedia.org/wiki/Gas_constant) (R):** a fixed number that links the energy, the temperature and the amount of a gas. Many results in this library are divided by it, so they have no heat units.
+- **[Equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium):** the final state of a mixture when its reactions have stopped changing it.
+- **<abbr title="a flow in which the mixture keeps the same make-up while it cools">Frozen flow</abbr>:** a flow in which the mixture keeps the same make-up while it cools.
+- **<abbr title="a flow in which the mixture changes its make-up all the time to stay in equilibrium">Shifting flow</abbr>:** a flow in which the mixture changes its make-up all the time to stay in equilibrium.
+- **[Equivalence ratio](https://en.wikipedia.org/wiki/Equivalence_ratio):** a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
+- **[Mach number](https://en.wikipedia.org/wiki/Mach_number):** the speed of a flow divided by the speed of sound in that gas.
+- **[Nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle):** a shaped tube that speeds up a hot gas.
+- **<abbr title="the narrowest part of a nozzle">Throat</abbr>:** the narrowest part of a nozzle.
+- **[Gamma](https://en.wikipedia.org/wiki/Heat_capacity_ratio):** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
+- **<abbr title="a short formula with fixed numbers that gives the heat properties of a species at a given temperature">NASA polynomial</abbr>:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
+- **<abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">Detonation</abbr>:** a flame that moves faster than sound and pushes a shock wave in front of it.
+- **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit.
 
 ## Species data and setup
 
