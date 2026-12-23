@@ -37,6 +37,16 @@
        01 BOUND-D                   COMP-2.
        01 J                         BINARY-LONG.
        01 ROWS-N                    BINARY-LONG VALUE 0.
+       01 SZ-4                      BINARY-DOUBLE UNSIGNED VALUE 4.
+       01 SZ-1                      BINARY-DOUBLE UNSIGNED VALUE 1.
+       01 VEC-A                     COMP-2 OCCURS 4.
+       01 VEC-B                     COMP-2 OCCURS 4.
+       01 VEC-C                     COMP-2 OCCURS 4.
+       01 VEC-W                     COMP-2 OCCURS 4.
+       01 SPEED-D                   COMP-2.
+       01 ZERO-D                    COMP-2 VALUE 0.
+       01 ONE-D                     COMP-2 VALUE 1.
+       01 TEMP-D                    COMP-2 VALUE 300.
        01 BAD                       BINARY-LONG VALUE 0.
        01 PTR                       BINARY-LONG.
        01 WORD                      PIC X(200).
@@ -69,6 +79,7 @@
                ADD 1 TO BAD
            END-IF
            PERFORM CHECK-ERRORS
+           PERFORM CHECK-SHIM-ERRORS
            DISPLAY "checked " ROWS-N " rows, " BAD " failures"
            IF BAD NOT = 0
                MOVE 1 TO RETURN-CODE
@@ -166,3 +177,182 @@
                ADD 1 TO BAD
            END-IF
            ADD 2 TO ROWS-N.
+
+      *> Given an empty system, each of the nine shim functions answers a status, and the run goes on.
+       CHECK-SHIM-ERRORS.
+           MOVE LOW-VALUES TO RM-SYSTEM
+           MOVE 0 TO RM-OPT-MAX-ITER
+           MOVE 1.0E-10 TO RM-OPT-TOL
+           MOVE 50 TO RM-OPT-MAX-ITER
+           MOVE 0 TO VEC-A(1) VEC-A(2) VEC-A(3) VEC-A(4)
+           MOVE 1 TO VEC-B(1) VEC-B(2) VEC-B(3) VEC-B(4)
+           MOVE 0 TO VEC-C(1) VEC-C(2) VEC-C(3) VEC-C(4)
+           MOVE 0 TO VEC-W(1) VEC-W(2) VEC-W(3) VEC-W(4)
+           CALL "rm_cobol_equilibrium_newton_tp" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE TEMP-D
+               BY VALUE ONE-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_newton_tp accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_newton_hp" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE ZERO-D
+               BY VALUE ONE-D
+               BY VALUE TEMP-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_newton_hp accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_newton_sp" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE ZERO-D
+               BY VALUE ONE-D
+               BY VALUE TEMP-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_newton_sp accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_derivatives" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE TEMP-D
+               BY VALUE ONE-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM-DERIVATIVES
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_derivatives accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_sound_speed" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE TEMP-D
+               BY VALUE ONE-D
+               BY REFERENCE VEC-B(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE SPEED-D
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_sound_speed accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_condensed_tp" USING
+               BY REFERENCE RM-SYSTEM
+               BY VALUE SZ-1
+               BY VALUE TEMP-D
+               BY VALUE ONE-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_condensed_tp accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_equilibrium_ions_tp" USING
+               BY REFERENCE RM-SYSTEM
+               BY REFERENCE VEC-C(1)
+               BY VALUE SZ-4
+               BY VALUE SZ-1
+               BY VALUE TEMP-D
+               BY VALUE ONE-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-EQUILIBRIUM
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL equilibrium_ions_tp accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_rocket_finite_area" USING
+               BY REFERENCE RM-SYSTEM
+               BY REFERENCE VEC-B(1)
+               BY VALUE SZ-4
+               BY VALUE ZERO-D
+               BY VALUE ONE-D
+               BY VALUE ONE-D
+               BY VALUE ONE-D
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-B(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-C(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-FINITE-AREA-ROCKET
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL rocket_finite_area accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           CALL "rm_cobol_rocket_finite_area_with_options" USING
+               BY REFERENCE RM-SYSTEM
+               BY REFERENCE VEC-B(1)
+               BY VALUE SZ-4
+               BY VALUE ZERO-D
+               BY VALUE ONE-D
+               BY VALUE ONE-D
+               BY VALUE ONE-D
+               BY REFERENCE RM-OPTIONS
+               BY REFERENCE VEC-A(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-B(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-C(1)
+               BY VALUE SZ-4
+               BY REFERENCE VEC-W(1)
+               BY VALUE SZ-4
+               BY REFERENCE RM-FINITE-AREA-ROCKET
+               BY REFERENCE RM-ERROR-DETAIL
+               RETURNING STATUS-V
+           IF STATUS-V = RM-COMBUSTION-OK
+               DISPLAY "FAIL rocket_finite_area_with_options accepts an empty system"
+               ADD 1 TO BAD
+           END-IF
+           ADD 9 TO ROWS-N.

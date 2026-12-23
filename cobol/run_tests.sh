@@ -13,5 +13,6 @@ cobc -x -j="$results" -free -fstatic-call -I "$root/cobol/copybooks" \
   "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
 cobc -x -free -fstatic-call -I "$root/cobol/copybooks" \
   -o "$root/target/cobol/check_functions" "$root/cobol/test/check_functions.cob" \
+  "$root/cobol/shim/rm_cobol_shim.c" -I "$root/capi/include" \
   "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
 (cd "$root" && "$root/target/cobol/check_functions")
