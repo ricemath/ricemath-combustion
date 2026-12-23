@@ -2,7 +2,7 @@
 //!
 //! Argument slots: the nominal values (function 36: then the flag), the standard deviations,
 //! then the number of correlation slots (0, or N*N) and the matrix, row-major.
-//! Result slots for each output: value, std_dev, kind (0 none, 1 near_limit, 2 unavailable),
+//! Result slots for each output: value, `std_dev`, kind (0 none, 1 `near_limit`, 2 unavailable),
 //! then N gradient slots. One text line for each output is in the text buffer.
 use super::{Fault, Reader, STATE, State};
 use core::cell::RefCell;
@@ -118,6 +118,10 @@ macro_rules! go {
     }};
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one flat table of numbered functions"
+)]
 fn dispatch<T: Float>(
     function: u32,
     r: &mut Reader<'_>,
@@ -226,7 +230,7 @@ fn put(d: &mut RmCombustionErrorDetail, field: &str, reason: &str) {
     }
 }
 
-fn detail_of(f: Failure) -> RmCombustionErrorDetail {
+fn detail_of(f: &Failure) -> RmCombustionErrorDetail {
     let mut d = RmCombustionErrorDetail::default();
     match f {
         Failure::Bad(Fault::BadCall(reason)) => {
@@ -234,7 +238,7 @@ fn detail_of(f: Failure) -> RmCombustionErrorDetail {
             put(&mut d, "", reason);
         }
         Failure::Bad(Fault::Core(e)) | Failure::Core(UncertainError::Plain(e)) => {
-            d = ricemath_combustion_capi::fault_of(&e, &[]).detail();
+            d = ricemath_combustion_capi::fault_of(e, &[]).detail();
         }
         Failure::Core(e @ UncertainError::BadStdDev { .. }) => {
             d.code = RM_COMBUSTION_BAD_STD_DEV;
@@ -264,7 +268,7 @@ pub(crate) fn run<T: Float>(function: u32) -> i32 {
             Err(f) => {
                 out.clear();
                 text.clear();
-                detail_of(f)
+                detail_of(&f)
             }
         };
         text.push(0);
@@ -299,6 +303,6 @@ mod tests {
     fn given_negative_std_dev_when_called_then_error_kind_is_bad_std_dev() {
         let (code, out) = call(26, &[2.0, 1.0, -1.0, 0.0, 0.0]);
         assert_eq!(code & 255, RM_COMBUSTION_BAD_STD_DEV);
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 }
