@@ -65,6 +65,10 @@ Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, ver
 
 **In plain words:** Tells you how much work memory to reserve for phase equilibrium.
 
+**More detail:** This returns a count of work values for the largest phase-selection system, using `(elements + species + 2)^2 + elements + species + 2 + 4 * species`. The space holds a [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) and temporary vectors; the expression must fit the integer type.
+
+**How it fits:** Use this count to reserve `work` before calling [equilibrium_condensed_tp](#equilibrium_condensed_tp).
+
 **Inputs:** Element and species counts; the size expression must fit `usize`.
 **Result:** Number of float values, not bytes. No error is returned.
 **Example:** `equilibrium_condensed::equilibrium_condensed_work_len(2, 3)` returns 68.
@@ -72,6 +76,10 @@ Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, ver
 ### equilibrium_condensed_tp
 
 **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
+
+**More detail:** This returns the gas total and writes the amounts of every gas, solid and liquid to `n`. It minimizes [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy), adding a pure condensed phase when that lowers the energy and removing one when its calculated amount becomes negative. Condensed volumes are neglected, and dependent phase constraints can make the solve singular.
+
+**How it fits:** Build the system with [System::new](#systemnew) and reserve space with [equilibrium_condensed_work_len](#equilibrium_condensed_work_len); use [equilibrium_tp](#equilibrium_tp) for gases alone.
 
 **Inputs:** A Rust `System`, number of gas species, temperature in K, positive pressure
 ratio, options, output moles and work memory. Gas species come first; each remaining
@@ -87,6 +95,10 @@ Use the default options first, then change tolerance or iteration limit as neede
 
 **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
 
+**More detail:** This returns a count of work values with the same size expression as the condensed solver. The [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) and temporary vectors use `(elements + species + 2)^2 + elements + species + 2 + 4 * species` values; the expression must fit the integer type.
+
+**How it fits:** Reserve this many values before calling [equilibrium_ions_tp](#equilibrium_ions_tp).
+
 **Inputs:** Element and species counts; the size expression must fit `usize`.
 **Result:** Number of float values. No error is returned.
 **Example:** `equilibrium_ions::equilibrium_ions_work_len(1, 3)` returns 54.
@@ -94,6 +106,10 @@ Use the default options first, then change tolerance or iteration limit as neede
 ### equilibrium_ions_tp
 
 **In plain words:** Finds charged gas amounts while keeping total charge zero.
+
+**More detail:** This returns the total gas amount including electrons and writes the species amounts to `n`. It minimizes [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) while conserving atoms and imposing zero total electric charge. It treats ions as ideal gases and includes neither electrical interaction corrections nor a dense-plasma model.
+
+**How it fits:** Use [equilibrium_ions_work_len](#equilibrium_ions_work_len) for storage; choose [equilibrium_tp](#equilibrium_tp) when all species are neutral gases.
 
 **Inputs:** A Rust `System`, integer charges per species (positive for cations), electron
 index, temperature in K, positive pressure ratio, options, output moles and work memory.
@@ -109,6 +125,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Builds the heat data of one species from the 7-term NASA numbers. You need it before you can use any mixture function with that species. The library holds no species data. You supply the numbers.
 
+**More detail:** The result stores two sets of species coefficients for later heat-property calls. Later evaluations use [Horner's method](https://en.wikipedia.org/wiki/Horner%27s_method) to evaluate the temperature powers with nested multiplication. At the shared temperature bound the lower interval wins; values outside the stored range are rejected rather than extrapolated.
+
+**How it fits:** Pass these species to [mixture_h_r](#mixture_h_r) or [System::new](#systemnew); [Nasa9::new](#nasa9new) accepts the alternative nine-term data form.
+
 **Inputs:** `t_low`, `t_mid`, `t_high` in kelvin (K), with 0 < `t_low` < `t_mid` < `t_high`. `low` and `high` are two lists of 7 finite numbers, with no unit.
 
 **Result:** A species object that you can use in all mixture, reaction, flame and equilibrium functions.
@@ -120,6 +140,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### Nasa9::new
 
 **In plain words:** Builds the heat data of one species from the 9-term NASA numbers. Use it when your data has 9 numbers for each temperature interval and not 7.
+
+**More detail:** The result stores the caller's coefficients and temperature bounds for one to three intervals. Later evaluations combine [Horner's method](https://en.wikipedia.org/wiki/Horner%27s_method) with inverse-temperature and logarithm terms. Shared bounds use the lower interval, and evaluation stays inside the supplied temperature range.
+
+**How it fits:** Use these species in [mixture_cp_r](#mixture_cp_r) or [System::new](#systemnew), as you would the seven-term alternative [Nasa7::new](#nasa7new).
 
 **Inputs:** `bounds`, a rising list of temperatures in K, all above 0. `coefficients`, one list of 9 finite numbers for each interval. You can use 1 to 3 intervals.
 
@@ -133,6 +157,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Groups the species, their atoms and the total amount of each atom. You need it for the equilibrium and rocket functions.
 
+**More detail:** The result borrows the species data, atom-count table and element totals; it does not calculate an equilibrium. Each row of the [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) describes one element across all species, so keeping the column order consistent is essential. The table must have one entry for every element-species pair.
+
+**How it fits:** First obtain `b` from [element_totals](#element_totals); pass the resulting system to [equilibrium_tp](#equilibrium_tp) or [equilibrium_hp](#equilibrium_hp).
+
 **Inputs:** `thermo`, the list of species, not empty. `formula`, the number of atoms of each element in each species, row by row for each element. `b`, the total moles of each element, not empty and not negative.
 
 **Result:** A system object that the equilibrium functions read.
@@ -144,6 +172,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### Options::validate
 
 **In plain words:** Checks the settings of an iterative function before you run it. Use it to find a wrong setting early.
+
+**More detail:** Success means the tolerance and iteration limit pass their input checks; it does not mean a solve has converged. In [iterative methods](https://en.wikipedia.org/wiki/Iterative_method), a tolerance controls when updates are small enough to stop. The default tolerance is the square root of machine epsilon, while the default iteration limit is 200.
+
+**How it fits:** Validate your settings before [equilibrium_tp](#equilibrium_tp); the solve also calls this check itself.
 
 **Inputs:** `tol`, the step size at which the iteration stops. It has no unit and must be above 0 and below 1. `max_iter`, the most iterations allowed, at least 1 (the default is 200).
 
@@ -159,6 +191,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
 
+**More detail:** The result adds each species heat capacity divided by R, multiplied by that species' moles. This [weighted sum](https://en.wikipedia.org/wiki/Linear_combination) is the change in mixture enthalpy divided by R per degree at fixed composition. Every species is evaluated, even if its amount is zero, so every data range must cover the temperature.
+
+**How it fits:** Use the same species and amounts with [mixture_h_r](#mixture_h_r); [frozen_gamma](#frozen_gamma) combines this heat capacity with the total moles.
+
 **Inputs:** `thermo`, the species. `n`, the moles of each species (0 or more, total above 0). `t`, the temperature in K, above 0 and inside the range of each species.
 
 **Result:** The heat capacity divided by R, in the unit of `n` (moles).
@@ -170,6 +206,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### mixture_h_r
 
 **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
+
+**More detail:** The result is total mixture enthalpy divided by R: add each amount times its species enthalpy divided by R. For an [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas), that enthalpy depends on temperature and composition, with no pressure term. The temperature must fit even the data of species with zero amount.
+
+**How it fits:** Pass this result as the heat target to [temperature_from_enthalpy](#temperature_from_enthalpy) for fixed composition, or to [equilibrium_hp](#equilibrium_hp) when reactions can change the amounts.
 
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
 
@@ -183,6 +223,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you the entropy of a gas mixture. Use it to follow a smooth expansion, where the entropy stays the same.
 
+**More detail:** The result includes species entropy, the entropy gained by mixing and the pressure correction. The [entropy of mixing](https://en.wikipedia.org/wiki/Entropy_of_mixing) uses the logarithm of each mole fraction, while the pressure term uses the logarithm of `p_ratio`. Zero amounts skip their mixing term, but their species data still need to cover the temperature.
+
+**How it fits:** Pass this entropy to [temperature_from_entropy](#temperature_from_entropy) with a new pressure for fixed composition, or to [equilibrium_sp](#equilibrium_sp) when composition may change.
+
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K. `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit.
 
 **Result:** The entropy divided by R, with the term for the mixing of the species.
@@ -195,6 +239,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
 
+**More detail:** The result is the temperature where the fixed mixture's enthalpy equals the target. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) keeps the answer between two temperature bounds and narrows that bracket. It searches only the common species range, allows at most 200 steps and stops when the bracket is within four machine epsilons times the larger endpoint magnitude, or an exact root is found.
+
+**How it fits:** Get a heat target from [mixture_h_r](#mixture_h_r); choose [equilibrium_hp](#equilibrium_hp) if the mixture amounts must adjust as well.
+
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range.
 
 **Result:** The temperature in K.
@@ -206,6 +254,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### temperature_from_entropy
 
 **In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+
+**More detail:** The result is a temperature at the chosen pressure with the requested entropy and unchanged amounts. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) narrows a temperature bracket inside the common species data range. It allows at most 200 steps, so a target outside the endpoint entropy values has no solution in that range.
+
+**How it fits:** Calculate the starting entropy with [mixture_s_r](#mixture_s_r); [equilibrium_sp](#equilibrium_sp) is the alternative when reactions remain at equilibrium.
 
 **Inputs:** `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit.
 
@@ -221,6 +273,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
 
+**More detail:** The output gives moles of atoms of each element by adding each species amount times its atom count. This is [matrix multiplication](https://en.wikipedia.org/wiki/Matrix_multiplication), with one row per element and one column per species. It counts what is present without predicting which reactions occur.
+
+**How it fits:** Feed `b` and the same atom table to [System::new](#systemnew) before [equilibrium_tp](#equilibrium_tp).
+
 **Inputs:** `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals.
 
 **Result:** The moles of atoms of each element, written into `b`.
@@ -232,6 +288,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### stoichiometric_ratio
 
 **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+**More detail:** The result is the oxidizer amount that balances the fuel's signed valence demand. The [stoichiometric](https://en.wikipedia.org/wiki/Stoichiometry) calculation divides the negative fuel valence sum by the oxidizer valence sum. The fuel sum must be positive and the oxidizer sum negative, on a shared mole or mass basis.
+
+**How it fits:** Use this ratio to choose amounts, then use [equivalence_ratio](#equivalence_ratio) to compare an actual mixture with that balanced choice.
 
 **Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
 
@@ -245,6 +305,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
 
+**More detail:** The result divides the balanced oxidizer-to-fuel ratio by your actual oxidizer-to-fuel ratio. This [equivalence ratio](https://en.wikipedia.org/wiki/Air%E2%80%93fuel_ratio#Fuel%E2%80%93air_equivalence_ratio_(%CF%95)) is one for a balanced mixture, greater than one for fuel-rich mixtures and below one for fuel-lean mixtures. Your actual ratio must be finite and positive.
+
+**How it fits:** It uses [stoichiometric_ratio](#stoichiometric_ratio) internally; after choosing the actual species amounts, use [element_totals](#element_totals) for an equilibrium problem.
+
 **Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
 
 **Result:** The equivalence ratio, with no unit.
@@ -257,6 +321,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
 
+**More detail:** The result is the products' enthalpy minus the reactants' enthalpy, divided by R for the supplied reaction coefficients. This [enthalpy of reaction](https://en.wikipedia.org/wiki/Standard_enthalpy_of_reaction) is a signed sum, so a negative value describes heat release. It uses each species at the requested temperature, including those with zero coefficient.
+
+**How it fits:** Compare its temperature change with [reaction_cp_r](#reaction_cp_r); use [flame_temperature_hp](#flame_temperature_hp) to find a final temperature from reactant and product amounts.
+
 **Inputs:** `thermo`, the species. `nu`, the coefficient of each species (negative for reactants, positive for products). `t`, the temperature in K, inside the range of every species.
 
 **Result:** The reaction enthalpy divided by R, in K.
@@ -268,6 +336,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### reaction_ln_kp
 
 **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
+
+**More detail:** The result is the natural logarithm of the pressure-based equilibrium constant. The [Gibbs-energy relation](https://en.wikipedia.org/wiki/Equilibrium_constant#Relation_to_Gibbs_energy) gives it as the negative sum of reaction coefficients times species Gibbs energy divided by R times temperature. Pressures in this constant are relative to the species data reference pressure.
+
+**How it fits:** Convert to a concentration-based constant with [reaction_ln_kc](#reaction_ln_kc); use [equilibrium_tp](#equilibrium_tp) to solve amounts for a full species set.
 
 **Inputs:** `thermo`, the species. `nu`, the coefficient of each species (negative for reactants). `t`, the temperature in K, inside the range of every species.
 
@@ -283,6 +355,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
 
+**More detail:** The result subtracts total moles times temperature from mixture enthalpy divided by R. That is the [ideal-gas](https://en.wikipedia.org/wiki/Ideal_gas) relation between internal energy and enthalpy in the library's scaled units. It uses the same species temperature checks as the enthalpy sum.
+
+**How it fits:** Use this energy for [flame_temperature_uv](#flame_temperature_uv); [mixture_h_r](#mixture_h_r) supplies the constant-pressure counterpart.
+
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
 
 **Result:** The internal energy divided by R, in mole kelvin.
@@ -294,6 +370,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### flame_temperature_hp
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+**More detail:** The result matches the product enthalpy to the starting reactant enthalpy without heat loss. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) searches temperature with the product amounts held fixed. This is a fixed-composition energy balance, and the target must be reachable within the common species range.
+
+**How it fits:** Use [flame_temperature_hp_loss](#flame_temperature_hp_loss) for heat transfer, or [equilibrium_hp](#equilibrium_hp) with a target from [mixture_h_r](#mixture_h_r) if reactions set the final amounts.
 
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range.
 
@@ -307,6 +387,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
 
+**More detail:** The result matches product and reactant internal energy at fixed volume and fixed product amounts. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) solves that energy balance over the common species temperature range. It does not calculate the product amounts or the final pressure.
+
+**How it fits:** Feed its temperature and your product amounts to [explosion_pressure_ratio](#explosion_pressure_ratio); use [flame_temperature_hp](#flame_temperature_hp) for constant pressure.
+
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range.
 
 **Result:** The flame temperature in K.
@@ -318,6 +402,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### explosion_pressure_ratio
 
 **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+**More detail:** The result multiplies the product-to-reactant mole-total ratio by the product-to-reactant temperature ratio. This follows from the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law) at unchanged volume. The amounts and temperatures are inputs, so this call performs no reaction or temperature solve.
+
+**How it fits:** Obtain the final temperature from [flame_temperature_uv](#flame_temperature_uv) using the same reactant and product amounts.
 
 **Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
 
@@ -331,6 +419,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
 
+**More detail:** The result matches product enthalpy to reactant enthalpy minus the supplied heat loss, all divided by R. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) searches the common data range with fixed product amounts. A negative loss adds heat, and an unreachable target returns an error.
+
+**How it fits:** Use [flame_temperature_hp](#flame_temperature_hp) for zero heat loss; use [preheat_temperature_hp](#preheat_temperature_hp) to solve for the starting temperature instead.
+
 **Inputs:** As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat.
 
 **Result:** The flame temperature in K.
@@ -343,6 +435,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
 
+**More detail:** The result is the starting reactant temperature that balances the products at your chosen flame temperature. It calculates the product enthalpy, then uses the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) to invert reactant enthalpy. Both compositions stay fixed and the target must fit the common data range.
+
+**How it fits:** Check the result by using it as the starting temperature in [flame_temperature_hp](#flame_temperature_hp).
+
 **Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_flame`, the wanted flame temperature in K, inside every species range.
 
 **Result:** The start temperature of the reactants in K.
@@ -354,6 +450,10 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ### cj_detonation
 
 **In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+**More detail:** The result gives the wave Mach number and the pressure, density and temperature jumps for a gas with constant gamma. The [Chapman–Jouguet condition](https://en.wikipedia.org/wiki/Chapman%E2%80%93Jouguet_condition) sets the burnt gas speed relative to the wave equal to its local sound speed. The calculation takes heat release as an input and does not solve chemical equilibrium.
+
+**How it fits:** Use [normal_shock](#normal_shock) for a wave with no reaction heat; [reaction_h_r](#reaction_h_r) helps assess reaction heat, but its sign and normalization must be converted for `q_rt`.
 
 **Inputs:** `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit.
 
@@ -370,6 +470,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
 
+**More detail:** The result counts `(elements + 1) * (elements + 2) + 2 * species` work values. This reserves a [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)), a right-hand vector and two species vectors for the gas solver. It counts float entries rather than bytes, and the integer expression must fit.
+
+**How it fits:** Reserve this memory before [equilibrium_tp](#equilibrium_tp), [equilibrium_hp](#equilibrium_hp) or [equilibrium_sp](#equilibrium_sp); [equilibrium_newton_work_len](#equilibrium_newton_work_len) sizes a different solver.
+
 **Inputs:** `elements`, the number of elements. `species`, the number of species.
 
 **Result:** The length that the `work` list must have.
@@ -381,6 +485,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### equilibrium_tp
 
 **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+**More detail:** The result gives the amounts that minimize [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) while preserving each element total. The Gordon–McBride iteration uses [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) in logarithms of amounts, which keeps the amounts positive. It treats gases only, uses the supplied step tolerance and iteration limit, and needs the temperature inside every species range.
+
+**How it fits:** Build the system with [System::new](#systemnew) and size its work with [equilibrium_work_len](#equilibrium_work_len); [equilibrium_hp](#equilibrium_hp) also solves temperature from heat content.
 
 **Inputs:** `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list.
 
@@ -394,6 +502,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
 
+**More detail:** The result gives both temperature and equilibrium amounts at the target enthalpy and pressure. It wraps a gas equilibrium solve in an [Illinois temperature search](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), reusing the previous amounts as a starting guess. The search stays within the common species range and can propagate an inner solve failure.
+
+**How it fits:** Get the heat target from [mixture_h_r](#mixture_h_r); [equilibrium_newton_hp](#equilibrium_newton_hp) solves the same assigned state by updating temperature in the Newton system.
+
 **Inputs:** `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
 
 **Result:** The temperature, the total moles and the iterations. The moles are in `n`.
@@ -406,6 +518,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
 
+**More detail:** The result gives temperature and equilibrium amounts at the target entropy and new pressure. An [Illinois temperature search](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) repeatedly equilibrates the gas until its entropy matches. This allows reactions during expansion but requires every trial state to remain inside the species data range.
+
+**How it fits:** Obtain an entropy target from [mixture_s_r](#mixture_s_r); [rocket_shifting](#rocket_shifting) uses this call along an expanding flow.
+
 **Inputs:** `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
 
 **Result:** The temperature, the total moles and the iterations. The moles are in `n`.
@@ -417,6 +533,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### solve_dense
 
 **In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+**More detail:** The solution replaces the right-hand vector, and the coefficient matrix is overwritten as well. [Gaussian elimination with partial pivoting](https://en.wikipedia.org/wiki/Gaussian_elimination) exchanges rows to use the largest available pivot before removing unknowns. A zero pivot reports a singular system; a nearly singular matrix can still give a sensitive answer.
+
+**How it fits:** The [equilibrium_tp](#equilibrium_tp) solver uses this for each Newton step; [equilibrium_derivatives](#equilibrium_derivatives) also solves linear systems.
 
 **Inputs:** `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers.
 
@@ -432,6 +552,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
 
+**More detail:** The result is chamber pressure times throat area divided by mass flow, expressed as a speed. The [characteristic velocity](https://en.wikipedia.org/wiki/Characteristic_velocity) formula assumes an ideal gas, fixed gamma and a chamber at rest. The implementation uses logarithms that retain small changes when gamma is close to one, but gamma must remain greater than one.
+
+**How it fits:** Combine it with [thrust_coefficient](#thrust_coefficient) for thrust per mass flow; choose [rocket_frozen](#rocket_frozen) when heat capacity changes along the nozzle.
+
 **Inputs:** `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0.
 
 **Result:** The characteristic velocity in m/s.
@@ -443,6 +567,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### thrust_coefficient
 
 **In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+**More detail:** The result adds the momentum contribution to the exit-minus-ambient pressure ratio times the area ratio. This is the [thrust coefficient](https://en.wikipedia.org/wiki/Thrust_coefficient) for the ideal constant-gamma nozzle relation. Multiply it by chamber pressure and throat area to obtain thrust in consistent units.
+
+**How it fits:** Use [pressure_ratio_from_mach](#pressure_ratio_from_mach) and [area_ratio_from_mach](#area_ratio_from_mach) to supply compatible exit ratios; [characteristic_velocity](#characteristic_velocity) supplies the chamber factor.
 
 **Inputs:** `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1.
 
@@ -456,6 +584,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how fast the gas leaves the nozzle.
 
+**More detail:** The result converts the available drop in enthalpy into gas speed for an [isentropic flow](https://en.wikipedia.org/wiki/Isentropic_process) with fixed gamma. The formula takes the square root of twice the specific energy released by expansion. It evaluates the small pressure-dependent difference with an exponential-minus-one form to reduce cancellation near equal pressures.
+
+**How it fits:** Get `pe_pc` from [pressure_ratio_from_mach](#pressure_ratio_from_mach); [rocket_frozen](#rocket_frozen) follows variable heat capacity instead.
+
 **Inputs:** `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1.
 
 **Result:** The exit speed in m/s.
@@ -467,6 +599,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### area_ratio_from_mach
 
 **In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+**More detail:** The result compares the local nozzle area with its sonic throat area. The [area–Mach relation](https://en.wikipedia.org/wiki/Isentropic_nozzle_flow) has its minimum at Mach one and gives different slow and fast flow states for an area above that minimum. This call evaluates the relation directly for your positive Mach number and fixed gamma.
+
+**How it fits:** Use [mach_from_area_ratio](#mach_from_area_ratio) for the inverse with a chosen branch, then [pressure_ratio_from_mach](#pressure_ratio_from_mach) for the pressure.
 
 **Inputs:** `gamma`, above 1. `mach`, above 0.
 
@@ -480,6 +616,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
 
+**More detail:** The result is local static pressure divided by the chamber pressure for an [isentropic flow](https://en.wikipedia.org/wiki/Isentropic_process). It raises the temperature-ratio expression involving gamma and Mach squared to the pressure exponent. The implementation uses a logarithm-of-one-plus form to keep small changes when gamma is close to one.
+
+**How it fits:** Pass the ratio to [exhaust_velocity](#exhaust_velocity) or [thrust_coefficient](#thrust_coefficient), using [area_ratio_from_mach](#area_ratio_from_mach) for the matching area.
+
 **Inputs:** `gamma`, above 1. `mach`, above 0.
 
 **Result:** The local pressure divided by the chamber pressure.
@@ -491,6 +631,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### mach_from_area_ratio
 
 **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+**More detail:** The result inverts the area–Mach relation on either the slower-than-sound or faster-than-sound branch. The [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm) solves the logarithm of the area ratio after expanding the selected search bracket. Near area ratio one the inverse is sensitive to rounding; at exactly one the implementation returns Mach one directly.
+
+**How it fits:** Use [area_ratio_from_mach](#area_ratio_from_mach) for a forward check, then [pressure_ratio_from_mach](#pressure_ratio_from_mach) for the corresponding exit pressure.
 
 **Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
 
@@ -504,6 +648,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
 
+**More detail:** The result describes jumps across a front perpendicular to the incoming flow, with no reaction heat. The [normal-shock relations](https://en.wikipedia.org/wiki/Normal_shock_tables) conserve mass, momentum and energy for constant gamma and also report the loss of total pressure. Mach one is the zero-strength limit; below Mach one is outside this model.
+
+**How it fits:** Use [mach_from_shock_pressure_ratio](#mach_from_shock_pressure_ratio) to invert a pressure jump, or [reflected_shock](#reflected_shock) when a shock reaches a closed wall.
+
 **Inputs:** `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1.
 
 **Result:** Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure.
@@ -515,6 +663,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### mach_from_shock_pressure_ratio
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+**More detail:** The result gives the incoming Mach number from the measured pressure jump. It algebraically inverts the [normal-shock relation](https://en.wikipedia.org/wiki/Normal_shock_tables) and takes the positive square root. A pressure ratio of one gives Mach one, and a pressure drop is outside the allowed input range.
+
+**How it fits:** Pass its result to [normal_shock](#normal_shock) to get the remaining jump ratios.
 
 **Inputs:** `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1.
 
@@ -530,6 +682,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
 
+**More detail:** The result divides mixture heat capacity at constant pressure by that heat capacity minus total moles, in units scaled by R. This is the [heat-capacity ratio](https://en.wikipedia.org/wiki/Heat_capacity_ratio) for fixed composition at the stated temperature. It is a local value and need not stay constant as the mixture cools.
+
+**How it fits:** It uses [mixture_cp_r](#mixture_cp_r); [frozen_sound_speed](#frozen_sound_speed) uses the resulting ratio in its sound-speed formula.
+
 **Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range.
 
 **Result:** Gamma, with no unit.
@@ -541,6 +697,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### frozen_sound_speed
 
 **In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+**More detail:** The result is the square root of gamma times the mixture's specific gas constant times temperature. The [speed-of-sound relation](https://en.wikipedia.org/wiki/Speed_of_sound#Speed_of_sound_in_ideal_gases) uses total mixture mass divided by total moles as the mean molar mass. It holds composition fixed, and each supplied species mass must be positive.
+
+**How it fits:** It uses [frozen_gamma](#frozen_gamma); choose [equilibrium_sound_speed](#equilibrium_sound_speed) when reactions can adjust during the disturbance.
 
 **Inputs:** `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K.
 
@@ -554,6 +714,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
 
+**More detail:** The result follows fixed amounts through a nozzle while allowing heat capacity to vary with temperature. It obtains temperatures from entropy and finds the peak mass flow per area with a [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) over throat-to-chamber pressure ratios from 0.25 to 0.95. That search stops at a relative interval width of the square root of machine epsilon; the exit must be below throat pressure and all states must fit the species ranges. Its `cf` is momentum-only, while `isp_vacuum` also includes the exit-pressure contribution and is expressed as a velocity.
+
+**How it fits:** Supply a chamber composition from [equilibrium_hp](#equilibrium_hp) if appropriate, then hold it fixed here; [rocket_shifting](#rocket_shifting) instead allows continuing reactions.
+
 **Inputs:** `thermo`, the species. `n`, the moles in the chamber. `molar_mass` in kg/mol. `t_c`, the chamber temperature in K. `pc_pe`, the chamber pressure divided by the exit pressure, above 1.
 
 **Result:** A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s).
@@ -565,6 +729,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### rocket_shifting
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps changing its make-up to stay in equilibrium. It is more exact for hot engines than the frozen case.
+
+**More detail:** The result solves chamber equilibrium at the supplied enthalpy, then maintains that entropy as reactions adjust during expansion. It finds the peak mass flow per area with a [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search), using throat-to-chamber pressure ratios from 0.25 to 0.95. The exit must be below the throat pressure, and the final species amounts in `n` are exit amounts. This is an equilibrium-flow assumption, whose suitability depends on whether reactions have time to adjust; its `cf` is momentum-only and its vacuum impulse is a velocity.
+
+**How it fits:** It calls [equilibrium_hp](#equilibrium_hp) for the chamber and [equilibrium_sp](#equilibrium_sp) downstream; use [rocket_frozen](#rocket_frozen) when composition stops changing.
 
 **Inputs:** `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`.
 
@@ -580,6 +748,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
 
+**More detail:** The result is the signed sum of species standard-state entropy divided by R. This [reaction entropy](https://en.wikipedia.org/wiki/Entropy#Chemical_reactions) uses the supplied reaction coefficients and does not add a mixture pressure or mixing term. Every species is evaluated at the requested temperature, even with a zero coefficient.
+
+**How it fits:** Combine the same reaction definition with [reaction_h_r](#reaction_h_r); [reaction_ln_kp](#reaction_ln_kp) computes the free-energy balance directly.
+
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K.
 
 **Result:** The reaction entropy divided by R.
@@ -591,6 +763,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### reaction_cp_r
 
 **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
+
+**More detail:** The result is the products' heat capacity minus the reactants' heat capacity, divided by R. [Kirchhoff's relation](https://en.wikipedia.org/wiki/Standard_enthalpy_of_reaction#Kirchhoff%27s_law_of_thermochemistry) identifies this as the temperature derivative of reaction enthalpy divided by R. The calculation is a signed sum at one temperature within all species ranges.
+
+**How it fits:** Use it to interpret how [reaction_h_r](#reaction_h_r) changes with temperature.
 
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K.
 
@@ -604,6 +780,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
+**More detail:** The result is the logarithm of a concentration-based equilibrium constant. The [ideal-gas conversion](https://en.wikipedia.org/wiki/Equilibrium_constant#Equilibria_in_gas_phase) adds the sum of reaction coefficients times the logarithm of reference pressure divided by R times temperature to the pressure-based logarithm. Concentrations and rate coefficients must use the matching unit convention, with `p_ref` in Pa.
+
+**How it fits:** Pass this logarithm and a forward coefficient to [reverse_rate_constant](#reverse_rate_constant); [reaction_ln_kp](#reaction_ln_kp) supplies the pressure-based counterpart.
+
 **Inputs:** `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. `p_ref`, the reference pressure in Pa, above 0.
 
 **Result:** The natural logarithm of the concentration equilibrium constant.
@@ -615,6 +795,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### arrhenius_rate
 
 **In plain words:** Tells you how fast a reaction goes at a given temperature.
+
+**More detail:** The implementation evaluates the [modified Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation) by adding the logarithm of `a`, `b` times the logarithm of temperature, and minus `ea_r` divided by temperature. It then exponentiates, so the returned value is the rate constant itself, rather than its logarithm. A nonfinite result is rejected; the units of `a` must match your concentration and reaction-order convention.
+
+**How it fits:** Use this returned coefficient directly as `kf` in [reverse_rate_constant](#reverse_rate_constant) and [rate_of_progress](#rate_of_progress), without exponentiating it again.
 
 **Inputs:** `a`, the rate factor, above 0. `b`, the temperature exponent. `ea_r`, the activation energy divided by R in K. `t`, the temperature in K, above 0.
 
@@ -628,6 +812,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
 
+**More detail:** The result multiplies the forward coefficient by the exponential of minus `ln_kc`. This is the [detailed-balance](https://en.wikipedia.org/wiki/Detailed_balance) relation between forward and reverse mass-action coefficients at equilibrium. The implementation checks that the computed reverse coefficient is finite, and both directions must use compatible concentration units.
+
+**How it fits:** Get `kf` from [arrhenius_rate](#arrhenius_rate) and `ln_kc` from [reaction_ln_kc](#reaction_ln_kc); pass both coefficients to [rate_of_progress](#rate_of_progress).
+
 **Inputs:** `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant.
 
 **Result:** The reverse rate constant.
@@ -639,6 +827,10 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 ### rate_of_progress
 
 **In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+**More detail:** The result is the forward concentration product times `kf`, minus the reverse concentration product times `kr`. The [law of mass action](https://en.wikipedia.org/wiki/Law_of_mass_action) uses the magnitudes of negative reaction coefficients as reactant powers and positive coefficients as product powers. A negative result means net reverse progress; the calculation does not advance the mixture through time.
+
+**How it fits:** Supply forward and reverse coefficients from [arrhenius_rate](#arrhenius_rate) and [reverse_rate_constant](#reverse_rate_constant), with matching concentration units.
 
 **Inputs:** `kf` and `kr`, the forward and reverse rate constants. `conc`, the concentrations (0 or more). `nu`, the signed coefficients, one for each concentration.
 
@@ -652,13 +844,25 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
+**More detail:** The result gives the reflected-front Mach number relative to the gas behind the incident shock and the final-to-incident-shocked pressure, density and temperature ratios. The [Rankine–Hugoniot relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) impose mass, momentum and energy conservation with the final gas at rest at a closed wall. Gamma stays constant, the incident gas starts at rest, and Mach one returns four ones.
+
+**How it fits:** Use the same incident Mach number in [normal_shock](#normal_shock) for the first jump; multiply corresponding ratios to compare the wall state with the original gas.
+
 ### rocket_finite_area
 
 **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
+**More detail:** The result includes injector, combustor-end and nozzle states, with separate output amounts for the injector, combustor and exit. It applies [conservation of momentum](https://en.wikipedia.org/wiki/Momentum#Conservation) with energy and mass balances to a constant-area combustor, then follows an equilibrium expansion. It uses default solve options, assumes zero injector velocity and requires the combustor area to be at least the throat area. Its nozzle pressure ratios and characteristic velocity use a fictitious stagnation pressure rather than injector pressure.
+
+**How it fits:** Construct the system with [System::new](#systemnew); use [rocket_finite_area_with_options](#rocket_finite_area_with_options) to choose solve limits or [rocket_shifting](#rocket_shifting) for a chamber at rest.
+
 ### rocket_finite_area_with_options
 
 **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+**More detail:** The result has the same states as the default finite-area call, with your tolerance and iteration limit. It balances [momentum](https://en.wikipedia.org/wiki/Momentum#Conservation) by iterating the fictitious stagnation pressure and solves chemical equilibrium at each state. The outer momentum residual tolerance is `64 * EPSILON`, while `options.max_iter` also limits the outer pressure iteration. It supports gases only, requires reaction-consistent masses and an exit below throat pressure, and can leave output buffers changed on error.
+
+**How it fits:** Reserve storage with [equilibrium_work_len](#equilibrium_work_len) and validate settings with [Options::validate](#optionsvalidate); [rocket_finite_area](#rocket_finite_area) selects the defaults.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -673,6 +877,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Count Newton work values.
 
+**More detail:** The result counts `(elements + 2)^2 + elements + 2 + 2 * species` float values. The combined [Newton system](https://en.wikipedia.org/wiki/Newton%27s_method#Systems_of_equations) has space for temperature as an additional unknown. The integer expression must fit, and this count differs from the nested solver's workspace.
+
+**How it fits:** Use this storage for [equilibrium_newton_tp](#equilibrium_newton_tp), [equilibrium_newton_hp](#equilibrium_newton_hp) or [equilibrium_newton_sp](#equilibrium_newton_sp).
+
 **Inputs:** Element and species counts.
 
 **Result and example:** A count of float values; (1, 1) gives 14.
@@ -682,6 +890,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ### equilibrium_derivatives_work_len
 
 **In plain words:** Count derivative work values.
+
+**More detail:** The result counts `2 * (elements + 1)^2 + 2 * (elements + 1) + 2 * species` work values. It reserves space for the equilibrium [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) and the extra linear solves that measure response to temperature and pressure. The expression must fit the integer type and counts entries rather than bytes.
+
+**How it fits:** Use this count for [equilibrium_derivatives](#equilibrium_derivatives) or [equilibrium_sound_speed](#equilibrium_sound_speed).
 
 **Inputs:** Element and species counts.
 
@@ -693,6 +905,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Solve at fixed temperature and pressure.
 
+**More detail:** The result gives equilibrium amounts at your fixed temperature and pressure. A combined [Newton system](https://en.wikipedia.org/wiki/Newton%27s_method#Systems_of_equations) updates amounts and element potentials while constraining the temperature step to zero. It uses the supplied tolerance and iteration limit, and all species must cover the temperature.
+
+**How it fits:** Size its memory with [equilibrium_newton_work_len](#equilibrium_newton_work_len); [equilibrium_tp](#equilibrium_tp) provides the alternative gas solver for the same assigned state.
+
 **Inputs:** A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace.
 
 **Result and example:** Equilibrium temperature, mole total and iterations. A one-mole gas with cp/R = 3.5 at 1500 K gives t = 1500 K.
@@ -702,6 +918,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ### equilibrium_newton_hp
 
 **In plain words:** Solve at fixed enthalpy and pressure.
+
+**More detail:** The result gives temperature and equilibrium amounts at your chosen enthalpy and pressure. The combined [Newton method](https://en.wikipedia.org/wiki/Newton%27s_method#Systems_of_equations) updates temperature together with composition instead of wrapping equilibrium in a separate temperature search. It needs a starting temperature within the common data range and limits each logarithmic temperature step to at most 0.4.
+
+**How it fits:** Get the enthalpy target from [mixture_h_r](#mixture_h_r) and storage from [equilibrium_newton_work_len](#equilibrium_newton_work_len); [equilibrium_hp](#equilibrium_hp) is the nested-search alternative.
 
 **Inputs:** A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace.
 
@@ -713,6 +933,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Solve at fixed entropy and pressure.
 
+**More detail:** The result gives temperature and equilibrium amounts at your chosen entropy and pressure. The combined [Newton method](https://en.wikipedia.org/wiki/Newton%27s_method#Systems_of_equations) includes the entropy balance and temperature in the same linear system as the composition update. The starting temperature and subsequent states must fit the common species range, and solve failures still propagate.
+
+**How it fits:** Obtain the entropy target from [mixture_s_r](#mixture_s_r); [equilibrium_sp](#equilibrium_sp) solves the same assigned state using a separate temperature search.
+
 **Inputs:** A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace.
 
 **Result and example:** Equilibrium state. For one mole with s/R = 3.5 ln(T) at pressure ratio 1, s/R = 3.5 ln(1500) gives t = 1500 K.
@@ -723,6 +947,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Find heat capacity and sound gamma at equilibrium.
 
+**More detail:** The result reports equilibrium amounts, heat capacities and how volume changes with temperature or pressure as reactions adjust. It uses [implicit differentiation](https://en.wikipedia.org/wiki/Implicit_function#Implicit_differentiation) of the converged equilibrium equations, solving a linear system for each response. The sound exponent `gamma_s` includes the pressure response of composition and can differ from the heat-capacity ratio `gamma`. This implementation supports gas-phase equilibrium only.
+
+**How it fits:** Reserve [equilibrium_derivatives_work_len](#equilibrium_derivatives_work_len) values; [equilibrium_sound_speed](#equilibrium_sound_speed) uses the sound exponent, while [frozen_gamma](#frozen_gamma) holds amounts fixed.
+
 **Inputs:** A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace.
 
 **Result and example:** Equilibrium, cp_r and cv_r in mol, log-volume derivatives, gamma and gamma_s without units. One mole of fixed gas with cp/R = 3.5 gives cv/R = 2.5 and gamma_s = 1.4.
@@ -732,6 +960,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ### equilibrium_sound_speed
 
 **In plain words:** Find sound speed at equilibrium.
+
+**More detail:** The result takes the square root of `gamma_s` times total moles times R times temperature divided by mixture mass. The [speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound#Equations) uses an equilibrium pressure response, so reactions can alter the restoring force. It first solves equilibrium derivatives, needs their larger workspace and requires one positive molar mass per species.
+
+**How it fits:** Use [equilibrium_derivatives_work_len](#equilibrium_derivatives_work_len) for storage; [frozen_sound_speed](#frozen_sound_speed) is the alternative when reactions cannot adjust during the disturbance.
 
 **Inputs:** A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace.
 

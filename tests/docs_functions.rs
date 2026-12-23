@@ -51,7 +51,7 @@ fn preserve_function_facts_and_synchronized_wording() {
         (h ^ u64::from(b)).wrapping_mul(1_099_511_628_211)
     });
     assert_eq!(fingerprint, ORIGINAL_FACTS);
-    assert_eq!(functions(&text).len(), 57);
+    assert_eq!(functions(&text).len(), 58);
 }
 
 // Given every function, when its detail is read, then it follows plain words and explains a method in 2 to 6 sentences.
@@ -154,7 +154,7 @@ fn readable_and_supported_illustrations() {
 fn function_documentation_execution_guardrails() {
     let start = std::time::Instant::now();
     let text = page();
-    assert_eq!(functions(&text).len(), 57);
+    assert_eq!(functions(&text).len(), 58);
     assert!(start.elapsed().as_secs() < 60);
 }
 
