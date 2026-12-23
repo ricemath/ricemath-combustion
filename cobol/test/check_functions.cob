@@ -6,11 +6,11 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT REFERENCE ASSIGN TO DYNAMIC PATHV
+           SELECT REFFILE ASSIGN TO DYNAMIC PATHV
                ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
-       FD REFERENCE.
+       FD REFFILE.
        01 ROW                       PIC X(8192).
        WORKING-STORAGE SECTION.
        COPY "ricemath-combustion.cpy".
@@ -40,14 +40,17 @@
        01 BAD                       BINARY-LONG VALUE 0.
        01 PTR                       BINARY-LONG.
        01 WORD                      PIC X(64).
+       01 TOK                       PIC X(64).
+       01 EPOS                      BINARY-LONG.
+       01 K                         BINARY-LONG.
 
        PROCEDURE DIVISION.
        MAIN.
            MOVE "tests/data/reflected_shock.tsv" TO PATHV
-           OPEN INPUT REFERENCE
+           OPEN INPUT REFFILE
            IF FS NOT = "00"
                MOVE "../tests/data/reflected_shock.tsv" TO PATHV
-               OPEN INPUT REFERENCE
+               OPEN INPUT REFFILE
            END-IF
            IF FS NOT = "00"
                DISPLAY "cannot open tests/data/reflected_shock.tsv"
@@ -55,12 +58,12 @@
                STOP RUN
            END-IF
            PERFORM UNTIL 1 = 0
-               READ REFERENCE AT END EXIT PERFORM END-READ
+               READ REFFILE AT END EXIT PERFORM END-READ
                IF ROW(1:15) = "reflected_shock"
                    PERFORM CHECK-ROW
                END-IF
            END-PERFORM
-           CLOSE REFERENCE
+           CLOSE REFFILE
            IF ROWS-N = 0
                DISPLAY "FAIL no reflected_shock row was read"
                ADD 1 TO BAD
@@ -75,19 +78,25 @@
        CHECK-ROW.
            UNSTRING ROW DELIMITED BY TAB INTO
                F-NAME F-GAMMA F-MACH F-ORACLE F-SCALE
-           COMPUTE GAMMA-D = FUNCTION NUMVAL-F(F-GAMMA(1:24))
-           COMPUTE MACH-D = FUNCTION NUMVAL-F(F-MACH(1:24))
+           MOVE F-GAMMA TO WORD
+           PERFORM SHORTEN
+           COMPUTE GAMMA-D = FUNCTION NUMVAL-F(TOK)
+           MOVE F-MACH TO WORD
+           PERFORM SHORTEN
+           COMPUTE MACH-D = FUNCTION NUMVAL-F(TOK)
            MOVE 1 TO PTR
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > 4
                UNSTRING F-ORACLE DELIMITED BY "," INTO WORD
                    WITH POINTER PTR
-               COMPUTE WANT-D(J) = FUNCTION NUMVAL-F(WORD(1:24))
+               PERFORM SHORTEN
+               COMPUTE WANT-D(J) = FUNCTION NUMVAL-F(TOK)
            END-PERFORM
            MOVE 1 TO PTR
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > 4
                UNSTRING F-SCALE DELIMITED BY "," INTO WORD
                    WITH POINTER PTR
-               COMPUTE SCALE-D(J) = FUNCTION NUMVAL-F(WORD(1:24))
+               PERFORM SHORTEN
+               COMPUTE SCALE-D(J) = FUNCTION NUMVAL-F(TOK)
            END-PERFORM
            CALL "rm_combustion_reflected_shock" USING
                BY VALUE GAMMA-D BY VALUE MACH-D
@@ -108,11 +117,27 @@
                COMPUTE DIFF-D = FUNCTION ABS(GOT-D(J) - WANT-D(J))
                COMPUTE BOUND-D = 32 * EPS-D * SCALE-D(J)
                IF DIFF-D > BOUND-D
-                   DISPLAY "FAIL reflected_shock differs from reference"
+                   DISPLAY "FAIL reflected_shock differs " J " " GAMMA-D " " MACH-D " " GOT-D(J) " " WANT-D(J) " " SCALE-D(J)
                    ADD 1 TO BAD
                    EXIT PERFORM
                END-IF
            END-PERFORM.
+
+      *> Keep 20 characters of the mantissa and the whole exponent, for NUMVAL-F.
+       SHORTEN.
+           MOVE 0 TO EPOS
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 64
+               IF WORD(K:1) = "e" OR WORD(K:1) = "E"
+                   MOVE K TO EPOS
+                   EXIT PERFORM
+               END-IF
+           END-PERFORM
+           MOVE SPACES TO TOK
+           IF EPOS > 21
+               STRING WORD(1:20) WORD(EPOS:) DELIMITED BY SIZE INTO TOK
+           ELSE
+               MOVE WORD(1:24) TO TOK
+           END-IF.
 
        CHECK-ERRORS.
            MOVE LOW-VALUES TO NAN-B
