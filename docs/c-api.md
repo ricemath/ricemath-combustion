@@ -1978,6 +1978,75 @@ arrhenius_rate_f32 = 8.10358e+06
 error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
 ```
 
+## Reflected shock and finite-area chamber
+
+### reflected_shock
+
+**In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+```c
+RmCombustionReflectedShock r;
+rm_combustion_reflected_shock(1.4, 1.0, &r, NULL);
+/* r.mach = r.p_ratio = r.rho_ratio = r.t_ratio = 1 */
+```
+
+Give dimensionless finite `gamma > 1` and incident `mach >= 1`. The result holds
+reflected Mach relative to region 2 and pressure, density and temperature ratios
+of region 3 to region 2. Invalid inputs name `gamma` first, then `mach`.
+The single precision form uses the `_f32` suffix.
+
+### rocket_finite_area
+
+**In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+```c
+rm_combustion_rocket_finite_area(system, mass, 1, 10500, 10, 10, 2, ni, 1, nc, 1, ne, 1, work, 8, &r, &detail);
+```
+
+Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
+positive injector/reference pressure, injector/exit pressure above one, and
+combustor/throat area at least one. Each composition buffer has one slot per species.
+C and ctypes work buffers need `equilibrium_work_len(elements, species)` slots.
+The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
+fictitious stagnation/reference pressure, and a Rocket record. The three buffers hold
+the station compositions. Nozzle `t_chamber`, `pt_pc` and `cstar` use fictitious
+stagnation conditions. The exit must be below throat pressure.
+
+For a single species with constant cp/R of 3.5, a temperature range of 100 to 6000 K,
+formula and element total of one, and mass 0.028 kg/mol, this call gives
+`injector.t = 3000 K`, `injector.velocity = 0 m/s`, and each composition is one mole.
+The reference replay tests check this example in both precisions.
+
+Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
+range errors, no-solution errors and iteration-limit errors propagate.
+This form uses default tolerance and 200 iterations.
+
+### rocket_finite_area_with_options
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+```c
+rm_combustion_rocket_finite_area_with_options(system, mass, 1, 10500, 10, 10, 2, options, ni, 1, nc, 1, ne, 1, work, 8, &r, &detail);
+```
+
+Give a species system, masses in kg/mol, enthalpy divided by R in mol K,
+positive injector/reference pressure, injector/exit pressure above one, and
+combustor/throat area at least one. Each composition buffer has one slot per species.
+C and ctypes work buffers need `equilibrium_work_len(elements, species)` slots.
+The result holds injector and combustor states (K, static/reference pressure, m/s, mol),
+fictitious stagnation/reference pressure, and a Rocket record. The three buffers hold
+the station compositions. Nozzle `t_chamber`, `pt_pc` and `cstar` use fictitious
+stagnation conditions. The exit must be below throat pressure.
+
+For a single species with constant cp/R of 3.5, a temperature range of 100 to 6000 K,
+formula and element total of one, and mass 0.028 kg/mol, this call gives
+`injector.t = 3000 K`, `injector.velocity = 0 m/s`, and each composition is one mole.
+The reference replay tests check this example in both precisions.
+
+Invalid masses, scalar inputs, options or buffer lengths give input errors. Species
+range errors, no-solution errors and iteration-limit errors propagate.
+This form takes tolerance and maximum iterations in `options`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -17,14 +17,58 @@ OUTPUT_ARRAYS = {
     "rm_combustion_element_totals": {"b": "n_len == 0 ? 0 : formula_len / n_len"},
     "rm_combustion_equilibrium": {"n": "species_len", "work": None},
     "rm_combustion_rocket_shifting": {"n": "species_len", "work": None},
+    **{
+        name: {
+            "n_injector": "species_len",
+            "n_combustor": "species_len",
+            "n_exit": "species_len",
+            "work": None,
+        }
+        for name in (
+            "rm_combustion_rocket_finite_area",
+            "rm_combustion_rocket_finite_area_with_options",
+        )
+    },
 }
 # Arrays that the library changes in place: the wrapper passes a copy and returns it.
 INOUT = {"rm_combustion_solve_dense": "b"}
 FIELDS = {
     "Equilibrium": ["t", "n_total", "iterations"],
     "Detonation": ["mach", "p_ratio", "rho_ratio", "t_ratio"],
-    "Rocket": ["t_chamber", "t_throat", "pt_pc", "t_exit", "velocity_exit", "area_ratio",
-               "cstar", "cf", "isp_vacuum"],
+    "Rocket": [
+        "t_chamber",
+        "t_throat",
+        "pt_pc",
+        "t_exit",
+        "velocity_exit",
+        "area_ratio",
+        "cstar",
+        "cf",
+        "isp_vacuum",
+    ],
+    "ReflectedShock": ["mach", "p_ratio", "rho_ratio", "t_ratio"],
+    "FiniteAreaRocket": [
+        *[
+            f"{station}.{field}"
+            for station in ("injector", "combustor")
+            for field in ("t", "p_ratio", "velocity", "n_total")
+        ],
+        "p_inf_ratio",
+        *[
+            "rocket." + field
+            for field in (
+                "t_chamber",
+                "t_throat",
+                "pt_pc",
+                "t_exit",
+                "velocity_exit",
+                "area_ratio",
+                "cstar",
+                "cf",
+                "isp_vacuum",
+            )
+        ],
+    ],
     "Shock": ["mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"],
 }
 
@@ -43,8 +87,11 @@ def prototypes(text: str) -> list:
 def outputs_of(name: str) -> dict:
     """Return the output arrays of function `name` (empty when it has none)."""
     for key, value in OUTPUT_ARRAYS.items():
-        if name == key or (key == "rm_combustion_equilibrium" and name.startswith(key + "_")
-                           and name != "rm_combustion_equilibrium_work_len"):
+        if name == key or (
+            key == "rm_combustion_equilibrium"
+            and name.startswith(key + "_")
+            and name != "rm_combustion_equilibrium_work_len"
+        ):
             return value
     return {}
 
@@ -72,10 +119,12 @@ class _State:
 
 def _thermo(st: _State, params: list, index: int) -> None:
     sexp = st.arg("species", "rm_species(species)")
-    st.body.extend((
-        f"    size_t thermo_len = (size_t)XLENGTH({sexp});",
-        f"    RmCombustionThermo{st.sfx} *thermo = thermo_of{st.sfx}({sexp});",
-    ))
+    st.body.extend(
+        (
+            f"    size_t thermo_len = (size_t)XLENGTH({sexp});",
+            f"    RmCombustionThermo{st.sfx} *thermo = thermo_of{st.sfx}({sexp});",
+        )
+    )
     st.call += ["thermo", "thermo_len"]
     st.skip.add(params[index + 1][1])
 
@@ -85,27 +134,31 @@ def _system(st: _State) -> None:
     sexp = st.arg("species", "rm_species(species)")
     f = st.arg("formula", "rm_numbers(formula, 'formula')")
     b = st.arg("b", "rm_numbers(b, 'b')")
-    st.body.extend((
-        f"    size_t species_len = (size_t)XLENGTH({sexp});",
-        f"    RmCombustionSystem{sfx} system;",
-        f"    system.thermo = thermo_of{sfx}({sexp});",
-        "    system.thermo_len = species_len;",
-        f"    system.formula = array{sfx}({f});",
-        f"    system.formula_len = (size_t)XLENGTH({f});",
-        f"    system.b = array{sfx}({b});",
-        f"    system.b_len = (size_t)XLENGTH({b});",
-    ))
+    st.body.extend(
+        (
+            f"    size_t species_len = (size_t)XLENGTH({sexp});",
+            f"    RmCombustionSystem{sfx} system;",
+            f"    system.thermo = thermo_of{sfx}({sexp});",
+            "    system.thermo_len = species_len;",
+            f"    system.formula = array{sfx}({f});",
+            f"    system.formula_len = (size_t)XLENGTH({f});",
+            f"    system.b = array{sfx}({b});",
+            f"    system.b_len = (size_t)XLENGTH({b});",
+        )
+    )
     st.call.append("system")
 
 
 def _options(st: _State) -> None:
     tol = st.arg("tol", "rm_number(tol, 'tol')")
     it = st.arg("max_iter", "rm_count(max_iter, 'max_iter')")
-    st.body.extend((
-        f"    RmCombustionOptions{st.sfx} options;",
-        f"    options.tol = ({st.real})asReal({tol});",
-        f"    options.max_iter = (uint32_t)asReal({it});",
-    ))
+    st.body.extend(
+        (
+            f"    RmCombustionOptions{st.sfx} options;",
+            f"    options.tol = ({st.real})asReal({tol});",
+            f"    options.max_iter = (uint32_t)asReal({it});",
+        )
+    )
     st.call.append("options")
 
 
@@ -113,19 +166,25 @@ def _output_array(st: _State, pname: str, length: str) -> None:
     real, sfx = st.real, st.sfx
     expr = st.outputs[pname]
     if expr is None:
-        st.body.extend((
-            "    size_t work_len = 0;",
-            (f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
-             "system.b_len, species_len, &work_len, &detail);"),
-            "    if (sized != 0) return failure(sized, &detail);",
-            f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));",
-        ))
+        st.body.extend(
+            (
+                "    size_t work_len = 0;",
+                (
+                    f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
+                    "system.b_len, species_len, &work_len, &detail);"
+                ),
+                "    if (sized != 0) return failure(sized, &detail);",
+                f"    {real} *work = ({real} *)R_alloc(work_len + 1, sizeof({real}));",
+            )
+        )
     else:
-        st.body.extend((
-            f"    size_t {length} = {expr};",
-            f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));",
-            f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));",
-        ))
+        st.body.extend(
+            (
+                f"    size_t {length} = {expr};",
+                f"    {real} *{pname} = ({real} *)R_alloc({length} + 1, sizeof({real}));",
+                f"    memset({pname}, 0, ({length} + 1) * sizeof({real}));",
+            )
+        )
         st.result.append((pname, f"vector{sfx}({pname}, {length})"))
     st.call += [pname, length]
 
@@ -137,23 +196,49 @@ def _array(st: _State, params: list, index: int, pname: str) -> None:
         _output_array(st, pname, length)
         return
     sexp = st.arg(pname, f"rm_numbers({pname}, '{pname}')")
-    st.body.extend((
-        f"    size_t {length} = (size_t)XLENGTH({sexp});",
-        f"    {st.real} *{pname} = array{st.sfx}({sexp});",
-    ))
+    st.body.extend(
+        (
+            f"    size_t {length} = (size_t)XLENGTH({sexp});",
+            f"    {st.real} *{pname} = array{st.sfx}({sexp});",
+        )
+    )
     st.call += [pname, length]
     if INOUT.get(st.name) == pname:
         st.result.append((pname, f"vector{st.sfx}({pname}, {length})"))
 
 
 def _out_struct(st: _State, ctype: str) -> None:
-    out_type = ctype.split(maxsplit=1)[0][len("RmCombustion"):]
-    st.body.extend((
-        f"    RmCombustion{out_type}{st.sfx} out;",
-        "    memset(&out, 0, sizeof out);",
-    ))
+    out_type = ctype.split(maxsplit=1)[0][len("RmCombustion") :]
+    st.body.extend(
+        (
+            f"    RmCombustion{out_type}{st.sfx} out;",
+            "    memset(&out, 0, sizeof out);",
+        )
+    )
     st.call.append("&out")
-    st.result += [(field, f"ScalarReal((double)out.{field})") for field in FIELDS[out_type]]
+    fields = FIELDS[out_type]
+    parents = {field.split(".", 1)[0] for field in fields if "." in field}
+    seen = set()
+    for field in fields:
+        parent = field.split(".", 1)[0]
+        if parent in parents:
+            if parent in seen:
+                continue
+            seen.add(parent)
+            children = [f.split(".", 1)[1] for f in fields if f.startswith(parent + ".")]
+            names = ", ".join('"' + f + '"' for f in children)
+            values = ", ".join("(double)out." + parent + "." + f for f in children)
+            st.result.append(
+                (
+                    parent,
+                    (
+                        f"record_result((const char *[]){{{names}}}, "
+                        f"(const double[]){{{values}}}, {len(children)})"
+                    ),
+                )
+            )
+        else:
+            st.result.append((field, f"ScalarReal((double)out.{field})"))
 
 
 def _scalar(st: _State, ctype: str, pname: str) -> bool:
@@ -223,42 +308,58 @@ def wrapper(name: str, params: list, *, single: bool) -> tuple:
         call.insert(len(call) - 1, "&out")
         result.append(("value", "ScalarReal((double)out)"))
     sig = ", ".join(f"SEXP {a}_" for a, _ in args)
-    lines = [f"static SEXP w_{name}{sfx}({sig}) {{",
-             "    RmCombustionErrorDetail detail;",
-             "    memset(&detail, 0, sizeof detail);"]
+    lines = [
+        f"static SEXP w_{name}{sfx}({sig}) {{",
+        "    RmCombustionErrorDetail detail;",
+        "    memset(&detail, 0, sizeof detail);",
+    ]
     lines += body
-    lines.extend((
-        f"    int32_t code = {name}{sfx}({', '.join(call)});",
-        "    if (code != 0) return failure(code, &detail);",
-        f"    SEXP list = PROTECT(allocVector(VECSXP, {len(result)}));",
-        f"    SEXP names = PROTECT(allocVector(STRSXP, {len(result)}));",
-    ))
+    lines.extend(
+        (
+            f"    int32_t code = {name}{sfx}({', '.join(call)});",
+            "    if (code != 0) return failure(code, &detail);",
+            f"    SEXP list = PROTECT(allocVector(VECSXP, {len(result)}));",
+            f"    SEXP names = PROTECT(allocVector(STRSXP, {len(result)}));",
+        )
+    )
     for i, (key, value) in enumerate(result):
-        lines.extend((
-            f"    SET_VECTOR_ELT(list, {i}, {value});",
-            f'    SET_STRING_ELT(names, {i}, mkChar("{key}"));',
-        ))
-    lines.extend((
-        "    setAttrib(list, R_NamesSymbol, names);",
-        "    UNPROTECT(2);",
-        "    return list;",
-        "}",
-    ))
+        lines.extend(
+            (
+                f"    SET_VECTOR_ELT(list, {i}, {value});",
+                f'    SET_STRING_ELT(names, {i}, mkChar("{key}"));',
+            )
+        )
+    lines.extend(
+        (
+            "    setAttrib(list, R_NamesSymbol, names);",
+            "    UNPROTECT(2);",
+            "    return list;",
+            "}",
+        )
+    )
     return "\n".join(lines), args, [key for key, _ in result]
 
 
 def r_function(name: str, args: list, keys: list) -> str:
     """Return the R function that calls wrapper `name`."""
-    short = name[len("rm_combustion_"):]
+    short = name[len("rm_combustion_") :]
     names = [a for a, _ in args]
-    defaults = {"tol": "tol = rm_default_tol(single)", "max_iter": "max_iter = 200",
-                "t2": "t2 = NULL", "supersonic": "supersonic = TRUE"}
+    defaults = {
+        "tol": "tol = rm_default_tol(single)",
+        "max_iter": "max_iter = 200",
+        "t2": "t2 = NULL",
+        "supersonic": "supersonic = TRUE",
+    }
     signature = ", ".join([defaults.get(a, a) for a in names] + ["single = FALSE"])
     values = ", ".join(c for _, c in args)
-    call = (f'rm_call(if (rm_single(single)) "w_{name}_f32" else "w_{name}"'
-            + (f", {values}" if values else "") + ")")
-    tail = f"{call}$value" if keys == ["value"] else (
-        f"{call}${keys[0]}" if len(keys) == 1 else call)
+    call = (
+        f'rm_call(if (rm_single(single)) "w_{name}_f32" else "w_{name}"'
+        + (f", {values}" if values else "")
+        + ")"
+    )
+    tail = (
+        f"{call}$value" if keys == ["value"] else (f"{call}${keys[0]}" if len(keys) == 1 else call)
+    )
     return f"{short} <- function({signature}) {{\n  {tail}\n}}\n"
 
 
@@ -272,13 +373,27 @@ def generate() -> tuple[dict, list]:
             c_parts.append(text)
             table.append(f'    {{"w_{name}{sfx}", (DL_FUNC)&w_{name}{sfx}, {len(args)}}},')
         r_parts.append(r_function(name, args, keys))
-        exports.append(name[len("rm_combustion_"):])
-    c_text = (f'/* {NOTE} */\n#include "support.h"\n\n' + "\n\n".join(c_parts)
-              + "\n\nstatic const R_CallMethodDef calls[] = {\n" + "\n".join(table)
-              + '\n    {"w_version", (DL_FUNC)&w_version, 0},\n    {NULL, NULL, 0}\n};\n\n'
-              + "void R_init_ricemathcombustion(DllInfo *dll) {\n"
-              + "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
-              + "    R_useDynamicSymbols(dll, FALSE);\n}\n")
+        exports.append(name[len("rm_combustion_") :])
+    c_text = (
+        f'/* {NOTE} */\n#include "support.h"\n\n'
+        "static SEXP record_result(const char **keys, const double *values, int count) {\n"
+        "    SEXP result = PROTECT(allocVector(VECSXP, count));\n"
+        "    SEXP names = PROTECT(allocVector(STRSXP, count));\n"
+        "    for (int i = 0; i < count; ++i) {\n"
+        "        SET_VECTOR_ELT(result, i, ScalarReal(values[i]));\n"
+        "        SET_STRING_ELT(names, i, mkChar(keys[i]));\n"
+        "    }\n"
+        "    setAttrib(result, R_NamesSymbol, names);\n"
+        "    UNPROTECT(2);\n"
+        "    return result;\n}\n"
+        + "\n\n".join(c_parts)
+        + "\n\nstatic const R_CallMethodDef calls[] = {\n"
+        + "\n".join(table)
+        + '\n    {"w_version", (DL_FUNC)&w_version, 0},\n    {NULL, NULL, 0}\n};\n\n'
+        + "void R_init_ricemathcombustion(DllInfo *dll) {\n"
+        + "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
+        + "    R_useDynamicSymbols(dll, FALSE);\n}\n"
+    )
     r_text = f"# {NOTE}\n\n" + "\n".join(r_parts)
     return {C_OUT: c_text, R_OUT: r_text}, exports
 
@@ -286,12 +401,14 @@ def generate() -> tuple[dict, list]:
 def main() -> None:
     """Write the files, or with `--check` fail when one is stale."""
     files, exports = generate()
-    namespace = ("useDynLib(ricemathcombustion, .registration = TRUE)\n"
-                 + "".join(f"export({e})\n" for e in [*exports, "library_version"]))
+    namespace = "useDynLib(ricemathcombustion, .registration = TRUE)\n" + "".join(
+        f"export({e})\n" for e in [*exports, "library_version"]
+    )
     files[ROOT / "r/NAMESPACE"] = namespace
     if "--check" in sys.argv:
-        stale = [str(p) for p, t in files.items()
-                 if not p.exists() or p.read_text(encoding="utf-8") != t]
+        stale = [
+            str(p) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t
+        ]
         if stale:
             sys.exit("gen_wrappers: stale files: " + ", ".join(stale))
         print(f"gen_wrappers: ok ({len(exports)} functions)")

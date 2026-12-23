@@ -692,7 +692,7 @@ ADA_GATE_TESTS
 step "Ada: build with warnings as errors"
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
-mkdir -p "$ADA_BUILD_ROOT"
+mkdir -p "$ADA_BUILD_ROOT" "$ADA_BUILD_ROOT/bin" "$ADA_BUILD_ROOT/tests"
 ada_check() {
   local tool="$1"
   shift
