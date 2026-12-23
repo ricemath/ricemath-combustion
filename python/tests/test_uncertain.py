@@ -18,7 +18,9 @@ import pytest
 
 api: Any = pyrmathcombustion  # the stub types the measured overloads loosely
 
-TABLE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+TABLE = (
+    Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+)
 FLAGS = {"subsonic": False, "supersonic": True}
 NAMES = {"normal_shock": "h", "cj_detonation": "d"}
 
@@ -26,7 +28,9 @@ NAMES = {"normal_shock": "h", "cj_detonation": "d"}
 class Measured:
     """A number with a nominal value and a linear dependence on independent sources."""
 
-    def __init__(self, nominal: float, std_dev: float, parts: dict | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float, parts: dict | None = None
+    ) -> None:
         self.nominal = nominal
         self.std_dev = std_dev
         self.parts = {id(self): std_dev} if parts is None else parts
@@ -49,7 +53,9 @@ class Measured:
         return self + -self._lift(other)
 
     def __mul__(self, factor: float) -> "Measured":
-        return Measured(self.nominal * factor, 0.0, {k: v * factor for k, v in self.parts.items()})
+        return Measured(
+            self.nominal * factor, 0.0, {k: v * factor for k, v in self.parts.items()}
+        )
 
     __rmul__ = __mul__
 
@@ -65,7 +71,16 @@ def rows() -> list[tuple]:
         name, _point, flag, inputs, k, value, grad = line.split("\t")
         if name == "reflected_shock":
             continue  # not a function of this package
-        out.append((name, flag, [float(v) for v in inputs.split(",")], int(k), float(value), grad))
+        out.append(
+            (
+                name,
+                flag,
+                [float(v) for v in inputs.split(",")],
+                int(k),
+                float(value),
+                grad,
+            )
+        )
     return out
 
 

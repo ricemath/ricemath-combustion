@@ -9,20 +9,30 @@ import sys
 from pathlib import Path
 
 STUB = Path(__file__).resolve().parents[1] / "python/pyrmathcombustion/__init__.pyi"
-NAMES = (
-    "arrhenius_rate reverse_rate_constant falloff_rate_lindemann characteristic_velocity "
-    "thrust_coefficient exhaust_velocity area_ratio_from_mach pressure_ratio_from_mach "
-    "mach_from_area_ratio mach_from_shock_pressure_ratio cj_detonation normal_shock"
-).split()
+NAMES = [
+    "arrhenius_rate",
+    "reverse_rate_constant",
+    "falloff_rate_lindemann",
+    "characteristic_velocity",
+    "thrust_coefficient",
+    "exhaust_velocity",
+    "area_ratio_from_mach",
+    "pressure_ratio_from_mach",
+    "mach_from_area_ratio",
+    "mach_from_shock_pressure_ratio",
+    "cj_detonation",
+    "normal_shock",
+]
+OVERLAP = "  # pyright: ignore[reportOverlappingOverload]"
 RESULT = {"cj_detonation": "Detonation", "normal_shock": "Shock"}
-HEADER = """from typing import Protocol, overload
-
+HEADER = """
 class Measured(Protocol):
     @property
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
 
+class CombustionError(Exception): ...
 class NearLimitWarning(UserWarning): ...
 class BadStdDev(ValueError): ...
 class BadCorrelation(ValueError): ...
@@ -36,31 +46,45 @@ def build(text: str) -> str:
     text = text.split(MARK, maxsplit=1)[0]
     out = []
     for line in text.splitlines(keepends=True):
-        match = re.match(r"def (\w+?)(_f32)?\((.*)\) -> (\w+): \.\.\.$", line.rstrip("\n"))
+        match = re.match(
+            r"def (\w+?)(_f32)?\((.*)\) -> (\w+): \.\.\.$", line.rstrip("\n")
+        )
         if match and match.group(1) in NAMES:
             name, f32, params, _result = match.groups()
             measured = re.sub(r": F\b", ": float | Measured", params)
             kind = RESULT.get(name)
             shown = f"Uncertain{kind}" if kind else "Measured"
-            out.append(f"@overload\n{line}")
-            out.append(f"@overload\ndef {name}{f32 or ''}({measured}) -> {shown}: ...\n")
+            out.append(f"@overload\n{line.rstrip()}{OVERLAP}\n")
+            out.append(
+                f"@overload\ndef {name}{f32 or ''}({measured}) -> {shown}: ...\n"
+            )
         else:
             out.append(line)
     body = "".join(out).replace("# fmt: on\n", "")
     tail = (
         MARK
         + "class UncertainDetonation:\n"
-        + "".join(f"    {f}: Measured | None\n" for f in "mach p_ratio rho_ratio t_ratio".split())
+        + "".join(
+            f"    {f}: Measured | None\n"
+            for f in ("mach", "p_ratio", "rho_ratio", "t_ratio")
+        )
         + "    unavailable: dict[str, str]\n"
         + "class UncertainShock:\n"
         + "".join(
-            f"    {f}: Measured | None\n" for f in "mach p_ratio rho_ratio t_ratio p0_ratio".split()
+            f"    {f}: Measured | None\n"
+            for f in ("mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio")
         )
         + "    unavailable: dict[str, str]\n"
         + "# fmt: on\n"
     )
     head, rest = body.split("from typing import TypeAlias\n", 1)
-    return head + "from typing import TypeAlias\n" + HEADER + rest + tail
+    return (
+        head
+        + "from typing import Protocol, TypeAlias, overload\n"
+        + HEADER
+        + rest
+        + tail
+    )
 
 
 def main() -> None:

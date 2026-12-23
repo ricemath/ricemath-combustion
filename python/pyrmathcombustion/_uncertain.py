@@ -8,8 +8,10 @@ does this module look for the attributes `nominal` and `std_dev` (for example a
 
 import ctypes as ct
 import warnings
+from collections.abc import Callable
 from functools import wraps
 from inspect import Parameter, Signature, signature
+from typing import Any
 
 from ._errors import check
 from ._functions import RESULTS
@@ -46,7 +48,7 @@ def _is_measured(x: object) -> bool:
 def _result_class(key: str) -> type:
     base = RESULTS[key]
 
-    def text(self: object) -> str:
+    def text(self: Any) -> str:
         shown = base.__repr__(self)
         return f"{shown[:-1]}, unavailable={self.unavailable!r})"
 
@@ -126,7 +128,33 @@ def _input_name(names: tuple, note: int) -> str:
     return names[(note >> 8) - 1] if 0 < note >> 8 <= len(names) else "an input"
 
 
-def wrap(name: str, plain: object) -> object:
+def _is_plain(args: tuple, kwargs: dict) -> bool:
+    """True when no argument is a measured number (the plain path, tried first)."""
+    return not any(
+        x.__class__ not in NUMBERS and _is_measured(x)
+        for x in (*args, *kwargs.values())
+    )
+
+
+def _field(
+    names: tuple, inputs: tuple, row: tuple, warned: set
+) -> tuple[object, str | None]:
+    """Return (the uncertain field value, the reason when unavailable) for one C output row."""
+    value, _sd, note, grad = row
+    kind = note & 255
+    if kind == 2:
+        text = (
+            ct.cast(LIB.rm_combustion_note_text(note), ct.c_char_p).value or b""
+        ).decode()
+        return None, f"{text} (input {_input_name(names, note)})"
+    if kind == 1 and note not in warned:
+        warned.add(note)
+        message = f"near_limit: input {_input_name(names, note)} is within 2 std_dev of its limit"
+        warnings.warn(NearLimitWarning(message), stacklevel=3)
+    return _combine(inputs, value, grad), None
+
+
+def wrap(name: str, plain: Callable[..., Any]) -> Callable[..., Any]:
     """Return `plain` extended for measured arguments; a plain call takes the original path."""
     base = name.removesuffix("_f32")
     names, key = SPECS[base]
@@ -137,36 +165,20 @@ def wrap(name: str, plain: object) -> object:
 
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
-        for x in args:
-            if x.__class__ not in NUMBERS:
-                break
-        else:
-            if not kwargs:
-                return plain(*args)
-        for x in (*args, *kwargs.values()):
-            if x.__class__ not in NUMBERS and _is_measured(x):
-                break
-        else:
+        if not kwargs and all(x.__class__ in NUMBERS for x in args):
+            return plain(*args)
+        if _is_plain(args, kwargs):
             return plain(*args, **kwargs)
         bound = own.bind(*args, **kwargs).arguments
         inputs = tuple(bound[p] for p in names)
         flag = bound[extra] if extra else None
         rows = _propagate(name, inputs, flag, len(fields))
         results, unavailable, warned = [], {}, set()
-        for field, (value, _sd, note, grad) in zip(fields, rows, strict=True):
-            kind = note & 255
-            if kind == 2:
-                text = ct.cast(LIB.rm_combustion_note_text(note), ct.c_char_p).value.decode()
-                unavailable[field] = f"{text} (input {_input_name(names, note)})"
-                results.append(None)
-                continue
-            if kind == 1 and note not in warned:
-                warned.add(note)
-                message = (
-                    f"near_limit: input {_input_name(names, note)} is within 2 std_dev of its limit"
-                )
-                warnings.warn(NearLimitWarning(message), stacklevel=2)
-            results.append(_combine(inputs, value, grad))
+        for field, row in zip(fields, rows, strict=True):
+            made, reason = _field(names, inputs, row, warned)
+            results.append(made)
+            if reason is not None:
+                unavailable[field] = reason
         if not key:
             return results[0]
         made = UNCERTAIN_RESULTS[key](*results)
@@ -174,7 +186,7 @@ def wrap(name: str, plain: object) -> object:
         return made
 
     try:
-        call.__signature__ = signature(plain)
+        call.__dict__["__signature__"] = signature(plain)
     except (TypeError, ValueError):
-        call.__signature__ = own
+        call.__dict__["__signature__"] = own
     return call
