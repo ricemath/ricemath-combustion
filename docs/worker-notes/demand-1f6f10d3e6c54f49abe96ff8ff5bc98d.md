@@ -5,3 +5,4 @@ Revision 4 permits the retained prerequisite checks; focused workflow tests are 
 All 87 prerequisite/workflow tests passed, including Maven safety mutations and mocked Central responses; no implementation defect found. Full gate is progressing through native lint checks.
 Focused offline Java gate section passed: POM version 0.1.2, CoverageTest 95 functions, ReplayTest, ErrorThreadTest, missingPlatform diagnostic and strict javadoc. Full gate continues.
 The full gate has passed native lint, baseline Rust/C/Wasm tests and doctests; SIMD and remaining language checks are next. Retained implementation remains unchanged.
+SIMD host and AArch64/QEMU tests passed; full gate is now testing no_std mode. No source edits needed for revision 4.
