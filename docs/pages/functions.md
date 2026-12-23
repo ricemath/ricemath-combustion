@@ -4,7 +4,9 @@
 
 ## In plain words
 
-When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. You give it the data of each gas. It does the sums and gives you the answer.
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens.
+
+You give it the data of each gas. It does the sums and gives you the answer.
 
 **What you can do with it**
 
