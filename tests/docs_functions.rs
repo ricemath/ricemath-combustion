@@ -114,6 +114,14 @@ fn explain_every_function_result_and_method() {
 fn related_function_navigation() {
     let text = page();
     let all = functions(&text);
+    for target in text.split("](#").skip(1) {
+        let anchor = target.split(')').next().expect("anchor");
+        assert!(
+            all.iter()
+                .any(|(n, _)| n.replace(':', "").to_lowercase() == anchor),
+            "broken page link: {anchor}"
+        );
+    }
     for (name, body) in &all {
         let p = paragraph(body, "**How it fits:**");
         assert!((1..=3).contains(&(p.matches(". ").count() + 1)), "{name}");
@@ -196,6 +204,13 @@ fn safe_accessible_svg_files() {
     let text = page();
     let images = drawings(&text);
     assert!((1..=4).contains(&images.len()));
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/images");
+    let count = fs::read_dir(folder)
+        .expect("image folder")
+        .map(|e| e.expect("image entry").path())
+        .filter(|p| p.extension().is_some_and(|ext| ext == "svg"))
+        .count();
+    assert_eq!(count, images.len(), "every drawing must be referenced");
     for (_, _, svg) in images {
         assert!(svg.len() <= 40 * 1024);
         for required in ["<title", "<desc", "role=\"img\"", "aria-labelledby="] {
@@ -225,6 +240,24 @@ fn safe_accessible_svg_files() {
 #[test]
 fn readable_and_supported_illustrations() {
     let text = page();
+    let channel = |c: u8| {
+        let v = f64::from(c) / 255.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let luminance = |rgb: [u8; 3]| {
+        rgb.into_iter()
+            .zip([0.2126, 0.7152, 0.0722])
+            .map(|(c, weight)| channel(c) * weight)
+            .sum::<f64>()
+    };
+    for background in [[255, 255, 255], [237, 243, 250]] {
+        let contrast = (luminance(background) + 0.05) / (luminance([23, 43, 77]) + 0.05);
+        assert!(contrast >= 4.5, "text contrast: {contrast}");
+    }
     for (alt, _, svg) in drawings(&text) {
         assert!(alt.split_whitespace().count() >= 8);
         assert!(
