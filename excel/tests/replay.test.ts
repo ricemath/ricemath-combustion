@@ -11,7 +11,8 @@ const layouts: Record<string, string> = Object.fromEntries(
     "N L E": "solve_dense",
     "N N":
       "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock reflected_shock mach_from_shock_pressure_ratio",
-    "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp equilibrium_newton_tp equilibrium_derivatives",
+    "S N N O L E":
+      "equilibrium_tp equilibrium_hp equilibrium_sp equilibrium_newton_tp equilibrium_derivatives",
     "S N N N O L E": "equilibrium_newton_hp equilibrium_newton_sp",
     "T L N":
       "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r frozen_gamma",
