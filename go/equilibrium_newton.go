@@ -96,18 +96,9 @@ func (l newtonPoint[T]) assemble(a, r []T) error {
 		return nil
 	}
 	r[m-1] = choose(l.mode == 1, l.target/l.t-hs, l.target-ss)
-	var mus T
-	for j := range l.logs {
-		h, mu, err := l.properties(j)
-		if err != nil {
-			return err
-		}
-		nj := exp(l.logs[j])
-		c := choose(l.mode == 2, h-mu, h)
-		for col := range m {
-			a[(m-1)*m+col] = T(T(c*l.factor(col, j, h))*nj) + a[(m-1)*m+col]
-		}
-		mus = T(T(c*nj)*mu) + mus
+	mus, err := l.stateRow(a)
+	if err != nil {
+		return err
 	}
 	a[m*m-1] += cf
 	r[m-1] += mus
@@ -168,4 +159,22 @@ func newtonSolve[T Float](s System[T], mode int, target, t, p T, o Options[T], n
 		finishing = full && max(abs(dt), tpSize(logs, l.total, n, dn)) <= o.Tol
 	}
 	return zero, &NoConvergenceError{o.MaxIter}
+}
+
+func (l newtonPoint[T]) stateRow(a []T) (T, error) {
+	m := l.s.Elements() + 2
+	var mus T
+	for j := range l.logs {
+		h, mu, err := l.properties(j)
+		if err != nil {
+			return 0, err
+		}
+		nj := exp(l.logs[j])
+		c := choose(l.mode == 2, h-mu, h)
+		for col := range m {
+			a[(m-1)*m+col] = T(T(c*l.factor(col, j, h))*nj) + a[(m-1)*m+col]
+		}
+		mus = T(T(c*nj)*mu) + mus
+	}
+	return mus, nil
 }

@@ -23,16 +23,10 @@ func EquilibriumDerivatives[T Float](s System[T], t, pRatio T, o Options[T], n, 
 	if err != nil {
 		return zero, err
 	}
-	e, m := s.Elements(), s.Elements()+1
+	m := s.Elements() + 1
 	a, b, rt, rp := w[:m*m], w[m*m:2*m*m], w[2*m*m:2*m*m+m], w[2*m*m+m:2*m*m+2*m]
 	total := orderedSum(len(n), func(j int) T { return n[j] })
 	var frozen T
-	coeff := func(k, j int) T {
-		if k == e {
-			return 1
-		}
-		return s.formula[k*len(n)+j]
-	}
 	for j, sp := range s.thermo {
 		cp, er := sp.CpR(eq.T)
 		if er != nil {
@@ -40,22 +34,8 @@ func EquilibriumDerivatives[T Float](s System[T], t, pRatio T, o Options[T], n, 
 		}
 		frozen = T(n[j]*cp) + frozen
 	}
-	for k := range m {
-		for i := range m {
-			sum := orderedSum(len(n), func(j int) T { return T(coeff(k, j)*coeff(i, j)) * n[j] })
-			a[k*m+i] = choose(i == e && k == e, sum-total, sum)
-		}
-		var sa, sah T
-		for j, sp := range s.thermo {
-			h, er := sp.HRt(eq.T)
-			if er != nil {
-				return zero, er
-			}
-			v := T(coeff(k, j) * n[j])
-			sa += v
-			sah = T(v*h) + sah
-		}
-		rt[k], rp[k] = -sah, sa
+	if err = derivativeMatrix(s, eq.T, n, a, rt, rp); err != nil {
+		return zero, err
 	}
 	copy(b, a)
 	if err = SolveDense(m, a, rt); err != nil {
@@ -105,4 +85,33 @@ func derivativeReaction[T Float](s System[T], t T, n, rt []T) (T, error) {
 		reaction = T(T(n[j]*h)*(rt[e]+sum+h)) + reaction
 	}
 	return reaction, nil
+}
+
+func derivativeMatrix[T Float](s System[T], t T, n, a, rt, rp []T) error {
+	e, m := s.Elements(), s.Elements()+1
+	total := orderedSum(len(n), func(j int) T { return n[j] })
+	coeff := func(k, j int) T {
+		if k == e {
+			return 1
+		}
+		return s.formula[k*len(n)+j]
+	}
+	for k := range m {
+		for i := range m {
+			sum := orderedSum(len(n), func(j int) T { return T(coeff(k, j)*coeff(i, j)) * n[j] })
+			a[k*m+i] = choose(i == e && k == e, sum-total, sum)
+		}
+		var sa, sah T
+		for j, sp := range s.thermo {
+			h, er := sp.HRt(t)
+			if er != nil {
+				return er
+			}
+			v := T(coeff(k, j) * n[j])
+			sa += v
+			sah = T(v*h) + sah
+		}
+		rt[k], rp[k] = -sah, sa
+	}
+	return nil
 }

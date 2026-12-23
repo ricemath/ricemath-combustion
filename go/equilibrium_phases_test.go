@@ -41,9 +41,7 @@ func phaseReferences[T Float](t *testing.T) {
 				} else {
 					eq, err = EquilibriumCondensedTp(s, 2, 1000, p, DefaultOptions[T](), n, w)
 				}
-				if err != nil {
-					t.Fatalf("%v: %v", row, err)
-				}
+				failPart2(t, err != nil, row, err)
 				bound := replayNum(row[choose(is32[T](), 8, 7)])
 				expected := []float64{replayNum(row[5]), float64(b2), replayNum(row[6])}
 				scale := float64(b1 + b2)
@@ -56,17 +54,13 @@ func phaseReferences[T Float](t *testing.T) {
 					if kind == "ions" && j > 0 {
 						limit = bound * expected[j]
 					}
-					if !isFinite(v) || abs(float64(v)-expected[j]) > limit {
-						t.Fatalf("%s %v: %v", kind, row, n)
-					}
+					failPart2(t, !isFinite(v) || abs(float64(v)-expected[j]) > limit, kind, row, n)
 				}
 				total := n[0] + n[1]
 				if kind == "ions" {
 					total += n[2]
 				}
-				if abs(eq.NTotal-total) > T(bound*scale) {
-					t.Fatal(eq, n)
-				}
+				failPart2(t, abs(eq.NTotal-total) > T(bound*scale), eq, n)
 			}
 		}
 	}
@@ -78,14 +72,10 @@ func TestEquilibriumPhaseSwitch(t *testing.T) {
 	s := replayMust(NewSystem(sp, []float64{1, 0, 0, 1, 1, 0, 1, 0, 1, 2, 0, 0, 1, 0, 0}, []float64{1, 1, 1}))
 	n := make([]float64, 5)
 	_, err := EquilibriumCondensedTp(s, 3, 1000, 1, DefaultOptions[float64](), n, make([]float64, EquilibriumCondensedWorkLen(3, 5)))
-	if err != nil {
-		t.Fatal(err)
-	}
+	failPart2(t, err != nil, err)
 	for _, row := range replayMust(fixture.Read(repoPath(t, "tests/data/equilibrium_phase_switch.tsv"))).Rows {
 		for j, v := range n {
-			if abs(v-replayNum(row[j+1])) > replayNum(row[6]) {
-				t.Fatal(n, row)
-			}
+			failPart2(t, abs(v-replayNum(row[j+1])) > replayNum(row[6]), n, row)
 		}
 	}
 }
@@ -97,8 +87,6 @@ func TestEquilibriumPhaseInvalid(t *testing.T) {
 	_, b := EquilibriumIonsTp(s, []float64{0, .5, -1}, 2, 1000, 1, o, n, w)
 	_, c := EquilibriumIonsTp(s, []float64{0, 1, -1}, 3, 1000, 1, o, n, w)
 	for i, err := range []error{a, b, c} {
-		if !replayError([]string{"InvalidInput:gas_species", "InvalidInput:charges", "InvalidInput:electron"}[i], err) {
-			t.Fatal(err)
-		}
+		failPart2(t, !replayError([]string{"InvalidInput:gas_species", "InvalidInput:charges", "InvalidInput:electron"}[i], err), err)
 	}
 }

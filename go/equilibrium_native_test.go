@@ -1,7 +1,6 @@
 package combustion
 
 import (
-	"errors"
 	"math"
 	"slices"
 	"strings"
@@ -14,9 +13,7 @@ import (
 func TestEquilibriumNativeReferences(t *testing.T) {
 	for _, file := range []string{"equilibrium_newton", "equilibrium_derivatives"} {
 		rows := replayMust(fixture.Read(repoPath(t, "tests/data/"+file+".tsv"))).Rows
-		if len(rows) == 0 {
-			t.Fatal("no reference rows")
-		}
+		failPart2(t, len(rows) == 0, "no reference rows")
 		for _, row := range rows {
 			c := replayCase(row)
 			names := strings.Split(c.text("species"), ",")
@@ -51,9 +48,7 @@ func TestEquilibriumNativeReferences(t *testing.T) {
 			if file == "equilibrium_newton" {
 				got = nativeValue(row[4], names, n, eq)
 			}
-			if err != nil || math.IsNaN(got) || abs(got-replayNum(row[6])) > replayNum(row[9])*replayNum(row[10]) {
-				t.Fatalf("%v: got %g, error %v", row, got, err)
-			}
+			failPart2(t, err != nil || math.IsNaN(got) || abs(got-replayNum(row[6])) > replayNum(row[9])*replayNum(row[10]), row, got, err)
 		}
 	}
 }
@@ -70,10 +65,7 @@ func TestEquilibriumNativeInvalid(t *testing.T) {
 	_, d := EquilibriumDerivatives(s, 1500, 1, o, n, nil)
 	_, e := EquilibriumSoundSpeed(s, 1500, 1, []float64{-1}, o, n, w)
 	for i, err := range []error{a, b, c, d, e} {
-		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != []string{"p_ratio", "h_r", "s_r", "work", "molar_mass"}[i] {
-			t.Fatal(err)
-		}
+		failPart2(t, !replayError("InvalidInput:"+[]string{"p_ratio", "h_r", "s_r", "work", "molar_mass"}[i], err), err)
 	}
 }
 
