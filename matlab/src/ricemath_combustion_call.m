@@ -132,11 +132,13 @@ function result = uncertain_result(name, outputs, rows)
         kind = mod(rows(k, 3), 256);
         if kind == 2
             label = [name outputs{k}];
-            unavailable.(strrep(label, ' ', '_')) = 'unavailable: no correct standard deviation for this output';
+            reason = 'unavailable: no correct standard deviation for this output';
+            unavailable.(strrep(label, ' ', '_')) = reason;
             entry = struct('value', NaN, 'std_dev', NaN, 'gradient', NaN(size(entry.gradient)));
         elseif kind == 1
             warnings{end + 1} = 'near_limit'; %#ok<AGROW>
-            warning('ricemath:combustion:near_limit', '%s: near_limit: an input is within 2 standard deviations of its limit', name);
+            warning('ricemath:combustion:near_limit', ...
+                    '%s: near_limit: an input is within 2 standard deviations of its limit', name);
         end
         if isempty(outputs{k})
             result = entry;
