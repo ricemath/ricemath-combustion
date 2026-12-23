@@ -4,3 +4,4 @@
 - Rust has _u only for lindemann (not troe/sri); those two cannot be wrapped until row 02 lands.
 - Tests: capi/tests/uncertain.rs replaying tests/data/uncertain_reference.tsv; C test for header/layout.
 - 2026-12-23T11:51:18Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1fc6e73b8acd48299d0ba435fb8acf52.md.
+- 2026-12-23T11:52:18Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-1fc6e73b8acd48299d0ba435fb8acf52.md.
