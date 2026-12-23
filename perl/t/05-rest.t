@@ -173,7 +173,7 @@ for my $f ( tsv_rows('equilibrium_condensed.tsv') ) {
     for my $start ( [ 0, 0, 0 ], [ $bx + 0, $by + 0, 10 * $bx ] ) {
         my @n = @{$start};
         my @work = (0) x 4000;
-        Math::RiceMath::Combustion::equilibrium_condensed_tp( $system, 2, 1000.0, $p + 0, $options->{tol} ? { tol => 1e-10, max_iter => 100 } : $options, \@n, \@work );
+        Math::RiceMath::Combustion::equilibrium_condensed_tp( $system, 2, 1000.0, $p + 0, { tol => 1e-10, max_iter => 100 }, \@n, \@work );
         my $bound = $f->[7] * ( $bx + $by );
         my @want = ( $f->[5], $by, $f->[6] );
         for my $i ( 0 .. 2 ) { ok( abs( $n[$i] - $want[$i] ) <= $bound, "condensed row $cond species $i" ); }
@@ -213,9 +213,8 @@ for my $f ( tsv_rows('rocket_finite_area.tsv') ) {
     my $count  = @thermo;
     my $system = { thermo => \@thermo, formula => [ (1) x $count ], b => [1] };
     my @mass   = (0.028) x $count;
-    my ( @ni, @nc, @ne ) = ();
-    @ni = @nc = @ne = (0) x $count;
-    my @ni2 = @ni; my @nc2 = @nc; my @ne2 = @ne;
+    my ( @ni, @nc, @ne, @ni2, @nc2, @ne2 );
+    @ni = @nc = @ne = @ni2 = @nc2 = @ne2 = (0) x $count;
     my @work = (0) x 4000;
     my $r = Math::RiceMath::Combustion::rocket_finite_area( $system, \@mass, $f->[3] + 0, $f->[4] + 0, $f->[5] + 0, $f->[2] + 0, \@ni, \@nc, \@ne, \@work );
     my @actual = (
@@ -242,7 +241,6 @@ is( $rocket, 20, 'twenty finite-area rows' );
     my ( undef, $masses ) = system_of( [qw(X2 Y2 X2Y XY X Y)], [qw(X Y)], [ 2.0, 1.0 ] );
     my @n = (0) x 6;
     my @w = (0) x 4000;
-    my $gas = { thermo => [ constant_species(0) ], formula => [1], b => [1] };
     dies_with_error( 'newton_tp',  sub { Math::RiceMath::Combustion::equilibrium_newton_tp( $xy, -1.0, 1.0, $options, \@n, \@w ) } );
     dies_with_error( 'newton_hp',  sub { Math::RiceMath::Combustion::equilibrium_newton_hp( $xy, 0.0, -1.0, 2000.0, $options, \@n, \@w ) } );
     dies_with_error( 'newton_sp',  sub { Math::RiceMath::Combustion::equilibrium_newton_sp( $xy, 0.0, -1.0, 2000.0, $options, \@n, \@w ) } );
@@ -252,7 +250,6 @@ is( $rocket, 20, 'twenty finite-area rows' );
     dies_with_error( 'sound_speed', sub { Math::RiceMath::Combustion::equilibrium_sound_speed( $xy, -1.0, 1.0, $masses, $options, \@n, \@w ) } );
     dies_with_error( 'finite area', sub { Math::RiceMath::Combustion::rocket_finite_area( $xy, $masses, 0.0, -1.0, 2.0, 2.0, [ (0) x 6 ], [ (0) x 6 ], [ (0) x 6 ], \@w ) } );
     dies_with_error( 'finite area options', sub { Math::RiceMath::Combustion::rocket_finite_area_with_options( $xy, $masses, 0.0, -1.0, 2.0, 2.0, $options, [ (0) x 6 ], [ (0) x 6 ], [ (0) x 6 ], \@w ) } );
-    ok( defined $gas, 'unused gas system built' );
 }
 
 done_testing;
