@@ -145,7 +145,7 @@ static mxArray *slice_equilibrium_tp(const mxArray **inputs, bool narrow, RmComb
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         float *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionEquilibrium_f32 out;
@@ -195,7 +195,7 @@ static mxArray *slice_equilibrium_hp(const mxArray **inputs, bool narrow, RmComb
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         float *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionEquilibrium_f32 out;
@@ -245,7 +245,7 @@ static mxArray *slice_equilibrium_sp(const mxArray **inputs, bool narrow, RmComb
         size_t n_len = mxGetNumberOfElements(inputs[4]);
         float *n = vector_input(inputs[4], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionEquilibrium_f32 out;
@@ -274,6 +274,436 @@ static mxArray *slice_equilibrium_sp(const mxArray **inputs, bool narrow, RmComb
         double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
         RmCombustionEquilibrium out;
         int32_t code = rm_combustion_equilibrium_sp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static int32_t call_equilibrium_newton_work_len(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_newton_work_len_f32((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_newton_work_len((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    }
+}
+static int32_t call_equilibrium_derivatives_work_len(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_derivatives_work_len_f32((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_derivatives_work_len((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    }
+}
+static int32_t call_equilibrium_condensed_work_len(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_condensed_work_len_f32((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_condensed_work_len((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    }
+}
+static int32_t call_equilibrium_ions_work_len(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_ions_work_len_f32((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    } else {
+        size_t result;
+        int32_t code = rm_combustion_equilibrium_ions_work_len((size_t)(checked_integer(a[0], true)), (size_t)(checked_integer(a[1], true)), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result;
+        return code;
+    }
+}
+static mxArray *slice_equilibrium_newton_tp(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[4]);
+        float *n = vector_input(inputs[4], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibrium_f32 out;
+        int32_t code = rm_combustion_equilibrium_newton_tp_f32(system, (float)scalar_input(inputs[1]), (float)scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result((double)out.t, narrow));
+        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[4]);
+        double *n = vector_input(inputs[4], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibrium out;
+        int32_t code = rm_combustion_equilibrium_newton_tp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_newton_hp(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        float *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibrium_f32 out;
+        int32_t code = rm_combustion_equilibrium_newton_hp_f32(system, (float)scalar_input(inputs[1]), (float)scalar_input(inputs[2]), (float)scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result((double)out.t, narrow));
+        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        double *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibrium out;
+        int32_t code = rm_combustion_equilibrium_newton_hp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_newton_sp(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        float *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibrium_f32 out;
+        int32_t code = rm_combustion_equilibrium_newton_sp_f32(system, (float)scalar_input(inputs[1]), (float)scalar_input(inputs[2]), (float)scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result((double)out.t, narrow));
+        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        double *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_newton_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibrium out;
+        int32_t code = rm_combustion_equilibrium_newton_sp(system, scalar_input(inputs[1]), scalar_input(inputs[2]), scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_derivatives(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[4]);
+        float *n = vector_input(inputs[4], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibriumDerivatives_f32 out;
+        int32_t code = rm_combustion_equilibrium_derivatives_f32(system, (float)scalar_input(inputs[1]), (float)scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *equilibrium_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "equilibrium", equilibrium_result);
+        set_result(equilibrium_result, "t", numeric_result((double)out.equilibrium.t, narrow));
+        set_result(equilibrium_result, "n_total", numeric_result((double)out.equilibrium.n_total, narrow));
+        set_result(equilibrium_result, "iterations", numeric_result((double)out.equilibrium.iterations, narrow));
+        set_result(result, "cp_r", numeric_result((double)out.cp_r, narrow));
+        set_result(result, "cv_r", numeric_result((double)out.cv_r, narrow));
+        set_result(result, "dlnv_dlnt", numeric_result((double)out.dlnv_dlnt, narrow));
+        set_result(result, "dlnv_dlnp", numeric_result((double)out.dlnv_dlnp, narrow));
+        set_result(result, "gamma", numeric_result((double)out.gamma, narrow));
+        set_result(result, "gamma_s", numeric_result((double)out.gamma_s, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[3], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[3], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[4]);
+        double *n = vector_input(inputs[4], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_derivatives_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibriumDerivatives out;
+        int32_t code = rm_combustion_equilibrium_derivatives(system, scalar_input(inputs[1]), scalar_input(inputs[2]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *equilibrium_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "equilibrium", equilibrium_result);
+        set_result(equilibrium_result, "t", numeric_result(out.equilibrium.t, narrow));
+        set_result(equilibrium_result, "n_total", numeric_result(out.equilibrium.n_total, narrow));
+        set_result(equilibrium_result, "iterations", numeric_result(out.equilibrium.iterations, narrow));
+        set_result(result, "cp_r", numeric_result(out.cp_r, narrow));
+        set_result(result, "cv_r", numeric_result(out.cv_r, narrow));
+        set_result(result, "dlnv_dlnt", numeric_result(out.dlnv_dlnt, narrow));
+        set_result(result, "dlnv_dlnp", numeric_result(out.dlnv_dlnp, narrow));
+        set_result(result, "gamma", numeric_result(out.gamma, narrow));
+        set_result(result, "gamma_s", numeric_result(out.gamma_s, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_sound_speed(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[3]);
+        const float *molar_mass = vector_input(inputs[3], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        float *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        float out;
+        int32_t code = rm_combustion_equilibrium_sound_speed_f32(system, (float)scalar_input(inputs[1]), (float)scalar_input(inputs[2]), molar_mass, molar_mass_len, options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "value", numeric_result((double)out, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[3]);
+        const double *molar_mass = vector_input(inputs[3], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        double *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_derivatives_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        double out;
+        int32_t code = rm_combustion_equilibrium_sound_speed(system, scalar_input(inputs[1]), scalar_input(inputs[2]), molar_mass, molar_mass_len, options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "value", numeric_result(out, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_condensed_tp(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        float *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_condensed_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibrium_f32 out;
+        int32_t code = rm_combustion_equilibrium_condensed_tp_f32(system, (size_t)checked_integer(scalar_input(inputs[1]), true), (float)scalar_input(inputs[2]), (float)scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result((double)out.t, narrow));
+        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        double limit = checked_integer(scalar_input(required_field(inputs[4], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[4], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[5]);
+        double *n = vector_input(inputs[5], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_condensed_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibrium out;
+        int32_t code = rm_combustion_equilibrium_condensed_tp(system, (size_t)checked_integer(scalar_input(inputs[1]), true), scalar_input(inputs[2]), scalar_input(inputs[3]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result(out.t, narrow));
+        set_result(result, "n_total", numeric_result(out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_equilibrium_ions_tp(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t charges_len = mxGetNumberOfElements(inputs[1]);
+        const float *charges = vector_input(inputs[1], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[5], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[5], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[6]);
+        float *n = vector_input(inputs[6], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_ions_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionEquilibrium_f32 out;
+        int32_t code = rm_combustion_equilibrium_ions_tp_f32(system, charges, charges_len, (size_t)checked_integer(scalar_input(inputs[2]), true), (float)scalar_input(inputs[3]), (float)scalar_input(inputs[4]), options, n, n_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "t", numeric_result((double)out.t, narrow));
+        set_result(result, "n_total", numeric_result((double)out.n_total, narrow));
+        set_result(result, "iterations", numeric_result((double)out.iterations, narrow));
+        set_result(result, "n", vector_result(n, n_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t charges_len = mxGetNumberOfElements(inputs[1]);
+        const double *charges = vector_input(inputs[1], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[5], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[5], 0, "tol")), (uint32_t)limit};
+        size_t n_len = mxGetNumberOfElements(inputs[6]);
+        double *n = vector_input(inputs[6], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_ions_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionEquilibrium out;
+        int32_t code = rm_combustion_equilibrium_ions_tp(system, charges, charges_len, (size_t)checked_integer(scalar_input(inputs[2]), true), scalar_input(inputs[3]), scalar_input(inputs[4]), options, n, n_len, work, work_len, &out, detail);
         if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
         set_result(result, "t", numeric_result(out.t, narrow));
@@ -778,7 +1208,7 @@ static mxArray *slice_rocket_finite_area(const mxArray **inputs, bool narrow, Rm
         size_t n_exit_len = mxGetNumberOfElements(inputs[8]);
         float *n_exit = vector_input(inputs[8], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionFiniteAreaRocket_f32 out;
@@ -883,7 +1313,7 @@ static mxArray *slice_rocket_finite_area_with_options(const mxArray **inputs, bo
         size_t n_exit_len = mxGetNumberOfElements(inputs[9]);
         float *n_exit = vector_input(inputs[9], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionFiniteAreaRocket_f32 out;
@@ -1213,7 +1643,7 @@ static mxArray *slice_rocket_shifting(const mxArray **inputs, bool narrow, RmCom
         size_t n_len = mxGetNumberOfElements(inputs[6]);
         float *n = vector_input(inputs[6], narrow);
         size_t work_len = 0;
-        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        int32_t work_code = rm_combustion_equilibrium_work_len_f32(system.b_len, system.thermo_len, &work_len, detail);
         if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
         float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
         RmCombustionRocket_f32 out;
@@ -1320,6 +1750,17 @@ static const Binding bindings[] = {
     {"equilibrium_tp", 5, 0, {NULL}, NULL, slice_equilibrium_tp},
     {"equilibrium_hp", 5, 0, {NULL}, NULL, slice_equilibrium_hp},
     {"equilibrium_sp", 5, 0, {NULL}, NULL, slice_equilibrium_sp},
+    {"equilibrium_newton_work_len", 2, 1, {NULL}, call_equilibrium_newton_work_len, NULL},
+    {"equilibrium_derivatives_work_len", 2, 1, {NULL}, call_equilibrium_derivatives_work_len, NULL},
+    {"equilibrium_condensed_work_len", 2, 1, {NULL}, call_equilibrium_condensed_work_len, NULL},
+    {"equilibrium_ions_work_len", 2, 1, {NULL}, call_equilibrium_ions_work_len, NULL},
+    {"equilibrium_newton_tp", 5, 0, {NULL}, NULL, slice_equilibrium_newton_tp},
+    {"equilibrium_newton_hp", 6, 0, {NULL}, NULL, slice_equilibrium_newton_hp},
+    {"equilibrium_newton_sp", 6, 0, {NULL}, NULL, slice_equilibrium_newton_sp},
+    {"equilibrium_derivatives", 5, 0, {NULL}, NULL, slice_equilibrium_derivatives},
+    {"equilibrium_sound_speed", 6, 0, {NULL}, NULL, slice_equilibrium_sound_speed},
+    {"equilibrium_condensed_tp", 6, 0, {NULL}, NULL, slice_equilibrium_condensed_tp},
+    {"equilibrium_ions_tp", 7, 0, {NULL}, NULL, slice_equilibrium_ions_tp},
     {"solve_dense", 3, 0, {NULL}, NULL, slice_solve_dense},
     {"mixture_u_r", 3, 0, {NULL}, NULL, slice_mixture_u_r},
     {"flame_temperature_hp", 4, 0, {NULL}, NULL, slice_flame_temperature_hp},
