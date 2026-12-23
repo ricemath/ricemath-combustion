@@ -3,12 +3,12 @@
 //! A program that uses only the plain calls never needs these names; they are declared in
 //! `ricemath_combustion_uncertain.h`, not in the plain header. The layout of the types is frozen.
 use super::{
-    Fault, RmCombustionErrorDetail, fault_of, finish, put, run, RM_COMBUSTION_UNKNOWN_ERROR,
+    Fault, RM_COMBUSTION_UNKNOWN_ERROR, RmCombustionErrorDetail, fault_of, finish, put, run,
 };
 use core::ffi::c_char;
 use ricemath_combustion::Float;
 use ricemath_combustion::uncertain::{
-    Field, Measured, Propagated, PropagatedField, Uncertain, UncertainError, Unavailable,
+    Field, Measured, Propagated, PropagatedField, Unavailable, Uncertain, UncertainError,
 };
 
 /// Error kind: a standard deviation is negative, infinite or NaN.
@@ -87,8 +87,10 @@ pub struct RmCombustionReflectedShockU<T> {
 }
 
 const NOTE_NONE: &[u8] = b"nothing to report\0";
-const NOTE_NEAR: &[u8] = b"near_limit: an input is within 2 standard deviations of its limit; the result is valid\0";
-const NOTE_UNAV: &[u8] = b"unavailable: no correct standard deviation for this output; value and std_dev are NaN\0";
+const NOTE_NEAR: &[u8] =
+    b"near_limit: an input is within 2 standard deviations of its limit; the result is valid\0";
+const NOTE_UNAV: &[u8] =
+    b"unavailable: no correct standard deviation for this output; value and std_dev are NaN\0";
 const NOTE_UNKNOWN: &[u8] = b"unknown note\0";
 
 /// Gives a static text for a note: its kind (the input position is `note / 256`, 1-based).
@@ -145,7 +147,10 @@ fn fault_u(e: UncertainError, names: &[&'static str], params: &[&[&str]]) -> Fau
 
 fn unavailable_fault(u: Unavailable, names: &[&'static str]) -> Fault {
     Fault {
-        code: coded(RM_COMBUSTION_UNAVAILABLE, position_in_reason(u.reason, names)),
+        code: coded(
+            RM_COMBUSTION_UNAVAILABLE,
+            position_in_reason(u.reason, names),
+        ),
         field: "",
         reason: (u.reason, None),
     }
@@ -191,7 +196,10 @@ fn field_of<T: Float>(f: Field<T>, names: &[&'static str]) -> RmMeasuredOut<T> {
         Err(un) => RmMeasuredOut {
             value: T::NAN,
             std_dev: T::NAN,
-            note: coded(RM_COMBUSTION_NOTE_UNAVAILABLE, position_in_reason(un.reason, names)),
+            note: coded(
+                RM_COMBUSTION_NOTE_UNAVAILABLE,
+                position_in_reason(un.reason, names),
+            ),
         },
     }
 }
@@ -274,7 +282,10 @@ unsafe fn write_prop<T: Float, const N: usize, const M: usize>(
             Err(u) => (
                 T::NAN,
                 T::NAN,
-                coded(RM_COMBUSTION_NOTE_UNAVAILABLE, position_in_reason(u.reason, names)),
+                coded(
+                    RM_COMBUSTION_NOTE_UNAVAILABLE,
+                    position_in_reason(u.reason, names),
+                ),
                 [T::NAN; N],
             ),
         };
@@ -448,39 +459,93 @@ macro_rules! many_pair {
     };
 }
 
-use ricemath_combustion::{falloff as fo, flame, reaction as rx, reflected_shock as rs};
 use ricemath_combustion::rocket_gamma as rg;
+use ricemath_combustion::{falloff as fo, flame, reaction as rx, reflected_shock as rs};
 
-one_pair!(rm_combustion_arrhenius_rate_u, rm_combustion_arrhenius_rate_f32_u,
-    rm_combustion_arrhenius_rate_propagate, rm_combustion_arrhenius_rate_f32_propagate,
-    rx::arrhenius_rate_u, rx::arrhenius_rate_propagate, [a, b, ea_r, t]);
-one_pair!(rm_combustion_reverse_rate_constant_u, rm_combustion_reverse_rate_constant_f32_u,
-    rm_combustion_reverse_rate_constant_propagate, rm_combustion_reverse_rate_constant_f32_propagate,
-    rx::reverse_rate_constant_u, rx::reverse_rate_constant_propagate, [kf, ln_kc]);
-one_pair!(rm_combustion_falloff_rate_lindemann_u, rm_combustion_falloff_rate_lindemann_f32_u,
-    rm_combustion_falloff_rate_lindemann_propagate, rm_combustion_falloff_rate_lindemann_f32_propagate,
-    fo::falloff_rate_lindemann_u, fo::falloff_rate_lindemann_propagate, [k0, kinf, m]);
-one_pair!(rm_combustion_characteristic_velocity_u, rm_combustion_characteristic_velocity_f32_u,
-    rm_combustion_characteristic_velocity_propagate, rm_combustion_characteristic_velocity_f32_propagate,
-    rg::characteristic_velocity_u, rg::characteristic_velocity_propagate, [gamma, r_specific, t_c]);
-one_pair!(rm_combustion_thrust_coefficient_u, rm_combustion_thrust_coefficient_f32_u,
-    rm_combustion_thrust_coefficient_propagate, rm_combustion_thrust_coefficient_f32_propagate,
-    rg::thrust_coefficient_u, rg::thrust_coefficient_propagate, [gamma, pe_pc, pa_pc, area_ratio]);
-one_pair!(rm_combustion_exhaust_velocity_u, rm_combustion_exhaust_velocity_f32_u,
-    rm_combustion_exhaust_velocity_propagate, rm_combustion_exhaust_velocity_f32_propagate,
-    rg::exhaust_velocity_u, rg::exhaust_velocity_propagate, [gamma, r_specific, t_c, pe_pc]);
-one_pair!(rm_combustion_area_ratio_from_mach_u, rm_combustion_area_ratio_from_mach_f32_u,
-    rm_combustion_area_ratio_from_mach_propagate, rm_combustion_area_ratio_from_mach_f32_propagate,
-    rg::area_ratio_from_mach_u, rg::area_ratio_from_mach_propagate, [gamma, mach]);
-one_pair!(rm_combustion_pressure_ratio_from_mach_u, rm_combustion_pressure_ratio_from_mach_f32_u,
-    rm_combustion_pressure_ratio_from_mach_propagate, rm_combustion_pressure_ratio_from_mach_f32_propagate,
-    rg::pressure_ratio_from_mach_u, rg::pressure_ratio_from_mach_propagate, [gamma, mach]);
+one_pair!(
+    rm_combustion_arrhenius_rate_u,
+    rm_combustion_arrhenius_rate_f32_u,
+    rm_combustion_arrhenius_rate_propagate,
+    rm_combustion_arrhenius_rate_f32_propagate,
+    rx::arrhenius_rate_u,
+    rx::arrhenius_rate_propagate,
+    [a, b, ea_r, t]
+);
+one_pair!(
+    rm_combustion_reverse_rate_constant_u,
+    rm_combustion_reverse_rate_constant_f32_u,
+    rm_combustion_reverse_rate_constant_propagate,
+    rm_combustion_reverse_rate_constant_f32_propagate,
+    rx::reverse_rate_constant_u,
+    rx::reverse_rate_constant_propagate,
+    [kf, ln_kc]
+);
+one_pair!(
+    rm_combustion_falloff_rate_lindemann_u,
+    rm_combustion_falloff_rate_lindemann_f32_u,
+    rm_combustion_falloff_rate_lindemann_propagate,
+    rm_combustion_falloff_rate_lindemann_f32_propagate,
+    fo::falloff_rate_lindemann_u,
+    fo::falloff_rate_lindemann_propagate,
+    [k0, kinf, m]
+);
+one_pair!(
+    rm_combustion_characteristic_velocity_u,
+    rm_combustion_characteristic_velocity_f32_u,
+    rm_combustion_characteristic_velocity_propagate,
+    rm_combustion_characteristic_velocity_f32_propagate,
+    rg::characteristic_velocity_u,
+    rg::characteristic_velocity_propagate,
+    [gamma, r_specific, t_c]
+);
+one_pair!(
+    rm_combustion_thrust_coefficient_u,
+    rm_combustion_thrust_coefficient_f32_u,
+    rm_combustion_thrust_coefficient_propagate,
+    rm_combustion_thrust_coefficient_f32_propagate,
+    rg::thrust_coefficient_u,
+    rg::thrust_coefficient_propagate,
+    [gamma, pe_pc, pa_pc, area_ratio]
+);
+one_pair!(
+    rm_combustion_exhaust_velocity_u,
+    rm_combustion_exhaust_velocity_f32_u,
+    rm_combustion_exhaust_velocity_propagate,
+    rm_combustion_exhaust_velocity_f32_propagate,
+    rg::exhaust_velocity_u,
+    rg::exhaust_velocity_propagate,
+    [gamma, r_specific, t_c, pe_pc]
+);
+one_pair!(
+    rm_combustion_area_ratio_from_mach_u,
+    rm_combustion_area_ratio_from_mach_f32_u,
+    rm_combustion_area_ratio_from_mach_propagate,
+    rm_combustion_area_ratio_from_mach_f32_propagate,
+    rg::area_ratio_from_mach_u,
+    rg::area_ratio_from_mach_propagate,
+    [gamma, mach]
+);
+one_pair!(
+    rm_combustion_pressure_ratio_from_mach_u,
+    rm_combustion_pressure_ratio_from_mach_f32_u,
+    rm_combustion_pressure_ratio_from_mach_propagate,
+    rm_combustion_pressure_ratio_from_mach_f32_propagate,
+    rg::pressure_ratio_from_mach_u,
+    rg::pressure_ratio_from_mach_propagate,
+    [gamma, mach]
+);
 one_pair!(rm_combustion_mach_from_area_ratio_u, rm_combustion_mach_from_area_ratio_f32_u,
     rm_combustion_mach_from_area_ratio_propagate, rm_combustion_mach_from_area_ratio_f32_propagate,
     rg::mach_from_area_ratio_u, rg::mach_from_area_ratio_propagate, [gamma, area_ratio], flag supersonic);
-one_pair!(rm_combustion_mach_from_shock_pressure_ratio_u, rm_combustion_mach_from_shock_pressure_ratio_f32_u,
-    rm_combustion_mach_from_shock_pressure_ratio_propagate, rm_combustion_mach_from_shock_pressure_ratio_f32_propagate,
-    rg::mach_from_shock_pressure_ratio_u, rg::mach_from_shock_pressure_ratio_propagate, [gamma, p2_p1]);
+one_pair!(
+    rm_combustion_mach_from_shock_pressure_ratio_u,
+    rm_combustion_mach_from_shock_pressure_ratio_f32_u,
+    rm_combustion_mach_from_shock_pressure_ratio_propagate,
+    rm_combustion_mach_from_shock_pressure_ratio_f32_propagate,
+    rg::mach_from_shock_pressure_ratio_u,
+    rg::mach_from_shock_pressure_ratio_propagate,
+    [gamma, p2_p1]
+);
 
 many_pair!(rm_combustion_cj_detonation_u, rm_combustion_cj_detonation_f32_u,
     rm_combustion_cj_detonation_propagate, rm_combustion_cj_detonation_f32_propagate,

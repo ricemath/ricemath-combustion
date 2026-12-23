@@ -42,9 +42,16 @@ fn c_propagate(name: &str, x: &[f64], sd: &[f64], sup: i32) -> Out {
         "thrust_coefficient" => cp!(rm_combustion_thrust_coefficient_propagate, x, sd, 1),
         "exhaust_velocity" => cp!(rm_combustion_exhaust_velocity_propagate, x, sd, 1),
         "area_ratio_from_mach" => cp!(rm_combustion_area_ratio_from_mach_propagate, x, sd, 1),
-        "pressure_ratio_from_mach" => cp!(rm_combustion_pressure_ratio_from_mach_propagate, x, sd, 1),
+        "pressure_ratio_from_mach" => {
+            cp!(rm_combustion_pressure_ratio_from_mach_propagate, x, sd, 1)
+        }
         "mach_from_area_ratio" => cp!(rm_combustion_mach_from_area_ratio_propagate, x, sd, 1, sup),
-        "mach_from_shock_pressure_ratio" => cp!(rm_combustion_mach_from_shock_pressure_ratio_propagate, x, sd, 1),
+        "mach_from_shock_pressure_ratio" => cp!(
+            rm_combustion_mach_from_shock_pressure_ratio_propagate,
+            x,
+            sd,
+            1
+        ),
         "cj_detonation" => cp!(rm_combustion_cj_detonation_propagate, x, sd, 4),
         "reflected_shock" => cp!(rm_combustion_reflected_shock_propagate, x, sd, 4),
         "normal_shock" => cp!(rm_combustion_normal_shock_propagate, x, sd, 5),
@@ -60,7 +67,12 @@ macro_rules! rust1 {
 }
 macro_rules! rustm {
     ($f:path, $x:expr, $sd:expr) => {{
-        let rows = $f(<[f64; 2]>::try_from($x).unwrap(), <[f64; 2]>::try_from($sd).unwrap(), None).unwrap();
+        let rows = $f(
+            <[f64; 2]>::try_from($x).unwrap(),
+            <[f64; 2]>::try_from($sd).unwrap(),
+            None,
+        )
+        .unwrap();
         let ok: Vec<_> = rows.iter().map(|r| r.as_ref().unwrap()).collect();
         (
             ok.iter().map(|p| p.output.value).collect::<Vec<_>>(),
@@ -81,7 +93,9 @@ fn rust_side(name: &str, x: &[f64], sd: &[f64], sup: bool) -> (Vec<f64>, Vec<f64
         "area_ratio_from_mach" => rust1!(rg::area_ratio_from_mach_propagate, 2, x, sd),
         "pressure_ratio_from_mach" => rust1!(rg::pressure_ratio_from_mach_propagate, 2, x, sd),
         "mach_from_area_ratio" => rust1!(rg::mach_from_area_ratio_propagate, 2, x, sd, sup),
-        "mach_from_shock_pressure_ratio" => rust1!(rg::mach_from_shock_pressure_ratio_propagate, 2, x, sd),
+        "mach_from_shock_pressure_ratio" => {
+            rust1!(rg::mach_from_shock_pressure_ratio_propagate, 2, x, sd)
+        }
         "cj_detonation" => rustm!(cj_detonation_propagate, x, sd),
         "reflected_shock" => rustm!(rsh::reflected_shock_propagate, x, sd),
         "normal_shock" => rustm!(rg::normal_shock_propagate, x, sd),
@@ -117,10 +131,18 @@ fn c_u(name: &str, x: &[f64], sd: &[f64], sup: i32) -> Vec<RmMeasuredOut<f64>> {
         "area_ratio_from_mach" => cu1!(rm_combustion_area_ratio_from_mach_u, x, sd; 0, 1),
         "pressure_ratio_from_mach" => cu1!(rm_combustion_pressure_ratio_from_mach_u, x, sd; 0, 1),
         "mach_from_area_ratio" => cu1!(rm_combustion_mach_from_area_ratio_u, x, sd; 0, 1; sup),
-        "mach_from_shock_pressure_ratio" => cu1!(rm_combustion_mach_from_shock_pressure_ratio_u, x, sd; 0, 1),
-        "cj_detonation" => cum!(rm_combustion_cj_detonation_u, RmCombustionDetonationU, x, sd; mach, p_ratio, rho_ratio, t_ratio),
-        "reflected_shock" => cum!(rm_combustion_reflected_shock_u, RmCombustionReflectedShockU, x, sd; mach, p_ratio, rho_ratio, t_ratio),
-        "normal_shock" => cum!(rm_combustion_normal_shock_u, RmCombustionShockU, x, sd; mach, p_ratio, rho_ratio, t_ratio, p0_ratio),
+        "mach_from_shock_pressure_ratio" => {
+            cu1!(rm_combustion_mach_from_shock_pressure_ratio_u, x, sd; 0, 1)
+        }
+        "cj_detonation" => {
+            cum!(rm_combustion_cj_detonation_u, RmCombustionDetonationU, x, sd; mach, p_ratio, rho_ratio, t_ratio)
+        }
+        "reflected_shock" => {
+            cum!(rm_combustion_reflected_shock_u, RmCombustionReflectedShockU, x, sd; mach, p_ratio, rho_ratio, t_ratio)
+        }
+        "normal_shock" => {
+            cum!(rm_combustion_normal_shock_u, RmCombustionShockU, x, sd; mach, p_ratio, rho_ratio, t_ratio, p0_ratio)
+        }
         _ => panic!("unknown function {name}"),
     }
 }
@@ -151,11 +173,18 @@ fn replay_reference_rows_in_both_forms() {
             assert_eq!(v[m].to_bits(), rv[m].to_bits(), "value bits {line}");
             assert_eq!(s[m].to_bits(), rs[m].to_bits(), "std_dev bits {line}");
             for j in 0..n {
-                assert_eq!(g[m * n + j].to_bits(), rg_[m][j].to_bits(), "gradient bits {line}");
+                assert_eq!(
+                    g[m * n + j].to_bits(),
+                    rg_[m][j].to_bits(),
+                    "gradient bits {line}"
+                );
             }
         }
         for j in 0..n {
-            assert!(close(g[out * n + j], want_grad[j]), "gradient {line} input {j}");
+            assert!(
+                close(g[out * n + j], want_grad[j]),
+                "gradient {line} input {j}"
+            );
         }
         if note[out] == 0 {
             let var: f64 = (0..n).map(|j| (g[out * n + j] * sd[j]).powi(2)).sum();
@@ -192,28 +221,70 @@ fn m(value: f64, std_dev: f64) -> RmMeasured<f64> {
 
 #[test]
 fn errors_name_the_reason_and_write_nothing() {
-    let mark = RmMeasuredOut { value: 7.0, std_dev: 8.0, note: 9 };
+    let mark = RmMeasuredOut {
+        value: 7.0,
+        std_dev: 8.0,
+        note: 9,
+    };
     for bad in [-1.0, f64::NAN, f64::INFINITY] {
         let mut out = mark;
         let mut d = RmCombustionErrorDetail::default();
-        let code = unsafe { rm_combustion_reverse_rate_constant_u(m(2.0, 0.0), m(1.0, bad), &raw mut out, &raw mut d) };
+        let code = unsafe {
+            rm_combustion_reverse_rate_constant_u(
+                m(2.0, 0.0),
+                m(1.0, bad),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
         assert_eq!(code, RM_COMBUSTION_BAD_STD_DEV + 256 * 2);
         assert_eq!(out, mark);
-        let field: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_le_bytes()[0]).collect();
+        let field: Vec<u8> = d
+            .field
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| c.to_le_bytes()[0])
+            .collect();
         assert_eq!(field, b"ln_kc");
     }
     // A nominal value outside the range is an error, as in the plain call.
     let mut out = mark;
-    let code = unsafe { rm_combustion_arrhenius_rate_u(m(-1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0), m(300.0, 1.0), &raw mut out, NULL) };
+    let code = unsafe {
+        rm_combustion_arrhenius_rate_u(
+            m(-1.0, 0.0),
+            m(0.0, 0.0),
+            m(1.0, 0.0),
+            m(300.0, 1.0),
+            &raw mut out,
+            NULL,
+        )
+    };
     assert_eq!(code & 255, RM_COMBUSTION_INVALID_INPUT);
     assert_eq!(out, mark);
     // NULL output, NULL input arrays.
-    let code = unsafe { rm_combustion_arrhenius_rate_u(m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0), m(300.0, 1.0), core::ptr::null_mut(), NULL) };
+    let code = unsafe {
+        rm_combustion_arrhenius_rate_u(
+            m(1.0, 0.0),
+            m(0.0, 0.0),
+            m(1.0, 0.0),
+            m(300.0, 1.0),
+            core::ptr::null_mut(),
+            NULL,
+        )
+    };
     assert_eq!(code & 255, RM_COMBUSTION_NULL_POINTER);
     let mut v = [mark.value];
     let code = unsafe {
-        rm_combustion_reverse_rate_constant_propagate(core::ptr::null(), core::ptr::null(), core::ptr::null(),
-            v.as_mut_ptr(), v.as_mut_ptr(), core::ptr::null_mut(), core::ptr::null_mut(), NULL)
+        rm_combustion_reverse_rate_constant_propagate(
+            core::ptr::null(),
+            core::ptr::null(),
+            core::ptr::null(),
+            v.as_mut_ptr(),
+            v.as_mut_ptr(),
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+            NULL,
+        )
     };
     assert_eq!(code & 255, RM_COMBUSTION_NULL_POINTER);
     assert_eq!(v, [7.0]);
@@ -221,8 +292,16 @@ fn errors_name_the_reason_and_write_nothing() {
     let (x, sd, bad) = ([2.0, 1.0], [0.1, 0.1], [1.0, 0.5, 0.2, 1.0]);
     let (mut ov, mut os, mut on) = ([mark.value], [mark.value], [5_i32]);
     let code = unsafe {
-        rm_combustion_reverse_rate_constant_propagate(x.as_ptr(), sd.as_ptr(), bad.as_ptr(),
-            ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr(), core::ptr::null_mut(), NULL)
+        rm_combustion_reverse_rate_constant_propagate(
+            x.as_ptr(),
+            sd.as_ptr(),
+            bad.as_ptr(),
+            ov.as_mut_ptr(),
+            os.as_mut_ptr(),
+            on.as_mut_ptr(),
+            core::ptr::null_mut(),
+            NULL,
+        )
     };
     assert_eq!(code & 255, RM_COMBUSTION_BAD_CORRELATION);
     assert_eq!((ov, os, on), ([7.0], [7.0], [5]));
@@ -230,18 +309,23 @@ fn errors_name_the_reason_and_write_nothing() {
 
 #[test]
 fn near_limit_gives_status_zero_and_a_note() {
-    let mut out = RmCombustionShockU::<f64> { ..unsafe { core::mem::zeroed() } };
-    let code = unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(1.05, 0.1), &raw mut out, NULL) };
+    let mut out = RmCombustionShockU::<f64> {
+        ..unsafe { core::mem::zeroed() }
+    };
+    let code =
+        unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(1.05, 0.1), &raw mut out, NULL) };
     assert_eq!(code, 0);
     assert_eq!(out.p_ratio.note, RM_COMBUSTION_NOTE_NEAR_LIMIT + 256 * 2);
-    let plain: [f64; 5] = ricemath_combustion::rocket_gamma::normal_shock(1.4_f64, 1.05_f64).unwrap();
+    let plain: [f64; 5] =
+        ricemath_combustion::rocket_gamma::normal_shock(1.4_f64, 1.05_f64).unwrap();
     assert_eq!(out.p_ratio.value.to_bits(), plain[1].to_bits());
     let text = unsafe { std::ffi::CStr::from_ptr(rm_combustion_note_text(out.p_ratio.note)) };
     assert!(text.to_str().unwrap().starts_with("near_limit"));
     let none = unsafe { std::ffi::CStr::from_ptr(rm_combustion_note_text(0)) };
     assert!(none.to_str().unwrap().starts_with("nothing"));
     // An exact input far from the limit has no note.
-    let code = unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(2.0, 0.0), &raw mut out, NULL) };
+    let code =
+        unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(2.0, 0.0), &raw mut out, NULL) };
     assert_eq!((code, out.p_ratio.note, out.p_ratio.std_dev), (0, 0, 0.0));
 }
 
@@ -250,19 +334,30 @@ fn no_output_left_is_an_error_and_writes_nothing() {
     let mut out: RmCombustionDetonationU<f64> = unsafe { core::mem::zeroed() };
     out.mach.value = 5.0;
     let before = out;
-    let code = unsafe { rm_combustion_cj_detonation_u(m(1.4, 0.0), m(0.0, 0.1), &raw mut out, NULL) };
+    let code =
+        unsafe { rm_combustion_cj_detonation_u(m(1.4, 0.0), m(0.0, 0.1), &raw mut out, NULL) };
     assert_eq!(code & 255, RM_COMBUSTION_UNAVAILABLE);
     assert_eq!(out, before);
 }
 
 #[test]
 fn four_threads_agree() {
-    let want = c_u("arrhenius_rate", &[1.0e10, 0.5, 8000.0, 1000.0], &[1.0e8, 0.01, 50.0, 5.0], 0);
+    let want = c_u(
+        "arrhenius_rate",
+        &[1.0e10, 0.5, 8000.0, 1000.0],
+        &[1.0e8, 0.01, 50.0, 5.0],
+        0,
+    );
     std::thread::scope(|s| {
         for _ in 0..4 {
             s.spawn(|| {
                 for _ in 0..200 {
-                    let got = c_u("arrhenius_rate", &[1.0e10, 0.5, 8000.0, 1000.0], &[1.0e8, 0.01, 50.0, 5.0], 0);
+                    let got = c_u(
+                        "arrhenius_rate",
+                        &[1.0e10, 0.5, 8000.0, 1000.0],
+                        &[1.0e8, 0.01, 50.0, 5.0],
+                        0,
+                    );
                     assert_eq!(got, want);
                 }
             });
@@ -272,12 +367,28 @@ fn four_threads_agree() {
 
 #[test]
 fn f32_form_matches_f32_plain_bits() {
-    let mut out = RmMeasuredOut::<f32> { value: 0.0, std_dev: 0.0, note: 0 };
-    let a = RmMeasured::<f32> { value: 1.0e10, std_dev: 0.0 };
+    let mut out = RmMeasuredOut::<f32> {
+        value: 0.0,
+        std_dev: 0.0,
+        note: 0,
+    };
+    let a = RmMeasured::<f32> {
+        value: 1.0e10,
+        std_dev: 0.0,
+    };
     let (b, e, t) = (
-        RmMeasured::<f32> { value: 0.5, std_dev: 0.0 },
-        RmMeasured::<f32> { value: 8000.0, std_dev: 0.0 },
-        RmMeasured::<f32> { value: 1000.0, std_dev: 5.0 },
+        RmMeasured::<f32> {
+            value: 0.5,
+            std_dev: 0.0,
+        },
+        RmMeasured::<f32> {
+            value: 8000.0,
+            std_dev: 0.0,
+        },
+        RmMeasured::<f32> {
+            value: 1000.0,
+            std_dev: 5.0,
+        },
     );
     let code = unsafe { rm_combustion_arrhenius_rate_f32_u(a, b, e, t, &raw mut out, NULL) };
     assert_eq!(code, 0);
