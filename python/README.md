@@ -1405,7 +1405,7 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 
 - **In plain words:** Finds the make-up of a hot gas mixture at a given temperature and pressure, with the Newton method on the atom balance.
 
-- **Call:** `equilibrium_newton_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_newton_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1444,7 +1444,7 @@ Equilibrium(t=1000.0, n_total=1.9998848745741418, iterations=10)
 
 - **In plain words:** Finds the temperature and make-up of a gas mixture that has a given enthalpy at a given pressure, with the Newton method.
 
-- **Call:** `equilibrium_newton_hp(system: object, h_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_newton_hp(system: object, h_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1484,7 +1484,7 @@ Equilibrium(t=498.2983865709172, n_total=1.999429380118388, iterations=9)
 
 - **In plain words:** Finds the temperature and make-up of a gas mixture that has a given entropy at a given pressure, with the Newton method.
 
-- **Call:** `equilibrium_newton_sp(system: object, s_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_newton_sp(system: object, s_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1524,7 +1524,7 @@ Equilibrium(t=2203.0556903329752, n_total=1.999973962815865, iterations=11)
 
 - **In plain words:** Tells you how the equilibrium state changes when the temperature or the pressure changes a little.
 
-- **Call:** `equilibrium_derivatives(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_derivatives_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_derivatives(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_derivatives_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `EquilibriumDerivatives`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1563,7 +1563,7 @@ EquilibriumDerivatives(equilibrium=Equilibrium(t=1000.0, n_total=1.9998848745741
 
 - **In plain words:** Tells you the speed of sound in a gas that stays in equilibrium.
 
-- **Call:** `equilibrium_sound_speed(system: object, t: float, p_ratio: float, molar_mass: MutableSequence[float], options: object, n: MutableSequence[float], work: MutableSequence[float]) -> float`. The 32-bit form `equilibrium_sound_speed_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_sound_speed(system: object, t: float, p_ratio: float, molar_mass: MutableSequence[float], options: object, n: MutableSequence[float], work: MutableSequence[float]) -> float`. The 32-bit form `equilibrium_sound_speed_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1603,7 +1603,7 @@ Output:
 
 - **In plain words:** Finds the make-up of a mixture at a given temperature and pressure when some species are condensed (liquid or solid).
 
-- **Call:** `equilibrium_condensed_tp(system: object, gas_species: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_condensed_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_condensed_tp(system: object, gas_species: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_condensed_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1643,7 +1643,7 @@ Equilibrium(t=1000.0, n_total=1.9999999999999987, iterations=6)
 
 - **In plain words:** Finds the make-up of a mixture that has ions and electrons, at a given temperature and pressure.
 
-- **Call:** `equilibrium_ions_tp(system: object, charges: MutableSequence[float], electron: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_ions_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `equilibrium_ions_tp(system: object, charges: MutableSequence[float], electron: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_ions_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1687,7 +1687,7 @@ invalid_input: electron: must index an atomless species of charge -1
 
 - **In plain words:** Tells you the state of a gas behind a shock that has been reflected by a wall.
 
-- **Call:** `reflected_shock(gamma: float, mach: float) -> object`. The 32-bit form `reflected_shock_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `reflected_shock(gamma: float, mach: float) -> object`. The 32-bit form `reflected_shock_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Detonation`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1720,7 +1720,7 @@ Detonation(mach=1.7320508075688776, p_ratio=3.3333333333333344, rho_ratio=2.2500
 
 - **In plain words:** Tells you the performance of a rocket whose combustor has a finite area, with the injector, combustor and exit states.
 
-- **Call:** `rocket_finite_area(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `rocket_finite_area(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `FiniteAreaRocket`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1763,7 +1763,7 @@ FiniteAreaRocket(injector=CombustorState(t=3298.1643861520492, p_ratio=1.0, velo
 
 - **In plain words:** The same as `rocket_finite_area`, with your own iteration settings.
 
-- **Call:** `rocket_finite_area_with_options(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, options: object, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns the same kind of result.
+- **Call:** `rocket_finite_area_with_options(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, options: object, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `FiniteAreaRocket`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
