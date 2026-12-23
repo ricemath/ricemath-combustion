@@ -209,10 +209,66 @@ export!("Returns the core version string.", rm_combustion_wasm_version, (), u32,
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    fn record(species: usize, c: [f64; 7], formula: &[f64], b: &[f64]) -> Vec<f64> {
+        let mut v = vec![species as f64];
+        for _ in 0..species { v.extend([200.0, 1000.0, 6000.0]); v.extend(c); v.extend(c); }
+        v.push(formula.len() as f64); v.extend(formula); v.push(b.len() as f64); v.extend(b); v
+    }
+    fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
+    fn run_f64(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> { let mut out = Vec::new(); call::<f64>(function, args, &mut out)?; Ok(out) }
+    #[test]
+    fn given_new_functions_when_called_then_bits_equal_core() {
+        let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+        let opt = Options::<f64>::default(); let o = [opt.tol, f64::from(opt.max_iter)];
+        let eq = |v: core_api::Equilibrium<f64>| vec![v.t, v.n_total, f64::from(v.iterations)];
+        // 43 condensed, 49 sound speed: two gas species, one element.
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap(); 2];
+        let sys = System::new(&sp, &[1.0, 1.0], &[1.0]).unwrap();
+        let mut a = record(2, c, &[1.0, 1.0], &[1.0]); a.extend([2.0, 1200.0, 1.0]); a.extend(o); a.extend([2.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 2], vec![0.0; core_api::equilibrium_condensed::equilibrium_condensed_work_len(1, 2)]);
+        let mut args = a.clone(); args.extend(vec![0.0; w.len()]);
+        let mut expected = eq(core_api::equilibrium_condensed::equilibrium_condensed_tp(&sys, 2, 1200.0, 1.0, &opt, &mut n, &mut w).unwrap()); expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(43, &args).unwrap()), bits(&expected));
+        let mut a = record(2, c, &[1.0, 1.0], &[1.0]); a.extend([1500.0, 1.0, 2.0, 0.02, 0.02]); a.extend(o); a.extend([2.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 2], vec![0.0; core_api::equilibrium_derivatives::equilibrium_derivatives_work_len(1, 2)]);
+        a.extend(vec![0.0; w.len()]);
+        let mut expected = vec![core_api::equilibrium_derivatives::equilibrium_sound_speed(&sys, 1500.0, 1.0, &[0.02, 0.02], &opt, &mut n, &mut w).unwrap()]; expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(49, &a).unwrap()), bits(&expected));
+        // 45 ions: neutral, cation and electron.
+        let c2 = [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, c2, c2).unwrap(); 3];
+        let sys = System::new(&sp, &[1.0, 1.0, 0.0], &[1.0]).unwrap();
+        let mut a = record(3, c2, &[1.0, 1.0, 0.0], &[1.0]); a.extend([3.0, 0.0, 1.0, -1.0, 2.0, 1500.0, 1.0]); a.extend(o); a.extend([3.0, 0.0, 0.0, 0.0]);
+        let (mut n, mut w) = ([0.0; 3], vec![0.0; core_api::equilibrium_ions::equilibrium_ions_work_len(1, 3)]);
+        a.extend(vec![0.0; w.len()]);
+        let mut expected = eq(core_api::equilibrium_ions::equilibrium_ions_tp(&sys, &[0.0, 1.0, -1.0], 2, 1500.0, 1.0, &opt, &mut n, &mut w).unwrap()); expected.extend(n); expected.extend(w);
+        assert_eq!(bits(&run_f64(45, &a).unwrap()), bits(&expected));
+        // 51 and 52 finite-area rocket: one species.
+        let sp = [Nasa7::new(100.0, 1000.0, 6000.0, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap()];
+        let sys = System::new(&sp, &[1.0], &[1.0]).unwrap();
+        let input = core_api::rocket_finite_area::FiniteAreaInput { h_r: 10500.0, pinj_ratio: 10.0, pinj_pe: 10.0, ac_at: 2.0 };
+        let base = record(1, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[1.0], &[1.0]);
+        let (mut x, mut y, mut z, mut w) = ([0.0], [0.0], [0.0], vec![0.0; 8]);
+        let v = core_api::rocket_finite_area::rocket_finite_area(&sys, &[0.028], input, &mut x, &mut y, &mut z, &mut w).unwrap();
+        let mut expected = Vec::new(); finite(v, &mut expected); expected.extend([x[0], y[0], z[0]]); expected.extend(w.iter().copied());
+        let mut a = base.clone(); a.extend([1.0, 0.028, 10500.0, 10.0, 10.0, 2.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]); a.extend(vec![0.0; 8]);
+        assert_eq!(bits(&run_f64(51, &a).unwrap()), bits(&expected));
+        let (mut x, mut y, mut z, mut w) = ([0.0], [0.0], [0.0], vec![0.0; 8]);
+        let v = core_api::rocket_finite_area::rocket_finite_area_with_options(&sys, &[0.028], input, &opt, &mut x, &mut y, &mut z, &mut w).unwrap();
+        let mut expected = Vec::new(); finite(v, &mut expected); expected.extend([x[0], y[0], z[0]]); expected.extend(w.iter().copied());
+        let mut a = base; a.extend([1.0, 0.028, 10500.0, 10.0, 10.0, 2.0]); a.extend(o); a.extend([1.0, 0.0, 1.0, 0.0, 1.0, 0.0]); a.extend(vec![0.0; 8]);
+        assert_eq!(bits(&run_f64(52, &a).unwrap()), bits(&expected));
+    }
+    #[test]
+    fn given_invalid_input_when_new_function_called_then_core_error() {
+        assert!(matches!(run_f64(50, &[1.0, 2.0]), Err(Fault::Core(Error::InvalidInput { name: "gamma", .. }))));
+        assert!(matches!(run_f64(50, &[1.4]), Err(Fault::BadCall(_))));
+        assert!(matches!(run_f64(46, &[]), Err(Fault::BadCall(_))));
+    }
     #[test]
     fn given_bad_calls_when_run_then_empty_results() {
         assert_eq!(usize::try_from(rm_combustion_wasm_function_count()), Ok(FUNCTION_NAMES.len()));
-        for function in [0, 43, u32::MAX] {
+        for function in [0, 53, u32::MAX] {
             STATE.with(|s| s.borrow_mut().out.push(1.0));
             assert_eq!(run::<f64>(function), 100);
             STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
