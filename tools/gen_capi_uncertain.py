@@ -103,18 +103,19 @@ def build() -> str:
     out.append("const char *rm_combustion_note_text(int32_t note);")
     for name, ins, flag in ONE:
         for suffix in ("", "_f32"):
-            out.extend(declare(name, ins, "rm_measured_out", 1, suffix, flag=flag))
+            out.extend(declare(name, ins, ("rm_measured_out", 1), suffix, flag=flag))
     for name, ins, struct, fields in MANY:
         for suffix in ("", "_f32"):
-            out.extend(declare(name, ins, struct, len(fields), suffix, flag=False))
+            out.extend(declare(name, ins, (struct, len(fields)), suffix, flag=False))
     out.append(TAIL)
     return "\n".join(out) + "\n"
 
 
-def declare(  # noqa: PLR0913
-    name: str, ins: list[str], out_type: str, n_out: int, suffix: str, *, flag: bool
+def declare(
+    name: str, ins: list[str], outs: tuple[str, int], suffix: str, *, flag: bool
 ) -> list[str]:
     """Declare the _u and _propagate functions of one real type."""
+    out_type, n_out = outs
     real = "double" if not suffix else "float"
     meas = "rm_measured" + suffix
     out_type += suffix
