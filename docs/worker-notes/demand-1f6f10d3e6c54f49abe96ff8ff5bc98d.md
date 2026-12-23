@@ -12,3 +12,4 @@ Full gate passed Java jar replay and diagnostics, Ada tests/proofs, and C checks
 Gate passed Wasm replay and reached Python bindings after R checks; Python lint diagnostics were emitted but the gate continued to package tests. Waiting for authoritative exit status.
 Python ctypes suite passed (2355 tests); pyo3 lint/unit tests passed and its release build is running. No changes to task implementation.
 Python extension and built-wheel replay passed; Perl syntax, documentation and lint passed, and its test suite is running.
+Python wheel, Perl tests and standalone dist, and Fortran replay passed; MATLAB lint passed and Octave tests are running.
