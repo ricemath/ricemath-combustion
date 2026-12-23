@@ -1474,7 +1474,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumCondensedTp`
 
-- **In plain words:** Finds the gas and solid make-up of a mixture at a set temperature and pressure, when some species are solid or liquid.
+- **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
 - **Call:** `m.f64.equilibriumCondensedTp(system, gas_species, t, p_ratio, options, n, work)` returns `Equilibrium`. `m.f32.equilibriumCondensedTp` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1498,7 +1498,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumDerivatives`
 
-- **In plain words:** Tells you how the equilibrium make-up changes when the temperature or the pressure changes a little.
+- **In plain words:** Find heat capacity and sound gamma at equilibrium.
 
 - **Call:** `m.f64.equilibriumDerivatives(system, t, p_ratio, options, n, work)` returns `EquilibriumDerivatives`. `m.f32.equilibriumDerivatives` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1522,7 +1522,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumIonsTp`
 
-- **In plain words:** Finds the make-up of a gas with charged species at a set temperature and pressure.
+- **In plain words:** Finds charged gas amounts while keeping total charge zero.
 
 - **Call:** `m.f64.equilibriumIonsTp(system, charges, electron, t, p_ratio, options, n, work)` returns `Equilibrium`. `m.f32.equilibriumIonsTp` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1546,7 +1546,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumNewtonTp`
 
-- **In plain words:** Finds the gas make-up at a set temperature and pressure with the Newton method.
+- **In plain words:** Solve at fixed temperature and pressure.
 
 - **Call:** `m.f64.equilibriumNewtonTp(system, t, p_ratio, options, n, work)` returns `Equilibrium`. `m.f32.equilibriumNewtonTp` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1570,7 +1570,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumNewtonHp`
 
-- **In plain words:** Finds the gas make-up and temperature at a set enthalpy and pressure with the Newton method.
+- **In plain words:** Solve at fixed enthalpy and pressure.
 
 - **Call:** `m.f64.equilibriumNewtonHp(system, h_r, p_ratio, t_start, options, n, work)` returns `Equilibrium`. `m.f32.equilibriumNewtonHp` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1594,7 +1594,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumNewtonSp`
 
-- **In plain words:** Finds the gas make-up and temperature at a set entropy and pressure with the Newton method.
+- **In plain words:** Solve at fixed entropy and pressure.
 
 - **Call:** `m.f64.equilibriumNewtonSp(system, s_r, p_ratio, t_start, options, n, work)` returns `Equilibrium`. `m.f32.equilibriumNewtonSp` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1618,7 +1618,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `equilibriumSoundSpeed`
 
-- **In plain words:** Tells you the speed of sound in a gas that stays in equilibrium.
+- **In plain words:** Find sound speed at equilibrium.
 
 - **Call:** `m.f64.equilibriumSoundSpeed(system, t, p_ratio, molar_mass, options, n, work)` returns `SoundSpeed`. `m.f32.equilibriumSoundSpeed` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1642,7 +1642,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `reflectedShock`
 
-- **In plain words:** Tells you the state behind a shock that has bounced off a wall.
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
 - **Call:** `m.f64.reflectedShock(gamma, mach)` returns `ReflectedShock`. `m.f32.reflectedShock` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1666,7 +1666,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `rocketFiniteArea`
 
-- **In plain words:** Tells you the performance of a rocket with a combustor of finite area.
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
 - **Call:** `m.f64.rocketFiniteArea(system, molar_mass, input, n_injector, n_combustor, n_exit, work)` returns `FiniteAreaRocket`. `m.f32.rocketFiniteArea` has the same arguments and rounds floating inputs to single precision inside the module.
 
@@ -1690,7 +1690,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 ### `rocketFiniteAreaWithOptions`
 
-- **In plain words:** Does the same as `rocketFiniteArea` and lets you set the solver options.
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
 
 - **Call:** `m.f64.rocketFiniteAreaWithOptions(system, molar_mass, input, options, n_injector, n_combustor, n_exit, work)` returns `FiniteAreaRocket`. `m.f32.rocketFiniteAreaWithOptions` has the same arguments and rounds floating inputs to single precision inside the module.
 
