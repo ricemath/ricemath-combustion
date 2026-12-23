@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Go: uncertain forms (`...U` and `...Propagate`) of the in-scope functions, with the type `Measured`.
+
 - Correct R and MATLAB equilibrium workspace allocation and MATLAB sound-speed output; add C, Java, R and MATLAB reference/error coverage and checked native examples.
 
 - Go: native combined Newton equilibrium, condensed phases, ions, equilibrium derivatives and sound speed, with independent reference replay.
