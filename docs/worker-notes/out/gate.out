@@ -611,3 +611,530 @@ All checks passed!
    Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
    Compiling ricemath-combustion-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/capi)
    Compiling ricemath-combustion-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 58.30s
+     Running unittests src/lib.rs (target/debug/build/ricemath-combustion/fb1d958501432b56/out/ricemath_combustion-fb1d958501432b56)
+
+running 29 tests
+test equilibrium_hs::tests::endpoint_walk_halves_distance_in_both_directions ... ok
+test equilibrium_hs::tests::refined_root_and_sign_change_in_both_directions ... ok
+test equilibrium_hs::tests::refinement_stops_strictly_below_relative_limit ... ok
+test equilibrium_hs::tests::midpoint_zero_stops_after_one_evaluation ... ok
+test equilibrium_hs::tests::refinement_keeps_same_sign_point_before_root ... ok
+test equilibrium_tp::tests::full_step_and_total_limit_boundaries ... ok
+test equilibrium_tp::tests::trace_growth_is_limited_but_decline_is_full ... ok
+test equilibrium_tp::tests::trace_at_threshold_uses_weighted_convergence_size ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test linalg::tests::pivoting_and_errors ... ok
+test mixture::tests::mixing_term_and_inverse ... ok
+test nasa7::tests::g_is_h_minus_s ... ok
+test nasa7::tests::interval_choice_and_checks ... ok
+test nasa7::tests::new_checks_in_order ... ok
+test options::tests::defaults_and_checks ... ok
+test outcome::tests::constructors ... ok
+test rocket_frozen::tests::quadratic_maximum_and_error ... ok
+test rocket_frozen::tests::search_contracts_for_increasing_and_decreasing_flux ... ok
+test solver::tests::bracket_width_uses_larger_endpoint_magnitude ... ok
+test solver::tests::finds_roots_and_reports_no_bracket ... ok
+test solver::tests::nonfinite_endpoint_is_rejected_before_iteration ... ok
+test solver::tests::secant_root_is_used_in_either_bracket_order ... ok
+test system::tests::checks_in_order ... ok
+test tests::version_is_set ... ok
+test thermo::tests::equal_bounds_keep_the_first_species_bound ... ok
+test thermo::tests::intersection_selects_inner_bounds_and_rejects_touching_ranges ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-combustion/2cf20f6e0b169fc2/out/batch-2cf20f6e0b169fc2)
+
+running 4 tests
+test kernel_name ... ok
+test length_errors_write_nothing ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/cjdetonation.rs (target/debug/build/ricemath-combustion/8d720ce0a85f8c17/out/cjdetonation-8d720ce0a85f8c17)
+
+running 4 tests
+test input_checks_in_order ... ok
+test zero_heat_and_monotone_in_heat ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-combustion/a4328f0e843c988b/out/doc_examples-a4328f0e843c988b)
+
+running 11 tests
+test dump_example_outputs ... ignored, prints the results that the README shows
+test adiabatic_flame_temperature_block_1 ... ok
+test gas_phase_chemical_equilibrium_block_1 ... ok
+test mixture_properties_and_temperature_block_1 ... ok
+test metadata_search_fields_meet_limits ... ok
+test nasa_species_polynomials_block_1 ... ok
+test ideal_rocket_performance_block_1 ... ok
+test reaction_enthalpy_and_stoichiometry_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test guide_pages_have_sections_and_matching_examples ... ok
+test readme_examples_run ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/docs_functions.rs (target/debug/build/ricemath-combustion/dbea87c7640b62e7/out/docs_functions-dbea87c7640b62e7)
+
+running 8 tests
+test function_group_map ... ok
+test function_documentation_execution_guardrails ... ok
+test explain_every_function_result_and_method ... ok
+test readable_and_supported_illustrations ... ok
+test page_wide_terminology_coverage ... ok
+test safe_accessible_svg_files ... ok
+test preserve_function_facts_and_synchronized_wording ... ok
+test related_function_navigation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/equilibrium_condensed.rs (target/debug/build/ricemath-combustion/811d1dc8d015ae24/out/equilibrium_condensed-811d1dc8d015ae24)
+
+running 3 tests
+test invalid_inputs_are_named ... ok
+test favorable_phase_can_replace_an_earlier_phase ... ok
+test independent_references_and_gibbs_decrease ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/equilibrium_derivatives.rs (target/debug/build/ricemath-combustion/8472da6232749bc6/out/equilibrium_derivatives-8472da6232749bc6)
+
+running 3 tests
+test invalid_inputs_are_named ... ok
+test nonreacting_mixture_equals_frozen ... ok
+test replay_reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/equilibrium_hs.rs (target/debug/build/ricemath-combustion/81b87d3b6e65072f/out/equilibrium_hs-81b87d3b6e65072f)
+
+running 5 tests
+test route_p ... ok
+test cold_frozen_products_hp_f32 ... ok
+test replay_f64 ... ok
+test xyz_air_sp_f32 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.06s
+
+     Running tests/equilibrium_identities.rs (target/debug/build/ricemath-combustion/e860f9dad48e5994/out/equilibrium_identities-e860f9dad48e5994)
+
+running 2 tests
+test flame_temperature_matches_equilibrium_at_reactant_enthalpy ... ok
+test equilibrium_rows_satisfy_mass_action_and_gibbs_minimum ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/equilibrium_ions.rs (target/debug/build/ricemath-combustion/f68da8aedd768496/out/equilibrium_ions-f68da8aedd768496)
+
+running 3 tests
+test invalid_inputs_are_named ... ok
+test invalid_solver_inputs_are_named ... ok
+test independent_references_and_charge_balance ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/equilibrium_newton.rs (target/debug/build/ricemath-combustion/4ff0ab0baf5d2b66/out/equilibrium_newton-4ff0ab0baf5d2b66)
+
+running 3 tests
+test invalid_inputs_are_named ... ok
+test present_solvers_keep_their_results_and_agree ... ok
+test replay_reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/equilibrium_tp.rs (target/debug/build/ricemath-combustion/6d7f8a983ac3770b/out/equilibrium_tp-6d7f8a983ac3770b)
+
+running 4 tests
+test finishing_iteration_counts_toward_limit ... ok
+test balance_starts_and_species_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/falloff.rs (target/debug/build/ricemath-combustion/69be96f99e9db5d9/out/falloff-69be96f99e9db5d9)
+
+running 3 tests
+test identities_and_limits ... ok
+test non_physical_inputs ... ok
+test reference_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/flame.rs (target/debug/build/ricemath-combustion/1055b1d37a33abd1/out/flame-1055b1d37a33abd1)
+
+running 5 tests
+test internal_energy_operation_order ... ok
+test validation_order_and_search_boundaries ... ok
+test energy_conservation_and_hotter_flames ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/flameloss.rs (target/debug/build/ricemath-combustion/034276f3f3f9c0f7/out/flameloss-034276f3f3f9c0f7)
+
+running 3 tests
+test validation_and_boundaries ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-combustion/03a0db797f3716b5/out/fn_docs-03a0db797f3716b5)
+
+running 3 tests
+test missing_sections_fail_with_location_and_fenced_headings_do_not_count ... ok
+test crate_and_gate_keep_documentation_checks ... ok
+test result_returns_and_documented_methods_require_the_correct_sections ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/kinetics.rs (target/debug/build/ricemath-combustion/93fd5f7142115953/out/kinetics-93fd5f7142115953)
+
+running 2 tests
+test route_p_identities ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/linalg.rs (target/debug/build/ricemath-combustion/887554b69a6a54c2/out/linalg-887554b69a6a54c2)
+
+running 3 tests
+test residual_and_row_order ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-combustion/05f943fd10384576/out/lint_standard-05f943fd10384576)
+
+running 5 tests
+test exception_markers_cover_bindings_and_skip_build_directories ... ok
+test lint_names_with_digits_count_toward_the_baseline ... ok
+test conditional_expectations_require_reasons_and_count_each_lint ... ok
+test ruff_process_failure_cannot_pass_as_an_empty_baseline ... ok
+test fixed_configuration_and_required_mutation_checks_pass ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running tests/mixture.rs (target/debug/build/ricemath-combustion/a87f8d7cc32f768b/out/mixture-a87f8d7cc32f768b)
+
+running 4 tests
+test pressure_and_zero_moles ... ok
+test scaling_and_round_trips ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/mutants_12_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/907179053a41102a/out/mutants_12_equilibrium_hs_equilibrium_tp-907179053a41102a)
+
+running 3 tests
+test f32_conversion_at_the_smallest_normal_exponent_is_exact ... ok
+test f32_conversion_keeps_nan_and_infinity_encodings ... ok
+test f32_conversion_ties_go_to_even ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_14_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/e088e42bc0fdb2da/out/mutants_14_equilibrium_hs_equilibrium_tp-e088e42bc0fdb2da)
+
+running 3 tests
+test f32_conversion_at_the_subnormal_boundary_is_exact ... ok
+test f32_conversion_keeps_nan_payload_and_sign ... ok
+test f32_conversion_matches_the_native_cast_across_the_exponent_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_1_equilibrium_hs.rs (target/debug/build/ricemath-combustion/4d4745dc2f35c77a/out/mutants_1_equilibrium_hs-4d4745dc2f35c77a)
+
+running 3 tests
+test workspace_validation_precedes_species_evaluation ... ok
+test relaxed_retry_keeps_caller_tolerance ... ok
+test exact_enthalpy_with_extra_workspace_and_tolerance_floor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_equilibrium_tp_thermo.rs (target/debug/build/ricemath-combustion/b5029eb57c8b2b9b/out/mutants_2_equilibrium_tp_thermo-b5029eb57c8b2b9b)
+
+running 3 tests
+test mach_search_requires_a_strict_bracket_at_its_limit ... ok
+test nan_flags_reject_finite_values_and_infinities ... ok
+test unity_chamber_exit_pressure_has_the_input_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_reaction_equilibrium_hs.rs (target/debug/build/ricemath-combustion/5f0a210a80b659f5/out/mutants_3_reaction_equilibrium_hs-5f0a210a80b659f5)
+
+running 2 tests
+test reverse_rate_constant_guards_kf ... ok
+test rate_of_progress_guards_kf_and_kr ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_rocket_gamma_rocket_shifting.rs (target/debug/build/ricemath-combustion/d4eb16619b23dbce/out/mutants_4_rocket_gamma_rocket_shifting-d4eb16619b23dbce)
+
+running 1 test
+test longer_work_slice_is_accepted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.09s
+
+     Running tests/mutants_5_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/16e984ab0d6d26d5/out/mutants_5_equilibrium_hs_equilibrium_tp-16e984ab0d6d26d5)
+
+running 4 tests
+test damped_total_correction_requires_another_iteration ... ok
+test narrowing_preserves_boundary_bits ... ok
+test narrowing_payloads_and_overflow_have_exact_encodings ... ok
+test zero_stoichiometry_leaves_both_rates_unchanged ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_rocket_frozen_rocket_gamma.rs (target/debug/build/ricemath-combustion/e76802d53727ab59/out/mutants_6_rocket_frozen_rocket_gamma-e76802d53727ab59)
+
+running 2 tests
+test mach_from_area_ratio_unit_ratio_is_sonic ... ok
+test mach_from_area_ratio_inverts_on_both_branches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/6115ecee9430153d/out/mutants_7_equilibrium_hs_equilibrium_tp-6115ecee9430153d)
+
+running 2 tests
+test conversion_keeps_the_sign_of_nan_and_infinity ... ok
+test conversion_matches_the_exact_rounding_at_the_subnormal_and_normal_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_equilibrium_hs_equilibrium_tp.rs (target/debug/build/ricemath-combustion/68a11a222bedb3a3/out/mutants_8_equilibrium_hs_equilibrium_tp-68a11a222bedb3a3)
+
+running 2 tests
+test only_zero_coefficients_give_kf_minus_kr ... ok
+test zero_coefficient_species_does_not_change_the_rate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_float.rs (target/debug/build/ricemath-combustion/41969e007dcd1cec/out/mutants_9_float-41969e007dcd1cec)
+
+running 3 tests
+test exponent_at_the_normal_boundary_rounds_to_nearest_even ... ok
+test full_payload_nan_and_infinities_keep_their_bits ... ok
+test negative_values_at_the_overflow_edge_keep_the_sign ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nasa7.rs (target/debug/build/ricemath-combustion/90ac5d7c5b0ff649/out/nasa7-90ac5d7c5b0ff649)
+
+running 4 tests
+test derivatives_and_continuity ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/nasa9.rs (target/debug/build/ricemath-combustion/e1f6dca653d903a7/out/nasa9-e1f6dca653d903a7)
+
+running 6 tests
+test constructor_validation ... ok
+test constant_cp_and_interval_choice ... ok
+test continuity_and_gibbs_identity ... ok
+test derivatives ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/normalshock.rs (target/debug/build/ricemath-combustion/5d42e0297835c1e6/out/normalshock-5d42e0297835c1e6)
+
+running 2 tests
+test replay_and_properties_f32 ... ok
+test replay_and_properties_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/overview_page.rs (target/debug/build/ricemath-combustion/cb00314f104cf4b4/out/overview_page-cb00314f104cf4b4)
+
+running 6 tests
+test overview_opens_plainly_and_has_headings ... ok
+test worked_example_matches_the_library ... ok
+test users_and_topics_are_listed ... ok
+test wikipedia_links_are_english_articles ... ok
+test terms_have_first_use_help_and_glossary_links ... ok
+test task_links_point_to_real_sections ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-combustion/b73777fa730274a5/out/plain_api_unchanged-b73777fa730274a5)
+
+running 2 tests
+test a_changed_item_is_found ... ok
+test plain_calls_are_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/plain_api_write.rs (target/debug/build/ricemath-combustion/e8efedf2090fe5f0/out/plain_api_write-e8efedf2090fe5f0)
+
+running 1 test
+test write_plain_api_data ... ignored, writes tests/data/plain_api.txt; run it by hand
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reaction.rs (target/debug/build/ricemath-combustion/0e9854d4eb8a6323/out/reaction-0e9854d4eb8a6323)
+
+running 5 tests
+test validation_order_and_empty_species ... ok
+test reverse_reaction_and_van_t_hoff ... ok
+test stoichiometric_equivalence_and_element_balance ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-combustion/d4394544b81ab7d1/out/readme_for_users-d4394544b81ab7d1)
+
+running 7 tests
+test first_line_is_the_crate_name ... ok
+test introduction_describes_the_crate ... ok
+test languages_line_comes_before_install ... ok
+test has_release_notes_and_footer ... ok
+test no_repository_work_text ... ok
+test headings_are_in_order ... ok
+test each_function_has_a_full_section ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reflected_shock.rs (target/debug/build/ricemath-combustion/f7f6bb1e1e02984f/out/reflected_shock-f7f6bb1e1e02984f)
+
+running 4 tests
+test conservation_and_limits_f32 ... ok
+test conservation_and_limits_f64 ... ok
+test independent_references_f32 ... ok
+test independent_references_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release.rs (target/debug/build/ricemath-combustion/05d126060a97d173/out/release-05d126060a97d173)
+
+running 1 test
+test release_version_is_011_and_readme_lists_root_functions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-combustion/07d33a2acb691767/out/replay_guard-07d33a2acb691767)
+
+running 7 tests
+test a_missing_output_fails - should panic ... ok
+test a_value_off_by_its_bound_fails - should panic ... ok
+test a_wrong_error_fails - should panic ... ok
+test a_wrong_mole_number_fails - should panic ... ok
+test a_value_for_an_error_row_fails - should panic ... ok
+test exact_data_passes_every_function_f32 ... ok
+test exact_data_passes_every_function_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+
+     Running tests/rocket_finite_area.rs (target/debug/build/ricemath-combustion/1af8946144da7c75/out/rocket_finite_area-1af8946144da7c75)
+
+running 7 tests
+test invalid_arguments_and_options ... ok
+test balances_and_infinite_limit_f32 ... ok
+test finite_limits_errors_and_validation_order ... ok
+test balances_and_infinite_limit_f64 ... ok
+test dissociation_conserves_elements_and_mass ... ok
+test independent_balances_f32 ... ok
+test independent_balances_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.93s
+
+     Running tests/rocket_frozen.rs (target/debug/build/ricemath-combustion/ed1ce9ab0c968545/out/rocket_frozen-ed1ce9ab0c968545)
+
+running 4 tests
+test validation_order_and_domains ... ok
+test sonic_throat_and_expansion ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/rocket_gamma.rs (target/debug/build/ricemath-combustion/523952846b396ba8/out/rocket_gamma-523952846b396ba8)
+
+running 5 tests
+test invalid_domains_and_argument_order ... ok
+test area_round_trips_and_sonic_limit ... ok
+test matched_pressure_and_near_unity_gamma ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/rocket_shifting.rs (target/debug/build/ricemath-combustion/615a9281a20f68de/out/rocket_shifting-615a9281a20f68de)
+
+running 5 tests
+test validation_order_and_domains ... ok
+test throat_constraint_and_unsolvable_chamber ... ok
+test chamber_and_isentropic_exit ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+
+     Running tests/rxthermo.rs (target/debug/build/ricemath-combustion/9e1c9eb6a115107d/out/rxthermo-9e1c9eb6a115107d)
+
+running 3 tests
+test validation_order ... ok
+test thermodynamic_identities ... ok
+test replay_both_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-combustion/3d92fe03860a12db/out/sverif-3d92fe03860a12db)
+
+running 9 tests
+test area_ratio_is_one_at_mach_one ... ok
+test check_order_reports_first_invalid_argument ... ok
+test cj_zero_heat_is_exactly_one ... ok
+test nonfinite_and_out_of_range_first_argument_is_named ... ok
+test normal_shock_sonic_is_exactly_one ... ok
+test rocket_gamma_rejects_bad_inputs ... ok
+test fresh_points_header_names_generator ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-combustion/a5dda3f205f83b62/out/uncertain-a5dda3f205f83b62)
+
+running 8 tests
+test bad_std_dev_and_bad_correlation_are_errors ... ok
+test near_limit_names_the_input ... ok
+test the_corner_at_m_zero_keeps_the_slope_of_the_lindemann_formula ... ok
+test no_slope_points_are_unavailable_and_name_the_input ... ok
+test value_bits_hold_for_the_other_functions ... ok
+test value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero ... ok
+test derivatives_agree_with_the_mpmath_reference ... ok
+test std_dev_agrees_with_a_fixed_seed_monte_carlo_run ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/uncertainty_scope.rs (target/debug/build/ricemath-combustion/2012648859485eaf/out/uncertainty_scope-2012648859485eaf)
+
+running 2 tests
+test each_function_in_scope_has_a_seam_row_or_a_no_seam_note ... ok
+test each_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-combustion/69ef42d286e6d8d8/out/validation_report-69ef42d286e6d8d8)
+
+running 2 tests
