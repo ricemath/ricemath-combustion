@@ -42,52 +42,8 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 	}
 	pinf := in.PinjRatio
 	for range options.MaxIter {
-		inf, err := EquilibriumHp(system, in.HR, pinf, options, nExit, work)
+		flow, throat, combustor, predicted, err := finitePass(system, in, options, pinf, mass, nCombustor, nExit, work)
 		if err != nil {
-			return zero, err
-		}
-		h0, err := MixtureHR(system.thermo, nExit, inf.T)
-		if err != nil {
-			return zero, err
-		}
-		entropy, err := MixtureSR(system.thermo, nExit, inf.T, pinf)
-		if err != nil {
-			return zero, err
-		}
-		flow := finiteFlow[T]{system, options, pinf, mass, inf.T, h0, entropy}
-		pt, err := maxFlux(func(q T) (T, error) {
-			s, e := flow.state(q, nExit, work)
-			return finiteFlux(s), e
-		})
-		if err != nil {
-			return zero, err
-		}
-		throat, err := flow.state(pt, nExit, work)
-		if err != nil {
-			return zero, err
-		}
-		target := finiteFlux(throat) / in.AcAt
-		if err = derivedPositive(target); err != nil {
-			return zero, err
-		}
-		qc := pt
-		if in.AcAt != 1 {
-			qc, err = root(func(q T) (T, error) {
-				s, e := flow.state(q, nExit, work)
-				return finiteFlux(s) - target, e
-			}, pt, 1)
-			if err != nil {
-				return zero, err
-			}
-		}
-		copy(nCombustor, nExit)
-		combustor, err := flow.state(qc, nCombustor, work)
-		if err != nil {
-			return zero, err
-		}
-		combustor.Velocity = T(T(target*combustor.NTotal)*combustor.T) / combustor.PRatio
-		predicted := combustor.PRatio + T(pinf*combustor.Velocity)/T(in.AcAt*flow.characteristic(throat))
-		if err = derivedPositive(predicted); err != nil {
 			return zero, err
 		}
 		diff := predicted/in.PinjRatio - 1
@@ -111,6 +67,61 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 }
 
 // finiteExit finds the exit state and checks it is below the throat and that the masses match.
+// finitePass solves one pass of the pinf iteration: the throat, the combustor end and the predicted injector pressure ratio.
+func finitePass[T Float](system System[T], in FiniteAreaInput[T], options Options[T], pinf, mass T, nCombustor, nExit, work []T) (finiteFlow[T], CombustorState[T], CombustorState[T], T, error) {
+	var zero3 finiteFlow[T]
+	var none CombustorState[T]
+	inf, err := EquilibriumHp(system, in.HR, pinf, options, nExit, work)
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	h0, err := MixtureHR(system.thermo, nExit, inf.T)
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	entropy, err := MixtureSR(system.thermo, nExit, inf.T, pinf)
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	flow := finiteFlow[T]{system, options, pinf, mass, inf.T, h0, entropy}
+	pt, err := maxFlux(func(q T) (T, error) {
+		s, e := flow.state(q, nExit, work)
+		return finiteFlux(s), e
+	})
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	throat, err := flow.state(pt, nExit, work)
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	target := finiteFlux(throat) / in.AcAt
+	if err = derivedPositive(target); err != nil {
+		return zero3, none, none, 0, err
+	}
+	qc := pt
+	if in.AcAt != 1 {
+		qc, err = root(func(q T) (T, error) {
+			s, e := flow.state(q, nExit, work)
+			return finiteFlux(s) - target, e
+		}, pt, 1)
+		if err != nil {
+			return zero3, none, none, 0, err
+		}
+	}
+	copy(nCombustor, nExit)
+	combustor, err := flow.state(qc, nCombustor, work)
+	if err != nil {
+		return zero3, none, none, 0, err
+	}
+	combustor.Velocity = T(T(target*combustor.NTotal)*combustor.T) / combustor.PRatio
+	predicted := combustor.PRatio + T(pinf*combustor.Velocity)/T(in.AcAt*flow.characteristic(throat))
+	if err = derivedPositive(predicted); err != nil {
+		return zero3, none, none, 0, err
+	}
+	return flow, throat, combustor, predicted, nil
+}
+
 func finiteExit[T Float](flow finiteFlow[T], in FiniteAreaInput[T], throat CombustorState[T], pinf T, nCombustor, nExit, molarMass []T, mass T, work []T) (CombustorState[T], error) {
 	exit, err := flow.state(T(1/in.PinjPe*in.PinjRatio)/pinf, nExit, work)
 	if err != nil {
