@@ -99,7 +99,6 @@ Each function takes `float32` or `float64` through the type set `Float`. The pac
 | `EquilibriumNewtonWorkLen(2, 6)`, `EquilibriumDerivativesWorkLen(2, 6)`, `EquilibriumCondensedWorkLen(2, 6)`, `EquilibriumIonsWorkLen(2, 6)` | Element and species counts; nonnegative and small enough for integer arithmetic. | `32`, `36`, `134`, `134` float values; no error |
 
 Use `opt := DefaultOptions[float64]()` first. Set `Tol` and `MaxIter` only when needed. All species must accept the temperature. Invalid values, list sizes or options return `InvalidInputError`; temperatures outside species data return `OutOfRangeError`. Disjoint ranges return `NoSolutionError`; dependent constraints return `SingularError`; an unfinished iteration returns `NoConvergenceError`. Ions require integer charges and an atomless electron of charge -1. Derivatives cover gas only. The examples use the synthetic systems and masses in [the gas tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_native_test.go) and [the phase tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_phases_test.go), with inputs read from the independent reference tables. The Go tests check these printed results against those tables. No real substance data is bundled.
-
 ## Errors
 
 Each Rust `Error` variant has a sentinel and an error type. Test the sentinel with `errors.Is`. Read the details with `errors.As`.

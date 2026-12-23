@@ -1880,7 +1880,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combusti
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
-
 ### Additional equilibrium functions
 `EquilibriumNewtonWorkLen`, `EquilibriumNewtonTp`, `EquilibriumNewtonHp`, `EquilibriumNewtonSp`, `EquilibriumDerivativesWorkLen`, `EquilibriumDerivatives`, `EquilibriumSoundSpeed`, `EquilibriumCondensedWorkLen`, `EquilibriumCondensedTp`, `EquilibriumIonsWorkLen`, `EquilibriumIonsTp`. The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
 
@@ -1896,7 +1895,6 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 | `EquilibriumNewtonWorkLen(2, 6)`, `EquilibriumDerivativesWorkLen(2, 6)`, `EquilibriumCondensedWorkLen(2, 6)`, `EquilibriumIonsWorkLen(2, 6)` | Element and species counts; nonnegative and small enough for integer arithmetic. | `32`, `36`, `134`, `134` float values; no error |
 
 Use `opt := DefaultOptions[float64]()` first. Set `Tol` and `MaxIter` only when needed. All species must accept the temperature. Invalid values, list sizes or options return `InvalidInputError`; temperatures outside species data return `OutOfRangeError`. Disjoint ranges return `NoSolutionError`; dependent constraints return `SingularError`; an unfinished iteration returns `NoConvergenceError`. Ions require integer charges and an atomless electron of charge -1. Derivatives cover gas only. The examples use the synthetic systems and masses in [the gas tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_native_test.go) and [the phase tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_phases_test.go), with inputs read from the independent reference tables. The Go tests check these printed results against those tables. No real substance data is bundled.
-
 ## Technical notes
 
 - The package is a port of the Rust crate of the same repository. It is in `go/`. The layers are: errors (`errors.go`), species data (`nasa7.go`, `nasa9.go`, `thermo.go`), the linear solver (`linalg.go`), mixture, reaction, flame and equilibrium code, and the rocket code.
