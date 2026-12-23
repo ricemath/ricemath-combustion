@@ -807,3 +807,31 @@ After the plain call, adjust `options` to change tolerance or iteration limit.
 Invalid inputs, temperatures outside species ranges, singular constraints and
 nonconvergence raise `CombustionException`. Callback exceptions return to Java
 after the C call. Workspace is automatic and does not cross the Java API.
+
+## Numbers with an uncertainty
+
+Plain calls do not change: same signatures, same result types, same result bits. This section is
+only for callers who want a standard deviation with each number.
+
+A plain call and an uncertain call, side by side:
+
+```java
+double k = Combustion.arrheniusRate(1.0e10, 0.5, 8000.0, 1000.0);
+
+Uncertain u = Combustion.arrheniusRate(
+        new Measured(1.0e10, 1.0e9), Measured.exact(0.5), new Measured(8000.0, 50.0), new Measured(1000.0, 5.0));
+double value = u.value();      // the same bits as k
+double stdDev = u.stdDev();    // same unit as the value
+double[] gradient = u.gradient(); // partial derivatives, in the order of the arguments
+```
+
+Each input is one `Measured(value, stdDev)`, in the order of the plain function; `Measured.exact(x)` is
+an exact input (std_dev 0). The method `arrheniusRatePropagate(double[] value, double[] stdDev, double[][] corr)`
+(one `...Propagate` method for each function) takes arrays and a correlation matrix (null is the identity).
+A function with several outputs (`cjDetonation`, `reflectedShock`, `normalShock`) returns a record of
+`Uncertain` values; `Uncertain.warnings()` is empty or lists each near_limit warning, which names the input
+that is within 2 standard deviations of its limit (it is not a failure; `toString` shows it and the library writes one
+`System.Logger` WARNING). An output that is unavailable has `isAvailable()` false; reading it throws
+`CombustionException` (kind `UNAVAILABLE`) with the reason. A std_dev that is negative, infinite or NaN throws
+kind `BAD_STD_DEV`; a wrong correlation matrix throws `BAD_CORRELATION`. The overloads take `double` numbers
+only; the `float` plain methods are unchanged.

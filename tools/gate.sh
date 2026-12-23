@@ -635,7 +635,7 @@ jar --create --file "$JAVA_OUT/ricemath-combustion.jar" -C "$JAVA_OUT/classes" c
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/ricemath-combustion.jar" -d "$JAVA_OUT/tests" java/src/test/java/*.java
 (
   unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
-  for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest; do
+  for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest UncertainTest; do
     java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" "$jt"
   done
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" ErrorThreadTest missing-platform
