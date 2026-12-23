@@ -80,8 +80,8 @@ def test_reflected_shock_matches_reference() -> None:
     for row in rows("reflected_shock.tsv"):
         got = api.reflected_shock(float(row[1]), float(row[2]))
         values = [got.mach, got.p_ratio, got.rho_ratio, got.t_ratio]
-        for value, want in zip(values, numbers(row[3]), strict=True):
-            assert abs(value - want) <= 32 * EPS * float(row[4]) * max(1.0, abs(want))
+        for value, want, scale in zip(values, numbers(row[3]), numbers(row[4]), strict=True):
+            assert abs(value - want) <= 32 * EPS * scale
         count += 1
     assert count >= 40
 
