@@ -48,16 +48,16 @@ Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidi
 - **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** the heat that you add to warm a gas by one degree.
 - **[Gas constant](https://en.wikipedia.org/wiki/Gas_constant) (R):** a fixed number that links the energy, the temperature and the amount of a gas. Many results in this library are divided by it, so they have no heat units.
 - **[Equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium):** the final state of a mixture when its reactions have stopped changing it.
-- **<abbr title="a flow in which the mixture keeps the same make-up while it cools">Frozen flow</abbr>:** a flow in which the mixture keeps the same make-up while it cools.
-- **<abbr title="a flow in which the mixture changes its make-up all the time to stay in equilibrium">Shifting flow</abbr>:** a flow in which the mixture changes its make-up all the time to stay in equilibrium.
+- **<abbr title="a flow in which the mixture keeps the same make-up while it cools">Frozen flow</abbr>:** a flow in which the mixture keeps the same make-up while it cools. Compare [chemical equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium).
+- **<abbr title="a flow in which the mixture changes its make-up all the time to stay in equilibrium">Shifting flow</abbr>:** a flow in which the mixture changes its make-up all the time to stay in equilibrium. See [chemical equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium).
 - **[Equivalence ratio](https://en.wikipedia.org/wiki/Equivalence_ratio):** a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1).
 - **[Mach number](https://en.wikipedia.org/wiki/Mach_number):** the speed of a flow divided by the speed of sound in that gas.
 - **[Nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle):** a shaped tube that speeds up a hot gas.
-- **<abbr title="the narrowest part of a nozzle">Throat</abbr>:** the narrowest part of a nozzle.
+- **<abbr title="the narrowest part of a nozzle">Throat</abbr>:** the narrowest part of a nozzle. See the [rocket nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle).
 - **[Gamma](https://en.wikipedia.org/wiki/Heat_capacity_ratio):** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
 - **<abbr title="a short formula with fixed numbers that gives the heat properties of a species at a given temperature">NASA polynomial</abbr>:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
-- **<abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">Detonation</abbr>:** a flame that moves faster than sound and pushes a shock wave in front of it.
-- **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit.
+- **<abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">Detonation</abbr>:** a flame that moves faster than sound and pushes a shock wave in front of it. Read about [detonation](https://en.wikipedia.org/wiki/Detonation).
+- **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit. See [pressure](https://en.wikipedia.org/wiki/Pressure).
 
 - **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** the energy measure minimized when a reacting mixture settles at fixed temperature and pressure.
 - **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** repeated small corrections from linear equations that bring a trial answer closer to satisfying the original equations. Gordon–McBride is the gas-equilibrium iteration used here.
@@ -65,7 +65,7 @@ Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidi
 - **[Golden-section search](https://en.wikipedia.org/wiki/Golden-section_search):** a search that repeatedly shortens an interval to locate a peak or a minimum.
 - **[Mass action](https://en.wikipedia.org/wiki/Law_of_mass_action):** a rule that multiplies reaction coefficients for speed by powers of reactant or product concentrations.
 - **[Concentration](https://en.wikipedia.org/wiki/Amount_concentration):** the amount of a species per volume. Rate coefficients must use matching concentration units.
-- **[Derivative](https://en.wikipedia.org/wiki/Derivative):** how fast one quantity changes when another changes by a small amount. Implicit differentiation finds that change from equations rather than an explicit formula.
+- **[Derivative](https://en.wikipedia.org/wiki/Derivative):** how fast one quantity changes when another changes by a small amount. [Implicit differentiation](https://en.wikipedia.org/wiki/Implicit_function#Implicit_differentiation) finds that change from equations rather than an explicit formula.
 - **[Condensed phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a solid or liquid treated here as a pure substance with negligible volume; its activity, or effective concentration in equilibrium equations, is one.
 - **[Ion](https://en.wikipedia.org/wiki/Ion):** a particle with electric charge. A cation is positive; an electron has negative elementary charge and no atoms.
 - **[Stagnation](https://en.wikipedia.org/wiki/Stagnation_pressure):** the state obtained by ideally slowing a flow to rest. A fictitious stagnation state is an equivalent reference used to calculate the finite-area nozzle flow.
@@ -78,9 +78,9 @@ Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidi
 - **[Specific impulse](https://en.wikipedia.org/wiki/Specific_impulse):** thrust per propellant weight flow when expressed in seconds, or per mass flow when expressed as a velocity. This library reports vacuum specific impulse as a velocity in m/s.
 - **[Activation energy](https://en.wikipedia.org/wiki/Activation_energy):** the energy barrier represented by the temperature-dependent exponential in a reaction-rate model.
 - **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a supplied number multiplying a term. Reaction coefficients, often written `nu`, are negative for reactants and positive for products; species polynomial coefficients describe temperature dependence.
-- **[Polynomial](https://en.wikipedia.org/wiki/Polynomial):** a sum of powers of temperature times coefficients. Horner's method evaluates it by nested multiplication, and extrapolation means using it outside its supplied data range.
+- **[Polynomial](https://en.wikipedia.org/wiki/Polynomial):** a sum of powers of temperature times coefficients. [Horner's method](https://en.wikipedia.org/wiki/Horner%27s_method) evaluates it by nested multiplication, and extrapolation means using it outside its supplied data range.
 - **[Molar mass](https://en.wikipedia.org/wiki/Molar_mass):** mass per mole, supplied here in kg/mol. The specific gas constant is R divided by mean molar mass, in J/(kg K).
-- **[Mole fraction](https://en.wikipedia.org/wiki/Mole_fraction):** a species' moles divided by the total moles. The entropy of mixing accounts for distributing different species through the same gas.
+- **[Mole fraction](https://en.wikipedia.org/wiki/Mole_fraction):** a species' moles divided by the total moles. The [entropy of mixing](https://en.wikipedia.org/wiki/Entropy_of_mixing) accounts for distributing different species through the same gas.
 - **[Equilibrium constant](https://en.wikipedia.org/wiki/Equilibrium_constant):** the product-to-reactant balance of pressure or concentration powers at equilibrium, referenced to the chosen standard state.
 - **[Density](https://en.wikipedia.org/wiki/Density):** mass per volume. Mass flux is mass passing through unit area per unit time.
 - **[Momentum](https://en.wikipedia.org/wiki/Momentum):** mass times velocity; balancing its flow with pressure forces determines shock jumps and finite-area combustor states.
@@ -391,7 +391,7 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **In plain words:** Tells you which side of a reaction the balance favors. A large result means more products at equilibrium.
 
-**More detail:** The result is the natural logarithm of the pressure-based equilibrium constant. The [Gibbs-energy relation](https://en.wikipedia.org/wiki/Equilibrium_constant#Relation_to_Gibbs_energy) gives it as the negative sum of reaction coefficients times species Gibbs energy divided by R times temperature. Pressures in this constant are relative to the species data reference pressure.
+**More detail:** The result is the natural logarithm of the pressure-based equilibrium constant. The [Gibbs-energy relation](https://en.wikipedia.org/wiki/Equilibrium_constant#Relation_to_Gibbs_energy) gives it as the negative sum of reaction coefficients times species Gibbs energy divided by the product of R and temperature. Pressures in this constant are relative to the species data reference pressure.
 
 **How it fits:** Convert to a concentration-based constant with [reaction_ln_kc](#reaction_ln_kc); use [equilibrium_tp](#equilibrium_tp) to solve amounts for a full species set.
 
@@ -834,7 +834,7 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
-**More detail:** The result is the logarithm of a concentration-based equilibrium constant. The [ideal-gas conversion](https://en.wikipedia.org/wiki/Equilibrium_constant#Equilibria_in_gas_phase) adds the sum of reaction coefficients times the logarithm of reference pressure divided by R times temperature to the pressure-based logarithm. Concentrations and rate coefficients must use the matching unit convention, with `p_ref` in Pa.
+**More detail:** The result is the logarithm of a concentration-based equilibrium constant. The [ideal-gas conversion](https://en.wikipedia.org/wiki/Equilibrium_constant#Equilibria_in_gas_phase) adds the sum of reaction coefficients times the logarithm of `p_ref / (R * t)` to the pressure-based logarithm. Concentrations and rate coefficients must use the matching unit convention, with `p_ref` in Pa.
 
 **How it fits:** Pass this logarithm and a forward coefficient to [reverse_rate_constant](#reverse_rate_constant); [reaction_ln_kp](#reaction_ln_kp) supplies the pressure-based counterpart.
 
