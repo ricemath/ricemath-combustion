@@ -1507,6 +1507,67 @@ Output:
 
 - **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
 
+### `ReflectedShock`
+
+- **In plain words:** Tells you what a shock does when it bounces off a closed wall. The gas is ideal and has a fixed gamma.
+- **Call:** `ReflectedShock(gamma, mach)` returns `([4]T, error)`. `T` is `float32` or `float64`.
+- **Inputs:** `gamma` (none) is the heat-capacity ratio, finite and above 1. `mach` (none) is the incident shock Mach number, finite and at least 1.
+- **Result:** `[Mr, p3/p2, rho3/rho2, T3/T2]`, all without units. `Mr` is the Mach number of the reflected front. The ratios compare the wall gas with the gas behind the incident shock. Mach 1 gives four ones.
+- **Errors:** `InvalidInputError` with the name `gamma`, then `mach`.
+- **Example:**
+
+```go
+r, err := combustion.ReflectedShock(1.4, 2)
+fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r[0], r[1], r[2], r[3], err)
+```
+
+Output:
+
+```text
+1.73205 3.33333 2.25 1.48148 <nil>
+```
+
+### `RocketFiniteArea`
+
+- **In plain words:** Tells you the performance of a rocket with a combustor of finite size. It uses the equilibrium gas and the default solver settings.
+- **Call:** `RocketFiniteArea(system, molarMass, in, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
+- **Inputs:** `system` is a `System[T]`. `molarMass` is in kg/mol, one value for each species. `in` is a `FiniteAreaInput[T]` with `HR` (mol K, finite), `PinjRatio` (above 0), `PinjPe` (above 1) and `AcAt` (combustor area / throat area, at least 1). `nInjector`, `nCombustor` and `nExit` are slices with one value for each species; the function writes the moles. `work` has at least `EquilibriumWorkLen(elements, species)` values.
+- **Result:** `FiniteAreaRocket[T]` with `Injector` and `Combustor` (each a `CombustorState[T]` with `T` in K, `PRatio`, `Velocity` in m/s and `NTotal` in mol), `PInfRatio` and `Rocket` (the same fields as for `RocketShifting`).
+- **Errors:** `InvalidInputError` for the first bad input, in the order of the list above. Equilibrium errors pass through. `NoSolutionError` when a derived state is not positive. `NoConvergenceError` when the chamber pressure does not settle.
+- **Example:**
+
+```go
+c := [7]float64{3.5, 0, 0, 0, 0, 0, 0}
+a, err := combustion.NewNasa7(100.0, 1000.0, 6000.0, c, c)
+if err != nil {
+	panic(err)
+}
+sys, err := combustion.NewSystem([]combustion.Thermo[float64]{a}, []float64{1}, []float64{1})
+if err != nil {
+	panic(err)
+}
+in := combustion.FiniteAreaInput[float64]{HR: 10500, PinjRatio: 10, PinjPe: 10, AcAt: 2}
+ni, nc, ne := []float64{0}, []float64{0}, []float64{0}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 1))
+r, err := combustion.RocketFiniteArea(sys, []float64{0.028}, in, ni, nc, ne, work)
+fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r.Combustor.T, r.Combustor.Velocity, r.PInfRatio, r.Rocket.VelocityExit, err)
+```
+
+Output:
+
+```text
+2944.89 338.471 9.43451 1718.09 <nil>
+```
+
+### `RocketFiniteAreaWithOptions`
+
+- **In plain words:** The same as `RocketFiniteArea`, with solver settings that you choose.
+- **Call:** `RocketFiniteAreaWithOptions(system, molarMass, in, options, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
+- **Inputs:** The same as `RocketFiniteArea`, and `options` (`Options[T]`: `Tol` between 0 and 1, `MaxIter` at least 1), checked after `AcAt` and before the slices.
+- **Result:** The same as `RocketFiniteArea`.
+- **Errors:** The same as `RocketFiniteArea`. `InvalidInputError` names `tol` or `max_iter` for a bad option. `NoConvergenceError` after `MaxIter` passes.
+- **Example:** `combustion.RocketFiniteAreaWithOptions(sys, []float64{0.028}, in, combustion.DefaultOptions[float64](), ni, nc, ne, work)` gives the same result as the example above.
+
 ### `ReactionSR`
 
 - **In plain words:** Tells you how much the disorder of the energy changes in a reaction.

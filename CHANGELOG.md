@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Go: native `ReflectedShock`, `RocketFiniteArea` and `RocketFiniteAreaWithOptions`, with reference replay. Ada functions for these and for the Newton, derivative, condensed and ion equilibrium calls are not written yet.
+
 - Correct R and MATLAB equilibrium workspace allocation and MATLAB sound-speed output; add C, Java, R and MATLAB reference/error coverage and checked native examples.
 
 - Go: native combined Newton equilibrium, condensed phases, ions, equilibrium derivatives and sound speed, with independent reference replay.
