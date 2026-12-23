@@ -1,0 +1,5 @@
+Go: user pages, examples, function lists and notes for the three new functions
+
+Ada is not written in this commit.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
