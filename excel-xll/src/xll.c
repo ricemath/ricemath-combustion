@@ -170,6 +170,109 @@ static XLOPER12 *troe(int32_t (*fn)(double k0, double kinf, double m, double t, 
 static XLOPER12 *sri(int32_t (*fn)(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e, double *out, RmCombustionErrorDetail *detail), double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8) {
     double out = {0}; int32_t code = fn(a0, a1, a2, a3, a4, a5, a6, a7, a8, &out, NULL); return finish(code, out);
 }
+/* Shapes of the added equilibrium, shock and finite-area functions. */
+static int read_options(XLOPER12 *input, double *slot, RmCombustionOptions *opt) {
+    size_t n = 0; size_t c = 0;
+    if (!read_range(input, slot, &n, &c) || n != 2 || !integer(slot[1])) { return 0; }
+    opt->tol = slot[0]; opt->max_iter = (uint32_t)slot[1]; return 1;
+}
+static XLOPER12 *equilibrium_start(int32_t (*fn)(RmCombustionSystem system, double target, double p_ratio, double t_start, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, double a2, double a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6) {
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a4, values[3], &opt)) { return error(xlerrNum); }
+    size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); } size_t n6 = 0; size_t c6 = 0; if (!read_range(a6, values[6], &n6, &c6)) { return error(xlerrNum); }
+    RmCombustionEquilibrium out = {0}; int32_t code = fn(sys, a1, a2, a3, opt, values[5], n5, values[6], n6, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (3+n5+n6 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t); cell(1, out.n_total); cell(2, (double)out.iterations);
+    for (size_t j = 0; j < n5; ++j) { cell(3+j, values[5][j]); }
+    for (size_t j = 0; j < n6; ++j) { cell(3+n5+j, values[6][j]); } return row(3+n5+n6);
+}
+static XLOPER12 *equilibrium_derivatives_shape(int32_t (*fn)(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibriumDerivatives *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5) {
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a3, values[3], &opt)) { return error(xlerrNum); }
+    size_t n4 = 0; size_t c4 = 0; if (!read_range(a4, values[4], &n4, &c4)) { return error(xlerrNum); } size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); }
+    RmCombustionEquilibriumDerivatives out = {{0, 0, 0}, 0, 0, 0, 0, 0, 0}; int32_t code = fn(sys, a1, a2, opt, values[4], n4, values[5], n5, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (9+n4+n5 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.equilibrium.t); cell(1, out.equilibrium.n_total); cell(2, (double)out.equilibrium.iterations);
+    cell(3, out.cp_r); cell(4, out.cv_r); cell(5, out.dlnv_dlnt); cell(6, out.dlnv_dlnp); cell(7, out.gamma); cell(8, out.gamma_s);
+    for (size_t j = 0; j < n4; ++j) { cell(9+j, values[4][j]); }
+    for (size_t j = 0; j < n5; ++j) { cell(9+n4+j, values[5][j]); } return row(9+n4+n5);
+}
+static XLOPER12 *sound_speed_shape(int32_t (*fn)(RmCombustionSystem system, double t, double p_ratio, const double *molar_mass, size_t molar_mass_len, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, double *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6) {
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    size_t n3 = 0; size_t c3 = 0; if (!read_range(a3, values[1], &n3, &c3)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a4, values[3], &opt)) { return error(xlerrNum); }
+    size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); } size_t n6 = 0; size_t c6 = 0; if (!read_range(a6, values[6], &n6, &c6)) { return error(xlerrNum); }
+    double out = 0; int32_t code = fn(sys, a1, a2, values[1], n3, opt, values[5], n5, values[6], n6, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *condensed_shape(int32_t (*fn)(RmCombustionSystem system, size_t gas_species, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, double a1, double a2, double a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6) {
+    if (!integer(a1)) { return error(xlerrNum); }
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a4, values[3], &opt)) { return error(xlerrNum); }
+    size_t n5 = 0; size_t c5 = 0; if (!read_range(a5, values[5], &n5, &c5)) { return error(xlerrNum); } size_t n6 = 0; size_t c6 = 0; if (!read_range(a6, values[6], &n6, &c6)) { return error(xlerrNum); }
+    RmCombustionEquilibrium out = {0}; int32_t code = fn(sys, (size_t)a1, a2, a3, opt, values[5], n5, values[6], n6, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (3+n5+n6 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t); cell(1, out.n_total); cell(2, (double)out.iterations);
+    for (size_t j = 0; j < n5; ++j) { cell(3+j, values[5][j]); }
+    for (size_t j = 0; j < n6; ++j) { cell(3+n5+j, values[6][j]); } return row(3+n5+n6);
+}
+static XLOPER12 *ions_shape(int32_t (*fn)(RmCombustionSystem system, const double *charges, size_t charges_len, size_t electron, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, XLOPER12 *a5, XLOPER12 *a6, XLOPER12 *a7) {
+    if (!integer(a2)) { return error(xlerrNum); }
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a5, values[3], &opt)) { return error(xlerrNum); }
+    size_t n6 = 0; size_t c6 = 0; if (!read_range(a6, values[6], &n6, &c6)) { return error(xlerrNum); } size_t n7 = 0; size_t c7 = 0; if (!read_range(a7, values[7], &n7, &c7)) { return error(xlerrNum); }
+    RmCombustionEquilibrium out = {0}; int32_t code = fn(sys, values[1], n1, (size_t)a2, a3, a4, opt, values[6], n6, values[7], n7, &out, NULL);
+    if (code != 0) { return finish(code, 0); } if (3+n6+n7 > CAPACITY) { return error(xlerrNum); }
+    cell(0, out.t); cell(1, out.n_total); cell(2, (double)out.iterations);
+    for (size_t j = 0; j < n6; ++j) { cell(3+j, values[6][j]); }
+    for (size_t j = 0; j < n7; ++j) { cell(3+n6+j, values[7][j]); } return row(3+n6+n7);
+}
+static XLOPER12 *reflected(int32_t (*fn)(double gamma, double mach, RmCombustionReflectedShock *out, RmCombustionErrorDetail *detail), double a0, double a1) {
+    RmCombustionReflectedShock out = {0}; int32_t code = fn(a0, a1, &out, NULL);
+    if (code != 0) { return finish(code, 0); }
+    cell(0, out.mach); cell(1, out.p_ratio); cell(2, out.rho_ratio); cell(3, out.t_ratio); return row(4);
+}
+static size_t finite_cells(const RmCombustionFiniteAreaRocket *o) {
+    cell(0, o->injector.t); cell(1, o->injector.p_ratio); cell(2, o->injector.velocity); cell(3, o->injector.n_total);
+    cell(4, o->combustor.t); cell(5, o->combustor.p_ratio); cell(6, o->combustor.velocity); cell(7, o->combustor.n_total);
+    cell(8, o->p_inf_ratio);
+    cell(9, o->rocket.t_chamber); cell(10, o->rocket.t_throat); cell(11, o->rocket.pt_pc); cell(12, o->rocket.t_exit); cell(13, o->rocket.velocity_exit);
+    cell(14, o->rocket.area_ratio); cell(15, o->rocket.cstar); cell(16, o->rocket.cf); cell(17, o->rocket.isp_vacuum); return 18;
+}
+/* Order of the result row: injector, combustor, p_inf_ratio, rocket fields, then the three mole ranges and the workspace. */
+static XLOPER12 *finite_tail(int32_t code, const RmCombustionFiniteAreaRocket *o, size_t n1, size_t n2, size_t n3, size_t n4) {
+    if (code != 0) { return finish(code, 0); } if (18+n1+n2+n3+n4 > CAPACITY) { return error(xlerrNum); }
+    size_t at = finite_cells(o);
+    for (size_t j = 0; j < n1; ++j) { cell(at++, values[2][j]); } for (size_t j = 0; j < n2; ++j) { cell(at++, values[3][j]); }
+    for (size_t j = 0; j < n3; ++j) { cell(at++, values[4][j]); } for (size_t j = 0; j < n4; ++j) { cell(at++, values[5][j]); } return row(at);
+}
+static int finite_ranges(XLOPER12 **in, size_t *len) {
+    for (size_t i = 0; i < 4; ++i) { size_t c = 0; if (!read_range(in[i], values[2+i], len+i, &c)) { return 0; } } return 1;
+}
+static XLOPER12 *finite_area(int32_t (*fn)(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, XLOPER12 *a6, XLOPER12 *a7, XLOPER12 *a8, XLOPER12 *a9) {
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); }
+    XLOPER12 *in[] = {a6, a7, a8, a9}; size_t len[4] = {0}; if (!finite_ranges(in, len)) { return error(xlerrNum); }
+    RmCombustionFiniteAreaRocket out = {{0, 0, 0, 0}, {0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0}};
+    int32_t code = fn(sys, values[1], n1, a2, a3, a4, a5, values[2], len[0], values[3], len[1], values[4], len[2], values[5], len[3], &out, NULL);
+    return finite_tail(code, &out, len[0], len[1], len[2], len[3]);
+}
+static XLOPER12 *finite_area_options(int32_t (*fn)(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, RmCombustionOptions options, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, XLOPER12 *a6, XLOPER12 *a7, XLOPER12 *a8, XLOPER12 *a9, XLOPER12 *a10) {
+    size_t n0 = 0; size_t c0 = 0; if (!read_range(a0, values[0], &n0, &c0)) { return error(xlerrNum); }
+    RmCombustionSystem sys; if (!system_rows(values[0], n0, c0, &sys)) { return error(xlerrNum); }
+    size_t n1 = 0; size_t c1 = 0; if (!read_range(a1, values[1], &n1, &c1)) { return error(xlerrNum); }
+    RmCombustionOptions opt = {0}; if (!read_options(a6, values[6], &opt)) { return error(xlerrNum); }
+    XLOPER12 *in[] = {a7, a8, a9, a10}; size_t len[4] = {0}; if (!finite_ranges(in, len)) { return error(xlerrNum); }
+    RmCombustionFiniteAreaRocket out = {{0, 0, 0, 0}, {0, 0, 0, 0}, 0, {0, 0, 0, 0, 0, 0, 0, 0, 0}};
+    int32_t code = fn(sys, values[1], n1, a2, a3, a4, a5, opt, values[2], len[0], values[3], len[1], values[4], len[2], values[5], len[3], &out, NULL);
+    return finite_tail(code, &out, len[0], len[1], len[2], len[3]);
+}
 #define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape; __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape { return shape(rm_combustion_##fn, ARGS_##shape); }
 #include "udf_list.h"
 #undef UDF

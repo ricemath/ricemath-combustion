@@ -113,6 +113,16 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 | [`AREA_RATIO_FROM_MACH`](#area_ratio_from_mach) | `=COMBUSTION.AREA_RATIO_FROM_MACH(gamma, mach)` |
 | [`PRESSURE_RATIO_FROM_MACH`](#pressure_ratio_from_mach) | `=COMBUSTION.PRESSURE_RATIO_FROM_MACH(gamma, mach)` |
 | [`MACH_FROM_AREA_RATIO`](#mach_from_area_ratio) | `=COMBUSTION.MACH_FROM_AREA_RATIO(gamma, area_ratio, supersonic)` |
+| [`EQUILIBRIUM_CONDENSED_TP`](#equilibrium_condensed_tp) | `=COMBUSTION.EQUILIBRIUM_CONDENSED_TP(system, gas_species, t, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_DERIVATIVES`](#equilibrium_derivatives) | `=COMBUSTION.EQUILIBRIUM_DERIVATIVES(system, t, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_IONS_TP`](#equilibrium_ions_tp) | `=COMBUSTION.EQUILIBRIUM_IONS_TP(system, charges, electron, t, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_NEWTON_TP`](#equilibrium_newton_tp) | `=COMBUSTION.EQUILIBRIUM_NEWTON_TP(system, t, p_ratio, options, n, work)` |
+| [`EQUILIBRIUM_NEWTON_HP`](#equilibrium_newton_hp) | `=COMBUSTION.EQUILIBRIUM_NEWTON_HP(system, h_r, p_ratio, t_start, options, n, work)` |
+| [`EQUILIBRIUM_NEWTON_SP`](#equilibrium_newton_sp) | `=COMBUSTION.EQUILIBRIUM_NEWTON_SP(system, s_r, p_ratio, t_start, options, n, work)` |
+| [`EQUILIBRIUM_SOUND_SPEED`](#equilibrium_sound_speed) | `=COMBUSTION.EQUILIBRIUM_SOUND_SPEED(system, t, p_ratio, molar_mass, options, n, work)` |
+| [`REFLECTED_SHOCK`](#reflected_shock) | `=COMBUSTION.REFLECTED_SHOCK(gamma, mach)` |
+| [`ROCKET_FINITE_AREA`](#rocket_finite_area) | `=COMBUSTION.ROCKET_FINITE_AREA(system, molar_mass, input, n_injector, n_combustor, n_exit, work)` |
+| [`ROCKET_FINITE_AREA_WITH_OPTIONS`](#rocket_finite_area_with_options) | `=COMBUSTION.ROCKET_FINITE_AREA_WITH_OPTIONS(system, molar_mass, input, options, n_injector, n_combustor, n_exit, work)` |
 | [`NORMAL_SHOCK`](#normal_shock) | `=COMBUSTION.NORMAL_SHOCK(gamma, mach)` |
 | [`MACH_FROM_SHOCK_PRESSURE_RATIO`](#mach_from_shock_pressure_ratio) | `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(gamma, p2_p1)` |
 | [`FROZEN_GAMMA`](#frozen_gamma) | `=COMBUSTION.FROZEN_GAMMA(thermo, n, t)` |
@@ -810,6 +820,271 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 ```
 
 - **Method:** It uses the closed-form shock relations.
+
+### `EQUILIBRIUM_CONDENSED_TP`
+
+- **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_CONDENSED_TP(system, gas_species, t, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `gas_species` | number in one cell | none |  | Count of gas species, which come first in system; integer, no unit. |
+| `t` | number in one cell | none |  | Temperature in K, finite and positive. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles, the iterations and the moles of each species. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_CONDENSED_TP(A22:R24, 2, 1500, 1, A26:B26, A27:B27, A28:AN28) | 1500.00000000, 1.99998473468, 10.0000000000, 1.99996946935, 0.0000152653243301, 2.00003053086, 2.00000000022, 0.00000000000, -1.99996946982, -22.0962789876, 7.10553582425e-15, -22.0962713548, -32.4094917419, 0.693131915119, -11.0899266854, -1.08013153868e-10, -2.16040518699e-10, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It solves the equilibrium with the condensed species held at unit activity.
+
+### `EQUILIBRIUM_DERIVATIVES`
+
+- **In plain words:** Find heat capacity and sound gamma at equilibrium.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_DERIVATIVES(system, t, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `t` | number in one cell | none |  | Temperature in K, finite and positive. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The state and its derivatives, then the moles. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_DERIVATIVES(A22:R24, 1500, 1, A26:B26, A27:B27, A28:AN28) | 1500.00000000, 1.99998473468, 11.0000000000, 7.00027095243, 5.00016409653, 1.00003434646, -1.00000763255, 1.40000824319, 1.39999755764, 1.99996946935, 0.0000152653243301, 2.00003053065, 2.00000000000, 0.00000000000, -1.99996946982, 2.00003053065, 2.00000000000, 0.00000000000, -1.99996946982, -3.49996565302, 0.0000343464554245, 0.999992367338, -0.00000763254564999, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It solves the equilibrium, then solves the linear system of the derivatives.
+
+### `EQUILIBRIUM_IONS_TP`
+
+- **In plain words:** Finds charged gas amounts while keeping total charge zero.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_IONS_TP(system, charges, electron, t, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `charges` | range of cells | none |  | Charge of each species, finite, one per species; read row by row. |
+| `electron` | number in one cell | none |  | Index of the electron species, integer from 0, no unit. |
+| `t` | number in one cell | none |  | Temperature in K, finite and positive. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles, the iterations and the moles of each species. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_IONS_TP(A22:R24, A18:B18, 0, 1500, 1, A26:B26, A27:B27, A28:AN28) | #NUM!: invalid_input (electron): must index an atomless species of charge -1
+```
+
+- **Method:** It adds a charge balance to the element balance. The example sheet has no electron species, so the example shows the error.
+
+### `EQUILIBRIUM_NEWTON_TP`
+
+- **In plain words:** Solve at fixed temperature and pressure.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_TP(system, t, p_ratio, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `t` | number in one cell | none |  | Temperature in K, finite and positive. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles, the iterations and the moles of each species. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_NEWTON_TP(A22:R24, 1500, 1, A26:B26, A27:B27, A28:AN28) | 1500.00000000, 1.99998473468, 11.0000000000, 1.99996946935, 0.0000152653243301, 2.00003053065, 2.00000000000, 6.99996946935, 0.00000000000, -1.99996946982, 0.0000686918622455, 0.00000000000, 0.00000000000, 1.00000000000, -22.0962789876, -3.55276791213e-15, 0.00000000000, 0.693131915119, -11.0899266854, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It uses Newton steps on the element and species balances.
+
+### `EQUILIBRIUM_NEWTON_HP`
+
+- **In plain words:** Solve at fixed enthalpy and pressure.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_HP(system, h_r, p_ratio, t_start, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `h_r` | number in one cell | none |  | Finite enthalpy H/R in mol K, in the moles of system element totals. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `t_start` | number in one cell | none |  | Start temperature in K, finite and positive. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles, the iterations and the moles of each species. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_NEWTON_HP(A22:R24, 4000, 1, 1000, A26:B26, A27:B27, A28:AN28) | 574.097907488, 1.99578707526, 8.00000000000, 1.99157415052, 0.00421292474072, 6.96439581886, 6.96745267284, 31.3884690532, -2.22044604925e-16, -2.00087785188, -2.04652926315, 0.00000000000, 0.00000000000, -2.07804159020, -18.7369129731, -3.63754276689e-15, -3.38747951593e-15, 0.688925356448, -5.46959815973, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It uses Newton steps on the temperature and the species.
+
+### `EQUILIBRIUM_NEWTON_SP`
+
+- **In plain words:** Solve at fixed entropy and pressure.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_SP(system, s_r, p_ratio, t_start, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `s_r` | number in one cell | none |  | Finite entropy S/R in mol, in the moles of system element totals. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `t_start` | number in one cell | none |  | Start temperature in K, finite and positive. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The temperature, the total moles, the iterations and the moles of each species. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_NEWTON_SP(A22:R24, 30, 1, 1000, A26:B26, A27:B27, A28:AN28) | 263.126024009, 1.18356531628, 11.0000000000, 0.367130632558, 0.816434683721, 52.4096532073, 30.0000000000, -123.132423475, 0.00000000000, -1.14482726613, 0.349275748690, 0.00000000000, 0.00000000000, -1.47320660894, -17.1747847213, -2.94296440160e-15, -9.64620619333e-15, -1.00203754724, -0.202808365214, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It uses Newton steps on the temperature and the species.
+
+### `EQUILIBRIUM_SOUND_SPEED`
+
+- **In plain words:** Find sound speed at equilibrium.
+
+- **Call:** `=COMBUSTION.EQUILIBRIUM_SOUND_SPEED(system, t, p_ratio, molar_mass, options, n, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `t` | number in one cell | none |  | Temperature in K, finite and positive. |
+| `p_ratio` | number in one cell | none |  | Pressure divided by data pressure, finite and positive, no unit. |
+| `molar_mass` | range of cells | none |  | Molar mass of each species in kg/mol, finite and positive; read row by row. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n` | range of cells | none |  | Moles, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace, at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The sound speed in m/s, then the state and its derivatives. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.EQUILIBRIUM_SOUND_SPEED(A22:R24, 1500, 1, A20:B20, A26:B26, A27:B27, A28:AN28) | 1044.63234617, 1.99996946935, 0.0000152653243301, 2.00003053065, 2.00000000000, 0.00000000000, -1.99996946982, 2.00003053065, 2.00000000000, 0.00000000000, -1.99996946982, -3.49996565302, 0.0000343464554245, 0.999992367338, -0.00000763254564999, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000, 0.00000000000
+```
+
+- **Method:** It uses the equilibrium derivatives.
+
+### `REFLECTED_SHOCK`
+
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+- **Call:** `=COMBUSTION.REFLECTED_SHOCK(gamma, mach)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | number in one cell | none |  | Finite heat capacity ratio greater than 1, no unit. |
+| `mach` | number in one cell | none |  | Finite Mach number at least 1, no unit. |
+
+- **Result:** The reflected Mach number and the ratios of the states. A result with many values spills into the cells next to the formula.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.REFLECTED_SHOCK(1.4, 2) | 1.73205080757, 3.33333333333, 2.25000000000, 1.48148148148
+```
+
+- **Method:** It uses the closed-form shock relations.
+
+### `ROCKET_FINITE_AREA`
+
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+- **Call:** `=COMBUSTION.ROCKET_FINITE_AREA(system, molar_mass, input, n_injector, n_combustor, n_exit, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `molar_mass` | range of cells | none |  | Molar mass of each species in kg/mol, finite and positive; read row by row. |
+| `input` | range of cells | none |  | One row: h_r (mol K), pinj_ratio, pinj_pe, ac_at; finite, no unit except h_r. |
+| `n_injector` | range of cells | none |  | Moles at the injector, one per species; read row by row. |
+| `n_combustor` | range of cells | none |  | Moles at the combustor, one per species; read row by row. |
+| `n_exit` | range of cells | none |  | Moles at the exit, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace of at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The performance values of the rocket. A result with many values spills into the cells next to the formula. The example sheet gives masses that do not keep the reaction mass, so the example shows the error.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ROCKET_FINITE_AREA(A22:R24, A20:B20, A30:D30, A27:B27, A27:B27, A27:B27, A28:AN28) | #NUM!: invalid_input (pinj_ratio): must be finite and greater than 0
+```
+
+- **Method:** It solves the injector, the combustor and the exit in turn.
+
+### `ROCKET_FINITE_AREA_WITH_OPTIONS`
+
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+- **Call:** `=COMBUSTION.ROCKET_FINITE_AREA_WITH_OPTIONS(system, molar_mass, input, options, n_injector, n_combustor, n_exit, work)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `system` | range of cells | none |  | First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species. |
+| `molar_mass` | range of cells | none |  | Molar mass of each species in kg/mol, finite and positive; read row by row. |
+| `input` | range of cells | none |  | One row: h_r (mol K), pinj_ratio, pinj_pe, ac_at; finite, no unit except h_r. |
+| `options` | range of cells | none |  | One row: positive finite tolerance, integer max_iter 1..4294967295, no unit. |
+| `n_injector` | range of cells | none |  | Moles at the injector, one per species; read row by row. |
+| `n_combustor` | range of cells | none |  | Moles at the combustor, one per species; read row by row. |
+| `n_exit` | range of cells | none |  | Moles at the exit, one per species; read row by row. |
+| `work` | range of cells | none |  | Workspace of at least equilibrium_work_len values; read row by row. |
+
+- **Result:** The performance values of the rocket. A result with many values spills into the cells next to the formula. The example sheet gives masses that do not keep the reaction mass, so the example shows the error.
+- **Errors:** An input is not valid, or the solve fails. The cell shows `#NUM!` for a bad value or no answer, and `#VALUE!` for no convergence or a singular matrix. Point at the cell to read the message, then correct the input.
+- **Example:** the cells are in the sheet of Quick start.
+
+```text
+=COMBUSTION.ROCKET_FINITE_AREA_WITH_OPTIONS(A22:R24, A20:B20, A30:D30, A26:B26, A27:B27, A27:B27, A27:B27, A28:AN28) | #NUM!: invalid_input (pinj_ratio): must be finite and greater than 0
+```
+
+- **Method:** It solves the injector, the combustor and the exit in turn.
 
 ### `MACH_FROM_SHOCK_PRESSURE_RATIO`
 
