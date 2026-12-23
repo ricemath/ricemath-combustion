@@ -7,7 +7,6 @@ import com.ricemath.combustion.Combustion.Thermo;
 import com.ricemath.combustion.CombustionException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -165,6 +164,77 @@ public final class EquilibriumReplayTest {
         }
     }
 
+    private static void rejected(Runnable call) {
+        try {
+            call.run();
+        } catch (CombustionException e) {
+            return;
+        }
+        throw new AssertionError("invalid equilibrium input was accepted");
+    }
+
+    private static Thermo constant(double g) {
+        return new Thermo(200, 6000, (q, t) -> switch (q) {
+            case 0, 1 -> 0;
+            case 2 -> -g;
+            default -> g;
+        });
+    }
+
+    private static void phases() throws Exception {
+        for (boolean ions : new boolean[] {false, true}) {
+            String file = ions ? "equilibrium_ions" : "equilibrium_condensed";
+            int rows = 0;
+            for (String line : Files.readAllLines(Path.of("tests/data/" + file + ".tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function\t")) continue;
+                String[] f = line.split("\t");
+                double p = Double.parseDouble(f[1]);
+                double g = Double.parseDouble(f[2]);
+                double bx = Double.parseDouble(f[ions ? 4 : 3]);
+                double by = Double.parseDouble(f[4]);
+                Thermo[] sp = ions
+                    ? new Thermo[] {constant(0), constant(g), constant(Double.parseDouble(f[3]))}
+                    : new Thermo[] {constant(0), constant(0), constant(g)};
+                double[] formula = ions ? new double[] {1, 1, 0} : new double[] {1, 0, 1, 0, 1, 0};
+                double[] totals = ions ? new double[] {bx} : new double[] {bx, by};
+                SpeciesSystem sys = new SpeciesSystem(sp, formula, totals);
+                double[] n = new double[3];
+                Options o = new Options(Math.sqrt(Math.ulp(1.0)), 200);
+                if (ions) Combustion.equilibriumIonsTp(sys, new double[] {0, 1, -1}, 2, 1000, p, o, n);
+                else Combustion.equilibriumCondensedTp(sys, 2, 1000, p, o, n);
+                check(file, n[0], Double.parseDouble(f[5]), Double.parseDouble(f[7]) * (ions ? bx : bx + by));
+                check(file, n[2], Double.parseDouble(f[6]), Double.parseDouble(f[7]) * (ions ? Double.parseDouble(f[6]) : bx + by));
+                check(file + " balance", n[1], ions ? n[2] : by, Double.parseDouble(f[7]) * (ions ? n[2] : bx + by));
+                var sp32 = new Combustion.ThermoF32[3];
+                for (int i = 0; i < sp32.length; i++) {
+                    Thermo source = sp[i];
+                    sp32[i] = new Combustion.ThermoF32(200, 6000, (q, t) -> (float) source.eval().evaluate(q, t));
+                }
+                float[] a32 = new float[formula.length];
+                float[] b32 = new float[totals.length];
+                for (int i = 0; i < formula.length; i++) a32[i] = (float) formula[i];
+                for (int i = 0; i < totals.length; i++) b32[i] = (float) totals[i];
+                var sys32 = new Combustion.SpeciesSystemF32(sp32, a32, b32);
+                var o32 = new Combustion.OptionsF32((float) Math.sqrt(Math.ulp(1.0f)), 200);
+                float[] n32 = new float[3];
+                if (ions) Combustion.equilibriumIonsTp(sys32, new float[] {0, 1, -1}, 2, 1000, (float) p, o32, n32);
+                else Combustion.equilibriumCondensedTp(sys32, 2, 1000, (float) p, o32, n32);
+                check(file + " f32", n32[0], Double.parseDouble(f[5]), Double.parseDouble(f[8]) * (ions ? bx : bx + by));
+                check(file + " f32", n32[2], Double.parseDouble(f[6]), Double.parseDouble(f[8]) * (ions ? Double.parseDouble(f[6]) : bx + by));
+                check(file + " f32 balance", n32[1], ions ? n32[2] : by, Double.parseDouble(f[8]) * (ions ? n32[2] : bx + by));
+                if (ions) {
+                    rejected(() -> Combustion.equilibriumIonsTp(sys, new double[] {0, 1, -1}, 0, 1000, p, o, n));
+                    rejected(() -> Combustion.equilibriumIonsTp(sys32, new float[] {0, 1, -1}, 0, 1000, (float) p, o32, n32));
+                } else {
+                    rejected(() -> Combustion.equilibriumCondensedTp(sys, 0, 1000, p, o, n));
+                    rejected(() -> Combustion.equilibriumCondensedTp(sys32, 0, 1000, (float) p, o32, n32));
+                }
+                rows++;
+            }
+            if (rows == 0) throw new AssertionError("empty phase reference " + file);
+        }
+    }
+
     private static void invalid(Map<String, Species> all) {
         Map<String, String> in = Map.of("species", "X2,Y2,X2Y,XY,X,Y", "elements", "X,Y", "b", "2.0,1.0");
         SpeciesSystem sys = system(all, in);
@@ -203,8 +273,8 @@ public final class EquilibriumReplayTest {
         Map<String, Species> all = species();
         newton(all);
         derivatives(all);
+        phases();
         invalid(all);
-        List<String> done = new ArrayList<>(List.of("newton", "derivatives", "invalid"));
-        System.out.println("EquilibriumReplayTest ok: " + done);
+        System.out.println("EquilibriumReplayTest ok: newton, derivatives, phases (f64/f32), invalid");
     }
 }
