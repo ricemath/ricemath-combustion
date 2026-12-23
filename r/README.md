@@ -84,7 +84,7 @@ phase <- function(g) list(t_low = 200, t_high = 6000, eval = function(kind, t) {
 
 ### equilibrium_condensed_work_len
 
-Count phase work values.
+**In plain words:** Tells you how much work memory to reserve for phase equilibrium.
 
 ```r
 # Equilibrium example
@@ -105,7 +105,7 @@ cat(equilibrium_condensed_work_len(2, 3), "\n", sep = "")
 
 ### equilibrium_condensed_tp
 
-Find gas and pure liquid or solid amounts.
+**In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
 ```r
 # Equilibrium example
@@ -126,7 +126,7 @@ cat(sprintf("%.6f\n", equilibrium_condensed_tp(lapply(c(0, 0, -1), phase), c(1, 
 
 ### equilibrium_ions_work_len
 
-Count ion work values.
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
 
 ```r
 # Equilibrium example
@@ -147,7 +147,7 @@ cat(equilibrium_ions_work_len(1, 3), "\n", sep = "")
 
 ### equilibrium_ions_tp
 
-Find gas amounts with zero total charge.
+**In plain words:** Finds charged gas amounts while keeping total charge zero.
 
 ```r
 # Equilibrium example
@@ -667,7 +667,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### equilibrium_newton_work_len
 
-Count Newton work values.
+**In plain words:** Count Newton work values.
 
 ```r
 # Equilibrium example
@@ -688,7 +688,7 @@ cat(equilibrium_newton_work_len(1, 1), "\n", sep = "")
 
 ### equilibrium_derivatives_work_len
 
-Count derivative work values.
+**In plain words:** Count derivative work values.
 
 ```r
 # Equilibrium example
@@ -709,7 +709,7 @@ cat(equilibrium_derivatives_work_len(1, 1), "\n", sep = "")
 
 ### equilibrium_newton_tp
 
-Solve at fixed temperature and pressure.
+**In plain words:** Solve at fixed temperature and pressure.
 
 ```r
 # Equilibrium example
@@ -730,7 +730,7 @@ cat(sprintf("%.0f\n", equilibrium_newton_tp(sp, 1, 1, 1500, 1)$t))
 
 ### equilibrium_newton_hp
 
-Solve at fixed enthalpy and pressure.
+**In plain words:** Solve at fixed enthalpy and pressure.
 
 ```r
 # Equilibrium example
@@ -751,7 +751,7 @@ cat(sprintf("%.0f\n", equilibrium_newton_hp(sp, 1, 1, 5250, 1, 1000)$t))
 
 ### equilibrium_newton_sp
 
-Solve at fixed entropy and pressure.
+**In plain words:** Solve at fixed entropy and pressure.
 
 ```r
 # Equilibrium example
@@ -772,7 +772,7 @@ cat(sprintf("%.0f\n", equilibrium_newton_sp(sp, 1, 1, 3.5 * log(1500), 1, 1000)$
 
 ### equilibrium_derivatives
 
-Find heat capacity and sound gamma at equilibrium.
+**In plain words:** Find heat capacity and sound gamma at equilibrium.
 
 ```r
 # Equilibrium example
@@ -793,7 +793,7 @@ cat(sprintf("%.6f\n", equilibrium_derivatives(sp, 1, 1, 1500, 1)$gamma_s))
 
 ### equilibrium_sound_speed
 
-Find sound speed at equilibrium.
+**In plain words:** Find sound speed at equilibrium.
 
 ```r
 # Equilibrium example

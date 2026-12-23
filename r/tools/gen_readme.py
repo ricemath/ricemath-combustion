@@ -134,7 +134,7 @@ def equilibrium_sections() -> dict[str, str]:
             elif name == "equilibrium_ions_tp":
                 field, fmt = "$n[2]", "%.6f"
             expression = f'cat(sprintf("{fmt}\\n", {call}{field}))'
-        sections[name] = (f"### {name}\n\n{meaning}\n\n"
+        sections[name] = (f"### {name}\n\n**In plain words:** {meaning}\n\n"
             f"```r\n# Equilibrium example\n{expression}\n```\n\n"
             f"```text\n{expected}\n```\n\n**Result:** {result}\n\n"
             "**Inputs:** Species callbacks, row-major atom counts and element totals in mol "
@@ -187,7 +187,13 @@ def generate() -> dict[Path, str]:
         if key in known and key not in seen:
             seen.add(key)
             name = known[key]
-            parts.append(native.get(name, f"### {name}\n\n{match.group(2).strip()}\n"))
+            section = native.get(name, f"### {name}\n\n{match.group(2).strip()}\n")
+            if name in native:
+                description = re.search(r"\*\*In plain words:\*\* [^\n]+", match.group(2))
+                if description:
+                    section = re.sub(r"\*\*In plain words:\*\* [^\n]+",
+                        lambda _: description.group(0), section, count=1)
+            parts.append(section)
     for name, section in native.items():
         if check_pages.norm(name) not in seen:
             parts.append(section)
