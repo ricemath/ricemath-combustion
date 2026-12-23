@@ -538,13 +538,13 @@ unsafe fn ions_len(elements: usize, species: usize, out: *mut usize) -> Result<(
 }
 unsafe fn newton_tp<T: Float>(
     system: RmCombustionSystem<T>,
-    t: T,
-    p_ratio: T,
+    state: (T, T),
     options: RmCombustionOptions<T>,
     n: (*mut T, usize),
     work: (*mut T, usize),
     out: *mut RmCombustionEquilibrium<T>,
 ) -> Result<(), Error> {
+    let (t, p_ratio) = state;
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -637,13 +637,13 @@ unsafe fn sound_speed<T: Float>(
 unsafe fn condensed<T: Float>(
     system: RmCombustionSystem<T>,
     gas_species: usize,
-    t: T,
-    p_ratio: T,
+    state: (T, T),
     options: RmCombustionOptions<T>,
     n: (*mut T, usize),
     work: (*mut T, usize),
     out: *mut RmCombustionEquilibrium<T>,
 ) -> Result<(), Error> {
+    let (t, p_ratio) = state;
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -666,21 +666,17 @@ unsafe fn condensed<T: Float>(
     }
     Ok(())
 }
-#[expect(
-    clippy::too_many_arguments,
-    reason = "C export mirrors the Rust call: one argument per input"
-)]
 unsafe fn ions<T: Float>(
     system: RmCombustionSystem<T>,
     charges: (*const T, usize),
     electron: usize,
-    t: T,
-    p_ratio: T,
+    state: (T, T),
     options: RmCombustionOptions<T>,
     n: (*mut T, usize),
     work: (*mut T, usize),
     out: *mut RmCombustionEquilibrium<T>,
 ) -> Result<(), Error> {
+    let (t, p_ratio) = state;
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -709,7 +705,7 @@ export!("Combined Newton equilibrium at fixed entropy and pressure.", rm_combust
 export!("Equilibrium with heat capacity, gamma and the derivatives of the state.", rm_combustion_equilibrium_derivatives, rm_combustion_equilibrium_derivatives_f32, (system: system, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: derivs), |system, t, p_ratio, options, n, n_len, work, work_len, out| derivatives(system, t, p_ratio, options, (n,n_len), (work,work_len), out));
 export!("Equilibrium sound speed of a mixture.", rm_combustion_equilibrium_sound_speed, rm_combustion_equilibrium_sound_speed_f32, (system: system, t: scalar, p_ratio: scalar, molar_mass: input, molar_mass_len: size, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: buffer), |system, t, p_ratio, molar_mass, molar_mass_len, options, n, n_len, work, work_len, out| sound_speed(system, t, p_ratio, (molar_mass,molar_mass_len), options, (n,n_len), (work,work_len), out));
 export!("Equilibrium with condensed species at fixed temperature and pressure.", rm_combustion_equilibrium_condensed_tp, rm_combustion_equilibrium_condensed_tp_f32, (system: system, gas_species: size, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, gas_species, t, p_ratio, options, n, n_len, work, work_len, out| condensed(system, gas_species, t, p_ratio, options, (n,n_len), (work,work_len), out));
-export!("Equilibrium with ions at fixed temperature and pressure.", rm_combustion_equilibrium_ions_tp, rm_combustion_equilibrium_ions_tp_f32, (system: system, charges: input, charges_len: size, electron: size, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, charges, charges_len, electron, t, p_ratio, options, n, n_len, work, work_len, out| ions(system, (charges,charges_len), electron, t, p_ratio, options, (n,n_len), (work,work_len), out));
+export!("Equilibrium with ions at fixed temperature and pressure.", rm_combustion_equilibrium_ions_tp, rm_combustion_equilibrium_ions_tp_f32, (system: system, charges: input, charges_len: size, electron: size, t: scalar, p_ratio: scalar, options: options, n: buffer, n_len: size, work: buffer, work_len: size, out: result), |system, charges, charges_len, electron, t, p_ratio, options, n, n_len, work, work_len, out| ions(system, (charges,charges_len), electron, (t, p_ratio), options, (n,n_len), (work,work_len), out));
 unsafe fn dense<T: Float>(
     n: usize,
     a: *mut T,
