@@ -10,8 +10,9 @@ const layouts: Record<string, string> = Object.fromEntries(
   Object.entries({
     "N L E": "solve_dense",
     "N N":
-      "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock mach_from_shock_pressure_ratio",
-    "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp",
+      "equilibrium_work_len cj_detonation reverse_rate_constant area_ratio_from_mach pressure_ratio_from_mach normal_shock reflected_shock mach_from_shock_pressure_ratio",
+    "S N N O L E": "equilibrium_tp equilibrium_hp equilibrium_sp equilibrium_newton_tp equilibrium_derivatives",
+    "S N N N O L E": "equilibrium_newton_hp equilibrium_newton_sp",
     "T L N":
       "mixture_cp_r mixture_h_r mixture_u_r temperature_from_enthalpy reaction_h_r reaction_ln_kp reaction_s_r reaction_cp_r frozen_gamma",
     "T L N N": "mixture_s_r temperature_from_entropy reaction_ln_kc",
@@ -27,7 +28,7 @@ const layouts: Record<string, string> = Object.fromEntries(
     "L L E": "element_totals stoichiometric_ratio",
     "L L L N": "equivalence_ratio",
     // Not in the native fixture results; wasm/tests/falloff.mjs checks their values.
-    "-": "falloff_rate_lindemann falloff_rate_troe falloff_rate_sri",
+    "-": "falloff_rate_lindemann falloff_rate_troe falloff_rate_sri equilibrium_condensed_tp equilibrium_ions_tp equilibrium_sound_speed rocket_finite_area rocket_finite_area_with_options",
   }).flatMap(([layout, names]): [string, string][] =>
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),
@@ -80,7 +81,7 @@ await test("Given fixtures, when replayed, then bits and errors match", async ()
   assert.deepEqual(
     [...seen].sort(),
     Object.keys(functions)
-      .filter((name): boolean => !name.startsWith("falloff_"))
+      .filter((name): boolean => layouts[name] !== "-")
       .sort(),
   );
   console.log(`Excel replay: ${String(replayed)} f64; 0 unbound lines`);
