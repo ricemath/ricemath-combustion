@@ -14,6 +14,11 @@ use crate::Float;
 use core::fmt;
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
+pub(crate) mod falloff;
+pub(crate) mod reaction;
+pub(crate) mod rocket;
+pub(crate) mod shocks;
+
 /// A real number with a standard deviation (zero for an exact number).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
