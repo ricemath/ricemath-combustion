@@ -42,6 +42,7 @@
        01 VEC-A                     COMP-2 OCCURS 4.
        01 VEC-B                     COMP-2 OCCURS 4.
        01 VEC-C                     COMP-2 OCCURS 4.
+       01 VEC-M                     COMP-2 OCCURS 4.
        01 VEC-W                     COMP-2 OCCURS 4.
        01 SPEED-D                   COMP-2.
        01 ZERO-D                    COMP-2 VALUE 0.
@@ -187,6 +188,7 @@
            MOVE 0 TO VEC-A(1) VEC-A(2) VEC-A(3) VEC-A(4)
            MOVE 1 TO VEC-B(1) VEC-B(2) VEC-B(3) VEC-B(4)
            MOVE 0 TO VEC-C(1) VEC-C(2) VEC-C(3) VEC-C(4)
+           MOVE 0.028 TO VEC-M(1) VEC-M(2) VEC-M(3) VEC-M(4)
            MOVE 0 TO VEC-W(1) VEC-W(2) VEC-W(3) VEC-W(4)
            CALL "rm_cobol_equilibrium_newton_tp" USING
                BY REFERENCE RM-SYSTEM
@@ -310,7 +312,7 @@
            END-IF
            CALL "rm_cobol_rocket_finite_area" USING
                BY REFERENCE RM-SYSTEM
-               BY REFERENCE VEC-B(1)
+               BY REFERENCE VEC-M(1)
                BY VALUE SZ-4
                BY VALUE ZERO-D
                BY VALUE ONE-D
@@ -333,7 +335,7 @@
            END-IF
            CALL "rm_cobol_rocket_finite_area_with_options" USING
                BY REFERENCE RM-SYSTEM
-               BY REFERENCE VEC-B(1)
+               BY REFERENCE VEC-M(1)
                BY VALUE SZ-4
                BY VALUE ZERO-D
                BY VALUE ONE-D
