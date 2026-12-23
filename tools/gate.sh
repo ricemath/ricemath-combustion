@@ -744,11 +744,14 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_combustion_capi.so | awk '$NF ~ /^rm_combustion_/ { print $NF }' | sort > target/capi/exported.txt
-sed -n 's/.* \(rm_combustion_[a-zA-Z0-9_]*\)(.*/\1/p' capi/include/ricemath_combustion.h | sort > target/capi/declared.txt
+sed -n 's/.* \(rm_combustion_[a-zA-Z0-9_]*\)(.*/\1/p' capi/include/ricemath_combustion.h capi/include/ricemath_combustion_uncertain.h | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
+step "C library: uncertain header is generated"
+python3 -I tools/gen_capi_uncertain.py --check
+
 step "C library: header is valid C99 and C++11"
-printf '#include "ricemath_combustion.h"\n' > target/capi/header.c
+printf '#include "ricemath_combustion.h"\n#include "ricemath_combustion_uncertain.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -c target/capi/header.c -o target/capi/header-cpp.o
 
