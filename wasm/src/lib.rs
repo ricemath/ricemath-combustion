@@ -200,7 +200,7 @@ export!("Returns the result slot count.", rm_combustion_wasm_result_len, (), u32
 #[rustfmt::skip]
 export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr, (), u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
 #[rustfmt::skip]
-export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 43);
+export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 53);
 export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
 export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
 #[rustfmt::skip]
@@ -244,7 +244,7 @@ mod tests {
         let mut expected = eq(core_api::equilibrium_ions::equilibrium_ions_tp(&sys, &[0.0, 1.0, -1.0], 2, 1500.0, 1.0, &opt, &mut n, &mut w).unwrap()); expected.extend(n); expected.extend(w);
         assert_eq!(bits(&run_f64(45, &a).unwrap()), bits(&expected));
         // 51 and 52 finite-area rocket: one species.
-        let sp = [Nasa7::new(100.0, 1000.0, 6000.0, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap()];
+        let sp = [Nasa7::new(200.0, 1000.0, 6000.0, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap()];
         let sys = System::new(&sp, &[1.0], &[1.0]).unwrap();
         let input = core_api::rocket_finite_area::FiniteAreaInput { h_r: 10500.0, pinj_ratio: 10.0, pinj_pe: 10.0, ac_at: 2.0 };
         let base = record(1, [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[1.0], &[1.0]);
