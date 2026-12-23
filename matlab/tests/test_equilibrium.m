@@ -45,9 +45,6 @@ function checked = test_equilibrium()
             end
             assert(abs(actual - str2double(row{7})) <= str2double(row{10}) * str2double(row{11}));
             args{3} = 0;
-            if ~strcmp(name, 'equilibrium_derivatives') && ~strcmp(name, 'equilibrium_sound_speed')
-                args{3} = 0;
-            end
             [~, err] = call(args{:});
             assert(~isempty(err));
             checked{end + 1} = name;
