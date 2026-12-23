@@ -1,7 +1,7 @@
 //! Given the uncertain C exports, when they replay `tests/data/uncertain_reference.tsv`, then the
 //! value bits equal the Rust result and the `std_dev` and the gradient agree; errors, notes,
 //! `NULL` pointers, layout and threads behave as the header says.
-#![allow(
+#![expect(
     unsafe_code,
     clippy::unwrap_used,
     clippy::indexing_slicing,
