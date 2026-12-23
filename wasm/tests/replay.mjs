@@ -70,7 +70,9 @@ for (const line of (await readFile(tsvPath, 'utf8')).split('\n')) {
 }
 if (end !== rows) diffs.push(`count ${rows} differs from END ${end}`);
 // The falloff functions are replayed against their own fixture by falloff.mjs.
-for (const name of m.functionNames) if (!seen.has(name) && !name.startsWith('falloff_')) diffs.push(`function ${name} has no line`);
+// These have no native result line; wasm/tests/errors.mjs checks their invalid inputs.
+const elsewhere = new Set(['equilibrium_condensed_tp', 'equilibrium_ions_tp', 'equilibrium_sound_speed', 'rocket_finite_area', 'rocket_finite_area_with_options']);
+for (const name of m.functionNames) if (!seen.has(name) && !name.startsWith('falloff_') && !elsewhere.has(name)) diffs.push(`function ${name} has no line`);
 
 // Three named members against `call`.
 const coefficients = [3.5, 0, 0, 0, 0, 0, 10];

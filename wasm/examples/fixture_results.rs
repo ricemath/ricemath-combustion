@@ -10,11 +10,25 @@ use core::fmt::Write as _;
 use std::io::Write as _;
 use std::process::ExitCode;
 
+use ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives_work_len;
 use ricemath_combustion::{Error, Options, equilibrium_work_len};
 use ricemath_combustion_wasm::{FUNCTION_NAMES, Fault, call};
 
 const SPECIES: &str = include_str!("../../tests/fixtures/species.tsv");
-const FILES: [(&str, &str); 12] = [
+const FILES: [(&str, &str); 16] = [
+    (
+        "f32",
+        include_str!("../../tests/data/reflected_shock_f32.tsv"),
+    ),
+    (
+        "f64",
+        include_str!("../../tests/data/equilibrium_newton.tsv"),
+    ),
+    (
+        "f64",
+        include_str!("../../tests/data/equilibrium_derivatives.tsv"),
+    ),
+    ("f64", include_str!("../../tests/data/reflected_shock.tsv")),
     ("f64", include_str!("../../tests/fixtures/cases.tsv")),
     ("f32", include_str!("../../tests/fixtures/cases_f32.tsv")),
     ("f64", include_str!("../../tests/data/cjdetonation.tsv")),
@@ -59,9 +73,15 @@ fn layout(function: &str) -> Option<&'static str> {
         "characteristic_velocity" => "N:gamma N:r_specific N:t_c",
         "thrust_coefficient" => "N:gamma N:pe_pc N:pa_pc N:area_ratio",
         "exhaust_velocity" => "N:gamma N:r_specific N:t_c N:pe_pc",
-        "area_ratio_from_mach" | "pressure_ratio_from_mach" | "normal_shock" => "N:gamma N:mach",
+        "area_ratio_from_mach"
+        | "pressure_ratio_from_mach"
+        | "normal_shock"
+        | "reflected_shock" => "N:gamma N:mach",
         "mach_from_area_ratio" => "N:gamma N:area_ratio N:supersonic",
         "mach_from_shock_pressure_ratio" => "N:gamma N:p2_p1",
+        "equilibrium_newton_tp" | "equilibrium_derivatives" => "S N:t N:p_ratio O Z:n D:work",
+        "equilibrium_newton_hp" => "S N:h_r N:p_ratio N:t_start O Z:n D:work",
+        "equilibrium_newton_sp" => "S N:s_r N:p_ratio N:t_start O Z:n D:work",
         "rocket_shifting" => "S L:molar_mass N:h_r N:pc_ratio N:pc_pe O Z:n E:work",
         _ => return None,
     })
@@ -176,6 +196,10 @@ impl Row {
                         - usize::from(self.variant == "short_work");
                     out.extend(vec![0.0; len]);
                 }
+                "D" => out.extend(vec![
+                    0.0;
+                    equilibrium_derivatives_work_len(elements, species)
+                ]),
                 "E" => out.extend(list(self.text(key)?)?),
                 "Z" => with_count(
                     &mut out,
@@ -260,8 +284,11 @@ fn read_rows(text: &str) -> Result<Vec<Row>, String> {
             }
             get("case").unwrap_or("-").to_string()
         } else {
-            let (gamma, input) = (get("gamma").ok_or("gamma")?, get("input").ok_or("input")?);
-            let key = if function == "normal_shock" {
+            let (gamma, input) = (
+                get("gamma").ok_or("gamma")?,
+                get("input").or(get("mach")).ok_or("input")?,
+            );
+            let key = if function == "normal_shock" || function == "reflected_shock" {
                 "mach"
             } else {
                 "p2_p1"
@@ -325,7 +352,17 @@ fn hex(values: &[f64]) -> String {
     text
 }
 
-fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
+/// Functions that only the WebAssembly and Excel replays know; the other languages do not have them yet.
+const WASM_ONLY: [&str; 6] = [
+    "reflected_shock",
+    "equilibrium_newton_tp",
+    "equilibrium_newton_hp",
+    "equilibrium_newton_sp",
+    "equilibrium_derivatives",
+    "equilibrium_sound_speed",
+];
+
+fn replay(out: &mut impl std::io::Write, all: bool) -> Result<usize, String> {
     let table = read_species()?;
     let mut total = 0;
     for (ty, text) in FILES {
@@ -334,6 +371,9 @@ fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
             let Some(layout) = layout(&row.function) else {
                 continue;
             };
+            if !all && WASM_ONLY.contains(&row.function.as_str()) {
+                continue;
+            }
             let number = FUNCTION_NAMES
                 .iter()
                 .position(|n| n.to_bytes() == row.function.as_bytes())
@@ -375,7 +415,8 @@ fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
 
 fn main() -> ExitCode {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    match replay(&mut out) {
+    let all = std::env::args().any(|a| a == "--all");
+    match replay(&mut out, all) {
         Ok(total) => match writeln!(out, "END {total}").and_then(|()| out.flush()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {

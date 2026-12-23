@@ -59,12 +59,29 @@ const members = [
   ['falloffRateLindemann', 'falloff_rate_lindemann', 'k0 kinf m'],
   ['falloffRateTroe', 'falloff_rate_troe', 'k0 kinf m t a t3 t1 t2 has_t2'],
   ['falloffRateSri', 'falloff_rate_sri', 'k0 kinf m t a b c d e'],
+  ['equilibriumCondensedTp', 'equilibrium_condensed_tp', 'system gas_species t p_ratio options n work'],
+  ['equilibriumDerivatives', 'equilibrium_derivatives', 'system t p_ratio options n work'],
+  ['equilibriumIonsTp', 'equilibrium_ions_tp', 'system charges electron t p_ratio options n work'],
+  ['equilibriumNewtonTp', 'equilibrium_newton_tp', 'system t p_ratio options n work'],
+  ['equilibriumNewtonHp', 'equilibrium_newton_hp', 'system h_r p_ratio t_start options n work'],
+  ['equilibriumNewtonSp', 'equilibrium_newton_sp', 'system s_r p_ratio t_start options n work'],
+  ['equilibriumSoundSpeed', 'equilibrium_sound_speed', 'system t p_ratio molar_mass options n work'],
+  ['reflectedShock', 'reflected_shock', 'gamma mach'],
+  ['rocketFiniteArea', 'rocket_finite_area', 'system molar_mass input n_injector n_combustor n_exit work'],
+  ['rocketFiniteAreaWithOptions', 'rocket_finite_area_with_options', 'system molar_mass input options n_injector n_combustor n_exit work'],
 ];
 const rocket = 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum';
 /** @type {Record<string, string>} */
 const fields = { equilibrium_tp: 't n_total iterations', equilibrium_hp: 't n_total iterations',
   equilibrium_sp: 't n_total iterations', rocket_frozen: rocket, rocket_shifting: rocket,
-  cj_detonation: 'mach p_ratio rho_ratio t_ratio', normal_shock: 'mach p_ratio rho_ratio t_ratio p0_ratio' };
+  cj_detonation: 'mach p_ratio rho_ratio t_ratio', normal_shock: 'mach p_ratio rho_ratio t_ratio p0_ratio',
+  equilibrium_condensed_tp: 't n_total iterations', equilibrium_ions_tp: 't n_total iterations',
+  equilibrium_newton_tp: 't n_total iterations', equilibrium_newton_hp: 't n_total iterations',
+  equilibrium_newton_sp: 't n_total iterations',
+  equilibrium_derivatives: 't n_total iterations cp_r cv_r dlnv_dlnt dlnv_dlnp gamma gamma_s',
+  equilibrium_sound_speed: 'sound_speed', reflected_shock: 'mach p_ratio rho_ratio t_ratio',
+  rocket_finite_area: `injector_t injector_p_ratio injector_velocity injector_n_total combustor_t combustor_p_ratio combustor_velocity combustor_n_total p_inf_ratio ${rocket}`,
+  rocket_finite_area_with_options: `injector_t injector_p_ratio injector_velocity injector_n_total combustor_t combustor_p_ratio combustor_velocity combustor_n_total p_inf_ratio ${rocket}` };
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new CombustionError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 /** @typedef {readonly number[] | Float64Array | Float32Array} Numbers */
@@ -170,6 +187,9 @@ export async function load(given) {
             for (const v of s.formula) slots.push(v);
             slots.push(s.b.length);
             for (const v of s.b) slots.push(v);
+          } else if (key === 'input') {
+            const o = /** @type {Record<string, number>} */ (value);
+            slots.push(o.h_r, o.pinj_ratio, o.pinj_pe, o.ac_at);
           } else if (key === 'options') {
             const o = /** @type {Options} */ (value);
             slots.push(o.tol, o.max_iter);
@@ -187,6 +207,7 @@ export async function load(given) {
         let offset = 0;
         if (keys) for (const key of keys) result[key] = values[offset++];
         const outputs = name === 'solve_dense' ? ['a', 'b'] : name === 'element_totals' ? ['b'] :
+          name.startsWith('rocket_finite_area') ? ['n_injector', 'n_combustor', 'n_exit', 'work'] :
           name.startsWith('equilibrium_') && name !== 'equilibrium_work_len' || name === 'rocket_shifting' ? ['n', 'work'] : [];
         for (const key of outputs) {
           const length = /** @type {Numbers} */ (args[names.indexOf(key)]).length;
