@@ -55,3 +55,16 @@
           05 RM-CST-P-RATIO            COMP-2.
           05 RM-CST-VELOCITY           COMP-2.
           05 RM-CST-N-TOTAL            COMP-2.
+      *> RmCombustionSystem (48 bytes): pointer and length of thermo, formula and b. The shim of
+      *> cobol/shim/rm_cobol_shim.c takes it BY REFERENCE. A COBOL program cannot write the thermo
+      *> callbacks, so the caller fills the pointers with a C helper.
+       01 RM-SYSTEM.
+          05 RM-SYS-THERMO             USAGE POINTER.
+          05 RM-SYS-THERMO-LEN         BINARY-DOUBLE UNSIGNED.
+          05 RM-SYS-FORMULA            USAGE POINTER.
+          05 RM-SYS-FORMULA-LEN        BINARY-DOUBLE UNSIGNED.
+          05 RM-SYS-B                  USAGE POINTER.
+          05 RM-SYS-B-LEN              BINARY-DOUBLE UNSIGNED.
+      *> RmCombustionFiniteAreaRocket (144 bytes): injector and combustor states, p_inf_ratio, then
+      *> the 9 values of RmCombustionRocket.
+       01 RM-FINITE-AREA-ROCKET        PIC X(144).

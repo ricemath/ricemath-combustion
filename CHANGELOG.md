@@ -5,6 +5,8 @@
 ## Unreleased
 
 - Perl: page and POD sections for reflected_shock, equilibrium_sound_speed, equilibrium_derivatives, equilibrium_newton_tp/hp/sp, equilibrium_condensed_tp, equilibrium_ions_tp, rocket_finite_area and rocket_finite_area_with_options (both precisions), with the example output of each.
+- COBOL: a C pointer shim (`cobol/shim/rm_cobol_shim.c`) offers the nine functions that take a struct by value. Fortran: reference-table test for the Newton, derivatives, sound speed and finite-area functions.
+
 - Excel XLL: add the user-page rows and output notes for the Newton equilibrium, derivatives, sound speed, condensed, ions, reflected-shock and finite-area functions that the add-in already registers.
 - Go: uncertain forms (`...U` and `...Propagate`) of the in-scope functions, with the type `Measured`.
 - Go: native `ReflectedShock`, `RocketFiniteArea` and `RocketFiniteAreaWithOptions`, with reference replay. Ada functions for these and for the Newton, derivative, condensed and ion equilibrium calls are not written yet.
