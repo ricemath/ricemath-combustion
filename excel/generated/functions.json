@@ -1462,6 +1462,506 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "EQUILIBRIUM_CONDENSED_TP",
+      "name": "EQUILIBRIUM_CONDENSED_TP",
+      "description": "Compute equilibrium at fixed temperature and pressure with condensed species.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gas_species",
+          "description": "Count of gas species, which come first in system; integer, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_IONS_TP",
+      "name": "EQUILIBRIUM_IONS_TP",
+      "description": "Compute equilibrium at fixed temperature and pressure with ions.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "charges",
+          "description": "Charge of each species, finite, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "electron",
+          "description": "Index of the electron species, integer from 0, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_NEWTON_TP",
+      "name": "EQUILIBRIUM_NEWTON_TP",
+      "description": "Compute equilibrium at fixed temperature and pressure with the Newton method.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_NEWTON_HP",
+      "name": "EQUILIBRIUM_NEWTON_HP",
+      "description": "Compute equilibrium at fixed enthalpy and pressure with the Newton method.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_r",
+          "description": "Finite enthalpy H/R in mol K, in the moles of system element totals.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_start",
+          "description": "Start temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_NEWTON_SP",
+      "name": "EQUILIBRIUM_NEWTON_SP",
+      "description": "Compute equilibrium at fixed entropy and pressure with the Newton method.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_r",
+          "description": "Finite entropy S/R in mol, in the moles of system element totals.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_start",
+          "description": "Start temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_DERIVATIVES",
+      "name": "EQUILIBRIUM_DERIVATIVES",
+      "description": "Compute equilibrium and its derivatives at fixed temperature and pressure.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_SOUND_SPEED",
+      "name": "EQUILIBRIUM_SOUND_SPEED",
+      "description": "Compute the equilibrium sound speed at fixed temperature and pressure.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ratio",
+          "description": "Pressure divided by data pressure, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Molar mass of each species in kg/mol, finite and positive; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Moles, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace, at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFLECTED_SHOCK",
+      "name": "REFLECTED_SHOCK",
+      "description": "Compute reflected normal shock ratios.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Finite heat capacity ratio greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Finite Mach number at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROCKET_FINITE_AREA",
+      "name": "ROCKET_FINITE_AREA",
+      "description": "Compute rocket performance with a finite-area combustor.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Molar mass of each species in kg/mol, finite and positive; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "input",
+          "description": "One row: h_r (mol K), pinj_ratio, pinj_pe, ac_at; finite, no unit except h_r.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_injector",
+          "description": "Moles at the injector, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_combustor",
+          "description": "Moles at the combustor, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_exit",
+          "description": "Moles at the exit, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace of at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROCKET_FINITE_AREA_WITH_OPTIONS",
+      "name": "ROCKET_FINITE_AREA_WITH_OPTIONS",
+      "description": "Compute rocket performance with a finite-area combustor and solver options.",
+      "parameters": [
+        {
+          "name": "system",
+          "description": "First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Molar mass of each species in kg/mol, finite and positive; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "input",
+          "description": "One row: h_r (mol K), pinj_ratio, pinj_pe, ac_at; finite, no unit except h_r.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "options",
+          "description": "One row: positive finite tolerance, integer max_iter 1..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_injector",
+          "description": "Moles at the injector, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_combustor",
+          "description": "Moles at the combustor, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_exit",
+          "description": "Moles at the exit, one per species; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace of at least equilibrium_work_len values; read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
