@@ -27,6 +27,9 @@ func TestRocketShiftingReplay(t *testing.T) { shiftingReplay[float64](t); shifti
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
+		"equilibrium_newton_work_len": EquilibriumNewtonWorkLen, "equilibrium_newton_tp": EquilibriumNewtonTp[float64], "equilibrium_newton_hp": EquilibriumNewtonHp[float64], "equilibrium_newton_sp": EquilibriumNewtonSp[float64],
+		"equilibrium_derivatives_work_len": EquilibriumDerivativesWorkLen, "equilibrium_derivatives": EquilibriumDerivatives[float64], "equilibrium_sound_speed": EquilibriumSoundSpeed[float64],
+		"equilibrium_condensed_work_len": EquilibriumCondensedWorkLen, "equilibrium_condensed_tp": EquilibriumCondensedTp[float64], "equilibrium_ions_work_len": EquilibriumIonsWorkLen, "equilibrium_ions_tp": EquilibriumIonsTp[float64],
 		"solve_dense": SolveDense[float64], "equilibrium_work_len": EquilibriumWorkLen, "equilibrium_tp": EquilibriumTp[float64], "equilibrium_hp": EquilibriumHp[float64], "equilibrium_sp": EquilibriumSp[float64],
 		"mixture_cp_r": MixtureCpR[float64], "mixture_h_r": MixtureHR[float64], "mixture_s_r": MixtureSR[float64], "temperature_from_enthalpy": TemperatureFromEnthalpy[float64], "temperature_from_entropy": TemperatureFromEntropy[float64],
 		"mixture_u_r": MixtureUR[float64], "flame_temperature_hp": FlameTemperatureHp[float64], "flame_temperature_uv": FlameTemperatureUv[float64], "explosion_pressure_ratio": ExplosionPressureRatio[float64], "flame_temperature_hp_loss": FlameTemperatureHpLoss[float64], "preheat_temperature_hp": PreheatTemperatureHp[float64], "cj_detonation": CjDetonation[float64],
@@ -35,8 +38,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"characteristic_velocity": CharacteristicVelocity[float64], "thrust_coefficient": ThrustCoefficient[float64], "exhaust_velocity": ExhaustVelocity[float64], "area_ratio_from_mach": AreaRatioFromMach[float64], "pressure_ratio_from_mach": PressureRatioFromMach[float64], "mach_from_area_ratio": MachFromAreaRatio[float64], "normal_shock": NormalShock[float64], "mach_from_shock_pressure_ratio": MachFromShockPressureRatio[float64], "rocket_shifting": RocketShifting[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
-	failPart2(t, len(ports) != 40, len(ports))
-	for _, module := range []string{"equilibrium_hs", "equilibrium_tp", "flame", "linalg", "mixture", "reaction", "rocket_frozen", "rocket_gamma", "rocket_shifting"} {
+	failPart2(t, len(ports) != 51, len(ports))
+	for _, module := range []string{"equilibrium_newton", "equilibrium_derivatives", "equilibrium_condensed", "equilibrium_ions", "equilibrium_hs", "equilibrium_tp", "flame", "linalg", "mixture", "reaction", "rocket_frozen", "rocket_gamma", "rocket_shifting"} {
 		source := string(replayMust(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {

@@ -19,3 +19,4 @@ Left out, with the reason:
 - `equilibrium_newton_hp` and `_sp` need a start temperature `t_start`; a start-temperature estimate is not built (tested with 0.7 of the answer).
 - No `capi/` or other language change; the next tasks do that. No `docs/pages/functions.md` entry was added in this task.
 - Condensed species stay out (gas phase only).
+Go now offers all functions listed above as native generic ports, tested against the existing reference tables. Ada, WebAssembly/JavaScript and Excel remain for the continuation of COMBUST-EQUILIBRIUM-NATIVE-PORTS.
