@@ -633,3 +633,75 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Extended gas equilibrium
+
+### equilibrium_newton_work_len
+
+**In plain words:** Count Newton work values.
+
+**Inputs:** Element and species counts.
+
+**Result and example:** A count of float values; (1, 1) gives 14.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_derivatives_work_len
+
+**In plain words:** Count derivative work values.
+
+**Inputs:** Element and species counts.
+
+**Result and example:** A count of float values; (1, 1) gives 14.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_newton_tp
+
+**In plain words:** Solve at fixed temperature and pressure.
+
+**Inputs:** A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace.
+
+**Result and example:** Equilibrium temperature, mole total and iterations. A one-mole gas with cp/R = 3.5 at 1500 K gives t = 1500 K.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_newton_hp
+
+**In plain words:** Solve at fixed enthalpy and pressure.
+
+**Inputs:** A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace.
+
+**Result and example:** Equilibrium state. For one mole with constant cp/R = h/(R T) = 3.5, h/R = 5250 mol K gives t = 1500 K.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_newton_sp
+
+**In plain words:** Solve at fixed entropy and pressure.
+
+**Inputs:** A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace.
+
+**Result and example:** Equilibrium state. For one mole with s/R = 3.5 ln(T) at pressure ratio 1, s/R = 3.5 ln(1500) gives t = 1500 K.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_derivatives
+
+**In plain words:** Find heat capacity and sound gamma at equilibrium.
+
+**Inputs:** A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace.
+
+**Result and example:** Equilibrium, cp_r and cv_r in mol, log-volume derivatives, gamma and gamma_s without units. One mole of fixed gas with cp/R = 3.5 gives cv/R = 2.5 and gamma_s = 1.4.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+### equilibrium_sound_speed
+
+**In plain words:** Find sound speed at equilibrium.
+
+**Inputs:** A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace.
+
+**Result and example:** Sound speed in m/s. The one-mole gas with cp/R = 3.5, mass .028 kg/mol and T = 1500 K gives 789.6738 m/s.
+
+**Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
