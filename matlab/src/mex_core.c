@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_combustion.h"
+#include "ricemath_combustion_uncertain.h"
 typedef struct {
     const char *name;
     int inputs;
@@ -188,6 +189,97 @@ static mxArray *evaluate_slice(const Binding *binding, int nrhs, const mxArray *
     for (int arg = 1; arg < nrhs; ++arg) { narrow = narrow || has_single(prhs[arg]); }
     return binding->slice(prhs + 1, narrow, detail);
 }
+
+/* Uncertain calls: ('uncertain', name, values, std_devs, flag) gives one row for each output:
+   value, std_dev, note, then the gradient. The inputs are independent (no correlation). */
+typedef int32_t (*PropFn)(const double *, const double *, int32_t, double *, double *, int32_t *,
+                          double *, RmCombustionErrorDetail *);
+typedef struct { const char *name; int inputs; int outputs; PropFn call; } PropBinding;
+#define PROP_PLAIN(fn) \
+    static int32_t prop_##fn(const double *v, const double *s, int32_t flag, double *ov, \
+                             double *os, int32_t *on, double *og, RmCombustionErrorDetail *d) { \
+        (void)flag; \
+        return rm_combustion_##fn##_propagate(v, s, NULL, ov, os, on, og, d); \
+    }
+PROP_PLAIN(arrhenius_rate)
+PROP_PLAIN(reverse_rate_constant)
+PROP_PLAIN(characteristic_velocity)
+PROP_PLAIN(thrust_coefficient)
+PROP_PLAIN(exhaust_velocity)
+PROP_PLAIN(area_ratio_from_mach)
+PROP_PLAIN(pressure_ratio_from_mach)
+PROP_PLAIN(mach_from_shock_pressure_ratio)
+PROP_PLAIN(falloff_rate_lindemann)
+PROP_PLAIN(cj_detonation)
+PROP_PLAIN(normal_shock)
+PROP_PLAIN(reflected_shock)
+static int32_t prop_mach_from_area_ratio(const double *v, const double *s, int32_t flag, double *ov,
+                                         double *os, int32_t *on, double *og,
+                                         RmCombustionErrorDetail *d) {
+    return rm_combustion_mach_from_area_ratio_propagate(v, s, NULL, flag, ov, os, on, og, d);
+}
+static const PropBinding prop_bindings[] = {
+    {"arrhenius_rate", 4, 1, prop_arrhenius_rate},
+    {"reverse_rate_constant", 2, 1, prop_reverse_rate_constant},
+    {"characteristic_velocity", 3, 1, prop_characteristic_velocity},
+    {"thrust_coefficient", 4, 1, prop_thrust_coefficient},
+    {"exhaust_velocity", 4, 1, prop_exhaust_velocity},
+    {"area_ratio_from_mach", 2, 1, prop_area_ratio_from_mach},
+    {"pressure_ratio_from_mach", 2, 1, prop_pressure_ratio_from_mach},
+    {"mach_from_area_ratio", 2, 1, prop_mach_from_area_ratio},
+    {"mach_from_shock_pressure_ratio", 2, 1, prop_mach_from_shock_pressure_ratio},
+    {"falloff_rate_lindemann", 3, 1, prop_falloff_rate_lindemann},
+    {"cj_detonation", 2, 4, prop_cj_detonation},
+    {"normal_shock", 2, 5, prop_normal_shock},
+    {"reflected_shock", 2, 4, prop_reflected_shock},
+};
+static const char *uncertain_kind_name(int32_t code) {
+    switch (code & 255) {
+    case RM_COMBUSTION_BAD_STD_DEV: return "bad_std_dev";
+    case RM_COMBUSTION_BAD_CORRELATION: return "bad_correlation";
+    case RM_COMBUSTION_UNAVAILABLE: return "unavailable";
+    default: return rm_combustion_error_kind_name(code);
+    }
+}
+static void uncertain_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char name[100];
+    if (nrhs != 5 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof(name)) != 0) {
+        bad_input("Wrong argument count");
+    }
+    for (size_t idx = 0; idx < sizeof(prop_bindings) / sizeof(prop_bindings[0]); ++idx) {
+        const PropBinding *b = &prop_bindings[idx];
+        if (strcmp(name, b->name) != 0) { continue; }
+        const size_t n = (size_t)b->inputs, m = (size_t)b->outputs;
+        if (!mxIsDouble(prhs[2]) || !mxIsDouble(prhs[3]) || mxGetNumberOfElements(prhs[2]) != n ||
+            mxGetNumberOfElements(prhs[3]) != n) { bad_input("Expected real vectors"); }
+        const double *v = mxGetPr(prhs[2]);
+        const double *s = mxGetPr(prhs[3]);
+        const double flag = mxGetScalar(prhs[4]);
+        double ov[5] = {0}, os[5] = {0}, og[40] = {0};
+        int32_t on[5] = {0};
+        RmCombustionErrorDetail detail = {0};
+        const int32_t code = b->call(v, s, flag != 0.0 ? 1 : 0, ov, os, on, og, &detail);
+        if (code != 0) {
+            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            if (nlhs > 1) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = error_result(&detail);
+                set_result(plhs[1], "kind_name", mxCreateString(uncertain_kind_name(code)));
+            }
+            return;
+        }
+        plhs[0] = mxCreateDoubleMatrix((mwSize)m, (mwSize)(n + 3), mxREAL);
+        double *out = mxGetPr(plhs[0]);
+        for (size_t k = 0; k < m; ++k) {
+            out[k] = ov[k];
+            out[m + k] = os[k];
+            out[2 * m + k] = (double)on[k];
+            for (size_t j = 0; j < n; ++j) { out[(3 + j) * m + k] = og[k * n + j]; }
+        }
+        return;
+    }
+    mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "Unknown function: %s", name);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[100];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -195,6 +287,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "Expected a function name");
     }
     if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if (strcmp(name, "uncertain") == 0) {
+        uncertain_call(nlhs, plhs, nrhs, prhs);
+        return;
+    }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_combustion_version());
         return;
