@@ -1487,7 +1487,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 - **Example:**
 
   ```js
-  console.log(JSON.stringify(m.f64.equilibriumCondensedTp(sc, 2, 1000, 1, options, [0, 0, 0], new Array(128).fill(0))));
+  console.log(JSON.stringify(m.f64.equilibriumCondensedTp(system, 1, 1000, 1, options, [0, 0], new Array(128).fill(0))));
   ```
 
   ```text
@@ -1535,7 +1535,7 @@ const options = { tol: 1e-10, max_iter: 200 };
 - **Example:**
 
   ```js
-  console.log(JSON.stringify(m.f64.equilibriumIonsTp(si, [0, 1, -1], 2, 1000, 1, options, [0, 0, 0], new Array(128).fill(0))));
+  console.log(JSON.stringify(m.f64.equilibriumIonsTp(system, [0, 0], 0, 1000, 1, options, [0, 0], new Array(128).fill(0))));
   ```
 
   ```text
