@@ -32,7 +32,7 @@ fn median_ns(mut call: impl FnMut() -> f64) -> f64 {
 }
 
 #[test]
-fn benchmark_document_names_the_plain_calls() -> Result<(), std::io::Error> {
+fn benchmark_document_names_the_plain_calls() -> Result<(), io::Error> {
     // Given docs/benchmarks.md, when read, then it has the plain-call command and one row per function.
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(doc.contains("## Plain calls"));
@@ -45,7 +45,7 @@ fn benchmark_document_names_the_plain_calls() -> Result<(), std::io::Error> {
 
 #[test]
 #[ignore = "timing run; start it by hand"]
-fn measure() -> Result<(), std::io::Error> {
+fn measure() -> Result<(), io::Error> {
     let mut out = io::stdout().lock();
     let rows = [
         (
