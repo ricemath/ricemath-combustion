@@ -16,9 +16,18 @@ use ricemath_combustion_wasm::{FUNCTION_NAMES, Fault, call};
 
 const SPECIES: &str = include_str!("../../tests/fixtures/species.tsv");
 const FILES: [(&str, &str); 16] = [
-    ("f32", include_str!("../../tests/data/reflected_shock_f32.tsv")),
-    ("f64", include_str!("../../tests/data/equilibrium_newton.tsv")),
-    ("f64", include_str!("../../tests/data/equilibrium_derivatives.tsv")),
+    (
+        "f32",
+        include_str!("../../tests/data/reflected_shock_f32.tsv"),
+    ),
+    (
+        "f64",
+        include_str!("../../tests/data/equilibrium_newton.tsv"),
+    ),
+    (
+        "f64",
+        include_str!("../../tests/data/equilibrium_derivatives.tsv"),
+    ),
     ("f64", include_str!("../../tests/data/reflected_shock.tsv")),
     ("f64", include_str!("../../tests/fixtures/cases.tsv")),
     ("f32", include_str!("../../tests/fixtures/cases_f32.tsv")),
@@ -185,7 +194,10 @@ impl Row {
                         - usize::from(self.variant == "short_work");
                     out.extend(vec![0.0; len]);
                 }
-                "D" => out.extend(vec![0.0; equilibrium_derivatives_work_len(elements, species)]),
+                "D" => out.extend(vec![
+                    0.0;
+                    equilibrium_derivatives_work_len(elements, species)
+                ]),
                 "E" => out.extend(list(self.text(key)?)?),
                 "Z" => with_count(
                     &mut out,
@@ -270,7 +282,10 @@ fn read_rows(text: &str) -> Result<Vec<Row>, String> {
             }
             get("case").unwrap_or("-").to_string()
         } else {
-            let (gamma, input) = (get("gamma").ok_or("gamma")?, get("input").or(get("mach")).ok_or("input")?);
+            let (gamma, input) = (
+                get("gamma").ok_or("gamma")?,
+                get("input").or(get("mach")).ok_or("input")?,
+            );
             let key = if function == "normal_shock" || function == "reflected_shock" {
                 "mach"
             } else {
