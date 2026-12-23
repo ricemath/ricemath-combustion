@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <float.h>
-#define ADD_CAP 64
+#define ADD_CAP 128
 static XLOPER12 add_cells[8][ADD_CAP];
 static XLOPER12 add_range(int slot, const double *x, int rows, int columns) {
     const size_t count = (size_t)rows * (size_t)columns;
@@ -31,12 +31,12 @@ static void add_condensed(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "equilibrium_condensed_tp", 24) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
         double p_ratio = strtod(f[1], NULL); double gc = strtod(f[2], NULL); double bx = strtod(f[3], NULL); double by = strtod(f[4], NULL);
-        double g[3] = {0, 0, gc}; double formula[6] = {1, 0, 0, 1, 1, 0}; double b[2] = {bx, by};
-        XLOPER12 sys = add_system(0, g, formula, b, 3, 2); double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2);
-        double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
+        const double g[3] = {0, 0, gc}; const double formula[6] = {1, 0, 0, 1, 1, 0}; const double b[2] = {bx, by};
+        XLOPER12 sys = add_system(0, g, formula, b, 3, 2); const double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2);
+        const double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); const double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
         const XLOPER12 *r = fn(&sys, 2, 1000, p_ratio, &o, &nn, &w); ++rows;
         check(r->xltype == xltypeMulti && (size_t)r->val.array.columns == 3 + 3 + len);
         if (r->xltype != xltypeMulti) { continue; }
@@ -45,8 +45,8 @@ static void add_condensed(HMODULE dll) {
         check(within(c[3].val.num, strtod(f[5], NULL), tol)); check(within(c[4].val.num, by, tol)); check(within(c[5].val.num, strtod(f[6], NULL), tol));
     }
     (void)fclose(file); check(rows > 0);
-    double g[2] = {0, 0}; double formula[2] = {1, 1}; double b[1] = {1}; XLOPER12 sys = add_system(0, g, formula, b, 2, 1);
-    double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); double zero[2] = {0}; XLOPER12 nn = add_range(2, zero, 1, 2); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, 64);
+    const double g[2] = {0, 0}; const double formula[2] = {1, 1}; const double b[1] = {1}; XLOPER12 sys = add_system(0, g, formula, b, 2, 1);
+    const double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); const double zero[2] = {0}; XLOPER12 nn = add_range(2, zero, 1, 2); const double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, 64);
     invalid(fn(&sys, 0, 1000, 1, &o, &nn, &w)); invalid(fn(&sys, 1, -1, 1, &o, &nn, &w)); invalid(fn(&sys, 1.5, 1000, 1, &o, &nn, &w));
 }
 static void add_ions(HMODULE dll) {
@@ -58,20 +58,20 @@ static void add_ions(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "equilibrium_ions_tp", 19) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
-        double p_ratio = strtod(f[1], NULL); double g[3] = {0, strtod(f[2], NULL), strtod(f[3], NULL)}; double bb = strtod(f[4], NULL);
-        double formula[3] = {1, 1, 0}; double b[1] = {bb}; double charges[3] = {0, 1, -1};
+        double p_ratio = strtod(f[1], NULL); const double g[3] = {0, strtod(f[2], NULL), strtod(f[3], NULL)}; double bb = strtod(f[4], NULL);
+        const double formula[3] = {1, 1, 0}; const double b[1] = {bb}; const double charges[3] = {0, 1, -1};
         XLOPER12 sys = add_system(0, g, formula, b, 3, 1); XLOPER12 ch = add_range(4, charges, 1, 3);
-        double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
+        const double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); const double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); const double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
         const XLOPER12 *r = fn(&sys, &ch, 2, 1000, p_ratio, &o, &nn, &w); ++rows;
         check(r->xltype == xltypeMulti); if (r->xltype != xltypeMulti) { continue; }
         double tol = strtod(f[7], NULL); const XLOPER12 *c = r->val.array.lparray; double x = strtod(f[6], NULL);
         check(within(c[3].val.num, strtod(f[5], NULL), tol * bb)); check(within(c[4].val.num, x, tol * x)); check(within(c[5].val.num, x, tol * x));
     }
     (void)fclose(file); check(rows > 0);
-    double g[3] = {0, 1, 0}; double formula[3] = {1, 1, 0}; double b[1] = {1}; double charges[3] = {0, 1, -1}; XLOPER12 sys = add_system(0, g, formula, b, 3, 1); XLOPER12 ch = add_range(4, charges, 1, 3);
-    double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, 64);
+    const double g[3] = {0, 1, 0}; const double formula[3] = {1, 1, 0}; const double b[1] = {1}; const double charges[3] = {0, 1, -1}; XLOPER12 sys = add_system(0, g, formula, b, 3, 1); XLOPER12 ch = add_range(4, charges, 1, 3);
+    const double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); const double zero[3] = {0}; XLOPER12 nn = add_range(2, zero, 1, 3); const double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, 64);
     invalid(fn(&sys, &ch, 0, 1000, 1, &o, &nn, &w)); invalid(fn(&sys, &ch, 3, 1000, 1, &o, &nn, &w)); invalid(fn(&sys, &ch, 2, -1, 1, &o, &nn, &w));
 }
 static void add_reflected(HMODULE dll) {
@@ -81,11 +81,11 @@ static void add_reflected(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "reflected_shock\t", 16) != 0) { continue; }
         char *f[5]; char *ctx = NULL; size_t n = 0;
-        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 5; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 5; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 5); if (n != 5) { continue; }
         const XLOPER12 *r = fn(strtod(f[1], NULL), strtod(f[2], NULL)); ++rows;
         check(r->xltype == xltypeMulti && r->val.array.columns == 4); if (r->xltype != xltypeMulti) { continue; }
-        char *oc = NULL; char *sc = NULL; char *ot = strtok_s(f[3], ",", &oc); char *st = strtok_s(f[4], ",", &sc);
+        char *oc = NULL; char *sc = NULL; const char *ot = strtok_s(f[3], ",", &oc); const char *st = strtok_s(f[4], ",", &sc);
         for (int i = 0; i < 4 && ot != NULL && st != NULL; ++i) {
             check(within(r->val.array.lparray[i].val.num, strtod(ot, NULL), 32 * DBL_EPSILON * strtod(st, NULL)));
             ot = strtok_s(NULL, ",", &oc); st = strtok_s(NULL, ",", &sc);
@@ -99,8 +99,8 @@ static void add_newton(HMODULE dll) {
     XLOPER12 *(WINAPI *start)(XLOPER12 *, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
     XLOPER12 *(WINAPI *deriv)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
     XLOPER12 *(WINAPI *sound)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
-    double g[1] = {0}; double formula[1] = {1}; double b[1] = {1}; XLOPER12 sys = add_system(0, g, formula, b, 1, 1);
-    double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); double one[1] = {0}; XLOPER12 nn = add_range(2, one, 1, 1); double wz[16] = {0}; XLOPER12 w = add_range(3, wz, 1, 16);
+    const double g[1] = {0}; const double formula[1] = {1}; const double b[1] = {1}; XLOPER12 sys = add_system(0, g, formula, b, 1, 1);
+    const double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); const double one[1] = {0}; XLOPER12 nn = add_range(2, one, 1, 1); const double wz[16] = {0}; XLOPER12 w = add_range(3, wz, 1, 16);
     p = symbol(dll, "xll_equilibrium_newton_tp"); (void)memcpy((void *)&tp, (const void *)&p, sizeof p);
     const XLOPER12 *r = tp(&sys, 1000, 1, &o, &nn, &w); check(r->xltype == xltypeMulti);
     if (r->xltype == xltypeMulti) { check(within(r->val.array.lparray[0].val.num, 1000, 1e-9) && within(r->val.array.lparray[1].val.num, 1, 1e-9) && within(r->val.array.lparray[3].val.num, 1, 1e-9)); }
@@ -115,7 +115,7 @@ static void add_newton(HMODULE dll) {
     p = symbol(dll, "xll_equilibrium_derivatives"); (void)memcpy((void *)&deriv, (const void *)&p, sizeof p);
     r = deriv(&sys, 1000, 1, &o, &nn, &w); check(r->xltype == xltypeMulti || r->xltype == xltypeErr); invalid(deriv(&sys, -1, 1, &o, &nn, &w));
     p = symbol(dll, "xll_equilibrium_sound_speed"); (void)memcpy((void *)&sound, (const void *)&p, sizeof p);
-    double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1);
+    const double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1);
     invalid(sound(&sys, -1, 1, &m, &o, &nn, &w));
 }
 static XLOPER12 fa_system(int mode, int ns) {
@@ -131,7 +131,7 @@ static XLOPER12 fa_system(int mode, int ns) {
 }
 static void fa_compare(const XLOPER12 *r, char *list, double rtol) {
     char *oc = NULL; int i = 0;
-    for (char *t = strtok_s(list, ",", &oc); t != NULL; t = strtok_s(NULL, ",", &oc), ++i) {
+    for (const char *t = strtok_s(list, ",", &oc); t != NULL; t = strtok_s(NULL, ",", &oc), ++i) {
         double want = strtod(t, NULL); check(i < r->val.array.columns && within(r->val.array.lparray[i].val.num, want, rtol * fmax(1.0, fabs(want))));
     }
 }
@@ -145,22 +145,22 @@ static void add_finite_area(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "rocket_finite_area\t", 19) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
         const int mode = (int)strtol(f[1], NULL, 10); const int ns = mode == 1 ? 2 : 1;
         XLOPER12 sys = fa_system(mode, ns);
-        double mass[2] = {0.028, 0.028}; XLOPER12 m = add_range(4, mass, 1, ns);
-        double zero[2] = {0, 0}; XLOPER12 ni = add_range(5, zero, 1, ns); XLOPER12 nc = add_range(6, zero, 1, ns); XLOPER12 ne = add_range(7, zero, 1, ns);
-        size_t len = 0; check(rm_combustion_equilibrium_work_len(1, (size_t)ns, &len, NULL) == 0); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
-        double opt[2] = {1e-12, 200}; (void)opt;
+        const double mass[2] = {0.028, 0.028}; XLOPER12 m = add_range(4, mass, 1, ns);
+        const double zero[2] = {0, 0}; XLOPER12 ni = add_range(5, zero, 1, ns); XLOPER12 nc = add_range(6, zero, 1, ns); XLOPER12 ne = add_range(7, zero, 1, ns);
+        size_t len = 0; check(rm_combustion_equilibrium_work_len(1, (size_t)ns, &len, NULL) == 0); const double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
+        const double opt[2] = {1e-12, 200}; (void)opt;
         const XLOPER12 *r = fn(&sys, &m, strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL), strtod(f[2], NULL), &ni, &nc, &ne, &w); ++rows;
         check(r->xltype == xltypeMulti); if (r->xltype != xltypeMulti) { continue; }
         fa_compare(r, f[6], strtod(f[8], NULL));
     }
     (void)fclose(file); check(rows == 20);
     double x[ADD_CAP] = {0}; x[0] = 1; x[19] = 100; x[20] = 1000; x[21] = 6000; x[22] = 3.5; x[29] = 3.5; x[35] = 1;
-    XLOPER12 sys = add_range(0, x, 2, 18); double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1); double zero[1] = {0};
-    XLOPER12 ni = add_range(5, zero, 1, 1); XLOPER12 nc = add_range(6, zero, 1, 1); XLOPER12 ne = add_range(7, zero, 1, 1); double wz[8] = {0}; XLOPER12 w = add_range(3, wz, 1, 8);
+    XLOPER12 sys = add_range(0, x, 2, 18); const double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1); const double zero[1] = {0};
+    XLOPER12 ni = add_range(5, zero, 1, 1); XLOPER12 nc = add_range(6, zero, 1, 1); XLOPER12 ne = add_range(7, zero, 1, 1); const double wz[8] = {0}; XLOPER12 w = add_range(3, wz, 1, 8);
     invalid(fn(&sys, &m, 10500, 10, 10, 0.5, &ni, &nc, &ne, &w)); invalid(fn(&sys, &m, 10500, -10, 10, 2, &ni, &nc, &ne, &w));
     double opt[2] = {1e-12, 200}; XLOPER12 o = add_range(1, opt, 1, 2); const XLOPER12 *r = fo(&sys, &m, 10500, 10, 10, 2, &o, &ni, &nc, &ne, &w);
     check(r->xltype == xltypeMulti && r->val.array.columns == 18 + 3 + 8);
