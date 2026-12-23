@@ -14,3 +14,4 @@ Python ctypes suite passed (2355 tests); pyo3 lint/unit tests passed and its rel
 Python extension and built-wheel replay passed; Perl syntax, documentation and lint passed, and its test suite is running.
 Python wheel, Perl tests and standalone dist, and Fortran replay passed; MATLAB lint passed and Octave tests are running.
 Gate completed MATLAB and Excel checks and reached Windows XLL lint/cross build. Waiting for the final exit status before closing the row.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN; all five acceptance criteria passed on the retained implementation. Revision 4 explicitly permits the reviewed prerequisite file; no source changes were necessary.
