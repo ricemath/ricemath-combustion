@@ -7,6 +7,7 @@ compiled module does not wrap yet comes from the ctypes layer; the public names 
 """
 
 from types import ModuleType
+from typing import Any
 
 from . import _errors as errors
 from . import _uncertain
@@ -47,7 +48,7 @@ if _compiled is not None:
         )
         for kind, cls in _compiled.ERRORS.items()
     }
-_SELECTED = {
+_SELECTED: dict[str, Any] = {
     name: getattr(_compiled, name)
     if SOURCES[name] != "pyrmathcombustion._native"
     else function
