@@ -249,13 +249,16 @@ static void uncertain_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *p
     for (size_t idx = 0; idx < sizeof(prop_bindings) / sizeof(prop_bindings[0]); ++idx) {
         const PropBinding *b = &prop_bindings[idx];
         if (strcmp(name, b->name) != 0) { continue; }
-        const size_t n = (size_t)b->inputs, m = (size_t)b->outputs;
+        const size_t n = (size_t)b->inputs;
+        const size_t m = (size_t)b->outputs;
         if (!mxIsDouble(prhs[2]) || !mxIsDouble(prhs[3]) || mxGetNumberOfElements(prhs[2]) != n ||
             mxGetNumberOfElements(prhs[3]) != n) { bad_input("Expected real vectors"); }
         const double *v = mxGetPr(prhs[2]);
         const double *s = mxGetPr(prhs[3]);
         const double flag = mxGetScalar(prhs[4]);
-        double ov[5] = {0}, os[5] = {0}, og[40] = {0};
+        double ov[5] = {0};
+        double os[5] = {0};
+        double og[40] = {0};
         int32_t on[5] = {0};
         RmCombustionErrorDetail detail = {0};
         const int32_t code = b->call(v, s, flag != 0.0 ? 1 : 0, ov, os, on, og, &detail);
@@ -279,6 +282,20 @@ static void uncertain_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *p
         return;
     }
     mexErrMsgIdAndTxt("ricemath:combustion:invalid_input", "Unknown function: %s", name);
+}
+static void run_binding(const Binding *binding, int nlhs, mxArray *plhs[], int nrhs,
+                        const mxArray *prhs[]) {
+    RmCombustionErrorDetail detail = {0};
+    if (binding->slice != NULL) {
+        plhs[0] = evaluate_slice(binding, nrhs, prhs, &detail);
+    } else {
+        check_inputs(binding, nrhs, prhs);
+        plhs[0] = evaluate(binding, prhs, &detail);
+    }
+    if (detail.code != 0 && nlhs > 1) {
+        mxDestroyArray(plhs[1]);
+        plhs[1] = error_result(&detail);
+    }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[100];
@@ -306,17 +323,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t idx = 0; idx < sizeof(bindings) / sizeof(bindings[0]); ++idx) {
         if (strcmp(name, bindings[idx].name) == 0) {
-            RmCombustionErrorDetail detail = {0};
-            if (bindings[idx].slice != NULL) {
-                plhs[0] = evaluate_slice(&bindings[idx], nrhs, prhs, &detail);
-            } else {
-                check_inputs(&bindings[idx], nrhs, prhs);
-                plhs[0] = evaluate(&bindings[idx], prhs, &detail);
-            }
-            if (detail.code != 0 && nlhs > 1) {
-                mxDestroyArray(plhs[1]);
-                plhs[1] = error_result(&detail);
-            }
+            run_binding(&bindings[idx], nlhs, plhs, nrhs, prhs);
             return;
         }
     }
