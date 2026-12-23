@@ -758,6 +758,10 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -c target/
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
+step "C uncertain calls: C99 and C++11 with a second header of the same types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/uncertain-c && target/capi/uncertain-c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests -x c++ capi/tests/uncertain.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/uncertain-cpp && target/capi/uncertain-cpp
+
 step "C extended equilibrium: calls, errors and documented output"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/equilibrium_examples.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/equilibrium-examples
 python3 -I - <<'C_EQUILIBRIUM_EXAMPLES'
