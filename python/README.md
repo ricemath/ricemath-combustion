@@ -1576,7 +1576,7 @@ EquilibriumDerivatives(equilibrium=Equilibrium(t=1000.0, n_total=1.9998848745741
 | `n` | `MutableSequence[float]` | mol | The moles of each species. | One value for each species. All positive finite values give a warm start; otherwise the solver chooses a start. |
 | `work` | `MutableSequence[float]` | none | The work list. The function uses it as scratch space. | Long enough for the solver; 4000 values are enough for small systems. A short list gives `InvalidInput` for `work`. |
 
-- **Result:** A `float`: the speed of sound in m/s. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
+- **Result:** `float`: the speed of sound in m/s. The function also writes the moles of each species into the lists `n` (or `n_injector`, `n_combustor` and `n_exit`) and uses `work` as scratch space.
 - **Errors:**
   - Possible causes: an input is not valid or the solver does not converge.
   - `InvalidInput` (also `ValueError`): an argument is not valid. For example, it is not a finite number, a list has the wrong length, or a value is outside its limit. Read `error.position` and `error.name`. Correct that argument.
