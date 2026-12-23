@@ -125,7 +125,14 @@ def test_workflow_builds_and_publishes_on_py_tags() -> None:
     # The platform template builds with the maturin module, not with maturin-action.
     require("maturin build --release --locked" in text, "no maturin build")
     require("cibuildwheel" not in text, "cibuildwheel is still in use")
-    platforms = ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"]
+    platforms = [
+        "ubuntu-24.04",
+        "ubuntu-24.04-arm",
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    ]
     for platform in platforms:
         require(f"os: {platform}," in text, f"no wheel runner {platform}")
     require("secrets." not in text, "the workflow references a secret")

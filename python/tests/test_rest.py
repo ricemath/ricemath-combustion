@@ -110,10 +110,14 @@ def test_newton_matches_reference() -> None:
             out = api.equilibrium_newton_tp(system, float(fields["t"]), p, options, n, work)
         elif row[0] == "equilibrium_newton_hp":
             start = float(fields["t_start"])
-            out = api.equilibrium_newton_hp(system, float(fields["h_r"]), p, start, options, n, work)
+            out = api.equilibrium_newton_hp(
+                system, float(fields["h_r"]), p, start, options, n, work
+            )
         else:
             start = float(fields["t_start"])
-            out = api.equilibrium_newton_sp(system, float(fields["s_r"]), p, start, options, n, work)
+            out = api.equilibrium_newton_sp(
+                system, float(fields["s_r"]), p, start, options, n, work
+            )
         if row[4].startswith("n:"):
             got = n[names.index(row[4][2:])]
         elif row[4] == "n_total":

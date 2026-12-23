@@ -1587,7 +1587,9 @@ EquilibriumDerivatives(equilibrium=Equilibrium(t=1000.0, n_total=1.9998848745741
 
 ```python
 # uses species setup
-result = api.equilibrium_sound_speed(system, 1000.0, 1.0, [0.001, 0.002], options, [1.0, 0.5], [0.0] * 4000)
+result = api.equilibrium_sound_speed(
+    system, 1000.0, 1.0, [0.001, 0.002], options, [1.0, 0.5], [0.0] * 4000
+)
 print(result)
 ```
 
@@ -1747,7 +1749,18 @@ Detonation(mach=1.7320508075688776, p_ratio=3.3333333333333344, rho_ratio=2.2500
 
 ```python
 # uses species setup
-result = api.rocket_finite_area(system, [0.001, 0.002], 15000.0, 1.0, 100.0, 2.0, [1.0, 0.5], [1.0, 0.5], [1.0, 0.5], [0.0] * 4000)
+result = api.rocket_finite_area(
+    system,
+    [0.001, 0.002],
+    15000.0,
+    1.0,
+    100.0,
+    2.0,
+    [1.0, 0.5],
+    [1.0, 0.5],
+    [1.0, 0.5],
+    [0.0] * 4000,
+)
 print(result)
 ```
 
@@ -1791,7 +1804,19 @@ FiniteAreaRocket(injector=CombustorState(t=3298.1643861520492, p_ratio=1.0, velo
 
 ```python
 # uses species setup
-result = api.rocket_finite_area_with_options(system, [0.001, 0.002], 15000.0, 1.0, 100.0, 2.0, options, [1.0, 0.5], [1.0, 0.5], [1.0, 0.5], [0.0] * 4000)
+result = api.rocket_finite_area_with_options(
+    system,
+    [0.001, 0.002],
+    15000.0,
+    1.0,
+    100.0,
+    2.0,
+    options,
+    [1.0, 0.5],
+    [1.0, 0.5],
+    [1.0, 0.5],
+    [0.0] * 4000,
+)
 print(result)
 ```
 

@@ -25,7 +25,10 @@ for _key, _name in (
     RESULTS[_key] = make_dataclass(
         _name,
         [
-            (field, _nested[id(kind)] if id(kind) in _nested else int if kind == ct.c_uint32 else float)
+            (
+                field,
+                _nested[id(kind)] if id(kind) in _nested else int if kind == ct.c_uint32 else float,
+            )
             for field, kind in TYPES[""][_key]._fields_
         ],
         frozen=True,
