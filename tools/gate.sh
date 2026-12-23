@@ -660,6 +660,78 @@ dotnet format csharp/src/RiceMath.Combustion.csproj --verify-no-changes --no-res
 dotnet format "$CS_TESTS" --verify-no-changes --no-restore
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/$CS_FILE" dotnet "target/csharp/bin/RiceMath.Combustion.Tests/Release/net10.0/RiceMath.Combustion.Tests.dll"
 
+step "C#: NuGet package, built for this platform, and replay from the package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) CS_RID=linux-arm64 ;;
+  Darwin-x86_64) CS_RID=osx-x64 ;;
+  Darwin-arm64) CS_RID=osx-arm64 ;;
+  MINGW*-x86_64|MSYS*-x86_64|CYGWIN*-x86_64) CS_RID=win-x64 ;;
+  *) fail "unsupported C# package platform" ;;
+esac
+CS_NATIVE="$PWD/target/csharp/native"
+CS_PKG="$PWD/target/csharp/pkg"
+CS_CONSUMER="$PWD/target/csharp/consumer"
+rm -rf "$CS_NATIVE" "$CS_PKG" "$CS_CONSUMER"
+mkdir -p "$CS_NATIVE/$CS_RID/native" "$CS_PKG" "$CS_CONSUMER"
+cp "target/release/$CS_FILE" "$CS_NATIVE/$CS_RID/native/"
+CARGO_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+dotnet pack csharp/src/RiceMath.Combustion.csproj -c Release -warnaserror -p:NativeRoot="$CS_NATIVE/" -o "$CS_PKG"
+CS_NUPKG="$CS_PKG/RiceMath.Combustion.$CARGO_VERSION.nupkg"
+test -f "$CS_NUPKG" || fail "the package version differs from Cargo.toml ($CARGO_VERSION)"
+python3 -I - "$CS_NUPKG" "$CARGO_VERSION" "$CS_RID" "$CS_FILE" <<'NUPKG_CHECK'
+import re, sys, zipfile
+path, version, rid, native = sys.argv[1:]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+nuspec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+def field(tag):
+    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (tag, tag), nuspec)
+    return m.group(1) if m else None
+assert field("id") == "RiceMath.Combustion", "package id"
+assert field("version") == version, "package version differs from Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "licence expression"
+assert field("readme") == "README.md", "readme"
+assert field("projectUrl") == "https://ricemath.com", "project url"
+assert re.search(r'<repository[^>]*url="https://github.com/ricemath/ricemath-combustion"', nuspec), "repository url"
+assert "<dependency " not in nuspec, "package has a dependency"
+assert "README.md" in names, "readme file missing"
+assert "runtimes/%s/native/%s" % (rid, native) in names, "native file missing"
+assert any(n.endswith("RiceMath.Combustion.xml") for n in names), "XML documentation missing"
+NUPKG_CHECK
+cat > "$CS_CONSUMER/NuGet.config" <<NUGET_CONFIG
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$CS_PKG" />
+  </packageSources>
+</configuration>
+NUGET_CONFIG
+cat > "$CS_CONSUMER/Consumer.csproj" <<CONSUMER_CSPROJ
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$PWD/csharp/tests/Program.cs" />
+    <PackageReference Include="RiceMath.Combustion" Version="$CARGO_VERSION" />
+  </ItemGroup>
+</Project>
+CONSUMER_CSPROJ
+(
+  unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  export NUGET_PACKAGES="$PWD/target/csharp/nuget-cache"
+  rm -rf "$NUGET_PACKAGES"
+  dotnet restore "$CS_CONSUMER/Consumer.csproj" --force-evaluate
+  dotnet build "$CS_CONSUMER/Consumer.csproj" --no-restore -c Release
+  dotnet "$CS_CONSUMER/bin/Release/net10.0/Consumer.dll"
+)
+
 step "Ada: gate branch regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
