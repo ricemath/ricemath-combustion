@@ -16,7 +16,7 @@ use std::fs;
 use std::path::Path;
 
 /// Bit pattern of a float as lower-case hex.
-pub trait Bits: Float {
+pub(crate) trait Bits: Float {
     /// Hex of the bits.
     fn hex(self) -> String;
 }
@@ -55,7 +55,7 @@ fn normalise(text: &str) -> String {
 ///
 /// # Errors
 /// Returns the I/O error of a read.
-pub fn rust_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
+pub(crate) fn rust_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
     let mut files: Vec<_> = fs::read_dir(root.join("src"))?
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -101,7 +101,7 @@ pub fn rust_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
 ///
 /// # Errors
 /// Returns the I/O error of the read.
-pub fn c_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
+pub(crate) fn c_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
     let text = fs::read_to_string(root.join("capi/include/ricemath_combustion.h"))?;
     let mut out = Vec::new();
     for line in text.lines() {
@@ -126,7 +126,7 @@ fn push(out: &mut Vec<String>, kind: &str, name: &str, point: usize, value: &str
 
 /// Result lines `res<TAB>kind<TAB>name<TAB>point<TAB>hex` of one float type.
 #[must_use]
-pub fn results<T: Bits>(kind: &str) -> Vec<String> {
+pub(crate) fn results<T: Bits>(kind: &str) -> Vec<String> {
     let v = T::from_f64;
     let mut out = Vec::new();
     let gammas = [1.2, 1.4, 1.67];
@@ -157,17 +157,17 @@ pub fn results<T: Bits>(kind: &str) -> Vec<String> {
         push(&mut out, kind, "reflected_shock", i, &many(reflected_shock(g, m)));
         push(&mut out, kind, "cj_detonation", i, &many(cj_detonation(g, ar)));
         let kk = [1.5e3, 3.0e2, 2.0e1];
-        let kinf = [2.0e6, 5.0e5, 1.0e4];
+        let ki = [2.0e6, 5.0e5, 1.0e4];
         let mm = [40.0, 0.5, 1.0e3];
         let tt = [1000.0, 700.0, 1500.0];
         let lnkc = [2.0, 1.0, 0.0];
-        let (k0, kinf, mm, tt, lnkc) = (pick(kk), pick(kinf), pick(mm), pick(tt), pick(lnkc));
-        push(&mut out, kind, "falloff_rate_lindemann", i, &one(falloff_rate_lindemann(k0, kinf, mm)));
+        let (k0, ki, mm, tt, lnkc) = (pick(kk), pick(ki), pick(mm), pick(tt), pick(lnkc));
+        push(&mut out, kind, "falloff_rate_lindemann", i, &one(falloff_rate_lindemann(k0, ki, mm)));
         let troe = [v(0.6), v(100.0), v(2000.0)];
         let t2 = if i == 1 { Some(v(5000.0)) } else { None };
-        push(&mut out, kind, "falloff_rate_troe", i, &one(falloff_rate_troe(k0, kinf, mm, tt, troe, t2)));
+        push(&mut out, kind, "falloff_rate_troe", i, &one(falloff_rate_troe(k0, ki, mm, tt, troe, t2)));
         let sri = [v(0.5), v(300.0), v(1200.0), v(1.0), v(0.1)];
-        push(&mut out, kind, "falloff_rate_sri", i, &one(falloff_rate_sri(k0, kinf, mm, tt, sri)));
+        push(&mut out, kind, "falloff_rate_sri", i, &one(falloff_rate_sri(k0, ki, mm, tt, sri)));
         push(&mut out, kind, "arrhenius_rate", i, &one(arrhenius_rate(k0, v(0.5), v(5000.0), tt)));
         push(&mut out, kind, "reverse_rate_constant", i, &one(reverse_rate_constant(k0, lnkc)));
     }
@@ -178,7 +178,7 @@ pub fn results<T: Bits>(kind: &str) -> Vec<String> {
 ///
 /// # Errors
 /// Returns the I/O error of a read.
-pub fn all_lines(root: &Path) -> Result<Vec<String>, std::io::Error> {
+pub(crate) fn all_lines(root: &Path) -> Result<Vec<String>, std::io::Error> {
     let mut out = rust_signatures(root)?;
     out.extend(c_signatures(root)?);
     out.extend(results::<f64>("f64"));

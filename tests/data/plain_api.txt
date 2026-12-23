@@ -1,0 +1,285 @@
+sig	batch.rs	batch_kernel	pub fn batch_kernel() -> &'static str
+sig	batch.rs	nasa7_cp_r_batch	pub fn nasa7_cp_r_batch<T: Float>(species: &Nasa7<T>, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig	batch.rs	nasa7_h_rt_batch	pub fn nasa7_h_rt_batch<T: Float>(species: &Nasa7<T>, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig	batch.rs	force_scalar_kernel	pub fn force_scalar_kernel(on: bool)
+sig	equilibrium_condensed.rs	equilibrium_condensed_work_len	pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize
+sig	equilibrium_condensed.rs	equilibrium_condensed_tp	pub fn equilibrium_condensed_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, gas_species: usize, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_derivatives.rs	equilibrium_derivatives_work_len	pub fn equilibrium_derivatives_work_len(elements: usize, species: usize) -> usize
+sig	equilibrium_derivatives.rs	equilibrium_derivatives	pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<EquilibriumDerivatives<T>, Error>
+sig	equilibrium_derivatives.rs	equilibrium_sound_speed	pub fn equilibrium_sound_speed<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, molar_mass: &[T], options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<T, Error>
+sig	equilibrium_hs.rs	equilibrium_hp	pub fn equilibrium_hp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, h_r: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_hs.rs	equilibrium_sp	pub fn equilibrium_sp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, s_r: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_ions.rs	equilibrium_ions_work_len	pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize
+sig	equilibrium_ions.rs	equilibrium_ions_tp	pub fn equilibrium_ions_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, charges: &[T], electron: usize, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_newton.rs	equilibrium_newton_work_len	pub fn equilibrium_newton_work_len(elements: usize, species: usize) -> usize
+sig	equilibrium_newton.rs	equilibrium_newton_tp	pub fn equilibrium_newton_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_newton.rs	equilibrium_newton_hp	pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, h_r: T, p_ratio: T, t_start: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_newton.rs	equilibrium_newton_sp	pub fn equilibrium_newton_sp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, s_r: T, p_ratio: T, t_start: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	equilibrium_tp.rs	equilibrium_work_len	pub fn equilibrium_work_len(elements: usize, species: usize) -> usize
+sig	equilibrium_tp.rs	equilibrium_tp	pub fn equilibrium_tp<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, t: T, p_ratio: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Equilibrium<T>, Error>
+sig	falloff.rs	falloff_rate_lindemann	pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error>
+sig	falloff.rs	falloff_rate_troe	pub fn falloff_rate_troe<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 3], t2: Option<T>) -> Result<T, Error>
+sig	falloff.rs	falloff_rate_sri	pub fn falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Result<T, Error>
+sig	flame.rs	mixture_u_r	pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+sig	flame.rs	flame_temperature_hp	pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T]) -> Result<T, Error>
+sig	flame.rs	flame_temperature_uv	pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T]) -> Result<T, Error>
+sig	flame.rs	explosion_pressure_ratio	pub fn explosion_pressure_ratio<T: Float>(reactants: &[T], t_reactants: T, products: &[T], t_products: T) -> Result<T, Error>
+sig	flame.rs	flame_temperature_hp_loss	pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], t_reactants: T, products: &[T], heat_loss_r: T) -> Result<T, Error>
+sig	flame.rs	preheat_temperature_hp	pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(thermo: &[S], reactants: &[T], products: &[T], t_flame: T) -> Result<T, Error>
+sig	flame.rs	cj_detonation	pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>
+sig	linalg.rs	solve_dense	pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error>
+sig	mixture.rs	mixture_cp_r	pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+sig	mixture.rs	mixture_h_r	pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+sig	mixture.rs	mixture_s_r	pub fn mixture_s_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T, p_ratio: T) -> Result<T, Error>
+sig	mixture.rs	temperature_from_enthalpy	pub fn temperature_from_enthalpy<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], h_r: T) -> Result<T, Error>
+sig	mixture.rs	temperature_from_entropy	pub fn temperature_from_entropy<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], s_r: T, p_ratio: T) -> Result<T, Error>
+sig	nasa7.rs	new	pub fn new(t_low: T, t_mid: T, t_high: T, low: [T; 7], high: [T; 7]) -> Result<Self, Error>
+sig	nasa9.rs	new	pub fn new(bounds: &[T], coefficients: &[[T; 9]]) -> Result<Self, Error>
+sig	options.rs	validate	pub fn validate(&self) -> Result<(), Error>
+sig	outcome.rs	new	pub fn new(t: T, n_total: T, iterations: u32) -> Self
+sig	outcome.rs	from_array	pub fn from_array(v: [T; 9]) -> Self
+sig	reaction.rs	element_totals	pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(), Error>
+sig	reaction.rs	stoichiometric_ratio	pub fn stoichiometric_ratio<T: Float>(valence: &[T], fuel: &[T], oxidizer: &[T]) -> Result<T, Error>
+sig	reaction.rs	equivalence_ratio	pub fn equivalence_ratio<T: Float>(valence: &[T], fuel: &[T], oxidizer: &[T], ratio: T) -> Result<T, Error>
+sig	reaction.rs	reaction_h_r	pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+sig	reaction.rs	reaction_ln_kp	pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+sig	reaction.rs	reaction_s_r	pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+sig	reaction.rs	reaction_cp_r	pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error>
+sig	reaction.rs	reaction_ln_kc	pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T, p_ref: T) -> Result<T, Error>
+sig	reaction.rs	arrhenius_rate	pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error>
+sig	reaction.rs	reverse_rate_constant	pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error>
+sig	reaction.rs	rate_of_progress	pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<T, Error>
+sig	reflected_shock.rs	reflected_shock	pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error>
+sig	rocket_finite_area.rs	rocket_finite_area	pub fn rocket_finite_area<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>, n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T]) -> Result<FiniteAreaRocket<T>, Error>
+sig	rocket_finite_area.rs	rocket_finite_area_with_options	pub fn rocket_finite_area_with_options<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], input: FiniteAreaInput<T>, options: &Options<T>, n_injector: &mut [T], n_combustor: &mut [T], n_exit: &mut [T], work: &mut [T]) -> Result<FiniteAreaRocket<T>, Error>
+sig	rocket_frozen.rs	frozen_gamma	pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error>
+sig	rocket_frozen.rs	frozen_sound_speed	pub fn frozen_sound_speed<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], molar_mass: &[T], t: T) -> Result<T, Error>
+sig	rocket_frozen.rs	rocket_frozen	pub fn rocket_frozen<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], molar_mass: &[T], t_c: T, pc_pe: T) -> Result<Rocket<T>, Error>
+sig	rocket_gamma.rs	characteristic_velocity	pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Result<T, Error>
+sig	rocket_gamma.rs	thrust_coefficient	pub fn thrust_coefficient<T: Float>(gamma: T, pe_pc: T, ambient_pc: T, area_ratio: T) -> Result<T, Error>
+sig	rocket_gamma.rs	exhaust_velocity	pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> Result<T, Error>
+sig	rocket_gamma.rs	area_ratio_from_mach	pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+sig	rocket_gamma.rs	pressure_ratio_from_mach	pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+sig	rocket_gamma.rs	mach_from_area_ratio	pub fn mach_from_area_ratio<T: Float>(gamma: T, area_ratio: T, supersonic: bool) -> Result<T, Error>
+sig	rocket_gamma.rs	normal_shock	pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error>
+sig	rocket_gamma.rs	mach_from_shock_pressure_ratio	pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error>
+sig	rocket_shifting.rs	rocket_shifting	pub fn rocket_shifting<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, molar_mass: &[T], h_r: T, pc_ratio: T, pc_pe: T, options: &Options<T>, n: &mut [T], work: &mut [T]) -> Result<Rocket<T>, Error>
+sig	system.rs	new	pub fn new(thermo: &'a [S], formula: &'a [T], b: &'a [T]) -> Result<Self, Error>
+sig	system.rs	thermo	pub fn thermo(&self) -> &'a [S]
+sig	system.rs	formula	pub fn formula(&self) -> &'a [T]
+sig	system.rs	b	pub fn b(&self) -> &'a [T]
+sig	system.rs	elements	pub fn elements(&self) -> usize
+sig	system.rs	species	pub fn species(&self) -> usize
+c	rm_combustion_equilibrium_work_len	int32_t rm_combustion_equilibrium_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_work_len_f32	int32_t rm_combustion_equilibrium_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_cp_r	int32_t rm_combustion_mixture_cp_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_cp_r_f32	int32_t rm_combustion_mixture_cp_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_h_r	int32_t rm_combustion_mixture_h_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_h_r_f32	int32_t rm_combustion_mixture_h_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_s_r	int32_t rm_combustion_mixture_s_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double p_ratio, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_s_r_f32	int32_t rm_combustion_mixture_s_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float p_ratio, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_temperature_from_enthalpy	int32_t rm_combustion_temperature_from_enthalpy(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double h_r, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_temperature_from_enthalpy_f32	int32_t rm_combustion_temperature_from_enthalpy_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float h_r, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_temperature_from_entropy	int32_t rm_combustion_temperature_from_entropy(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double s_r, double p_ratio, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_temperature_from_entropy_f32	int32_t rm_combustion_temperature_from_entropy_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float s_r, float p_ratio, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_tp	int32_t rm_combustion_equilibrium_tp(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_tp_f32	int32_t rm_combustion_equilibrium_tp_f32(RmCombustionSystem_f32 system, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_hp	int32_t rm_combustion_equilibrium_hp(RmCombustionSystem system, double h_r, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_hp_f32	int32_t rm_combustion_equilibrium_hp_f32(RmCombustionSystem_f32 system, float h_r, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_sp	int32_t rm_combustion_equilibrium_sp(RmCombustionSystem system, double s_r, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_sp_f32	int32_t rm_combustion_equilibrium_sp_f32(RmCombustionSystem_f32 system, float s_r, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_work_len	int32_t rm_combustion_equilibrium_newton_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_work_len_f32	int32_t rm_combustion_equilibrium_newton_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_derivatives_work_len	int32_t rm_combustion_equilibrium_derivatives_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_derivatives_work_len_f32	int32_t rm_combustion_equilibrium_derivatives_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_condensed_work_len	int32_t rm_combustion_equilibrium_condensed_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_condensed_work_len_f32	int32_t rm_combustion_equilibrium_condensed_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_ions_work_len	int32_t rm_combustion_equilibrium_ions_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_ions_work_len_f32	int32_t rm_combustion_equilibrium_ions_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_tp	int32_t rm_combustion_equilibrium_newton_tp(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_tp_f32	int32_t rm_combustion_equilibrium_newton_tp_f32(RmCombustionSystem_f32 system, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_hp	int32_t rm_combustion_equilibrium_newton_hp(RmCombustionSystem system, double h_r, double p_ratio, double t_start, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_hp_f32	int32_t rm_combustion_equilibrium_newton_hp_f32(RmCombustionSystem_f32 system, float h_r, float p_ratio, float t_start, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_sp	int32_t rm_combustion_equilibrium_newton_sp(RmCombustionSystem system, double s_r, double p_ratio, double t_start, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_newton_sp_f32	int32_t rm_combustion_equilibrium_newton_sp_f32(RmCombustionSystem_f32 system, float s_r, float p_ratio, float t_start, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_derivatives	int32_t rm_combustion_equilibrium_derivatives(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibriumDerivatives *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_derivatives_f32	int32_t rm_combustion_equilibrium_derivatives_f32(RmCombustionSystem_f32 system, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibriumDerivatives_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_sound_speed	int32_t rm_combustion_equilibrium_sound_speed(RmCombustionSystem system, double t, double p_ratio, const double *molar_mass, size_t molar_mass_len, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_sound_speed_f32	int32_t rm_combustion_equilibrium_sound_speed_f32(RmCombustionSystem_f32 system, float t, float p_ratio, const float *molar_mass, size_t molar_mass_len, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_condensed_tp	int32_t rm_combustion_equilibrium_condensed_tp(RmCombustionSystem system, size_t gas_species, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_condensed_tp_f32	int32_t rm_combustion_equilibrium_condensed_tp_f32(RmCombustionSystem_f32 system, size_t gas_species, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_ions_tp	int32_t rm_combustion_equilibrium_ions_tp(RmCombustionSystem system, const double *charges, size_t charges_len, size_t electron, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equilibrium_ions_tp_f32	int32_t rm_combustion_equilibrium_ions_tp_f32(RmCombustionSystem_f32 system, const float *charges, size_t charges_len, size_t electron, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_solve_dense	int32_t rm_combustion_solve_dense(size_t n, double *a, size_t a_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
+c	rm_combustion_solve_dense_f32	int32_t rm_combustion_solve_dense_f32(size_t n, float *a, size_t a_len, float *b, size_t b_len, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_u_r	int32_t rm_combustion_mixture_u_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mixture_u_r_f32	int32_t rm_combustion_mixture_u_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_hp	int32_t rm_combustion_flame_temperature_hp(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_hp_f32	int32_t rm_combustion_flame_temperature_hp_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_uv	int32_t rm_combustion_flame_temperature_uv(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_uv_f32	int32_t rm_combustion_flame_temperature_uv_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_explosion_pressure_ratio	int32_t rm_combustion_explosion_pressure_ratio(const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double t_products, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_explosion_pressure_ratio_f32	int32_t rm_combustion_explosion_pressure_ratio_f32(const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float t_products, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_hp_loss	int32_t rm_combustion_flame_temperature_hp_loss(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double heat_loss_r, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_flame_temperature_hp_loss_f32	int32_t rm_combustion_flame_temperature_hp_loss_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float heat_loss_r, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_preheat_temperature_hp	int32_t rm_combustion_preheat_temperature_hp(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, const double *products, size_t products_len, double t_flame, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_preheat_temperature_hp_f32	int32_t rm_combustion_preheat_temperature_hp_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, const float *products, size_t products_len, float t_flame, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_cj_detonation	int32_t rm_combustion_cj_detonation(double gamma, double q_rt, RmCombustionDetonation *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_cj_detonation_f32	int32_t rm_combustion_cj_detonation_f32(float gamma, float q_rt, RmCombustionDetonation_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_element_totals	int32_t rm_combustion_element_totals(const double *formula, size_t formula_len, const double *n, size_t n_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
+c	rm_combustion_element_totals_f32	int32_t rm_combustion_element_totals_f32(const float *formula, size_t formula_len, const float *n, size_t n_len, float *b, size_t b_len, RmCombustionErrorDetail *detail);
+c	rm_combustion_stoichiometric_ratio	int32_t rm_combustion_stoichiometric_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_stoichiometric_ratio_f32	int32_t rm_combustion_stoichiometric_ratio_f32(const float *valence, size_t valence_len, const float *fuel, size_t fuel_len, const float *oxidizer, size_t oxidizer_len, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equivalence_ratio	int32_t rm_combustion_equivalence_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double ratio, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_equivalence_ratio_f32	int32_t rm_combustion_equivalence_ratio_f32(const float *valence, size_t valence_len, const float *fuel, size_t fuel_len, const float *oxidizer, size_t oxidizer_len, float ratio, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_h_r	int32_t rm_combustion_reaction_h_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_h_r_f32	int32_t rm_combustion_reaction_h_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_ln_kp	int32_t rm_combustion_reaction_ln_kp(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_ln_kp_f32	int32_t rm_combustion_reaction_ln_kp_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_s_r	int32_t rm_combustion_reaction_s_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_s_r_f32	int32_t rm_combustion_reaction_s_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_cp_r	int32_t rm_combustion_reaction_cp_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_cp_r_f32	int32_t rm_combustion_reaction_cp_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_ln_kc	int32_t rm_combustion_reaction_ln_kc(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double p_ref, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reaction_ln_kc_f32	int32_t rm_combustion_reaction_ln_kc_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float p_ref, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_arrhenius_rate	int32_t rm_combustion_arrhenius_rate(double a, double b, double ea_r, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_arrhenius_rate_f32	int32_t rm_combustion_arrhenius_rate_f32(float a, float b, float ea_r, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reverse_rate_constant	int32_t rm_combustion_reverse_rate_constant(double kf, double ln_kc, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reverse_rate_constant_f32	int32_t rm_combustion_reverse_rate_constant_f32(float kf, float ln_kc, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rate_of_progress	int32_t rm_combustion_rate_of_progress(double kf, double kr, const double *conc, size_t conc_len, const double *nu, size_t nu_len, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rate_of_progress_f32	int32_t rm_combustion_rate_of_progress_f32(float kf, float kr, const float *conc, size_t conc_len, const float *nu, size_t nu_len, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reflected_shock	int32_t rm_combustion_reflected_shock(double gamma, double mach, RmCombustionReflectedShock *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_reflected_shock_f32	int32_t rm_combustion_reflected_shock_f32(float gamma, float mach, RmCombustionReflectedShock_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_finite_area	int32_t rm_combustion_rocket_finite_area(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_finite_area_f32	int32_t rm_combustion_rocket_finite_area_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pinj_ratio, float pinj_pe, float ac_at, float *n_injector, size_t n_injector_len, float *n_combustor, size_t n_combustor_len, float *n_exit, size_t n_exit_len, float *work, size_t work_len, RmCombustionFiniteAreaRocket_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_finite_area_with_options	int32_t rm_combustion_rocket_finite_area_with_options(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, RmCombustionOptions options, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_finite_area_with_options_f32	int32_t rm_combustion_rocket_finite_area_with_options_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pinj_ratio, float pinj_pe, float ac_at, RmCombustionOptions_f32 options, float *n_injector, size_t n_injector_len, float *n_combustor, size_t n_combustor_len, float *n_exit, size_t n_exit_len, float *work, size_t work_len, RmCombustionFiniteAreaRocket_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_frozen_gamma	int32_t rm_combustion_frozen_gamma(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_frozen_gamma_f32	int32_t rm_combustion_frozen_gamma_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_frozen_sound_speed	int32_t rm_combustion_frozen_sound_speed(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, const double *molar_mass, size_t molar_mass_len, double t, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_frozen_sound_speed_f32	int32_t rm_combustion_frozen_sound_speed_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, const float *molar_mass, size_t molar_mass_len, float t, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_frozen	int32_t rm_combustion_rocket_frozen(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, const double *molar_mass, size_t molar_mass_len, double t_c, double pc_pe, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_frozen_f32	int32_t rm_combustion_rocket_frozen_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, const float *molar_mass, size_t molar_mass_len, float t_c, float pc_pe, RmCombustionRocket_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_characteristic_velocity	int32_t rm_combustion_characteristic_velocity(double gamma, double r_specific, double t_c, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_characteristic_velocity_f32	int32_t rm_combustion_characteristic_velocity_f32(float gamma, float r_specific, float t_c, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_thrust_coefficient	int32_t rm_combustion_thrust_coefficient(double gamma, double pe_pc, double pa_pc, double area_ratio, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_thrust_coefficient_f32	int32_t rm_combustion_thrust_coefficient_f32(float gamma, float pe_pc, float pa_pc, float area_ratio, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_exhaust_velocity	int32_t rm_combustion_exhaust_velocity(double gamma, double r_specific, double t_c, double pe_pc, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_exhaust_velocity_f32	int32_t rm_combustion_exhaust_velocity_f32(float gamma, float r_specific, float t_c, float pe_pc, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_area_ratio_from_mach	int32_t rm_combustion_area_ratio_from_mach(double gamma, double mach, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_area_ratio_from_mach_f32	int32_t rm_combustion_area_ratio_from_mach_f32(float gamma, float mach, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_pressure_ratio_from_mach	int32_t rm_combustion_pressure_ratio_from_mach(double gamma, double mach, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_pressure_ratio_from_mach_f32	int32_t rm_combustion_pressure_ratio_from_mach_f32(float gamma, float mach, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mach_from_area_ratio	int32_t rm_combustion_mach_from_area_ratio(double gamma, double area_ratio, int32_t supersonic, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mach_from_area_ratio_f32	int32_t rm_combustion_mach_from_area_ratio_f32(float gamma, float area_ratio, int32_t supersonic, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_normal_shock	int32_t rm_combustion_normal_shock(double gamma, double mach, RmCombustionShock *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_normal_shock_f32	int32_t rm_combustion_normal_shock_f32(float gamma, float mach, RmCombustionShock_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mach_from_shock_pressure_ratio	int32_t rm_combustion_mach_from_shock_pressure_ratio(double gamma, double p2_p1, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_mach_from_shock_pressure_ratio_f32	int32_t rm_combustion_mach_from_shock_pressure_ratio_f32(float gamma, float p2_p1, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_shifting	int32_t rm_combustion_rocket_shifting(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_rocket_shifting_f32	int32_t rm_combustion_rocket_shifting_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pc_ratio, float pc_pe, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionRocket_f32 *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_lindemann	int32_t rm_combustion_falloff_rate_lindemann(double k0, double kinf, double m, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_lindemann_f32	int32_t rm_combustion_falloff_rate_lindemann_f32(float k0, float kinf, float m, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_troe	int32_t rm_combustion_falloff_rate_troe(double k0, double kinf, double m, double t, double a, double t3, double t1, double t2, int32_t has_t2, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_troe_f32	int32_t rm_combustion_falloff_rate_troe_f32(float k0, float kinf, float m, float t, float a, float t3, float t1, float t2, int32_t has_t2, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_sri	int32_t rm_combustion_falloff_rate_sri(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e, double *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_falloff_rate_sri_f32	int32_t rm_combustion_falloff_rate_sri_f32(float k0, float kinf, float m, float t, float a, float b, float c, float d, float e, float *out, RmCombustionErrorDetail *detail);
+c	rm_combustion_error_kind	int32_t rm_combustion_error_kind(int32_t code);
+c	rm_combustion_error_kind_name	const char * rm_combustion_error_kind_name(int32_t code);
+c	rm_combustion_version	const char * rm_combustion_version(void);
+res	f64	characteristic_velocity	0	409716c8a6fa3eda
+res	f64	thrust_coefficient	0	3ffab65befc05678
+res	f64	exhaust_velocity	0	40a2fc3470923ae8
+res	f64	area_ratio_from_mach	0	3ff347cc609ccc19
+res	f64	pressure_ratio_from_mach	0	3fd2f07496a4f6fe
+res	f64	mach_from_area_ratio_supersonic	0	400647c574839cbd
+res	f64	mach_from_area_ratio_subsonic	0	3fbe8cc4675438b5
+res	f64	normal_shock	0	3fe5f70ab5274758,4002e8ba2e8ba2e8,400029cbc14e5e0a,3ff2b7d4bee22524,3fed81082860ef8d
+res	f64	mach_from_shock_pressure_ratio	0	4001482f86c40c43
+res	f64	reflected_shock	0	3ff74f4f4814c918,4001cbc14e5e0a70,3ffed097b425ed05,3ff27af9f8c41e8b
+res	f64	cj_detonation	0	4002bc23698025ab,400b916732096c2c,3ff976cfeebb050c,4001526a694f256b
+res	f64	falloff_rate_lindemann	0	40ec718dab7ec1e3
+res	f64	falloff_rate_troe	0	40e1ad709c4eab51
+res	f64	falloff_rate_sri	0	40fa94c4925de4b7
+res	f64	arrhenius_rate	0	4073f9be02743b7a
+res	f64	reverse_rate_constant	0	40696017f5dd8722
+res	f64	characteristic_velocity	1	409b88e2738bc0c0
+res	f64	thrust_coefficient	1	3ffaa8a3b18d78ec
+res	f64	exhaust_velocity	1	40a475ed2fd2fcf6
+res	f64	area_ratio_from_mach	1	4005180000000001
+res	f64	pressure_ratio_from_mach	1	3fadf75680feb661
+res	f64	mach_from_area_ratio_supersonic	1	40108250cdbd6f79
+res	f64	mach_from_area_ratio_subsonic	1	3fa8b9d63bf9dbbf
+res	f64	normal_shock	1	3fe06a6846c9c15f,401c800000000000,400aaaaaaaaaaaab,4001199999999999,3fdfefdbd278a06d
+res	f64	mach_from_shock_pressure_ratio	1	4009d5aae683d3e0
+res	f64	reflected_shock	1	3fff3092ece5bc36,4011111111111111,4004ba2e8ba2e8bc,3ffa5939c981a591
+res	f64	cj_detonation	1	401128ce244297aa,40264da323287e26,3ffa675b5b617a3d,401b07caef84da5d
+res	f64	falloff_rate_lindemann	1	4062be8f78768b2e
+res	f64	falloff_rate_troe	1	406005c37ba87c5d
+res	f64	falloff_rate_sri	1	4071e11577f3678b
+res	f64	arrhenius_rate	1	401918e7fa66aeba
+res	f64	reverse_rate_constant	1	405b9749077ca856
+res	f64	characteristic_velocity	2	409915548eecfdb4
+res	f64	thrust_coefficient	2	4009412a6f2f7736
+res	f64	exhaust_velocity	2	40a1044acc813300
+res	f64	area_ratio_from_mach	2	40166ee969954b18
+res	f64	pressure_ratio_from_mach	2	3f845b0627d073e0
+res	f64	mach_from_area_ratio_supersonic	2	4020d947da3e7fee
+res	f64	mach_from_area_ratio_subsonic	2	3f8ccb3fecb17243
+res	f64	normal_shock	2	3fdf6bf5f9d65204,4033c398730e61cc,400ade304d4873ed,40178a08fc16e1c8,3fce839d39861303
+res	f64	mach_from_shock_pressure_ratio	2	4016b095c166fcee
+res	f64	reflected_shock	2	40004b61bec43288,4013c13521cfb2b8,40028a4987406bef,40010c523c9d692f
+res	f64	cj_detonation	2	4022ba5d9023a35e,404b9bf266a52aed,3ff96846c81f4a13,404162f72c8737dd
+res	f64	falloff_rate_lindemann	2	40ba0aaaaaaaaaa6
+res	f64	falloff_rate_troe	2	409eda490fcd58d1
+res	f64	falloff_rate_sri	2	40c3671222ab7a43
+res	f64	arrhenius_rate	2	403ba2096eaa8fdc
+res	f64	reverse_rate_constant	2	4034000000000000
+res	f32	characteristic_velocity	0	44b8b646
+res	f32	thrust_coefficient	0	3fd5b2de
+res	f32	exhaust_velocity	0	4517e1a4
+res	f32	area_ratio_from_mach	0	3f9a3e63
+res	f32	pressure_ratio_from_mach	0	3e9783a5
+res	f32	mach_from_area_ratio_supersonic	0	40323e2d
+res	f32	mach_from_area_ratio_subsonic	0	3df46621
+res	f32	normal_shock	0	3f2fb855,401745d2,40014e5e,3f95bea7,3f6c0843
+res	f32	mach_from_shock_pressure_ratio	0	400a417c
+res	f32	reflected_shock	0	3fba7a7a,400e5e0a,3ff684bd,3f93d7d0
+res	f32	cj_detonation	0	4015e11c,405c8b3b,3fcbb680,400a9353
+res	f32	falloff_rate_lindemann	0	47638c73
+res	f32	falloff_rate_troe	0	470d6b88
+res	f32	falloff_rate_sri	0	47d4a62a
+res	f32	arrhenius_rate	0	439fcdf4
+res	f32	reverse_rate_constant	0	434b00c0
+res	f32	characteristic_velocity	1	44dc4712
+res	f32	thrust_coefficient	1	3fd5451c
+res	f32	exhaust_velocity	1	4523af6a
+res	f32	area_ratio_from_mach	1	4028bffe
+res	f32	pressure_ratio_from_mach	1	3d6fbab6
+res	f32	mach_from_area_ratio_supersonic	1	40841286
+res	f32	mach_from_area_ratio_subsonic	1	3d45ceb2
+res	f32	normal_shock	1	3f035342,40e40000,40555555,4008cccd,3eff7ede
+res	f32	mach_from_shock_pressure_ratio	1	404ead57
+res	f32	reflected_shock	1	3ff98499,4088888a,4025d176,3fd2c9ce
+res	f32	cj_detonation	1	40894671,41326d18,3fd33adc,40d83e55
+res	f32	falloff_rate_lindemann	1	4315f480
+res	f32	falloff_rate_troe	1	43002e20
+res	f32	falloff_rate_sri	1	438f08b0
+res	f32	arrhenius_rate	1	40c8c73e
+res	f32	reverse_rate_constant	1	42dcba49
+res	f32	characteristic_velocity	2	44c8aaa6
+res	f32	thrust_coefficient	2	404a0954
+res	f32	exhaust_velocity	2	45082257
+res	f32	area_ratio_from_mach	2	40b3774e
+res	f32	pressure_ratio_from_mach	2	3c22d832
+res	f32	mach_from_area_ratio_supersonic	2	4106ca3e
+res	f32	mach_from_area_ratio_subsonic	2	3c6659fd
+res	f32	normal_shock	2	3efb5fb0,419e1cc3,4056f183,40bc5047,3e741ce9
+res	f32	mach_from_shock_pressure_ratio	2	40b584ae
+res	f32	reflected_shock	2	40025b0e,409e09aa,4014524c,40086293
+res	f32	cj_detonation	2	4115d2ec,425cdf91,3fcb4237,420b17b8
+res	f32	falloff_rate_lindemann	2	45d05558
+res	f32	falloff_rate_troe	2	44f6d24d
+res	f32	falloff_rate_sri	2	461b3894
+res	f32	arrhenius_rate	2	41dd1051
+res	f32	reverse_rate_constant	2	41a00000
