@@ -3,7 +3,20 @@
 ! Each generic name is the name of the plain function; the plain function stays a specific one.
 module ricemath_combustion_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_combustion
+  use ricemath_combustion, &
+    plain_arrhenius_rate => rm_combustion_arrhenius_rate, &
+    plain_reverse_rate_constant => rm_combustion_reverse_rate_constant, &
+    plain_falloff_rate_lindemann => rm_combustion_falloff_rate_lindemann, &
+    plain_characteristic_velocity => rm_combustion_characteristic_velocity, &
+    plain_thrust_coefficient => rm_combustion_thrust_coefficient, &
+    plain_exhaust_velocity => rm_combustion_exhaust_velocity, &
+    plain_area_ratio_from_mach => rm_combustion_area_ratio_from_mach, &
+    plain_pressure_ratio_from_mach => rm_combustion_pressure_ratio_from_mach, &
+    plain_mach_from_area_ratio => rm_combustion_mach_from_area_ratio, &
+    plain_mach_from_shock_pressure_ratio => rm_combustion_mach_from_shock_pressure_ratio, &
+    plain_cj_detonation => rm_combustion_cj_detonation, &
+    plain_reflected_shock => rm_combustion_reflected_shock, &
+    plain_normal_shock => rm_combustion_normal_shock
   implicit none
 
   !> One measured number: value and standard deviation (the unit of the value).
@@ -187,54 +200,67 @@ module ricemath_combustion_uncertain
 
   interface rm_combustion_arrhenius_rate
     module procedure u_arrhenius_rate
+    procedure plain_arrhenius_rate
   end interface rm_combustion_arrhenius_rate
   ! generic name of the plain function
   interface rm_combustion_reverse_rate_constant
     module procedure u_reverse_rate_constant
+    procedure plain_reverse_rate_constant
   end interface rm_combustion_reverse_rate_constant
   ! generic name of the plain function
   interface rm_combustion_falloff_rate_lindemann
     module procedure u_falloff_rate_lindemann
+    procedure plain_falloff_rate_lindemann
   end interface rm_combustion_falloff_rate_lindemann
   ! generic name of the plain function
   interface rm_combustion_characteristic_velocity
     module procedure u_characteristic_velocity
+    procedure plain_characteristic_velocity
   end interface rm_combustion_characteristic_velocity
   ! generic name of the plain function
   interface rm_combustion_thrust_coefficient
     module procedure u_thrust_coefficient
+    procedure plain_thrust_coefficient
   end interface rm_combustion_thrust_coefficient
   ! generic name of the plain function
   interface rm_combustion_exhaust_velocity
     module procedure u_exhaust_velocity
+    procedure plain_exhaust_velocity
   end interface rm_combustion_exhaust_velocity
   ! generic name of the plain function
   interface rm_combustion_area_ratio_from_mach
     module procedure u_area_ratio_from_mach
+    procedure plain_area_ratio_from_mach
   end interface rm_combustion_area_ratio_from_mach
   ! generic name of the plain function
   interface rm_combustion_pressure_ratio_from_mach
     module procedure u_pressure_ratio_from_mach
+    procedure plain_pressure_ratio_from_mach
   end interface rm_combustion_pressure_ratio_from_mach
   ! generic name of the plain function
   interface rm_combustion_mach_from_area_ratio
     module procedure u_mach_from_area_ratio
+    procedure plain_mach_from_area_ratio
   end interface rm_combustion_mach_from_area_ratio
   ! generic name of the plain function
   interface rm_combustion_mach_from_shock_pressure_ratio
     module procedure u_mach_from_shock_pressure_ratio
+    procedure plain_mach_from_shock_pressure_ratio
   end interface rm_combustion_mach_from_shock_pressure_ratio
   ! generic name of the plain function
   interface rm_combustion_cj_detonation
     module procedure u_cj_detonation
+    procedure plain_cj_detonation
   end interface rm_combustion_cj_detonation
   ! generic name of the plain function
   interface rm_combustion_reflected_shock
     module procedure u_reflected_shock
+    procedure plain_reflected_shock
   end interface rm_combustion_reflected_shock
   ! generic name of the plain function
   interface rm_combustion_normal_shock
     module procedure u_normal_shock
+    procedure plain_normal_shock
   end interface rm_combustion_normal_shock
   ! generic name of the plain function
   ! The plain names of the plain module stay public here: one use statement is enough.
@@ -269,6 +295,19 @@ module ricemath_combustion_uncertain
   private :: u_cj_detonation
   private :: u_reflected_shock
   private :: u_normal_shock
+  private :: plain_arrhenius_rate
+  private :: plain_reverse_rate_constant
+  private :: plain_falloff_rate_lindemann
+  private :: plain_characteristic_velocity
+  private :: plain_thrust_coefficient
+  private :: plain_exhaust_velocity
+  private :: plain_area_ratio_from_mach
+  private :: plain_pressure_ratio_from_mach
+  private :: plain_mach_from_area_ratio
+  private :: plain_mach_from_shock_pressure_ratio
+  private :: plain_cj_detonation
+  private :: plain_reflected_shock
+  private :: plain_normal_shock
 
 contains
 

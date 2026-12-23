@@ -39,7 +39,7 @@ def fortran_module() -> str:
     o = [f"! {HEADER}", "! Numbers with an uncertainty for the Fortran binding. The plain module does not change.",
          "! Each generic name is the name of the plain function; the plain function stays a specific one.",
          "module ricemath_combustion_uncertain", "  use, intrinsic :: iso_c_binding",
-         "  use ricemath_combustion", "  implicit none", "",
+         "  use ricemath_combustion, &", ", &\n".join(f"    plain_{f[0]} => rm_combustion_{f[0]}" for f in FUNCS), "  implicit none", "",
          "  !> One measured number: value and standard deviation (the unit of the value).",
          "  type, public :: measured", "    real(c_double) :: value = 0.0_c_double",
          "    real(c_double) :: std_dev = 0.0_c_double", "  end type measured", "",
@@ -73,9 +73,9 @@ def fortran_module() -> str:
               f"    end function c_{name}"]
     o += ["  end interface", ""]
     for name, *_ in FUNCS:
-        o += [f"  interface rm_combustion_{name}", f"    module procedure u_{name}",
+        o += [f"  interface rm_combustion_{name}", f"    module procedure u_{name}", f"    procedure plain_{name}",
               f"  end interface rm_combustion_{name}", "  ! generic name of the plain function"]
-    privs = ["c_note_text", "c_strlen2", "prep_corr", "ieee_nan", "pack_results"] + [f"c_{f[0]}" for f in FUNCS] + [f"u_{f[0]}" for f in FUNCS]
+    privs = ["c_note_text", "c_strlen2", "prep_corr", "ieee_nan", "pack_results"] + [f"c_{f[0]}" for f in FUNCS] + [f"u_{f[0]}" for f in FUNCS] + [f"plain_{f[0]}" for f in FUNCS]
     o += ["  ! The plain names of the plain module stay public here: one use statement is enough.",
           *[f"  private :: {x}" for x in privs], "",
     ]
