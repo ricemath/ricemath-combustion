@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>RiceMath.Combustion</RootNamespace>
+    <AssemblyName>RiceMath.Combustion</AssemblyName>
+    <Description>Combustion and rocket functions of the RiceMath library for .NET.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-combustion</RepositoryUrl>
+  </PropertyGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 # combustion, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
 
@@ -130,6 +130,9 @@ Each function takes `float32` or `float64` through the type set `Float`. Pressur
 - [`FrozenSoundSpeed`](#frozensoundspeed)
 - [`RocketFrozen`](#rocketfrozen)
 - [`RocketShifting`](#rocketshifting)
+- [`ReflectedShock`](#reflectedshock)
+- [`RocketFiniteArea`](#rocketfinitearea)
+- [`RocketFiniteAreaWithOptions`](#rocketfiniteareawithoptions)
 - [`ReactionSR`](#reactionsr)
 - [`ReactionCpR`](#reactioncpr)
 - [`ReactionLnKc`](#reactionlnkc)
@@ -1503,6 +1506,70 @@ Output:
 ```
 
 - **Method:** It solves the chamber equilibrium and then solves equilibrium at the same entropy at each point of the expansion.
+
+### `ReflectedShock`
+
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+- **Call:** `ReflectedShock(gamma, mach)` returns `([4]T, error)`. `T` is `float32` or `float64`.
+- **Inputs:** `gamma` (none) is the heat-capacity ratio, finite and above 1. `mach` (none) is the incident shock Mach number, finite and at least 1.
+- **Result:** `[Mr, p3/p2, rho3/rho2, T3/T2]`, all without units. `Mr` is the Mach number of the reflected front. The ratios compare the wall gas with the gas behind the incident shock. Mach 1 gives four ones.
+- **Errors:** `InvalidInputError` with the name `gamma`, then `mach`.
+- **Example:**
+
+```go
+r, err := combustion.ReflectedShock(1.4, 2)
+fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r[0], r[1], r[2], r[3], err)
+```
+
+Output:
+
+```text
+1.73205 3.33333 2.25 1.48148 <nil>
+```
+
+### `RocketFiniteArea`
+
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+- **Call:** `RocketFiniteArea(system, molarMass, in, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
+- **Inputs:** `system` is a `System[T]`. `molarMass` is in kg/mol, one value for each species. `in` is a `FiniteAreaInput[T]` with `HR` (mol K, finite), `PinjRatio` (above 0), `PinjPe` (above 1) and `AcAt` (combustor area / throat area, at least 1). `nInjector`, `nCombustor` and `nExit` are slices with one value for each species; the function writes the moles. `work` has at least `EquilibriumWorkLen(elements, species)` values.
+- **Result:** `FiniteAreaRocket[T]` with `Injector` and `Combustor` (each a `CombustorState[T]` with `T` in K, `PRatio`, `Velocity` in m/s and `NTotal` in mol), `PInfRatio` and `Rocket` (the same fields as for `RocketShifting`).
+- **Errors:** `InvalidInputError` for the first bad input, in the order of the list above. Equilibrium errors pass through. `NoSolutionError` when a derived state is not positive. `NoConvergenceError` when the chamber pressure does not settle.
+- **Example:**
+
+```go
+c := [7]float64{3.5, 0, 0, 0, 0, 0, 0}
+a, err := combustion.NewNasa7(100.0, 1000.0, 6000.0, c, c)
+if err != nil {
+	panic(err)
+}
+sys, err := combustion.NewSystem([]combustion.Thermo[float64]{a}, []float64{1}, []float64{1})
+if err != nil {
+	panic(err)
+}
+in := combustion.FiniteAreaInput[float64]{HR: 10500, PinjRatio: 10, PinjPe: 10, AcAt: 2}
+ni, nc, ne := []float64{0}, []float64{0}, []float64{0}
+work := make([]float64, combustion.EquilibriumWorkLen(1, 1))
+r, err := combustion.RocketFiniteArea(sys, []float64{0.028}, in, ni, nc, ne, work)
+fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r.Combustor.T, r.Combustor.Velocity, r.PInfRatio, r.Rocket.VelocityExit, err)
+```
+
+Output:
+
+```text
+2944.89 338.471 9.43451 1718.09 <nil>
+```
+
+### `RocketFiniteAreaWithOptions`
+
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+- **Call:** `RocketFiniteAreaWithOptions(system, molarMass, in, options, nInjector, nCombustor, nExit, work)` returns `(FiniteAreaRocket[T], error)`.
+- **Inputs:** The same as `RocketFiniteArea`, and `options` (`Options[T]`: `Tol` between 0 and 1, `MaxIter` at least 1), checked after `AcAt` and before the slices.
+- **Result:** The same as `RocketFiniteArea`.
+- **Errors:** The same as `RocketFiniteArea`. `InvalidInputError` names `tol` or `max_iter` for a bad option. `NoConvergenceError` after `MaxIter` passes.
+- **Example:** `combustion.RocketFiniteAreaWithOptions(sys, []float64{0.028}, in, combustion.DefaultOptions[float64](), ni, nc, ne, work)` gives the same result as the example above.
 
 ### `ReactionSR`
 
