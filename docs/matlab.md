@@ -837,3 +837,76 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Extended equilibrium
+
+Plain calls are listed below. Each takes a struct `sys` with `thermo`, a row-major
+`formula` and atom totals `b` in mol. Temperatures and starting temperatures are in
+K; pressure is a positive reference ratio. Enthalpy/R is in mol K and entropy/R in
+mol. Molar masses are in kg/mol. Gas species precede pure phases, charges are
+integers, and the electron index starts at zero. The final numeric argument is the
+initial mole vector; returned structs hold updated moles in `n`.
+
+| Plain call | Result |
+|---|---|
+| `ricemath.combustion.equilibrium_newton_work_len(1, 1)` | 14 float values |
+| `ricemath.combustion.equilibrium_derivatives_work_len(1, 1)` | 14 float values |
+| `ricemath.combustion.equilibrium_condensed_work_len(2, 3)` | 68 float values |
+| `ricemath.combustion.equilibrium_ions_work_len(1, 3)` | 54 float values |
+| `ricemath.combustion.equilibrium_newton_tp(sys, 1500, 1, options, 0)` | t = 1500 K |
+| `ricemath.combustion.equilibrium_newton_hp(sys, 5250, 1, 1000, options, 0)` | t = 1500 K |
+| `ricemath.combustion.equilibrium_newton_sp(sys, 3.5 * log(1500), 1, 1000, options, 0)` | t = 1500 K |
+| `ricemath.combustion.equilibrium_derivatives(sys, 1500, 1, options, 0)` | cp_r = 3.5 mol, cv_r = 2.5 mol, gamma_s = 1.4 |
+| `ricemath.combustion.equilibrium_sound_speed(sys, 1500, 1, .028, options, 0)` | value = 789.6738 m/s and n = 1 mol |
+| `ricemath.combustion.equilibrium_condensed_tp(phases, 2, 1000, 1, options, zeros(3, 1))` | n(3) = 1.418023 mol |
+| `ricemath.combustion.equilibrium_ions_tp(ions, [0, 1, -1], 2, 1000, 1, options, zeros(3, 1))` | n(2) = 1.037191 mol |
+
+After the plain call, change `options.tol` or `options.max_iter` if needed. A single
+input selects single precision. Workspace is automatic. Invalid inputs, short mole
+vectors, temperature ranges, singular constraints and nonconvergence use the usual
+`ricemath:combustion` error identifiers. Callback errors stay inside the gateway.
+Derivative structs contain `equilibrium`, `cp_r`, `cv_r`, `dlnv_dlnt`, `dlnv_dlnp`,
+`gamma` and `gamma_s`; log derivatives and gamma values have no units.
+
+This synthetic gas and phase example is run by `matlab/tests/test_docs.m`.
+
+```matlab
+th = struct('t_low', 200, 't_high', 6000, 'eval', ...
+    @(kind, t) 3.5 * ((kind < 2) + (kind == 2) * log(t) + (kind == 3) * (1 - log(t))));
+sys = struct('thermo', th, 'formula', 1, 'b', 1);
+options = struct('tol', sqrt(eps), 'max_iter', 200);
+fprintf('workspaces = %d %d %d %d\n', ...
+    ricemath.combustion.equilibrium_newton_work_len(1, 1), ...
+    ricemath.combustion.equilibrium_derivatives_work_len(1, 1), ...
+    ricemath.combustion.equilibrium_condensed_work_len(2, 3), ...
+    ricemath.combustion.equilibrium_ions_work_len(1, 3));
+a = ricemath.combustion.equilibrium_newton_tp(sys, 1500, 1, options, 0);
+b = ricemath.combustion.equilibrium_newton_hp(sys, 5250, 1, 1000, options, 0);
+c = ricemath.combustion.equilibrium_newton_sp(sys, 3.5 * log(1500), 1, 1000, options, 0);
+fprintf('temperatures = %.0f %.0f %.0f K\n', a.t, b.t, c.t);
+d = ricemath.combustion.equilibrium_derivatives(sys, 1500, 1, options, 0);
+fprintf('cp/R = %.1f; cv/R = %.1f; gamma_s = %.1f\n', d.cp_r, d.cv_r, d.gamma_s);
+a = ricemath.combustion.equilibrium_sound_speed(sys, 1500, 1, .028, options, 0);
+fprintf('sound speed = %.4f m/s\n', a.value);
+zero = struct('t_low', 200, 't_high', 6000, 'eval', @(kind, t) 0);
+thermo = repmat(zero, 1, 3);
+thermo(3).eval = @(kind, t) (kind == 2) - (kind == 3);
+phases = struct('thermo', thermo, 'formula', [1, 0, 1, 0, 1, 0], 'b', [2, 1]);
+a = ricemath.combustion.equilibrium_condensed_tp(phases, 2, 1000, 1, options, zeros(3, 1));
+fprintf('condensed amount = %.6f mol\n', a.n(3));
+thermo = repmat(zero, 1, 3);
+thermo(2).eval = @(kind, t) (kind == 3) - (kind == 2);
+ions = struct('thermo', thermo, 'formula', [1, 1, 0], 'b', 2);
+a = ricemath.combustion.equilibrium_ions_tp(ions, [0, 1, -1], 2, 1000, 1, options, zeros(3, 1));
+fprintf('ion amount = %.6f mol\n', a.n(2));
+```
+
+<!-- output -->
+```text
+workspaces = 14 14 68 54
+temperatures = 1500 1500 1500 K
+cp/R = 3.5; cv/R = 2.5; gamma_s = 1.4
+sound speed = 789.6738 m/s
+condensed amount = 1.418023 mol
+ion amount = 1.037191 mol
+```
