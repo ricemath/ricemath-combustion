@@ -8,24 +8,67 @@ This page is for the Java package `com.ricemath.combustion`. It calls the C libr
 
 ## Install
 
-The Java package is not on Maven Central yet. Build it from a checkout of the repository:
+The Maven Central publication workflow is prepared; no release has been published by this task.
+For a published version, add one dependency. The jar contains the C library, so you do not need to install it separately.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-combustion</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin or Groovy):
+
+```gradle
+implementation("com.ricemath:ricemath-combustion:0.1.2")
+```
+
+The release jar contains these platforms:
+
+| Operating system | Architecture | Resource directory |
+|---|---|---|
+| Linux (glibc, Ubuntu 24.04 or compatible) | x86_64 | `native/linux-x86_64/` |
+| Linux (glibc, Ubuntu 24.04 or compatible) | aarch64 | `native/linux-aarch64/` |
+| macOS 15 or newer | x86_64 | `native/macos-x86_64/` |
+| macOS 15 or newer | aarch64 | `native/macos-aarch64/` |
+| Windows | x86_64 | `native/windows-x86_64/` |
+
+`amd64` maps to `x86_64`; `arm64` maps to `aarch64`. Windows ARM64 and Linux musl libraries are not bundled.
+A missing platform produces an error that names the platform and `ricemath.combustion.lib`.
+The loader checks these locations in order:
+
+1. The file named by the system property `ricemath.combustion.lib`.
+2. The file named by the environment variable `RICEMATH_COMBUSTION_LIB`.
+3. `native/<os>-<arch>/<file>` in the jar.
+
+The bundled file is copied to a private temporary directory for the process. At shutdown the
+loader closes its native arena and deletes the file and directory. Java must be able to write
+and load native code from its temporary directory; set `java.io.tmpdir` if necessary.
+Start Java with `--enable-native-access=ALL-UNNAMED` to permit the FFM calls.
+
+To build from a checkout without Maven or downloads:
 
 ```sh
-git clone https://github.com/ricemath/ricemath-combustion
-cd ricemath-combustion
-cargo build --release --manifest-path capi/Cargo.toml
+cargo build --offline --locked --release -j 2 --manifest-path capi/Cargo.toml
 mkdir -p out
 javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java
 ```
 
-The C library is `target/release/libricemath_combustion_capi.so` (`.dylib` on macOS, `.dll` on Windows). The package looks for it in this order:
+The example below uses those classes and an explicit C library path. The offline gate also
+builds `target/java/ricemath-combustion.jar` with the current platform's C library and runs the
+Java tests from that jar without a loader override. Maven's source and javadoc jars are made
+by `mvn -f java/pom.xml package` after native resources have been staged under
+`target/java/resources/native/`.
 
-1. The file named by the system property `ricemath.combustion.lib`.
-2. The file named by the environment variable `RICEMATH_COMBUSTION_LIB`.
-3. A library packed in the jar.
-4. The system library path.
-
-When none works, the error message names the property and the file name that it expects. Start Java with `--enable-native-access=ALL-UNNAMED` so that Java 24 and newer print no warning.
+The Maven workflow uses the same runners as `c-release.yml`. A manual run builds and tests only.
+Only a `v<version>` tag can publish, after all platforms pass, from the `maven-central` environment.
+That environment must supply `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+`MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
+An existing version on Maven Central is skipped. No account or secret is created by the workflow.
 
 ## Quick start
 
