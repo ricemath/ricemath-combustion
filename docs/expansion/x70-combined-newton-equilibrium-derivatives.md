@@ -31,3 +31,9 @@ checked native examples. Its replay reads all four expansion tables in place and
 checks Rust tolerances, both phase precisions and invalid inputs for all new calls.
 Python (ctypes and PyO3), Perl, Fortran, COBOL and Excel XLL equilibrium extensions
 remain to be written; their present bindings are unchanged.
+
+Update 2026-12-23: Fortran now binds all ten functions of the expansion (double precision),
+with reflected_shock compared with its reference table. COBOL offers reflected_shock only; the
+other nine take RmCombustionSystem by value with callbacks, which GnuCOBOL cannot pass (see
+cobol/README.md). Fortran equilibrium functions are checked for bad input only, not yet
+against their reference tables.
