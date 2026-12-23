@@ -84,16 +84,17 @@ the limit of the formula next to it. The slopes are one-sided, taken at a distan
 All values are calculated with mpmath at 50 digits, from formulas in the script, with gamma
 = 1.4 where a gas is needed. The typical std_dev is 5 % of the result at the typical point
 named in the last column. By rule, the result is a corner when the step is at most 1 % of the
-typical std_dev, else a jump. No seam below is a jump.
+typical std_dev, else a jump. The only rows marked jump are the choices of the caller (an
+optional argument given or not), not points on a real input axis.
 
 | Function | Seam | Step | Slope on the lower side | Slope on the upper side | Typical std_dev | Result | Note |
 |---|---|---|---|---|---|---|---|
 | `falloff_rate_lindemann` | m = 0 (the code returns 0) | 1.5e-37 | outside the limits (m < 0 is an error) | 1500.0 | 2912.6214 | corner | typical point m = 40 |
-| `falloff_rate_troe` | m = 0 (the code returns 0) | 1.4578966e-37 | outside the limits (m < 0 is an error) | nan | 1810.176 | corner | typical point m = 40 |
+| `falloff_rate_troe` | m = 0 (the code returns 0) | 1.4578966e-37 | outside the limits (m < 0 is an error) | 1444.7953 | 1810.176 | corner | typical point m = 40 |
 | `falloff_rate_sri` | m = 0 (the code returns 0) | 2.9925446e-37 | outside the limits (m < 0 is an error) | 2991.682 | 5443.8143 | corner | typical point m = 40 |
 | `falloff_rate_troe` | t2 absent against t2 = 1e6 K | 0.0 | same formula | same formula | 1810.176 | corner | t2 -> infinity removes the term |
 | `falloff_rate_troe` | t2 absent against t2 = 5000 K | 483.7886 | same formula | same formula | 1810.176 | jump | a caller choice, not a point on a real axis |
-| `mach_from_area_ratio` | area_ratio = 1 (code returns 1) | 1.0954451e-20 | outside the limits (area_ratio < 1 is an error) | unbounded (grows as 1/sqrt(distance)) | 0.15 | corner (slope unbounded on the right) | supersonic branch; the subsonic branch has the same value and a slope of the other sign |
+| `mach_from_area_ratio` | area_ratio = 1 (code returns 1) | 1.0954451e-20 | outside the limits (area_ratio < 1 is an error) | unbounded (grows as 1/sqrt(distance)) | 0.15873901 | corner (slope unbounded on the right) | typical point area_ratio = 5; supersonic branch (the subsonic branch has the same value and a slope of the other sign) |
 | `normal_shock` | mach = 1, M2 (code returns 1) | 1.0e-40 | outside the limits (mach < 1 is an error) | -1.0 | 0.028867513 | corner | typical point mach = 2 |
 | `normal_shock` | mach = 1, p2/p1 (code returns 1) | 2.3333333e-40 | outside the limits (mach < 1 is an error) | 2.3333333 | 0.225 | corner | typical point mach = 2 |
 | `mach_from_shock_pressure_ratio` | p2_p1 = 1 | 4.2857143e-41 | outside the limits (p2_p1 < 1 is an error) | 0.42857143 | 0.10522086 | corner | typical point p2_p1 = 5 |

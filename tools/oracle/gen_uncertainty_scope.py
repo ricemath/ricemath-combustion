@@ -147,8 +147,9 @@ def thrust(g, pe, pa, ar):
 H1, H2, EPS = mpf("1e-12"), mpf("1e-20"), mpf("1e-40")
 
 
-def slope(f, x0, h, side):
-    return (f(x0 + side * h) - f(x0)) / h * side
+def slope(f, x0, h, side, v0=None):
+    v0 = f(x0) if v0 is None else v0
+    return (f(x0 + side * h) - v0) / h * side
 
 
 def fmt(x):
@@ -158,7 +159,7 @@ def fmt(x):
 def seam_row(name, where, f, x0, value_at_x0, typical_value, left, note=""):
     """One seam on the lower limit x0. `left` is the text for the side outside the limits."""
     step = abs(f(x0 + EPS) - value_at_x0)
-    s1, s2 = slope(f, x0, H1, 1), slope(f, x0, H2, 1)
+    s1, s2 = slope(f, x0, H1, 1, value_at_x0), slope(f, x0, H2, 1, value_at_x0)
     unbounded = abs(s2) > 10 * abs(s1) and abs(s2) > 1e6
     right = "unbounded (grows as 1/sqrt(distance))" if unbounded else fmt(s2)
     sd = SD_FRACTION * abs(typical_value)
@@ -186,7 +187,7 @@ def seams():
     rows.append(("falloff_rate_troe", "t2 absent against t2 = 1e6 K", fmt(abs(far - base)), "same formula", "same formula", fmt(sd), "corner" if abs(far - base) <= RULE * sd else "jump", "t2 -> infinity removes the term"))
     rows.append(("falloff_rate_troe", "t2 absent against t2 = 5000 K", fmt(abs(near - base)), "same formula", "same formula", fmt(sd), "corner" if abs(near - base) <= RULE * sd else "jump", "a caller choice, not a point on a real axis"))
     # Rocket relations.
-    rows.append(seam_row("mach_from_area_ratio", "area_ratio = 1 (code returns 1)", lambda x: mach_from_area(g, x, True), mpf(1), mpf(1), mpf(3), "outside the limits (area_ratio < 1 is an error)", "supersonic branch; the subsonic branch has the same value and a slope of the other sign"))
+    rows.append(seam_row("mach_from_area_ratio", "area_ratio = 1 (code returns 1)", lambda x: mach_from_area(g, x, True), mpf(1), mpf(1), mach_from_area(g, mpf(5), True), "outside the limits (area_ratio < 1 is an error)", "typical point area_ratio = 5; supersonic branch (the subsonic branch has the same value and a slope of the other sign)"))
     rows.append(seam_row("normal_shock", "mach = 1, M2 (code returns 1)", lambda x: shock(g, x)[0], mpf(1), mpf(1), shock(g, mpf(2))[0], "outside the limits (mach < 1 is an error)", "typical point mach = 2"))
     rows.append(seam_row("normal_shock", "mach = 1, p2/p1 (code returns 1)", lambda x: shock(g, x)[1], mpf(1), mpf(1), shock(g, mpf(2))[1], "outside the limits (mach < 1 is an error)", "typical point mach = 2"))
     rows.append(seam_row("mach_from_shock_pressure_ratio", "p2_p1 = 1", lambda x: shock_mach_from_p(g, x), mpf(1), mpf(1), shock_mach_from_p(g, mpf(5)), "outside the limits (p2_p1 < 1 is an error)", "typical point p2_p1 = 5"))
@@ -259,7 +260,8 @@ def main():
         "All values are calculated with mpmath at 50 digits, from formulas in the script, with gamma",
         "= 1.4 where a gas is needed. The typical std_dev is 5 % of the result at the typical point",
         "named in the last column. By rule, the result is a corner when the step is at most 1 % of the",
-        "typical std_dev, else a jump. No seam below is a jump.",
+        "typical std_dev, else a jump. The only rows marked jump are the choices of the caller (an",
+        "optional argument given or not), not points on a real input axis.",
         "",
         "| Function | Seam | Step | Slope on the lower side | Slope on the upper side | Typical std_dev | Result | Note |",
         "|---|---|---|---|---|---|---|---|",
