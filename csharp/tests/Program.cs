@@ -191,7 +191,7 @@ void Replay()
         }
 
         double want = double.Parse(f[6], CultureInfo.InvariantCulture);
-        double unit = f[8] == "eps" ? double.Epsilon * 0 + 2.220446049250313e-16 : 1.0;
+        double unit = f[8] == "eps" ? 2.220446049250313e-16 : 1.0;
         double limit = double.Parse(f[10], CultureInfo.InvariantCulture) * unit * double.Parse(f[9], CultureInfo.InvariantCulture);
         counts[f[0]] = counts.GetValueOrDefault(f[0]) + 1;
         Check(Math.Abs(got - want) <= limit, $"replay {f[0]} {f[1]} {f[3]}: got {got} want {want}");
@@ -287,12 +287,10 @@ void Threads()
 
 void MissingLibrary()
 {
-    var info = new ProcessStartInfo(Environment.ProcessPath!, [typeof(Combustion).Assembly.Location.Length > 0 ? Environment.GetCommandLineArgs()[0] : string.Empty, "missing-library"]);
-    info.ArgumentList.Clear();
-    string dll = Environment.GetCommandLineArgs()[0];
-    if (dll.EndsWith(".dll", StringComparison.Ordinal))
+    var info = new ProcessStartInfo(Environment.ProcessPath!);
+    if (Path.GetFileNameWithoutExtension(Environment.ProcessPath!) == "dotnet")
     {
-        info.ArgumentList.Add(dll);
+        info.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
     }
 
     info.ArgumentList.Add("missing-library");
