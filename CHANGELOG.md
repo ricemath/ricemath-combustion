@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Go: uncertain forms (`...U` and `...Propagate`) of the in-scope functions, with the type `Measured`.
+- Fortran: bindings for equilibrium_condensed_tp, equilibrium_derivatives, equilibrium_ions_tp, equilibrium_newton_tp/hp/sp, equilibrium_sound_speed, reflected_shock, rocket_finite_area and rocket_finite_area_with_options. COBOL: reflected_shock; the others need a struct by value and are named in cobol/README.md.
 
 - Correct R and MATLAB equilibrium workspace allocation and MATLAB sound-speed output; add C, Java, R and MATLAB reference/error coverage and checked native examples.
 
