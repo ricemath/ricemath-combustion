@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reference derivatives for the uncertain forms (`_propagate`), at 50 digits with mpmath.
 
 The formulas are the closed forms of the functions (perfect gas, Arrhenius, Lindemann, nozzle
@@ -16,7 +15,12 @@ import sys
 import mpmath as mp
 
 mp.mp.dps = 50
-OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+OUT = (
+    pathlib.Path(__file__).resolve().parents[2]
+    / "tests"
+    / "data"
+    / "uncertain_reference.tsv"
+)
 
 
 def lndiv(gm):
@@ -60,7 +64,14 @@ def cstar(g, r, t):
 
 
 def thrust(g, pe, pa, ar):
-    t = mp.sqrt(2 * g * g / (g - 1) * (2 / (g + 1)) ** ((g + 1) / (g - 1)) * (1 - pe ** ((g - 1) / g)))
+    t = mp.sqrt(
+        2
+        * g
+        * g
+        / (g - 1)
+        * (2 / (g + 1)) ** ((g + 1) / (g - 1))
+        * (1 - pe ** ((g - 1) / g))
+    )
     return [t + (pe - pa) * ar]
 
 
@@ -69,7 +80,10 @@ def exhaust(g, r, t, pe):
 
 
 def area(g, m):
-    return [(1 / m) * ((2 / (g + 1)) * (1 + (g - 1) / 2 * m * m)) ** ((g + 1) / (2 * (g - 1)))]
+    return [
+        (1 / m)
+        * ((2 / (g + 1)) * (1 + (g - 1) / 2 * m * m)) ** ((g + 1) / (2 * (g - 1)))
+    ]
 
 
 def pratio(g, m):
@@ -103,18 +117,48 @@ def shock_ratio(g, p):
 
 
 def cases():
-    yield "arrhenius_rate", arrhenius, "", [[1e10, 0.5, 8000, 1000], [3e8, -1.2, 1500, 650]]
+    yield (
+        "arrhenius_rate",
+        arrhenius,
+        "",
+        [[1e10, 0.5, 8000, 1000], [3e8, -1.2, 1500, 650]],
+    )
     yield "reverse_rate_constant", reverse, "", [[2.0, 1.0], [5e3, -3.5]]
     yield "falloff_rate_lindemann", lindemann, "", [[1e3, 1e9, 40.0], [2e5, 3e6, 0.7]]
     yield "cj_detonation", cj, "", [[1.4, 10.0], [1.25, 3.0]]
     yield "reflected_shock", reflected, "", [[1.4, 2.0], [1.67, 5.5]]
-    yield "characteristic_velocity", cstar, "", [[1.2, 300.0, 3500.0], [1.4, 287.0, 2200.0]]
-    yield "thrust_coefficient", thrust, "", [[1.2, 0.02, 0.01, 10.0], [1.3, 0.05, 0.0, 30.0]]
-    yield "exhaust_velocity", exhaust, "", [[1.2, 300.0, 3500.0, 0.02], [1.4, 287.0, 2200.0, 0.1]]
+    yield (
+        "characteristic_velocity",
+        cstar,
+        "",
+        [[1.2, 300.0, 3500.0], [1.4, 287.0, 2200.0]],
+    )
+    yield (
+        "thrust_coefficient",
+        thrust,
+        "",
+        [[1.2, 0.02, 0.01, 10.0], [1.3, 0.05, 0.0, 30.0]],
+    )
+    yield (
+        "exhaust_velocity",
+        exhaust,
+        "",
+        [[1.2, 300.0, 3500.0, 0.02], [1.4, 287.0, 2200.0, 0.1]],
+    )
     yield "area_ratio_from_mach", area, "", [[1.2, 3.0], [1.4, 0.6]]
     yield "pressure_ratio_from_mach", pratio, "", [[1.2, 3.0], [1.4, 0.6]]
-    yield "mach_from_area_ratio", lambda g, ar: mach_area(g, ar, True), "supersonic", [[1.2, 5.0], [1.4, 12.0]]
-    yield "mach_from_area_ratio", lambda g, ar: mach_area(g, ar, False), "subsonic", [[1.2, 5.0], [1.4, 1.5]]
+    yield (
+        "mach_from_area_ratio",
+        lambda g, ar: mach_area(g, ar, True),
+        "supersonic",
+        [[1.2, 5.0], [1.4, 12.0]],
+    )
+    yield (
+        "mach_from_area_ratio",
+        lambda g, ar: mach_area(g, ar, False),
+        "subsonic",
+        [[1.2, 5.0], [1.4, 1.5]],
+    )
     yield "normal_shock", shock, "", [[1.4, 2.0], [1.2, 3.5]]
     yield "mach_from_shock_pressure_ratio", shock_ratio, "", [[1.4, 4.0], [1.2, 9.0]]
 
@@ -128,10 +172,12 @@ def main():
             for k, val in enumerate(outs):
                 grad = []
                 for i in range(len(xs)):
-                    def one(t, i=i, k=k):
+
+                    def one(t, i=i, k=k, xs=xs, f=f):
                         y = list(xs)
                         y[i] = t
                         return f(*y)[k]
+
                     grad.append(mp.diff(one, xs[i]))
                 rows.append(
                     "\t".join(

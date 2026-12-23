@@ -126,10 +126,6 @@ fn derivatives_agree_with_the_mpmath_reference() -> R {
 }
 
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one scenario checks every function in turn"
-)]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     // Given a test point, when the _u function runs, then the value bits equal the plain result
     // and std_dev 0 for all inputs gives std_dev 0.
@@ -159,6 +155,11 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     {
         assert_eq!(f?.value.to_bits(), p.to_bits());
     }
+    Ok(())
+}
+
+#[test]
+fn value_bits_hold_for_the_other_functions() -> R {
     let c = cj_detonation_u(ex(1.4), ex(10.0))?;
     assert_eq!(c.mach?.std_dev.to_bits(), 0.0_f64.to_bits());
     let f32v = characteristic_velocity_u(
