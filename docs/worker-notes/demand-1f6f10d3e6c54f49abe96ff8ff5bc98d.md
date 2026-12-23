@@ -9,3 +9,4 @@ SIMD host and AArch64/QEMU tests passed; full gate is now testing no_std mode. N
 Full gate passed no_std tests, documentation and microcontroller build, and reached Go binding checks; acceptance checks remain green.
 Go checks and cross builds passed; the full gate reached Java and confirmed POM metadata/version again. Awaiting remaining bindings and final GATE GREEN.
 Full gate passed Java jar replay and diagnostics, Ada tests/proofs, and C checks; WebAssembly and remaining bindings are running.
+Gate passed Wasm replay and reached Python bindings after R checks; Python lint diagnostics were emitted but the gate continued to package tests. Waiting for authoritative exit status.
