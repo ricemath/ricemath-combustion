@@ -52,12 +52,8 @@ func (l newtonPoint[T]) properties(j int) (h, mu T, err error) {
 	if err != nil {
 		return
 	}
-	g, err := sp.GRt(l.t)
-	if err != nil {
-		return
-	}
-	mu = g + l.logs[j] - l.total + l.p
-	return
+	mu, err = sp.GRt(l.t)
+	return h, mu + l.logs[j] - l.total + l.p, err
 }
 
 func (l newtonPoint[T]) assemble(a, r []T) error {

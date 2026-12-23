@@ -331,9 +331,7 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **Method:** It uses the closed-form Chapman-Jouguet relations for a gas with one constant gamma.
 
 ## Equilibrium
-
 Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium derivatives and sound speed, with four workspace helpers. See the calls, units, errors and checked outputs in [the Go page](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md#additional-equilibrium-functions).
-
 
 ### equilibrium_work_len
 

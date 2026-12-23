@@ -85,10 +85,7 @@ Each function takes `float32` or `float64` through the type set `Float`. The pac
 | `Error` | the error types below |
 
 ### Additional equilibrium functions
-
-`EquilibriumNewtonWorkLen`, `EquilibriumNewtonTp`, `EquilibriumNewtonHp`, `EquilibriumNewtonSp`, `EquilibriumDerivativesWorkLen`, `EquilibriumDerivatives`, `EquilibriumSoundSpeed`, `EquilibriumCondensedWorkLen`, `EquilibriumCondensedTp`, `EquilibriumIonsWorkLen`, `EquilibriumIonsTp`.
-
-The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
+`EquilibriumNewtonWorkLen`, `EquilibriumNewtonTp`, `EquilibriumNewtonHp`, `EquilibriumNewtonSp`, `EquilibriumDerivativesWorkLen`, `EquilibriumDerivatives`, `EquilibriumSoundSpeed`, `EquilibriumCondensedWorkLen`, `EquilibriumCondensedTp`, `EquilibriumIonsWorkLen`, `EquilibriumIonsTp`. The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
 
 | Plain call | Inputs and units | Example result |
 | --- | --- | --- |

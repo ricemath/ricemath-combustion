@@ -1882,10 +1882,7 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combusti
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
 
 ### Additional equilibrium functions
-
-`EquilibriumNewtonWorkLen`, `EquilibriumNewtonTp`, `EquilibriumNewtonHp`, `EquilibriumNewtonSp`, `EquilibriumDerivativesWorkLen`, `EquilibriumDerivatives`, `EquilibriumSoundSpeed`, `EquilibriumCondensedWorkLen`, `EquilibriumCondensedTp`, `EquilibriumIonsWorkLen`, `EquilibriumIonsTp`.
-
-The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
+`EquilibriumNewtonWorkLen`, `EquilibriumNewtonTp`, `EquilibriumNewtonHp`, `EquilibriumNewtonSp`, `EquilibriumDerivativesWorkLen`, `EquilibriumDerivatives`, `EquilibriumSoundSpeed`, `EquilibriumCondensedWorkLen`, `EquilibriumCondensedTp`, `EquilibriumIonsWorkLen`, `EquilibriumIonsTp`. The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
 
 | Plain call | Inputs and units | Example result |
 | --- | --- | --- |
