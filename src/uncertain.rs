@@ -221,6 +221,8 @@ impl fmt::Display for UncertainError {
 
 impl core::error::Error for UncertainError {}
 
+impl core::error::Error for Unavailable {}
+
 impl From<crate::Error> for UncertainError {
     fn from(e: crate::Error) -> Self {
         Self::Plain(e)

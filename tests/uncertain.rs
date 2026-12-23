@@ -131,17 +131,17 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     let a = arrhenius_rate_u(ex(1e10), ex(0.5), ex(8000.0), ex(1000.0))?;
     assert_eq!(
         a.value.to_bits(),
-        arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits()
+        arrhenius_rate(1e10_f64, 0.5, 8000.0, 1000.0)?.to_bits()
     );
     assert_eq!(a.std_dev.to_bits(), 0.0_f64.to_bits());
     let a = arrhenius_rate_u(me(1e10, 1e9)?, ex(0.5), ex(8000.0), me(1000.0, 5.0)?)?;
     assert_eq!(
         a.value.to_bits(),
-        arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits()
+        arrhenius_rate(1e10_f64, 0.5, 8000.0, 1000.0)?.to_bits()
     );
     assert!(a.std_dev > 0.0 && a.warning.is_none());
     let s = normal_shock_u(me(1.4, 0.01)?, me(2.0, 0.05)?)?;
-    let plain = normal_shock(1.4, 2.0)?;
+    let plain = normal_shock(1.4_f64, 2.0)?;
     for (f, p) in [
         s.mach_downstream,
         s.pressure_ratio,
@@ -171,42 +171,42 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     let r = reverse_rate_constant_u(me(2.0, 0.1)?, ex(1.0))?;
     assert_eq!(
         r.value.to_bits(),
-        reverse_rate_constant(2.0, 1.0)?.to_bits()
+        reverse_rate_constant(2.0_f64, 1.0)?.to_bits()
     );
     let t = thrust_coefficient_u(ex(1.2), me(0.02, 0.001)?, ex(0.01), ex(10.0))?;
     assert_eq!(
         t.value.to_bits(),
-        thrust_coefficient(1.2, 0.02, 0.01, 10.0)?.to_bits()
+        thrust_coefficient(1.2_f64, 0.02, 0.01, 10.0)?.to_bits()
     );
     let e = exhaust_velocity_u(ex(1.2), ex(300.0), me(3500.0, 20.0)?, ex(0.02))?;
     assert_eq!(
         e.value.to_bits(),
-        exhaust_velocity(1.2, 300.0, 3500.0, 0.02)?.to_bits()
+        exhaust_velocity(1.2_f64, 300.0, 3500.0, 0.02)?.to_bits()
     );
     let m = mach_from_area_ratio_u(ex(1.2), me(5.0, 0.1)?, true)?;
     assert_eq!(
         m.value.to_bits(),
-        mach_from_area_ratio(1.2, 5.0, true)?.to_bits()
+        mach_from_area_ratio(1.2_f64, 5.0, true)?.to_bits()
     );
     let q = mach_from_shock_pressure_ratio_u(ex(1.4), me(4.0, 0.1)?)?;
     assert_eq!(
         q.value.to_bits(),
-        mach_from_shock_pressure_ratio(1.4, 4.0)?.to_bits()
+        mach_from_shock_pressure_ratio(1.4_f64, 4.0)?.to_bits()
     );
     let ar = area_ratio_from_mach_u(ex(1.2), me(3.0, 0.1)?)?;
     let pr = pressure_ratio_from_mach_u(ex(1.2), me(3.0, 0.1)?)?;
     assert_eq!(
         ar.value.to_bits(),
-        area_ratio_from_mach(1.2, 3.0)?.to_bits()
+        area_ratio_from_mach(1.2_f64, 3.0)?.to_bits()
     );
     assert_eq!(
         pr.value.to_bits(),
-        pressure_ratio_from_mach(1.2, 3.0)?.to_bits()
+        pressure_ratio_from_mach(1.2_f64, 3.0)?.to_bits()
     );
     let rs = reflected_shock_u(ex(1.4), me(2.0, 0.05)?)?;
     assert_eq!(
         rs.mach_reflected?.value.to_bits(),
-        reflected_shock(1.4, 2.0)?[0].to_bits()
+        reflected_shock(1.4_f64, 2.0)?[0].to_bits()
     );
     Ok(())
 }
@@ -403,6 +403,6 @@ fn the_corner_at_m_zero_keeps_the_slope_of_the_lindemann_formula() -> R {
     let at0 = falloff_rate_lindemann_propagate([1e3, 1e9, 0.0], [0.0; 3], None)?;
     assert_eq!(at0.gradient, [0.0, 0.0, 1e3]);
     let near = falloff_rate_lindemann_propagate([1e3, 1e9, 1e-9], [0.0; 3], None)?;
-    assert!((near.gradient[2] - 1e3).abs() < 1e-3);
+    assert!((near.gradient[2] - 1e3_f64).abs() < 1e-3);
     Ok(())
 }
