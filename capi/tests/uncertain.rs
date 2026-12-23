@@ -3,12 +3,9 @@
 //! `NULL` pointers, layout and threads behave as the header says.
 #![expect(
     unsafe_code,
-    clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::undocumented_unsafe_blocks,
-    clippy::multiple_unsafe_ops_per_block,
     clippy::too_many_lines,
-    clippy::float_cmp,
     clippy::panic,
     reason = "test code: fixed-size rows, direct FFI calls"
 )]
