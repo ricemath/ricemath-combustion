@@ -1,5 +1,0 @@
-perl: add t/05-uncertain.t to MANIFEST
-
-Fixes the 21-dist.t failure from the last gate run.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
