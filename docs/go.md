@@ -74,6 +74,9 @@ Each function takes `float32` or `float64` through the type set `Float`. The pac
 | `normal_shock` | `NormalShock` |
 | `mach_from_shock_pressure_ratio` | `MachFromShockPressureRatio` |
 | `rocket_shifting` | `RocketShifting` |
+| `reflected_shock` | `ReflectedShock` |
+| `rocket_finite_area` | `RocketFiniteArea` |
+| `rocket_finite_area_with_options` | `RocketFiniteAreaWithOptions` |
 
 | Rust type | Go type |
 | --- | --- |
