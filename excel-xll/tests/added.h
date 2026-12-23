@@ -7,7 +7,8 @@
 #define ADD_CAP 64
 static XLOPER12 add_cells[8][ADD_CAP];
 static XLOPER12 add_range(int slot, const double *x, int rows, int columns) {
-    for (int i = 0; i < rows * columns; ++i) { number(&add_cells[slot][i], x[i]); }
+    const size_t count = (size_t)rows * (size_t)columns;
+    for (size_t i = 0; i < count && i < ADD_CAP; ++i) { number(&add_cells[slot][i], x[i]); }
     return range(add_cells[slot], rows, columns);
 }
 /* A system of species rows: NASA7 coefficients with only the constant a[6] set, one element per column. */
@@ -15,7 +16,7 @@ static XLOPER12 add_system(int slot, const double *g, const double *formula, con
     int width = 17 + elements; double x[ADD_CAP] = {0};
     for (int e = 0; e < elements; ++e) { x[e] = b[e]; }
     for (int s = 0; s < species; ++s) {
-        double *r = x + (s + 1) * width; r[0] = 200; r[1] = 1000; r[2] = 6000; r[9] = -g[s]; r[16] = -g[s];
+        double *r = &x[(size_t)(s + 1) * (size_t)width]; r[0] = 200; r[1] = 1000; r[2] = 6000; r[9] = -g[s]; r[16] = -g[s];
         for (int e = 0; e < elements; ++e) { r[17 + e] = formula[s * elements + e]; }
     }
     return add_range(slot, x, species + 1, width);
