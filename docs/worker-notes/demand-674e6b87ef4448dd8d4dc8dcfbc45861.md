@@ -4,3 +4,4 @@ Plan: wasm call_u export (flat value,std pairs + optional corr) via core *_propa
 wasm/src/uncertain.rs written, call_u exports added; compiling
 JS wrapper patched; next: build wasm, test, d.ts
 JS done; next perl, matlab, docs
+perl done (Uncertain.pm, t/05). next: matlab
