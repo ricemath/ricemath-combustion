@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Excel XLL: add the user-page rows and output notes for the Newton equilibrium, derivatives, sound speed, condensed, ions, reflected-shock and finite-area functions that the add-in already registers.
+
 - Correct R and MATLAB equilibrium workspace allocation and MATLAB sound-speed output; add C, Java, R and MATLAB reference/error coverage and checked native examples.
 
 - Go: native combined Newton equilibrium, condensed phases, ions, equilibrium derivatives and sound speed, with independent reference replay.
