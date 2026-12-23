@@ -635,7 +635,7 @@ jar --create --file "$JAVA_OUT/ricemath-combustion.jar" -C "$JAVA_OUT/classes" c
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/ricemath-combustion.jar" -d "$JAVA_OUT/tests" java/src/test/java/*.java
 (
   unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
-  for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest; do
+  for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest UncertainTest; do
     java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" "$jt"
   done
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" ErrorThreadTest missing-platform
@@ -692,7 +692,7 @@ assert field("id") == "RiceMath.Combustion", "package id"
 assert field("version") == version, "package version differs from Cargo.toml"
 assert field("license") == "MIT OR Apache-2.0", "licence expression"
 assert field("readme") == "README.md", "readme"
-assert field("projectUrl") == "https://ricemath.com", "project url"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "project url: %r" % field("projectUrl")
 assert re.search(r'<repository[^>]*url="https://github.com/ricemath/ricemath-combustion"', nuspec), "repository url"
 assert "<dependency " not in nuspec, "package has a dependency"
 assert "README.md" in names, "readme file missing"

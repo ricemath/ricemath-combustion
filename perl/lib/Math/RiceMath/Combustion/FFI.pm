@@ -140,17 +140,29 @@ sub argument_types {
     my ( $name, $keys, $suffix ) = @_;
     my $float  = $suffix ? 'float' : 'double';
     my %slices = map { $_ => 1 }
-        qw(thermo work reactants products formula valence fuel oxidizer nu conc molar_mass);
+        qw(thermo work reactants products formula valence fuel oxidizer nu conc molar_mass
+        charges n_injector n_combustor n_exit);
     return map {
         ( $_ eq 'system' || $_ eq 'options' )
             ? 'record(' . __PACKAGE__ . '::' . ucfirst($_) . $suffix . ')'
             : $slices{$_}
             || ( ( $_ eq 'a' || $_ eq 'b' ) && $name ne 'arrhenius_rate' )
             || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
-            : $name eq 'equilibrium_work_len' || $_ eq 'n'      ? 'size_t'
-            : $_ eq 'supersonic'              || $_ eq 'has_t2' ? 'sint32'
+            : $name eq 'equilibrium_work_len'
+            || $_ eq 'n' || $_ eq 'gas_species' || $_ eq 'electron' ? 'size_t'
+            : $_ eq 'supersonic' || $_ eq 'has_t2' ? 'sint32'
             : $float
     } @{$keys};
+}
+
+my $COPY_BACK_RESULT = qr/\A(?:Equilibrium\w*|Rocket|FiniteAreaRocket)\z/xms;
+my $COPY_BACK_KEY    = qr/\A(?:n|work|n_injector|n_combustor|n_exit)\z/xms;
+
+sub copies_back {
+    my ( $name, $result, $key ) = @_;
+    return 1 if $result eq 'void'            && ( $key eq 'a' || $key eq 'b' );
+    return 1 if $result =~ $COPY_BACK_RESULT && $key =~ $COPY_BACK_KEY;
+    return $name eq 'equilibrium_sound_speed' && ( $key eq 'n' || $key eq 'work' );
 }
 
 sub make_function {
@@ -169,8 +181,7 @@ sub make_function {
             my $key = $keys->[$i];
             if ( ref $_[$i] ) {
                 push @args, marshal( $key, $_[$i], $suffix, \@keep );
-                push @copy, [ $_[$i], $keep[-1] ]
-                    if "$result:$key" =~ /^(?:void:[ab]|(?:Equilibrium|Rocket):(?:n|work))$/xms;
+                push @copy, [ $_[$i], $keep[-1] ] if copies_back( $name, $result, $key );
             }
             else { push @args, $_[$i]; }
         }
@@ -189,8 +200,37 @@ sub make_function {
 
 sub result_fields {
     my ( $result, $out ) = @_;
+    my %nested = (
+        EquilibriumDerivatives => {
+            equilibrium => [ 't n_total iterations', q{} ],
+            plain       => 'cp_r cv_r dlnv_dlnt dlnv_dlnp gamma gamma_s',
+        },
+        FiniteAreaRocket => {
+            injector  => [ 't p_ratio velocity n_total', 'injector_' ],
+            combustor => [ 't p_ratio velocity n_total', 'combustor_' ],
+            rocket    => [
+                't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum',
+                'rocket_'
+            ],
+            plain => 'p_inf_ratio',
+        },
+    );
+    if ( my $layout = $nested{$result} ) {
+        my %value = map { $_ => $out->$_ } split /\s+/xms, $layout->{plain};
+        for my $part ( grep { $_ ne 'plain' } keys %{$layout} ) {
+            my ( $names, $prefix ) = @{ $layout->{$part} };
+            my %section;
+            for my $field ( split /\s+/xms, $names ) {
+                my $method = $prefix . $field;
+                $section{$field} = $out->$method;
+            }
+            $value{$part} = \%section;
+        }
+        return \%value;
+    }
     my %fields = (
-        Equilibrium => 't n_total iterations',
+        ReflectedShock => 'mach p_ratio rho_ratio t_ratio',
+        Equilibrium    => 't n_total iterations',
         Rocket => 't_chamber t_throat pt_pc t_exit velocity_exit area_ratio cstar cf isp_vacuum',
         Shock  => 'mach p_ratio rho_ratio t_ratio p0_ratio',
         Detonation => 'mach p_ratio rho_ratio t_ratio',
@@ -210,11 +250,15 @@ sub setup_records {
         'Detonation T:mach T:p_ratio T:rho_ratio T:t_ratio',
         'Rocket T:t_chamber T:t_throat T:pt_pc T:t_exit T:velocity_exit T:area_ratio T:cstar T:cf T:isp_vacuum',
         'Shock T:mach T:p_ratio T:rho_ratio T:t_ratio T:p0_ratio',
+        'ReflectedShock T:mach T:p_ratio T:rho_ratio T:t_ratio',
+        'EquilibriumDerivatives T:t T:n_total uint32:iterations PAD:pad T:cp_r T:cv_r T:dlnv_dlnt T:dlnv_dlnp T:gamma T:gamma_s',
+        'FiniteAreaRocket T:injector_t T:injector_p_ratio T:injector_velocity T:injector_n_total T:combustor_t T:combustor_p_ratio T:combustor_velocity T:combustor_n_total T:p_inf_ratio T:rocket_t_chamber T:rocket_t_throat T:rocket_pt_pc T:rocket_t_exit T:rocket_velocity_exit T:rocket_area_ratio T:rocket_cstar T:rocket_cf T:rocket_isp_vacuum',
     );
     for my $layout (@layouts) {
         my ( $name, @fields ) = split /\s+/xms, $layout;
         for my $suffix ( $name eq 'Detail' ? ('') : ( '', '_f32' ) ) {
-            my @parts  = map { split /:/xms } @fields;
+            my @parts = map { split /:/xms }
+                map { $_ eq 'PAD:pad' ? ( $suffix ? () : 'uint32:pad' ) : $_ } @fields;
             my $source = join ', ',
                 map { "'" . ( $_ eq 'T' ? ( $suffix ? 'float' : 'double' ) : $_ ) . "'" } @parts;
             my $package = __PACKAGE__ . "::$name$suffix";
