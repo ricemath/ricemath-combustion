@@ -57,8 +57,13 @@ function checked = test_equilibrium()
         call = str2func(['ricemath.combustion.' name]);
         assert(call(2, 3) > 0);
         assert(call(single(2), 3) > 0);
-        [~, err] = call(-1, 3);
-        assert(~isempty(err));
+        caught = false;
+        try
+            call(-1, 3);
+        catch err
+            caught = ~isempty(strfind(err.message, 'Integer'));
+        end
+        assert(caught);
         checked{end + 1} = name;
     end
 end

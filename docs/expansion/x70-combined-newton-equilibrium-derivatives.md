@@ -27,6 +27,7 @@ all four reference tables, with both precisions for phases and ions. R provides
 the same calls with automatic workspace; its replay covers all four tables and
 checks the native R page examples. Newton and derivative tables provide only f64
 references. MATLAB/Octave now has generated wrappers with corrected workspace allocation and
-checked native examples; its independent expansion-reference replay remains open.
+checked native examples. Its replay reads all four expansion tables in place and
+checks Rust tolerances, both phase precisions and invalid inputs for all new calls.
 Python (ctypes and PyO3), Perl, Fortran, COBOL and Excel XLL equilibrium extensions
 remain to be written; their present bindings are unchanged.
