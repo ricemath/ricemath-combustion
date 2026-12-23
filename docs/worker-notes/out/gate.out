@@ -1382,3 +1382,31 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --features simd (host SIMD kernel, forced scalar kernel)
     Checking ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.06s
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.00s
+     Running tests/batch.rs (target/debug/build/ricemath-combustion/c1dbf4f77879cf8c/out/batch-c1dbf4f77879cf8c)
+
+running 5 tests
+test length_errors_write_nothing ... ok
+test forced_scalar_kernel_passes ... ok
+test kernel_name ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+
+== cargo clippy --features simd for aarch64-unknown-linux-gnu (NEON kernels)
+   Compiling libm v0.2.16
+    Checking ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.94s
+
+== cargo test --features simd under qemu-aarch64 (NEON kernels)
+   Compiling libm v0.2.16
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.94s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-combustion/24ab8565b81b19cf/out/batch-24ab8565b81b19cf)
+
+running 5 tests
+test length_errors_write_nothing ... ok
