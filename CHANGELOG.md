@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- C#: NuGet package `RiceMath.Combustion` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built), and the workflow `.github/workflows/nuget.yml`. The gate packs for its own platform and replays the C# tests from the package.
+
 - COBOL: a C pointer shim (`cobol/shim/rm_cobol_shim.c`) offers the nine functions that take a struct by value. Fortran: reference-table test for the Newton, derivatives, sound speed and finite-area functions.
 
 - Excel XLL: add the user-page rows and output notes for the Newton equilibrium, derivatives, sound speed, condensed, ions, reflected-shock and finite-area functions that the add-in already registers.
