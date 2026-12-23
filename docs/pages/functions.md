@@ -4,7 +4,37 @@
 
 ## In plain words
 
-When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students and researchers use it too. For example, you can ask: "If I burn hydrogen in oxygen at a set pressure, how hot is the flame, and how much water is in it?" You give the library the data of each gas. The library does the sums and gives you the answer.
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. You give it the data of each gas. It does the sums and gives you the answer.
+
+**What you can do with it**
+
+- Find how hot a flame gets in a burner with [`flame_temperature_hp`](#flame_temperature_hp). Use [`flame_temperature_uv`](#flame_temperature_uv) for a closed vessel.
+- Find which gases are in the hot mixture with [`equilibrium_tp`](#equilibrium_tp). It tells you, for example, how much water is in the flame when hydrogen burns in oxygen at a set pressure.
+- Find how much the pressure rises when a gas explodes in a closed vessel with [`explosion_pressure_ratio`](#explosion_pressure_ratio).
+- Find how fast the gas leaves a rocket <abbr title="a shaped tube that speeds up a hot gas">nozzle</abbr> with [`exhaust_velocity`](#exhaust_velocity).
+- Find how wide a nozzle must be to reach a given <abbr title="the speed of a flow divided by the speed of sound in that gas">Mach number</abbr> with [`area_ratio_from_mach`](#area_ratio_from_mach).
+- Check if a fuel mixture has too much or too little fuel with [`equivalence_ratio`](#equivalence_ratio). The <abbr title="a number that says if a fuel mixture has more fuel than it needs (above 1) or less (below 1)">equivalence ratio</abbr> names the kind of mixture.
+- Find the state behind a <abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">detonation</abbr> with [`cj_detonation`](#cj_detonation).
+
+**Who uses it**
+
+- Rocket engineers use it to size a nozzle for a wanted exhaust speed.
+- Burner and engine designers use it to learn the flame temperature of a fuel mixture.
+- Safety engineers use it to find the pressure after a gas explosion in a closed vessel.
+- Researchers and students use it to check a combustion model against a trusted calculation.
+
+**Main topics**
+
+- Flame temperature: how hot a burning mixture gets. Read about the [adiabatic flame temperature](https://en.wikipedia.org/wiki/Adiabatic_flame_temperature).
+- <abbr title="the final state of a mixture when its reactions have stopped changing it">Equilibrium</abbr> of gases: which gases are in the hot mixture. Read about [chemical equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium).
+- Rocket flow: how a nozzle speeds up the gas. Read about the [rocket engine nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle).
+- Heat properties: how much heat a mixture holds and needs. Read about [<abbr title="the heat that you add to warm a gas by one degree">heat capacity</abbr>](https://en.wikipedia.org/wiki/Heat_capacity).
+- Reaction speed: how fast a reaction runs. Read about the [Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation).
+- Shock waves: how a sudden jump in pressure moves through a gas. Read about the [shock wave](https://en.wikipedia.org/wiki/Shock_wave).
+
+**A short worked example**
+
+Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 mol of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
 
 ## Words to know
 
