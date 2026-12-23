@@ -1,6 +1,6 @@
-//! Given the uncertain C exports, when they replay tests/data/uncertain_reference.tsv, then the
-//! value bits equal the Rust result and the std_dev and the gradient agree; errors, notes,
-//! NULL pointers, layout and threads behave as the header says.
+//! Given the uncertain C exports, when they replay `tests/data/uncertain_reference.tsv`, then the
+//! value bits equal the Rust result and the `std_dev` and the gradient agree; errors, notes,
+//! `NULL` pointers, layout and threads behave as the header says.
 #![allow(
     unsafe_code,
     clippy::unwrap_used,
@@ -9,6 +9,7 @@
     clippy::multiple_unsafe_ops_per_block,
     clippy::too_many_lines,
     clippy::float_cmp,
+    clippy::panic,
     reason = "test code: fixed-size rows, direct FFI calls"
 )]
 use core::mem::{offset_of, size_of};
