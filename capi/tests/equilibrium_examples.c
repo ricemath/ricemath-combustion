@@ -65,5 +65,9 @@ int main(void) {
     assert(rm_combustion_equilibrium_sound_speed(system, 1500, 1, &mass, 0, options, n, 1, work, 14, &speed, &detail) % 256 == RM_COMBUSTION_INVALID_INPUT);
     assert(rm_combustion_equilibrium_condensed_tp(condensed, 0, 1000, 1, options, n, 3, work, 68, &eq, &detail) % 256 == RM_COMBUSTION_INVALID_INPUT);
     assert(rm_combustion_equilibrium_ions_tp(ions, charges, 3, 0, 1000, 1, options, n, 3, work, 54, &eq, &detail) % 256 == RM_COMBUSTION_INVALID_INPUT);
+    assert(rm_combustion_equilibrium_newton_work_len(1, 1, NULL, &detail) % 256 == RM_COMBUSTION_NULL_POINTER);
+    assert(rm_combustion_equilibrium_derivatives_work_len(1, 1, NULL, &detail) % 256 == RM_COMBUSTION_NULL_POINTER);
+    assert(rm_combustion_equilibrium_condensed_work_len(2, 3, NULL, &detail) % 256 == RM_COMBUSTION_NULL_POINTER);
+    assert(rm_combustion_equilibrium_ions_work_len(1, 3, NULL, &detail) % 256 == RM_COMBUSTION_NULL_POINTER);
     return 0;
 }

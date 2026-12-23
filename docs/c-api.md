@@ -2053,3 +2053,62 @@ This form takes tolerance and maximum iterations in `options`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Extended equilibrium
+
+The plain calls below use the caller-owned `n`, `work`, `out` and optional error
+detail buffers. Each has an `_f32` form with float values and float structs.
+The full runnable example is `capi/tests/equilibrium_examples.c`; the gate compiles
+it and checks its output against this page. It defines `system` with one synthetic
+species whose cp/R and h/(R T) are 3.5 and whose s/R is 3.5 ln(T), one atom per
+species and one mole of atoms. The examples start with default options
+`{sqrt(DBL_EPSILON), 200}`. `mass` is .028 kg/mol.
+
+| Plain C call | Result |
+|---|---|
+| `rm_combustion_equilibrium_newton_work_len(1, 1, &len, &detail)` | 14 float values |
+| `rm_combustion_equilibrium_derivatives_work_len(1, 1, &len, &detail)` | 14 float values |
+| `rm_combustion_equilibrium_condensed_work_len(2, 3, &len, &detail)` | 68 float values |
+| `rm_combustion_equilibrium_ions_work_len(1, 3, &len, &detail)` | 54 float values |
+| `rm_combustion_equilibrium_newton_tp(system, 1500, 1, options, n, 1, work, 14, &out, &detail)` | Equilibrium at 1500 K |
+| `rm_combustion_equilibrium_newton_hp(system, 5250, 1, 1000, options, n, 1, work, 14, &out, &detail)` | Equilibrium at 1500 K |
+| `rm_combustion_equilibrium_newton_sp(system, 3.5 * log(1500), 1, 1000, options, n, 1, work, 14, &out, &detail)` | Equilibrium at 1500 K |
+| `rm_combustion_equilibrium_derivatives(system, 1500, 1, options, n, 1, work, 14, &derivatives, &detail)` | cp/R = 3.5 mol, cv/R = 2.5 mol, gamma_s = 1.4 |
+| `rm_combustion_equilibrium_sound_speed(system, 1500, 1, &mass, 1, options, n, 1, work, 14, &speed, &detail)` | 789.6738 m/s |
+| `rm_combustion_equilibrium_condensed_tp(condensed, 2, 1000, 1, options, n, 3, work, 68, &out, &detail)` | n[2] = 1.418023 mol |
+| `rm_combustion_equilibrium_ions_tp(ions, charges, 3, 2, 1000, 1, options, n, 3, work, 54, &out, &detail)` | n[1] = 1.037191 mol |
+
+The condensed example has X(g), Y(g), X(s), constant g/(R T) values 0, 0, -1,
+formula `{1, 0, 1, 0, 1, 0}` and totals `{2, 1}`. The ion example has X, X+, e-,
+constant g/(R T) values 0, 1, 0, formula `{1, 1, 0}`, total `{2}` and charges
+`{0, 1, -1}`. These callbacks give zero cp/R and h/(R T), and s/R = -g/(R T).
+
+Inputs use K for temperature and start temperature, a positive reference-pressure
+ratio, mol for atom totals, mol K for enthalpy/R and mol for entropy/R. Molar masses
+are in kg/mol. Gas species precede pure phases. Charges are integers and the
+electron index starts at zero. The equilibrium struct gives `t`, `n_total` and
+`iterations`. `RmCombustionEquilibriumDerivatives` gives `equilibrium`, `cp_r`,
+`cv_r`, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s`. Derivatives of log volume
+and both gamma values have no units.
+
+After the plain call, change `options.tol` or `options.max_iter` if needed.
+Invalid inputs or short buffers return an input status; temperatures outside
+species data return an out-of-range status. Solvers can report singular
+constraints or nonconvergence. Null required pointers are checked first. The
+caller supplies a function pointer and a context pointer for each species;
+callbacks must return normally and cannot throw across C.
+
+<!-- equilibrium example output -->
+```text
+Newton workspace: 14
+Derivative workspace: 14
+Phase workspace: 68
+Ion workspace: 54
+TP temperature: 1500 K
+HP temperature: 1500 K
+SP temperature: 1500 K
+cp/R: 3.5 mol; cv/R: 2.5 mol; gamma_s: 1.4
+Sound speed: 789.6738 m/s
+Condensed amount: 1.418023 mol
+Ion amount: 1.037191 mol
+```

@@ -755,6 +755,19 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -c target/
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
+step "C extended equilibrium: calls, errors and documented output"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/equilibrium_examples.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/equilibrium-examples
+python3 -I - <<'C_EQUILIBRIUM_EXAMPLES'
+from pathlib import Path
+import subprocess
+
+page = Path("docs/c-api.md").read_text(encoding="utf-8")
+expected = page.split("<!-- equilibrium example output -->\n```text\n", 1)[1].split("```", 1)[0]
+got = subprocess.run(["target/capi/equilibrium-examples"], check=True, capture_output=True, text=True).stdout
+assert got == expected, (got, expected)
+print("C equilibrium examples: all 11 calls and documented output pass")
+C_EQUILIBRIUM_EXAMPLES
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/capi/example-static
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_combustion_capi -o target/capi/example-shared

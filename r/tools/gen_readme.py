@@ -137,16 +137,9 @@ def equilibrium_sections() -> dict[str, str]:
         sections[name] = (f"### {name}\n\n**In plain words:** {meaning}\n\n"
             f"```r\n# Equilibrium example\n{expression}\n```\n\n"
             f"```text\n{expected}\n```\n\n**Result:** {result}\n\n"
-            "**Inputs:** Species callbacks, row-major atom counts and element totals in mol "
-            "for solver calls. Temperature and the starting temperature are in K; pressure "
-            "is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. "
-            "Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. "
-            "Charges are integers; the electron index starts at zero.\n\n"
-            "**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must "
-            "fit all species data. Solvers can report singular constraints or nonconvergence. "
-            "Callbacks return NaN on failure; no R exception crosses C.\n\n"
-            "**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` "
-            "as needed. Workspace is automatic. Counts only take `single`.\n")
+            "**Inputs and errors:** Use the setup, units and errors above.\n"
+            "**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. "
+            "Counts only take `single`; workspace is automatic.\n")
     return sections
 
 
@@ -154,6 +147,16 @@ EQUILIBRIUM_SETUP = r"""
 ## Equilibrium example setup
 
 These callbacks describe synthetic species. Run this setup before the examples below.
+
+Inputs are species callbacks, row-major atom counts and element totals in mol for
+solver calls; work-length calls take element and species counts. Temperature and
+starting temperature are in K, pressure is a positive reference ratio, enthalpy/R
+is in mol K and entropy/R in mol. Molar masses are in kg/mol. Gas species precede
+pure phases; charges are integers and the electron index starts at zero.
+
+Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species
+data. Solvers can report singular constraints or nonconvergence. Callback failures
+return NaN; no R exception crosses C.
 
 ```r
 # Equilibrium example

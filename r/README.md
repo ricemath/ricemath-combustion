@@ -70,6 +70,16 @@ The solver functions also take `tol` (no unit) and `max_iter` (a count).
 
 These callbacks describe synthetic species. Run this setup before the examples below.
 
+Inputs are species callbacks, row-major atom counts and element totals in mol for
+solver calls; work-length calls take element and species counts. Temperature and
+starting temperature are in K, pressure is a positive reference ratio, enthalpy/R
+is in mol K and entropy/R in mol. Molar masses are in kg/mol. Gas species precede
+pure phases; charges are integers and the electron index starts at zero.
+
+Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species
+data. Solvers can report singular constraints or nonconvergence. Callback failures
+return NaN; no R exception crosses C.
+
 ```r
 # Equilibrium example
 library(ricemathcombustion)
@@ -97,11 +107,8 @@ cat(equilibrium_condensed_work_len(2, 3), "\n", sep = "")
 
 **Result:** A count of float values, not bytes. Inputs are element and species counts.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_condensed_tp
 
@@ -118,11 +125,8 @@ cat(sprintf("%.6f\n", equilibrium_condensed_tp(lapply(c(0, 0, -1), phase), c(1, 
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_ions_work_len
 
@@ -139,11 +143,8 @@ cat(equilibrium_ions_work_len(1, 3), "\n", sep = "")
 
 **Result:** A count of float values, not bytes. Inputs are element and species counts.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_ions_tp
 
@@ -160,11 +161,8 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### mixture_cp_r
 
@@ -680,11 +678,8 @@ cat(equilibrium_newton_work_len(1, 1), "\n", sep = "")
 
 **Result:** A count of float values, not bytes. Inputs are element and species counts.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_derivatives_work_len
 
@@ -701,11 +696,8 @@ cat(equilibrium_derivatives_work_len(1, 1), "\n", sep = "")
 
 **Result:** A count of float values, not bytes. Inputs are element and species counts.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_newton_tp
 
@@ -722,11 +714,8 @@ cat(sprintf("%.0f\n", equilibrium_newton_tp(sp, 1, 1, 1500, 1)$t))
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_newton_hp
 
@@ -743,11 +732,8 @@ cat(sprintf("%.0f\n", equilibrium_newton_hp(sp, 1, 1, 5250, 1, 1000)$t))
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_newton_sp
 
@@ -764,11 +750,8 @@ cat(sprintf("%.0f\n", equilibrium_newton_sp(sp, 1, 1, 3.5 * log(1500), 1, 1000)$
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_derivatives
 
@@ -785,11 +768,8 @@ cat(sprintf("%.6f\n", equilibrium_derivatives(sp, 1, 1, 1500, 1)$gamma_s))
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ### equilibrium_sound_speed
 
@@ -806,11 +786,8 @@ cat(sprintf("%.4f\n", equilibrium_sound_speed(sp, 1, 1, 1500, 1, .028)$value))
 
 **Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
 
-**Inputs:** Species callbacks, row-major atom counts and element totals in mol for solver calls. Temperature and the starting temperature are in K; pressure is a positive ratio. Enthalpy is divided by R in mol K, entropy by R in mol. Masses are in kg/mol. Gas species precede pure phases; the gas count is positive. Charges are integers; the electron index starts at zero.
-
-**Errors:** Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species data. Solvers can report singular constraints or nonconvergence. Callbacks return NaN on failure; no R exception crosses C.
-
-**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE` as needed. Workspace is automatic. Counts only take `single`.
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ## Release notes
 
