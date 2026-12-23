@@ -95,14 +95,8 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 			diff = -diff
 		}
 		if diff <= T(64*epsilon[T]()) {
-			exit, err := flow.state(T(1/in.PinjPe*in.PinjRatio)/pinf, nExit, work)
+			exit, err := finiteExit(flow, in, throat, pinf, nCombustor, nExit, molarMass, mass, work)
 			if err != nil {
-				return zero, err
-			}
-			if exit.PRatio >= throat.PRatio {
-				return zero, &InvalidInputError{"pinj_pe", "the exit pressure must be below the throat"}
-			}
-			if err = cmp.Or(finiteMass(nCombustor, molarMass, mass), finiteMass(nExit, molarMass, mass)); err != nil {
 				return zero, err
 			}
 			rocket, err := flow.nozzle(throat, exit)
@@ -114,6 +108,18 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 		}
 	}
 	return zero, &NoConvergenceError{options.MaxIter}
+}
+
+// finiteExit finds the exit state and checks it is below the throat and that the masses match.
+func finiteExit[T Float](flow finiteFlow[T], in FiniteAreaInput[T], throat CombustorState[T], pinf T, nCombustor, nExit, molarMass []T, mass T, work []T) (CombustorState[T], error) {
+	exit, err := flow.state(T(1/in.PinjPe*in.PinjRatio)/pinf, nExit, work)
+	if err != nil {
+		return exit, err
+	}
+	if exit.PRatio >= throat.PRatio {
+		return exit, &InvalidInputError{"pinj_pe", "the exit pressure must be below the throat"}
+	}
+	return exit, cmp.Or(finiteMass(nCombustor, molarMass, mass), finiteMass(nExit, molarMass, mass))
 }
 
 func finiteAreaCheck[T Float](system System[T], molarMass []T, in FiniteAreaInput[T], options Options[T], ni, nc, ne, work []T) error {
