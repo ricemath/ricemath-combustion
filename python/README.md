@@ -1749,6 +1749,21 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-combust
 - **0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-11):** the PyPI package `pyrmathcombustion` is available. The [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md) has an example that you can run.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: a plain call has the same signature, result and bits as before. If you also have measurements with a standard deviation, pass an object with the attributes `nominal` and `std_dev` (for example a `pyrmathuncertain.Uncertain`) instead of a number, in any argument. You can mix them with plain numbers. The package does not import or require such a package.
+
+```py
+import pyrmathcombustion as api
+from pyrmathuncertain import Uncertain
+
+plain = api.area_ratio_from_mach(1.4, 2.0)
+measured = api.area_ratio_from_mach(1.4, Uncertain(2.0, 0.1))  # mach = 2.0 +/- 0.1
+print(plain, measured.nominal == plain)
+```
+
+The value of the uncertain result is the plain result. The result is made with the operators of your objects, so a number that you use in two calls keeps its correlation. Near the end of the range of an input (within 2 standard deviations) the call gives the result and a `NearLimitWarning` that names the input. A result with more than one field has an uncertain value in each field; a field that is not available is `None` and `unavailable` gives the reason. A standard deviation that is negative, infinite or NaN raises an error that names `std_dev`. Arrays of samples are not accepted.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-combustion/issues). The package calls the Rust crate [ricemath-combustion](https://crates.io/crates/ricemath-combustion). The licence is `MIT OR Apache-2.0`.

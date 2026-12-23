@@ -231,6 +231,21 @@ The test compiles a small callback adapter with `cc`; it calls the replay helper
 Rust species evaluator directly, so Python callback lock contention does not
 serialize the numerical work. The separate replay tests cover Python callbacks.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: a plain call has the same signature, result and bits as before. If you also have measurements with a standard deviation, pass an object with the attributes `nominal` and `std_dev` (for example a `pyrmathuncertain.Uncertain`) instead of a number, in any argument. You can mix them with plain numbers. The package does not import or require such a package; it looks for the two attributes only after the plain path finds that an argument is not a number.
+
+```py
+import pyrmathcombustion as api
+from pyrmathuncertain import Uncertain
+
+plain = api.area_ratio_from_mach(1.4, 2.0)
+measured = api.area_ratio_from_mach(1.4, Uncertain(2.0, 0.1))  # mach = 2.0 +/- 0.1
+print(plain, measured.nominal == plain)
+```
+
+The value of the uncertain result is the plain result. The result is made with the operators of your objects (value + sum of g[i] * (x[i] - x[i].nominal)), so a number that you use in two calls keeps its correlation. When two inputs are correlated and the type has a `covariance` function, the C call gets their correlation matrix. Near the end of the range of an input (within 2 standard deviations) the call gives the result and a `NearLimitWarning` (a `UserWarning`) that names the input. A result with more than one field has an uncertain value in each field; a field that is not available is `None`, and `unavailable` maps the field name to the reason. A standard deviation that is negative, infinite or NaN raises an error that names `std_dev`. Arrays of samples are not accepted. `falloff_rate_troe` and `falloff_rate_sri` have no uncertain form yet, because the C library has no `_propagate` function for them.
+
 ## Equal bits
 
 The wrappers do no numerical evaluation beyond conversions. The fixture replay
