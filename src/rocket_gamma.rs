@@ -410,3 +410,12 @@ pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T,
     check_lower("p2_p1", p2_p1, false)?;
     Ok((T::ONE + (p2_p1 - T::ONE) * ((gamma + T::ONE) / gamma / T::TWO)).sqrt())
 }
+
+pub use crate::uncertain::rocket::{
+    area_ratio_from_mach_propagate, area_ratio_from_mach_u, characteristic_velocity_propagate,
+    characteristic_velocity_u, exhaust_velocity_propagate, exhaust_velocity_u,
+    mach_from_area_ratio_propagate, mach_from_area_ratio_u,
+    mach_from_shock_pressure_ratio_propagate, mach_from_shock_pressure_ratio_u,
+    normal_shock_propagate, normal_shock_u, pressure_ratio_from_mach_propagate,
+    pressure_ratio_from_mach_u, thrust_coefficient_propagate, thrust_coefficient_u,
+};

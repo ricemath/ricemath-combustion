@@ -11,3 +11,7 @@ mkdir -p "$root/target/cobol"
 cobc -x -j="$results" -free -fstatic-call -I "$root/cobol/copybooks" \
   -o "$root/target/cobol/check_replay" "$root/cobol/test/check_replay.cob" \
   "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
+cobc -x -free -fstatic-call -I "$root/cobol/copybooks" \
+  -o "$root/target/cobol/check_functions" "$root/cobol/test/check_functions.cob" \
+  "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
+(cd "$root" && "$root/target/cobol/check_functions")

@@ -67,6 +67,7 @@ pub mod rocket_finite_area;
 pub mod rocket_frozen;
 pub mod rocket_gamma;
 pub mod rocket_shifting;
+pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;

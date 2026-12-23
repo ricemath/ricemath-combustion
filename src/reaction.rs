@@ -481,3 +481,8 @@ pub fn rate_of_progress<T: Float>(kf: T, kr: T, conc: &[T], nu: &[T]) -> Result<
         Err(invalid("result", "must be finite"))
     }
 }
+
+pub use crate::uncertain::reaction::{
+    arrhenius_rate_propagate, arrhenius_rate_u, reverse_rate_constant_propagate,
+    reverse_rate_constant_u,
+};

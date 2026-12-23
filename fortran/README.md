@@ -367,3 +367,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Equilibrium, derivative, shock and finite-area functions
+
+The module also binds `rm_combustion_equilibrium_condensed_tp`, `rm_combustion_equilibrium_derivatives`, `rm_combustion_equilibrium_ions_tp`, `rm_combustion_equilibrium_newton_tp`, `rm_combustion_equilibrium_newton_hp`, `rm_combustion_equilibrium_newton_sp`, `rm_combustion_equilibrium_sound_speed`, `rm_combustion_reflected_shock`, `rm_combustion_rocket_finite_area` and `rm_combustion_rocket_finite_area_with_options`. The result types are `rm_equilibrium_derivatives`, `rm_reflected_shock`, `rm_combustor_state` and `rm_finite_area_rocket`. Only the double precision forms are bound. The test `fortran/test/check_functions.f90` compares `reflected_shock` with `tests/data/reflected_shock.tsv` and checks that bad input returns a status. The equilibrium functions need caller thermo callbacks; they are bound and checked for bad input only, and not yet compared with their reference tables.
