@@ -12,7 +12,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -25,7 +24,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -341,7 +339,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumNewtonWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -354,7 +351,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumNewtonWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -368,7 +364,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumDerivativesWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -381,7 +376,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumDerivativesWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -395,7 +389,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumCondensedWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -408,7 +401,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumCondensedWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -422,7 +414,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumIonsWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -435,7 +426,6 @@ public static unsafe partial class Combustion
         ErrorDetail _detail = default;
         nuint _out = default;
         int _status = Native.EquilibriumIonsWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -812,7 +802,6 @@ public static unsafe partial class Combustion
                 int _status = Native.SolveDense((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
             }
         }
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
     }
 
@@ -828,7 +817,6 @@ public static unsafe partial class Combustion
                 int _status = Native.SolveDenseF32((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
             }
         }
-        _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
     }
 
