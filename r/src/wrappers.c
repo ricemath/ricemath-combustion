@@ -610,7 +610,7 @@ static SEXP w_rm_combustion_equilibrium_newton_tp(SEXP species_, SEXP formula_, 
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibrium out;
@@ -650,7 +650,7 @@ static SEXP w_rm_combustion_equilibrium_newton_tp_f32(SEXP species_, SEXP formul
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibrium_f32 out;
@@ -690,7 +690,7 @@ static SEXP w_rm_combustion_equilibrium_newton_hp(SEXP species_, SEXP formula_, 
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibrium out;
@@ -730,7 +730,7 @@ static SEXP w_rm_combustion_equilibrium_newton_hp_f32(SEXP species_, SEXP formul
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibrium_f32 out;
@@ -770,7 +770,7 @@ static SEXP w_rm_combustion_equilibrium_newton_sp(SEXP species_, SEXP formula_, 
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibrium out;
@@ -810,7 +810,7 @@ static SEXP w_rm_combustion_equilibrium_newton_sp_f32(SEXP species_, SEXP formul
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibrium_f32 out;
@@ -850,7 +850,7 @@ static SEXP w_rm_combustion_equilibrium_derivatives(SEXP species_, SEXP formula_
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibriumDerivatives out;
@@ -898,7 +898,7 @@ static SEXP w_rm_combustion_equilibrium_derivatives_f32(SEXP species_, SEXP form
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibriumDerivatives_f32 out;
@@ -948,7 +948,7 @@ static SEXP w_rm_combustion_equilibrium_sound_speed(SEXP species_, SEXP formula_
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     double out = 0;
@@ -985,7 +985,7 @@ static SEXP w_rm_combustion_equilibrium_sound_speed_f32(SEXP species_, SEXP form
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     float out = 0;
@@ -1020,7 +1020,7 @@ static SEXP w_rm_combustion_equilibrium_condensed_tp(SEXP species_, SEXP formula
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_condensed_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibrium out;
@@ -1060,7 +1060,7 @@ static SEXP w_rm_combustion_equilibrium_condensed_tp_f32(SEXP species_, SEXP for
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_condensed_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibrium_f32 out;
@@ -1102,7 +1102,7 @@ static SEXP w_rm_combustion_equilibrium_ions_tp(SEXP species_, SEXP formula_, SE
     double *n = (double *)R_alloc(n_len + 1, sizeof(double));
     memset(n, 0, (n_len + 1) * sizeof(double));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_ions_work_len(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     double *work = (double *)R_alloc(work_len + 1, sizeof(double));
     RmCombustionEquilibrium out;
@@ -1144,7 +1144,7 @@ static SEXP w_rm_combustion_equilibrium_ions_tp_f32(SEXP species_, SEXP formula_
     float *n = (float *)R_alloc(n_len + 1, sizeof(float));
     memset(n, 0, (n_len + 1) * sizeof(float));
     size_t work_len = 0;
-    int32_t sized = rm_combustion_equilibrium_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    int32_t sized = rm_combustion_equilibrium_ions_work_len_f32(system.b_len, species_len, &work_len, &detail);
     if (sized != 0) return failure(sized, &detail);
     float *work = (float *)R_alloc(work_len + 1, sizeof(float));
     RmCombustionEquilibrium_f32 out;
