@@ -59,7 +59,7 @@ for my $row (@FUNCTIONS) {
         push @EXPORT_OK, $name . $suffix;
         *{ qualify_to_ref( $name . $suffix, __PACKAGE__ ) } = sub {
             return Math::RiceMath::Combustion::Uncertain::call( $name, $suffix, @_ )
-                if $measured && grep { ref } @_;
+                if $measured && grep {ref} @_;
             $call //= Math::RiceMath::Combustion::FFI::make_function( $name, \@keys, $result,
                 $suffix );
             return $call->(@_);
