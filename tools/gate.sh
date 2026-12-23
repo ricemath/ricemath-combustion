@@ -591,7 +591,7 @@ JAVA_LIB="$PWD/target/release/libricemath_combustion_capi.so"
 [ -f "$JAVA_LIB" ] || cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/combustion/*.java
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/classes" java/src/test/java/*.java
-for jt in CoverageTest ReplayTest ErrorThreadTest; do
+for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.combustion.lib="$JAVA_LIB" -cp "$JAVA_OUT/classes" "$jt"
 done
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" -sourcepath java/src/main/java com.ricemath.combustion
