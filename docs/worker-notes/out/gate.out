@@ -1,0 +1,578 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: given no cache override when the gate builds then caches use the checkout
+ok 1 - given no cache override when the gate builds then caches use the checkout
+  ---
+  duration_ms: 106.971309
+  type: 'test'
+  ...
+# Subtest: given an explicit cache directory when the gate builds then it is preserved
+ok 2 - given an explicit cache directory when the gate builds then it is preserved
+  ---
+  duration_ms: 97.53529
+  type: 'test'
+  ...
+# Subtest: missing tool c++
+ok 3 - missing tool c++
+  ---
+  duration_ms: 17.945344
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 4 - missing tool cargo
+  ---
+  duration_ms: 13.271004
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 5 - missing tool cc
+  ---
+  duration_ms: 15.370886
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 6 - missing tool clang-tidy
+  ---
+  duration_ms: 14.458672
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 7 - missing tool cppcheck
+  ---
+  duration_ms: 20.529833
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 8 - missing tool g++
+  ---
+  duration_ms: 19.337702
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 9 - missing tool gcc
+  ---
+  duration_ms: 15.1648
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 10 - missing tool go
+  ---
+  duration_ms: 16.950056
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 11 - missing tool gofumpt
+  ---
+  duration_ms: 19.215686
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 12 - missing tool goimports
+  ---
+  duration_ms: 13.980715
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 13 - missing tool golangci-lint
+  ---
+  duration_ms: 11.925123
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 14 - missing tool mh_lint
+  ---
+  duration_ms: 13.839399
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 15 - missing tool mh_metric
+  ---
+  duration_ms: 20.470774
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 16 - missing tool mh_style
+  ---
+  duration_ms: 17.218449
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 17 - missing tool mkoctfile
+  ---
+  duration_ms: 16.01156
+  type: 'test'
+  ...
+# Subtest: missing tool nm
+ok 18 - missing tool nm
+  ---
+  duration_ms: 14.388355
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 19 - missing tool node
+  ---
+  duration_ms: 13.541687
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 20 - missing tool octave
+  ---
+  duration_ms: 15.272955
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 21 - missing tool perl
+  ---
+  duration_ms: 14.915647
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 22 - missing tool perlcritic
+  ---
+  duration_ms: 20.678837
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 23 - missing tool perltidy
+  ---
+  duration_ms: 17.84914
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 24 - missing tool prove
+  ---
+  duration_ms: 15.372778
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 25 - missing tool python3
+  ---
+  duration_ms: 11.917214
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 26 - missing tool ruff
+  ---
+  duration_ms: 12.786061
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 27 - missing tool rustup
+  ---
+  duration_ms: 18.671293
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 28 - missing tool staticcheck
+  ---
+  duration_ms: 15.399623
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 29 - missing tool tsc
+  ---
+  duration_ms: 14.386738
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 30 - missing tool wine
+  ---
+  duration_ms: 19.657824
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 31 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 17.143358
+  type: 'test'
+  ...
+# Subtest: missing tool eslint
+ok 32 - missing tool eslint
+  ---
+  duration_ms: 19.604003
+  type: 'test'
+  ...
+# Subtest: missing tool prettier
+ok 33 - missing tool prettier
+  ---
+  duration_ms: 12.817795
+  type: 'test'
+  ...
+# Subtest: missing tool maturin
+ok 34 - missing tool maturin
+  ---
+  duration_ms: 15.197841
+  type: 'test'
+  ...
+# Subtest: missing tool R
+ok 35 - missing tool R
+  ---
+  duration_ms: 15.191218
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript
+ok 36 - missing tool Rscript
+  ---
+  duration_ms: 14.96817
+  type: 'test'
+  ...
+# Subtest: missing tool gfortran
+ok 37 - missing tool gfortran
+  ---
+  duration_ms: 18.70739
+  type: 'test'
+  ...
+# Subtest: missing tool fpm
+ok 38 - missing tool fpm
+  ---
+  duration_ms: 19.753534
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf
+ok 39 - missing target thumbv7em-none-eabihf
+  ---
+  duration_ms: 22.616869
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown
+ok 40 - missing target wasm32-unknown-unknown
+  ---
+  duration_ms: 22.389103
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu
+ok 41 - missing target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 37.849137
+  type: 'test'
+  ...
+# Subtest: rustup failure
+ok 42 - rustup failure
+  ---
+  duration_ms: 25.38052
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 43 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 37.241764
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 44 - missing Perl module Test2::V0
+  ---
+  duration_ms: 38.456819
+  type: 'test'
+  ...
+# Subtest: missing Python module pytest
+ok 45 - missing Python module pytest
+  ---
+  duration_ms: 45.033532
+  type: 'test'
+  ...
+# Subtest: missing rustfmt
+ok 46 - missing rustfmt
+  ---
+  duration_ms: 41.351073
+  type: 'test'
+  ...
+# Subtest: missing clippy
+ok 47 - missing clippy
+  ---
+  duration_ms: 39.978381
+  type: 'test'
+  ...
+# Subtest: missing Office.js package @types/node
+ok 48 - missing Office.js package @types/node
+  ---
+  duration_ms: 33.376699
+  type: 'test'
+  ...
+# Subtest: missing Office.js package typescript-eslint
+ok 49 - missing Office.js package typescript-eslint
+  ---
+  duration_ms: 41.988409
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the build
+ok 50 - complete prerequisites reach the build
+  ---
+  duration_ms: 99.105717
+  type: 'test'
+  ...
+# Subtest: prerequisite lists match the gate
+ok 51 - prerequisite lists match the gate
+  ---
+  duration_ms: 2.868732
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 52 - unpinned action
+  ---
+  duration_ms: 177.431541
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 53 - pinned action
+  ---
+  duration_ms: 144.535319
+  type: 'test'
+  ...
+# Subtest: pinned action subpath
+ok 54 - pinned action subpath
+  ---
+  duration_ms: 129.186136
+  type: 'test'
+  ...
+# Subtest: short hash
+ok 55 - short hash
+  ---
+  duration_ms: 152.646438
+  type: 'test'
+  ...
+# Subtest: missing tag comment
+ok 56 - missing tag comment
+  ---
+  duration_ms: 167.276606
+  type: 'test'
+  ...
+# Subtest: no workflows
+ok 57 - no workflows
+  ---
+  duration_ms: 123.179695
+  type: 'test'
+  ...
+# Subtest: only repository-file skips remain
+ok 58 - only repository-file skips remain
+  ---
+  duration_ms: 1.480807
+  type: 'test'
+  ...
+# Subtest: Go lint serializes competing runners
+ok 59 - Go lint serializes competing runners
+  ---
+  duration_ms: 10.643503
+  type: 'test'
+  ...
+# Subtest: release files pass with blank owner fields
+ok 60 - release files pass with blank owner fields
+  ---
+  duration_ms: 70.629695
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled orcid
+ok 61 - CITATION.cff rejects filled orcid
+  ---
+  duration_ms: 70.85994
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled doi
+ok 62 - CITATION.cff rejects filled doi
+  ---
+  duration_ms: 63.689374
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects filled date-released
+ok 63 - CITATION.cff rejects filled date-released
+  ---
+  duration_ms: 73.747938
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects doi
+ok 64 - .zenodo.json rejects doi
+  ---
+  duration_ms: 44.624524
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects publication_date
+ok 65 - .zenodo.json rejects publication_date
+  ---
+  duration_ms: 74.789909
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects creator orcid
+ok 66 - .zenodo.json rejects creator orcid
+  ---
+  duration_ms: 64.273654
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects second creator orcid
+ok 67 - .zenodo.json rejects second creator orcid
+  ---
+  duration_ms: 56.829622
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects title mismatch
+ok 68 - .zenodo.json rejects title mismatch
+  ---
+  duration_ms: 80.908817
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects license mismatch
+ok 69 - .zenodo.json rejects license mismatch
+  ---
+  duration_ms: 53.903911
+  type: 'test'
+  ...
+# Subtest: CITATION.cff accepts explicitly empty owner fields
+ok 70 - CITATION.cff accepts explicitly empty owner fields
+  ---
+  duration_ms: 59.602431
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the gate on push and pull request
+ok 71 - CI runs setup, prerequisite tests and the gate on push and pull request
+  ---
+  duration_ms: 93.662608
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect cff-version
+ok 72 - CITATION.cff rejects incorrect cff-version
+  ---
+  duration_ms: 69.419875
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect title
+ok 73 - CITATION.cff rejects incorrect title
+  ---
+  duration_ms: 56.509801
+  type: 'test'
+  ...
+# Subtest: CITATION.cff rejects incorrect license
+ok 74 - CITATION.cff rejects incorrect license
+  ---
+  duration_ms: 73.492162
+  type: 'test'
+  ...
+# Subtest: .zenodo.json rejects invalid JSON
+ok 75 - .zenodo.json rejects invalid JSON
+  ---
+  duration_ms: 55.983337
+  type: 'test'
+  ...
+# Subtest: CI setup has valid shell syntax and installs every prerequisite
+ok 76 - CI setup has valid shell syntax and installs every prerequisite
+  ---
+  duration_ms: 6.689893
+  type: 'test'
+  ...
+# Subtest: crates.io package step passes the file list of this repository
+ok 77 - crates.io package step passes the file list of this repository
+  ---
+  duration_ms: 199.102964
+  type: 'test'
+  ...
+# Subtest: crates.io package step rejects an extra path and names it
+ok 78 - crates.io package step rejects an extra path and names it
+  ---
+  duration_ms: 89.471414
+  type: 'test'
+  ...
+# Subtest: crates.io package step rejects a list without LICENSE-MIT
+ok 79 - crates.io package step rejects a list without LICENSE-MIT
+  ---
+  duration_ms: 98.887286
+  type: 'test'
+  ...
+# Subtest: crates.io package step fails when cargo fails
+ok 80 - crates.io package step fails when cargo fails
+  ---
+  duration_ms: 87.419581
+  type: 'test'
+  ...
+# Subtest: release workflow publishes with the organization token from a version tag only
+ok 81 - release workflow publishes with the organization token from a version tag only
+  ---
+  duration_ms: 76.394719
+  type: 'test'
+  ...
+# Subtest: release workflow rejects the token at job level
+ok 82 - release workflow rejects the token at job level
+  ---
+  duration_ms: 3.767821
+  type: 'test'
+  ...
+# Subtest: release workflow rejects the token at second step level
+ok 83 - release workflow rejects the token at second step level
+  ---
+  duration_ms: 0.806952
+  type: 'test'
+  ...
+# Subtest: Given Maven workflow, when checked, then tags alone publish the tested multi-platform jar
+ok 84 - Given Maven workflow, when checked, then tags alone publish the tested multi-platform jar
+  ---
+  duration_ms: 68.867353
+  type: 'test'
+  ...
+# Subtest: Given unsafe Maven workflow mutations, when checked, then each is rejected
+ok 85 - Given unsafe Maven workflow mutations, when checked, then each is rejected
+  ---
+  duration_ms: 251.428546
+  type: 'test'
+  ...
+# Subtest: Given missing Central secrets, when the publish preflight runs, then it fails with a clear diagnostic
+ok 86 - Given missing Central secrets, when the publish preflight runs, then it fails with a clear diagnostic
+  ---
+  duration_ms: 5.232435
+  type: 'test'
+  ...
+# Subtest: Given a Central lookup, when publication checks the version, then only 404 permits upload
+ok 87 - Given a Central lookup, when publication checks the version, then only 404 permits upload
+  ---
+  duration_ms: 451.967578
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4847.008259
+
+== workflow actions are pinned by full commit hash
+
+== workflows: no retired macOS runner (macos-13 or macos-14)
+
+== wheels.yml: publish job on py-v tags only, pinned actions, id-token only in publish
+
+== workflow action pins: no old publish pin, sha refs are 40 lowercase hex (standard library, self-test first)
+check_action_pins self-test ok: bad pin, short sha, correct file
+check_action_pins: 8 workflow files, all action pins ok
+
+== npm.yml: publish on npm-v tags only from environment npm, manual run is a dry run (standard library, self-test first)
+check_npm_workflow self-test: ok
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== wheels.yml: no Linux build has manylinux off (standard-library check with self-test)
+
+== wheels.yml: no step has a mapping or list under with: (GitHub refuses the file; self-test)
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 178 files, archive 488054 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, Languages line, footer (standard-library check with self-test)
+self-test ok
+check_pages: ok
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 23 specs (23 implemented), 59 items, all consistent
+
+== public function rustdoc sections
+check_fn_docs: public function sections present (35 source files)
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
