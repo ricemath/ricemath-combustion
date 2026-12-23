@@ -34,7 +34,18 @@ for kind, name in enumerate(ERROR_NAMES.split(), 1):
     globals()[name] = ERRORS[kind]
 
 
+# Error kinds of the calls with measured numbers (C status 9, 10 and 11).
+UNCERTAIN_ERRORS = {}
+for kind, name, base in (
+    (9, "BadStdDev", ValueError),
+    (10, "BadCorrelation", ValueError),
+    (11, "Unavailable", ArithmeticError),
+):
+    UNCERTAIN_ERRORS[kind] = type(name, (CombustionError, base), {"__doc__": f"Native {name}."})
+
+
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the matching error class on a nonzero status."""
     if code:
-        raise ERRORS.get(code & 255, ERRORS[8])(code, detail)
+        kind = code & 255
+        raise (ERRORS.get(kind) or UNCERTAIN_ERRORS.get(kind) or ERRORS[8])(code, detail)

@@ -47,6 +47,11 @@ _SELECTED = {
     for name, function in FUNCTIONS.items()
 }
 
+# Measured arguments: the same names accept objects with `nominal` and `std_dev`.
+for _name, _function in list(_SELECTED.items()):
+    if _name.removesuffix("_f32") in _uncertain.SPECS:
+        _SELECTED[_name] = _uncertain.wrap(_name, _function)
+
 __version__ = LIB.rm_combustion_version().decode()
 globals().update(_SELECTED, __all__=list(FUNCTIONS))
 globals().update({cls.__name__: cls for cls in RESULTS.values()})

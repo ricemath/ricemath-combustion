@@ -1,0 +1,178 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Numbers with an uncertainty: the same function names accept objects with `nominal` and `std_dev`.
+
+The plain path is tried first and does not change. Only when an argument is not a plain number
+does this module look for the attributes `nominal` and `std_dev` (for example a
+`pyrmathuncertain.Uncertain`). No uncertainty package is imported here.
+"""
+
+import ctypes as ct
+import warnings
+from functools import wraps
+from inspect import Parameter, Signature, signature
+
+from ._errors import check
+from ._functions import RESULTS
+from ._native import DETAIL, LIB
+
+# name: (input names in the order of the plain function, result key or None).
+SPECS = {
+    "arrhenius_rate": (("a", "b", "ea_r", "t"), None),
+    "reverse_rate_constant": (("kf", "ln_kc"), None),
+    "falloff_rate_lindemann": (("k0", "kinf", "m"), None),
+    "characteristic_velocity": (("gamma", "r_specific", "t_c"), None),
+    "thrust_coefficient": (("gamma", "pe_pc", "ambient_pc", "area_ratio"), None),
+    "exhaust_velocity": (("gamma", "r_specific", "t_c", "pe_pc"), None),
+    "area_ratio_from_mach": (("gamma", "mach"), None),
+    "pressure_ratio_from_mach": (("gamma", "mach"), None),
+    "mach_from_area_ratio": (("gamma", "area_ratio"), None),
+    "mach_from_shock_pressure_ratio": (("gamma", "p2_p1"), None),
+    "cj_detonation": (("gamma", "q_rt"), "d"),
+    "normal_shock": (("gamma", "mach"), "h"),
+}
+# A flag that is not a real number: it follows the real inputs and is never measured.
+EXTRA = {"mach_from_area_ratio": "supersonic"}
+NUMBERS = frozenset({float, int, bool})
+
+
+class NearLimitWarning(UserWarning):
+    """An input is within 2 standard deviations of the end of its range; the result is valid."""
+
+
+def _is_measured(x: object) -> bool:
+    return hasattr(x, "nominal") and hasattr(x, "std_dev")
+
+
+def _result_class(key: str) -> type:
+    base = RESULTS[key]
+
+    def text(self: object) -> str:
+        shown = base.__repr__(self)
+        return f"{shown[:-1]}, unavailable={self.unavailable!r})"
+
+    return type(base.__name__, (base,), {"__repr__": text, "__doc__": base.__doc__})
+
+
+UNCERTAIN_RESULTS = {key: _result_class(key) for key in ("d", "h")}
+
+
+def _correlation(objects: list) -> list | None:
+    """Return the n x n correlation matrix of the measured inputs, or None for the identity."""
+    n = len(objects)
+    rows = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    linked = False
+    for i in range(n):
+        for j in range(i + 1, n):
+            x, y = objects[i], objects[j]
+            sx, sy = float(x.std_dev), float(y.std_dev)
+            if x is y:
+                value = 1.0 if sx > 0 else 0.0
+            elif sx > 0 and sy > 0 and callable(getattr(x, "covariance", None)):
+                value = float(x.covariance(y)) / (sx * sy)
+            else:
+                value = 0.0
+            rows[i][j] = rows[j][i] = value
+            linked = linked or value != 0.0
+    return rows if linked else None
+
+
+def _propagate(name: str, inputs: tuple, flag: object, count: int) -> list:
+    """Call the C function; return (value, std_dev, note, gradient row) for each output."""
+    scalar = ct.c_float if name.endswith("_f32") else ct.c_double
+    n = len(inputs)
+    positions = [i for i, x in enumerate(inputs) if _is_measured(x)]
+    values = [float(x.nominal) if _is_measured(x) else float(x) for x in inputs]
+    sds = [float(x.std_dev) if _is_measured(x) else 0.0 for x in inputs]
+    sub = _correlation([inputs[i] for i in positions])
+    corr = None
+    if sub is not None:
+        full = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+        for a, i in enumerate(positions):
+            for b, j in enumerate(positions):
+                full[i][j] = sub[a][b]
+        corr = (scalar * (n * n))(*[v for row in full for v in row])
+    out_value, out_sd = (scalar * count)(), (scalar * count)()
+    out_note, out_grad = (ct.c_int32 * count)(), (scalar * (count * n))()
+    detail = DETAIL()
+    function = getattr(LIB, "rm_combustion_" + name + "_propagate")
+    pointer = ct.POINTER(scalar)
+    function.restype = ct.c_int32
+    function.argtypes = (
+        [pointer] * 3
+        + ([ct.c_int32] if flag is not None else [])
+        + [pointer, pointer, ct.POINTER(ct.c_int32), pointer, ct.POINTER(DETAIL)]
+    )
+    call = [(scalar * n)(*values), (scalar * n)(*sds), corr]
+    call += [] if flag is None else [int(bool(flag))]
+    call += [out_value, out_sd, out_note, out_grad, ct.byref(detail)]
+    check(function(*call), detail)
+    return [
+        (out_value[k], out_sd[k], out_note[k], list(out_grad[k * n : (k + 1) * n]))
+        for k in range(count)
+    ]
+
+
+def _combine(inputs: tuple, value: float, grad: list) -> object:
+    """value + sum of g[i] * (x[i] - x[i].nominal), with the operators of the caller's objects."""
+    total = None
+    for x, g in zip(inputs, grad, strict=True):
+        if _is_measured(x):
+            term = g * (x - x.nominal)
+            total = term if total is None else total + term
+    return value if total is None else value + total
+
+
+def _input_name(names: tuple, note: int) -> str:
+    return names[(note >> 8) - 1] if 0 < note >> 8 <= len(names) else "an input"
+
+
+def wrap(name: str, plain: object) -> object:
+    """Return `plain` extended for measured arguments; a plain call takes the original path."""
+    base = name.removesuffix("_f32")
+    names, key = SPECS[base]
+    extra = EXTRA.get(base)
+    order = names + ((extra,) if extra else ())
+    own = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in order])
+    fields = list(RESULTS[key].__dataclass_fields__) if key else ["value"]
+
+    @wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        for x in args:
+            if x.__class__ not in NUMBERS:
+                break
+        else:
+            if not kwargs:
+                return plain(*args)
+        for x in (*args, *kwargs.values()):
+            if x.__class__ not in NUMBERS and _is_measured(x):
+                break
+        else:
+            return plain(*args, **kwargs)
+        bound = own.bind(*args, **kwargs).arguments
+        inputs = tuple(bound[p] for p in names)
+        flag = bound[extra] if extra else None
+        rows = _propagate(name, inputs, flag, len(fields))
+        results, unavailable, warned = [], {}, set()
+        for field, (value, _sd, note, grad) in zip(fields, rows, strict=True):
+            kind = note & 255
+            if kind == 2:
+                text = ct.cast(LIB.rm_combustion_note_text(note), ct.c_char_p).value.decode()
+                unavailable[field] = f"{text} (input {_input_name(names, note)})"
+                results.append(None)
+                continue
+            if kind == 1 and note not in warned:
+                warned.add(note)
+                message = f"near_limit: input {_input_name(names, note)} is within 2 std_dev of its limit"
+                warnings.warn(NearLimitWarning(message), stacklevel=2)
+            results.append(_combine(inputs, value, grad))
+        if not key:
+            return results[0]
+        made = UNCERTAIN_RESULTS[key](*results)
+        object.__setattr__(made, "unavailable", unavailable)
+        return made
+
+    try:
+        call.__signature__ = signature(plain)
+    except (TypeError, ValueError):
+        call.__signature__ = own
+    return call
