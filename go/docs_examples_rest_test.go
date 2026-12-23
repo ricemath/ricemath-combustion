@@ -10,7 +10,7 @@ func ExampleReflectedShock_page() {
 	r, err := combustion.ReflectedShock(1.4, 2)
 	fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r[0], r[1], r[2], r[3], err)
 	// Output:
-	// x
+	// 1.73205 3.33333 2.25 1.48148 <nil>
 }
 
 func ExampleRocketFiniteArea_page() {
@@ -29,5 +29,5 @@ func ExampleRocketFiniteArea_page() {
 	r, err := combustion.RocketFiniteArea(sys, []float64{0.028}, in, ni, nc, ne, work)
 	fmt.Printf("%.6g %.6g %.6g %.6g %v\n", r.Combustor.T, r.Combustor.Velocity, r.PInfRatio, r.Rocket.VelocityExit, err)
 	// Output:
-	// x
+	// 2944.89 338.471 9.43451 1718.09 <nil>
 }
