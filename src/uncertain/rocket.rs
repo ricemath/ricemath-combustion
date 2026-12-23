@@ -59,7 +59,12 @@ pub fn characteristic_velocity_u<T: Float>(
     t_c: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let v = characteristic_velocity(gamma.value(), r_specific.value(), t_c.value())?;
-    run_u1(v, &[gamma, r_specific, t_c], &[GAMMA, R_SPECIFIC, T_C], &cstar_d)
+    run_u1(
+        v,
+        &[gamma, r_specific, t_c],
+        &[GAMMA, R_SPECIFIC, T_C],
+        &cstar_d,
+    )
 }
 
 /// `characteristic_velocity` with arrays, an optional correlation matrix and the full gradient
@@ -91,7 +96,14 @@ pub fn characteristic_velocity_propagate<T: Float>(
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let [g, r, t] = x;
     let v = characteristic_velocity(g, r, t)?;
-    run_p1(v, x, std_dev, correlation, &[GAMMA, R_SPECIFIC, T_C], &cstar_d)
+    run_p1(
+        v,
+        x,
+        std_dev,
+        correlation,
+        &[GAMMA, R_SPECIFIC, T_C],
+        &cstar_d,
+    )
 }
 
 fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
@@ -135,7 +147,12 @@ pub fn thrust_coefficient_u<T: Float>(
     ambient_pc: Measured<T>,
     area_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let v = thrust_coefficient(gamma.value(), pe_pc.value(), ambient_pc.value(), area_ratio.value())?;
+    let v = thrust_coefficient(
+        gamma.value(),
+        pe_pc.value(),
+        ambient_pc.value(),
+        area_ratio.value(),
+    )?;
     run_u1(
         v,
         &[gamma, pe_pc, ambient_pc, area_ratio],
@@ -173,7 +190,14 @@ pub fn thrust_coefficient_propagate<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [g, pe, pa, ar] = x;
     let v = thrust_coefficient(g, pe, pa, ar)?;
-    run_p1(v, x, std_dev, correlation, &[GAMMA, PE_PC, PA_PC, AREA_RATIO], &thrust_d)
+    run_p1(
+        v,
+        x,
+        std_dev,
+        correlation,
+        &[GAMMA, PE_PC, PA_PC, AREA_RATIO],
+        &thrust_d,
+    )
 }
 
 fn exhaust_d(x: &[Dual<4>; 4]) -> Dual<4> {
@@ -214,7 +238,12 @@ pub fn exhaust_velocity_u<T: Float>(
     t_c: Measured<T>,
     pe_pc: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let v = exhaust_velocity(gamma.value(), r_specific.value(), t_c.value(), pe_pc.value())?;
+    let v = exhaust_velocity(
+        gamma.value(),
+        r_specific.value(),
+        t_c.value(),
+        pe_pc.value(),
+    )?;
     run_u1(
         v,
         &[gamma, r_specific, t_c, pe_pc],
@@ -252,7 +281,14 @@ pub fn exhaust_velocity_propagate<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let [g, r, t, pe] = x;
     let v = exhaust_velocity(g, r, t, pe)?;
-    run_p1(v, x, std_dev, correlation, &[GAMMA, R_SPECIFIC, T_C, PE_PC], &exhaust_d)
+    run_p1(
+        v,
+        x,
+        std_dev,
+        correlation,
+        &[GAMMA, R_SPECIFIC, T_C, PE_PC],
+        &exhaust_d,
+    )
 }
 
 fn area_d<const N: usize>(gamma: Dual<N>, mach: Dual<N>) -> Dual<N> {
@@ -394,7 +430,14 @@ pub fn pressure_ratio_from_mach_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let [g, m] = x;
     let v = pressure_ratio_from_mach(g, m)?;
-    run_p1(v, x, std_dev, correlation, &[GAMMA, MACH_POS], &pressure_mach_d)
+    run_p1(
+        v,
+        x,
+        std_dev,
+        correlation,
+        &[GAMMA, MACH_POS],
+        &pressure_mach_d,
+    )
 }
 
 /// The Mach number is the root of `ln A(M, gamma) = ln area_ratio`; the implicit derivative is
@@ -502,7 +545,13 @@ fn normal_shock_d(x: &[Dual<2>; 2]) -> [Dual<2>; 5] {
     let density = 1.0 + dr;
     let downstream = ((1.0 + gm / gp * m2m1) / pressure).sqrt();
     let stagnation = ((gamma * dr.ln_1p() - dp.ln_1p()) / gm).exp();
-    [downstream, pressure, density, pressure / density, stagnation]
+    [
+        downstream,
+        pressure,
+        density,
+        pressure / density,
+        stagnation,
+    ]
 }
 
 /// `normal_shock` with numbers that have an uncertainty. `mach` within 2 standard deviations of
@@ -572,7 +621,14 @@ pub fn normal_shock_propagate<T: Float>(
 ) -> Result<[PropagatedField<T, 2>; 5], UncertainError> {
     let [g, m] = x;
     let v = normal_shock(g, m)?;
-    run_p(v, x, std_dev, correlation, &[GAMMA, MACH_SHOCK], &normal_shock_d)
+    run_p(
+        v,
+        x,
+        std_dev,
+        correlation,
+        &[GAMMA, MACH_SHOCK],
+        &normal_shock_d,
+    )
 }
 
 fn shock_ratio_d(x: &[Dual<2>; 2]) -> Dual<2> {

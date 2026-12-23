@@ -144,8 +144,12 @@ pub fn reflected_shock_u<T: Float>(
     mach: Measured<T>,
 ) -> Result<ReflectedShockU<T>, UncertainError> {
     let v = reflected_shock(gamma.value(), mach.value())?;
-    let [mach_reflected, pressure_ratio, density_ratio, temperature_ratio] =
-        run_u(v, &[gamma, mach], &REFLECTED_LIMITS, &reflected_d)?;
+    let [
+        mach_reflected,
+        pressure_ratio,
+        density_ratio,
+        temperature_ratio,
+    ] = run_u(v, &[gamma, mach], &REFLECTED_LIMITS, &reflected_d)?;
     Ok(ReflectedShockU {
         mach_reflected,
         pressure_ratio,

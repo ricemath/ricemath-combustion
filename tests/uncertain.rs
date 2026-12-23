@@ -43,21 +43,31 @@ fn replay(name: &str, flag: &str, x: &[f64]) -> Result<Vec<(f64, Vec<f64>)>, Box
     }
     match name {
         "arrhenius_rate" => one(arrhenius_rate_propagate(arr::<4>(x)?, [0.0; 4], None)),
-        "reverse_rate_constant" => one(reverse_rate_constant_propagate(arr::<2>(x)?, [0.0; 2], None)),
-        "falloff_rate_lindemann" => {
-            one(falloff_rate_lindemann_propagate(arr::<3>(x)?, [0.0; 3], None))
-        }
+        "reverse_rate_constant" => one(reverse_rate_constant_propagate(
+            arr::<2>(x)?,
+            [0.0; 2],
+            None,
+        )),
+        "falloff_rate_lindemann" => one(falloff_rate_lindemann_propagate(
+            arr::<3>(x)?,
+            [0.0; 3],
+            None,
+        )),
         "cj_detonation" => many(cj_detonation_propagate(arr::<2>(x)?, [0.0; 2], None)),
         "reflected_shock" => many(reflected_shock_propagate(arr::<2>(x)?, [0.0; 2], None)),
-        "characteristic_velocity" => {
-            one(characteristic_velocity_propagate(arr::<3>(x)?, [0.0; 3], None))
-        }
+        "characteristic_velocity" => one(characteristic_velocity_propagate(
+            arr::<3>(x)?,
+            [0.0; 3],
+            None,
+        )),
         "thrust_coefficient" => one(thrust_coefficient_propagate(arr::<4>(x)?, [0.0; 4], None)),
         "exhaust_velocity" => one(exhaust_velocity_propagate(arr::<4>(x)?, [0.0; 4], None)),
         "area_ratio_from_mach" => one(area_ratio_from_mach_propagate(arr::<2>(x)?, [0.0; 2], None)),
-        "pressure_ratio_from_mach" => {
-            one(pressure_ratio_from_mach_propagate(arr::<2>(x)?, [0.0; 2], None))
-        }
+        "pressure_ratio_from_mach" => one(pressure_ratio_from_mach_propagate(
+            arr::<2>(x)?,
+            [0.0; 2],
+            None,
+        )),
         "mach_from_area_ratio" => one(mach_from_area_ratio_propagate(
             arr::<2>(x)?,
             [0.0; 2],
@@ -65,9 +75,11 @@ fn replay(name: &str, flag: &str, x: &[f64]) -> Result<Vec<(f64, Vec<f64>)>, Box
             None,
         )),
         "normal_shock" => many(normal_shock_propagate(arr::<2>(x)?, [0.0; 2], None)),
-        "mach_from_shock_pressure_ratio" => {
-            one(mach_from_shock_pressure_ratio_propagate(arr::<2>(x)?, [0.0; 2], None))
-        }
+        "mach_from_shock_pressure_ratio" => one(mach_from_shock_pressure_ratio_propagate(
+            arr::<2>(x)?,
+            [0.0; 2],
+            None,
+        )),
         _ => Err(format!("unknown function {name}").into()),
     }
 }
@@ -84,15 +96,27 @@ fn derivatives_agree_with_the_mpmath_reference() -> R {
         let [name, _point, flag, inputs, k, value, grad] = f[..] else {
             return Err(format!("bad row: {line}").into());
         };
-        let x = inputs.split(',').map(str::parse).collect::<Result<Vec<f64>, _>>()?;
+        let x = inputs
+            .split(',')
+            .map(str::parse)
+            .collect::<Result<Vec<f64>, _>>()?;
         let want_v: f64 = value.parse()?;
-        let want_g = grad.split(',').map(str::parse).collect::<Result<Vec<f64>, _>>()?;
+        let want_g = grad
+            .split(',')
+            .map(str::parse)
+            .collect::<Result<Vec<f64>, _>>()?;
         let outs = replay(name, flag, &x)?;
         let (got_v, got_g) = outs.get(k.parse::<usize>()?).ok_or("no output")?;
-        assert!((got_v - want_v).abs() <= 1e-9 * want_v.abs(), "{name} value {got_v} {want_v}");
+        assert!(
+            (got_v - want_v).abs() <= 1e-9 * want_v.abs(),
+            "{name} value {got_v} {want_v}"
+        );
         let scale = want_g.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
         for (g, w) in got_g.iter().zip(&want_g) {
-            assert!((g - w).abs() <= 1e-9 * w.abs().max(1e-3 * scale), "{name} {k}: {g} vs {w}");
+            assert!(
+                (g - w).abs() <= 1e-9 * w.abs().max(1e-3 * scale),
+                "{name} {k}: {g} vs {w}"
+            );
         }
         rows += 1;
     }
@@ -105,16 +129,28 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     // Given a test point, when the _u function runs, then the value bits equal the plain result
     // and std_dev 0 for all inputs gives std_dev 0.
     let a = arrhenius_rate_u(ex(1e10), ex(0.5), ex(8000.0), ex(1000.0))?;
-    assert_eq!(a.value.to_bits(), arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits()
+    );
     assert_eq!(a.std_dev.to_bits(), 0.0_f64.to_bits());
     let a = arrhenius_rate_u(me(1e10, 1e9)?, ex(0.5), ex(8000.0), me(1000.0, 5.0)?)?;
-    assert_eq!(a.value.to_bits(), arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?.to_bits()
+    );
     assert!(a.std_dev > 0.0 && a.warning.is_none());
     let s = normal_shock_u(me(1.4, 0.01)?, me(2.0, 0.05)?)?;
     let plain = normal_shock(1.4, 2.0)?;
-    for (f, p) in [s.mach_downstream, s.pressure_ratio, s.density_ratio, s.temperature_ratio, s.stagnation_pressure_ratio]
-        .into_iter()
-        .zip(plain)
+    for (f, p) in [
+        s.mach_downstream,
+        s.pressure_ratio,
+        s.density_ratio,
+        s.temperature_ratio,
+        s.stagnation_pressure_ratio,
+    ]
+    .into_iter()
+    .zip(plain)
     {
         assert_eq!(f?.value.to_bits(), p.to_bits());
     }
@@ -125,26 +161,53 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
         Measured::exact(300.0_f32),
         Measured::exact(3500.0_f32),
     )?;
-    assert_eq!(f32v.value.to_bits(), characteristic_velocity(1.2_f32, 300.0, 3500.0)?.to_bits());
+    assert_eq!(
+        f32v.value.to_bits(),
+        characteristic_velocity(1.2_f32, 300.0, 3500.0)?.to_bits()
+    );
     assert!(f32v.std_dev > 0.0);
     let k = falloff_rate_lindemann_u(ex(1e3), ex(1e9), ex(0.0))?;
     assert_eq!(k.value.to_bits(), 0.0_f64.to_bits());
     let r = reverse_rate_constant_u(me(2.0, 0.1)?, ex(1.0))?;
-    assert_eq!(r.value.to_bits(), reverse_rate_constant(2.0, 1.0)?.to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        reverse_rate_constant(2.0, 1.0)?.to_bits()
+    );
     let t = thrust_coefficient_u(ex(1.2), me(0.02, 0.001)?, ex(0.01), ex(10.0))?;
-    assert_eq!(t.value.to_bits(), thrust_coefficient(1.2, 0.02, 0.01, 10.0)?.to_bits());
+    assert_eq!(
+        t.value.to_bits(),
+        thrust_coefficient(1.2, 0.02, 0.01, 10.0)?.to_bits()
+    );
     let e = exhaust_velocity_u(ex(1.2), ex(300.0), me(3500.0, 20.0)?, ex(0.02))?;
-    assert_eq!(e.value.to_bits(), exhaust_velocity(1.2, 300.0, 3500.0, 0.02)?.to_bits());
+    assert_eq!(
+        e.value.to_bits(),
+        exhaust_velocity(1.2, 300.0, 3500.0, 0.02)?.to_bits()
+    );
     let m = mach_from_area_ratio_u(ex(1.2), me(5.0, 0.1)?, true)?;
-    assert_eq!(m.value.to_bits(), mach_from_area_ratio(1.2, 5.0, true)?.to_bits());
+    assert_eq!(
+        m.value.to_bits(),
+        mach_from_area_ratio(1.2, 5.0, true)?.to_bits()
+    );
     let q = mach_from_shock_pressure_ratio_u(ex(1.4), me(4.0, 0.1)?)?;
-    assert_eq!(q.value.to_bits(), mach_from_shock_pressure_ratio(1.4, 4.0)?.to_bits());
+    assert_eq!(
+        q.value.to_bits(),
+        mach_from_shock_pressure_ratio(1.4, 4.0)?.to_bits()
+    );
     let ar = area_ratio_from_mach_u(ex(1.2), me(3.0, 0.1)?)?;
     let pr = pressure_ratio_from_mach_u(ex(1.2), me(3.0, 0.1)?)?;
-    assert_eq!(ar.value.to_bits(), area_ratio_from_mach(1.2, 3.0)?.to_bits());
-    assert_eq!(pr.value.to_bits(), pressure_ratio_from_mach(1.2, 3.0)?.to_bits());
+    assert_eq!(
+        ar.value.to_bits(),
+        area_ratio_from_mach(1.2, 3.0)?.to_bits()
+    );
+    assert_eq!(
+        pr.value.to_bits(),
+        pressure_ratio_from_mach(1.2, 3.0)?.to_bits()
+    );
     let rs = reflected_shock_u(ex(1.4), me(2.0, 0.05)?)?;
-    assert_eq!(rs.mach_reflected?.value.to_bits(), reflected_shock(1.4, 2.0)?[0].to_bits());
+    assert_eq!(
+        rs.mach_reflected?.value.to_bits(),
+        reflected_shock(1.4, 2.0)?[0].to_bits()
+    );
     Ok(())
 }
 
@@ -202,11 +265,18 @@ fn no_slope_points_are_unavailable_and_name_the_input() -> R {
 fn bad_std_dev_and_bad_correlation_are_errors() -> R {
     // Given a std_dev that is negative, infinite or NaN, or a bad matrix, then an error.
     for s in [-1.0, f64::INFINITY, f64::NAN] {
-        assert_eq!(Measured::new(1.0, s), Err(UncertainError::BadStdDev { input: "" }));
+        assert_eq!(
+            Measured::new(1.0, s),
+            Err(UncertainError::BadStdDev { input: "" })
+        );
     }
     let e = arrhenius_rate_propagate([1e10, 0.5, 8000.0, 1000.0], [0.0, 0.0, 0.0, -1.0], None);
     assert_eq!(e.err(), Some(UncertainError::BadStdDev { input: "t" }));
-    assert!(UncertainError::BadStdDev { input: "t" }.to_string().contains("`t`"));
+    assert!(
+        UncertainError::BadStdDev { input: "t" }
+            .to_string()
+            .contains("`t`")
+    );
     let x = [1.4, 2.0];
     let s = [0.1, 0.1];
     let bad = [
@@ -247,7 +317,10 @@ impl Normal {
     }
 }
 
-fn mc_std(n: usize, mut f: impl FnMut(&mut Normal) -> Result<f64, Box<dyn Error>>) -> Result<f64, Box<dyn Error>> {
+fn mc_std(
+    n: usize,
+    mut f: impl FnMut(&mut Normal) -> Result<f64, Box<dyn Error>>,
+) -> Result<f64, Box<dyn Error>> {
     let mut rng = Normal(0x9E37_79B9_7F4A_7C15);
     let mut sum = 0.0;
     let mut sq = 0.0;
@@ -268,21 +341,44 @@ fn std_dev_agrees_with_a_fixed_seed_monte_carlo_run() -> R {
     let n = 40_000;
     let tol = 0.03;
     let check = |name: &str, got: f64, mc: f64| {
-        assert!(got >= 0.99 * mc && (got - mc).abs() <= tol * mc, "{name}: {got} vs {mc}");
+        assert!(
+            got >= 0.99 * mc && (got - mc).abs() <= tol * mc,
+            "{name}: {got} vs {mc}"
+        );
     };
-    let u = arrhenius_rate_u(me(1e10, 1e8)?, ex(0.5), me(8000.0, 100.0)?, me(1000.0, 10.0)?)?;
+    let u = arrhenius_rate_u(
+        me(1e10, 1e8)?,
+        ex(0.5),
+        me(8000.0, 100.0)?,
+        me(1000.0, 10.0)?,
+    )?;
     let mc = mc_std(n, |r| {
-        Ok(arrhenius_rate(1e10 + 1e8 * r.next(), 0.5, 8000.0 + 100.0 * r.next(), 1000.0 + 10.0 * r.next())?)
+        Ok(arrhenius_rate(
+            1e10 + 1e8 * r.next(),
+            0.5,
+            8000.0 + 100.0 * r.next(),
+            1000.0 + 10.0 * r.next(),
+        )?)
     })?;
     check("arrhenius", u.std_dev, mc);
     let u = normal_shock_u(me(1.4, 0.01)?, me(2.0, 0.02)?)?;
-    let mc = mc_std(n, |r| Ok(normal_shock(1.4 + 0.01 * r.next(), 2.0 + 0.02 * r.next())?[1]))?;
+    let mc = mc_std(n, |r| {
+        Ok(normal_shock(1.4 + 0.01 * r.next(), 2.0 + 0.02 * r.next())?[1])
+    })?;
     check("normal_shock", u.pressure_ratio?.std_dev, mc);
     let u = reflected_shock_u(me(1.4, 0.01)?, me(2.0, 0.02)?)?;
-    let mc = mc_std(n, |r| Ok(reflected_shock(1.4 + 0.01 * r.next(), 2.0 + 0.02 * r.next())?[2]))?;
+    let mc = mc_std(n, |r| {
+        Ok(reflected_shock(1.4 + 0.01 * r.next(), 2.0 + 0.02 * r.next())?[2])
+    })?;
     check("reflected_shock", u.density_ratio?.std_dev, mc);
     let u = mach_from_area_ratio_u(me(1.2, 0.01)?, me(5.0, 0.1)?, true)?;
-    let mc = mc_std(n, |r| Ok(mach_from_area_ratio(1.2 + 0.01 * r.next(), 5.0 + 0.1 * r.next(), true)?))?;
+    let mc = mc_std(n, |r| {
+        Ok(mach_from_area_ratio(
+            1.2 + 0.01 * r.next(),
+            5.0 + 0.1 * r.next(),
+            true,
+        )?)
+    })?;
     check("mach_from_area_ratio", u.std_dev, mc);
     // Linked inputs: kf and ln_kc with the correlation 0.8.
     let rho = 0.8_f64;
