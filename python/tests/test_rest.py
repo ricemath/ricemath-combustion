@@ -2,12 +2,12 @@
 """Replay the reference files of tests/data for the ten functions added last, and bad inputs."""
 
 import ctypes as ct
+import math
 import sys
 from pathlib import Path
 
 import pyrmathcombustion as api
 import pytest
-import test_part1 as part1
 from pyrmathcombustion import _native as native
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +18,24 @@ EPS = sys.float_info.epsilon
 def numbers(text: str) -> list[float]:
     """Split a comma list of numbers."""
     return [float(v) for v in text.split(",")]
+
+
+KEEP: list[object] = []
+
+
+def nasa7(mid: float, low: list[float], high: list[float]) -> object:
+    """Return the callback of a NASA 7-term species: kind 0 cp/R, 1 h/RT, 2 s/R, 3 g/RT."""
+
+    def evaluate(_ctx: object, kind: int, t: float) -> float:
+        a = low if t < mid else high
+        cp = a[0] + t * (a[1] + t * (a[2] + t * (a[3] + t * a[4])))
+        h = a[0] + t * (a[1] / 2 + t * (a[2] / 3 + t * (a[3] / 4 + t * a[4] / 5))) + a[5] / t
+        s = a[0] * math.log(t) + t * (a[1] + t * (a[2] / 2 + t * (a[3] / 3 + t * a[4] / 4))) + a[6]
+        return (cp, h, s, h - s)[kind]
+
+    callback = TYPES["f"](evaluate)
+    KEEP.append(callback)
+    return callback
 
 
 def species_table() -> dict[str, list[str]]:
@@ -33,7 +51,8 @@ def system_of(names: list[str], elements: list[str], totals: list[float]) -> tup
     for name in names:
         f = table[name]
         low, high = f[5].split("|")
-        records.append(part1.species([*numbers(f[4]), *numbers(low), *numbers(high)], TYPES, part1.oracle))
+        lo, mid, hi = numbers(f[4])
+        records.append(TYPES["t"]._type_(None, lo, hi, nasa7(mid, numbers(low), numbers(high))))
         masses.append(float(f[3]))
         atoms.append({k: float(v) for k, v in (p.split(":") for p in f[2].split(","))})
     formula = [a.get(e, 0.0) for e in elements for a in atoms]
@@ -103,7 +122,7 @@ def test_newton_matches_reference() -> None:
             got = out.t
         else:
             continue
-        assert abs(got - float(row[6])) <= float(row[9]) * float(row[10]) * 1e3 + 1e-9, row[:5]
+        assert abs(got - float(row[6])) <= float(row[9]) * float(row[10]), row[:5]
         count += 1
         del keep
     assert count >= 60
