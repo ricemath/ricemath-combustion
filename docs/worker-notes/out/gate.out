@@ -1138,3 +1138,247 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/validation_report.rs (target/debug/build/ricemath-combustion/69ef42d286e6d8d8/out/validation_report-69ef42d286e6d8d8)
 
 running 2 tests
+test validation_report_matches ... ok
+test counts_and_worst_errors_match_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.23s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-combustion-capi/17dd1de9ac22729d/out/ricemath_combustion_capi-17dd1de9ac22729d)
+
+running 20 tests
+test tests::callback_rejects_invalid_temperatures_before_range_checks ... ok
+test tests::copied_text_preserves_utf8_and_exact_nul_capacity ... ok
+test tests::detail_layout ... ok
+test tests::errors_and_fixed_functions ... ok
+test tests::dense_f32 ... ok
+test tests::dense_f64 ... ok
+test tests::group_f32::mixture ... ok
+test tests::group_f64::mixture ... ok
+test tests::flame_reaction_f32::reaction_functions ... ok
+test tests::flame_reaction_f64::reaction_functions ... ok
+test tests::flame_reaction_f64::flame_functions ... ok
+test tests::group_f32::equilibrium ... ok
+test tests::rocket_f32::frozen_functions ... ok
+test tests::rocket_f32::gamma_functions ... ok
+test tests::flame_reaction_f32::flame_functions ... ok
+test tests::rocket_f64::frozen_functions ... ok
+test tests::group_f64::equilibrium ... ok
+test tests::rocket_f64::gamma_functions ... ok
+test tests::rocket_f32::shifting_function ... ok
+test tests::rocket_f64::shifting_function ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-combustion-capi/7d2e6ca664b41263/out/c_release_workflow-7d2e6ca664b41263)
+
+running 3 tests
+test given_c_api_page_when_read_then_archive_names_targets_and_verification_are_present ... ok
+test given_workflow_when_checked_then_all_targets_and_tag_only_release_are_present ... ok
+test given_dispatch_release_or_missing_pin_when_checked_then_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/falloff.rs (target/debug/build/ricemath-combustion-capi/5ece8566f43a78d3/out/falloff-5ece8566f43a78d3)
+
+running 3 tests
+test bad_input_gives_error_codes ... ok
+test f32_bits ... ok
+test f64_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_error_kind.rs (target/debug/build/ricemath-combustion-capi/d0247bc754259d4a/out/mutants_1_error_kind-d0247bc754259d4a)
+
+running 8 tests
+test callback_boundaries_f32 ... ok
+test every_kind_has_its_exact_exported_name ... ok
+test no_convergence_and_argument_position_encoding ... ok
+test callback_boundaries_f64 ... ok
+test no_convergence_f32 ... ok
+test singular_and_no_solution_f32 ... ok
+test no_convergence_f64 ... ok
+test singular_and_no_solution_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-combustion-capi/439069fcc07b31c1/out/page_examples-439069fcc07b31c1)
+
+running 1 test
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+   Compiling ricemath-combustion-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.58s
+test complete_programs_print_the_block_after_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.95s
+
+     Running tests/replay.rs (target/debug/build/ricemath-combustion-capi/d168f242b7824da1/out/replay-d168f242b7824da1)
+
+running 3 tests
+test replay_f64 ... ok
+test threads_match_serial_run ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/shocks_fac.rs (target/debug/build/ricemath-combustion-capi/d4edf86068f43cda/out/shocks_fac-d4edf86068f43cda)
+
+running 4 tests
+test reference_f32 ... ok
+test reference_f64 ... ok
+test fac_f32::reference ... ok
+test fac_f64::reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.61s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-combustion-wasm/50d3dd2f95f3bd4c/out/ricemath_combustion_wasm-50d3dd2f95f3bd4c)
+
+running 9 tests
+test tests::given_malformed_records_when_called_then_bad_call ... ok
+test tests::given_wide_integers_when_both_precisions_then_bits_preserved ... ok
+test tests::given_module_errors_when_run_then_c_code_and_field ... ok
+test tests::given_valid_calls_when_f32_then_core_bits ... ok
+test tests::given_invalid_input_when_new_function_called_then_core_error ... ok
+test tests::given_bad_calls_when_run_then_empty_results ... ok
+test tests::given_c_exports_when_counted_then_names_match ... ok
+test tests::given_valid_calls_when_f64_then_core_bits ... ok
+test tests::given_new_functions_when_called_then_bits_equal_core ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests ricemath_combustion
+
+running 103 tests
+test src/equilibrium_derivatives.rs - equilibrium_derivatives::equilibrium_derivatives_work_len (line 48) ... ok
+test src/batch.rs - batch::nasa7_h_rt_batch (line 117) ... ok
+test src/equilibrium_derivatives.rs - equilibrium_derivatives::equilibrium_derivatives (line 73) ... ok
+test src/batch.rs - batch::batch_kernel (line 35) ... ok
+test src/equilibrium_condensed.rs - equilibrium_condensed::equilibrium_condensed_work_len (line 21) ... ok
+test src/batch.rs - batch::nasa7_cp_r_batch (line 83) ... ok
+test src/equilibrium_condensed.rs - equilibrium_condensed::equilibrium_condensed_tp (line 55) ... ok
+test src/equilibrium_derivatives.rs - equilibrium_derivatives::equilibrium_sound_speed (line 174) ... ok
+test src/equilibrium_hs.rs - equilibrium_hs::equilibrium_hp (line 258) ... ok
+test src/equilibrium_newton.rs - equilibrium_newton::equilibrium_newton_tp (line 67) ... ok
+test src/equilibrium_ions.rs - equilibrium_ions::equilibrium_ions_work_len (line 19) ... ok
+test src/equilibrium_newton.rs - equilibrium_newton::equilibrium_newton_sp (line 149) ... ok
+test src/equilibrium_ions.rs - equilibrium_ions::equilibrium_ions_tp (line 51) ... ok
+test src/equilibrium_newton.rs - equilibrium_newton::equilibrium_newton_work_len (line 42) ... ok
+test src/equilibrium_hs.rs - equilibrium_hs::equilibrium_sp (line 303) ... ok
+test src/equilibrium_tp.rs - equilibrium_tp::equilibrium_tp (line 104) ... ok
+test src/equilibrium_newton.rs - equilibrium_newton::equilibrium_newton_hp (line 104) ... ok
+test src/falloff.rs - falloff::falloff_rate_sri (line 139) ... ok
+test src/equilibrium_tp.rs - equilibrium_tp::equilibrium_work_len (line 60) ... ok
+test src/falloff.rs - falloff::falloff_rate_lindemann (line 46) ... ok
+test src/falloff.rs - falloff::falloff_rate_troe (line 79) ... ok
+test src/flame.rs - flame::cj_detonation (line 305) ... ok
+test src/flame.rs - flame::explosion_pressure_ratio (line 188) ... ok
+test src/flame.rs - flame::flame_temperature_hp_loss (line 225) ... ok
+test src/flame.rs - flame::flame_temperature_hp (line 100) ... ok
+test src/flame.rs - flame::mixture_u_r (line 67) ... ok
+test src/flame.rs - flame::flame_temperature_uv (line 145) ... ok
+test src/flame.rs - flame::preheat_temperature_hp (line 266) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/mixture.rs - mixture::mixture_cp_r (line 41) ... ok
+test src/linalg.rs - linalg::solve_dense (line 35) ... ok
+test src/mixture.rs - mixture::mixture_h_r (line 77) ... ok
+test src/mixture.rs - mixture::temperature_from_enthalpy (line 183) ... ok
+test src/mixture.rs - mixture::mixture_s_r (line 116) ... ok
+test src/nasa9.rs - nasa9::Nasa9 (line 59) ... ok
+test src/nasa7.rs - nasa7::Nasa7<T>::new (line 53) ... ok
+test src/mixture.rs - mixture::temperature_from_entropy (line 225) ... ok
+test src/options.rs - options::Options<T>::validate (line 46) ... ok
+test src/outcome.rs - outcome::Equilibrium<T>::new (line 30) ... ok
+test src/nasa9.rs - nasa9::Nasa9<T>::new (line 89) ... ok
+test src/reaction.rs - reaction::element_totals (line 63) ... ok
+test src/reaction.rs - reaction::arrhenius_rate (line 380) ... ok
+test src/reaction.rs - reaction::equivalence_ratio (line 174) ... ok
+test src/reaction.rs - reaction::reaction_cp_r (line 328) ... ok
+test src/outcome.rs - outcome::Rocket<T>::from_array (line 91) ... ok
+test src/reaction.rs - reaction::reaction_ln_kc (line 351) ... ok
+test src/reaction.rs - reaction::rate_of_progress (line 443) ... ok
+test src/reaction.rs - reaction::reaction_h_r (line 218) ... ok
+test src/reaction.rs - reaction::stoichiometric_ratio (line 115) ... ok
+test src/reflected_shock.rs - reflected_shock::reflected_shock (line 53) ... ok
+test src/reaction.rs - reaction::reaction_s_r (line 308) ... ok
+test src/reaction.rs - reaction::reverse_rate_constant (line 411) ... ok
+test src/reaction.rs - reaction::reaction_ln_kp (line 263) ... ok
+test src/rocket_frozen.rs - rocket_frozen::frozen_gamma (line 78) ... ok
+test src/rocket_gamma.rs - rocket_gamma::characteristic_velocity (line 101) ... ok
+test src/rocket_frozen.rs - rocket_frozen::frozen_sound_speed (line 115) ... ok
+test src/rocket_gamma.rs - rocket_gamma::area_ratio_from_mach (line 237) ... ok
+test src/rocket_frozen.rs - rocket_frozen::rocket_frozen (line 184) ... ok
+test src/rocket_gamma.rs - rocket_gamma::exhaust_velocity (line 199) ... ok
+test src/rocket_gamma.rs - rocket_gamma::mach_from_area_ratio (line 314) ... ok
+test src/rocket_gamma.rs - rocket_gamma::normal_shock (line 365) ... ok
+test src/rocket_gamma.rs - rocket_gamma::mach_from_shock_pressure_ratio (line 401) ... ok
+test src/rocket_gamma.rs - rocket_gamma::pressure_ratio_from_mach (line 274) ... ok
+test src/rocket_gamma.rs - rocket_gamma::thrust_coefficient (line 145) ... ok
+test src/system.rs - system::System<'a,T,S>::elements (line 188) ... ok
+test src/system.rs - system::System<'a,T,S>::new (line 44) ... ok
+test src/system.rs - system::System<'a,T,S>::b (line 158) ... ok
+test src/system.rs - system::System<'a,T,S>::species (line 217) ... ok
+test src/system.rs - system::System<'a,T,S>::formula (line 126) ... ok
+test src/system.rs - system::System<'a,T,S>::thermo (line 98) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 94) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 68) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 117) ... ok
+test src/uncertain/falloff.rs - uncertain::falloff::falloff_rate_lindemann_propagate (line 73) ... ok
+test src/uncertain/falloff.rs - uncertain::falloff::falloff_rate_lindemann_u (line 40) ... ok
+test src/uncertain/reaction.rs - uncertain::reaction::arrhenius_rate_u (line 33) ... ok
+test src/uncertain/reaction.rs - uncertain::reaction::arrhenius_rate_propagate (line 68) ... ok
+test src/uncertain/reaction.rs - uncertain::reaction::reverse_rate_constant_propagate (line 140) ... ok
+test src/rocket_shifting.rs - rocket_shifting::rocket_shifting (line 76) ... ok
+test src/uncertain/reaction.rs - uncertain::reaction::reverse_rate_constant_u (line 109) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::area_ratio_from_mach_u (line 317) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::characteristic_velocity_propagate (line 82) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::area_ratio_from_mach_propagate (line 348) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::exhaust_velocity_propagate (line 267) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::characteristic_velocity_u (line 44) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::mach_from_area_ratio_propagate (line 515) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::exhaust_velocity_u (line 223) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::mach_from_shock_pressure_ratio_u (line 651) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::mach_from_area_ratio_u (line 482) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::mach_from_shock_pressure_ratio_propagate (line 682) ... ok
+test src/rocket_finite_area.rs - rocket_finite_area::rocket_finite_area_with_options (line 125) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::normal_shock_propagate (line 607) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::thrust_coefficient_u (line 132) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::thrust_coefficient_propagate (line 176) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::pressure_ratio_from_mach_propagate (line 416) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::normal_shock_u (line 569) ... ok
+test src/uncertain/shocks.rs - uncertain::shocks::cj_detonation_u (line 40) ... ok
+test src/uncertain/rocket.rs - uncertain::rocket::pressure_ratio_from_mach_u (line 385) ... ok
+test src/uncertain/shocks.rs - uncertain::shocks::cj_detonation_propagate (line 79) ... ok
+test src/uncertain/shocks.rs - uncertain::shocks::reflected_shock_propagate (line 173) ... ok
+test src/uncertain/shocks.rs - uncertain::shocks::reflected_shock_u (line 131) ... ok
+test src/rocket_finite_area.rs - rocket_finite_area::rocket_finite_area (line 69) ... ok
+
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 1.56s; merged doctests compilation took 1.50s
+   Doc-tests ricemath_combustion_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_combustion_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== batch benchmark document and README checks
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running benches/batch.rs (target/debug/build/ricemath-combustion/6390a21235e5fb68/out/batch-6390a21235e5fb68)
+
+running 2 tests
+test benchmark_document_has_all_measurements ... ok
+test readme_describes_simd_feature ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --features simd (host SIMD kernel, forced scalar kernel)
+    Checking ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
