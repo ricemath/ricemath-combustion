@@ -598,3 +598,16 @@ checks: 223
 9817 warnings generated.
 
 == JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
+   Compiling ricemath-combustion-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/capi)
+   Compiling ricemath-combustion-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/wasm)
