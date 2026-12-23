@@ -11,35 +11,34 @@ Run: python3 -I tools/oracle/uncertain_reference.py
 
 import pathlib
 import sys
+from collections.abc import Callable, Iterator
 
 import mpmath as mp
 
 mp.mp.dps = 50
-OUT = (
-    pathlib.Path(__file__).resolve().parents[2]
-    / "tests"
-    / "data"
-    / "uncertain_reference.tsv"
-)
+OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+
+Num = mp.mpf
+Outs = list[mp.mpf]
 
 
-def lndiv(gm):
-    return -mp.log(1 + gm / 2)
-
-
-def arrhenius(a, b, ea, t):
+def arrhenius(a: Num, b: Num, ea: Num, t: Num) -> Outs:
+    """Arrhenius rate a t^b exp(-ea/t)."""
     return [a * t**b * mp.exp(-ea / t)]
 
 
-def reverse(kf, lkc):
+def reverse(kf: Num, lkc: Num) -> Outs:
+    """Reverse rate constant kf exp(-ln kc)."""
     return [kf * mp.exp(-lkc)]
 
 
-def lindemann(k0, kinf, m):
+def lindemann(k0: Num, kinf: Num, m: Num) -> Outs:
+    """Lindemann falloff rate."""
     return [kinf * (k0 * m / kinf) / (1 + k0 * m / kinf)]
 
 
-def cj(g, q):
+def cj(g: Num, q: Num) -> Outs:
+    """Chapman-Jouguet detonation: Mach, p ratio, density ratio, temperature ratio."""
     h = (g * g - 1) * q / (2 * g)
     mach = mp.sqrt(1 + h) + mp.sqrt(h)
     m2 = mach * mach
@@ -48,7 +47,8 @@ def cj(g, q):
     return [mach, p, rho, p / rho]
 
 
-def reflected(g, m):
+def reflected(g: Num, m: Num) -> Outs:
+    """Reflected shock: Mach, p ratio, density ratio, temperature ratio."""
     b, h, q = 1 / g, (g - 1) / g, 1 / m
     d = (m - 1) / m * (1 + q)
     a = (1 + b) * d / mp.sqrt((2 - h * q * q) * (h + 2 * b * q * q))
@@ -59,11 +59,13 @@ def reflected(g, m):
     return [mr, p, rho, p / rho]
 
 
-def cstar(g, r, t):
+def cstar(g: Num, r: Num, t: Num) -> Outs:
+    """Characteristic velocity."""
     return [mp.sqrt(r * t) / mp.sqrt(g) * ((g + 1) / 2) ** ((g + 1) / (2 * (g - 1)))]
 
 
-def thrust(g, pe, pa, ar):
+def thrust(g: Num, pe: Num, pa: Num, ar: Num) -> Outs:
+    """Thrust coefficient."""
     t = mp.sqrt(
         2
         * g
@@ -75,22 +77,23 @@ def thrust(g, pe, pa, ar):
     return [t + (pe - pa) * ar]
 
 
-def exhaust(g, r, t, pe):
+def exhaust(g: Num, r: Num, t: Num, pe: Num) -> Outs:
+    """Exhaust velocity."""
     return [mp.sqrt(2 * g / (g - 1) * r * t * (1 - pe ** ((g - 1) / g)))]
 
 
-def area(g, m):
-    return [
-        (1 / m)
-        * ((2 / (g + 1)) * (1 + (g - 1) / 2 * m * m)) ** ((g + 1) / (2 * (g - 1)))
-    ]
+def area(g: Num, m: Num) -> Outs:
+    """Area ratio from Mach."""
+    return [(1 / m) * ((2 / (g + 1)) * (1 + (g - 1) / 2 * m * m)) ** ((g + 1) / (2 * (g - 1)))]
 
 
-def pratio(g, m):
+def pratio(g: Num, m: Num) -> Outs:
+    """Pressure ratio from Mach."""
     return [(1 + (g - 1) / 2 * m * m) ** (-g / (g - 1))]
 
 
-def mach_area(g, ar, sup):
+def mach_area(g: Num, ar: Num, *, sup: bool) -> Outs:
+    """Mach number from area ratio on the supersonic or the subsonic branch."""
     # Bisect the branch (subsonic in (1e-6, 1), supersonic in (1, 60)) to a good start, then
     # polish with the secant method at full precision.
     lo, hi = (mp.mpf(1), mp.mpf(60)) if sup else (mp.mpf("1e-6"), mp.mpf(1))
@@ -104,7 +107,8 @@ def mach_area(g, ar, sup):
     return [mp.findroot(lambda m: area(g, m)[0] - ar, (lo + hi) / 2)]
 
 
-def shock(g, m):
+def shock(g: Num, m: Num) -> Outs:
+    """Give the normal shock: downstream Mach, p ratio, density ratio, T ratio, total p ratio."""
     p = 1 + 2 * g / (g + 1) * (m * m - 1)
     rho = (g + 1) * m * m / ((g - 1) * m * m + 2)
     m2 = mp.sqrt((1 + (g - 1) / 2 * m * m) / (g * m * m - (g - 1) / 2))
@@ -112,11 +116,23 @@ def shock(g, m):
     return [m2, p, rho, p / rho, p0]
 
 
-def shock_ratio(g, p):
+def shock_ratio(g: Num, p: Num) -> Outs:
+    """Shock Mach number from the pressure ratio."""
     return [mp.sqrt(1 + (p - 1) * (g + 1) / (2 * g))]
 
 
-def cases():
+def mach_supersonic(g: Num, ar: Num) -> Outs:
+    """Supersonic branch of the Mach number from area ratio."""
+    return mach_area(g, ar, sup=True)
+
+
+def mach_subsonic(g: Num, ar: Num) -> Outs:
+    """Subsonic branch of the Mach number from area ratio."""
+    return mach_area(g, ar, sup=False)
+
+
+def cases() -> Iterator[tuple[str, Callable[..., Outs], str, list[list[float]]]]:
+    """Yield (function name, formula, flag, test points)."""
     yield (
         "arrhenius_rate",
         arrhenius,
@@ -147,23 +163,14 @@ def cases():
     )
     yield "area_ratio_from_mach", area, "", [[1.2, 3.0], [1.4, 0.6]]
     yield "pressure_ratio_from_mach", pratio, "", [[1.2, 3.0], [1.4, 0.6]]
-    yield (
-        "mach_from_area_ratio",
-        lambda g, ar: mach_area(g, ar, True),
-        "supersonic",
-        [[1.2, 5.0], [1.4, 12.0]],
-    )
-    yield (
-        "mach_from_area_ratio",
-        lambda g, ar: mach_area(g, ar, False),
-        "subsonic",
-        [[1.2, 5.0], [1.4, 1.5]],
-    )
+    yield "mach_from_area_ratio", mach_supersonic, "supersonic", [[1.2, 5.0], [1.4, 12.0]]
+    yield "mach_from_area_ratio", mach_subsonic, "subsonic", [[1.2, 5.0], [1.4, 1.5]]
     yield "normal_shock", shock, "", [[1.4, 2.0], [1.2, 3.5]]
     yield "mach_from_shock_pressure_ratio", shock_ratio, "", [[1.4, 4.0], [1.2, 9.0]]
 
 
-def main():
+def main() -> int:
+    """Write the reference table."""
     rows = []
     for name, f, flag, points in cases():
         for pi, x in enumerate(points):
@@ -173,7 +180,13 @@ def main():
                 grad = []
                 for i in range(len(xs)):
 
-                    def one(t, i=i, k=k, xs=xs, f=f):
+                    def one(
+                        t: Num,
+                        i: int = i,
+                        k: int = k,
+                        xs: list[Num] = xs,
+                        f: Callable[..., Outs] = f,
+                    ) -> Num:
                         y = list(xs)
                         y[i] = t
                         return f(*y)[k]
@@ -194,7 +207,7 @@ def main():
                 )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(rows) + "\n")
-    print(f"wrote {len(rows)} rows to {OUT}")
+    print(f"wrote {len(rows)} rows to {OUT}")    return 0
 
 
 if __name__ == "__main__":
