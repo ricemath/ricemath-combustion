@@ -62,3 +62,36 @@ The gate runs both checks. Run them alone with:
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --bench batch
 ```
+
+## Plain calls
+
+These numbers are the time of one plain scalar call (no uncertainty) at the head of this change.
+They are the base line for any later change that adds uncertain numbers: a caller who does not
+ask for uncertainty must see no slowdown.
+
+Measured on 2026-12-23.
+Processor family: Intel Xeon E5 v4 (Broadwell), x86-64, with AVX2.
+Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
+Profile: Cargo release, with the default target options and `std`.
+
+Run from the repository root:
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls measure -- --ignored --nocapture
+```
+
+The program uses the Rust test harness and needs no new dependency.
+Each value is the median of seven samples in ns per call.
+Each sample repeats the call for at least 10 ms.
+Inputs pass through `black_box`, and the sum of the results passes through `black_box`.
+The inputs are one normal point per function, the same each time.
+The three functions are the most used scalar functions: a rate constant, a falloff rate and a
+rocket characteristic velocity.
+
+| Function | Type | ns per call |
+|---|---|---|
+| arrhenius_rate | f64 | 129.3 |
+| falloff_rate_troe | f64 | 235.0 |
+| characteristic_velocity | f64 | 50.9 |
+
+The format test is `benchmark_document_names_the_plain_calls` in `benches/plain_calls.rs`.
