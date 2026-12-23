@@ -70,6 +70,30 @@
 #define DECL_sri (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8)
 #define ARGS_sri a0, a1, a2, a3, a4, a5, a6, a7, a8
 #define TYPES_sri "QBBBBBBBBB$"
+#define DECL_equilibrium_start (XLOPER12 *a0, double a1, double a2, double a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6)
+#define ARGS_equilibrium_start a0, a1, a2, a3, a4, a5, a6
+#define TYPES_equilibrium_start "QQBBBQQQ$"
+#define DECL_equilibrium_derivatives_shape (XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5)
+#define ARGS_equilibrium_derivatives_shape a0, a1, a2, a3, a4, a5
+#define TYPES_equilibrium_derivatives_shape "QQBBQQQ$"
+#define DECL_sound_speed_shape (XLOPER12 *a0, double a1, double a2, XLOPER12 *a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6)
+#define ARGS_sound_speed_shape a0, a1, a2, a3, a4, a5, a6
+#define TYPES_sound_speed_shape "QQBBQQQQ$"
+#define DECL_condensed_shape (XLOPER12 *a0, double a1, double a2, double a3, XLOPER12 *a4, XLOPER12 *a5, XLOPER12 *a6)
+#define ARGS_condensed_shape a0, a1, a2, a3, a4, a5, a6
+#define TYPES_condensed_shape "QQBBBQQQ$"
+#define DECL_ions_shape (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, XLOPER12 *a5, XLOPER12 *a6, XLOPER12 *a7)
+#define ARGS_ions_shape a0, a1, a2, a3, a4, a5, a6, a7
+#define TYPES_ions_shape "QQQBBBQQQ$"
+#define DECL_reflected (double a0, double a1)
+#define ARGS_reflected a0, a1
+#define TYPES_reflected "QBB$"
+#define DECL_finite_area (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, XLOPER12 *a6, XLOPER12 *a7, XLOPER12 *a8, XLOPER12 *a9)
+#define ARGS_finite_area a0, a1, a2, a3, a4, a5, a6, a7, a8, a9
+#define TYPES_finite_area "QQQBBBBQQQQ$"
+#define DECL_finite_area_options (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, XLOPER12 *a6, XLOPER12 *a7, XLOPER12 *a8, XLOPER12 *a9, XLOPER12 *a10)
+#define ARGS_finite_area_options a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10
+#define TYPES_finite_area_options "QQQBBBBQQQQQ$"
 #endif
 UDF(falloff_rate_lindemann, FALLOFF_RATE_LINDEMANN, three_scalars, "Lindemann falloff rate constant, in the units of kinf.")
 UDF(falloff_rate_troe, FALLOFF_RATE_TROE, troe, "Troe falloff rate constant, in the units of kinf; temperature (K); has_t2 is 0 or 1.")
@@ -114,3 +138,13 @@ UDF(mach_from_area_ratio, MACH_FROM_AREA_RATIO, mach_branch, "mach from area rat
 UDF(normal_shock, NORMAL_SHOCK, shock, "normal shock; dimensionless inputs and ratios.")
 UDF(mach_from_shock_pressure_ratio, MACH_FROM_SHOCK_PRESSURE_RATIO, two_scalars, "mach from shock pressure ratio; dimensionless inputs and ratios.")
 UDF(rocket_shifting, ROCKET_SHIFTING, shifting_rocket, "Equilibrium rocket performance; temperatures (K), speeds (m/s), mass (kg/mol).")
+UDF(equilibrium_newton_tp, EQUILIBRIUM_NEWTON_TP, equilibrium_state, "Newton equilibrium t (K), total (mol), iterations, moles, workspace; pressure ratio dimensionless.")
+UDF(equilibrium_newton_hp, EQUILIBRIUM_NEWTON_HP, equilibrium_start, "Newton equilibrium at H/R (mol K); start t (K); result t (K), total (mol), iterations, moles, workspace.")
+UDF(equilibrium_newton_sp, EQUILIBRIUM_NEWTON_SP, equilibrium_start, "Newton equilibrium at S/R (mol); start t (K); result t (K), total (mol), iterations, moles, workspace.")
+UDF(equilibrium_derivatives, EQUILIBRIUM_DERIVATIVES, equilibrium_derivatives_shape, "Equilibrium t (K), total (mol), iterations, cp/R, cv/R, log derivatives, gammas, moles, workspace.")
+UDF(equilibrium_sound_speed, EQUILIBRIUM_SOUND_SPEED, sound_speed_shape, "Equilibrium sound speed (m/s); molar masses (kg/mol).")
+UDF(equilibrium_condensed_tp, EQUILIBRIUM_CONDENSED_TP, condensed_shape, "Equilibrium with condensed species; gas species count, t (K), pressure ratio dimensionless.")
+UDF(equilibrium_ions_tp, EQUILIBRIUM_IONS_TP, ions_shape, "Equilibrium with ions; charges (elementary), electron index, t (K), pressure ratio dimensionless.")
+UDF(reflected_shock, REFLECTED_SHOCK, reflected, "Reflected shock mach and ratios; dimensionless inputs and ratios.")
+UDF(rocket_finite_area, ROCKET_FINITE_AREA, finite_area, "Finite-area rocket; H/R (mol K), pressure ratios and area ratio dimensionless, moles, workspace.")
+UDF(rocket_finite_area_with_options, ROCKET_FINITE_AREA_WITH_OPTIONS, finite_area_options, "Finite-area rocket with options; H/R (mol K), pressure ratios and area ratio dimensionless.")

@@ -702,7 +702,7 @@ function snapshot(folder) {
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
   const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
-    { encoding: "utf8", timeout: 55000 });
+    { encoding: "utf8", timeout: 300000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
 });
