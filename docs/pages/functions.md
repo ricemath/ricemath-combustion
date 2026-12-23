@@ -332,6 +332,9 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 ## Equilibrium
 
+Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium derivatives and sound speed, with four workspace helpers. See the calls, units, errors and checked outputs in [the Go page](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md#additional-equilibrium-functions).
+
+
 ### equilibrium_work_len
 
 **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.

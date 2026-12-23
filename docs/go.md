@@ -84,6 +84,24 @@ Each function takes `float32` or `float64` through the type set `Float`. The pac
 | `Equilibrium`, `Rocket` | the result types of the same names |
 | `Error` | the error types below |
 
+### Additional equilibrium functions
+
+The calls below return `(result, error)` and fill `n` with species amounts in mol. `sys`, `phases` and `ions` are caller-built systems; `work` is a slice sized by the matching helper. The gas result has temperature K, total mol and iteration count. The derivative result `EquilibriumDerivativeValues` adds `CpR`, `CvR`, `DlnvDlnt`, `DlnvDlnp`, `Gamma` (Cp/Cv) and `GammaS` (isentropic exponent).
+
+| Plain call | Inputs and units | Example result |
+| --- | --- | --- |
+| `EquilibriumNewtonTp(sys, 2500.0, 1.0, opt, n, work)` | Temperature K; pressure ratio. | `NTotal = 1.02866137` mol |
+| `EquilibriumNewtonHp(sys, -15209.040018841477, 1.0, 1750.0, opt, n, work)` | H/R in mol K; pressure ratio; starting temperature K. | `NTotal = 1.02866137` mol |
+| `EquilibriumNewtonSp(sys, 34.219247584008066, 1.0, 1750.0, opt, n, work)` | S/R in mol including mixing; pressure ratio; starting temperature K. | `NTotal = 1.02866137` mol |
+| `EquilibriumDerivatives(sys, 2500, 1, opt, n, work)` | Temperature K; pressure ratio. | `CpR = 13.08473041` mol |
+| `EquilibriumSoundSpeed(sys, 2500, 1, masses, opt, n, work)` | Temperature K; pressure ratio; masses kg/mol. | `1158.355874` m/s |
+| `EquilibriumCondensedTp(phases, 2, 1000, 1, opt, n, work)` | Gas count; temperature K; pressure ratio; gas columns first. | `NTotal = 1.156517643` gas mol |
+| `EquilibriumIonsTp(ions, charges, 2, 1000, 1, opt, n, work)` | Charges 0,+1,-1; electron index 2; temperature K; pressure ratio. | `NTotal = 1.345257762` mol, including electrons |
+| `EquilibriumNewtonWorkLen(2, 6)`, `EquilibriumDerivativesWorkLen(2, 6)`, `EquilibriumCondensedWorkLen(2, 6)`, `EquilibriumIonsWorkLen(2, 6)` | Element and species counts; nonnegative and small enough for integer arithmetic. | `32`, `36`, `134`, `134` float values; no error |
+
+Use `opt := DefaultOptions[float64]()` first. Set `Tol` and `MaxIter` only when needed. All species must accept the temperature. Invalid values, list sizes or options return `InvalidInputError`; temperatures outside species data return `OutOfRangeError`. Disjoint ranges return `NoSolutionError`; dependent constraints return `SingularError`; an unfinished iteration returns `NoConvergenceError`. Ions require integer charges and an atomless electron of charge -1. Derivatives cover gas only.
+The examples use the synthetic systems and masses in [the gas tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_native_test.go) and [the phase tests](https://github.com/ricemath/ricemath-combustion/blob/main/go/equilibrium_phases_test.go), with inputs read from the independent reference tables. The Go tests check these printed results against those tables. No real substance data is bundled.
+
 ## Errors
 
 Each Rust `Error` variant has a sentinel and an error type. Test the sentinel with `errors.Is`. Read the details with `errors.As`.

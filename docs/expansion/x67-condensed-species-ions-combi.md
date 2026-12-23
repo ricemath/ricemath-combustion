@@ -54,3 +54,5 @@ Closed forms are independently checked with mpmath findroot. No crate code is ca
 
 These are useful boundaries, not claims that the complete combined solver is finished.
 No other language folder or existing calculation is changed.
+
+Go now offers all functions listed above as native generic ports, tested against the existing reference tables. Ada, WebAssembly/JavaScript and Excel remain for the continuation of COMBUST-EQUILIBRIUM-NATIVE-PORTS.
