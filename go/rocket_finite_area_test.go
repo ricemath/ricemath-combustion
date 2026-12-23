@@ -42,8 +42,10 @@ func finiteReplay[T Float](t *testing.T) {
 			t.Fatal(c, err)
 		}
 		ro := r.Rocket
-		actual := []T{r.Injector.T, r.Injector.PRatio, r.Injector.Velocity, r.Injector.NTotal, r.Combustor.T, r.Combustor.PRatio, r.Combustor.Velocity, r.Combustor.NTotal, r.PInfRatio,
-			ro.TChamber, ro.TThroat, ro.PtPc, ro.TExit, ro.VelocityExit, ro.AreaRatio, ro.Cstar, ro.Cf, ro.IspVacuum}
+		actual := []T{
+			r.Injector.T, r.Injector.PRatio, r.Injector.Velocity, r.Injector.NTotal, r.Combustor.T, r.Combustor.PRatio, r.Combustor.Velocity, r.Combustor.NTotal, r.PInfRatio,
+			ro.TChamber, ro.TThroat, ro.PtPc, ro.TExit, ro.VelocityExit, ro.AreaRatio, ro.Cstar, ro.Cf, ro.IspVacuum,
+		}
 		for _, n := range [][]T{ni, nc, ne} {
 			actual = append(actual, choose(len(n) > 1, n[min(1, len(n)-1)], 0))
 		}

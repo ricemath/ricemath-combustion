@@ -175,7 +175,7 @@ func (f finiteFlow[T]) state(q T, n, work []T) (CombustorState[T], error) {
 	}
 	velocity := T(0)
 	if dh >= 0 {
-		velocity = sqrt(T(2*T(GasConstant))*dh/f.mass)
+		velocity = sqrt(T(2*T(GasConstant)) * dh / f.mass)
 	}
 	if !isFinite(velocity) {
 		return zero, &NoSolutionError{"nonfinite flow velocity"}
@@ -189,8 +189,10 @@ func (f finiteFlow[T]) characteristic(t CombustorState[T]) T {
 
 func (f finiteFlow[T]) nozzle(t, e CombustorState[T]) (Rocket[T], error) {
 	cstar := f.characteristic(t)
-	values := [9]T{f.tinf, t.T, t.PRatio / f.pinf, e.T, e.Velocity, finiteFlux(t) / finiteFlux(e), cstar, e.Velocity / cstar,
-		e.Velocity + T(T(e.NTotal*T(GasConstant))*e.T)/T(f.mass*e.Velocity)}
+	values := [9]T{
+		f.tinf, t.T, t.PRatio / f.pinf, e.T, e.Velocity, finiteFlux(t) / finiteFlux(e), cstar, e.Velocity / cstar,
+		e.Velocity + T(T(e.NTotal*T(GasConstant))*e.T)/T(f.mass*e.Velocity),
+	}
 	for _, v := range values {
 		if err := derivedPositive(v); err != nil {
 			return Rocket[T]{}, err
