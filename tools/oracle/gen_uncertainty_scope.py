@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -82,20 +82,21 @@ def public_functions() -> list[tuple[str, str]]:
 
 
 # Independent formulas evaluated with mpmath.
+# mpmath creates its scalar class dynamically; Any describes these values in annotations.
 
 
-def lind_pr(k0: mpf, kinf: mpf, m: mpf) -> mpf:
+def lind_pr(k0: Any, kinf: Any, m: Any) -> Any:
     """Return the reduced pressure."""
     return k0 * m / kinf
 
 
-def lindemann(k0: mpf, kinf: mpf, m: mpf) -> mpf:
+def lindemann(k0: Any, kinf: Any, m: Any) -> Any:
     """Evaluate the Lindemann rate."""
     pr = lind_pr(k0, kinf, m)
     return kinf * pr / (1 + pr)
 
 
-def troe(k0: mpf, kinf: mpf, m: mpf, t: mpf, *, t2: mpf | None = None) -> mpf:
+def troe(k0: Any, kinf: Any, m: Any, t: Any, *, t2: Any | None = None) -> Any:
     """Evaluate the Troe rate with the typical coefficients."""
     a, t3, t1 = TROE_A, TROE_T3, TROE_T1
     pr = lind_pr(k0, kinf, m)
@@ -109,7 +110,7 @@ def troe(k0: mpf, kinf: mpf, m: mpf, t: mpf, *, t2: mpf | None = None) -> mpf:
     return lindemann(k0, kinf, m) * exp(log(fc) / (1 + f1 * f1))
 
 
-def sri(k0: mpf, kinf: mpf, m: mpf, t: mpf) -> mpf:
+def sri(k0: Any, kinf: Any, m: Any, t: Any) -> Any:
     """Evaluate the SRI rate with the typical coefficients."""
     a, b, c, d, e = SRI_A, SRI_B, SRI_C, SRI_D, SRI_E
     lg = log10(lind_pr(k0, kinf, m))
@@ -117,13 +118,13 @@ def sri(k0: mpf, kinf: mpf, m: mpf, t: mpf) -> mpf:
     return lindemann(k0, kinf, m) * d * base ** (1 / (1 + lg * lg)) * t**e
 
 
-def area_ratio(g: mpf, mach: mpf) -> mpf:
+def area_ratio(g: Any, mach: Any) -> Any:
     """Return the nozzle area ratio."""
     gm, gp = g - 1, g + 1
     return ((2 / gp) * (1 + gm / 2 * mach**2)) ** (gp / (2 * gm)) / mach
 
 
-def mach_from_area(g: mpf, ar: mpf) -> mpf:
+def mach_from_area(g: Any, ar: Any) -> Any:
     """Supersonic root of A(M) = ar by Newton steps from a series start (mach >= 1)."""
     x = 1 + sqrt(4 * (ar - 1) / (g + 1)) + mpf("1e-30")
     for _ in range(80):
@@ -134,7 +135,7 @@ def mach_from_area(g: mpf, ar: mpf) -> mpf:
     return x
 
 
-def shock(g: mpf, m: mpf) -> list[mpf]:
+def shock(g: Any, m: Any) -> list[Any]:
     """Return downstream normal shock quantities."""
     gm, gp = g - 1, g + 1
     p = 1 + 2 * g / gp * (m * m - 1)
@@ -143,12 +144,12 @@ def shock(g: mpf, m: mpf) -> list[mpf]:
     return [m2, p, dens]
 
 
-def shock_mach_from_p(g: mpf, p: mpf) -> mpf:
+def shock_mach_from_p(g: Any, p: Any) -> Any:
     """Invert the shock pressure ratio."""
     return sqrt(1 + (p - 1) * (g + 1) / (2 * g))
 
 
-def reflected(g: mpf, m: mpf) -> list[mpf]:
+def reflected(g: Any, m: Any) -> list[Any]:
     """Return reflected shock quantities."""
     q, b, h = 1 / m, 1 / g, (g - 1) / g
     d = ((m - 1) / m) * (1 + q)
@@ -158,21 +159,24 @@ def reflected(g: mpf, m: mpf) -> list[mpf]:
     return [mr, 1 + (2 / (1 + b)) * jump]
 
 
-def cj(g: mpf, q: mpf) -> list[mpf]:
+def cj(g: Any, q: Any) -> list[Any]:
     """Return the detonation Mach number."""
     h = (g * g - 1) * q / (2 * g)
     return [sqrt(1 + h) + sqrt(h)]
 
 
-def exhaust(g: mpf, r: mpf, tc: mpf, pe: mpf) -> mpf:
+def exhaust(g: Any, r: Any, tc: Any, pe: Any) -> Any:
     """Return the exhaust velocity."""
     return sqrt(2 * g / (g - 1) * r * tc * (1 - pe ** ((g - 1) / g)))
 
 
-def thrust(g: mpf, pe: mpf, pa: mpf, ar: mpf) -> mpf:
+def thrust(g: Any, pe: Any, pa: Any, ar: Any) -> Any:
     """Return the thrust coefficient."""
     gm, gp = g - 1, g + 1
-    return sqrt(2 * g * g / gm * (2 / gp) ** (gp / gm) * (1 - pe ** (gm / g))) + (pe - pa) * ar
+    return (
+        sqrt(2 * g * g / gm * (2 / gp) ** (gp / gm) * (1 - pe ** (gm / g)))
+        + (pe - pa) * ar
+    )
 
 
 # ---------------------------------------------------------------- seams
@@ -180,28 +184,32 @@ def thrust(g: mpf, pe: mpf, pa: mpf, ar: mpf) -> mpf:
 H1, H2, EPS = mpf("1e-12"), mpf("1e-20"), mpf("1e-40")
 
 
-def slope(f: Callable[[mpf], mpf], x0: mpf, h: mpf, side: int, v0: mpf | None = None) -> mpf:
+def slope(
+    f: Callable[[Any], Any], x0: Any, h: Any, side: int, v0: Any | None = None
+) -> Any:
     """Estimate a one-sided slope."""
     v0 = f(x0) if v0 is None else v0
     return (f(x0 + side * h) - v0) / h * side
 
 
-def fmt(x: mpf) -> str:
+def fmt(x: Any) -> str:
     """Format the value with eight significant digits."""
-    return mpmath.nstr(x, 8)
+    return str(mpmath.nstr(x, 8))
 
 
 class SeamPoint(NamedTuple):
     """Endpoint values and context for a one-sided seam calculation."""
 
-    x0: mpf
-    value_at_x0: mpf
-    typical_value: mpf
+    x0: Any
+    value_at_x0: Any
+    typical_value: Any
     left: str
     note: str
 
 
-def seam_row(name: str, where: str, f: Callable[[mpf], mpf], point: SeamPoint) -> tuple[str, ...]:
+def seam_row(
+    name: str, where: str, f: Callable[[Any], Any], point: SeamPoint
+) -> tuple[str, ...]:
     """Calculate a seam at the lower input limit."""
     x0, value_at_x0, typical_value, left, note = point
     step = abs(f(x0 + EPS) - value_at_x0)
@@ -244,28 +252,28 @@ def seams() -> list[tuple[str, ...]]:
     far = troe(k0, kinf, m, t, t2=mpf(10) ** 6)
     near = troe(k0, kinf, m, t, t2=mpf(5000))
     sd = SD_FRACTION * base
-    rows.append(
+    rows.extend(
         (
-            "falloff_rate_troe",
-            "t2 absent against t2 = 1e6 K",
-            fmt(abs(far - base)),
-            "same formula",
-            "same formula",
-            fmt(sd),
-            "corner" if abs(far - base) <= RULE * sd else "jump",
-            "t2 -> infinity removes the term",
-        )
-    )
-    rows.append(
-        (
-            "falloff_rate_troe",
-            "t2 absent against t2 = 5000 K",
-            fmt(abs(near - base)),
-            "same formula",
-            "same formula",
-            fmt(sd),
-            "corner" if abs(near - base) <= RULE * sd else "jump",
-            "a caller choice, not a point on a real axis",
+            (
+                "falloff_rate_troe",
+                "t2 absent against t2 = 1e6 K",
+                fmt(abs(far - base)),
+                "same formula",
+                "same formula",
+                fmt(sd),
+                "corner" if abs(far - base) <= RULE * sd else "jump",
+                "t2 -> infinity removes the term",
+            ),
+            (
+                "falloff_rate_troe",
+                "t2 absent against t2 = 5000 K",
+                fmt(abs(near - base)),
+                "same formula",
+                "same formula",
+                fmt(sd),
+                "corner" if abs(near - base) <= RULE * sd else "jump",
+                "a caller choice, not a point on a real axis",
+            ),
         )
     )
     # Rocket relations.
@@ -407,7 +415,7 @@ def seams() -> list[tuple[str, ...]]:
         )
 
     # reverse_rate_constant at kf = 0
-    def reverse_rate(x: mpf) -> mpf:
+    def reverse_rate(x: Any) -> Any:
         return x * exp(mpf(-2))
 
     rows.append(
