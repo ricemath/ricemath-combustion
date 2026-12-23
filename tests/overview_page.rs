@@ -69,8 +69,12 @@ fn users_and_topics_are_listed() {
     let topics = bullets_after(&overview, "**Main topics**");
     assert!(topics.len() >= 6);
     for topic in [
-        "Flame temperature", "Equilibrium", "Rocket flow", "Heat properties",
-        "Reaction speed", "Shock waves",
+        "Flame temperature",
+        "Equilibrium",
+        "Rocket flow",
+        "Heat properties",
+        "Reaction speed",
+        "Shock waves",
     ] {
         assert!(topics.iter().any(|line| line.contains(topic)), "{topic}");
     }
@@ -145,9 +149,15 @@ fn terms_have_first_use_help_and_glossary_links() {
         let name = if let Some(link) = inner.strip_prefix('[') {
             link.split(']').next().expect("link label")
         } else {
-            inner.split("\">").nth(1).expect("hover label")
-                .split("</abbr>").next().expect("hover end")
-        }.to_lowercase();
+            inner
+                .split("\">")
+                .nth(1)
+                .expect("hover label")
+                .split("</abbr>")
+                .next()
+                .expect("hover end")
+        }
+        .to_lowercase();
         if name.is_empty() {
             continue;
         }
