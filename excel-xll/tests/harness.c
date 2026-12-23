@@ -52,6 +52,7 @@ static double constant_thermo(void *ctx, int32_t kind, double t) { (void)ctx; (v
 static FARPROC symbol(HMODULE dll, const char *name) { FARPROC p = GetProcAddress(dll, name); check(p != NULL); return p; }
 #include "replay.h"
 #include "falloff.h"
+#include "added.h"
 int docs_check(HMODULE dll, const unsigned *registrations, size_t count);
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; } WCHAR path[1024]; if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } HMODULE dll = LoadLibraryW(path); if (dll == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
@@ -59,6 +60,7 @@ int main(int argc, char **argv) {
     check(docs_check(dll, registrations, sizeof registrations / sizeof registrations[0]));
     check(replay(dll, argv[2]) == 0);
     falloff(dll);
+    added(dll);
     check(registered_rows == 53); for (size_t i = 0; i < 53; ++i) { check(registrations[i] == 1); }
     XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
     size_t len = 0; check(rm_combustion_equilibrium_work_len(1, 1, &len, NULL) == 0); same(length(1, 1), (double)len); invalid(length(-1, 1)); invalid(length(1.5, 1));
