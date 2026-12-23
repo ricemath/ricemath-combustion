@@ -39,7 +39,7 @@
        01 ROWS-N                    BINARY-LONG VALUE 0.
        01 BAD                       BINARY-LONG VALUE 0.
        01 PTR                       BINARY-LONG.
-       01 WORD                      PIC X(64).
+       01 WORD                      PIC X(200).
        01 TOK                       PIC X(64).
        01 EPOS                      BINARY-LONG.
        01 K                         BINARY-LONG.
@@ -125,8 +125,9 @@
 
       *> Keep 20 characters of the mantissa and the whole exponent, for NUMVAL-F.
        SHORTEN.
+           INSPECT WORD CONVERTING "e" TO "E"
            MOVE 0 TO EPOS
-           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 64
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 200
                IF WORD(K:1) = "e" OR WORD(K:1) = "E"
                    MOVE K TO EPOS
                    EXIT PERFORM
