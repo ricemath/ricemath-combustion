@@ -2,6 +2,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_combustion::{Equilibrium, Error, Float, Options, System, Thermo};
+mod uncertain;
+pub use uncertain::*;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
