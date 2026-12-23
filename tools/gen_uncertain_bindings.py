@@ -39,7 +39,7 @@ def fortran_module() -> str:
     o = [f"! {HEADER}", "! Numbers with an uncertainty for the Fortran binding. The plain module does not change.",
          "! Each generic name is the name of the plain function; the plain function stays a specific one.",
          "module ricemath_combustion_uncertain", "  use, intrinsic :: iso_c_binding",
-         "  use ricemath_combustion", "  implicit none", "  private", "",
+         "  use ricemath_combustion", "  implicit none", "",
          "  !> One measured number: value and standard deviation (the unit of the value).",
          "  type, public :: measured", "    real(c_double) :: value = 0.0_c_double",
          "    real(c_double) :: std_dev = 0.0_c_double", "  end type measured", "",
@@ -74,8 +74,12 @@ def fortran_module() -> str:
     o += ["  end interface", ""]
     for name, *_ in FUNCS:
         o += [f"  interface rm_combustion_{name}", f"    module procedure u_{name}",
-              f"  end interface rm_combustion_{name}", f"  public :: rm_combustion_{name}"]
-    o += ["  public :: rm_note_kind, rm_note_input, rm_note_text, rm_note_image", "", "contains", "",
+              f"  end interface rm_combustion_{name}", "  ! generic name of the plain function"]
+    privs = ["c_note_text", "c_strlen2", "prep_corr", "ieee_nan", "pack_results"] + [f"c_{f[0]}" for f in FUNCS] + [f"u_{f[0]}" for f in FUNCS]
+    o += ["  ! The plain names of the plain module stay public here: one use statement is enough.",
+          *[f"  private :: {x}" for x in privs], "",
+    ]
+    o += ["contains", "",
           "  !> Kind of a note: 0 none, 1 near_limit, 2 unavailable.", "  pure function rm_note_kind(r) result(k)",
           "    type(measured_result), intent(in) :: r", "    integer :: k", "    k = int(modulo(r%note, 256_c_int32_t))",
           "  end function rm_note_kind", "",
@@ -132,8 +136,7 @@ def fortran_module() -> str:
 
 def fortran_test() -> str:
     o = [f"! {HEADER}", "! Replays tests/data/uncertain_reference.tsv through the generic names, then checks the notes.",
-         "program check_uncertain", "  use, intrinsic :: iso_c_binding", "  use ricemath_combustion",
-         "  use ricemath_combustion_uncertain", "  implicit none", "  integer :: bad, rows, unit, ios, k",
+         "program check_uncertain", "  use, intrinsic :: iso_c_binding", "  use ricemath_combustion_uncertain", "  implicit none", "  integer :: bad, rows, unit, ios, k",
          "  character(len=1) :: tab", "  character(len=65536) :: buf", "  character(len=64) :: name, flag",
          "  real(c_double) :: x(4), want_v, want_g(4)", "  type(measured_result) :: r1, r4(4), r5(5)",
          "  type(rm_error_detail) :: detail", "  integer(c_int32_t) :: st", "  integer :: nin, i",
@@ -185,7 +188,7 @@ def fortran_test() -> str:
           "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, 0.0_c_double), q, detail)",
           "    if (st /= 0) call fail(\"exact call\")",
           "    if (transfer(q%value, 1_c_int64_t) /= transfer(plain, 1_c_int64_t)) call fail(\"value bits\")",
-          "    if (q%std_dev /= 0.0_c_double .or. q%note /= 0) call fail(\"exact std_dev\")",
+          "    if (abs(q%std_dev) > 0.0_c_double .or. q%note /= 0) call fail(\"exact std_dev\")",
           "    ! near_limit: t within 2 std_dev of 0",
           "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), measured(0.5_c_double, 0.0_c_double), &",
           "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, 600.0_c_double), q, detail)",

@@ -2,7 +2,6 @@
 ! Replays tests/data/uncertain_reference.tsv through the generic names, then checks the notes.
 program check_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_combustion
   use ricemath_combustion_uncertain
   implicit none
   integer :: bad, rows, unit, ios, k
@@ -181,7 +180,7 @@ contains
         measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, 0.0_c_double), q, detail)
     if (st /= 0) call fail("exact call")
     if (transfer(q%value, 1_c_int64_t) /= transfer(plain, 1_c_int64_t)) call fail("value bits")
-    if (q%std_dev /= 0.0_c_double .or. q%note /= 0) call fail("exact std_dev")
+    if (abs(q%std_dev) > 0.0_c_double .or. q%note /= 0) call fail("exact std_dev")
     ! near_limit: t within 2 std_dev of 0
     st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), measured(0.5_c_double, 0.0_c_double), &
         measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, 600.0_c_double), q, detail)

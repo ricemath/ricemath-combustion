@@ -5,7 +5,6 @@ module ricemath_combustion_uncertain
   use, intrinsic :: iso_c_binding
   use ricemath_combustion
   implicit none
-  private
 
   !> One measured number: value and standard deviation (the unit of the value).
   type, public :: measured
@@ -189,56 +188,87 @@ module ricemath_combustion_uncertain
   interface rm_combustion_arrhenius_rate
     module procedure u_arrhenius_rate
   end interface rm_combustion_arrhenius_rate
-  public :: rm_combustion_arrhenius_rate
+  ! generic name of the plain function
   interface rm_combustion_reverse_rate_constant
     module procedure u_reverse_rate_constant
   end interface rm_combustion_reverse_rate_constant
-  public :: rm_combustion_reverse_rate_constant
+  ! generic name of the plain function
   interface rm_combustion_falloff_rate_lindemann
     module procedure u_falloff_rate_lindemann
   end interface rm_combustion_falloff_rate_lindemann
-  public :: rm_combustion_falloff_rate_lindemann
+  ! generic name of the plain function
   interface rm_combustion_characteristic_velocity
     module procedure u_characteristic_velocity
   end interface rm_combustion_characteristic_velocity
-  public :: rm_combustion_characteristic_velocity
+  ! generic name of the plain function
   interface rm_combustion_thrust_coefficient
     module procedure u_thrust_coefficient
   end interface rm_combustion_thrust_coefficient
-  public :: rm_combustion_thrust_coefficient
+  ! generic name of the plain function
   interface rm_combustion_exhaust_velocity
     module procedure u_exhaust_velocity
   end interface rm_combustion_exhaust_velocity
-  public :: rm_combustion_exhaust_velocity
+  ! generic name of the plain function
   interface rm_combustion_area_ratio_from_mach
     module procedure u_area_ratio_from_mach
   end interface rm_combustion_area_ratio_from_mach
-  public :: rm_combustion_area_ratio_from_mach
+  ! generic name of the plain function
   interface rm_combustion_pressure_ratio_from_mach
     module procedure u_pressure_ratio_from_mach
   end interface rm_combustion_pressure_ratio_from_mach
-  public :: rm_combustion_pressure_ratio_from_mach
+  ! generic name of the plain function
   interface rm_combustion_mach_from_area_ratio
     module procedure u_mach_from_area_ratio
   end interface rm_combustion_mach_from_area_ratio
-  public :: rm_combustion_mach_from_area_ratio
+  ! generic name of the plain function
   interface rm_combustion_mach_from_shock_pressure_ratio
     module procedure u_mach_from_shock_pressure_ratio
   end interface rm_combustion_mach_from_shock_pressure_ratio
-  public :: rm_combustion_mach_from_shock_pressure_ratio
+  ! generic name of the plain function
   interface rm_combustion_cj_detonation
     module procedure u_cj_detonation
   end interface rm_combustion_cj_detonation
-  public :: rm_combustion_cj_detonation
+  ! generic name of the plain function
   interface rm_combustion_reflected_shock
     module procedure u_reflected_shock
   end interface rm_combustion_reflected_shock
-  public :: rm_combustion_reflected_shock
+  ! generic name of the plain function
   interface rm_combustion_normal_shock
     module procedure u_normal_shock
   end interface rm_combustion_normal_shock
-  public :: rm_combustion_normal_shock
-  public :: rm_note_kind, rm_note_input, rm_note_text, rm_note_image
+  ! generic name of the plain function
+  ! The plain names of the plain module stay public here: one use statement is enough.
+  private :: c_note_text
+  private :: c_strlen2
+  private :: prep_corr
+  private :: ieee_nan
+  private :: pack_results
+  private :: c_arrhenius_rate
+  private :: c_reverse_rate_constant
+  private :: c_falloff_rate_lindemann
+  private :: c_characteristic_velocity
+  private :: c_thrust_coefficient
+  private :: c_exhaust_velocity
+  private :: c_area_ratio_from_mach
+  private :: c_pressure_ratio_from_mach
+  private :: c_mach_from_area_ratio
+  private :: c_mach_from_shock_pressure_ratio
+  private :: c_cj_detonation
+  private :: c_reflected_shock
+  private :: c_normal_shock
+  private :: u_arrhenius_rate
+  private :: u_reverse_rate_constant
+  private :: u_falloff_rate_lindemann
+  private :: u_characteristic_velocity
+  private :: u_thrust_coefficient
+  private :: u_exhaust_velocity
+  private :: u_area_ratio_from_mach
+  private :: u_pressure_ratio_from_mach
+  private :: u_mach_from_area_ratio
+  private :: u_mach_from_shock_pressure_ratio
+  private :: u_cj_detonation
+  private :: u_reflected_shock
+  private :: u_normal_shock
 
 contains
 
