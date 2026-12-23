@@ -12,14 +12,15 @@ Run: python3 -I tools/oracle/uncertain_reference.py
 import pathlib
 import sys
 from collections.abc import Callable, Iterator
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 
-Num = mp.mpf
-Outs = list[mp.mpf]
+Num = Any  # an mpmath number; its stubs make `mp.mpf` a variable, not a type
+Outs = list[Any]
 
 
 def arrhenius(a: Num, b: Num, ea: Num, t: Num) -> Outs:
@@ -187,7 +188,7 @@ def main() -> int:
                         xs: list[Num] = xs,
                         f: Callable[..., Outs] = f,
                     ) -> Num:
-                        y = list(xs)
+                        y = xs.copy()
                         y[i] = t
                         return f(*y)[k]
 
