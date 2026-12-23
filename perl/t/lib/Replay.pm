@@ -44,8 +44,16 @@ my %final = (
     flame_temperature_uv => 'products'
 );
 
-sub function_names { return keys %table; }
-sub bits_of        { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
+# The wasm replay file has no lines for the functions that perl/t/05-rest.t covers.
+my %rest_only = map { $_ => 1 }
+    qw(equilibrium_condensed_tp equilibrium_derivatives equilibrium_ions_tp
+    equilibrium_newton_tp equilibrium_newton_hp equilibrium_newton_sp
+    equilibrium_sound_speed reflected_shock rocket_finite_area rocket_finite_area_with_options);
+
+sub function_names {
+    return grep { !$rest_only{$_} } keys %table;
+}
+sub bits_of { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
 
 sub slots_of {
     my ($text) = @_;

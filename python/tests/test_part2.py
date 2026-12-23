@@ -16,7 +16,24 @@ from pyrmathcombustion import _native as native
 from pyrmathcombustion._errors import ERRORS
 
 oracle = part1.oracle
-NAMES = tuple(native.PROTOTYPES)[34:-3]
+# The ten functions of the last layout rows have their own replay in test_rest.py.
+REST = {
+    name + suffix
+    for name in (
+        "equilibrium_condensed_tp",
+        "equilibrium_derivatives",
+        "equilibrium_ions_tp",
+        "equilibrium_newton_tp",
+        "equilibrium_newton_hp",
+        "equilibrium_newton_sp",
+        "equilibrium_sound_speed",
+        "reflected_shock",
+        "rocket_finite_area",
+        "rocket_finite_area_with_options",
+    )
+    for suffix in ("", "_f32")
+}
+NAMES = tuple(name for name in tuple(native.PROTOTYPES)[34:-3] if name not in REST)
 # Falloff is absent from the results file. test_falloff.py replays tests/data/falloff.tsv.
 FALLOFF = {
     name + suffix

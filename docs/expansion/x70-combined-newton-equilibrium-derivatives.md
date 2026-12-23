@@ -37,3 +37,5 @@ with reflected_shock compared with its reference table. COBOL offers reflected_s
 other nine take RmCombustionSystem by value with callbacks, which GnuCOBOL cannot pass (see
 cobol/README.md). Fortran equilibrium functions are checked for bad input only, not yet
 against their reference tables.
+
+Update 2026-12-23: Perl offers all ten functions in both precisions (binary64 and binary32); `docs/perl.md` and the POD describe each one, and `perl/t/05-rest.t` compares them with the reference tables.

@@ -185,6 +185,26 @@ Keep callbacks, records and their backing buffers alive until the call returns; 
 | `mach_from_shock_pressure_ratio_f32` | `rm_combustion_mach_from_shock_pressure_ratio_f32` | `float` |
 | `rocket_shifting` | `rm_combustion_rocket_shifting` | `Rocket`; updates `n`, `work` |
 | `rocket_shifting_f32` | `rm_combustion_rocket_shifting_f32` | `Rocket`; updates `n`, `work` |
+| `equilibrium_newton_tp` | `rm_combustion_equilibrium_newton_tp` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_newton_tp_f32` | `rm_combustion_equilibrium_newton_tp_f32` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_newton_hp` | `rm_combustion_equilibrium_newton_hp` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_newton_hp_f32` | `rm_combustion_equilibrium_newton_hp_f32` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_newton_sp` | `rm_combustion_equilibrium_newton_sp` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_newton_sp_f32` | `rm_combustion_equilibrium_newton_sp_f32` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_derivatives` | `rm_combustion_equilibrium_derivatives` | `EquilibriumDerivatives`; updates `n`, `work` |
+| `equilibrium_derivatives_f32` | `rm_combustion_equilibrium_derivatives_f32` | `EquilibriumDerivatives`; updates `n`, `work` |
+| `equilibrium_sound_speed` | `rm_combustion_equilibrium_sound_speed` | `float`; updates `n`, `work` |
+| `equilibrium_sound_speed_f32` | `rm_combustion_equilibrium_sound_speed_f32` | `float`; updates `n`, `work` |
+| `equilibrium_condensed_tp` | `rm_combustion_equilibrium_condensed_tp` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_condensed_tp_f32` | `rm_combustion_equilibrium_condensed_tp_f32` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_ions_tp` | `rm_combustion_equilibrium_ions_tp` | `Equilibrium`; updates `n`, `work` |
+| `equilibrium_ions_tp_f32` | `rm_combustion_equilibrium_ions_tp_f32` | `Equilibrium`; updates `n`, `work` |
+| `reflected_shock` | `rm_combustion_reflected_shock` | `Detonation` |
+| `reflected_shock_f32` | `rm_combustion_reflected_shock_f32` | `Detonation` |
+| `rocket_finite_area` | `rm_combustion_rocket_finite_area` | `FiniteAreaRocket`; updates `n_injector`, `n_combustor`, `n_exit`, `work` |
+| `rocket_finite_area_f32` | `rm_combustion_rocket_finite_area_f32` | `FiniteAreaRocket`; updates `n_injector`, `n_combustor`, `n_exit`, `work` |
+| `rocket_finite_area_with_options` | `rm_combustion_rocket_finite_area_with_options` | `FiniteAreaRocket`; updates `n_injector`, `n_combustor`, `n_exit`, `work` |
+| `rocket_finite_area_with_options_f32` | `rm_combustion_rocket_finite_area_with_options_f32` | `FiniteAreaRocket`; updates `n_injector`, `n_combustor`, `n_exit`, `work` |
 
 Result dataclasses are immutable and shared by both precisions:
 
