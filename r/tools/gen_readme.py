@@ -195,7 +195,7 @@ def generate() -> dict[Path, str]:
                 description = re.search(r"\*\*In plain words:\*\* [^\n]+", match.group(2))
                 if description:
                     section = re.sub(r"\*\*In plain words:\*\* [^\n]+",
-                        lambda _: description.group(0), section, count=1)
+                        lambda _, text=description.group(0): text, section, count=1)
             parts.append(section)
     for name, section in native.items():
         if check_pages.norm(name) not in seen:
