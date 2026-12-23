@@ -34,3 +34,24 @@
           05 RM-EQ-N-TOTAL             COMP-2.
           05 RM-EQ-ITERATIONS          BINARY-LONG UNSIGNED.
           05 FILLER                    PIC X(4).
+      *> RmCombustionReflectedShock (32 bytes).
+       01 RM-REFLECTED-SHOCK.
+          05 RM-RSH-MACH               COMP-2.
+          05 RM-RSH-P-RATIO            COMP-2.
+          05 RM-RSH-RHO-RATIO          COMP-2.
+          05 RM-RSH-T-RATIO            COMP-2.
+      *> RmCombustionEquilibriumDerivatives (80 bytes).
+       01 RM-EQUILIBRIUM-DERIVATIVES.
+          05 RM-DER-EQUILIBRIUM        PIC X(24).
+          05 RM-DER-CP-R               COMP-2.
+          05 RM-DER-CV-R               COMP-2.
+          05 RM-DER-DLNV-DLNT          COMP-2.
+          05 RM-DER-DLNV-DLNP          COMP-2.
+          05 RM-DER-GAMMA              COMP-2.
+          05 RM-DER-GAMMA-S            COMP-2.
+      *> RmCombustionCombustorState (32 bytes).
+       01 RM-COMBUSTOR-STATE.
+          05 RM-CST-T                  COMP-2.
+          05 RM-CST-P-RATIO            COMP-2.
+          05 RM-CST-VELOCITY           COMP-2.
+          05 RM-CST-N-TOTAL            COMP-2.
