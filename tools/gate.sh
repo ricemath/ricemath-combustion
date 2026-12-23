@@ -732,6 +732,36 @@ CONSUMER_CSPROJ
   dotnet "$CS_CONSUMER/bin/Release/net10.0/Consumer.dll"
 )
 
+step "C#: nuget.yml publishes only on a v tag and calls no workflow of another repository"
+python3 -I - <<'NUGET_YML_CHECK'
+import re, sys
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+faults = []
+if not re.search(r"^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:", text, re.M):
+    faults.append("triggers must be a v* tag and a manual start")
+if not re.search(r"^  publish:\n    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs/tags/v'\)$", text, re.M):
+    faults.append("publish job must run only on a v* tag push")
+if not re.search(r"^    environment: nuget$", text, re.M):
+    faults.append("publish job must use the environment nuget")
+if text.count("dotnet nuget push") != 1:
+    faults.append("exactly one publish command is allowed")
+if "NuGet secret is not set" not in text:
+    faults.append("publish job must stop with a message when the secret is not set")
+if "version already exists on NuGet" not in text:
+    faults.append("publish job must skip a version already on NuGet")
+for number, line in enumerate(text.splitlines(), 1):
+    m = re.match(r"\s*(?:-\s*)?uses:\s+(\S+)", line)
+    if m:
+        ref = m.group(1)
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}", ref):
+            faults.append(f"line {number}: action needs a full commit id")
+        if ".github/workflows/" in ref or ref.startswith("ricemath/"):
+            faults.append(f"line {number}: no uses line may name a workflow of another repository")
+for fault in faults:
+    print("gate: ERROR: .github/workflows/nuget.yml: " + fault, file=sys.stderr)
+sys.exit(1 if faults else 0)
+NUGET_YML_CHECK
+
 step "Ada: gate branch regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
