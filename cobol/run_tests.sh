@@ -16,3 +16,12 @@ cobc -x -free -fstatic-call -I "$root/cobol/copybooks" \
   "$root/cobol/shim/rm_cobol_shim.c" -I "$root/capi/include" \
   "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
 (cd "$root" && "$root/target/cobol/check_functions")
+cobc -x -free -fstatic-call -I "$root/cobol/copybooks" -I "$root/capi/include" \
+  -o "$root/target/cobol/check_uncertain" "$root/cobol/test/check_uncertain.cob" \
+  "$root/cobol/shim/rm_cobol_note.c" \
+  "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
+(cd "$root" && "$root/target/cobol/check_uncertain")
+cobc -x -free -fstatic-call -I "$root/cobol/copybooks" -I "$root/capi/include" \
+  -o "$root/target/cobol/uncertain_example" "$root/cobol/examples/uncertain_example.cob" \
+  "$root/cobol/shim/rm_cobol_note.c" "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
+(cd "$root" && "$root/target/cobol/uncertain_example")
