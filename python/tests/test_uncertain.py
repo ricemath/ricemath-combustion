@@ -11,9 +11,12 @@ import dataclasses
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
-import pyrmathcombustion as api
+import pyrmathcombustion
 import pytest
+
+api: Any = pyrmathcombustion  # the stub types the measured overloads loosely
 
 TABLE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 FLAGS = {"subsonic": False, "supersonic": True}
@@ -28,10 +31,10 @@ class Measured:
         self.std_dev = std_dev
         self.parts = {id(self): std_dev} if parts is None else parts
 
-    def _lift(self, other: object) -> "Measured":
+    def _lift(self, other: "Measured | float") -> "Measured":
         return other if isinstance(other, Measured) else Measured(float(other), 0.0, {})
 
-    def __add__(self, other: object) -> "Measured":
+    def __add__(self, other: "Measured | float") -> "Measured":
         o = self._lift(other)
         keys = {*self.parts, *o.parts}
         parts = {k: self.parts.get(k, 0.0) + o.parts.get(k, 0.0) for k in keys}
@@ -42,7 +45,7 @@ class Measured:
     def __neg__(self) -> "Measured":
         return Measured(-self.nominal, 0.0, {k: -v for k, v in self.parts.items()})
 
-    def __sub__(self, other: object) -> "Measured":
+    def __sub__(self, other: "Measured | float") -> "Measured":
         return self + -self._lift(other)
 
     def __mul__(self, factor: float) -> "Measured":
@@ -66,7 +69,7 @@ def rows() -> list[tuple]:
     return out
 
 
-def call(name: str, flag: str, args: list) -> object:
+def call(name: str, flag: str, args: list) -> Any:
     function = getattr(api, name)
     return function(*args, FLAGS[flag]) if flag in FLAGS else function(*args)
 

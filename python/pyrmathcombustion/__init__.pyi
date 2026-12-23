@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 # fmt: off
 from collections.abc import MutableSequence, Sequence
-from typing import TypeAlias
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 class Measured(Protocol):
     @property
@@ -10,6 +9,7 @@ class Measured(Protocol):
     @property
     def std_dev(self) -> float: ...
 
+class CombustionError(Exception): ...
 class NearLimitWarning(UserWarning): ...
 class BadStdDev(ValueError): ...
 class BadCorrelation(ValueError): ...

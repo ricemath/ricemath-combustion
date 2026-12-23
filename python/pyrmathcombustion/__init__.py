@@ -9,9 +9,9 @@ compiled module does not wrap yet comes from the ctypes layer; the public names 
 from types import ModuleType
 
 from . import _errors as errors
+from . import _uncertain
 from ._functions import FUNCTIONS, RESULTS
 from ._functions import ThermoKind as ThermoKind
-from . import _uncertain
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
