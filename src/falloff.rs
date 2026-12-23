@@ -165,3 +165,5 @@ pub fn falloff_rate_sri<T: Float>(k0: T, kinf: T, m: T, t: T, p: [T; 5]) -> Resu
     let ln_f = d.ln() + x * base.ln() + e * t.ln();
     finite_result(kl * ln_f.exp())
 }
+
+pub use crate::uncertain::falloff::{falloff_rate_lindemann_propagate, falloff_rate_lindemann_u};
