@@ -490,7 +490,7 @@ public final class Combustion {
     private static final ValueLayout.OfLong L = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;
-    private static final ValueLayout.AddressLayout A = ValueLayout.ADDRESS;
+    private static final java.lang.foreign.AddressLayout A = ValueLayout.ADDRESS;
 
     private static long workLenOf(String symbol, long elements, long species) {
         try (Arena arena = Arena.ofConfined()) {
@@ -610,12 +610,12 @@ public final class Combustion {
             MemorySegment out = arena.allocate(EQUILIBRIUM);
             java.util.List<Object> args = new java.util.ArrayList<>();
             args.add(systemSeg);
-            for (Object o : lead) {
-                args.add(o);
-            }
             if (extra != null) {
                 args.add(seg(arena, extra));
                 args.add((long) extra.length);
+            }
+            for (Object o : lead) {
+                args.add(o);
             }
             args.add(optionsSeg);
             args.add(nSeg);
@@ -642,12 +642,12 @@ public final class Combustion {
             MemorySegment out = arena.allocate(EQUILIBRIUM_F32);
             java.util.List<Object> args = new java.util.ArrayList<>();
             args.add(systemSeg);
-            for (Object o : lead) {
-                args.add(o);
-            }
             if (extra != null) {
                 args.add(seg(arena, extra));
                 args.add((long) extra.length);
+            }
+            for (Object o : lead) {
+                args.add(o);
             }
             args.add(optionsSeg);
             args.add(nSeg);
