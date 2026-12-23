@@ -1,6 +1,7 @@
 package combustion
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -11,6 +12,7 @@ import (
 
 // Given the independent reference rows, when each native solver runs, then every value meets its stored bound.
 func TestEquilibriumNativeReferences(t *testing.T) {
+	seen := map[string]bool{}
 	for _, file := range []string{"equilibrium_newton", "equilibrium_derivatives"} {
 		rows := replayMust(fixture.Read(repoPath(t, "tests/data/"+file+".tsv"))).Rows
 		failPart2(t, len(rows) == 0, "no reference rows")
@@ -48,6 +50,11 @@ func TestEquilibriumNativeReferences(t *testing.T) {
 			if file == "equilibrium_newton" {
 				got = nativeValue(row[4], names, n, eq)
 			}
+			key := row[0] + row[4]
+			if (row[4] == "n_total" || row[4] == "cp_r" || row[4] == "sound_speed") && !seen[key] {
+				nativeDocValue(t, replayNum(row[6]))
+				seen[key] = true
+			}
 			failPart2(t, err != nil || math.IsNaN(got) || abs(got-replayNum(row[6])) > replayNum(row[9])*replayNum(row[10]), row, got, err)
 		}
 	}
@@ -77,5 +84,12 @@ func nativeValue(index string, names []string, n []float64, eq Equilibrium[float
 		return eq.NTotal
 	default:
 		return n[slices.Index(names, strings.TrimPrefix(index, "n:"))]
+	}
+}
+
+func nativeDocValue(t *testing.T, v float64) {
+	t.Helper()
+	for _, path := range []string{"go/README.md", "docs/go.md"} {
+		failPart2(t, !strings.Contains(string(repoFile(t, path)), fmt.Sprintf("%.10g", v)), path, v)
 	}
 }

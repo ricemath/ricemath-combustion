@@ -23,7 +23,7 @@ func TestEquilibriumPhaseReferences(t *testing.T) {
 func phaseReferences[T Float](t *testing.T) {
 	for _, kind := range []string{"condensed", "ions"} {
 		rows := replayMust(fixture.Read(repoPath(t, "tests/data/equilibrium_"+kind+".tsv"))).Rows
-		for _, row := range rows {
+		for ri, row := range rows {
 			p, g, b1, b2 := T(replayNum(row[1])), T(replayNum(row[2])), T(replayNum(row[3])), T(replayNum(row[4]))
 			sp := []Thermo[T]{phaseConstant[T]{0}, phaseConstant[T]{0}, phaseConstant[T]{g}}
 			formula, b := []T{1, 0, 1, 0, 1, 0}, []T{b1, b2}
@@ -59,6 +59,9 @@ func phaseReferences[T Float](t *testing.T) {
 				total := n[0] + n[1]
 				if kind == "ions" {
 					total += n[2]
+				}
+				if ri == 0 && !is32[T]() {
+					nativeDocValue(t, float64(total))
 				}
 				failPart2(t, abs(eq.NTotal-total) > T(bound*scale), eq, n)
 			}

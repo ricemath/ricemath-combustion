@@ -23,7 +23,7 @@ func EquilibriumDerivatives[T Float](s System[T], t, pRatio T, o Options[T], n, 
 	if err != nil {
 		return zero, err
 	}
-	m := s.Elements() + 1
+	e, m := s.Elements(), s.Elements()+1
 	a, b, rt, rp := w[:m*m], w[m*m:2*m*m], w[2*m*m:2*m*m+m], w[2*m*m+m:2*m*m+2*m]
 	total := orderedSum(len(n), func(j int) T { return n[j] })
 	var frozen T
