@@ -69,6 +69,17 @@ FIELDS = {
             )
         ],
     ],
+    "EquilibriumDerivatives": [
+        "equilibrium.t",
+        "equilibrium.n_total",
+        "equilibrium.iterations",
+        "cp_r",
+        "cv_r",
+        "dlnv_dlnt",
+        "dlnv_dlnp",
+        "gamma",
+        "gamma_s",
+    ],
     "Shock": ["mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"],
 }
 
