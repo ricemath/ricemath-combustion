@@ -16,6 +16,7 @@ t/04-falloff.t
 t/02-part2.t
 t/03-part3.t
 t/05-rest.t
+t/05-uncertain.t
 t/10-replay.t
 t/lib/Replay.pm
 examples/example.pl
