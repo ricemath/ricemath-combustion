@@ -28,12 +28,36 @@ fn paragraph<'a>(body: &'a str, label: &str) -> &'a str {
 #[test]
 fn function_group_map() {
     let text = page();
-    let start = text.find("\n## How the parts fit together\n").expect("group map");
+    let start = text
+        .find("\n## How the parts fit together\n")
+        .expect("group map");
     let before = &text[..start];
-    assert_eq!(before.rsplit_once("\n## ").expect("glossary").1.lines().next(), Some("Words to know"));
-    let map = text[start..].split("\n## Species data").next().expect("map body");
-    for name in ["element_totals", "mixture_h_r", "equilibrium_hp", "rocket_frozen", "rocket_shifting", "rate_of_progress", "normal_shock"] {
-        assert!(map.contains(&format!("](#{name})")), "missing map call: {name}");
+    assert_eq!(
+        before
+            .rsplit_once("\n## ")
+            .expect("glossary")
+            .1
+            .lines()
+            .next(),
+        Some("Words to know")
+    );
+    let map = text[start..]
+        .split("\n## Species data")
+        .next()
+        .expect("map body");
+    for name in [
+        "element_totals",
+        "mixture_h_r",
+        "equilibrium_hp",
+        "rocket_frozen",
+        "rocket_shifting",
+        "rate_of_progress",
+        "normal_shock",
+    ] {
+        assert!(
+            map.contains(&format!("](#{name})")),
+            "missing map call: {name}"
+        );
     }
     assert!(map.lines().filter(|s| s.starts_with("- ")).count() >= 6);
 }
@@ -43,13 +67,22 @@ fn function_group_map() {
 fn preserve_function_facts_and_synchronized_wording() {
     let text = page();
     let body = text.split_once("### ").expect("functions").1;
-    let original = body.split("\n\n").map(str::trim).filter(|s| {
-        s.starts_with("**") && !s.starts_with("**[")
-            && !s.starts_with("**More detail:**") && !s.starts_with("**How it fits:**")
-    }).collect::<Vec<_>>().join("\n\n");
-    let fingerprint = original.bytes().fold(14_695_981_039_346_656_037_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(1_099_511_628_211)
-    });
+    let original = body
+        .split("\n\n")
+        .map(str::trim)
+        .filter(|s| {
+            s.starts_with("**")
+                && !s.starts_with("**[")
+                && !s.starts_with("**More detail:**")
+                && !s.starts_with("**How it fits:**")
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let fingerprint = original
+        .bytes()
+        .fold(14_695_981_039_346_656_037_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(1_099_511_628_211)
+        });
     assert_eq!(fingerprint, ORIGINAL_FACTS);
     assert_eq!(functions(&text).len(), 58);
 }
@@ -65,8 +98,14 @@ fn explain_every_function_result_and_method() {
         assert!(plain < detail && detail < fits, "{name}");
         assert_eq!(body.matches("**More detail:**").count(), 1, "{name}");
         let p = paragraph(body, "**More detail:**");
-        assert!((2..=6).contains(&(p.matches(". ").count() + 1)), "{name}: {p}");
-        assert!(p.contains("https://en.wikipedia.org/wiki/"), "{name}: method link");
+        assert!(
+            (2..=6).contains(&(p.matches(". ").count() + 1)),
+            "{name}: {p}"
+        );
+        assert!(
+            p.contains("https://en.wikipedia.org/wiki/"),
+            "{name}: method link"
+        );
     }
 }
 
@@ -81,8 +120,16 @@ fn related_function_navigation() {
         assert!(p.contains("](#"), "{name}");
         for target in p.split("](#").skip(1) {
             let anchor = target.split(')').next().expect("anchor");
-            assert!(all.iter().any(|(n, _)| n.replace(':', "").to_lowercase() == anchor), "{anchor}");
-            assert_ne!(name.replace(':', "").to_lowercase(), anchor, "self link only: {name}");
+            assert!(
+                all.iter()
+                    .any(|(n, _)| n.replace(':', "").to_lowercase() == anchor),
+                "{anchor}"
+            );
+            assert_ne!(
+                name.replace(':', "").to_lowercase(),
+                anchor,
+                "self link only: {name}"
+            );
         }
     }
 }
@@ -91,9 +138,33 @@ fn related_function_navigation() {
 #[test]
 fn page_wide_terminology_coverage() {
     let text = page();
-    let glossary = text.split_once("## Words to know\n").expect("glossary").1
-        .split("\n## ").next().expect("glossary body");
-    for term in ["Gibbs", "Newton", "Illinois", "Golden-section", "Mass action", "Concentration", "Derivative", "Condensed phase", "Ion", "Stagnation", "Logarithm", "Matrix", "Valence", "Isentropic", "Characteristic velocity", "Thrust coefficient", "Specific impulse", "Activation energy"] {
+    let glossary = text
+        .split_once("## Words to know\n")
+        .expect("glossary")
+        .1
+        .split("\n## ")
+        .next()
+        .expect("glossary body");
+    for term in [
+        "Gibbs",
+        "Newton",
+        "Illinois",
+        "Golden-section",
+        "Mass action",
+        "Concentration",
+        "Derivative",
+        "Condensed phase",
+        "Ion",
+        "Stagnation",
+        "Logarithm",
+        "Matrix",
+        "Valence",
+        "Isentropic",
+        "Characteristic velocity",
+        "Thrust coefficient",
+        "Specific impulse",
+        "Activation energy",
+    ] {
         assert!(glossary.contains(term), "{term}");
     }
     assert!(text.contains("reading aids"));
@@ -102,13 +173,18 @@ fn page_wide_terminology_coverage() {
 }
 
 fn drawings(text: &str) -> Vec<(&str, &str, String)> {
-    text.split("![").skip(1).map(|s| {
-        let (alt, rest) = s.split_once("](").expect("image alt");
-        let path = rest.split(')').next().expect("image path");
-        assert!(path.starts_with("../images/") && path.ends_with(".svg"));
-        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages").join(path);
-        (alt, path, fs::read_to_string(file).expect("read drawing"))
-    }).collect()
+    text.split("![")
+        .skip(1)
+        .map(|s| {
+            let (alt, rest) = s.split_once("](").expect("image alt");
+            let path = rest.split(')').next().expect("image path");
+            assert!(path.starts_with("../images/") && path.ends_with(".svg"));
+            let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("docs/pages")
+                .join(path);
+            (alt, path, fs::read_to_string(file).expect("read drawing"))
+        })
+        .collect()
 }
 
 // Given SVG files, when their markup is inspected, then they are small, local and accessible.
@@ -123,7 +199,17 @@ fn safe_accessible_svg_files() {
             assert!(svg.contains(required), "{required}");
         }
         let lower = svg.to_lowercase();
-        for forbidden in ["<script", "href=", "<image", "<foreignobject", "<!entity", "<!doctype", "@font", "url(", "<style"] {
+        for forbidden in [
+            "<script",
+            "href=",
+            "<image",
+            "<foreignobject",
+            "<!entity",
+            "<!doctype",
+            "@font",
+            "url(",
+            "<style",
+        ] {
             assert!(!lower.contains(forbidden), "{forbidden}");
         }
         for token in lower.split_whitespace().filter(|s| s.contains('=')) {
@@ -138,10 +224,18 @@ fn readable_and_supported_illustrations() {
     let text = page();
     for (alt, _, svg) in drawings(&text) {
         assert!(alt.split_whitespace().count() >= 8);
-        assert!(svg.contains("fill=\"#ffffff\""), "opaque white background on both themes");
+        assert!(
+            svg.contains("fill=\"#ffffff\""),
+            "opaque white background on both themes"
+        );
         assert!(svg.contains("#172b4d"), "dark text and lines on white");
         for size in svg.split("font-size=\"").skip(1) {
-            let px = size.split('"').next().expect("size").parse::<u32>().expect("pixel size");
+            let px = size
+                .split('"')
+                .next()
+                .expect("size")
+                .parse::<u32>()
+                .expect("pixel size");
             assert!(px >= 12);
         }
         assert!(svg.contains("font-size=\""));
