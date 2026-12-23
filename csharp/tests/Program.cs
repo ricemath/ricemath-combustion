@@ -60,6 +60,7 @@ Run("callback-exception", CallbackException);
 Run("threads", Threads);
 Run("missing-library", MissingLibrary);
 Run("single-precision", SinglePrecision);
+Run("readme-example", ReadmeExample);
 
 if (failures.Count > 0)
 {
@@ -204,6 +205,7 @@ void Replay()
 void Errors()
 {
     var e = Assert<CombustionException>(() => Combustion.AreaRatioFromMach(1.4, -1.0));
+    Console.WriteLine($"error example: [{e.Message}] kind={e.Kind} position={e.ArgumentPosition} field={e.Field} reason={e.Reason}");
     Check(e.Kind is CombustionErrorKind.InvalidInput or CombustionErrorKind.OutOfRange, "errors: kind " + e.Kind);
     Check(e.ArgumentPosition > 0, "errors: argument position " + e.ArgumentPosition);
     Check(e.Field.Length > 0 || e.Reason.Length > 0, "errors: field or reason text");
@@ -310,4 +312,14 @@ void SinglePrecision()
     Check(Math.Abs(s.PRatio - s32.PRatio) < 1e-5 * s.PRatio, "f32: normal shock");
     Check(Math.Abs(s.PRatio - 4.5) < 1e-12, "normal shock p2/p1 at Mach 2, gamma 1.4: " + s.PRatio);
     Check(Combustion.EquilibriumWorkLenF32(3, 5) == Combustion.EquilibriumWorkLen(3, 5), "f32: work length");
+}
+
+void ReadmeExample()
+{
+    Check(Math.Abs(Combustion.AreaRatioFromMach(1.4, 2.0) - 1.6875) < 1e-12, "readme: area ratio");
+    var shock = Combustion.NormalShock(1.4, 2.0);
+    Console.WriteLine($"shock: {shock}");
+    Check(Math.Abs(shock.Mach - 0.5773502691896257) < 1e-12 && Math.Abs(shock.TRatio - 1.6875) < 1e-12, "readme: shock");
+    Thermo gas = new(200.0, 6000.0, (kind, t) => kind == ThermoKind.CpR ? 3.5 : 0.0);
+    Check(Combustion.MixtureCpR([gas], [2.0], 1000.0) == 7.0, "readme: mixture");
 }
