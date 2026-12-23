@@ -174,6 +174,6 @@ def test_invalid_inputs_raise_errors() -> None:
         ),
     ]
     for call in bad:
-        with pytest.raises(api.errors.CombustionError):
+        with pytest.raises(api.CombustionError):
             call()
     del keep
