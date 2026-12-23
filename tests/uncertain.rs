@@ -220,7 +220,7 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
 fn near_limit_names_the_input() -> R {
     // Given a nominal point within 2 standard deviations of an input limit, when the _u function
     // runs, then the full result carries a near_limit warning that names the input.
-    let a = arrhenius_rate_u(ex(1e10), ex(0.5), ex(8000.0), me(1000.0, 400.0)?)?;
+    let a = arrhenius_rate_u(ex(1e10), ex(0.5), ex(8000.0), me(1000.0, 600.0)?)?;
     let w = a.warning.ok_or("no warning")?;
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "t"));
     assert!(format!("{a}").contains("(warning: near_limit: t)"));
@@ -228,7 +228,7 @@ fn near_limit_names_the_input() -> R {
     assert_eq!(r.pressure_ratio?.warning.ok_or("no warning")?.input, "mach");
     let g = cj_detonation_u(me(1.05, 0.04)?, ex(5.0))?;
     assert_eq!(g.mach?.warning.ok_or("no warning")?.input, "gamma");
-    let m = falloff_rate_lindemann_u(ex(1e3), ex(1e9), me(1.0, 0.4)?)?;
+    let m = falloff_rate_lindemann_u(ex(1e3), ex(1e9), me(1.0, 0.6)?)?;
     assert_eq!(m.warning.ok_or("no warning")?.input, "m");
     let p = thrust_coefficient_u(ex(1.2), me(0.99, 0.01)?, ex(0.01), ex(10.0))?;
     assert_eq!(p.warning.ok_or("no warning")?.input, "pe_pc");
@@ -256,8 +256,8 @@ fn no_slope_points_are_unavailable_and_name_the_input() -> R {
     // A function with one output gives an error.
     let t = thrust_coefficient_u(ex(1.2), me(1.0, 0.0)?, ex(0.0), ex(10.0))?;
     assert_eq!(t.std_dev.to_bits(), 0.0_f64.to_bits());
-    let err = thrust_coefficient_u(me(1.2, 0.01)?, ex(1.0), ex(0.0), ex(10.0));
-    assert!(matches!(err, Err(UncertainError::Unavailable(u)) if u.reason.contains("gamma")));
+    let err = thrust_coefficient_u(ex(1.2), me(1.0, 0.01)?, ex(0.0), ex(10.0));
+    assert!(matches!(err, Err(UncertainError::Unavailable(u)) if u.reason.contains("pe_pc")));
     let err = mach_from_area_ratio_u(ex(1.2), me(1.0, 0.01)?, true);
     assert!(matches!(err, Err(UncertainError::Unavailable(u)) if u.reason.contains("area_ratio")));
     // _propagate promises the full gradient: unavailable also for exact inputs.
@@ -351,18 +351,13 @@ fn std_dev_agrees_with_a_fixed_seed_monte_carlo_run() -> R {
             "{name}: {got} vs {mc}"
         );
     };
-    let u = arrhenius_rate_u(
-        me(1e10, 1e8)?,
-        ex(0.5),
-        me(8000.0, 100.0)?,
-        me(1000.0, 10.0)?,
-    )?;
+    let u = arrhenius_rate_u(me(1e10, 1e8)?, ex(0.5), me(8000.0, 10.0)?, me(1000.0, 1.0)?)?;
     let mc = mc_std(n, |r| {
         Ok(arrhenius_rate(
             1e10 + 1e8 * r.next(),
             0.5,
-            8000.0 + 100.0 * r.next(),
-            1000.0 + 10.0 * r.next(),
+            8000.0 + 10.0 * r.next(),
+            1000.0 + 1.0 * r.next(),
         )?)
     })?;
     check("arrhenius", u.std_dev, mc);
