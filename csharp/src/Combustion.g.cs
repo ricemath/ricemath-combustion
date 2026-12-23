@@ -1,4 +1,6 @@
 // Generated from capi/include/ricemath_combustion.h by a one-off script. Edit the header, not this file.
+using static RiceMath.Combustion.Errors;
+
 namespace RiceMath.Combustion;
 
 public static unsafe partial class Combustion
@@ -8,10 +10,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -20,10 +22,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -34,10 +36,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.MixtureCpR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureCpR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -49,10 +52,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.MixtureCpRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureCpRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -65,10 +69,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.MixtureHR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureHR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -80,10 +85,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.MixtureHRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureHRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -96,10 +102,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.MixtureSR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, pRatio, &_out, &_detail);
+            _status = Native.MixtureSR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, pRatio, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -111,10 +118,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.MixtureSRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, pRatio, &_out, &_detail);
+            _status = Native.MixtureSRF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, pRatio, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -127,10 +135,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.TemperatureFromEnthalpy(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, hR, &_out, &_detail);
+            _status = Native.TemperatureFromEnthalpy(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, hR, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -142,10 +151,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.TemperatureFromEnthalpyF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, hR, &_out, &_detail);
+            _status = Native.TemperatureFromEnthalpyF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, hR, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -158,10 +168,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.TemperatureFromEntropy(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, sR, pRatio, &_out, &_detail);
+            _status = Native.TemperatureFromEntropy(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, sR, pRatio, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -173,10 +184,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.TemperatureFromEntropyF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, sR, pRatio, &_out, &_detail);
+            _status = Native.TemperatureFromEntropyF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, sR, pRatio, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -189,6 +201,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -198,7 +211,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -213,6 +226,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -222,7 +236,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -238,6 +252,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -247,7 +262,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumHp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumHp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -262,6 +277,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -271,7 +287,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumHpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumHpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -287,6 +303,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -296,7 +313,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumSp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumSp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -311,6 +328,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -320,7 +338,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumSpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumSpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -335,10 +353,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumNewtonWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumNewtonWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -347,10 +365,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumNewtonWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumNewtonWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -360,10 +378,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumDerivativesWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumDerivativesWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -372,10 +390,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumDerivativesWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumDerivativesWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -385,10 +403,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumCondensedWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumCondensedWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -397,10 +415,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumCondensedWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumCondensedWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -410,10 +428,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumIonsWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumIonsWorkLen((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -422,10 +440,10 @@ public static unsafe partial class Combustion
     {
         ArgumentOutOfRangeException.ThrowIfNegative(elements);
         ArgumentOutOfRangeException.ThrowIfNegative(species);
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         nuint _out = default;
-        int _status = Native.EquilibriumIonsWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
+        _status = Native.EquilibriumIonsWorkLenF32((nuint)elements, (nuint)species, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return checked((long)_out);
     }
@@ -436,6 +454,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -445,7 +464,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -460,6 +479,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -469,7 +489,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -485,6 +505,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -494,7 +515,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonHp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonHp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -509,6 +530,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -518,7 +540,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonHpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonHpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), hR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -534,6 +556,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -543,7 +566,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonSp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonSp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -558,6 +581,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -567,7 +591,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumNewtonSpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumNewtonSpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), sR, pRatio, tStart, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -583,6 +607,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumDerivatives _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -592,7 +617,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumDerivatives(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumDerivatives(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -607,6 +632,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumDerivativesF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -616,7 +642,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumDerivativesF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumDerivativesF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -632,6 +658,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -643,7 +670,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (double* _p_work = work)
                         {
-                            int _status = Native.EquilibriumSoundSpeed(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.EquilibriumSoundSpeed(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -659,6 +686,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -670,7 +698,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (float* _p_work = work)
                         {
-                            int _status = Native.EquilibriumSoundSpeedF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.EquilibriumSoundSpeedF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), t, pRatio, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -688,6 +716,7 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(gasSpecies);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -697,7 +726,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (double* _p_work = work)
                     {
-                        int _status = Native.EquilibriumCondensedTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), (nuint)gasSpecies, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumCondensedTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), (nuint)gasSpecies, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -713,6 +742,7 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(gasSpecies);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -722,7 +752,7 @@ public static unsafe partial class Combustion
                 {
                     fixed (float* _p_work = work)
                     {
-                        int _status = Native.EquilibriumCondensedTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), (nuint)gasSpecies, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                        _status = Native.EquilibriumCondensedTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), (nuint)gasSpecies, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                     }
                 }
             }
@@ -739,6 +769,7 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(electron);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Equilibrium _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -750,7 +781,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (double* _p_work = work)
                         {
-                            int _status = Native.EquilibriumIonsTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_charges, &_pad), (nuint)charges.Length, (nuint)electron, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.EquilibriumIonsTp(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_charges, &_pad), (nuint)charges.Length, (nuint)electron, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -767,6 +798,7 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(electron);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         EquilibriumF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -778,7 +810,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (float* _p_work = work)
                         {
-                            int _status = Native.EquilibriumIonsTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_charges, &_pad), (nuint)charges.Length, (nuint)electron, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.EquilibriumIonsTpF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_charges, &_pad), (nuint)charges.Length, (nuint)electron, t, pRatio, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -795,11 +827,12 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(n);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         fixed (double* _p_a = a)
         {
             fixed (double* _p_b = b)
             {
-                int _status = Native.SolveDense((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
+                _status = Native.SolveDense((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -810,11 +843,12 @@ public static unsafe partial class Combustion
         ArgumentOutOfRangeException.ThrowIfNegative(n);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         fixed (float* _p_a = a)
         {
             fixed (float* _p_b = b)
             {
-                int _status = Native.SolveDenseF32((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
+                _status = Native.SolveDenseF32((nuint)n, Nz(_p_a, &_pad), (nuint)a.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -826,10 +860,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.MixtureUR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureUR(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -841,10 +876,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.MixtureURF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.MixtureURF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -857,12 +893,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_reactants = reactants)
         {
             fixed (double* _p_products = products)
             {
-                int _status = Native.FlameTemperatureHp(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
+                _status = Native.FlameTemperatureHp(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -875,12 +912,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_reactants = reactants)
         {
             fixed (float* _p_products = products)
             {
-                int _status = Native.FlameTemperatureHpF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
+                _status = Native.FlameTemperatureHpF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -894,12 +932,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_reactants = reactants)
         {
             fixed (double* _p_products = products)
             {
-                int _status = Native.FlameTemperatureUv(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
+                _status = Native.FlameTemperatureUv(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -912,12 +951,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_reactants = reactants)
         {
             fixed (float* _p_products = products)
             {
-                int _status = Native.FlameTemperatureUvF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
+                _status = Native.FlameTemperatureUvF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -930,12 +970,13 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_reactants = reactants)
         {
             fixed (double* _p_products = products)
             {
-                int _status = Native.ExplosionPressureRatio(Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, tProducts, &_out, &_detail);
+                _status = Native.ExplosionPressureRatio(Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, tProducts, &_out, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -946,12 +987,13 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_reactants = reactants)
         {
             fixed (float* _p_products = products)
             {
-                int _status = Native.ExplosionPressureRatioF32(Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, tProducts, &_out, &_detail);
+                _status = Native.ExplosionPressureRatioF32(Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, tProducts, &_out, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -964,12 +1006,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_reactants = reactants)
         {
             fixed (double* _p_products = products)
             {
-                int _status = Native.FlameTemperatureHpLoss(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, heatLossR, &_out, &_detail);
+                _status = Native.FlameTemperatureHpLoss(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, heatLossR, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -982,12 +1025,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_reactants = reactants)
         {
             fixed (float* _p_products = products)
             {
-                int _status = Native.FlameTemperatureHpLossF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, heatLossR, &_out, &_detail);
+                _status = Native.FlameTemperatureHpLossF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, tReactants, Nz(_p_products, &_pad), (nuint)products.Length, heatLossR, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1001,12 +1045,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_reactants = reactants)
         {
             fixed (double* _p_products = products)
             {
-                int _status = Native.PreheatTemperatureHp(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, Nz(_p_products, &_pad), (nuint)products.Length, tFlame, &_out, &_detail);
+                _status = Native.PreheatTemperatureHp(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, Nz(_p_products, &_pad), (nuint)products.Length, tFlame, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1019,12 +1064,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_reactants = reactants)
         {
             fixed (float* _p_products = products)
             {
-                int _status = Native.PreheatTemperatureHpF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, Nz(_p_products, &_pad), (nuint)products.Length, tFlame, &_out, &_detail);
+                _status = Native.PreheatTemperatureHpF32(_thermo.Pointer, _thermo.Count, Nz(_p_reactants, &_pad), (nuint)reactants.Length, Nz(_p_products, &_pad), (nuint)products.Length, tFlame, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1035,20 +1081,20 @@ public static unsafe partial class Combustion
     /// <summary>Chapman-Jouguet detonation state.</summary>
     public static Detonation CjDetonation(double gamma, double qRt)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Detonation _out = default;
-        int _status = Native.CjDetonation(gamma, qRt, &_out, &_detail);
+        _status = Native.CjDetonation(gamma, qRt, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static DetonationF32 CjDetonation(float gamma, float qRt)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         DetonationF32 _out = default;
-        int _status = Native.CjDetonationF32(gamma, qRt, &_out, &_detail);
+        _status = Native.CjDetonationF32(gamma, qRt, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1058,13 +1104,14 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         fixed (double* _p_formula = formula)
         {
             fixed (double* _p_n = n)
             {
                 fixed (double* _p_b = b)
                 {
-                    int _status = Native.ElementTotals(Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
+                    _status = Native.ElementTotals(Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
                 }
             }
         }
@@ -1075,13 +1122,14 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         fixed (float* _p_formula = formula)
         {
             fixed (float* _p_n = n)
             {
                 fixed (float* _p_b = b)
                 {
-                    int _status = Native.ElementTotalsF32(Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
+                    _status = Native.ElementTotalsF32(Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_b, &_pad), (nuint)b.Length, &_detail);
                 }
             }
         }
@@ -1093,6 +1141,7 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_valence = valence)
         {
@@ -1100,7 +1149,7 @@ public static unsafe partial class Combustion
             {
                 fixed (double* _p_oxidizer = oxidizer)
                 {
-                    int _status = Native.StoichiometricRatio(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, &_out, &_detail);
+                    _status = Native.StoichiometricRatio(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, &_out, &_detail);
                 }
             }
         }
@@ -1112,6 +1161,7 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_valence = valence)
         {
@@ -1119,7 +1169,7 @@ public static unsafe partial class Combustion
             {
                 fixed (float* _p_oxidizer = oxidizer)
                 {
-                    int _status = Native.StoichiometricRatioF32(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, &_out, &_detail);
+                    _status = Native.StoichiometricRatioF32(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, &_out, &_detail);
                 }
             }
         }
@@ -1132,6 +1182,7 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_valence = valence)
         {
@@ -1139,7 +1190,7 @@ public static unsafe partial class Combustion
             {
                 fixed (double* _p_oxidizer = oxidizer)
                 {
-                    int _status = Native.EquivalenceRatio(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, ratio, &_out, &_detail);
+                    _status = Native.EquivalenceRatio(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, ratio, &_out, &_detail);
                 }
             }
         }
@@ -1151,6 +1202,7 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_valence = valence)
         {
@@ -1158,7 +1210,7 @@ public static unsafe partial class Combustion
             {
                 fixed (float* _p_oxidizer = oxidizer)
                 {
-                    int _status = Native.EquivalenceRatioF32(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, ratio, &_out, &_detail);
+                    _status = Native.EquivalenceRatioF32(Nz(_p_valence, &_pad), (nuint)valence.Length, Nz(_p_fuel, &_pad), (nuint)fuel.Length, Nz(_p_oxidizer, &_pad), (nuint)oxidizer.Length, ratio, &_out, &_detail);
                 }
             }
         }
@@ -1172,10 +1224,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_nu = nu)
         {
-            int _status = Native.ReactionHR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionHR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1187,10 +1240,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_nu = nu)
         {
-            int _status = Native.ReactionHRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionHRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1203,10 +1257,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_nu = nu)
         {
-            int _status = Native.ReactionLnKp(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionLnKp(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1218,10 +1273,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_nu = nu)
         {
-            int _status = Native.ReactionLnKpF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionLnKpF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1234,10 +1290,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_nu = nu)
         {
-            int _status = Native.ReactionSR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionSR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1249,10 +1306,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_nu = nu)
         {
-            int _status = Native.ReactionSRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionSRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1265,10 +1323,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_nu = nu)
         {
-            int _status = Native.ReactionCpR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionCpR(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1280,10 +1339,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_nu = nu)
         {
-            int _status = Native.ReactionCpRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
+            _status = Native.ReactionCpRF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1296,10 +1356,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_nu = nu)
         {
-            int _status = Native.ReactionLnKc(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, pRef, &_out, &_detail);
+            _status = Native.ReactionLnKc(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, pRef, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1311,10 +1372,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_nu = nu)
         {
-            int _status = Native.ReactionLnKcF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, pRef, &_out, &_detail);
+            _status = Native.ReactionLnKcF32(_thermo.Pointer, _thermo.Count, Nz(_p_nu, &_pad), (nuint)nu.Length, t, pRef, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1324,20 +1386,20 @@ public static unsafe partial class Combustion
     /// <summary>Modified Arrhenius forward rate constant.</summary>
     public static double ArrheniusRate(double a, double b, double eaR, double t)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.ArrheniusRate(a, b, eaR, t, &_out, &_detail);
+        _status = Native.ArrheniusRate(a, b, eaR, t, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float ArrheniusRate(float a, float b, float eaR, float t)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.ArrheniusRateF32(a, b, eaR, t, &_out, &_detail);
+        _status = Native.ArrheniusRateF32(a, b, eaR, t, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1345,20 +1407,20 @@ public static unsafe partial class Combustion
     /// <summary>Reverse rate constant from the forward constant and ln Kc.</summary>
     public static double ReverseRateConstant(double kf, double lnKc)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.ReverseRateConstant(kf, lnKc, &_out, &_detail);
+        _status = Native.ReverseRateConstant(kf, lnKc, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float ReverseRateConstant(float kf, float lnKc)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.ReverseRateConstantF32(kf, lnKc, &_out, &_detail);
+        _status = Native.ReverseRateConstantF32(kf, lnKc, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1368,12 +1430,13 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_conc = conc)
         {
             fixed (double* _p_nu = nu)
             {
-                int _status = Native.RateOfProgress(kf, kr, Nz(_p_conc, &_pad), (nuint)conc.Length, Nz(_p_nu, &_pad), (nuint)nu.Length, &_out, &_detail);
+                _status = Native.RateOfProgress(kf, kr, Nz(_p_conc, &_pad), (nuint)conc.Length, Nz(_p_nu, &_pad), (nuint)nu.Length, &_out, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -1384,12 +1447,13 @@ public static unsafe partial class Combustion
     {
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_conc = conc)
         {
             fixed (float* _p_nu = nu)
             {
-                int _status = Native.RateOfProgressF32(kf, kr, Nz(_p_conc, &_pad), (nuint)conc.Length, Nz(_p_nu, &_pad), (nuint)nu.Length, &_out, &_detail);
+                _status = Native.RateOfProgressF32(kf, kr, Nz(_p_conc, &_pad), (nuint)conc.Length, Nz(_p_nu, &_pad), (nuint)nu.Length, &_out, &_detail);
             }
         }
         Errors.Check(_status, in _detail);
@@ -1399,20 +1463,20 @@ public static unsafe partial class Combustion
     /// <summary>Closed-end reflected shock; ratios are region 3 over region 2.</summary>
     public static ReflectedShock ReflectedShock(double gamma, double mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         ReflectedShock _out = default;
-        int _status = Native.ReflectedShock(gamma, mach, &_out, &_detail);
+        _status = Native.ReflectedShock(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static ReflectedShockF32 ReflectedShock(float gamma, float mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         ReflectedShockF32 _out = default;
-        int _status = Native.ReflectedShockF32(gamma, mach, &_out, &_detail);
+        _status = Native.ReflectedShockF32(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1423,6 +1487,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         FiniteAreaRocket _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -1438,7 +1503,7 @@ public static unsafe partial class Combustion
                             {
                                 fixed (double* _p_work = work)
                                 {
-                                    int _status = Native.RocketFiniteArea(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                                    _status = Native.RocketFiniteArea(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                                 }
                             }
                         }
@@ -1456,6 +1521,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         FiniteAreaRocketF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -1471,7 +1537,7 @@ public static unsafe partial class Combustion
                             {
                                 fixed (float* _p_work = work)
                                 {
-                                    int _status = Native.RocketFiniteAreaF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                                    _status = Native.RocketFiniteAreaF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                                 }
                             }
                         }
@@ -1490,6 +1556,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         FiniteAreaRocket _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -1505,7 +1572,7 @@ public static unsafe partial class Combustion
                             {
                                 fixed (double* _p_work = work)
                                 {
-                                    int _status = Native.RocketFiniteAreaWithOptions(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, options, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                                    _status = Native.RocketFiniteAreaWithOptions(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, options, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                                 }
                             }
                         }
@@ -1523,6 +1590,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         FiniteAreaRocketF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -1538,7 +1606,7 @@ public static unsafe partial class Combustion
                             {
                                 fixed (float* _p_work = work)
                                 {
-                                    int _status = Native.RocketFiniteAreaWithOptionsF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, options, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                                    _status = Native.RocketFiniteAreaWithOptionsF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pinjRatio, pinjPe, acAt, options, Nz(_p_nInjector, &_pad), (nuint)nInjector.Length, Nz(_p_nCombustor, &_pad), (nuint)nCombustor.Length, Nz(_p_nExit, &_pad), (nuint)nExit.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                                 }
                             }
                         }
@@ -1557,10 +1625,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
-            int _status = Native.FrozenGamma(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.FrozenGamma(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1572,10 +1641,11 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
-            int _status = Native.FrozenGammaF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
+            _status = Native.FrozenGammaF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, t, &_out, &_detail);
         }
         _thermo.ThrowIfFailed();
         Errors.Check(_status, in _detail);
@@ -1588,12 +1658,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
         fixed (double* _p_n = n)
         {
             fixed (double* _p_molarMass = molarMass)
             {
-                int _status = Native.FrozenSoundSpeed(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, t, &_out, &_detail);
+                _status = Native.FrozenSoundSpeed(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, t, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1606,12 +1677,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
         fixed (float* _p_n = n)
         {
             fixed (float* _p_molarMass = molarMass)
             {
-                int _status = Native.FrozenSoundSpeedF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, t, &_out, &_detail);
+                _status = Native.FrozenSoundSpeedF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, t, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1625,12 +1697,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Rocket _out = default;
         fixed (double* _p_n = n)
         {
             fixed (double* _p_molarMass = molarMass)
             {
-                int _status = Native.RocketFrozen(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, tC, pcPe, &_out, &_detail);
+                _status = Native.RocketFrozen(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, tC, pcPe, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1643,12 +1716,13 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         RocketF32 _out = default;
         fixed (float* _p_n = n)
         {
             fixed (float* _p_molarMass = molarMass)
             {
-                int _status = Native.RocketFrozenF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, tC, pcPe, &_out, &_detail);
+                _status = Native.RocketFrozenF32(_thermo.Pointer, _thermo.Count, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, tC, pcPe, &_out, &_detail);
             }
         }
         _thermo.ThrowIfFailed();
@@ -1659,20 +1733,20 @@ public static unsafe partial class Combustion
     /// <summary>Characteristic velocity of a perfect gas.</summary>
     public static double CharacteristicVelocity(double gamma, double rSpecific, double tC)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.CharacteristicVelocity(gamma, rSpecific, tC, &_out, &_detail);
+        _status = Native.CharacteristicVelocity(gamma, rSpecific, tC, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float CharacteristicVelocity(float gamma, float rSpecific, float tC)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.CharacteristicVelocityF32(gamma, rSpecific, tC, &_out, &_detail);
+        _status = Native.CharacteristicVelocityF32(gamma, rSpecific, tC, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1680,20 +1754,20 @@ public static unsafe partial class Combustion
     /// <summary>Thrust coefficient of a perfect gas.</summary>
     public static double ThrustCoefficient(double gamma, double pePc, double paPc, double areaRatio)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.ThrustCoefficient(gamma, pePc, paPc, areaRatio, &_out, &_detail);
+        _status = Native.ThrustCoefficient(gamma, pePc, paPc, areaRatio, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float ThrustCoefficient(float gamma, float pePc, float paPc, float areaRatio)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.ThrustCoefficientF32(gamma, pePc, paPc, areaRatio, &_out, &_detail);
+        _status = Native.ThrustCoefficientF32(gamma, pePc, paPc, areaRatio, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1701,20 +1775,20 @@ public static unsafe partial class Combustion
     /// <summary>Exhaust velocity of a perfect gas.</summary>
     public static double ExhaustVelocity(double gamma, double rSpecific, double tC, double pePc)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.ExhaustVelocity(gamma, rSpecific, tC, pePc, &_out, &_detail);
+        _status = Native.ExhaustVelocity(gamma, rSpecific, tC, pePc, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float ExhaustVelocity(float gamma, float rSpecific, float tC, float pePc)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.ExhaustVelocityF32(gamma, rSpecific, tC, pePc, &_out, &_detail);
+        _status = Native.ExhaustVelocityF32(gamma, rSpecific, tC, pePc, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1722,20 +1796,20 @@ public static unsafe partial class Combustion
     /// <summary>Area ratio at a Mach number.</summary>
     public static double AreaRatioFromMach(double gamma, double mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.AreaRatioFromMach(gamma, mach, &_out, &_detail);
+        _status = Native.AreaRatioFromMach(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float AreaRatioFromMach(float gamma, float mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.AreaRatioFromMachF32(gamma, mach, &_out, &_detail);
+        _status = Native.AreaRatioFromMachF32(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1743,20 +1817,20 @@ public static unsafe partial class Combustion
     /// <summary>Pressure ratio at a Mach number.</summary>
     public static double PressureRatioFromMach(double gamma, double mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.PressureRatioFromMach(gamma, mach, &_out, &_detail);
+        _status = Native.PressureRatioFromMach(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float PressureRatioFromMach(float gamma, float mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.PressureRatioFromMachF32(gamma, mach, &_out, &_detail);
+        _status = Native.PressureRatioFromMachF32(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1764,20 +1838,20 @@ public static unsafe partial class Combustion
     /// <summary>Mach number at an area ratio; supersonic is 0 or 1.</summary>
     public static double MachFromAreaRatio(double gamma, double areaRatio, bool supersonic)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.MachFromAreaRatio(gamma, areaRatio, supersonic ? 1 : 0, &_out, &_detail);
+        _status = Native.MachFromAreaRatio(gamma, areaRatio, supersonic ? 1 : 0, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float MachFromAreaRatio(float gamma, float areaRatio, bool supersonic)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.MachFromAreaRatioF32(gamma, areaRatio, supersonic ? 1 : 0, &_out, &_detail);
+        _status = Native.MachFromAreaRatioF32(gamma, areaRatio, supersonic ? 1 : 0, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1785,20 +1859,20 @@ public static unsafe partial class Combustion
     /// <summary>Normal-shock state across a shock.</summary>
     public static Shock NormalShock(double gamma, double mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Shock _out = default;
-        int _status = Native.NormalShock(gamma, mach, &_out, &_detail);
+        _status = Native.NormalShock(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static ShockF32 NormalShock(float gamma, float mach)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         ShockF32 _out = default;
-        int _status = Native.NormalShockF32(gamma, mach, &_out, &_detail);
+        _status = Native.NormalShockF32(gamma, mach, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1806,20 +1880,20 @@ public static unsafe partial class Combustion
     /// <summary>Upstream Mach number from the shock pressure ratio.</summary>
     public static double MachFromShockPressureRatio(double gamma, double p2P1)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.MachFromShockPressureRatio(gamma, p2P1, &_out, &_detail);
+        _status = Native.MachFromShockPressureRatio(gamma, p2P1, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float MachFromShockPressureRatio(float gamma, float p2P1)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.MachFromShockPressureRatioF32(gamma, p2P1, &_out, &_detail);
+        _status = Native.MachFromShockPressureRatioF32(gamma, p2P1, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1830,6 +1904,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScope(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         Rocket _out = default;
         fixed (double* _p_formula = formula)
         {
@@ -1841,7 +1916,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (double* _p_work = work)
                         {
-                            int _status = Native.RocketShifting(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pcRatio, pcPe, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.RocketShifting(new NativeSystem(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pcRatio, pcPe, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -1857,6 +1932,7 @@ public static unsafe partial class Combustion
         using var _thermo = new ThermoScopeF32(thermo);
         long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         RocketF32 _out = default;
         fixed (float* _p_formula = formula)
         {
@@ -1868,7 +1944,7 @@ public static unsafe partial class Combustion
                     {
                         fixed (float* _p_work = work)
                         {
-                            int _status = Native.RocketShiftingF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pcRatio, pcPe, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
+                            _status = Native.RocketShiftingF32(new NativeSystemF32(_thermo.Pointer, _thermo.Count, Nz(_p_formula, &_pad), (nuint)formula.Length, Nz(_p_b, &_pad), (nuint)b.Length), Nz(_p_molarMass, &_pad), (nuint)molarMass.Length, hR, pcRatio, pcPe, options, Nz(_p_n, &_pad), (nuint)n.Length, Nz(_p_work, &_pad), (nuint)work.Length, &_out, &_detail);
                         }
                     }
                 }
@@ -1882,20 +1958,20 @@ public static unsafe partial class Combustion
     /// <summary>Lindemann falloff rate constant.</summary>
     public static double FalloffRateLindemann(double k0, double kinf, double m)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.FalloffRateLindemann(k0, kinf, m, &_out, &_detail);
+        _status = Native.FalloffRateLindemann(k0, kinf, m, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float FalloffRateLindemann(float k0, float kinf, float m)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.FalloffRateLindemannF32(k0, kinf, m, &_out, &_detail);
+        _status = Native.FalloffRateLindemannF32(k0, kinf, m, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1903,20 +1979,20 @@ public static unsafe partial class Combustion
     /// <summary>Troe falloff rate constant; `has_t2` is 0 or 1 and `t2` is read only when 1.</summary>
     public static double FalloffRateTroe(double k0, double kinf, double m, double t, double a, double t3, double t1, double t2, bool hasT2)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.FalloffRateTroe(k0, kinf, m, t, a, t3, t1, t2, hasT2 ? 1 : 0, &_out, &_detail);
+        _status = Native.FalloffRateTroe(k0, kinf, m, t, a, t3, t1, t2, hasT2 ? 1 : 0, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float FalloffRateTroe(float k0, float kinf, float m, float t, float a, float t3, float t1, float t2, bool hasT2)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.FalloffRateTroeF32(k0, kinf, m, t, a, t3, t1, t2, hasT2 ? 1 : 0, &_out, &_detail);
+        _status = Native.FalloffRateTroeF32(k0, kinf, m, t, a, t3, t1, t2, hasT2 ? 1 : 0, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
@@ -1924,20 +2000,20 @@ public static unsafe partial class Combustion
     /// <summary>SRI falloff rate constant.</summary>
     public static double FalloffRateSri(double k0, double kinf, double m, double t, double a, double b, double c, double d, double e)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         double _out = default;
-        int _status = Native.FalloffRateSri(k0, kinf, m, t, a, b, c, d, e, &_out, &_detail);
+        _status = Native.FalloffRateSri(k0, kinf, m, t, a, b, c, d, e, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }
 
     public static float FalloffRateSri(float k0, float kinf, float m, float t, float a, float b, float c, float d, float e)
     {
-        long _pad = 0;
         ErrorDetail _detail = default;
+        int _status;
         float _out = default;
-        int _status = Native.FalloffRateSriF32(k0, kinf, m, t, a, b, c, d, e, &_out, &_detail);
+        _status = Native.FalloffRateSriF32(k0, kinf, m, t, a, b, c, d, e, &_out, &_detail);
         Errors.Check(_status, in _detail);
         return _out;
     }

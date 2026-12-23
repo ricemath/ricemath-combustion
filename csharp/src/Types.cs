@@ -30,14 +30,6 @@ public readonly record struct Thermo(double TLow, double THigh, ThermoEval Eval)
 /// <summary>A species (float): temperature bounds in K and a callback that gives its thermodynamic values.</summary>
 public readonly record struct ThermoF32(float TLow, float THigh, ThermoEvalF32 Eval);
 
-/// <summary>Solver options: relative tolerance and the largest number of iterations.</summary>
-[StructLayout(LayoutKind.Sequential)]
-public readonly record struct Options(double Tol, uint MaxIter);
-
-/// <summary>Solver options (float): relative tolerance and the largest number of iterations.</summary>
-[StructLayout(LayoutKind.Sequential)]
-public readonly record struct OptionsF32(float Tol, uint MaxIter);
-
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct ErrorDetail
 {
