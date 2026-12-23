@@ -178,7 +178,10 @@ fn drawings(text: &str) -> Vec<(&str, &str, String)> {
         .map(|s| {
             let (alt, rest) = s.split_once("](").expect("image alt");
             let path = rest.split(')').next().expect("image path");
-            assert!(path.starts_with("../images/") && path.ends_with(".svg"));
+            assert!(
+                path.starts_with("../images/")
+                    && Path::new(path).extension().is_some_and(|ext| ext == "svg")
+            );
             let file = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("docs/pages")
                 .join(path);
@@ -252,4 +255,4 @@ fn function_documentation_execution_guardrails() {
     assert!(start.elapsed().as_secs() < 60);
 }
 
-const ORIGINAL_FACTS: u64 = 7273857436507556461;
+const ORIGINAL_FACTS: u64 = 7_273_857_436_507_556_461;
