@@ -1926,7 +1926,7 @@ Output:
 
 ### `reflected_shock`
 
-- **In plain words:** Tells you what happens when a shock hits a closed wall and returns. The gas starts and ends at rest at the wall.
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
 - **Call:** `use Math::RiceMath::Combustion qw(reflected_shock);` then `reflected_shock($gamma, $mach)`. The twin `reflected_shock_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -1960,7 +1960,7 @@ Output:
 
 ### `equilibrium_sound_speed`
 
-- **In plain words:** Tells you the speed of sound in a gas mixture that keeps its make-up at equilibrium.
+- **In plain words:** Find sound speed at equilibrium.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_sound_speed);` then `equilibrium_sound_speed($system, $t, $p_ratio, $molar_mass, $options, $n, $work)`. The twin `equilibrium_sound_speed_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2014,7 +2014,7 @@ Output:
 
 ### `equilibrium_derivatives`
 
-- **In plain words:** Tells you the heat capacities and the ratio of heat capacities of a gas mixture at equilibrium.
+- **In plain words:** Find heat capacity and sound gamma at equilibrium.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_derivatives);` then `equilibrium_derivatives($system, $t, $p_ratio, $options, $n, $work)`. The twin `equilibrium_derivatives_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2067,7 +2067,7 @@ Output:
 
 ### `equilibrium_newton_tp`
 
-- **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure. It uses a Newton method on all unknowns together.
+- **In plain words:** Solve at fixed temperature and pressure.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_newton_tp);` then `equilibrium_newton_tp($system, $t, $p_ratio, $options, $n, $work)`. The twin `equilibrium_newton_tp_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2120,7 +2120,7 @@ Output:
 
 ### `equilibrium_newton_hp`
 
-- **In plain words:** Tells you the gases and the temperature of a mixture at a known enthalpy and pressure.
+- **In plain words:** Solve at fixed enthalpy and pressure.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_newton_hp);` then `equilibrium_newton_hp($system, $h_r, $p_ratio, $t_start, $options, $n, $work)`. The twin `equilibrium_newton_hp_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2174,7 +2174,7 @@ Output:
 
 ### `equilibrium_newton_sp`
 
-- **In plain words:** Tells you the gases and the temperature of a mixture at a known entropy and pressure.
+- **In plain words:** Solve at fixed entropy and pressure.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_newton_sp);` then `equilibrium_newton_sp($system, $s_r, $p_ratio, $t_start, $options, $n, $work)`. The twin `equilibrium_newton_sp_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2228,7 +2228,7 @@ Output:
 
 ### `equilibrium_condensed_tp`
 
-- **In plain words:** Tells you the gas and the solid or liquid amounts of a mixture at a known temperature and pressure.
+- **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_condensed_tp);` then `equilibrium_condensed_tp($system, $gas_species, $t, $p_ratio, $options, $n, $work)`. The twin `equilibrium_condensed_tp_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2282,7 +2282,7 @@ Output:
 
 ### `equilibrium_ions_tp`
 
-- **In plain words:** Tells you the amounts of charged and neutral gases at a known temperature and pressure, with a total charge of zero.
+- **In plain words:** Finds charged gas amounts while keeping total charge zero.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_ions_tp);` then `equilibrium_ions_tp($system, $charges, $electron, $t, $p_ratio, $options, $n, $work)`. The twin `equilibrium_ions_tp_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2342,7 +2342,7 @@ invalid_input electron
 
 ### `rocket_finite_area`
 
-- **In plain words:** Tells you the gas states and the nozzle performance of a rocket whose combustion chamber has a finite area.
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
 - **Call:** `use Math::RiceMath::Combustion qw(rocket_finite_area);` then `rocket_finite_area($system, $molar_mass, $h_r, $pinj_ratio, $pinj_pe, $ac_at, $n_injector, $n_combustor, $n_exit, $work)`. The twin `rocket_finite_area_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -2401,7 +2401,7 @@ Output:
 
 ### `rocket_finite_area_with_options`
 
-- **In plain words:** Tells you the finite-area chamber and nozzle result with the solver limits that you choose.
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
 
 - **Call:** `use Math::RiceMath::Combustion qw(rocket_finite_area_with_options);` then `rocket_finite_area_with_options($system, $molar_mass, $h_r, $pinj_ratio, $pinj_pe, $ac_at, $options, $n_injector, $n_combustor, $n_exit, $work)`. The twin `rocket_finite_area_with_options_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**

@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Perl: page and POD sections for reflected_shock, equilibrium_sound_speed, equilibrium_derivatives, equilibrium_newton_tp/hp/sp, equilibrium_condensed_tp, equilibrium_ions_tp, rocket_finite_area and rocket_finite_area_with_options (both precisions), with the example output of each.
 - Go: native `ReflectedShock`, `RocketFiniteArea` and `RocketFiniteAreaWithOptions`, with reference replay. Ada functions for these and for the Newton, derivative, condensed and ion equilibrium calls are not written yet.
 - Fortran: bindings for equilibrium_condensed_tp, equilibrium_derivatives, equilibrium_ions_tp, equilibrium_newton_tp/hp/sp, equilibrium_sound_speed, reflected_shock, rocket_finite_area and rocket_finite_area_with_options. COBOL: reflected_shock; the others need a struct by value and are named in cobol/README.md.
 
