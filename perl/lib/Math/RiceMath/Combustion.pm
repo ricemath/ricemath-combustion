@@ -49,6 +49,16 @@ our @FUNCTIONS = (
     'normal_shock Shock gamma mach',
     'mach_from_shock_pressure_ratio scalar gamma p2_p1',
     'rocket_shifting Rocket system molar_mass h_r pc_ratio pc_pe options n work',
+    'equilibrium_condensed_tp Equilibrium system gas_species t p_ratio options n work',
+    'equilibrium_derivatives EquilibriumDerivatives system t p_ratio options n work',
+    'equilibrium_ions_tp Equilibrium system charges electron t p_ratio options n work',
+    'equilibrium_newton_tp Equilibrium system t p_ratio options n work',
+    'equilibrium_newton_hp Equilibrium system h_r p_ratio t_start options n work',
+    'equilibrium_newton_sp Equilibrium system s_r p_ratio t_start options n work',
+    'equilibrium_sound_speed scalar system t p_ratio molar_mass options n work',
+    'reflected_shock ReflectedShock gamma mach',
+    'rocket_finite_area FiniteAreaRocket system molar_mass h_r pinj_ratio pinj_pe ac_at n_injector n_combustor n_exit work',
+    'rocket_finite_area_with_options FiniteAreaRocket system molar_mass h_r pinj_ratio pinj_pe ac_at options n_injector n_combustor n_exit work',
 );
 
 for my $row (@FUNCTIONS) {
@@ -2062,6 +2072,631 @@ Single-precision twin, same arguments:
 
     # rocket_shifting_f32 takes the same arguments as rocket_shifting.
     # Use: rocket_shifting_f32(...)
+
+=head2 reflected_shock
+
+In plain words: Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+Call: C<use Math::RiceMath::Combustion qw(reflected_shock);> then C<reflected_shock($gamma, $mach)>. The twin C<reflected_shock_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<gamma>: number; none; The ratio of heat capacities of the gas.; Finite and above 1.
+
+C<mach>: number; none; The Mach number of the incident shock.; Finite and at least 1.
+
+
+Result: The Mach number, the pressure ratio, the density ratio and the temperature ratio of the reflected shock. Perl gives: hash reference with C<mach>, C<p_ratio>, C<rho_ratio>, C<t_ratio>.
+
+Errors: The call throws an exception object when C<gamma> or C<mach> is not finite or not in its range. The class is C<Math::RiceMath::Combustion::Error::> and the kind name is C<InvalidInput>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(reflected_shock);
+
+    my $r = reflected_shock( 1.4, 2.0 );
+    printf "%.6g %.6g %.6g %.6g\n", @{$r}{qw(mach p_ratio rho_ratio t_ratio)};
+
+Output:
+
+    1.73205 3.33333 2.25 1.48148
+
+Method: It uses the closed-form relations for a reflected shock.
+
+Single-precision twin, same arguments:
+
+    # reflected_shock_f32 takes the same arguments as reflected_shock.
+    # Use: reflected_shock_f32(...)
+
+=head2 equilibrium_sound_speed
+
+In plain words: Find sound speed at equilibrium.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_sound_speed);> then C<equilibrium_sound_speed($system, $t, $p_ratio, $molar_mass, $options, $n, $work)>. The twin C<equilibrium_sound_speed_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<t>: number; K; The temperature.; Finite and above 0.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<molar_mass>: array reference of numbers; kg/mol; The mass of one mole of each species.; Each above 0; same length as the species.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The speed of sound in m/s. Perl gives: number; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_sound_speed);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $a = equilibrium_sound_speed( $system, 1000, 1, [ 0.001, 0.002 ], $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g\n", $a;
+
+Output:
+
+    3722.42
+
+Method: It uses C<gamma_s> of C<equilibrium_derivatives> and the mean molar mass.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_sound_speed_f32 takes the same arguments as equilibrium_sound_speed.
+    # Use: equilibrium_sound_speed_f32(...)
+
+=head2 equilibrium_derivatives
+
+In plain words: Find heat capacity and sound gamma at equilibrium.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_derivatives);> then C<equilibrium_derivatives($system, $t, $p_ratio, $options, $n, $work)>. The twin C<equilibrium_derivatives_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<t>: number; K; The temperature.; Finite and above 0.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: A hash reference with C<equilibrium> (a hash with C<t>, C<n_total>, C<iterations>), C<cp_r>, C<cv_r>, C<dlnv_dlnt>, C<dlnv_dlnp>, C<gamma> and C<gamma_s>. Perl gives: EquilibriumDerivatives hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_derivatives);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $d = equilibrium_derivatives( $system, 1000, 1, $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g %.6g %.6g\n", @{$d}{qw(cp_r cv_r gamma_s)};
+
+Output:
+
+    5.00031 3.00007 1.66664
+
+Method: It solves the equilibrium and then solves the linear equations for the derivatives of the make-up.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_derivatives_f32 takes the same arguments as equilibrium_derivatives.
+    # Use: equilibrium_derivatives_f32(...)
+
+=head2 equilibrium_newton_tp
+
+In plain words: Solve at fixed temperature and pressure.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_newton_tp);> then C<equilibrium_newton_tp($system, $t, $p_ratio, $options, $n, $work)>. The twin C<equilibrium_newton_tp_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<t>: number; K; The temperature.; Finite and above 0.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The temperature, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_newton_tp);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $eq = equilibrium_newton_tp( $system, 1000, 1, $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g %.6g %d\n", @{$eq}{qw(t n_total iterations)};
+
+Output:
+
+    1000 1.99988 10
+
+Method: It solves the equilibrium conditions with a Newton iteration; it gives the same state as C<equilibrium_tp>.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_newton_tp_f32 takes the same arguments as equilibrium_newton_tp.
+    # Use: equilibrium_newton_tp_f32(...)
+
+=head2 equilibrium_newton_hp
+
+In plain words: Solve at fixed enthalpy and pressure.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_newton_hp);> then C<equilibrium_newton_hp($system, $h_r, $p_ratio, $t_start, $options, $n, $work)>. The twin C<equilibrium_newton_hp_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<h_r>: number; K; The enthalpy divided by the gas constant R.; Finite.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<t_start>: number; K; The first guess of the temperature.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The temperature that was found, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_newton_hp);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $eq = equilibrium_newton_hp( $system, 1000, 1, 1000, $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g %.6g %d\n", @{$eq}{qw(t n_total iterations)};
+
+Output:
+
+    498.298 1.99943 9
+
+Method: It adds the temperature to the Newton unknowns and keeps the enthalpy fixed.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_newton_hp_f32 takes the same arguments as equilibrium_newton_hp.
+    # Use: equilibrium_newton_hp_f32(...)
+
+=head2 equilibrium_newton_sp
+
+In plain words: Solve at fixed entropy and pressure.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_newton_sp);> then C<equilibrium_newton_sp($system, $s_r, $p_ratio, $t_start, $options, $n, $work)>. The twin C<equilibrium_newton_sp_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<s_r>: number; none; The entropy divided by the gas constant R.; Finite.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<t_start>: number; K; The first guess of the temperature.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The temperature that was found, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_newton_sp);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $eq = equilibrium_newton_sp( $system, 50, 1, 1000, $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g %.6g %d\n", @{$eq}{qw(t n_total iterations)};
+
+Output:
+
+    2203.06 1.99997 11
+
+Method: It adds the temperature to the Newton unknowns and keeps the entropy fixed.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_newton_sp_f32 takes the same arguments as equilibrium_newton_sp.
+    # Use: equilibrium_newton_sp_f32(...)
+
+=head2 equilibrium_condensed_tp
+
+In plain words: Finds the gas and solid or liquid amounts at a given temperature and pressure.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_condensed_tp);> then C<equilibrium_condensed_tp($system, $gas_species, $t, $p_ratio, $options, $n, $work)>. The twin C<equilibrium_condensed_tp_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<gas_species>: integer; none; The number of species that are gas. The species after them are condensed.; From 0 to the number of species.
+
+C<t>: number; K; The temperature.; Finite and above 0.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The temperature, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_condensed_tp);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $eq = equilibrium_condensed_tp( $system, 1, 1000, 1, $options, [ 1, 0.5 ], [ (0) x 4000 ] );
+    printf "%.6g %.6g %d\n", @{$eq}{qw(t n_total iterations)};
+
+Output:
+
+    1000 2 6
+
+Method: It solves the gas equilibrium and adds or drops the condensed species until the conditions hold.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_condensed_tp_f32 takes the same arguments as equilibrium_condensed_tp.
+    # Use: equilibrium_condensed_tp_f32(...)
+
+=head2 equilibrium_ions_tp
+
+In plain words: Finds charged gas amounts while keeping total charge zero.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_ions_tp);> then C<equilibrium_ions_tp($system, $charges, $electron, $t, $p_ratio, $options, $n, $work)>. The twin C<equilibrium_ions_tp_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<charges>: array reference of numbers; e; The electric charge of each species, in units of the proton charge.; One whole number for each species; at least one positive.
+
+C<electron>: integer; none; The index of the electron species.; The index of an atomless species of charge -1.
+
+C<t>: number; K; The temperature.; Finite and above 0.
+
+C<p_ratio>: number; none; The pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n>: array reference of numbers; mol; The start moles of each species. The function writes the result.; Same length as the species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: The temperature, the total moles and the number of iterations. The moles of each species are in C<n>. Perl gives: Equilibrium hash; updates C<n>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: This example uses a system with no electron species, so it shows the error that the function gives. Use a system that has an atomless species of charge -1 for a real solve.
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_ions_tp);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $ok = eval { equilibrium_ions_tp( $system, [ 1, 0 ], 1, 1000, 1, $options, [ 1, 0.5 ], [ (0) x 4000 ] ); 1 };
+    if ( !$ok ) {
+        my $error = $@;
+        die $error if !ref $error || !$error->isa('Math::RiceMath::Combustion::Error');
+        printf "%s %s\n", $error->kind_name, $error->field;
+    }
+
+Output:
+
+    invalid_input electron
+
+Method: It adds the charge balance to the atom balance and solves for the ion and electron moles.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_ions_tp_f32 takes the same arguments as equilibrium_ions_tp.
+    # Use: equilibrium_ions_tp_f32(...)
+
+=head2 rocket_finite_area
+
+In plain words: Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+Call: C<use Math::RiceMath::Combustion qw(rocket_finite_area);> then C<rocket_finite_area($system, $molar_mass, $h_r, $pinj_ratio, $pinj_pe, $ac_at, $n_injector, $n_combustor, $n_exit, $work)>. The twin C<rocket_finite_area_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<molar_mass>: array reference of numbers; kg/mol; The mass of one mole of each species.; Each above 0; same length as the species.
+
+C<h_r>: number; K; The enthalpy divided by the gas constant R.; Finite.
+
+C<pinj_ratio>: number; none; The injector pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<pinj_pe>: number; none; The injector pressure divided by the exit pressure.; Finite and above 1.
+
+C<ac_at>: number; none; The combustor area divided by the throat area.; Finite and above 1.
+
+C<n_injector>: array reference of numbers; mol; The moles of each species at the injector. The function writes the result here.; One value for each species.
+
+C<n_combustor>: array reference of numbers; mol; The moles of each species at the end of the combustor. The function writes the result here.; One value for each species.
+
+C<n_exit>: array reference of numbers; mol; The moles of each species at the exit. The function writes the result here.; One value for each species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: A hash reference with C<injector> and C<combustor> (each a hash with C<t>, C<p_ratio>, C<velocity>, C<n_total>), C<p_inf_ratio> and C<rocket> (a hash with C<t_chamber>, C<t_throat>, C<pt_pc>, C<t_exit>, C<velocity_exit>, C<area_ratio>, C<cstar>, C<cf>, C<isp_vacuum>). Perl gives: FiniteAreaRocket hash; updates C<n_injector>, C<n_combustor>, C<n_exit>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(rocket_finite_area);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $r = rocket_finite_area(
+        $system, [ 0.001, 0.002 ], 15000, 1, 100, 2, [ 1, 0.5 ], [ 1, 0.5 ], [ 1, 0.5 ], [ (0) x 4000 ]
+    );
+    printf "%.6g %.6g %.6g\n", $r->{injector}{t}, $r->{combustor}{p_ratio}, $r->{rocket}{isp_vacuum};
+
+Output:
+
+    3298.16 0.87095 11131.1
+
+Method: It solves the injector state, the combustor state with momentum loss, and then the nozzle expansion.
+
+Single-precision twin, same arguments:
+
+    # rocket_finite_area_f32 takes the same arguments as rocket_finite_area.
+    # Use: rocket_finite_area_f32(...)
+
+=head2 rocket_finite_area_with_options
+
+In plain words: Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+Call: C<use Math::RiceMath::Combustion qw(rocket_finite_area_with_options);> then C<rocket_finite_area_with_options($system, $molar_mass, $h_r, $pinj_ratio, $pinj_pe, $ac_at, $options, $n_injector, $n_combustor, $n_exit, $work)>. The twin C<rocket_finite_area_with_options_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<system>: hash reference with C<thermo>, C<formula>, C<b>; none; The species and elements, made by C<NewSystem>.; Valid C<System>.
+
+C<molar_mass>: array reference of numbers; kg/mol; The mass of one mole of each species.; Each above 0; same length as the species.
+
+C<h_r>: number; K; The enthalpy divided by the gas constant R.; Finite.
+
+C<pinj_ratio>: number; none; The injector pressure divided by the pressure of the species data.; Finite and above 0.
+
+C<pinj_pe>: number; none; The injector pressure divided by the exit pressure.; Finite and above 1.
+
+C<ac_at>: number; none; The combustor area divided by the throat area.; Finite and above 1.
+
+C<options>: hash reference with C<tol>, C<max_iter>; none; The solver settings.; C<Tol> between 0 and 1; C<MaxIter> at least 1.
+
+C<n_injector>: array reference of numbers; mol; The moles of each species at the injector. The function writes the result here.; One value for each species.
+
+C<n_combustor>: array reference of numbers; mol; The moles of each species at the end of the combustor. The function writes the result here.; One value for each species.
+
+C<n_exit>: array reference of numbers; mol; The moles of each species at the exit. The function writes the result here.; One value for each species.
+
+C<work>: array reference of numbers; none; A work slice that the function uses.; Length C<EquilibriumWorkLen(elements, species)>, or 4000 for small systems.
+
+
+Result: A hash reference with C<injector> and C<combustor> (each a hash with C<t>, C<p_ratio>, C<velocity>, C<n_total>), C<p_inf_ratio> and C<rocket> (a hash with C<t_chamber>, C<t_throat>, C<pt_pc>, C<t_exit>, C<velocity_exit>, C<area_ratio>, C<cstar>, C<cf>, C<isp_vacuum>). Perl gives: FiniteAreaRocket hash; updates C<n_injector>, C<n_combustor>, C<n_exit>, C<work>.
+
+Errors: The call throws an exception object when an input or a list size is not valid, a temperature is outside the range of a species, the iteration does not settle in the limit, or the matrix cannot be solved. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(rocket_finite_area_with_options);
+
+    sub species {
+        my ( $cp, $h0, $s0 ) = @_;
+        return {
+            t_low  => 200,
+            t_high => 6000,
+            eval   => sub {
+                my ( undef, $kind, $t ) = @_;
+                my $h = $h0 + $cp * ( $t - 298.15 );
+                my $s = $s0 + $cp * log( $t / 298.15 );
+                return $kind == 0 ? $cp : $kind == 1 ? $h / $t : $kind == 2 ? $s : $h / $t - $s;
+            },
+        };
+    }
+    my $system  = { thermo => [ species( 2.5, 0, 20 ), species( 3.5, -1000, 30 ) ], formula => [ 1, 2 ], b => [2] };
+    my $options = { tol => 1e-10, max_iter => 100 };
+    my $r = rocket_finite_area_with_options(
+        $system, [ 0.001, 0.002 ], 15000, 1, 100, 2, $options, [ 1, 0.5 ], [ 1, 0.5 ], [ 1, 0.5 ], [ (0) x 4000 ]
+    );
+    printf "%.6g %.6g %.6g\n", $r->{injector}{t}, $r->{combustor}{p_ratio}, $r->{rocket}{isp_vacuum};
+
+Output:
+
+    3298.16 0.87095 11131.1
+
+Method: It is the method of C<rocket_finite_area>, with the C<tol> and C<max_iter> of C<options>.
+
+Single-precision twin, same arguments:
+
+    # rocket_finite_area_with_options_f32 takes the same arguments as rocket_finite_area_with_options.
+    # Use: rocket_finite_area_with_options_f32(...)
 
 =head1 ERRORS
 

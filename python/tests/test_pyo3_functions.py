@@ -56,6 +56,16 @@ REMAINING = [
     "frozen_sound_speed",
     "rocket_frozen",
     "rocket_shifting",
+    "equilibrium_condensed_tp",
+    "equilibrium_derivatives",
+    "equilibrium_ions_tp",
+    "equilibrium_newton_tp",
+    "equilibrium_newton_hp",
+    "equilibrium_newton_sp",
+    "equilibrium_sound_speed",
+    "reflected_shock",
+    "rocket_finite_area",
+    "rocket_finite_area_with_options",
 ]
 EXPECTED_MISSING = {name + suffix for name in REMAINING for suffix in ("", "_f32")}
 WRAPPED = sorted(set(FUNCTIONS) - EXPECTED_MISSING)

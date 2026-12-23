@@ -5,19 +5,51 @@ import ctypes as ct
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from typing import Any
 
 from ._errors import check
 from ._native import DETAIL, LIB, PROTOTYPES, TYPES
 
+
+def _fields_of(record: Any) -> list:
+    """Give the field list of a ctypes record class."""
+    return record._fields_
+
+
 ThermoKind = IntEnum("ThermoKind", "CP_R H_RT S_R G_RT", start=0)
-RESULTS = {
-    key: make_dataclass(
-        name,
-        [(field, int if kind == ct.c_uint32 else float) for field, kind in TYPES[""][key]._fields_],
+RESULTS = {}
+for _key, _name in (
+    ("e", "Equilibrium"),
+    ("d", "Detonation"),
+    ("r", "Rocket"),
+    ("h", "Shock"),
+    ("g", "EquilibriumDerivatives"),
+    ("k", "ReflectedShock"),
+    ("m", "CombustorState"),
+    ("a", "FiniteAreaRocket"),
+):
+    _nested = {id(TYPES[""][k]): c for k, c in RESULTS.items()}
+    RESULTS[_key] = make_dataclass(
+        _name,
+        [
+            (
+                field,
+                _nested.get(id(kind), int if kind == ct.c_uint32 else float),
+            )
+            for field, kind in _fields_of(TYPES[""][_key])
+        ],
         frozen=True,
     )
-    for key, name in (("e", "Equilibrium"), ("d", "Detonation"), ("r", "Rocket"), ("h", "Shock"))
-}
+
+
+def convert(structure: object, types: dict) -> object:
+    """Turn a C result record into its dataclass, nested records included."""
+    cls = RESULTS[next(k for k in RESULTS if _fields_of(types[k]) == _fields_of(type(structure)))]
+    values = []
+    for field, kind in _fields_of(type(structure)):
+        value = getattr(structure, field)
+        values.append(convert(value, types) if hasattr(kind, "_fields_") else value)
+    return cls(*values)
 
 
 def factory(name: str) -> object:
@@ -55,8 +87,7 @@ def factory(name: str) -> object:
                 bound[key][:] = buffers[key][:]
         check(code, detail)
         if result_kind in RESULTS:
-            values = (getattr(output, field) for field, _ in types[result_kind]._fields_)
-            return RESULTS[result_kind](*values)
+            return convert(output, types)
         return output.value if result_kind else None
 
     invoke.__name__, invoke.__doc__ = name, f"Call Rust {name}; buffers update in place."

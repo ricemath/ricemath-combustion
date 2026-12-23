@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 # fmt: off
 from collections.abc import MutableSequence
+from typing import TypeAlias
 
-V = MutableSequence[float]
+V: TypeAlias = MutableSequence[float]
 F = float
 
 class CombustionError(Exception):
