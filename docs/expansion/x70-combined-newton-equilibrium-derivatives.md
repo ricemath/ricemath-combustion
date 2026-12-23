@@ -20,3 +20,11 @@ Left out, with the reason:
 - No `capi/` or other language change; the next tasks do that. No `docs/pages/functions.md` entry was added in this task.
 - Condensed species stay out (gas phase only).
 Go now offers all functions listed above as native generic ports, tested against the existing reference tables. Ada, WebAssembly/JavaScript and Excel remain for the continuation of COMBUST-EQUILIBRIUM-NATIVE-PORTS.
+
+Binding progress: C exports and Java methods now cover the Newton, derivative,
+sound-speed, condensed-phase and ion functions in both precisions. Java replays
+all four reference tables, with both precisions for phases and ions. R provides
+the same calls with automatic workspace; its replay covers all four tables and
+checks the native R page examples. Newton and derivative tables provide only f64
+references. Python (ctypes and PyO3), Perl, MATLAB/Octave, Fortran, COBOL and Excel
+XLL equilibrium extensions remain to be written; their present bindings are unchanged.

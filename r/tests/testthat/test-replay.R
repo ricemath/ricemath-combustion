@@ -261,3 +261,22 @@ test_that("Given invalid equilibrium inputs when R calls then errors name the fi
     }
   }
 })
+
+# Given the generated user page, when its R equilibrium examples run, then
+# their exact printed output is the text block that follows each example.
+test_that("Given the R page when equilibrium examples run then documented output matches", {
+  page <- readLines(file.path(expansion_root, "r/README.md"))
+  starts <- which(page == "# Equilibrium example")
+  expect_length(starts, length(equilibrium_checked) + 1)
+  env <- new.env(parent = asNamespace("ricemathcombustion"))
+  for (start in starts) {
+    end <- start + which(page[(start + 1):length(page)] == "```")[1]
+    code <- paste(page[(start + 1):(end - 1)], collapse = "\n")
+    got <- capture.output(eval(parse(text = code), envir = env))
+    if (length(got)) {
+      marker <- end + which(page[(end + 1):length(page)] == "```text")[1]
+      close <- marker + which(page[(marker + 1):length(page)] == "```")[1]
+      expect_identical(got, page[(marker + 1):(close - 1)])
+    }
+  }
+})
