@@ -6,7 +6,7 @@ module tables_support
   use, intrinsic :: iso_c_binding
   use ricemath_combustion
   implicit none
-  integer, parameter :: fl = 2048, maxf = 40, maxsp = 64
+  integer, parameter :: fl = 1536, maxf = 40, maxsp = 64
   type, bind(c) :: nasa7_data
     real(c_double) :: t(3)
     real(c_double) :: c(14)
@@ -204,7 +204,9 @@ contains
 
   real(c_double) function num(inputs, key)
     character(len=*), intent(in) :: inputs, key
-    read (getkey(inputs, key), *) num
+    character(len=64) :: text
+    text = getkey(inputs, key)
+    read (text, *) num
   end function num
 end module tables_support
 
@@ -232,7 +234,7 @@ contains
     type(rm_system) :: sys
     type(rm_equilibrium) :: eq
     type(rm_error_detail) :: detail
-    real(c_double) :: masses(maxsp), nn(maxsp), work(20000), o, bound, got
+    real(c_double) :: masses(maxsp), nn(maxsp), work(4000), o, bound, got
     integer(c_int32_t) :: status
     character(len=:), allocatable :: in
 
@@ -253,14 +255,14 @@ contains
         select case (trim(f(1)))
         case ("equilibrium_newton_tp")
           status = rm_combustion_equilibrium_newton_tp(sys, num(in, "t"), num(in, "p_ratio"), &
-            default_options(), nn, int(nsp, c_size_t), work, 20000_c_size_t, eq, detail)
+            default_options(), nn, int(nsp, c_size_t), work, 4000_c_size_t, eq, detail)
         case ("equilibrium_newton_hp")
           status = rm_combustion_equilibrium_newton_hp(sys, num(in, "h_r"), num(in, "p_ratio"), &
-            num(in, "t_start"), default_options(), nn, int(nsp, c_size_t), work, 20000_c_size_t, &
+            num(in, "t_start"), default_options(), nn, int(nsp, c_size_t), work, 4000_c_size_t, &
             eq, detail)
         case default
           status = rm_combustion_equilibrium_newton_sp(sys, num(in, "s_r"), num(in, "p_ratio"), &
-            num(in, "t_start"), default_options(), nn, int(nsp, c_size_t), work, 20000_c_size_t, &
+            num(in, "t_start"), default_options(), nn, int(nsp, c_size_t), work, 4000_c_size_t, &
             eq, detail)
         end select
         last = key
@@ -298,7 +300,7 @@ contains
     type(rm_system) :: sys
     type(rm_equilibrium_derivatives) :: der
     type(rm_error_detail) :: detail
-    real(c_double) :: masses(maxsp), nn(maxsp), work(20000), o, bound, got, scale, k
+    real(c_double) :: masses(maxsp), nn(maxsp), work(4000), o, bound, got, scale, k
     real(c_double) :: speed
     integer(c_int32_t) :: status
     character(len=:), allocatable :: in
@@ -315,7 +317,7 @@ contains
       nn = 0
       work = 0
       status = rm_combustion_equilibrium_derivatives(sys, num(in, "t"), num(in, "p_ratio"), &
-        default_options(), nn, int(nsp, c_size_t), work, 20000_c_size_t, der, detail)
+        default_options(), nn, int(nsp, c_size_t), work, 4000_c_size_t, der, detail)
       if (status /= RM_COMBUSTION_OK) then
         call fail("derivatives returned a status for " // trim(f(2)))
         cycle
@@ -334,7 +336,7 @@ contains
       case default
         status = rm_combustion_equilibrium_sound_speed(sys, num(in, "t"), num(in, "p_ratio"), &
           masses, int(nsp, c_size_t), default_options(), nn, int(nsp, c_size_t), work, &
-          20000_c_size_t, speed, detail)
+          4000_c_size_t, speed, detail)
         if (status /= RM_COMBUSTION_OK) call fail("sound_speed returned a status for " // trim(f(2)))
         got = speed
       end select
