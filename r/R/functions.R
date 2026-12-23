@@ -109,6 +109,9 @@ preheat_temperature_hp <- function(species, reactants, products, t_flame, single
 }
 
 cj_detonation <- function(gamma, q_rt, single = FALSE) {
+  if (rm_any_measured(gamma, q_rt)) {
+    return(rm_measured_call("cj_detonation", list(gamma = gamma, q_rt = q_rt), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_cj_detonation_f32" else "w_rm_combustion_cj_detonation", rm_number(gamma, 'gamma'), rm_number(q_rt, 'q_rt'))
 }
 
@@ -145,10 +148,16 @@ reaction_ln_kc <- function(species, nu, t, p_ref, single = FALSE) {
 }
 
 arrhenius_rate <- function(a, b, ea_r, t, single = FALSE) {
+  if (rm_any_measured(a, b, ea_r, t)) {
+    return(rm_measured_call("arrhenius_rate", list(a = a, b = b, ea_r = ea_r, t = t), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_arrhenius_rate_f32" else "w_rm_combustion_arrhenius_rate", rm_number(a, 'a'), rm_number(b, 'b'), rm_number(ea_r, 'ea_r'), rm_number(t, 't'))$value
 }
 
 reverse_rate_constant <- function(kf, ln_kc, single = FALSE) {
+  if (rm_any_measured(kf, ln_kc)) {
+    return(rm_measured_call("reverse_rate_constant", list(kf = kf, ln_kc = ln_kc), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_reverse_rate_constant_f32" else "w_rm_combustion_reverse_rate_constant", rm_number(kf, 'kf'), rm_number(ln_kc, 'ln_kc'))$value
 }
 
@@ -181,34 +190,58 @@ rocket_frozen <- function(species, n, molar_mass, t_c, pc_pe, single = FALSE) {
 }
 
 characteristic_velocity <- function(gamma, r_specific, t_c, single = FALSE) {
+  if (rm_any_measured(gamma, r_specific, t_c)) {
+    return(rm_measured_call("characteristic_velocity", list(gamma = gamma, r_specific = r_specific, t_c = t_c), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_characteristic_velocity_f32" else "w_rm_combustion_characteristic_velocity", rm_number(gamma, 'gamma'), rm_number(r_specific, 'r_specific'), rm_number(t_c, 't_c'))$value
 }
 
 thrust_coefficient <- function(gamma, pe_pc, pa_pc, area_ratio, single = FALSE) {
+  if (rm_any_measured(gamma, pe_pc, pa_pc, area_ratio)) {
+    return(rm_measured_call("thrust_coefficient", list(gamma = gamma, pe_pc = pe_pc, pa_pc = pa_pc, area_ratio = area_ratio), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_thrust_coefficient_f32" else "w_rm_combustion_thrust_coefficient", rm_number(gamma, 'gamma'), rm_number(pe_pc, 'pe_pc'), rm_number(pa_pc, 'pa_pc'), rm_number(area_ratio, 'area_ratio'))$value
 }
 
 exhaust_velocity <- function(gamma, r_specific, t_c, pe_pc, single = FALSE) {
+  if (rm_any_measured(gamma, r_specific, t_c, pe_pc)) {
+    return(rm_measured_call("exhaust_velocity", list(gamma = gamma, r_specific = r_specific, t_c = t_c, pe_pc = pe_pc), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_exhaust_velocity_f32" else "w_rm_combustion_exhaust_velocity", rm_number(gamma, 'gamma'), rm_number(r_specific, 'r_specific'), rm_number(t_c, 't_c'), rm_number(pe_pc, 'pe_pc'))$value
 }
 
 area_ratio_from_mach <- function(gamma, mach, single = FALSE) {
+  if (rm_any_measured(gamma, mach)) {
+    return(rm_measured_call("area_ratio_from_mach", list(gamma = gamma, mach = mach), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_area_ratio_from_mach_f32" else "w_rm_combustion_area_ratio_from_mach", rm_number(gamma, 'gamma'), rm_number(mach, 'mach'))$value
 }
 
 pressure_ratio_from_mach <- function(gamma, mach, single = FALSE) {
+  if (rm_any_measured(gamma, mach)) {
+    return(rm_measured_call("pressure_ratio_from_mach", list(gamma = gamma, mach = mach), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_pressure_ratio_from_mach_f32" else "w_rm_combustion_pressure_ratio_from_mach", rm_number(gamma, 'gamma'), rm_number(mach, 'mach'))$value
 }
 
 mach_from_area_ratio <- function(gamma, area_ratio, supersonic = TRUE, single = FALSE) {
+  if (rm_any_measured(gamma, area_ratio)) {
+    return(rm_measured_call("mach_from_area_ratio", list(gamma = gamma, area_ratio = area_ratio), single, flag = supersonic))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_mach_from_area_ratio_f32" else "w_rm_combustion_mach_from_area_ratio", rm_number(gamma, 'gamma'), rm_number(area_ratio, 'area_ratio'), rm_flag(supersonic, 'supersonic'))$value
 }
 
 normal_shock <- function(gamma, mach, single = FALSE) {
+  if (rm_any_measured(gamma, mach)) {
+    return(rm_measured_call("normal_shock", list(gamma = gamma, mach = mach), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_normal_shock_f32" else "w_rm_combustion_normal_shock", rm_number(gamma, 'gamma'), rm_number(mach, 'mach'))
 }
 
 mach_from_shock_pressure_ratio <- function(gamma, p2_p1, single = FALSE) {
+  if (rm_any_measured(gamma, p2_p1)) {
+    return(rm_measured_call("mach_from_shock_pressure_ratio", list(gamma = gamma, p2_p1 = p2_p1), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_mach_from_shock_pressure_ratio_f32" else "w_rm_combustion_mach_from_shock_pressure_ratio", rm_number(gamma, 'gamma'), rm_number(p2_p1, 'p2_p1'))$value
 }
 
@@ -217,6 +250,9 @@ rocket_shifting <- function(species, formula, b, molar_mass, h_r, pc_ratio, pc_p
 }
 
 falloff_rate_lindemann <- function(k0, kinf, m, single = FALSE) {
+  if (rm_any_measured(k0, kinf, m)) {
+    return(rm_measured_call("falloff_rate_lindemann", list(k0 = k0, kinf = kinf, m = m), single))
+  }
   rm_call(if (rm_single(single)) "w_rm_combustion_falloff_rate_lindemann_f32" else "w_rm_combustion_falloff_rate_lindemann", rm_number(k0, 'k0'), rm_number(kinf, 'kinf'), rm_number(m, 'm'))$value
 }
 
