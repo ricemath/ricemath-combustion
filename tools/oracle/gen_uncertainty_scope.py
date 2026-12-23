@@ -12,10 +12,12 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from mpmath.ctx_mp_python import _mpf as MPFloat
 
 import mpmath
 from mpmath import exp, log, log10, mp, mpf, sqrt
@@ -82,21 +84,23 @@ def public_functions() -> list[tuple[str, str]]:
 
 
 # Independent formulas evaluated with mpmath.
-# mpmath creates its scalar class dynamically; Any describes these values in annotations.
+# Use the scalar base class for annotations; the public mpf constructor is context-dependent.
 
 
-def lind_pr(k0: Any, kinf: Any, m: Any) -> Any:
+def lind_pr(k0: MPFloat, kinf: MPFloat, m: MPFloat) -> MPFloat:
     """Return the reduced pressure."""
     return k0 * m / kinf
 
 
-def lindemann(k0: Any, kinf: Any, m: Any) -> Any:
+def lindemann(k0: MPFloat, kinf: MPFloat, m: MPFloat) -> MPFloat:
     """Evaluate the Lindemann rate."""
     pr = lind_pr(k0, kinf, m)
     return kinf * pr / (1 + pr)
 
 
-def troe(k0: Any, kinf: Any, m: Any, t: Any, *, t2: Any | None = None) -> Any:
+def troe(
+    k0: MPFloat, kinf: MPFloat, m: MPFloat, t: MPFloat, *, t2: MPFloat | None = None
+) -> MPFloat:
     """Evaluate the Troe rate with the typical coefficients."""
     a, t3, t1 = TROE_A, TROE_T3, TROE_T1
     pr = lind_pr(k0, kinf, m)
@@ -110,7 +114,7 @@ def troe(k0: Any, kinf: Any, m: Any, t: Any, *, t2: Any | None = None) -> Any:
     return lindemann(k0, kinf, m) * exp(log(fc) / (1 + f1 * f1))
 
 
-def sri(k0: Any, kinf: Any, m: Any, t: Any) -> Any:
+def sri(k0: MPFloat, kinf: MPFloat, m: MPFloat, t: MPFloat) -> MPFloat:
     """Evaluate the SRI rate with the typical coefficients."""
     a, b, c, d, e = SRI_A, SRI_B, SRI_C, SRI_D, SRI_E
     lg = log10(lind_pr(k0, kinf, m))
@@ -118,13 +122,13 @@ def sri(k0: Any, kinf: Any, m: Any, t: Any) -> Any:
     return lindemann(k0, kinf, m) * d * base ** (1 / (1 + lg * lg)) * t**e
 
 
-def area_ratio(g: Any, mach: Any) -> Any:
+def area_ratio(g: MPFloat, mach: MPFloat) -> MPFloat:
     """Return the nozzle area ratio."""
     gm, gp = g - 1, g + 1
     return ((2 / gp) * (1 + gm / 2 * mach**2)) ** (gp / (2 * gm)) / mach
 
 
-def mach_from_area(g: Any, ar: Any) -> Any:
+def mach_from_area(g: MPFloat, ar: MPFloat) -> MPFloat:
     """Supersonic root of A(M) = ar by Newton steps from a series start (mach >= 1)."""
     x = 1 + sqrt(4 * (ar - 1) / (g + 1)) + mpf("1e-30")
     for _ in range(80):
@@ -135,7 +139,7 @@ def mach_from_area(g: Any, ar: Any) -> Any:
     return x
 
 
-def shock(g: Any, m: Any) -> list[Any]:
+def shock(g: MPFloat, m: MPFloat) -> list[MPFloat]:
     """Return downstream normal shock quantities."""
     gm, gp = g - 1, g + 1
     p = 1 + 2 * g / gp * (m * m - 1)
@@ -144,12 +148,12 @@ def shock(g: Any, m: Any) -> list[Any]:
     return [m2, p, dens]
 
 
-def shock_mach_from_p(g: Any, p: Any) -> Any:
+def shock_mach_from_p(g: MPFloat, p: MPFloat) -> MPFloat:
     """Invert the shock pressure ratio."""
     return sqrt(1 + (p - 1) * (g + 1) / (2 * g))
 
 
-def reflected(g: Any, m: Any) -> list[Any]:
+def reflected(g: MPFloat, m: MPFloat) -> list[MPFloat]:
     """Return reflected shock quantities."""
     q, b, h = 1 / m, 1 / g, (g - 1) / g
     d = ((m - 1) / m) * (1 + q)
@@ -159,18 +163,18 @@ def reflected(g: Any, m: Any) -> list[Any]:
     return [mr, 1 + (2 / (1 + b)) * jump]
 
 
-def cj(g: Any, q: Any) -> list[Any]:
+def cj(g: MPFloat, q: MPFloat) -> list[MPFloat]:
     """Return the detonation Mach number."""
     h = (g * g - 1) * q / (2 * g)
     return [sqrt(1 + h) + sqrt(h)]
 
 
-def exhaust(g: Any, r: Any, tc: Any, pe: Any) -> Any:
+def exhaust(g: MPFloat, r: MPFloat, tc: MPFloat, pe: MPFloat) -> MPFloat:
     """Return the exhaust velocity."""
     return sqrt(2 * g / (g - 1) * r * tc * (1 - pe ** ((g - 1) / g)))
 
 
-def thrust(g: Any, pe: Any, pa: Any, ar: Any) -> Any:
+def thrust(g: MPFloat, pe: MPFloat, pa: MPFloat, ar: MPFloat) -> MPFloat:
     """Return the thrust coefficient."""
     gm, gp = g - 1, g + 1
     return (
@@ -185,14 +189,18 @@ H1, H2, EPS = mpf("1e-12"), mpf("1e-20"), mpf("1e-40")
 
 
 def slope(
-    f: Callable[[Any], Any], x0: Any, h: Any, side: int, v0: Any | None = None
-) -> Any:
+    f: Callable[[MPFloat], MPFloat],
+    x0: MPFloat,
+    h: MPFloat,
+    side: int,
+    v0: MPFloat | None = None,
+) -> MPFloat:
     """Estimate a one-sided slope."""
     v0 = f(x0) if v0 is None else v0
     return (f(x0 + side * h) - v0) / h * side
 
 
-def fmt(x: Any) -> str:
+def fmt(x: MPFloat) -> str:
     """Format the value with eight significant digits."""
     return str(mpmath.nstr(x, 8))
 
@@ -200,15 +208,15 @@ def fmt(x: Any) -> str:
 class SeamPoint(NamedTuple):
     """Endpoint values and context for a one-sided seam calculation."""
 
-    x0: Any
-    value_at_x0: Any
-    typical_value: Any
+    x0: MPFloat
+    value_at_x0: MPFloat
+    typical_value: MPFloat
     left: str
     note: str
 
 
 def seam_row(
-    name: str, where: str, f: Callable[[Any], Any], point: SeamPoint
+    name: str, where: str, f: Callable[[MPFloat], MPFloat], point: SeamPoint
 ) -> tuple[str, ...]:
     """Calculate a seam at the lower input limit."""
     x0, value_at_x0, typical_value, left, note = point
@@ -227,26 +235,25 @@ def seams() -> list[tuple[str, ...]]:
     """Calculate the seam rows."""
     g = mpf("1.4")
     k0, kinf, m, t = mpf(1500), mpf(2000000), mpf(40), mpf(1000)
-    rows = []
-    for name, f in (
-        ("falloff_rate_lindemann", lambda x: lindemann(k0, kinf, x)),
-        ("falloff_rate_troe", lambda x: troe(k0, kinf, x, t)),
-        ("falloff_rate_sri", lambda x: sri(k0, kinf, x, t)),
-    ):
-        rows.append(
-            seam_row(
-                name,
-                "m = 0 (the code returns 0)",
-                f,
-                point=SeamPoint(
-                    mpf(0),
-                    mpf(0),
-                    f(m),
-                    "outside the limits (m < 0 is an error)",
-                    "typical point m = 40",
-                ),
-            )
+    rows = [
+        seam_row(
+            name,
+            "m = 0 (the code returns 0)",
+            f,
+            point=SeamPoint(
+                mpf(0),
+                mpf(0),
+                f(m),
+                "outside the limits (m < 0 is an error)",
+                "typical point m = 40",
+            ),
         )
+        for name, f in (
+            ("falloff_rate_lindemann", lambda x: lindemann(k0, kinf, x)),
+            ("falloff_rate_troe", lambda x: troe(k0, kinf, x, t)),
+            ("falloff_rate_sri", lambda x: sri(k0, kinf, x, t)),
+        )
+    ]
     # Troe: with and without the optional t2 term.
     base = troe(k0, kinf, m, t)
     far = troe(k0, kinf, m, t, t2=mpf(10) ** 6)
@@ -277,105 +284,95 @@ def seams() -> list[tuple[str, ...]]:
         )
     )
     # Rocket relations.
-    rows.append(
-        seam_row(
-            "mach_from_area_ratio",
-            "area_ratio = 1 (code returns 1)",
-            lambda x: mach_from_area(g, x),
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                mach_from_area(g, mpf(5)),
-                "outside the limits (area_ratio < 1 is an error)",
-                (
-                    "typical point area_ratio = 5; supersonic branch (the "
-                    "subsonic branch has the same value and a slope of the other "
-                    "sign)"
+    rows.extend(
+        (
+            seam_row(
+                "mach_from_area_ratio",
+                "area_ratio = 1 (code returns 1)",
+                lambda x: mach_from_area(g, x),
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    mach_from_area(g, mpf(5)),
+                    "outside the limits (area_ratio < 1 is an error)",
+                    (
+                        "typical point area_ratio = 5; supersonic branch (the "
+                        "subsonic branch has the same value and a slope of the other "
+                        "sign)"
+                    ),
                 ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "normal_shock",
-            "mach = 1, M2 (code returns 1)",
-            lambda x: shock(g, x)[0],
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                shock(g, mpf(2))[0],
-                "outside the limits (mach < 1 is an error)",
-                "typical point mach = 2",
+            seam_row(
+                "normal_shock",
+                "mach = 1, M2 (code returns 1)",
+                lambda x: shock(g, x)[0],
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    shock(g, mpf(2))[0],
+                    "outside the limits (mach < 1 is an error)",
+                    "typical point mach = 2",
+                ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "normal_shock",
-            "mach = 1, p2/p1 (code returns 1)",
-            lambda x: shock(g, x)[1],
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                shock(g, mpf(2))[1],
-                "outside the limits (mach < 1 is an error)",
-                "typical point mach = 2",
+            seam_row(
+                "normal_shock",
+                "mach = 1, p2/p1 (code returns 1)",
+                lambda x: shock(g, x)[1],
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    shock(g, mpf(2))[1],
+                    "outside the limits (mach < 1 is an error)",
+                    "typical point mach = 2",
+                ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "mach_from_shock_pressure_ratio",
-            "p2_p1 = 1",
-            lambda x: shock_mach_from_p(g, x),
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                shock_mach_from_p(g, mpf(5)),
-                "outside the limits (p2_p1 < 1 is an error)",
-                "typical point p2_p1 = 5",
+            seam_row(
+                "mach_from_shock_pressure_ratio",
+                "p2_p1 = 1",
+                lambda x: shock_mach_from_p(g, x),
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    shock_mach_from_p(g, mpf(5)),
+                    "outside the limits (p2_p1 < 1 is an error)",
+                    "typical point p2_p1 = 5",
+                ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "reflected_shock",
-            "mach = 1, Mr",
-            lambda x: reflected(g, x)[0],
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                reflected(g, mpf(2))[0],
-                "outside the limits (mach < 1 is an error)",
-                "typical point mach = 2",
+            seam_row(
+                "reflected_shock",
+                "mach = 1, Mr",
+                lambda x: reflected(g, x)[0],
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    reflected(g, mpf(2))[0],
+                    "outside the limits (mach < 1 is an error)",
+                    "typical point mach = 2",
+                ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "reflected_shock",
-            "mach = 1, p5/p2",
-            lambda x: reflected(g, x)[1],
-            point=SeamPoint(
-                mpf(1),
-                mpf(1),
-                reflected(g, mpf(2))[1],
-                "outside the limits (mach < 1 is an error)",
-                "typical point mach = 2",
+            seam_row(
+                "reflected_shock",
+                "mach = 1, p5/p2",
+                lambda x: reflected(g, x)[1],
+                point=SeamPoint(
+                    mpf(1),
+                    mpf(1),
+                    reflected(g, mpf(2))[1],
+                    "outside the limits (mach < 1 is an error)",
+                    "typical point mach = 2",
+                ),
             ),
-        )
-    )
-    rows.append(
-        seam_row(
-            "cj_detonation",
-            "q_rt = 0 (Mach 1)",
-            lambda x: cj(g, x)[0],
-            point=SeamPoint(
-                mpf(0),
-                mpf(1),
-                cj(g, mpf(10))[0],
-                "outside the limits (q_rt < 0 is an error)",
-                "typical point q_rt = 10",
+            seam_row(
+                "cj_detonation",
+                "q_rt = 0 (Mach 1)",
+                lambda x: cj(g, x)[0],
+                point=SeamPoint(
+                    mpf(0),
+                    mpf(1),
+                    cj(g, mpf(10))[0],
+                    "outside the limits (q_rt < 0 is an error)",
+                    "typical point q_rt = 10",
+                ),
             ),
         )
     )
@@ -415,7 +412,7 @@ def seams() -> list[tuple[str, ...]]:
         )
 
     # reverse_rate_constant at kf = 0
-    def reverse_rate(x: Any) -> Any:
+    def reverse_rate(x: MPFloat) -> MPFloat:
         return x * exp(mpf(-2))
 
     rows.append(
