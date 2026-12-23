@@ -78,7 +78,17 @@ pressure_ratio_from_mach gamma:s mach:s out:b
 mach_from_area_ratio gamma:s area_ratio:s supersonic:i out:b
 normal_shock gamma:s mach:s out:h
 mach_from_shock_pressure_ratio gamma:s p2_p1:s out:b
-rocket_shifting system:y molar_mass:p h_r:s pc_ratio:s pc_pe:s options:o n:b work:b out:r"""
+rocket_shifting system:y molar_mass:p h_r:s pc_ratio:s pc_pe:s options:o n:b work:b out:r
+equilibrium_condensed_tp system:y gas_species:z t:s p_ratio:s options:o n:b work:b out:e
+equilibrium_derivatives system:y t:s p_ratio:s options:o n:b work:b out:g
+equilibrium_ions_tp system:y charges:p electron:z t:s p_ratio:s options:o n:b work:b out:e
+equilibrium_newton_tp system:y t:s p_ratio:s options:o n:b work:b out:e
+equilibrium_newton_hp system:y h_r:s p_ratio:s t_start:s options:o n:b work:b out:e
+equilibrium_newton_sp system:y s_r:s p_ratio:s t_start:s options:o n:b work:b out:e
+equilibrium_sound_speed system:y t:s p_ratio:s molar_mass:p options:o n:b work:b out:b
+reflected_shock gamma:s mach:s out:k
+rocket_finite_area system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s n_injector:b n_combustor:b n_exit:b work:b out:a
+rocket_finite_area_with_options system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s options:o n_injector:b n_combustor:b n_exit:b work:b out:a"""
 STRUCTS = """t Thermo ctx:v t_low:s t_high:s eval:f
 o Options tol:s max_iter:u
 e Equilibrium t:s n_total:s iterations:u
@@ -86,7 +96,11 @@ d Detonation mach:s p_ratio:s rho_ratio:s t_ratio:s
 r Rocket t_chamber:s t_throat:s pt_pc:s t_exit:s velocity_exit:s area_ratio:s cstar:s cf:s
  isp_vacuum:s
 h Shock mach:s p_ratio:s rho_ratio:s t_ratio:s p0_ratio:s
-y System thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z""".replace("\n ", " ")
+y System thermo:t thermo_len:z formula:p formula_len:z b:p b_len:z
+g EquilibriumDerivatives equilibrium:e cp_r:s cv_r:s dlnv_dlnt:s dlnv_dlnp:s gamma:s gamma_s:s
+k ReflectedShock mach:s p_ratio:s rho_ratio:s t_ratio:s
+m CombustorState t:s p_ratio:s velocity:s n_total:s
+a FiniteAreaRocket injector:m combustor:m p_inf_ratio:s rocket:r""".replace("\n ", " ")
 DIAGNOSTICS = (
     "code:i set:u expected:q found:q index:q expected_value:x found_value:x field:c reason:r"
 )
