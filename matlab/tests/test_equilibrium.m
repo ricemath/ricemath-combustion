@@ -180,3 +180,6 @@ function value = nasa7(low, high, middle, kind, t)
     values = [cp, h, s, h - s];
     value = values(kind + 1);
 end
+
+%!test
+%! assert(numel(test_equilibrium()), 11);
