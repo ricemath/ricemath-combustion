@@ -241,3 +241,28 @@ characteristicVelocity = 1385.482278074008
 arrheniusRate_f32 = 5370693.5
 error: status=257 code=invalid_input input=gamma reason=must be finite and above the lower bound
 ```
+
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same return type, same result bits, no new argument.
+
+A caller who has a measured number can pass `(value, std_dev)` for any input instead of a plain number. The two calls side by side:
+
+```js
+const k = m.f64.arrheniusRate(1e10, 0.5, 8000, 1000);
+```
+
+```js
+const k = m.f64.arrheniusRate(1e10, 0.5, 8000, { value: 1000, stdDev: 10 });
+console.log(k.value, k.stdDev, k.gradient);
+```
+
+The result has the fields `value`, `std_dev` and `gradient` (one partial derivative for each input, in the order of the plain function). The value has the same bits as the plain result. A plain number mixed into the call counts as exact (`std_dev` 0).
+
+The inputs count as independent. If they are not, use the `gradient` and your own correlation matrix: variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j].
+
+A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. A nominal value outside the range of the input is an error, as in the plain call.
+
+Near a limit (nominal +/- 2 standard deviations leaves the range of an input) the call gives the full result and a `near_limit` warning that names the input. The result has a `warnings` array, and the call also runs `console.warn`.
+
+An output with no correct `std_dev` (a jump of the function) is `null`; the result has `unavailable`, which maps the output name to the reason. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost; pass `{ value, stdDev }`. The `.d.ts` file has the plain signature first, then the overload for records.
