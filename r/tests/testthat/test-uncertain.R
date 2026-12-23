@@ -31,6 +31,7 @@ Ops.uncertain <- function(e1, e2) {
   }
   stop("operator not supported")
 }
+registerS3method("Ops", "uncertain", Ops.uncertain)
 sigma <- function(x) sqrt(sum(unlist(x$parts)^2))
 
 test_that("a plain call is unchanged and a measured call has the plain value", {
