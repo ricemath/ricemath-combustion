@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 import mpmath
 from mpmath import exp, log, log10, mp, mpf, sqrt
@@ -33,18 +36,24 @@ RULE = mpf("0.01")  # corner when the step is at most 1 % of the typical std_dev
 
 LIMITS = {
     "falloff_rate_lindemann": "k0 > 0, kinf > 0 (finite); m finite and >= 0; result finite",
-    "falloff_rate_troe": "as lindemann; t > 0; a finite; t3 > 0; t1 > 0; optional t2 finite; Fcent finite and > 0",
+    "falloff_rate_troe": (
+        "as lindemann; t > 0; a finite; t3 > 0; t1 > 0; optional t2 finite; Fcent finite and > 0"
+    ),
     "falloff_rate_sri": "as lindemann; t > 0; a, b, e finite; c > 0; d > 0; base finite and > 0",
     "arrhenius_rate": "a > 0; b, ea_r finite; t > 0; result finite",
     "reverse_rate_constant": "kf finite and >= 0; ln_kc finite; result finite",
     "cj_detonation": "gamma finite and > 1; q_rt finite and >= 0",
     "reflected_shock": "gamma finite and > 1; mach finite and >= 1",
     "characteristic_velocity": "gamma finite and > 1; r_specific > 0; t_c > 0",
-    "thrust_coefficient": "gamma finite and > 1; 0 < pe_pc <= 1; pa_pc finite and >= 0; area_ratio finite and >= 1",
+    "thrust_coefficient": (
+        "gamma finite and > 1; 0 < pe_pc <= 1; pa_pc finite and >= 0; area_ratio finite and >= 1"
+    ),
     "exhaust_velocity": "gamma finite and > 1; r_specific > 0; t_c > 0; 0 < pe_pc <= 1",
     "area_ratio_from_mach": "gamma finite and > 1; mach > 0",
     "pressure_ratio_from_mach": "gamma finite and > 1; mach > 0",
-    "mach_from_area_ratio": "gamma finite and > 1; area_ratio finite and >= 1; supersonic is a flag (not a real number)",
+    "mach_from_area_ratio": (
+        "gamma finite and > 1; area_ratio finite and >= 1; supersonic is a flag (not a real number)"
+    ),
     "normal_shock": "gamma finite and > 1; mach finite and >= 1",
     "mach_from_shock_pressure_ratio": "gamma finite and > 1; p2_p1 finite and >= 1",
 }
@@ -86,18 +95,9 @@ def lindemann(k0: mpf, kinf: mpf, m: mpf) -> mpf:
     return kinf * pr / (1 + pr)
 
 
-def troe(
-    k0: mpf,
-    kinf: mpf,
-    m: mpf,
-    t: mpf,
-    *,
-    a: mpf = TROE_A,
-    t3: mpf = TROE_T3,
-    t1: mpf = TROE_T1,
-    t2: mpf | None = None,
-) -> mpf:
-    """Evaluate the Troe rate."""
+def troe(k0: mpf, kinf: mpf, m: mpf, t: mpf, *, t2: mpf | None = None) -> mpf:
+    """Evaluate the Troe rate with the typical coefficients."""
+    a, t3, t1 = TROE_A, TROE_T3, TROE_T1
     pr = lind_pr(k0, kinf, m)
     fc = (1 - a) * exp(-t / t3) + a * exp(-t / t1)
     if t2 is not None:
@@ -109,19 +109,9 @@ def troe(
     return lindemann(k0, kinf, m) * exp(log(fc) / (1 + f1 * f1))
 
 
-def sri(
-    k0: mpf,
-    kinf: mpf,
-    m: mpf,
-    t: mpf,
-    *,
-    a: mpf = SRI_A,
-    b: mpf = SRI_B,
-    c: mpf = SRI_C,
-    d: mpf = SRI_D,
-    e: mpf = SRI_E,
-) -> mpf:
-    """Evaluate the SRI rate."""
+def sri(k0: mpf, kinf: mpf, m: mpf, t: mpf) -> mpf:
+    """Evaluate the SRI rate with the typical coefficients."""
+    a, b, c, d, e = SRI_A, SRI_B, SRI_C, SRI_D, SRI_E
     lg = log10(lind_pr(k0, kinf, m))
     base = a * exp(-b / t) + exp(-t / c)
     return lindemann(k0, kinf, m) * d * base ** (1 / (1 + lg * lg)) * t**e
@@ -201,18 +191,19 @@ def fmt(x: mpf) -> str:
     return mpmath.nstr(x, 8)
 
 
-def seam_row(
-    name: str,
-    where: str,
-    f: Callable[[mpf], mpf],
-    *,
-    x0: mpf,
-    value_at_x0: mpf,
-    typical_value: mpf,
-    left: str,
-    note: str = "",
-) -> tuple[str, ...]:
-    """One seam on the lower limit x0. `left` is the text for the side outside the limits."""
+class SeamPoint(NamedTuple):
+    """Endpoint values and context for a one-sided seam calculation."""
+
+    x0: mpf
+    value_at_x0: mpf
+    typical_value: mpf
+    left: str
+    note: str
+
+
+def seam_row(name: str, where: str, f: Callable[[mpf], mpf], point: SeamPoint) -> tuple[str, ...]:
+    """Calculate a seam at the lower input limit."""
+    x0, value_at_x0, typical_value, left, note = point
     step = abs(f(x0 + EPS) - value_at_x0)
     s1, s2 = slope(f, x0, H1, 1, value_at_x0), slope(f, x0, H2, 1, value_at_x0)
     unbounded = abs(s2) > 10 * abs(s1) and abs(s2) > 1e6
@@ -239,11 +230,13 @@ def seams() -> list[tuple[str, ...]]:
                 name,
                 "m = 0 (the code returns 0)",
                 f,
-                x0=mpf(0),
-                value_at_x0=mpf(0),
-                typical_value=f(m),
-                left="outside the limits (m < 0 is an error)",
-                note="typical point m = 40",
+                point=SeamPoint(
+                    mpf(0),
+                    mpf(0),
+                    f(m),
+                    "outside the limits (m < 0 is an error)",
+                    "typical point m = 40",
+                ),
             )
         )
     # Troe: with and without the optional t2 term.
@@ -281,11 +274,17 @@ def seams() -> list[tuple[str, ...]]:
             "mach_from_area_ratio",
             "area_ratio = 1 (code returns 1)",
             lambda x: mach_from_area(g, x),
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=mach_from_area(g, mpf(5)),
-            left="outside the limits (area_ratio < 1 is an error)",
-            note="typical point area_ratio = 5; supersonic branch (the subsonic branch has the same value and a slope of the other sign)",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                mach_from_area(g, mpf(5)),
+                "outside the limits (area_ratio < 1 is an error)",
+                (
+                    "typical point area_ratio = 5; supersonic branch (the "
+                    "subsonic branch has the same value and a slope of the other "
+                    "sign)"
+                ),
+            ),
         )
     )
     rows.append(
@@ -293,11 +292,13 @@ def seams() -> list[tuple[str, ...]]:
             "normal_shock",
             "mach = 1, M2 (code returns 1)",
             lambda x: shock(g, x)[0],
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=shock(g, mpf(2))[0],
-            left="outside the limits (mach < 1 is an error)",
-            note="typical point mach = 2",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                shock(g, mpf(2))[0],
+                "outside the limits (mach < 1 is an error)",
+                "typical point mach = 2",
+            ),
         )
     )
     rows.append(
@@ -305,11 +306,13 @@ def seams() -> list[tuple[str, ...]]:
             "normal_shock",
             "mach = 1, p2/p1 (code returns 1)",
             lambda x: shock(g, x)[1],
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=shock(g, mpf(2))[1],
-            left="outside the limits (mach < 1 is an error)",
-            note="typical point mach = 2",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                shock(g, mpf(2))[1],
+                "outside the limits (mach < 1 is an error)",
+                "typical point mach = 2",
+            ),
         )
     )
     rows.append(
@@ -317,11 +320,13 @@ def seams() -> list[tuple[str, ...]]:
             "mach_from_shock_pressure_ratio",
             "p2_p1 = 1",
             lambda x: shock_mach_from_p(g, x),
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=shock_mach_from_p(g, mpf(5)),
-            left="outside the limits (p2_p1 < 1 is an error)",
-            note="typical point p2_p1 = 5",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                shock_mach_from_p(g, mpf(5)),
+                "outside the limits (p2_p1 < 1 is an error)",
+                "typical point p2_p1 = 5",
+            ),
         )
     )
     rows.append(
@@ -329,11 +334,13 @@ def seams() -> list[tuple[str, ...]]:
             "reflected_shock",
             "mach = 1, Mr",
             lambda x: reflected(g, x)[0],
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=reflected(g, mpf(2))[0],
-            left="outside the limits (mach < 1 is an error)",
-            note="typical point mach = 2",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                reflected(g, mpf(2))[0],
+                "outside the limits (mach < 1 is an error)",
+                "typical point mach = 2",
+            ),
         )
     )
     rows.append(
@@ -341,11 +348,13 @@ def seams() -> list[tuple[str, ...]]:
             "reflected_shock",
             "mach = 1, p5/p2",
             lambda x: reflected(g, x)[1],
-            x0=mpf(1),
-            value_at_x0=mpf(1),
-            typical_value=reflected(g, mpf(2))[1],
-            left="outside the limits (mach < 1 is an error)",
-            note="typical point mach = 2",
+            point=SeamPoint(
+                mpf(1),
+                mpf(1),
+                reflected(g, mpf(2))[1],
+                "outside the limits (mach < 1 is an error)",
+                "typical point mach = 2",
+            ),
         )
     )
     rows.append(
@@ -353,11 +362,13 @@ def seams() -> list[tuple[str, ...]]:
             "cj_detonation",
             "q_rt = 0 (Mach 1)",
             lambda x: cj(g, x)[0],
-            x0=mpf(0),
-            value_at_x0=mpf(1),
-            typical_value=cj(g, mpf(10))[0],
-            left="outside the limits (q_rt < 0 is an error)",
-            note="typical point q_rt = 10",
+            point=SeamPoint(
+                mpf(0),
+                mpf(1),
+                cj(g, mpf(10))[0],
+                "outside the limits (q_rt < 0 is an error)",
+                "typical point q_rt = 10",
+            ),
         )
     )
     # Upper limit pe_pc = 1: the slope is on the left side.
@@ -404,11 +415,13 @@ def seams() -> list[tuple[str, ...]]:
             "reverse_rate_constant",
             "kf = 0",
             reverse_rate,
-            x0=mpf(0),
-            value_at_x0=mpf(0),
-            typical_value=reverse_rate(mpf(1500)),
-            left="outside the limits (kf < 0 is an error)",
-            note="typical point kf = 1500, ln_kc = 2",
+            point=SeamPoint(
+                mpf(0),
+                mpf(0),
+                reverse_rate(mpf(1500)),
+                "outside the limits (kf < 0 is an error)",
+                "typical point kf = 1500, ln_kc = 2",
+            ),
         )
     )
     return rows
@@ -428,15 +441,34 @@ def main() -> None:
     lines = [
         "# Uncertain numbers: scope, limits and seams",
         "",
-        "<!-- Written by tools/oracle/gen_uncertainty_scope.py. Do not edit by hand: run the script again. -->",
+        (
+            "<!-- Written by tools/oracle/gen_uncertainty_scope.py. Do "
+            "not edit by hand: run the script again. -->"
+        ),
         "",
-        "This page lists each public function of the library. A function is **in scope** for numbers",
-        "with an uncertainty when it takes real numbers (`f64` or `f32`) and returns a number or a small",
-        "record of numbers. It is **not in scope** when it is exact or integer, when it takes arrays or",
+        (
+            "This page lists each public function of the library. A "
+            "function is **in scope** for numbers"
+        ),
+        (
+            "with an uncertainty when it takes real numbers (`f64` or "
+            "`f32`) and returns a number or a small"
+        ),
+        (
+            "record of numbers. It is **not in scope** when it is exact "
+            "or integer, when it takes arrays or"
+        ),
         "callbacks, when it is a batch or SIMD function, or when it is a helper.",
         "",
-        "A plain call must not change. `tests/plain_api_unchanged.rs` pins the signatures and the result",
-        "bits. `tests/uncertainty_scope.rs` checks that this table has each public function of `src/`.",
+        (
+            "A plain call must not change. "
+            "`tests/plain_api_unchanged.rs` pins the signatures and the "
+            "result"
+        ),
+        (
+            "bits. `tests/uncertainty_scope.rs` checks that this table "
+            "has each public function of `src/`."
+        ),
         "",
         "## Public functions",
         "",
@@ -458,15 +490,33 @@ def main() -> None:
         "## Seams of the functions in scope",
         "",
         "A seam is a place where a formula, a table row, a clamp or a regime changes, or where the",
-        "limits end. The step is the difference between the value that the code gives at the seam and",
-        "the limit of the formula next to it. The slopes are one-sided, taken at a distance of 1e-20.",
-        "All values are calculated with mpmath at 50 digits, from formulas in the script, with gamma",
-        "= 1.4 where a gas is needed. The typical std_dev is 5 % of the result at the typical point",
-        "named in the last column. By rule, the result is a corner when the step is at most 1 % of the",
+        (
+            "limits end. The step is the difference between the value "
+            "that the code gives at the seam and"
+        ),
+        (
+            "the limit of the formula next to it. The slopes are "
+            "one-sided, taken at a distance of 1e-20."
+        ),
+        (
+            "All values are calculated with mpmath at 50 digits, from "
+            "formulas in the script, with gamma"
+        ),
+        (
+            "= 1.4 where a gas is needed. The typical std_dev is 5 % of "
+            "the result at the typical point"
+        ),
+        (
+            "named in the last column. By rule, the result is a corner "
+            "when the step is at most 1 % of the"
+        ),
         "typical std_dev, else a jump. The only rows marked jump are the choices of the caller (an",
         "optional argument given or not), not points on a real input axis.",
         "",
-        "| Function | Seam | Step | Slope on the lower side | Slope on the upper side | Typical std_dev | Result | Note |",
+        (
+            "| Function | Seam | Step | Slope on the lower side | Slope "
+            "on the upper side | Typical std_dev | Result | Note |"
+        ),
         "|---|---|---|---|---|---|---|---|",
     ]
     for name, where, step, left, right, sd, verdict, note in seams():
@@ -475,12 +525,21 @@ def main() -> None:
         )
     lines += [
         "",
-        "Functions in scope with no seam inside their limits (a smooth formula, no table, no clamp):",
+        (
+            "Functions in scope with no seam inside their limits (a "
+            "smooth formula, no table, no clamp):"
+        ),
         ", ".join(f"`{n}`" for n in NO_SEAM) + ".",
         "",
-        "The functions `falloff_rate_lindemann`, `falloff_rate_troe` and `falloff_rate_sri` return 0 at",
+        (
+            "The functions `falloff_rate_lindemann`, `falloff_rate_troe` "
+            "and `falloff_rate_sri` return 0 at"
+        ),
         "`m = 0` by a separate branch; the step above shows that this branch joins the formula.",
-        "`mach_from_area_ratio` returns 1 at `area_ratio = 1` by a separate branch, and finds the root by",
+        (
+            "`mach_from_area_ratio` returns 1 at `area_ratio = 1` by a "
+            "separate branch, and finds the root by"
+        ),
         "a search for the other values; the root is the same function on both sides of the branch.",
         "",
     ]
