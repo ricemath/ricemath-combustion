@@ -31,7 +31,7 @@ static void add_condensed(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "equilibrium_condensed_tp", 24) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
         double p_ratio = strtod(f[1], NULL); double gc = strtod(f[2], NULL); double bx = strtod(f[3], NULL); double by = strtod(f[4], NULL);
         const double g[3] = {0, 0, gc}; const double formula[6] = {1, 0, 0, 1, 1, 0}; const double b[2] = {bx, by};
@@ -58,7 +58,7 @@ static void add_ions(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "equilibrium_ions_tp", 19) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
         double p_ratio = strtod(f[1], NULL); const double g[3] = {0, strtod(f[2], NULL), strtod(f[3], NULL)}; double bb = strtod(f[4], NULL);
         const double formula[3] = {1, 1, 0}; const double b[1] = {bb}; const double charges[3] = {0, 1, -1};
@@ -81,7 +81,7 @@ static void add_reflected(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "reflected_shock\t", 16) != 0) { continue; }
         char *f[5]; char *ctx = NULL; size_t n = 0;
-        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 5; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 5; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 5); if (n != 5) { continue; }
         const XLOPER12 *r = fn(strtod(f[1], NULL), strtod(f[2], NULL)); ++rows;
         check(r->xltype == xltypeMulti && r->val.array.columns == 4); if (r->xltype != xltypeMulti) { continue; }
@@ -145,7 +145,7 @@ static void add_finite_area(HMODULE dll) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "rocket_finite_area\t", 19) != 0) { continue; }
         char *f[9]; char *ctx = NULL; size_t n = 0;
-        for (const char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
+        for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
         const int mode = (int)strtol(f[1], NULL, 10); const int ns = mode == 1 ? 2 : 1;
         XLOPER12 sys = fa_system(mode, ns);
