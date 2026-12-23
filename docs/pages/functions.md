@@ -31,12 +31,12 @@ You give it the data of each gas. It does the sums and gives you the answer.
 - <abbr title="the final state of a mixture when its reactions have stopped changing it">Equilibrium</abbr> of gases: which gases are in the hot mixture. Read about [chemical equilibrium](https://en.wikipedia.org/wiki/Chemical_equilibrium).
 - Rocket flow: how a nozzle speeds up the gas. Read about the [rocket engine nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle).
 - Heat properties: how much heat a mixture holds and needs. Read about [<abbr title="the heat that you add to warm a gas by one degree">heat capacity</abbr>](https://en.wikipedia.org/wiki/Heat_capacity).
-- Reaction speed: how fast a reaction runs. Read about the [Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation).
+- <abbr title="how quickly reactants turn into products">Reaction speed</abbr>: how fast a reaction runs. Read about the [<abbr title="a formula relating a reaction rate coefficient to temperature and activation energy">Arrhenius equation</abbr>](https://en.wikipedia.org/wiki/Arrhenius_equation).
 - <abbr title="sudden jumps in pressure that travel through a gas">Shock waves</abbr>: how a sudden jump in pressure moves through a gas. Read about the [shock wave](https://en.wikipedia.org/wiki/Shock_wave).
 
 **A short worked example**
 
-Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, very large count of molecules">mol</abbr> of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
+Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidizer, which supplies oxygen for burning">oxygen</abbr> (O2). Each CH4 needs 2 <abbr title="a fixed, very large count of molecules">mol</abbr> of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
 
 ## Words to know
 
@@ -58,6 +58,60 @@ Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, ver
 - **<abbr title="a short formula with fixed numbers that gives the heat properties of a species at a given temperature">NASA polynomial</abbr>:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
 - **<abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">Detonation</abbr>:** a flame that moves faster than sound and pushes a shock wave in front of it.
 - **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit.
+
+- **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** the energy measure minimized when a reacting mixture settles at fixed temperature and pressure.
+- **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** repeated small corrections from linear equations that bring a trial answer closer to satisfying the original equations. Gordon–McBride is the gas-equilibrium iteration used here.
+- **[Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm):** a root search that keeps two bounds around an answer and adjusts a straight-line estimate to avoid getting stuck at one end.
+- **[Golden-section search](https://en.wikipedia.org/wiki/Golden-section_search):** a search that repeatedly shortens an interval to locate a peak or a minimum.
+- **[Mass action](https://en.wikipedia.org/wiki/Law_of_mass_action):** a rule that multiplies reaction coefficients for speed by powers of reactant or product concentrations.
+- **[Concentration](https://en.wikipedia.org/wiki/Amount_concentration):** the amount of a species per volume. Rate coefficients must use matching concentration units.
+- **[Derivative](https://en.wikipedia.org/wiki/Derivative):** how fast one quantity changes when another changes by a small amount. Implicit differentiation finds that change from equations rather than an explicit formula.
+- **[Condensed phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a solid or liquid treated here as a pure substance with negligible volume; its activity, or effective concentration in equilibrium equations, is one.
+- **[Ion](https://en.wikipedia.org/wiki/Ion):** a particle with electric charge. A cation is positive; an electron has negative elementary charge and no atoms.
+- **[Stagnation](https://en.wikipedia.org/wiki/Stagnation_pressure):** the state obtained by ideally slowing a flow to rest. A fictitious stagnation state is an equivalent reference used to calculate the finite-area nozzle flow.
+- **[Logarithm](https://en.wikipedia.org/wiki/Natural_logarithm):** the inverse of an exponential. Here `ln` is the natural logarithm; a returned logarithm must be exponentiated before it is used as an ordinary value.
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular table of numbers. A vector is a single list; a singular square matrix has no unique solution for the associated linear equations.
+- **[Valence](https://en.wikipedia.org/wiki/Valence_(chemistry)):** an element's signed combining capacity used here to balance fuel and oxidizer demand.
+- **[Isentropic](https://en.wikipedia.org/wiki/Isentropic_process):** at unchanged entropy, as in the ideal smooth nozzle expansions considered here.
+- **[Characteristic velocity](https://en.wikipedia.org/wiki/Characteristic_velocity):** chamber pressure times throat area divided by mass flow, in m/s; written `cstar` or c*.
+- **[Thrust coefficient](https://en.wikipedia.org/wiki/Thrust_coefficient):** thrust divided by chamber pressure times throat area; written `cf` or Cf.
+- **[Specific impulse](https://en.wikipedia.org/wiki/Specific_impulse):** thrust per propellant weight flow when expressed in seconds, or per mass flow when expressed as a velocity. This library reports vacuum specific impulse as a velocity in m/s.
+- **[Activation energy](https://en.wikipedia.org/wiki/Activation_energy):** the energy barrier represented by the temperature-dependent exponential in a reaction-rate model.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a supplied number multiplying a term. Reaction coefficients, often written `nu`, are negative for reactants and positive for products; species polynomial coefficients describe temperature dependence.
+- **[Polynomial](https://en.wikipedia.org/wiki/Polynomial):** a sum of powers of temperature times coefficients. Horner's method evaluates it by nested multiplication, and extrapolation means using it outside its supplied data range.
+- **[Molar mass](https://en.wikipedia.org/wiki/Molar_mass):** mass per mole, supplied here in kg/mol. The specific gas constant is R divided by mean molar mass, in J/(kg K).
+- **[Mole fraction](https://en.wikipedia.org/wiki/Mole_fraction):** a species' moles divided by the total moles. The entropy of mixing accounts for distributing different species through the same gas.
+- **[Equilibrium constant](https://en.wikipedia.org/wiki/Equilibrium_constant):** the product-to-reactant balance of pressure or concentration powers at equilibrium, referenced to the chosen standard state.
+- **[Density](https://en.wikipedia.org/wiki/Density):** mass per volume. Mass flux is mass passing through unit area per unit time.
+- **[Momentum](https://en.wikipedia.org/wiki/Momentum):** mass times velocity; balancing its flow with pressure forces determines shock jumps and finite-area combustor states.
+- **[Rankine–Hugoniot conditions](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions):** mass, momentum and energy balances across a thin moving shock front.
+- **[Chapman–Jouguet condition](https://en.wikipedia.org/wiki/Chapman%E2%80%93Jouguet_condition):** the burnt gas moves at its local sound speed relative to a detonation front.
+- **[Detailed balance](https://en.wikipedia.org/wiki/Detailed_balance):** forward and reverse reaction progress cancel at equilibrium; this relates their rate coefficients to the equilibrium constant.
+- **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** removing unknowns from linear equations one at a time. Partial pivoting exchanges rows to use the largest available leading coefficient, or pivot.
+- **[Machine epsilon](https://en.wikipedia.org/wiki/Machine_epsilon):** the spacing above one in the selected float type; `EPSILON` is the code's constant. A tolerance controls a stopping test, not a guaranteed number of accurate digits.
+- **[Bracket](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods):** an interval whose endpoints put a continuous equation on opposite sides of its target. A root is a value that makes the equation zero; a residual is its remaining mismatch.
+- **[Iteration](https://en.wikipedia.org/wiki/Iterative_method):** one repeated update toward a solution. A warm start reuses previously calculated positive species amounts as the next initial guess.
+- **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a model with pressure times volume equal to total moles times R times temperature, without molecular interaction corrections.
+- **[Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation):** a reaction-rate model combining a supplied scale, a temperature power and an activation-energy exponential.
+- **[Kirchhoff's relation](https://en.wikipedia.org/wiki/Standard_enthalpy_of_reaction#Kirchhoff%27s_law_of_thermochemistry):** reaction heat capacity gives the temperature derivative of reaction enthalpy.
+- **[Kelvin](https://en.wikipedia.org/wiki/Kelvin) (K):** the absolute temperature unit. Pa is the pascal, or pressure in newtons per square metre; J is the joule, the energy unit.
+
+The English Wikipedia links are reading aids, not sources for the implementation or new method citations. The existing method citations remain in the library specifications.
+
+## How the parts fit together
+
+- **Prepare species and conservation data.** Start with [Nasa7::new](#nasa7new) or [Nasa9::new](#nasa9new) using your coefficients. Use [element_totals](#element_totals) to turn starting species amounts into `b`, then [System::new](#systemnew) to group the species, atom table and totals. [stoichiometric_ratio](#stoichiometric_ratio) and [equivalence_ratio](#equivalence_ratio) help choose amounts before that setup.
+- **Measure a mixture or invert a known property.** [mixture_cp_r](#mixture_cp_r), [mixture_h_r](#mixture_h_r), [mixture_s_r](#mixture_s_r) and [mixture_u_r](#mixture_u_r) keep amounts fixed. Feed `h_r` to [temperature_from_enthalpy](#temperature_from_enthalpy), or `s_r` and a new pressure to [temperature_from_entropy](#temperature_from_entropy), to find temperature for those same amounts.
+- **Choose a flame or an equilibrium calculation.** With known products, use [flame_temperature_hp](#flame_temperature_hp) for constant pressure, [flame_temperature_hp_loss](#flame_temperature_hp_loss) for heat transfer, or [flame_temperature_uv](#flame_temperature_uv) followed by [explosion_pressure_ratio](#explosion_pressure_ratio) for a closed vessel. To let reactions choose the amounts, use [equilibrium_tp](#equilibrium_tp) at fixed temperature, [equilibrium_hp](#equilibrium_hp) with reactant heat from [mixture_h_r](#mixture_h_r), or [equilibrium_sp](#equilibrium_sp) with entropy from [mixture_s_r](#mixture_s_r).
+- **Pick the equilibrium solver and memory.** [equilibrium_work_len](#equilibrium_work_len) sizes the nested gas solvers; the combined [equilibrium_newton_hp](#equilibrium_newton_hp) and [equilibrium_newton_sp](#equilibrium_newton_sp) are alternatives with a starting temperature and [their own work count](#equilibrium_newton_work_len). [equilibrium_condensed_tp](#equilibrium_condensed_tp) adds pure solids or liquids, while [equilibrium_ions_tp](#equilibrium_ions_tp) adds charge conservation; each uses its matching workspace helper. [Options::validate](#optionsvalidate) checks settings and [solve_dense](#solve_dense) supports the linear solves internally.
+- **Expand a chamber gas.** An equilibrium call's temperature and output amounts can supply [rocket_frozen](#rocket_frozen), which then keeps those amounts fixed. [rocket_shifting](#rocket_shifting) instead takes reactant `h_r` and a system, and recalculates equilibrium downstream. [rocket_finite_area](#rocket_finite_area) also includes flow through a finite-area combustor. All return nozzle states and performance; their species masses must match the species order.
+- **Use simpler nozzle formulas when gamma is fixed.** [frozen_gamma](#frozen_gamma) gives a local mixture value, which is not automatically constant throughout a nozzle. For a chosen constant gamma, follow [mach_from_area_ratio](#mach_from_area_ratio) with [pressure_ratio_from_mach](#pressure_ratio_from_mach); supply the pressure ratio to [exhaust_velocity](#exhaust_velocity) or [thrust_coefficient](#thrust_coefficient). [characteristic_velocity](#characteristic_velocity) supplies the chamber factor. [frozen_sound_speed](#frozen_sound_speed) and [equilibrium_sound_speed](#equilibrium_sound_speed) use different assumptions about reacting disturbances.
+- **Calculate reaction speed separately.** Use [arrhenius_rate](#arrhenius_rate) for the forward coefficient and [reaction_ln_kc](#reaction_ln_kc) with [reverse_rate_constant](#reverse_rate_constant) for its reverse. Feed both coefficients and concentrations to [rate_of_progress](#rate_of_progress). These instantaneous rates do not integrate amounts through time; the equilibrium calls solve the settled balance instead.
+- **Choose a wave model.** [normal_shock](#normal_shock) gives a nonreacting incident jump, [reflected_shock](#reflected_shock) gives its closed-wall reflection, and [cj_detonation](#cj_detonation) includes a supplied heat release for an ideal detonation. These constant-gamma calls take their own wave inputs rather than a species system.
+
+![Call flow from caller species data through fixed-composition heat balances or equilibrium amounts to frozen or shifting rocket calculations; reaction rates form a separate path.](../images/combustion-call-flow.svg)
+
+Illustration, not to scale. Arrows show information passed between groups, not a required sequence for every problem. The frozen path passes both chamber temperature and amounts; the shifting path takes a system and reactant heat target.
 
 ## Species data and setup
 

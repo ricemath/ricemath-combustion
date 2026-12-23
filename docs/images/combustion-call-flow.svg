@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">Combustion calculation paths</title>
+  <desc id="flow-desc">Caller coefficients and species amounts supply mixture properties and element totals. Fixed product amounts lead to a flame energy balance. Element totals and a heat target lead to equilibrium temperature and amounts. A frozen nozzle keeps chamber amounts fixed; a shifting nozzle solves equilibrium again during expansion. Reaction rate calculations use coefficients and concentrations on a separate path. Illustration, not to scale.</desc>
+  <rect width="1080" height="690" rx="12" fill="#ffffff"/>
+  <g font-family="sans-serif" font-size="18" fill="#172b4d">
+    <text x="40" y="40" font-size="24" font-weight="bold">Choose what stays fixed, then pass the matching outputs</text>
+    <g stroke="#172b4d" stroke-width="2" fill="#edf3fa">
+      <rect x="40" y="70" width="1000" height="85" rx="8"/>
+      <rect x="40" y="225" width="465" height="100" rx="8"/>
+      <rect x="575" y="225" width="465" height="100" rx="8"/>
+      <rect x="40" y="410" width="465" height="100" rx="8"/>
+      <rect x="575" y="410" width="465" height="100" rx="8"/>
+      <rect x="40" y="555" width="1000" height="95" rx="8"/>
+    </g>
+    <text x="65" y="101" font-weight="bold">Caller data: species coefficients, amounts and atom table</text>
+    <text x="65" y="133">Mixture calls give heat and entropy; element_totals gives conserved atom totals.</text>
+    <g fill="none" stroke="#172b4d" stroke-width="3" stroke-linejoin="round">
+      <path d="M270 155 V225 M261 214 L270 225 L279 214"/>
+      <path d="M805 155 V225 M796 214 L805 225 L814 214"/>
+      <path d="M270 325 V410 M261 399 L270 410 L279 399"/>
+      <path d="M805 325 V410 M796 399 L805 410 L814 399"/>
+      <path d="M650 325 L435 410 M442 399 L435 410 L449 410"/>
+    </g>
+    <text x="65" y="258" font-weight="bold">Known product amounts</text>
+    <text x="65" y="286">flame_temperature_hp or _uv</text>
+    <text x="65" y="312">Output: temperature, amounts stay fixed</text>
+    <text x="600" y="258" font-weight="bold">Let reactions choose the amounts</text>
+    <text x="600" y="286">System + heat target → equilibrium_hp</text>
+    <text x="600" y="312">Output: temperature and species amounts</text>
+    <text x="61" y="383" font-size="16">temperature + amounts</text>
+    <text x="474" y="369" font-size="16">freeze amounts</text>
+    <text x="822" y="370" font-size="16">system + heat target</text>
+    <text x="65" y="444" font-weight="bold">rocket_frozen</text>
+    <text x="65" y="472">Keep the chamber composition</text>
+    <text x="65" y="498">Heat capacity varies with temperature</text>
+    <text x="600" y="444" font-weight="bold">rocket_shifting</text>
+    <text x="600" y="472">Solve chamber equilibrium again</text>
+    <text x="600" y="498">Then use equilibrium_sp during expansion</text>
+    <text x="65" y="585" font-weight="bold">Separate rate path: instantaneous progress, not time integration</text>
+    <text x="65" y="613">arrhenius_rate + reaction_ln_kc → reverse_rate_constant</text>
+    <text x="65" y="639">Forward coefficient + reverse coefficient + concentrations → rate_of_progress</text>
+    <text x="40" y="677" font-size="14">Illustration, not to scale. See the function inputs for pressure ratios and required work memory.</text>
+  </g>
+</svg>
