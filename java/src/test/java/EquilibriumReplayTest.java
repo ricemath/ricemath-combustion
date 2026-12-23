@@ -208,7 +208,7 @@ public final class EquilibriumReplayTest {
                 var sp32 = new Combustion.ThermoF32[3];
                 for (int i = 0; i < sp32.length; i++) {
                     Thermo source = sp[i];
-                    sp32[i] = new Combustion.ThermoF32(200, 6000, (q, t) -> (float) source.eval().evaluate(q, t));
+                    sp32[i] = new Combustion.ThermoF32(200, 6000, (q, t) -> (float) source.eval().eval(q, t));
                 }
                 float[] a32 = new float[formula.length];
                 float[] b32 = new float[totals.length];
