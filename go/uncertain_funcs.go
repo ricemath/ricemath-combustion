@@ -19,7 +19,7 @@ var (
 
 func minusL(gm dual) dual { return gm.div(k(2)).ln1p().neg() }
 
-func (a dual) plus1() dual { return a.add(k(1)) }
+func (a dual) plus1() dual  { return a.add(k(1)) }
 func (a dual) minus1() dual { return a.sub(k(1)) }
 func (a dual) times2() dual { return a.mul(k(2)) }
 
