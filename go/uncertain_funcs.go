@@ -19,9 +19,9 @@ var (
 
 func minusL(gm dual) dual { return gm.div(k(2)).ln1p().neg() }
 
-func (a dual) plus(c float64) dual  { return a.add(k(c)) }
-func (a dual) minus(c float64) dual { return a.sub(k(c)) }
-func (a dual) times(c float64) dual { return a.mul(k(c)) }
+func (a dual) plus1() dual { return a.add(k(1)) }
+func (a dual) minus1() dual { return a.sub(k(1)) }
+func (a dual) times2() dual { return a.mul(k(2)) }
 
 // ---- reaction
 
@@ -125,13 +125,13 @@ var cjLimits = []limit{lim("gamma", 1, true, inf), lim("q_rt", 0, false, inf)}
 
 func cjD(x []dual) []dual {
 	gamma, qRt := x[0], x[1]
-	h := gamma.mul(gamma).minus(1).mul(qRt).div(gamma.times(2))
-	mach := h.plus(1).sqrt().add(h.sqrt())
+	h := gamma.mul(gamma).minus1().mul(qRt).div(gamma.times2())
+	mach := h.plus1().sqrt().add(h.sqrt())
 	m2 := mach.mul(mach)
-	d := gamma.mul(m2).plus(1)
-	p := d.div(gamma.plus(1))
-	rho := gamma.plus(1).mul(m2).div(d)
-	t := p.mul(d).div(gamma.plus(1).mul(m2))
+	d := gamma.mul(m2).plus1()
+	p := d.div(gamma.plus1())
+	rho := gamma.plus1().mul(m2).div(d)
+	t := p.mul(d).div(gamma.plus1().mul(m2))
 	return []dual{mach, p, rho, t}
 }
 
@@ -177,9 +177,9 @@ func CjDetonationPropagate[T Float](x, stdDev []T, corr [][]T) ([4]Propagated[T]
 
 func cstarD(x []dual) dual {
 	gamma, r, t := x[0], x[1], x[2]
-	gm, gp := gamma.minus(1), gamma.plus(1)
+	gm, gp := gamma.minus1(), gamma.plus1()
 	l := minusL(gm)
-	return r.mul(t).sqrt().div(gamma.sqrt().mul(gp.div(gm.times(2)).mul(l).exp()))
+	return r.mul(t).sqrt().div(gamma.sqrt().mul(gp.div(gm.times2()).mul(l).exp()))
 }
 
 var cstarLimits = []limit{limGamma, limRSpecific, limTc}
@@ -207,9 +207,9 @@ func CharacteristicVelocityPropagate[T Float](x, stdDev []T, corr [][]T) (Propag
 
 func thrustD(x []dual) dual {
 	gamma, pe, pa, ar := x[0], x[1], x[2], x[3]
-	gm, gp := gamma.minus(1), gamma.plus(1)
+	gm, gp := gamma.minus1(), gamma.plus1()
 	l := minusL(gm)
-	root := gamma.mul(gamma).times(2).div(gm).mul(gp.div(gm).mul(l).exp()).mul(gm.div(gamma).mul(pe.ln()).expm1().neg()).sqrt()
+	root := gamma.mul(gamma).times2().div(gm).mul(gp.div(gm).mul(l).exp()).mul(gm.div(gamma).mul(pe.ln()).expm1().neg()).sqrt()
 	return root.add(pe.sub(pa).mul(ar))
 }
 
@@ -240,8 +240,8 @@ func ThrustCoefficientPropagate[T Float](x, stdDev []T, corr [][]T) (Propagated[
 
 func exhaustD(x []dual) dual {
 	gamma, r, t, pe := x[0], x[1], x[2], x[3]
-	gm := gamma.minus(1)
-	return gamma.times(2).div(gm).mul(r).mul(t).mul(gm.div(gamma).mul(pe.ln()).expm1().neg()).sqrt()
+	gm := gamma.minus1()
+	return gamma.times2().div(gm).mul(r).mul(t).mul(gm.div(gamma).mul(pe.ln()).expm1().neg()).sqrt()
 }
 
 var exhaustLimits = []limit{limGamma, limRSpecific, limTc, limPePc}
@@ -268,9 +268,9 @@ func ExhaustVelocityPropagate[T Float](x, stdDev []T, corr [][]T) (Propagated[T]
 }
 
 func areaD(gamma, mach dual) dual {
-	gm, gp := gamma.minus(1), gamma.plus(1)
+	gm, gp := gamma.minus1(), gamma.plus1()
 	l := minusL(gm)
-	return gp.div(gm.times(2)).mul(gm.div(k(2)).mul(mach).mul(mach).ln1p().add(l)).exp().div(mach)
+	return gp.div(gm.times2()).mul(gm.div(k(2)).mul(mach).mul(mach).ln1p().add(l)).exp().div(mach)
 }
 
 func areaMachD(x []dual) dual { return areaD(x[0], x[1]) }
@@ -300,7 +300,7 @@ func AreaRatioFromMachPropagate[T Float](x, stdDev []T, corr [][]T) (Propagated[
 
 func pressureMachD(x []dual) dual {
 	gamma, mach := x[0], x[1]
-	gm := gamma.minus(1)
+	gm := gamma.minus1()
 	return gamma.neg().div(gm).mul(gm.div(k(2)).mul(mach).mul(mach).ln1p()).exp()
 }
 
@@ -376,12 +376,12 @@ func MachFromAreaRatioPropagate[T Float](x, stdDev []T, supersonic bool, corr []
 
 func normalShockD(x []dual) []dual {
 	gamma, mach := x[0], x[1]
-	gm, gp := gamma.minus(1), gamma.plus(1)
-	m2m1 := mach.minus(1).mul(mach.plus(1))
-	dp := gamma.div(gp).times(2).mul(m2m1)
-	dr := m2m1.times(2).div(gp.add(gm.mul(m2m1)))
-	pressure, density := dp.plus(1), dr.plus(1)
-	downstream := gm.div(gp).mul(m2m1).plus(1).div(pressure).sqrt()
+	gm, gp := gamma.minus1(), gamma.plus1()
+	m2m1 := mach.minus1().mul(mach.plus1())
+	dp := gamma.div(gp).times2().mul(m2m1)
+	dr := m2m1.times2().div(gp.add(gm.mul(m2m1)))
+	pressure, density := dp.plus1(), dr.plus1()
+	downstream := gm.div(gp).mul(m2m1).plus1().div(pressure).sqrt()
 	stagnation := gamma.mul(dr.ln1p()).sub(dp.ln1p()).div(gm).exp()
 	return []dual{downstream, pressure, density, pressure.div(density), stagnation}
 }
@@ -425,7 +425,7 @@ func NormalShockPropagate[T Float](x, stdDev []T, corr [][]T) ([5]Propagated[T],
 
 func shockRatioD(x []dual) dual {
 	gamma, p := x[0], x[1]
-	return p.minus(1).mul(gamma.plus(1).div(gamma).div(k(2))).plus(1).sqrt()
+	return p.minus1().mul(gamma.plus1().div(gamma).div(k(2))).plus1().sqrt()
 }
 
 var shockRatioLimits = []limit{limGamma, limP2P1}

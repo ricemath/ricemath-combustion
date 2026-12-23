@@ -12,7 +12,7 @@ import (
 
 func parseFloats(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
+	out := make([]float64, 0, 4)
 	for _, f := range strings.Split(s, ",") {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
@@ -259,8 +259,8 @@ func TestUncertainCorrelationChangesTheStdDev(t *testing.T) {
 	cor, err := ReverseRateConstantPropagate(x, s, [][]float64{{1, 0.8}, {0.8, 1}})
 	must(t, err)
 	g := ind.Gradient
-	wantInd := math.Sqrt(math.Pow(g[0]*s[0], 2) + math.Pow(g[1]*s[1], 2))
-	wantCor := math.Sqrt(math.Pow(g[0]*s[0], 2) + math.Pow(g[1]*s[1], 2) + 2*0.8*g[0]*g[1]*s[0]*s[1])
+	wantInd := math.Sqrt(sq(g[0]*s[0]) + sq(g[1]*s[1]))
+	wantCor := math.Sqrt(sq(g[0]*s[0]) + sq(g[1]*s[1]) + 2*0.8*g[0]*g[1]*s[0]*s[1])
 	if math.Abs(ind.Output.StdDev-wantInd) > 1e-12 || math.Abs(cor.Output.StdDev-wantCor) > 1e-12 || wantInd == wantCor {
 		t.Fatalf("std_dev %v %v want %v %v", ind.Output.StdDev, cor.Output.StdDev, wantInd, wantCor)
 	}
@@ -274,3 +274,5 @@ func TestUncertainLindemannCornerAtMZero(t *testing.T) {
 		t.Fatalf("gradient %v", at0.Gradient)
 	}
 }
+
+func sq(x float64) float64 { return x * x }
