@@ -336,7 +336,197 @@ def cobol_test() -> str:
     return "\n".join(o).replace('COPY "ricemath-combustion.cpy".', 'COPY "ricemath-combustion.cpy".\n       COPY "ricemath-structs.cpy".') + "\n"
 
 
+def ada_name(s: str) -> str:
+    return "_".join(p.capitalize() if p not in ("r", "t", "c") else p.upper() for p in s.split("_"))
+
+
+def ada_param(s: str) -> str:
+    return {"ea_r": "Ea_R", "t_c": "T_C", "p2_p1": "P2_P1", "q_rt": "Q_Rt", "pe_pc": "Pe_Pc", "pa_pc": "Pa_Pc"}.get(
+        s, s.capitalize()
+    )
+
+
+def ada_spec() -> str:
+    o = [f"--  {HEADER}", "--  Numbers with an uncertainty for Ada. The plain packages do not change.",
+         "--  Each function has the name of the plain function; inputs are Measured, in the order of",
+         "--  the plain function. The derivatives come from the C functions with the ending _propagate",
+         "--  (link the C library). Long_Float only.", "",
+         "with Ricemath_Combustion; use Ricemath_Combustion;", "",
+         "package Ricemath_Combustion_Uncertain with SPARK_Mode => Off is",
+         "   type Measured is record", "      Value   : Long_Float;", "      Std_Dev : Long_Float;", "   end record;", "",
+         "   type Note_Kind is (No_Note, Near_Limit, Unavailable);",
+         "   type Gradient_Array is array (1 .. 4) of Long_Float;", "",
+         "   --  Note: near_limit (valid result, Input names the input) or unavailable (value and",
+         "   --  std_dev are NaN; Value_Of raises Unavailable_Output).", "   type Measured_Result is record",
+         "      Value    : Long_Float := 0.0;", "      Std_Dev  : Long_Float := 0.0;", "      Note     : Note_Kind := No_Note;",
+         "      Input    : Natural := 0;", "      Gradient : Gradient_Array := (others => 0.0);", "   end record;", "",
+         "   type Result_Array is array (Positive range <>) of Measured_Result;",
+         "   type Correlation is array (Positive range <>, Positive range <>) of Long_Float;",
+         "   No_Correlation : constant Correlation (1 .. 0, 1 .. 0) := (others => (others => 0.0));", "",
+         "   Unavailable_Output : exception;", "",
+         "   --  Text of the note, empty when there is none.", "   function Note_Text (Item : Measured_Result) return String;", "",
+         "   --  Value, std_dev and note on one line.", "   function Image (Item : Measured_Result) return String;", "",
+         "   --  The value; raises Unavailable_Output when the output is unavailable.",
+         "   function Value_Of (Item : Measured_Result) return Long_Float;", ""]
+    for name, ins, m, flag in FUNCS:
+        params = ", ".join(ada_param(i) for i in ins)
+        o += [f"   function {ada_name(name)}", f"     ({params} : Measured;"]
+        if flag:
+            o.append("      Supersonic : Boolean;")
+        o += [f"      Value : out {'Measured_Result' if m == 1 else 'Result_Array'};",
+              "      Corr : Correlation := No_Correlation) return Status;", ""]
+    o.append("end Ricemath_Combustion_Uncertain;")
+    return "\n".join(o) + "\n"
+
+
+def ada_body() -> str:
+    o = [f"--  {HEADER}", "with Ada.Strings.Fixed;", "with Interfaces;", "with Interfaces.C;", "with System;", "",
+         "package body Ricemath_Combustion_Uncertain with SPARK_Mode => Off is", "   use type Interfaces.C.int;", "",
+         "   type Real_Vector is array (Positive range <>) of aliased Long_Float;",
+         "   type Int_Vector is array (Positive range <>) of aliased Interfaces.C.int;", "",
+         "   type C_Detail is record", "      Code           : Interfaces.C.int := 0;", "      Set            : Interfaces.Unsigned_32 := 0;",
+         "      Expected       : Interfaces.Unsigned_64 := 0;", "      Found          : Interfaces.Unsigned_64 := 0;",
+         "      Index          : Interfaces.Unsigned_64 := 0;", "      Expected_Value : Long_Float := 0.0;",
+         "      Found_Value    : Long_Float := 0.0;",
+         "      Field          : Interfaces.C.char_array (0 .. 31) := (others => Interfaces.C.nul);",
+         "      Reason         : Interfaces.C.char_array (0 .. 127) := (others => Interfaces.C.nul);",
+         "   end record with Convention => C;", "",
+         "   function To_Status (Code : Interfaces.C.int; Detail : C_Detail) return Status is",
+         "      Name   : constant String := Interfaces.C.To_Ada (Detail.Field);",
+         "      Reason : constant String := Interfaces.C.To_Ada (Detail.Reason);", "   begin",
+         "      case Natural (Code) mod 256 is", "         when 0 =>", "            return (Success, 0, 0, \"\", \"\");",
+         "         when 2 =>", "            return (Out_Of_Range, Name'Length, 0, Name, \"\");",
+         "         when 3 | 11 =>", "            return (No_Solution, 0, Reason'Length, \"\", Reason);",
+         "         when 4 =>", "            return (No_Convergence, 0, 0, \"\", \"\", 0);",
+         "         when 5 =>", "            return (Singular, 0, 0, \"\", \"\");",
+         "         when others =>", "            return (Invalid_Input, Name'Length, Reason'Length, Name, Reason);",
+         "      end case;", "   end To_Status;", "",
+         "   function Bad_Argument (Name, Reason : String) return Status is",
+         "     (Invalid_Input, Name'Length, Reason'Length, Name, Reason);", "",
+         "   function Trim (Text : String) return String is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));", "",
+         "   function Note_Text (Item : Measured_Result) return String is",
+         "     (case Item.Note is",
+         "        when No_Note => \"\",",
+         "        when Near_Limit => \"near_limit: input \" & Trim (Natural'Image (Item.Input)) & \" is within 2 std_dev of its limit\",",
+         "        when Unavailable => \"unavailable: no correct std_dev for this output\");", "",
+         "   function Image (Item : Measured_Result) return String is",
+         "     (if Item.Note = Unavailable then Note_Text (Item)",
+         "      else Trim (Long_Float'Image (Item.Value)) & \" +/- \" & Trim (Long_Float'Image (Item.Std_Dev))",
+         "           & (if Item.Note = No_Note then \"\" else \" (\" & Note_Text (Item) & \")\"));", "",
+         "   function Value_Of (Item : Measured_Result) return Long_Float is", "   begin",
+         "      if Item.Note = Unavailable then", "         raise Unavailable_Output with Note_Text (Item);", "      end if;",
+         "      return Item.Value;", "   end Value_Of;", "",
+         "   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; Result : out Result_Array) is",
+         "   begin", "      for K in 1 .. M loop", "         Result (Result'First + K - 1) := (Value => V (K), Std_Dev => S (K), Note => No_Note, Input => 0,",
+         "           Gradient => (others => 0.0));", "         declare",
+         "            Kind : constant Natural := Natural (Notes (K)) mod 256;", "         begin",
+         "            Result (Result'First + K - 1).Note := (case Kind is when 1 => Near_Limit, when 2 => Unavailable, when others => No_Note);",
+         "            Result (Result'First + K - 1).Input := Natural (Notes (K)) / 256;", "         end;",
+         "         for I in 1 .. N loop", "            Result (Result'First + K - 1).Gradient (I) := G ((K - 1) * N + I);", "         end loop;",
+         "      end loop;", "   end Unpack;", ""]
+    for name, ins, m, flag in FUNCS:
+        n = len(ins)
+        fn = ada_name(name)
+        o += ["   function C_" + fn, "     (Value, Std_Dev, Corr : System.Address;" + (" Supersonic : Interfaces.C.int;" if flag else ""),
+              "      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)",
+              "      return Interfaces.C.int", f"   with Import, Convention => C, External_Name => \"rm_combustion_{name}_propagate\";", ""]
+    for name, ins, m, flag in FUNCS:
+        n = len(ins)
+        fn = ada_name(name)
+        params = ", ".join(ada_param(i) for i in ins)
+        res = "Measured_Result" if m == 1 else "Result_Array"
+        o += [f"   function {fn}", f"     ({params} : Measured;"]
+        if flag:
+            o.append("      Supersonic : Boolean;")
+        o += [f"      Value : out {res};", "      Corr : Correlation := No_Correlation) return Status", "   is",
+              f"      Vals   : constant Real_Vector (1 .. {n}) := ({', '.join(ada_param(i) + '.Value' for i in ins)});",
+              f"      Devs   : constant Real_Vector (1 .. {n}) := ({', '.join(ada_param(i) + '.Std_Dev' for i in ins)});",
+              f"      Out_V  : Real_Vector (1 .. {m}) := (others => 0.0);", f"      Out_S  : Real_Vector (1 .. {m}) := (others => 0.0);",
+              f"      Out_G  : Real_Vector (1 .. {m * n}) := (others => 0.0);", f"      Notes  : Int_Vector (1 .. {m}) := (others => 0);",
+              f"      Result : Result_Array (1 .. {m});", "      Detail : aliased C_Detail;", "      Code   : Interfaces.C.int;",
+              "      Cp     : System.Address := System.Null_Address;", "   begin"]
+        if m == 1:
+            o.append("      Value := (others => <>);")
+        else:
+            o += [f"      if Value'Length /= {m} then", "         return Bad_Argument (\"value\", \"the result array needs " + str(m) + " items\");", "      end if;",
+                  "      Value := (others => (others => <>));"]
+        o += ["      if Corr'Length (1) /= 0 then", f"         if Corr'Length (1) /= {n} or else Corr'Length (2) /= {n} then",
+              f"            return Bad_Argument (\"corr\", \"the matrix needs {n} x {n} items\");", "         end if;",
+              "         Cp := Corr'Address;", "      end if;",
+              f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp,{' Boolean'"'"'Pos (Supersonic) + 0,' if False else ''}"]
+        if flag:
+            o[-1] = f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, Boolean'Pos (Supersonic),"
+        o += ["         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);",
+              "      if Code = 0 then", f"         Unpack ({n}, {m}, Out_V, Out_S, Out_G, Notes, Result);",
+              "         Value := " + ("Result (1);" if m == 1 else "Result;"), "      end if;",
+              "      return To_Status (Code, Detail);", f"   end {fn};", ""]
+    o.append("end Ricemath_Combustion_Uncertain;")
+    return "\n".join(o) + "\n"
+
+
+def ada_test() -> str:
+    o = [f"--  {HEADER}",
+         "--  Plain calls without a qualified expression, then the uncertain calls against",
+         "--  tests/data/uncertain_reference.tsv, then the notes. Link the C library.",
+         "with Ada.Text_IO; use Ada.Text_IO;", "with Ada.Command_Line;", "with Fixture_Support;", "with Ricemath_Combustion; use Ricemath_Combustion;",
+         "with Ricemath_Combustion_Rocket_Gamma;", "with Ricemath_Combustion_Uncertain; use Ricemath_Combustion_Uncertain;", "",
+         "procedure Uncertain_Tests is", "   package RG is new Ricemath_Combustion_Rocket_Gamma (Long_Float);", "   use RG;",
+         "   Bad : Natural := 0;", "   Rows : Natural := 0;", "",
+         "   procedure Fail (Text : String) is", "   begin", "      Bad := Bad + 1;", "      Put_Line (\"FAIL \" & Text);", "   end Fail;", "",
+         "   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : Fixture_Support.Text_Vectors.Vector; Label : String) is",
+         "      Scale : Long_Float := 0.0;", "   begin",
+         "      if abs (R.Value - Want_V) > 1.0e-9 * abs (Want_V) then", "         Fail (Label & \" value\");", "      end if;",
+         "      for I in Want_G.First_Index .. Want_G.Last_Index loop",
+         "         Scale := Long_Float'Max (Scale, abs (Fixture_Support.Number (Want_G (I))));", "      end loop;",
+         "      for I in Want_G.First_Index .. Want_G.Last_Index loop", "         declare",
+         "            W : constant Long_Float := Fixture_Support.Number (Want_G (I));", "         begin",
+         "            if abs (R.Gradient (I) - W) > 1.0e-9 * Long_Float'Max (abs W, 1.0e-3 * Scale) then", "               Fail (Label & \" gradient\");",
+         "            end if;", "         end;", "      end loop;", "   end Compare;", "",
+         "   procedure Check_Row (Line : String) is", "      F : constant Fixture_Support.Fields := Fixture_Support.Split (Line);",
+         "      X : constant Fixture_Support.Fields := Fixture_Support.Split (F (4), ',');",
+         "      G : constant Fixture_Support.Fields := Fixture_Support.Split (F (7), ',');",
+         "      K : constant Natural := Natural'Value (F (5));", "      Want_V : constant Long_Float := Fixture_Support.Number (F (6));",
+         "      Name : constant String := F (1);", "      Super : constant Boolean := F (3) = \"supersonic\";",
+         "      Dev : array (1 .. 4) of Long_Float := (others => 0.0);", "      M : array (1 .. 4) of Measured := (others => (0.0, 0.0));",
+         "      R1 : Measured_Result;", "      R4 : Result_Array (1 .. 4);", "      R5 : Result_Array (1 .. 5);", "      St : Status;", "   begin",
+         "      for I in X.First_Index .. X.Last_Index loop", "         M (I) := (Fixture_Support.Number (X (I)), 0.01 * abs (Fixture_Support.Number (X (I))));",
+         "         Dev (I) := M (I).Std_Dev;", "      end loop;", "      if Dev (1) < 0.0 then", "         null;", "      end if;",
+         "      if Super and then Name /= \"mach_from_area_ratio\" then", "         Fail (\"flag\");", "      end if;"]
+    kw = ""
+    first = True
+    for name, ins, m, flag in FUNCS:
+        call_in = ", ".join(f"M ({i + 1})" for i in range(len(ins)))
+        out = "R1" if m == 1 else f"R{m}"
+        o += [f"      {'if' if first else 'elsif'} Name = \"{name}\" then",
+              f"         St := {ada_name(name)} ({call_in}, {'Super, ' if flag else ''}{out});",
+              f"         if St.Kind /= Success then Fail (\"status {name}\"); else",
+              f"            Compare ({out}{'' if m == 1 else ' (K + 1)'}, Want_V, G, \"{name}\");", "         end if;"]
+        first = False
+    o += ["      else", "         Fail (\"unknown function \" & Name);", "      end if;", "      if K > 99 then", "         Fail (\"k\");", "      end if;",
+          "      Rows := Rows + 1;", "   end Check_Row;", "",
+          "   File : File_Type;", "   Value : Long_Float;", "   Dummy : Status;", "   Note : Measured_Result;", "   Plain_Value : Long_Float;", "begin",
+          "   --  Plain calls with literals: no qualified expression.",
+          "   Dummy := Characteristic_Velocity (1.4, 287.0, 3000.0, Plain_Value);", "   if Dummy.Kind /= Success then Fail (\"plain call\"); end if;",
+          "   Dummy := Characteristic_Velocity (Measured'(1.4, 0.0), Measured'(287.0, 0.0), Measured'(3000.0, 0.0), Note);",
+          "   if Dummy.Kind /= Success or else Note.Value /= Plain_Value or else Note.Std_Dev /= 0.0 then Fail (\"exact input\"); end if;",
+          "   Open (File, In_File, \"tests/data/uncertain_reference.tsv\");", "   while not End_Of_File (File) loop", "      Check_Row (Get_Line (File));",
+          "   end loop;", "   Close (File);",
+          "   --  A near_limit call gives the result and the success status.",
+          "   Dummy := Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 2000.0), Note);",
+          "   if Dummy.Kind /= Success or else Note.Note /= Near_Limit or else Note.Input /= 3 then Fail (\"near_limit\"); end if;",
+          "   Put_Line (Image (Note));",
+          "   --  A bad std_dev is an error that names std_dev.",
+          "   Dummy := Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note);",
+          "   if Dummy.Kind = Success or else Error_Text (Dummy)'Length = 0 then Fail (\"bad std_dev\"); end if;",
+          "   Value := 0.0;", "   Put_Line (\"checked\" & Natural'Image (Rows) & \" uncertain rows,\" & Natural'Image (Bad) & \" failures\");",
+          "   if Bad /= 0 or else Rows = 0 then Ada.Command_Line.Set_Exit_Status (1); end if;", "end Uncertain_Tests;"]
+    return "\n".join(o) + "\n"
+
+
 OUTPUTS = {
+    "ada/src/ricemath_combustion_uncertain.ads": ada_spec,
+    "ada/src/ricemath_combustion_uncertain.adb": ada_body,
+    "ada/tests/uncertain_tests.adb": ada_test,
     "fortran/src/ricemath_combustion_uncertain.f90": fortran_module,
     "fortran/test/check_uncertain.f90": fortran_test,
     "cobol/copybooks/ricemath-uncertain.cpy": cobol_copybook,
@@ -350,6 +540,8 @@ def main() -> int:
     for rel, make in OUTPUTS.items():
         text = make()
         path = ROOT / rel
+        if check and rel.startswith("ada/"):
+            continue  # formatted by gnatformat after the script wrote it
         if check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 print(f"{rel} is not generated from this script", file=sys.stderr)
