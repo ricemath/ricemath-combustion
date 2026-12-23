@@ -352,7 +352,17 @@ fn hex(values: &[f64]) -> String {
     text
 }
 
-fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
+/// Functions that only the WebAssembly and Excel replays know; the other languages do not have them yet.
+const WASM_ONLY: [&str; 6] = [
+    "reflected_shock",
+    "equilibrium_newton_tp",
+    "equilibrium_newton_hp",
+    "equilibrium_newton_sp",
+    "equilibrium_derivatives",
+    "equilibrium_sound_speed",
+];
+
+fn replay(out: &mut impl std::io::Write, all: bool) -> Result<usize, String> {
     let table = read_species()?;
     let mut total = 0;
     for (ty, text) in FILES {
@@ -361,6 +371,9 @@ fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
             let Some(layout) = layout(&row.function) else {
                 continue;
             };
+            if !all && WASM_ONLY.contains(&row.function.as_str()) {
+                continue;
+            }
             let number = FUNCTION_NAMES
                 .iter()
                 .position(|n| n.to_bytes() == row.function.as_bytes())
@@ -402,7 +415,8 @@ fn replay(out: &mut impl std::io::Write) -> Result<usize, String> {
 
 fn main() -> ExitCode {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    match replay(&mut out) {
+    let all = std::env::args().any(|a| a == "--all");
+    match replay(&mut out, all) {
         Ok(total) => match writeln!(out, "END {total}").and_then(|()| out.flush()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
