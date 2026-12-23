@@ -1,0 +1,6 @@
+python/tests/test_rest.py: use api.errors.CombustionError (pyright fix)
+
+CombustionError is bound at run time in the package, so pyright cannot see it
+on the module. The errors submodule defines the class statically.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
