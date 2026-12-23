@@ -9,6 +9,17 @@
 \alias{equilibrium_tp}
 \alias{equilibrium_hp}
 \alias{equilibrium_sp}
+\alias{equilibrium_newton_work_len}
+\alias{equilibrium_derivatives_work_len}
+\alias{equilibrium_condensed_work_len}
+\alias{equilibrium_ions_work_len}
+\alias{equilibrium_newton_tp}
+\alias{equilibrium_newton_hp}
+\alias{equilibrium_newton_sp}
+\alias{equilibrium_derivatives}
+\alias{equilibrium_sound_speed}
+\alias{equilibrium_condensed_tp}
+\alias{equilibrium_ions_tp}
 \alias{solve_dense}
 \alias{mixture_u_r}
 \alias{flame_temperature_hp}
