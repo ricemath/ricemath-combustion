@@ -823,7 +823,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_CONDENSED_TP`
 
-- **In plain words:** Tells you the make-up of a burnt gas at a given temperature and pressure when some species can also be solid or liquid. The first species in the table are gases.
+- **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_CONDENSED_TP(system, gas_species, t, p_ratio, options, n, work)`
 - **Inputs:**
@@ -850,7 +850,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_DERIVATIVES`
 
-- **In plain words:** Tells you the equilibrium state at a given temperature and pressure, and how it changes when the temperature or the pressure changes a little.
+- **In plain words:** Find heat capacity and sound gamma at equilibrium.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_DERIVATIVES(system, t, p_ratio, options, n, work)`
 - **Inputs:**
@@ -876,7 +876,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_IONS_TP`
 
-- **In plain words:** Tells you the make-up of a burnt gas that holds charged particles, at a given temperature and pressure.
+- **In plain words:** Finds charged gas amounts while keeping total charge zero.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_IONS_TP(system, charges, electron, t, p_ratio, options, n, work)`
 - **Inputs:**
@@ -904,7 +904,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_NEWTON_TP`
 
-- **In plain words:** Tells you the make-up of a burnt gas at a given temperature and pressure. It uses a Newton method.
+- **In plain words:** Solve at fixed temperature and pressure.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_TP(system, t, p_ratio, options, n, work)`
 - **Inputs:**
@@ -930,7 +930,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_NEWTON_HP`
 
-- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. It uses a Newton method.
+- **In plain words:** Solve at fixed enthalpy and pressure.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_HP(system, h_r, p_ratio, t_start, options, n, work)`
 - **Inputs:**
@@ -957,7 +957,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_NEWTON_SP`
 
-- **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its entropy and the pressure. It uses a Newton method.
+- **In plain words:** Solve at fixed entropy and pressure.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_NEWTON_SP(system, s_r, p_ratio, t_start, options, n, work)`
 - **Inputs:**
@@ -984,7 +984,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `EQUILIBRIUM_SOUND_SPEED`
 
-- **In plain words:** Tells you how fast sound moves in a burnt gas that stays in equilibrium when the sound passes.
+- **In plain words:** Find sound speed at equilibrium.
 
 - **Call:** `=COMBUSTION.EQUILIBRIUM_SOUND_SPEED(system, t, p_ratio, molar_mass, options, n, work)`
 - **Inputs:**
@@ -1011,7 +1011,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `REFLECTED_SHOCK`
 
-- **In plain words:** Tells you what happens to a gas when a shock wave hits a wall and goes back.
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
 - **Call:** `=COMBUSTION.REFLECTED_SHOCK(gamma, mach)`
 - **Inputs:**
@@ -1033,7 +1033,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `ROCKET_FINITE_AREA`
 
-- **In plain words:** Tells you how a rocket performs when the combustor has a finite area.
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
 - **Call:** `=COMBUSTION.ROCKET_FINITE_AREA(system, molar_mass, input, n_injector, n_combustor, n_exit, work)`
 - **Inputs:**
@@ -1060,7 +1060,7 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ### `ROCKET_FINITE_AREA_WITH_OPTIONS`
 
-- **In plain words:** Tells you how a rocket performs when the combustor has a finite area, with your own solver settings.
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
 
 - **Call:** `=COMBUSTION.ROCKET_FINITE_AREA_WITH_OPTIONS(system, molar_mass, input, options, n_injector, n_combustor, n_exit, work)`
 - **Inputs:**
