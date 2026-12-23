@@ -180,7 +180,7 @@ def thrust(g: mpf, pe: mpf, pa: mpf, ar: mpf) -> mpf:
 H1, H2, EPS = mpf("1e-12"), mpf("1e-20"), mpf("1e-40")
 
 
-def slope(f: Callable[[mpf], mpf], *, x0: mpf, h: mpf, side: int, v0: mpf | None = None) -> mpf:
+def slope(f: Callable[[mpf], mpf], x0: mpf, h: mpf, side: int, v0: mpf | None = None) -> mpf:
     """Estimate a one-sided slope."""
     v0 = f(x0) if v0 is None else v0
     return (f(x0 + side * h) - v0) / h * side
