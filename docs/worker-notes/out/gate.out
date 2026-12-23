@@ -2109,3 +2109,22 @@ ok  	ricemath.com/combustion	0.029s
 ?   	ricemath.com/combustion/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/combustion	1.914s
+?   	ricemath.com/combustion/internal/fixture	[no test files]
+
+== Java: Maven metadata, bundled jar replay, loader diagnostics and javadoc
+POM metadata PASS; version 0.1.2
+    Finished `release` profile [optimized] target(s) in 0.03s
+CoverageTest ok: 117 functions
+Reflected shock and FAC reference replay ok (f64/f32, defaults/options)
+replayed {area_ratio_from_mach=40, characteristic_velocity=10, element_totals=7, equilibrium_work_len=4, equivalence_ratio=27, exhaust_velocity=15, frozen_gamma=6, mach_from_area_ratio=55, mixture_cp_r=12, mixture_h_r=12, mixture_s_r=36, mixture_u_r=8, pressure_ratio_from_mach=40, solve_dense=20, stoichiometric_ratio=9, thrust_coefficient=45}
+ReplayTest ok
+EquilibriumReplayTest ok: newton, derivatives, phases (f64/f32), invalid
+error: INVALID_INPUT (gamma): must be finite and above the lower bound
+callback exception returned
+ErrorThreadTest ok
+missingPlatform PASS
+
+== Ada: gate branch regression tests
