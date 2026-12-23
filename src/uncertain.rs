@@ -154,7 +154,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -414,6 +414,7 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
             for k in 0..j {
                 s -= at(&l, i, k) * at(&l, j, k);
             }
+            let d = at(&l, j, j);
             let slot = l.get_mut(i).and_then(|c| c.get_mut(j));
             if i == j {
                 if s < -1e-9 {
@@ -422,15 +423,12 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
                 if let Some(x) = slot {
                     *x = if s > 1e-12 { libm::sqrt(s) } else { 0.0 };
                 }
-            } else {
-                let d = at(&l, j, j);
-                if d > 0.0 {
-                    if let Some(x) = slot {
-                        *x = s / d;
-                    }
-                } else if s.abs() > 1e-9 {
-                    return bad("is not positive semidefinite");
+            } else if d > 0.0 {
+                if let Some(x) = slot {
+                    *x = s / d;
                 }
+            } else if s.abs() > 1e-9 {
+                return bad("is not positive semidefinite");
             }
         }
     }

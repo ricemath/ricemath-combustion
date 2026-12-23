@@ -102,13 +102,13 @@ fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 pub fn thrust_coefficient_u<T: Float>(
     gamma: Measured<T>,
     pe_pc: Measured<T>,
-    pa_pc: Measured<T>,
+    ambient_pc: Measured<T>,
     area_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let v = thrust_coefficient(gamma.value(), pe_pc.value(), pa_pc.value(), area_ratio.value())?;
+    let v = thrust_coefficient(gamma.value(), pe_pc.value(), ambient_pc.value(), area_ratio.value())?;
     run_u1(
         v,
-        &[gamma, pe_pc, pa_pc, area_ratio],
+        &[gamma, pe_pc, ambient_pc, area_ratio],
         &[GAMMA, PE_PC, PA_PC, AREA_RATIO],
         &thrust_d,
     )
