@@ -351,6 +351,34 @@ The Fortran name of each function is `rm_combustion_` and the name in its headin
 - **Result:** The thrust coefficient, with no unit.
 - **It fails when:** an input is not finite or not in its range.
 
+## Numbers with an uncertainty
+
+This section is for a caller who has measured inputs. A plain call does not change. The module
+`ricemath_combustion_uncertain` re-exports the plain module and gives each plain function a
+generic name that is the same; the plain function stays a specific procedure of it. Each input is
+one `measured(value, std_dev)`, in the order of the plain function.
+
+```fortran
+use ricemath_combustion_uncertain
+type(measured_result) :: r
+! plain call
+status = rm_combustion_characteristic_velocity(1.4_c_double, 287.0_c_double, 3000.0_c_double, cstar, detail)
+! uncertain call
+status = rm_combustion_characteristic_velocity(measured(1.4_c_double, 0.0_c_double), &
+    measured(287.0_c_double, 0.0_c_double), measured(3000.0_c_double, 20.0_c_double), r, detail)
+print "(a)", rm_note_image(r)
+```
+
+`std_dev` 0 is an exact input. `r%value` has the same bits as the plain result and `r%gradient`
+holds the derivatives. The optional last argument `corr` is the correlation matrix. A `std_dev` that
+is negative, infinite or NaN gives an error that names `std_dev`. A function with several outputs
+(`cj_detonation`, `reflected_shock`, `normal_shock`) takes an array of `measured_result`.
+
+Read the note with `r%note`, `rm_note_kind(r)`, `rm_note_input(r)` and `rm_note_text(r)`. Kind
+1, near_limit: an input is within 2 standard deviations of its limit; the result is complete and
+the status is 0. Kind 2, unavailable: value and `std_dev` are NaN, and the text gives the reason.
+Plain calls do not change.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) has the other languages.

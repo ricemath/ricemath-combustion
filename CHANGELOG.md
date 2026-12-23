@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Ada, Fortran and COBOL accept numbers with an uncertainty (same names in Ada and Fortran; entries ending in -U in COBOL). Plain calls do not change.
+
 - Perl: page and POD sections for reflected_shock, equilibrium_sound_speed, equilibrium_derivatives, equilibrium_newton_tp/hp/sp, equilibrium_condensed_tp, equilibrium_ions_tp, rocket_finite_area and rocket_finite_area_with_options (both precisions), with the example output of each.
 - COBOL: a C pointer shim (`cobol/shim/rm_cobol_shim.c`) offers the nine functions that take a struct by value. Fortran: reference-table test for the Newton, derivatives, sound speed and finite-area functions.
 
