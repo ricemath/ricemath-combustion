@@ -157,7 +157,7 @@ public final class EquilibriumReplayTest {
                     default -> d.gammaS();
                 };
             }
-            check(f[0] + " " + f[1] + " " + f[4], got, Double.parseDouble(f[5]), Double.parseDouble(f[7]) * Double.parseDouble(f[8]));
+            check(f[0] + " " + f[1] + " " + f[4], got, Double.parseDouble(f[6]), Double.parseDouble(f[9]) * Double.parseDouble(f[10]));
             rows++;
         }
         if (rows < 54) {
