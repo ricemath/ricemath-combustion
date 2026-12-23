@@ -69,6 +69,17 @@ FIELDS = {
             )
         ],
     ],
+    "EquilibriumDerivatives": [
+        "equilibrium.t",
+        "equilibrium.n_total",
+        "equilibrium.iterations",
+        "cp_r",
+        "cv_r",
+        "dlnv_dlnt",
+        "dlnv_dlnp",
+        "gamma",
+        "gamma_s",
+    ],
     "Shock": ["mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"],
 }
 
@@ -166,11 +177,17 @@ def _output_array(st: _State, pname: str, length: str) -> None:
     real, sfx = st.real, st.sfx
     expr = st.outputs[pname]
     if expr is None:
+        workspace = "equilibrium"
+        for family in ("newton", "condensed", "ions", "derivatives"):
+            if st.name.startswith(f"rm_combustion_equilibrium_{family}"):
+                workspace = f"equilibrium_{family}"
+        if st.name == "rm_combustion_equilibrium_sound_speed":
+            workspace = "equilibrium_derivatives"
         st.body.extend(
             (
                 "    size_t work_len = 0;",
                 (
-                    f"    int32_t sized = rm_combustion_equilibrium_work_len{sfx}("
+                    f"    int32_t sized = rm_combustion_{workspace}_work_len{sfx}("
                     "system.b_len, species_len, &work_len, &detail);"
                 ),
                 "    if (sized != 0) return failure(sized, &detail);",

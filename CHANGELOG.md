@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Correct R and MATLAB equilibrium workspace allocation and MATLAB sound-speed output; add C, Java, R and MATLAB reference/error coverage and checked native examples.
+
 - Go: native combined Newton equilibrium, condensed phases, ions, equilibrium derivatives and sound speed, with independent reference replay.
 - Ada: new function `CJ_Detonation` in `Ricemath_Combustion_Flame`. It gives the Chapman-Jouguet detonation state as the record `CJ_Values` for `Float` and `Long_Float`, with the checks and errors of the Rust function `cj_detonation`.
 - Rust: fixed-temperature condensed-phase selection and ideal-gas ions with caller-supplied electron data and charge balance.

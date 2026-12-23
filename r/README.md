@@ -65,6 +65,105 @@ Each function also takes `single = TRUE` to calculate in single precision.
 The function `library_version()` gives the version of the C library.
 The solver functions also take `tol` (no unit) and `max_iter` (a count).
 
+
+## Equilibrium example setup
+
+These callbacks describe synthetic species. Run this setup before the examples below.
+
+Inputs are species callbacks, row-major atom counts and element totals in mol for
+solver calls; work-length calls take element and species counts. Temperature and
+starting temperature are in K, pressure is a positive reference ratio, enthalpy/R
+is in mol K and entropy/R in mol. Molar masses are in kg/mol. Gas species precede
+pure phases; charges are integers and the electron index starts at zero.
+
+Invalid inputs raise `ricemath_combustion_error`; temperatures must fit all species
+data. Solvers can report singular constraints or nonconvergence. Callback failures
+return NaN; no R exception crosses C.
+
+```r
+# Equilibrium example
+library(ricemathcombustion)
+sp <- list(list(t_low = 200, t_high = 6000, eval = function(kind, t) {
+  c(3.5, 3.5, 3.5 * log(t), 3.5 * (1 - log(t)))[kind + 1L]
+}))
+phase <- function(g) list(t_low = 200, t_high = 6000, eval = function(kind, t) {
+  c(0, 0, -g, g)[kind + 1L]
+})
+```
+
+
+### equilibrium_condensed_work_len
+
+**In plain words:** Tells you how much work memory to reserve for phase equilibrium.
+
+```r
+# Equilibrium example
+cat(equilibrium_condensed_work_len(2, 3), "\n", sep = "")
+```
+
+```text
+68
+```
+
+**Result:** A count of float values, not bytes. Inputs are element and species counts.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_condensed_tp
+
+**In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
+
+```r
+# Equilibrium example
+cat(sprintf("%.6f\n", equilibrium_condensed_tp(lapply(c(0, 0, -1), phase), c(1, 0, 1, 0, 1, 0), c(2, 1), 2, 1000, 1)$n[3]))
+```
+
+```text
+1.418023
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_ions_work_len
+
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
+
+```r
+# Equilibrium example
+cat(equilibrium_ions_work_len(1, 3), "\n", sep = "")
+```
+
+```text
+54
+```
+
+**Result:** A count of float values, not bytes. Inputs are element and species counts.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_ions_tp
+
+**In plain words:** Finds charged gas amounts while keeping total charge zero.
+
+```r
+# Equilibrium example
+cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0), 2, c(0, 1, -1), 2, 1000, 1)$n[2]))
+```
+
+```text
+1.037191
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
 ### mixture_cp_r
 
 **In plain words:** Tells you how much heat a gas mixture needs to warm up by one degree at constant pressure. You need it for heat balances. The result is divided by the gas constant.
@@ -563,6 +662,132 @@ The solver functions also take `tol` (no unit) and `max_iter` (a count).
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### equilibrium_newton_work_len
+
+**In plain words:** Count Newton work values.
+
+```r
+# Equilibrium example
+cat(equilibrium_newton_work_len(1, 1), "\n", sep = "")
+```
+
+```text
+14
+```
+
+**Result:** A count of float values, not bytes. Inputs are element and species counts.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_derivatives_work_len
+
+**In plain words:** Count derivative work values.
+
+```r
+# Equilibrium example
+cat(equilibrium_derivatives_work_len(1, 1), "\n", sep = "")
+```
+
+```text
+14
+```
+
+**Result:** A count of float values, not bytes. Inputs are element and species counts.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_newton_tp
+
+**In plain words:** Solve at fixed temperature and pressure.
+
+```r
+# Equilibrium example
+cat(sprintf("%.0f\n", equilibrium_newton_tp(sp, 1, 1, 1500, 1)$t))
+```
+
+```text
+1500
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_newton_hp
+
+**In plain words:** Solve at fixed enthalpy and pressure.
+
+```r
+# Equilibrium example
+cat(sprintf("%.0f\n", equilibrium_newton_hp(sp, 1, 1, 5250, 1, 1000)$t))
+```
+
+```text
+1500
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_newton_sp
+
+**In plain words:** Solve at fixed entropy and pressure.
+
+```r
+# Equilibrium example
+cat(sprintf("%.0f\n", equilibrium_newton_sp(sp, 1, 1, 3.5 * log(1500), 1, 1000)$t))
+```
+
+```text
+1500
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_derivatives
+
+**In plain words:** Find heat capacity and sound gamma at equilibrium.
+
+```r
+# Equilibrium example
+cat(sprintf("%.6f\n", equilibrium_derivatives(sp, 1, 1, 1500, 1)$gamma_s))
+```
+
+```text
+1.400000
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
+
+### equilibrium_sound_speed
+
+**In plain words:** Find sound speed at equilibrium.
+
+```r
+# Equilibrium example
+cat(sprintf("%.4f\n", equilibrium_sound_speed(sp, 1, 1, 1500, 1, .028)$value))
+```
+
+```text
+789.6738
+```
+
+**Result:** A list with mol amounts in `n`. Equilibrium results give `t` in K, `n_total` in mol and `iterations`. Derivatives give `cp_r`, `cv_r` in mol, `dlnv_dlnt`, `dlnv_dlnp`, `gamma` and `gamma_s` without units, and an `equilibrium` record. Sound speed is `value` in m/s.
+
+**Inputs and errors:** Use the setup, units and errors above.
+**Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
 ## Release notes
 

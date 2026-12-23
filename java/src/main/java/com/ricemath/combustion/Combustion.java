@@ -461,6 +461,494 @@ public final class Combustion {
         }
     }
 
+    /**
+     * The equilibrium result with the heat capacities, gamma and the derivatives of the state.
+     *
+     * @param equilibrium the temperature, the total moles and the iterations
+     * @param cpR the equilibrium cp divided by R
+     * @param cvR the equilibrium cv divided by R
+     * @param dlnvDlnt the derivative of ln V by ln T at constant pressure
+     * @param dlnvDlnp the derivative of ln V by ln p at constant temperature
+     * @param gamma cp divided by cv
+     * @param gammaS the isentropic exponent
+     */
+    public record EquilibriumDerivatives(Equilibrium equilibrium, double cpR, double cvR, double dlnvDlnt, double dlnvDlnp, double gamma, double gammaS) { }
+
+    /**
+     * The equilibrium result with the derivatives of the state, single precision.
+     *
+     * @param equilibrium the temperature, the total moles and the iterations
+     * @param cpR the equilibrium cp divided by R
+     * @param cvR the equilibrium cv divided by R
+     * @param dlnvDlnt the derivative of ln V by ln T at constant pressure
+     * @param dlnvDlnp the derivative of ln V by ln p at constant temperature
+     * @param gamma cp divided by cv
+     * @param gammaS the isentropic exponent
+     */
+    public record EquilibriumDerivativesF32(EquilibriumF32 equilibrium, float cpR, float cvR, float dlnvDlnt, float dlnvDlnp, float gamma, float gammaS) { }
+
+    private static final ValueLayout.OfLong L = ValueLayout.JAVA_LONG;
+    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
+    private static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;
+    private static final java.lang.foreign.AddressLayout A = ValueLayout.ADDRESS;
+
+    private static long workLenOf(String symbol, long elements, long species) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_LONG);
+            int status = Library.call(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, L, L, A, A), elements, species, out, detail);
+            check(status, detail, cb);
+            return out.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Returns combined Newton equilibrium workspace length in float values.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumNewtonWorkLen(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_newton_work_len", elements, species);
+    }
+
+    /**
+     * equilibriumNewtonWorkLen, single precision.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumNewtonWorkLenF32(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_newton_work_len_f32", elements, species);
+    }
+
+    /**
+     * Returns equilibrium derivatives workspace length in float values.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumDerivativesWorkLen(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_derivatives_work_len", elements, species);
+    }
+
+    /**
+     * equilibriumDerivativesWorkLen, single precision.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumDerivativesWorkLenF32(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_derivatives_work_len_f32", elements, species);
+    }
+
+    /**
+     * Returns condensed-species equilibrium workspace length in float values.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumCondensedWorkLen(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_condensed_work_len", elements, species);
+    }
+
+    /**
+     * equilibriumCondensedWorkLen, single precision.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumCondensedWorkLenF32(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_condensed_work_len_f32", elements, species);
+    }
+
+    /**
+     * Returns ion equilibrium workspace length in float values.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumIonsWorkLen(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_ions_work_len", elements, species);
+    }
+
+    /**
+     * equilibriumIonsWorkLen, single precision.
+     *
+     * @param elements the count of elements
+     * @param species the count of species
+     * @return the length
+     * @throws CombustionException when the library rejects the input
+     */
+    public static long equilibriumIonsWorkLenF32(long elements, long species) {
+        return workLenOf("rm_combustion_equilibrium_ions_work_len_f32", elements, species);
+    }
+
+    private static Equilibrium eqCall(String symbol, FunctionDescriptor fd, SpeciesSystem system, long workLen, Options options, double[] n, double[] extra, Object... lead) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 8);
+            MemorySegment out = arena.allocate(EQUILIBRIUM);
+            java.util.List<Object> args = new java.util.ArrayList<>();
+            args.add(systemSeg);
+            if (extra != null) {
+                args.add(seg(arena, extra));
+                args.add((long) extra.length);
+            }
+            for (Object o : lead) {
+                args.add(o);
+            }
+            args.add(optionsSeg);
+            args.add(nSeg);
+            args.add((long) n.length);
+            args.add(workSeg);
+            args.add(workLen);
+            args.add(out);
+            args.add(detail);
+            int status = Library.call(symbol, fd, args.toArray());
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return readEquilibrium(out);
+        }
+    }
+
+    private static EquilibriumF32 eqCallF32(String symbol, FunctionDescriptor fd, SpeciesSystemF32 system, long workLen, OptionsF32 options, float[] n, float[] extra, Object... lead) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 4);
+            MemorySegment out = arena.allocate(EQUILIBRIUM_F32);
+            java.util.List<Object> args = new java.util.ArrayList<>();
+            args.add(systemSeg);
+            if (extra != null) {
+                args.add(seg(arena, extra));
+                args.add((long) extra.length);
+            }
+            for (Object o : lead) {
+                args.add(o);
+            }
+            args.add(optionsSeg);
+            args.add(nSeg);
+            args.add((long) n.length);
+            args.add(workSeg);
+            args.add(workLen);
+            args.add(out);
+            args.add(detail);
+            int status = Library.call(symbol, fd, args.toArray());
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return readEquilibriumF32(out);
+        }
+    }
+
+    /**
+     * Combined Newton equilibrium at fixed temperature and pressure.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Equilibrium equilibriumNewtonTp(SpeciesSystem system, double t, double pRatio, Options options, double[] n) {
+        long w = equilibriumNewtonWorkLen((long) system.b().length, (long) system.thermo().length);
+        return eqCall("rm_combustion_equilibrium_newton_tp", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, D, D, OPTIONS, A, L, A, L, A, A), system, w, options, n, null, t, pRatio);
+    }
+
+    /**
+     * equilibriumNewtonTp, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumF32 equilibriumNewtonTp(SpeciesSystemF32 system, float t, float pRatio, OptionsF32 options, float[] n) {
+        long w = equilibriumNewtonWorkLenF32((long) system.b().length, (long) system.thermo().length);
+        return eqCallF32("rm_combustion_equilibrium_newton_tp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, F, F, OPTIONS_F32, A, L, A, L, A, A), system, w, options, n, null, t, pRatio);
+    }
+
+    /**
+     * Combined Newton equilibrium at fixed enthalpy and pressure.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param hR the enthalpy divided by R in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param tStart the start temperature in K
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Equilibrium equilibriumNewtonHp(SpeciesSystem system, double hR, double pRatio, double tStart, Options options, double[] n) {
+        long w = equilibriumNewtonWorkLen((long) system.b().length, (long) system.thermo().length);
+        return eqCall("rm_combustion_equilibrium_newton_hp", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, D, D, D, OPTIONS, A, L, A, L, A, A), system, w, options, n, null, hR, pRatio, tStart);
+    }
+
+    /**
+     * equilibriumNewtonHp, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param hR the enthalpy divided by R in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param tStart the start temperature in K
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumF32 equilibriumNewtonHp(SpeciesSystemF32 system, float hR, float pRatio, float tStart, OptionsF32 options, float[] n) {
+        long w = equilibriumNewtonWorkLenF32((long) system.b().length, (long) system.thermo().length);
+        return eqCallF32("rm_combustion_equilibrium_newton_hp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, F, F, F, OPTIONS_F32, A, L, A, L, A, A), system, w, options, n, null, hR, pRatio, tStart);
+    }
+
+    /**
+     * Combined Newton equilibrium at fixed entropy and pressure.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param sR the entropy divided by R
+     * @param pRatio the pressure divided by the reference pressure
+     * @param tStart the start temperature in K
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Equilibrium equilibriumNewtonSp(SpeciesSystem system, double sR, double pRatio, double tStart, Options options, double[] n) {
+        long w = equilibriumNewtonWorkLen((long) system.b().length, (long) system.thermo().length);
+        return eqCall("rm_combustion_equilibrium_newton_sp", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, D, D, D, OPTIONS, A, L, A, L, A, A), system, w, options, n, null, sR, pRatio, tStart);
+    }
+
+    /**
+     * equilibriumNewtonSp, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param sR the entropy divided by R
+     * @param pRatio the pressure divided by the reference pressure
+     * @param tStart the start temperature in K
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumF32 equilibriumNewtonSp(SpeciesSystemF32 system, float sR, float pRatio, float tStart, OptionsF32 options, float[] n) {
+        long w = equilibriumNewtonWorkLenF32((long) system.b().length, (long) system.thermo().length);
+        return eqCallF32("rm_combustion_equilibrium_newton_sp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, F, F, F, OPTIONS_F32, A, L, A, L, A, A), system, w, options, n, null, sR, pRatio, tStart);
+    }
+
+    /**
+     * Equilibrium with condensed species at fixed temperature and pressure.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param gasSpecies the count of gas species; the condensed species follow them
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Equilibrium equilibriumCondensedTp(SpeciesSystem system, long gasSpecies, double t, double pRatio, Options options, double[] n) {
+        long w = equilibriumCondensedWorkLen((long) system.b().length, (long) system.thermo().length);
+        return eqCall("rm_combustion_equilibrium_condensed_tp", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, L, D, D, OPTIONS, A, L, A, L, A, A), system, w, options, n, null, gasSpecies, t, pRatio);
+    }
+
+    /**
+     * equilibriumCondensedTp, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param gasSpecies the count of gas species; the condensed species follow them
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumF32 equilibriumCondensedTp(SpeciesSystemF32 system, long gasSpecies, float t, float pRatio, OptionsF32 options, float[] n) {
+        long w = equilibriumCondensedWorkLenF32((long) system.b().length, (long) system.thermo().length);
+        return eqCallF32("rm_combustion_equilibrium_condensed_tp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, L, F, F, OPTIONS_F32, A, L, A, L, A, A), system, w, options, n, null, gasSpecies, t, pRatio);
+    }
+
+    /**
+     * Equilibrium with ions at fixed temperature and pressure.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param charges the charge of each species
+     * @param electron the index of the electron species
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Equilibrium equilibriumIonsTp(SpeciesSystem system, double[] charges, long electron, double t, double pRatio, Options options, double[] n) {
+        long w = equilibriumIonsWorkLen((long) system.b().length, (long) system.thermo().length);
+        return eqCall("rm_combustion_equilibrium_ions_tp", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, A, L, L, D, D, OPTIONS, A, L, A, L, A, A), system, w, options, n, charges, electron, t, pRatio);
+    }
+
+    /**
+     * equilibriumIonsTp, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param charges the charge of each species
+     * @param electron the index of the electron species
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumF32 equilibriumIonsTp(SpeciesSystemF32 system, float[] charges, long electron, float t, float pRatio, OptionsF32 options, float[] n) {
+        long w = equilibriumIonsWorkLenF32((long) system.b().length, (long) system.thermo().length);
+        return eqCallF32("rm_combustion_equilibrium_ions_tp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, A, L, L, F, F, OPTIONS_F32, A, L, A, L, A, A), system, w, options, n, charges, electron, t, pRatio);
+    }
+
+    /**
+     * Equilibrium with heat capacity, gamma and the derivatives of the state.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumDerivatives equilibriumDerivatives(SpeciesSystem system, double t, double pRatio, Options options, double[] n) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            long workLen = equilibriumDerivativesWorkLen((long) system.b().length, (long) system.thermo().length);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 8);
+            MemorySegment out = arena.allocate(72, 8);
+            int status = Library.call("rm_combustion_equilibrium_derivatives", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, D, D, OPTIONS, A, L, A, L, A, A), systemSeg, t, pRatio, optionsSeg, nSeg, (long) n.length, workSeg, workLen, out, detail);
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return new EquilibriumDerivatives(readEquilibrium(out), out.get(D, 24), out.get(D, 32), out.get(D, 40), out.get(D, 48), out.get(D, 56), out.get(D, 64));
+        }
+    }
+
+    /**
+     * equilibriumDerivatives, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the result of the call
+     * @throws CombustionException when the library rejects the input
+     */
+    public static EquilibriumDerivativesF32 equilibriumDerivatives(SpeciesSystemF32 system, float t, float pRatio, OptionsF32 options, float[] n) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            long workLen = equilibriumDerivativesWorkLenF32((long) system.b().length, (long) system.thermo().length);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 4);
+            MemorySegment out = arena.allocate(36, 4);
+            int status = Library.call("rm_combustion_equilibrium_derivatives_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, F, F, OPTIONS_F32, A, L, A, L, A, A), systemSeg, t, pRatio, optionsSeg, nSeg, (long) n.length, workSeg, workLen, out, detail);
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return new EquilibriumDerivativesF32(readEquilibriumF32(out), out.get(F, 12), out.get(F, 16), out.get(F, 20), out.get(F, 24), out.get(F, 28), out.get(F, 32));
+        }
+    }
+
+    /**
+     * Equilibrium sound speed of a mixture.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param molarMass the molar mass of each species in kg per mole
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the sound speed in m per s
+     * @throws CombustionException when the library rejects the input
+     */
+    public static double equilibriumSoundSpeed(SpeciesSystem system, double t, double pRatio, double[] molarMass, Options options, double[] n) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            long workLen = equilibriumDerivativesWorkLen((long) system.b().length, (long) system.thermo().length);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment massSeg = seg(arena, molarMass);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 8);
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_DOUBLE);
+            int status = Library.call("rm_combustion_equilibrium_sound_speed", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM, D, D, A, L, OPTIONS, A, L, A, L, A, A), systemSeg, t, pRatio, massSeg, (long) molarMass.length, optionsSeg, nSeg, (long) n.length, workSeg, workLen, out, detail);
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return out.get(D, 0);
+        }
+    }
+
+    /**
+     * equilibriumSoundSpeed, single precision.
+     *
+     * @param system the species, the formula matrix and the element totals
+     * @param t the temperature in K
+     * @param pRatio the pressure divided by the reference pressure
+     * @param molarMass the molar mass of each species in kg per mole
+     * @param options the tolerance and the iteration limit
+     * @param n the moles of each species; it receives the result
+     * @return the sound speed in m per s
+     * @throws CombustionException when the library rejects the input
+     */
+    public static float equilibriumSoundSpeed(SpeciesSystemF32 system, float t, float pRatio, float[] molarMass, OptionsF32 options, float[] n) {
+        try (Arena arena = Arena.ofConfined()) {
+            Callbacks cb = new Callbacks();
+            MemorySegment detail = arena.allocate(DETAIL);
+            long workLen = equilibriumDerivativesWorkLenF32((long) system.b().length, (long) system.thermo().length);
+            MemorySegment systemSeg = systemSeg(arena, system, cb);
+            MemorySegment optionsSeg = optionsSeg(arena, options);
+            MemorySegment massSeg = seg(arena, molarMass);
+            MemorySegment nSeg = seg(arena, n);
+            MemorySegment workSeg = arena.allocate(workLen * 4);
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_FLOAT);
+            int status = Library.call("rm_combustion_equilibrium_sound_speed_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, SYSTEM_F32, F, F, A, L, OPTIONS_F32, A, L, A, L, A, A), systemSeg, t, pRatio, massSeg, (long) molarMass.length, optionsSeg, nSeg, (long) n.length, workSeg, workLen, out, detail);
+            check(status, detail, cb);
+            copyBack(nSeg, n);
+            return out.get(F, 0);
+        }
+    }
+
     private static Equilibrium readEquilibrium(MemorySegment s) {
         return new Equilibrium(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8), s.get(ValueLayout.JAVA_INT, 16));
     }

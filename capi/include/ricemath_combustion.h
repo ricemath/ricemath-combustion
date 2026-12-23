@@ -36,6 +36,8 @@ typedef struct { double tol; uint32_t max_iter; } RmCombustionOptions;
 typedef struct { float tol; uint32_t max_iter; } RmCombustionOptions_f32;
 typedef struct { double t; double n_total; uint32_t iterations; } RmCombustionEquilibrium;
 typedef struct { float t; float n_total; uint32_t iterations; } RmCombustionEquilibrium_f32;
+typedef struct { RmCombustionEquilibrium equilibrium; double cp_r; double cv_r; double dlnv_dlnt; double dlnv_dlnp; double gamma; double gamma_s; } RmCombustionEquilibriumDerivatives;
+typedef struct { RmCombustionEquilibrium_f32 equilibrium; float cp_r; float cv_r; float dlnv_dlnt; float dlnv_dlnp; float gamma; float gamma_s; } RmCombustionEquilibriumDerivatives_f32;
 typedef struct { double mach; double p_ratio; double rho_ratio; double t_ratio; } RmCombustionDetonation;
 typedef struct { float mach; float p_ratio; float rho_ratio; float t_ratio; } RmCombustionDetonation_f32;
 typedef struct { double t_chamber; double t_throat; double pt_pc; double t_exit; double velocity_exit; double area_ratio; double cstar; double cf; double isp_vacuum; } RmCombustionRocket;
@@ -75,6 +77,39 @@ int32_t rm_combustion_equilibrium_hp_f32(RmCombustionSystem_f32 system, float h_
 /* Equilibrium at fixed entropy and pressure. */
 int32_t rm_combustion_equilibrium_sp(RmCombustionSystem system, double s_r, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_equilibrium_sp_f32(RmCombustionSystem_f32 system, float s_r, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+/* Returns combined Newton equilibrium workspace length in float values. */
+int32_t rm_combustion_equilibrium_newton_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_newton_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+/* Returns equilibrium derivatives workspace length in float values. */
+int32_t rm_combustion_equilibrium_derivatives_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_derivatives_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+/* Returns condensed-species equilibrium workspace length in float values. */
+int32_t rm_combustion_equilibrium_condensed_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_condensed_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+/* Returns ion equilibrium workspace length in float values. */
+int32_t rm_combustion_equilibrium_ions_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_ions_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
+/* Combined Newton equilibrium at fixed temperature and pressure. */
+int32_t rm_combustion_equilibrium_newton_tp(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_newton_tp_f32(RmCombustionSystem_f32 system, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+/* Combined Newton equilibrium at fixed enthalpy and pressure. */
+int32_t rm_combustion_equilibrium_newton_hp(RmCombustionSystem system, double h_r, double p_ratio, double t_start, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_newton_hp_f32(RmCombustionSystem_f32 system, float h_r, float p_ratio, float t_start, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+/* Combined Newton equilibrium at fixed entropy and pressure. */
+int32_t rm_combustion_equilibrium_newton_sp(RmCombustionSystem system, double s_r, double p_ratio, double t_start, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_newton_sp_f32(RmCombustionSystem_f32 system, float s_r, float p_ratio, float t_start, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+/* Equilibrium with heat capacity, gamma and the derivatives of the state. */
+int32_t rm_combustion_equilibrium_derivatives(RmCombustionSystem system, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibriumDerivatives *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_derivatives_f32(RmCombustionSystem_f32 system, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibriumDerivatives_f32 *out, RmCombustionErrorDetail *detail);
+/* Equilibrium sound speed of a mixture. */
+int32_t rm_combustion_equilibrium_sound_speed(RmCombustionSystem system, double t, double p_ratio, const double *molar_mass, size_t molar_mass_len, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, double *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_sound_speed_f32(RmCombustionSystem_f32 system, float t, float p_ratio, const float *molar_mass, size_t molar_mass_len, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, float *out, RmCombustionErrorDetail *detail);
+/* Equilibrium with condensed species at fixed temperature and pressure. */
+int32_t rm_combustion_equilibrium_condensed_tp(RmCombustionSystem system, size_t gas_species, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_condensed_tp_f32(RmCombustionSystem_f32 system, size_t gas_species, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
+/* Equilibrium with ions at fixed temperature and pressure. */
+int32_t rm_combustion_equilibrium_ions_tp(RmCombustionSystem system, const double *charges, size_t charges_len, size_t electron, double t, double p_ratio, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionEquilibrium *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equilibrium_ions_tp_f32(RmCombustionSystem_f32 system, const float *charges, size_t charges_len, size_t electron, float t, float p_ratio, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionEquilibrium_f32 *out, RmCombustionErrorDetail *detail);
 /* Solves a dimensionless dense system in place; b receives the solution. */
 int32_t rm_combustion_solve_dense(size_t n, double *a, size_t a_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_solve_dense_f32(size_t n, float *a, size_t a_len, float *b, size_t b_len, RmCombustionErrorDetail *detail);

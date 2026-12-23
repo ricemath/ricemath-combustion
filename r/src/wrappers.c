@@ -472,6 +472,700 @@ static SEXP w_rm_combustion_equilibrium_sp_f32(SEXP species_, SEXP formula_, SEX
     return list;
 }
 
+static SEXP w_rm_combustion_equilibrium_newton_work_len(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_newton_work_len((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_work_len_f32(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_newton_work_len_f32((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_derivatives_work_len(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_derivatives_work_len((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_derivatives_work_len_f32(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_derivatives_work_len_f32((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_condensed_work_len(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_condensed_work_len((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_condensed_work_len_f32(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_condensed_work_len_f32((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_ions_work_len(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_ions_work_len((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_ions_work_len_f32(SEXP elements_, SEXP species_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t out = 0;
+    int32_t code = rm_combustion_equilibrium_ions_work_len_f32((size_t)asReal(elements_), (size_t)asReal(species_), &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 1));
+    SEXP names = PROTECT(allocVector(STRSXP, 1));
+    SET_VECTOR_ELT(list, 0, ScalarReal((double)out));
+    SET_STRING_ELT(names, 0, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_tp(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibrium out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_tp(system, (double)asReal(t_), (double)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_tp_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibrium_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_tp_f32(system, (float)asReal(t_), (float)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_hp(SEXP species_, SEXP formula_, SEXP b_, SEXP h_r_, SEXP p_ratio_, SEXP t_start_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibrium out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_hp(system, (double)asReal(h_r_), (double)asReal(p_ratio_), (double)asReal(t_start_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_hp_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP h_r_, SEXP p_ratio_, SEXP t_start_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibrium_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_hp_f32(system, (float)asReal(h_r_), (float)asReal(p_ratio_), (float)asReal(t_start_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_sp(SEXP species_, SEXP formula_, SEXP b_, SEXP s_r_, SEXP p_ratio_, SEXP t_start_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibrium out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_sp(system, (double)asReal(s_r_), (double)asReal(p_ratio_), (double)asReal(t_start_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_newton_sp_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP s_r_, SEXP p_ratio_, SEXP t_start_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_newton_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibrium_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_newton_sp_f32(system, (float)asReal(s_r_), (float)asReal(p_ratio_), (float)asReal(t_start_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_derivatives(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibriumDerivatives out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_derivatives(system, (double)asReal(t_), (double)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 8));
+    SEXP names = PROTECT(allocVector(STRSXP, 8));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, record_result((const char *[]){"t", "n_total", "iterations"}, (const double[]){(double)out.equilibrium.t, (double)out.equilibrium.n_total, (double)out.equilibrium.iterations}, 3));
+    SET_STRING_ELT(names, 1, mkChar("equilibrium"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.cp_r));
+    SET_STRING_ELT(names, 2, mkChar("cp_r"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.cv_r));
+    SET_STRING_ELT(names, 3, mkChar("cv_r"));
+    SET_VECTOR_ELT(list, 4, ScalarReal((double)out.dlnv_dlnt));
+    SET_STRING_ELT(names, 4, mkChar("dlnv_dlnt"));
+    SET_VECTOR_ELT(list, 5, ScalarReal((double)out.dlnv_dlnp));
+    SET_STRING_ELT(names, 5, mkChar("dlnv_dlnp"));
+    SET_VECTOR_ELT(list, 6, ScalarReal((double)out.gamma));
+    SET_STRING_ELT(names, 6, mkChar("gamma"));
+    SET_VECTOR_ELT(list, 7, ScalarReal((double)out.gamma_s));
+    SET_STRING_ELT(names, 7, mkChar("gamma_s"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_derivatives_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibriumDerivatives_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_derivatives_f32(system, (float)asReal(t_), (float)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 8));
+    SEXP names = PROTECT(allocVector(STRSXP, 8));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, record_result((const char *[]){"t", "n_total", "iterations"}, (const double[]){(double)out.equilibrium.t, (double)out.equilibrium.n_total, (double)out.equilibrium.iterations}, 3));
+    SET_STRING_ELT(names, 1, mkChar("equilibrium"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.cp_r));
+    SET_STRING_ELT(names, 2, mkChar("cp_r"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.cv_r));
+    SET_STRING_ELT(names, 3, mkChar("cv_r"));
+    SET_VECTOR_ELT(list, 4, ScalarReal((double)out.dlnv_dlnt));
+    SET_STRING_ELT(names, 4, mkChar("dlnv_dlnt"));
+    SET_VECTOR_ELT(list, 5, ScalarReal((double)out.dlnv_dlnp));
+    SET_STRING_ELT(names, 5, mkChar("dlnv_dlnp"));
+    SET_VECTOR_ELT(list, 6, ScalarReal((double)out.gamma));
+    SET_STRING_ELT(names, 6, mkChar("gamma"));
+    SET_VECTOR_ELT(list, 7, ScalarReal((double)out.gamma_s));
+    SET_STRING_ELT(names, 7, mkChar("gamma_s"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_sound_speed(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP molar_mass_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    size_t molar_mass_len = (size_t)XLENGTH(molar_mass_);
+    double *molar_mass = array(molar_mass_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    double out = 0;
+    int32_t code = rm_combustion_equilibrium_sound_speed(system, (double)asReal(t_), (double)asReal(p_ratio_), molar_mass, molar_mass_len, options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 2));
+    SEXP names = PROTECT(allocVector(STRSXP, 2));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out));
+    SET_STRING_ELT(names, 1, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_sound_speed_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP t_, SEXP p_ratio_, SEXP molar_mass_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    size_t molar_mass_len = (size_t)XLENGTH(molar_mass_);
+    float *molar_mass = array_f32(molar_mass_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_derivatives_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    float out = 0;
+    int32_t code = rm_combustion_equilibrium_sound_speed_f32(system, (float)asReal(t_), (float)asReal(p_ratio_), molar_mass, molar_mass_len, options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 2));
+    SEXP names = PROTECT(allocVector(STRSXP, 2));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out));
+    SET_STRING_ELT(names, 1, mkChar("value"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_condensed_tp(SEXP species_, SEXP formula_, SEXP b_, SEXP gas_species_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_condensed_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibrium out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_condensed_tp(system, (size_t)asReal(gas_species_), (double)asReal(t_), (double)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_condensed_tp_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP gas_species_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_condensed_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibrium_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_condensed_tp_f32(system, (size_t)asReal(gas_species_), (float)asReal(t_), (float)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_ions_tp(SEXP species_, SEXP formula_, SEXP b_, SEXP charges_, SEXP electron_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem system;
+    system.thermo = thermo_of(species_);
+    system.thermo_len = species_len;
+    system.formula = array(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    size_t charges_len = (size_t)XLENGTH(charges_);
+    double *charges = array(charges_);
+    RmCombustionOptions options;
+    options.tol = (double)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    double *n = (double *)R_alloc(n_len + 1, sizeof(double));
+    memset(n, 0, (n_len + 1) * sizeof(double));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_ions_work_len(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    double *work = (double *)R_alloc(work_len + 1, sizeof(double));
+    RmCombustionEquilibrium out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_ions_tp(system, charges, charges_len, (size_t)asReal(electron_), (double)asReal(t_), (double)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
+static SEXP w_rm_combustion_equilibrium_ions_tp_f32(SEXP species_, SEXP formula_, SEXP b_, SEXP charges_, SEXP electron_, SEXP t_, SEXP p_ratio_, SEXP tol_, SEXP max_iter_) {
+    RmCombustionErrorDetail detail;
+    memset(&detail, 0, sizeof detail);
+    size_t species_len = (size_t)XLENGTH(species_);
+    RmCombustionSystem_f32 system;
+    system.thermo = thermo_of_f32(species_);
+    system.thermo_len = species_len;
+    system.formula = array_f32(formula_);
+    system.formula_len = (size_t)XLENGTH(formula_);
+    system.b = array_f32(b_);
+    system.b_len = (size_t)XLENGTH(b_);
+    size_t charges_len = (size_t)XLENGTH(charges_);
+    float *charges = array_f32(charges_);
+    RmCombustionOptions_f32 options;
+    options.tol = (float)asReal(tol_);
+    options.max_iter = (uint32_t)asReal(max_iter_);
+    size_t n_len = species_len;
+    float *n = (float *)R_alloc(n_len + 1, sizeof(float));
+    memset(n, 0, (n_len + 1) * sizeof(float));
+    size_t work_len = 0;
+    int32_t sized = rm_combustion_equilibrium_ions_work_len_f32(system.b_len, species_len, &work_len, &detail);
+    if (sized != 0) return failure(sized, &detail);
+    float *work = (float *)R_alloc(work_len + 1, sizeof(float));
+    RmCombustionEquilibrium_f32 out;
+    memset(&out, 0, sizeof out);
+    int32_t code = rm_combustion_equilibrium_ions_tp_f32(system, charges, charges_len, (size_t)asReal(electron_), (float)asReal(t_), (float)asReal(p_ratio_), options, n, n_len, work, work_len, &out, &detail);
+    if (code != 0) return failure(code, &detail);
+    SEXP list = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    SET_VECTOR_ELT(list, 0, vector_f32(n, n_len));
+    SET_STRING_ELT(names, 0, mkChar("n"));
+    SET_VECTOR_ELT(list, 1, ScalarReal((double)out.t));
+    SET_STRING_ELT(names, 1, mkChar("t"));
+    SET_VECTOR_ELT(list, 2, ScalarReal((double)out.n_total));
+    SET_STRING_ELT(names, 2, mkChar("n_total"));
+    SET_VECTOR_ELT(list, 3, ScalarReal((double)out.iterations));
+    SET_STRING_ELT(names, 3, mkChar("iterations"));
+    setAttrib(list, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return list;
+}
+
 static SEXP w_rm_combustion_solve_dense(SEXP n_, SEXP a_, SEXP b_) {
     RmCombustionErrorDetail detail;
     memset(&detail, 0, sizeof detail);
@@ -2097,6 +2791,28 @@ static const R_CallMethodDef calls[] = {
     {"w_rm_combustion_equilibrium_hp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_hp_f32, 7},
     {"w_rm_combustion_equilibrium_sp", (DL_FUNC)&w_rm_combustion_equilibrium_sp, 7},
     {"w_rm_combustion_equilibrium_sp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_sp_f32, 7},
+    {"w_rm_combustion_equilibrium_newton_work_len", (DL_FUNC)&w_rm_combustion_equilibrium_newton_work_len, 2},
+    {"w_rm_combustion_equilibrium_newton_work_len_f32", (DL_FUNC)&w_rm_combustion_equilibrium_newton_work_len_f32, 2},
+    {"w_rm_combustion_equilibrium_derivatives_work_len", (DL_FUNC)&w_rm_combustion_equilibrium_derivatives_work_len, 2},
+    {"w_rm_combustion_equilibrium_derivatives_work_len_f32", (DL_FUNC)&w_rm_combustion_equilibrium_derivatives_work_len_f32, 2},
+    {"w_rm_combustion_equilibrium_condensed_work_len", (DL_FUNC)&w_rm_combustion_equilibrium_condensed_work_len, 2},
+    {"w_rm_combustion_equilibrium_condensed_work_len_f32", (DL_FUNC)&w_rm_combustion_equilibrium_condensed_work_len_f32, 2},
+    {"w_rm_combustion_equilibrium_ions_work_len", (DL_FUNC)&w_rm_combustion_equilibrium_ions_work_len, 2},
+    {"w_rm_combustion_equilibrium_ions_work_len_f32", (DL_FUNC)&w_rm_combustion_equilibrium_ions_work_len_f32, 2},
+    {"w_rm_combustion_equilibrium_newton_tp", (DL_FUNC)&w_rm_combustion_equilibrium_newton_tp, 7},
+    {"w_rm_combustion_equilibrium_newton_tp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_newton_tp_f32, 7},
+    {"w_rm_combustion_equilibrium_newton_hp", (DL_FUNC)&w_rm_combustion_equilibrium_newton_hp, 8},
+    {"w_rm_combustion_equilibrium_newton_hp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_newton_hp_f32, 8},
+    {"w_rm_combustion_equilibrium_newton_sp", (DL_FUNC)&w_rm_combustion_equilibrium_newton_sp, 8},
+    {"w_rm_combustion_equilibrium_newton_sp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_newton_sp_f32, 8},
+    {"w_rm_combustion_equilibrium_derivatives", (DL_FUNC)&w_rm_combustion_equilibrium_derivatives, 7},
+    {"w_rm_combustion_equilibrium_derivatives_f32", (DL_FUNC)&w_rm_combustion_equilibrium_derivatives_f32, 7},
+    {"w_rm_combustion_equilibrium_sound_speed", (DL_FUNC)&w_rm_combustion_equilibrium_sound_speed, 8},
+    {"w_rm_combustion_equilibrium_sound_speed_f32", (DL_FUNC)&w_rm_combustion_equilibrium_sound_speed_f32, 8},
+    {"w_rm_combustion_equilibrium_condensed_tp", (DL_FUNC)&w_rm_combustion_equilibrium_condensed_tp, 8},
+    {"w_rm_combustion_equilibrium_condensed_tp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_condensed_tp_f32, 8},
+    {"w_rm_combustion_equilibrium_ions_tp", (DL_FUNC)&w_rm_combustion_equilibrium_ions_tp, 9},
+    {"w_rm_combustion_equilibrium_ions_tp_f32", (DL_FUNC)&w_rm_combustion_equilibrium_ions_tp_f32, 9},
     {"w_rm_combustion_solve_dense", (DL_FUNC)&w_rm_combustion_solve_dense, 3},
     {"w_rm_combustion_solve_dense_f32", (DL_FUNC)&w_rm_combustion_solve_dense_f32, 3},
     {"w_rm_combustion_mixture_u_r", (DL_FUNC)&w_rm_combustion_mixture_u_r, 3},

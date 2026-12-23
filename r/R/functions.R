@@ -36,6 +36,50 @@ equilibrium_sp <- function(species, formula, b, s_r, p_ratio, tol = rm_default_t
   rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_sp_f32" else "w_rm_combustion_equilibrium_sp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(s_r, 's_r'), rm_number(p_ratio, 'p_ratio'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
 }
 
+equilibrium_newton_work_len <- function(elements, species, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_newton_work_len_f32" else "w_rm_combustion_equilibrium_newton_work_len", rm_count(elements, 'elements'), rm_count(species, 'species'))$value
+}
+
+equilibrium_derivatives_work_len <- function(elements, species, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_derivatives_work_len_f32" else "w_rm_combustion_equilibrium_derivatives_work_len", rm_count(elements, 'elements'), rm_count(species, 'species'))$value
+}
+
+equilibrium_condensed_work_len <- function(elements, species, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_condensed_work_len_f32" else "w_rm_combustion_equilibrium_condensed_work_len", rm_count(elements, 'elements'), rm_count(species, 'species'))$value
+}
+
+equilibrium_ions_work_len <- function(elements, species, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_ions_work_len_f32" else "w_rm_combustion_equilibrium_ions_work_len", rm_count(elements, 'elements'), rm_count(species, 'species'))$value
+}
+
+equilibrium_newton_tp <- function(species, formula, b, t, p_ratio, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_newton_tp_f32" else "w_rm_combustion_equilibrium_newton_tp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(t, 't'), rm_number(p_ratio, 'p_ratio'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_newton_hp <- function(species, formula, b, h_r, p_ratio, t_start, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_newton_hp_f32" else "w_rm_combustion_equilibrium_newton_hp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(h_r, 'h_r'), rm_number(p_ratio, 'p_ratio'), rm_number(t_start, 't_start'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_newton_sp <- function(species, formula, b, s_r, p_ratio, t_start, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_newton_sp_f32" else "w_rm_combustion_equilibrium_newton_sp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(s_r, 's_r'), rm_number(p_ratio, 'p_ratio'), rm_number(t_start, 't_start'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_derivatives <- function(species, formula, b, t, p_ratio, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_derivatives_f32" else "w_rm_combustion_equilibrium_derivatives", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(t, 't'), rm_number(p_ratio, 'p_ratio'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_sound_speed <- function(species, formula, b, t, p_ratio, molar_mass, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_sound_speed_f32" else "w_rm_combustion_equilibrium_sound_speed", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_number(t, 't'), rm_number(p_ratio, 'p_ratio'), rm_numbers(molar_mass, 'molar_mass'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_condensed_tp <- function(species, formula, b, gas_species, t, p_ratio, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_condensed_tp_f32" else "w_rm_combustion_equilibrium_condensed_tp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_count(gas_species, 'gas_species'), rm_number(t, 't'), rm_number(p_ratio, 'p_ratio'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
+equilibrium_ions_tp <- function(species, formula, b, charges, electron, t, p_ratio, tol = rm_default_tol(single), max_iter = 200, single = FALSE) {
+  rm_call(if (rm_single(single)) "w_rm_combustion_equilibrium_ions_tp_f32" else "w_rm_combustion_equilibrium_ions_tp", rm_species(species), rm_numbers(formula, 'formula'), rm_numbers(b, 'b'), rm_numbers(charges, 'charges'), rm_count(electron, 'electron'), rm_number(t, 't'), rm_number(p_ratio, 'p_ratio'), rm_number(tol, 'tol'), rm_count(max_iter, 'max_iter'))
+}
+
 solve_dense <- function(n, a, b, single = FALSE) {
   rm_call(if (rm_single(single)) "w_rm_combustion_solve_dense_f32" else "w_rm_combustion_solve_dense", rm_count(n, 'n'), rm_numbers(a, 'a'), rm_numbers(b, 'b'))$b
 }

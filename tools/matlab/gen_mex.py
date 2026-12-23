@@ -10,8 +10,9 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
-def composite_argument(typ: str, var: str, source: str, scalar: str, suffix: str) -> list[str]:
+def composite_argument(typ: str, var: str, source: str, context: tuple[str, str, str]) -> list[str]:
     """Build caller-owned system, option and workspace storage."""
+    scalar, suffix, name = context
     if typ == "RmCombustionSystem":
         return [
             f'        const mxArray *th = required_field({source}, 0, "thermo");',
@@ -37,10 +38,16 @@ def composite_argument(typ: str, var: str, source: str, scalar: str, suffix: str
                 f'required_field({source}, 0, "tol")), (uint32_t)limit}};'
             ),
         ]
+    workspace = "equilibrium"
+    for family in ("newton", "condensed", "ions", "derivatives"):
+        if name.startswith(f"equilibrium_{family}"):
+            workspace = f"equilibrium_{family}"
+    if name == "equilibrium_sound_speed":
+        workspace = "equilibrium_derivatives"
     count = (
         (
             "        size_t work_len = 0;\n"
-            "        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, "
+            f"        int32_t work_code = rm_combustion_{workspace}_work_len{suffix}(system.b_len, "
             "system.thermo_len, &work_len, detail);\n"
             "        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"
         )
@@ -70,7 +77,7 @@ def slice_argument(
         or (var == "b" and name == "element_totals")
     ):
         return (
-            composite_argument(typ, var, source, scalar, suffix),
+            composite_argument(typ, var, source, (scalar, suffix, name)),
             var,
             ("b" if var == "b" else ""),
         )
@@ -157,6 +164,15 @@ def slice_binding(
             lines.extend(
                 f'        set_result(result, "{b}", vector_result({b}, {b}_len, narrow));'
                 for b in buffers
+            )
+        elif name == "equilibrium_sound_speed":
+            cast = "(double)" if narrow else ""
+            lines.extend(
+                [
+                    "        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);",
+                    f'        set_result(result, "value", numeric_result({cast}out, narrow));',
+                    '        set_result(result, "n", vector_result(n, n_len, narrow));',
+                ]
             )
         else:
             cast = "(double)" if narrow else ""

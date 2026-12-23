@@ -42,7 +42,7 @@ function test_replay()
         diffs{end + 1} = sprintf('count %d differs from END %d', rows, ended);
     end
     % The expansion tables are replayed by this helper, which returns checked names.
-    seen = [seen, test_falloff()];
+    seen = [seen, test_falloff(), test_equilibrium()];
     bound = setdiff(ricemath_combustion_mex('functions'), {'version'});
     for idx = 1:numel(bound)
         if ~any(strcmp(seen, bound{idx})) && ~strncmp(bound{idx}, 'falloff_', 8)

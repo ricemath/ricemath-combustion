@@ -765,3 +765,45 @@ This form takes tolerance and maximum iterations in `options`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Extended equilibrium
+
+Each plain call below returns the shown value. `EquilibriumReplayTest` checks
+these examples and the four reference tables in `tests/data/` through the C library.
+All methods also have a float overload; work counts use the `F32` method suffix.
+
+For the gas examples, `system` has one synthetic species with cp/R = 3.5,
+h/(R T) = 3.5 and s/R = 3.5 ln(T), one atom per species and one mole of atoms.
+Use `double[] n = {0};` and `var options = new Options(Math.sqrt(Math.ulp(1.0)), 200);`.
+
+| Plain call | Result |
+|---|---|
+| `Combustion.equilibriumNewtonWorkLen(1, 1)` | 14 float values |
+| `Combustion.equilibriumDerivativesWorkLen(1, 1)` | 14 float values |
+| `Combustion.equilibriumCondensedWorkLen(2, 3)` | 68 float values |
+| `Combustion.equilibriumIonsWorkLen(1, 3)` | 54 float values |
+| `Combustion.equilibriumNewtonTp(system, 1500, 1, options, n)` | t = 1500 K; total = 1 mol |
+| `Combustion.equilibriumNewtonHp(system, 5250, 1, 1000, options, n)` | t = 1500 K |
+| `Combustion.equilibriumNewtonSp(system, 3.5 * Math.log(1500), 1, 1000, options, n)` | t = 1500 K |
+| `Combustion.equilibriumDerivatives(system, 1500, 1, options, n)` | cp/R = 3.5 mol; cv/R = 2.5 mol; gamma_s = 1.4 |
+| `Combustion.equilibriumSoundSpeed(system, 1500, 1, new double[] {.028}, options, n)` | 789.6738 m/s |
+| `Combustion.equilibriumCondensedTp(phases, 2, 1000, 1, options, amounts)` | amounts[2] = 1.418023 mol |
+| `Combustion.equilibriumIonsTp(ions, new double[] {0, 1, -1}, 2, 1000, 1, options, amounts)` | amounts[1] = 1.037191 mol |
+
+The phase example has X(g), Y(g), X(s) with constant g/(R T) values 0, 0, -1,
+formula `{1, 0, 1, 0, 1, 0}` and totals `{2, 1}`. The ion example has X, X+, e-
+with constant g/(R T) values 0, 1, 0, formula `{1, 1, 0}` and total `{2}`.
+Both examples use zero cp/R and h/(R T), s/R = -g/(R T), and three output amounts.
+
+Inputs use K for temperature, a positive reference-pressure ratio, mol for atom
+totals, mol K for enthalpy/R and mol for entropy/R. HP and SP take a starting
+temperature in K. Molar masses are in kg/mol. Gas species come before pure phases;
+charges are integers and the electron index starts at zero. Solvers write `n`.
+Derivatives return an `EquilibriumDerivatives` record with `equilibrium`, `cpR`,
+`cvR`, `dlnvDlnt`, `dlnvDlnp`, `gamma` and `gammaS`.
+
+After the plain call, adjust `options` to change tolerance or iteration limit.
+Invalid inputs, temperatures outside species ranges, singular constraints and
+nonconvergence raise `CombustionException`. Callback exceptions return to Java
+after the C call. Workspace is automatic and does not cross the Java API.

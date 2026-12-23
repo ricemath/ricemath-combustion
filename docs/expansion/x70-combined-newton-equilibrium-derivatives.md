@@ -17,6 +17,17 @@ pub fn equilibrium_sound_speed<T: Float, S: Thermo<T>>(system: &System<'_, T, S>
 Left out, with the reason:
 - The reference data (`tests/data/equilibrium_newton.tsv`, `equilibrium_derivatives.tsv`) is float64 only; the `f32` type is compiled but has no reference rows (bounded task size).
 - `equilibrium_newton_hp` and `_sp` need a start temperature `t_start`; a start-temperature estimate is not built (tested with 0.7 of the answer).
-- No `capi/` or other language change; the next tasks do that. No `docs/pages/functions.md` entry was added in this task.
-- Condensed species stay out (gas phase only).
+- Binding work follows the Rust implementation; the progress below records the current coverage.
+- The Newton and derivative functions are gas-phase functions; phase and ion solvers have separate APIs.
 Go now offers all functions listed above as native generic ports, tested against the existing reference tables. Ada, WebAssembly/JavaScript and Excel remain for the continuation of COMBUST-EQUILIBRIUM-NATIVE-PORTS.
+
+Binding progress: C exports and Java methods now cover the Newton, derivative,
+sound-speed, condensed-phase and ion functions in both precisions. Java replays
+all four reference tables, with both precisions for phases and ions. R provides
+the same calls with automatic workspace; its replay covers all four tables and
+checks the native R page examples. Newton and derivative tables provide only f64
+references. MATLAB/Octave now has generated wrappers with corrected workspace allocation and
+checked native examples. Its replay reads all four expansion tables in place and
+checks Rust tolerances, both phase precisions and invalid inputs for all new calls.
+Python (ctypes and PyO3), Perl, Fortran, COBOL and Excel XLL equilibrium extensions
+remain to be written; their present bindings are unchanged.
