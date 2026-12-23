@@ -13,3 +13,4 @@ Gate passed Wasm replay and reached Python bindings after R checks; Python lint 
 Python ctypes suite passed (2355 tests); pyo3 lint/unit tests passed and its release build is running. No changes to task implementation.
 Python extension and built-wheel replay passed; Perl syntax, documentation and lint passed, and its test suite is running.
 Python wheel, Perl tests and standalone dist, and Fortran replay passed; MATLAB lint passed and Octave tests are running.
+Gate completed MATLAB and Excel checks and reached Windows XLL lint/cross build. Waiting for the final exit status before closing the row.
