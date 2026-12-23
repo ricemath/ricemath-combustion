@@ -3,6 +3,7 @@ use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_combustion::{self as core_api, Error, Float, Nasa7, Options, System};
 use ricemath_combustion_capi::{self as capi, RmCombustionErrorDetail};
+mod uncertain;
 /// Malformed call status.
 pub const RM_COMBUSTION_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
@@ -190,6 +191,9 @@ macro_rules! export { ($doc:literal, $name:ident, ($($p:ident: $ty:ty),*), $out:
     pub extern "C" fn $name($($p: $ty),*) -> $out { $body }
 }; }
 export!("Runs with f64 core arguments.", rm_combustion_wasm_call, (function: u32), i32, run::<f64>(function));
+export!("Runs an uncertain call in f64: one measured number for each input.", rm_combustion_wasm_call_u, (function: u32), i32, uncertain::run::<f64>(function));
+export!("Runs an uncertain call in f32.", rm_combustion_wasm_call_u_f32, (function: u32), i32, uncertain::run::<f32>(function));
+export!("Returns the address of the text lines of the last uncertain call.", rm_combustion_wasm_text_ptr, (), u32, uncertain::text_ptr());
 export!("Rounds floating arguments to f32 and runs the f32 core.", rm_combustion_wasm_call_f32, (function: u32), i32, run::<f32>(function));
 #[rustfmt::skip]
 export!("Returns the result address.", rm_combustion_wasm_result_ptr, (), u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
@@ -200,7 +204,7 @@ export!("Returns the C diagnostic record address.", rm_combustion_wasm_error_ptr
 #[rustfmt::skip]
 export!("Returns the function count.", rm_combustion_wasm_function_count, (), u32, 53);
 export!("Returns a static name, or zero for an unknown number.", rm_combustion_wasm_function_name, (function: u32), u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr())));
-export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
+export!("Returns a static C status name.", rm_combustion_wasm_status_name, (status: i32), u32, if status == 100 { address(c"bad_call".as_ptr()) } else if status & 255 == 9 { address(c"bad_std_dev".as_ptr()) } else if status & 255 == 10 { address(c"bad_correlation".as_ptr()) } else if status & 255 == 11 { address(c"unavailable".as_ptr()) } else { address(capi::rm_combustion_error_kind_name(status)) });
 #[rustfmt::skip]
 export!("Returns the core version string.", rm_combustion_wasm_version, (), u32, address(capi::rm_combustion_version()));
 #[cfg(test)]
