@@ -23,7 +23,7 @@ You give it the data of each gas. It does the sums and gives you the answer.
 - Rocket engineers use it to size a nozzle for a wanted exhaust speed.
 - Burner and engine designers use it to learn the flame temperature of a fuel mixture.
 - Safety engineers use it to find the pressure after a gas explosion in a closed vessel.
-- Researchers and students use it to check a combustion model against a trusted calculation.
+- Researchers and students use it to check a <abbr title="burning fuel to release heat">combustion</abbr> model against a trusted calculation.
 
 **Main topics**
 
@@ -32,11 +32,11 @@ You give it the data of each gas. It does the sums and gives you the answer.
 - Rocket flow: how a nozzle speeds up the gas. Read about the [rocket engine nozzle](https://en.wikipedia.org/wiki/Rocket_engine_nozzle).
 - Heat properties: how much heat a mixture holds and needs. Read about [<abbr title="the heat that you add to warm a gas by one degree">heat capacity</abbr>](https://en.wikipedia.org/wiki/Heat_capacity).
 - Reaction speed: how fast a reaction runs. Read about the [Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation).
-- Shock waves: how a sudden jump in pressure moves through a gas. Read about the [shock wave](https://en.wikipedia.org/wiki/Shock_wave).
+- <abbr title="sudden jumps in pressure that travel through a gas">Shock waves</abbr>: how a sudden jump in pressure moves through a gas. Read about the [shock wave](https://en.wikipedia.org/wiki/Shock_wave).
 
 **A short worked example**
 
-Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 mol of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
+Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 <abbr title="a fixed, very large count of molecules">mol</abbr> of O2 to burn completely, so [`stoichiometric_ratio`](#stoichiometric_ratio) returns 2. Now give the mixture 4 mol of O2 for each mol of CH4. That is twice the oxygen it needs. [`equivalence_ratio`](#equivalence_ratio) returns 0.5, so the mixture has less fuel than it needs. The test `tests/overview_page.rs` runs this example against the library.
 
 ## Words to know
 
@@ -56,6 +56,7 @@ Methane (CH4) burns with oxygen (O2). Each CH4 needs 2 mol of O2 to burn complet
 - **<abbr title="the narrowest part of a nozzle">Throat</abbr>:** the narrowest part of a nozzle.
 - **[Gamma](https://en.wikipedia.org/wiki/Heat_capacity_ratio):** the heat capacity of a gas at constant pressure divided by its heat capacity at constant volume.
 - **<abbr title="a short formula with fixed numbers that gives the heat properties of a species at a given temperature">NASA polynomial</abbr>:** a short formula with fixed numbers that gives the heat properties of a species at a given temperature. The "7-term" and "9-term" forms differ in how many numbers they use.
+- **<abbr title="a flame that moves faster than sound and pushes a shock wave in front of it">Detonation</abbr>:** a flame that moves faster than sound and pushes a shock wave in front of it.
 - **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit.
 
 ## Species data and setup
