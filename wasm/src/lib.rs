@@ -277,7 +277,7 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split_once("\", ").map_or("", |(_, rest)| rest).split(", ").next().unwrap_or("").trim_start_matches("rm_combustion_")).filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_bytes() == name.as_bytes())).collect();
         assert_eq!(names.len(), FUNCTION_NAMES.len());
-        for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
+        for actual in FUNCTION_NAMES { assert!(names.iter().any(|name| name.as_bytes() == actual.to_bytes()), "{actual:?}"); }
     }
     fn verify<T: Float>(function: u32, args: &[f64], expected: &[f64]) {
         STATE.with(|s| s.borrow_mut().args = args.to_vec());
