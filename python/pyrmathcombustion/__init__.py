@@ -11,6 +11,7 @@ from types import ModuleType
 from . import _errors as errors
 from ._functions import FUNCTIONS, RESULTS
 from ._functions import ThermoKind as ThermoKind
+from . import _uncertain
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
@@ -57,3 +58,6 @@ globals().update(_SELECTED, __all__=list(FUNCTIONS))
 globals().update({cls.__name__: cls for cls in RESULTS.values()})
 globals().update({cls.__name__: cls for cls in errors.ERRORS.values()})
 CombustionError = errors.CombustionError
+NearLimitWarning = _uncertain.NearLimitWarning
+globals().update({cls.__name__: cls for cls in errors.UNCERTAIN_ERRORS.values()})
+__all__ += ["NearLimitWarning", *(c.__name__ for c in errors.UNCERTAIN_ERRORS.values())]
