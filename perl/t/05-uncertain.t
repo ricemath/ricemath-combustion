@@ -28,7 +28,8 @@ for my $line (@lines) {
     chomp $line;
     my ( $name, undef, $flag, $inputs, $k, $value, $grad ) = split /\t/xms, $line;
     my $f = Math::RiceMath::Combustion->can($name);
-    next if !$f || !Math::RiceMath::Combustion::Uncertain::is_uncertain_function($name);    # reflected_shock has no uncertain Perl call
+    # reflected_shock has no uncertain Perl call
+    next if !$f || !Math::RiceMath::Combustion::Uncertain::is_uncertain_function($name);
     my @x    = split /,/xms, $inputs;
     my @want = split /,/xms, $grad;
     my @flag = $flag eq q{-} ? () : ( $flag eq 'supersonic' ? 1 : 0 );
