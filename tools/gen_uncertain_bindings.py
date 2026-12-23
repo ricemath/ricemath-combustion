@@ -135,7 +135,7 @@ def fortran_test() -> str:
          "program check_uncertain", "  use, intrinsic :: iso_c_binding", "  use ricemath_combustion",
          "  use ricemath_combustion_uncertain", "  implicit none", "  integer :: bad, rows, unit, ios, k",
          "  character(len=1) :: tab", "  character(len=65536) :: buf", "  character(len=64) :: name, flag",
-         "  real(c_double) :: x(4), want_v, want_g(4), scale", "  type(measured_result) :: r1, r4(4), r5(5)",
+         "  real(c_double) :: x(4), want_v, want_g(4)", "  type(measured_result) :: r1, r4(4), r5(5)",
          "  type(rm_error_detail) :: detail", "  integer(c_int32_t) :: st", "  integer :: nin, i",
          "  character(len=:), allocatable :: f(:)", "  integer :: nf", "  type(measured) :: m(4)", "",
          "  tab = achar(9)", "  bad = 0", "  rows = 0",
@@ -145,7 +145,7 @@ def fortran_test() -> str:
          "    if (ios /= 0) exit", "    call cut(trim(buf), tab, f, nf)", "    if (nf /= 7) then", "      call fail(\"bad row\")",
          "      cycle", "    end if", "    name = trim(f(1))", "    flag = trim(f(3))", "    read (f(5), *) k",
          "    read (f(6), *) want_v", "    call numbers(trim(f(4)), x, nin)", "    call numbers(trim(f(7)), want_g, i)",
-         "    do i = 1, nin", "      m(i) = measured(x(i), 0.01_c_double * abs(x(i)))", "    end do", "    scale = maxval(abs(want_g(1:i-1 + 0)))",
+         "    do i = 1, nin", "      m(i) = measured(x(i), 0.01_c_double * abs(x(i)))", "    end do",
          "    select case (trim(name))"]
     for name, ins, m, flag in FUNCS:
         call_in = ", ".join(f"m({i + 1})" for i in range(len(ins)))
