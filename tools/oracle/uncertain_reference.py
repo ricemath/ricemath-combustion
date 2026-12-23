@@ -77,8 +77,17 @@ def pratio(g, m):
 
 
 def mach_area(g, ar, sup):
-    guess = mp.mpf(3) if sup else mp.mpf("0.3")
-    return [mp.findroot(lambda m: area(g, m)[0] - ar, guess)]
+    # Bisect the branch (subsonic in (1e-6, 1), supersonic in (1, 60)) to a good start, then
+    # polish with the secant method at full precision.
+    lo, hi = (mp.mpf(1), mp.mpf(60)) if sup else (mp.mpf("1e-6"), mp.mpf(1))
+    sign = 1 if sup else -1
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if sign * (area(g, mid)[0] - ar) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return [mp.findroot(lambda m: area(g, m)[0] - ar, (lo + hi) / 2)]
 
 
 def shock(g, m):
