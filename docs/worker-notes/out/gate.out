@@ -2128,3 +2128,140 @@ ErrorThreadTest ok
 missingPlatform PASS
 
 == Ada: gate branch regression tests
+TAP version 13
+# Subtest: Given missing gprbuild, when Ada runs, then skips match
+ok 1 - Given missing gprbuild, when Ada runs, then skips match
+  ---
+  duration_ms: 27.074539
+  type: 'test'
+  ...
+# Subtest: Given failing gprbuild, when Ada runs, then it fails
+ok 2 - Given failing gprbuild, when Ada runs, then it fails
+  ---
+  duration_ms: 12.643969
+  type: 'test'
+  ...
+# Subtest: Given missing gnatformat, when Ada runs, then skips match
+ok 3 - Given missing gnatformat, when Ada runs, then skips match
+  ---
+  duration_ms: 19.558231
+  type: 'test'
+  ...
+# Subtest: Given failing gnatformat, when Ada runs, then it fails
+ok 4 - Given failing gnatformat, when Ada runs, then it fails
+  ---
+  duration_ms: 14.476776
+  type: 'test'
+  ...
+# Subtest: Given missing gnatcheck, when Ada runs, then skips match
+ok 5 - Given missing gnatcheck, when Ada runs, then skips match
+  ---
+  duration_ms: 21.205663
+  type: 'test'
+  ...
+# Subtest: Given failing gnatcheck, when Ada runs, then it fails
+ok 6 - Given failing gnatcheck, when Ada runs, then it fails
+  ---
+  duration_ms: 12.94228
+  type: 'test'
+  ...
+# Subtest: Given missing gnatprove, when Ada runs, then skips match
+ok 7 - Given missing gnatprove, when Ada runs, then skips match
+  ---
+  duration_ms: 22.088541
+  type: 'test'
+  ...
+# Subtest: Given failing gnatprove, when Ada runs, then it fails
+ok 8 - Given failing gnatprove, when Ada runs, then it fails
+  ---
+  duration_ms: 16.969482
+  type: 'test'
+  ...
+# Subtest: Given missing AUnit, when Ada runs, then skips match
+ok 9 - Given missing AUnit, when Ada runs, then skips match
+  ---
+  duration_ms: 16.943365
+  type: 'test'
+  ...
+# Subtest: Given failing AUnit, when Ada runs, then it fails
+ok 10 - Given failing AUnit, when Ada runs, then it fails
+  ---
+  duration_ms: 20.565566
+  type: 'test'
+  ...
+# Subtest: Given missing no tool, when Ada runs, then skips match
+ok 11 - Given missing no tool, when Ada runs, then skips match
+  ---
+  duration_ms: 21.01198
+  type: 'test'
+  ...
+# Subtest: Given Ada sources, when real Ada gate steps run, then ada stays clean
+ok 12 - Given Ada sources, when real Ada gate steps run, then ada stays clean
+  ---
+  duration_ms: 47986.941898
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48228.816048
+
+== Ada: build with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 silver (SPARK units)
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (13 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+Bind
+   [gprbind]      combustion_tests.bexch
+   [Ada]          combustion_tests.ali
+Link
+   [link]         combustion_tests.adb
+
+OK version
+OK Rust error texts
+OK both real types
+OK fixture reader
+OK float helpers
+OK tolerance replay
+OK Ada solvers
+
+Total Tests Run:   7
+Successful Tests:  7
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 223
+
+== C extended equilibrium: calls, errors and documented output
+C equilibrium examples: all 11 calls and documented output pass
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-combustion v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150906-4dd3655115a74417a1af92b050643510/demand-c372ba5043314b84aa3e935eac4bdbf2-20261223-080815/work)
