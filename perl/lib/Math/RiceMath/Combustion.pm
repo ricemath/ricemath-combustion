@@ -48,6 +48,16 @@ our @FUNCTIONS = (
     'normal_shock Shock gamma mach',
     'mach_from_shock_pressure_ratio scalar gamma p2_p1',
     'rocket_shifting Rocket system molar_mass h_r pc_ratio pc_pe options n work',
+    'equilibrium_condensed_tp Equilibrium system gas_species t p_ratio options n work',
+    'equilibrium_derivatives EquilibriumDerivatives system t p_ratio options n work',
+    'equilibrium_ions_tp Equilibrium system charges electron t p_ratio options n work',
+    'equilibrium_newton_tp Equilibrium system t p_ratio options n work',
+    'equilibrium_newton_hp Equilibrium system h_r p_ratio t_start options n work',
+    'equilibrium_newton_sp Equilibrium system s_r p_ratio t_start options n work',
+    'equilibrium_sound_speed scalar system t p_ratio molar_mass options n work',
+    'reflected_shock ReflectedShock gamma mach',
+    'rocket_finite_area FiniteAreaRocket system molar_mass h_r pinj_ratio pinj_pe ac_at n_injector n_combustor n_exit work',
+    'rocket_finite_area_with_options FiniteAreaRocket system molar_mass h_r pinj_ratio pinj_pe ac_at options n_injector n_combustor n_exit work',
 );
 
 for my $row (@FUNCTIONS) {
