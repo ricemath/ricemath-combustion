@@ -60,14 +60,14 @@ Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidi
 - **<abbr title="one pressure divided by another pressure">Pressure ratio</abbr>:** a pressure divided by another pressure. It has no unit. See [pressure](https://en.wikipedia.org/wiki/Pressure).
 
 - **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** the energy measure minimized when a reacting mixture settles at fixed temperature and pressure.
-- **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** repeated small corrections from linear equations that bring a trial answer closer to satisfying the original equations. Gordon–McBride is the gas-equilibrium iteration used here.
-- **[Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm):** a root search that keeps two bounds around an answer and adjusts a straight-line estimate to avoid getting stuck at one end.
+- **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** repeated small corrections from [linear equations](https://en.wikipedia.org/wiki/Linear_equation) that bring a trial answer closer to satisfying the original equations. Gordon–McBride is the gas-equilibrium [iteration](https://en.wikipedia.org/wiki/Iterative_method) used here.
+- **[Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm):** a [root search](https://en.wikipedia.org/wiki/Root-finding_algorithms) that keeps two bounds around an answer and adjusts a straight-line estimate to avoid getting stuck at one end.
 - **[Golden-section search](https://en.wikipedia.org/wiki/Golden-section_search):** a search that repeatedly shortens an interval to locate a peak or a minimum.
-- **[Mass action](https://en.wikipedia.org/wiki/Law_of_mass_action):** a rule that multiplies reaction coefficients for speed by powers of reactant or product concentrations.
+- **[Mass action](https://en.wikipedia.org/wiki/Law_of_mass_action):** a rule that multiplies reaction [rate coefficients](https://en.wikipedia.org/wiki/Reaction_rate_constant) by powers of reactant or product [concentrations](https://en.wikipedia.org/wiki/Amount_concentration).
 - **[Concentration](https://en.wikipedia.org/wiki/Amount_concentration):** the amount of a species per volume. Rate coefficients must use matching concentration units.
 - **[Derivative](https://en.wikipedia.org/wiki/Derivative):** how fast one quantity changes when another changes by a small amount. [Implicit differentiation](https://en.wikipedia.org/wiki/Implicit_function#Implicit_differentiation) finds that change from equations rather than an explicit formula.
 - **[Condensed phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a solid or liquid treated here as a pure substance with negligible volume; its activity, or effective concentration in equilibrium equations, is one.
-- **[Ion](https://en.wikipedia.org/wiki/Ion):** a particle with electric charge. A cation is positive; an electron has negative elementary charge and no atoms.
+- **[Ion](https://en.wikipedia.org/wiki/Ion):** a particle with electric charge. A cation is positive; an [electron](https://en.wikipedia.org/wiki/Electron) has negative [elementary charge](https://en.wikipedia.org/wiki/Elementary_charge) and no atoms.
 - **[Stagnation](https://en.wikipedia.org/wiki/Stagnation_pressure):** the state obtained by ideally slowing a flow to rest. A fictitious stagnation state is an equivalent reference used to calculate the finite-area nozzle flow.
 - **[Logarithm](https://en.wikipedia.org/wiki/Natural_logarithm):** the inverse of an exponential. Here `ln` is the natural logarithm; a returned logarithm must be exponentiated before it is used as an ordinary value.
 - **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular table of numbers. A vector is a single list; a singular square matrix has no unique solution for the associated linear equations.
@@ -95,6 +95,15 @@ Methane (CH4) burns with <abbr title="the gaseous element used here as the oxidi
 - **[Arrhenius equation](https://en.wikipedia.org/wiki/Arrhenius_equation):** a reaction-rate model combining a supplied scale, a temperature power and an activation-energy exponential.
 - **[Kirchhoff's relation](https://en.wikipedia.org/wiki/Standard_enthalpy_of_reaction#Kirchhoff%27s_law_of_thermochemistry):** reaction heat capacity gives the temperature derivative of reaction enthalpy.
 - **[Kelvin](https://en.wikipedia.org/wiki/Kelvin) (K):** the absolute temperature unit. Pa is the pascal, or pressure in newtons per square metre; J is the joule, the energy unit.
+
+- **[Oxidizer](https://en.wikipedia.org/wiki/Oxidizing_agent):** the part of the starting mixture that accepts electrons in the reaction; oxygen is the familiar example used above.
+- **[Reactant](https://en.wikipedia.org/wiki/Reactant):** a starting substance. A product is a substance made by the reaction.
+- **[Rate coefficient](https://en.wikipedia.org/wiki/Reaction_rate_constant):** the temperature-dependent multiplier in a reaction speed formula, also called a rate constant. Its units depend on the concentration powers, or reaction order.
+- **[Standard state](https://en.wikipedia.org/wiki/Standard_state):** the reference conditions used to define species properties and equilibrium constants. A pressure ratio compares a pressure with that reference unless it explicitly names the chamber or exit.
+- **[Supersonic](https://en.wikipedia.org/wiki/Supersonic_speed):** faster than the local speed of sound. Subsonic means slower than sound, and sonic means equal to sound.
+- **[Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a finite-precision number. Rust `f32` and `f64` use 32 and 64 bits; `usize` is the platform's unsigned integer type for counts. A finite number excludes infinity and the invalid arithmetic value NaN.
+- **<abbr title="temporary caller-owned storage used during a calculation">Workspace</abbr>:** the `work` list of float values that a solver may overwrite. Its length counts values, not bytes.
+- **[Conservation law](https://en.wikipedia.org/wiki/Conservation_law):** a balance that preserves a quantity, such as atoms or total charge, while species amounts change.
 
 The English Wikipedia links are reading aids, not sources for the implementation or new method citations. The existing method citations remain in the library specifications.
 
