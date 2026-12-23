@@ -1,13 +1,13 @@
 //! Tests of the uncertain forms (`_u` and `_propagate`) of the functions of `falloff`, `flame`,
 //! `reaction`, `reflected_shock` and `rocket_gamma`.
 
+use core::error::Error;
 use ricemath_combustion::falloff::*;
 use ricemath_combustion::flame::*;
 use ricemath_combustion::reaction::*;
 use ricemath_combustion::reflected_shock::*;
 use ricemath_combustion::rocket_gamma::*;
 use ricemath_combustion::uncertain::{Measured, UncertainError, WarningKind};
-use core::error::Error;
 
 type R = Result<(), Box<dyn Error>>;
 type Rows = Vec<(f64, Vec<f64>)>;
@@ -126,7 +126,10 @@ fn derivatives_agree_with_the_mpmath_reference() -> R {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one scenario checks every function in turn")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one scenario checks every function in turn"
+)]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     // Given a test point, when the _u function runs, then the value bits equal the plain result
     // and std_dev 0 for all inputs gives std_dev 0.
@@ -300,7 +303,6 @@ fn bad_std_dev_and_bad_correlation_are_errors() {
     // Perfect correlation is positive semidefinite.
     let ok = [[1.0, 1.0], [1.0, 1.0]];
     assert!(normal_shock_propagate(x, s, Some(&ok)).is_ok());
-    Ok(())
 }
 
 /// A fixed-seed generator of normal numbers (xorshift and Box-Muller).
@@ -311,7 +313,7 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        (f64::from_bits(0x3FF0_0000_0000_0000 | (self.0 >> 12)) - 1.0 + 0.5 / 4_503_599_627_370_496.0)
+        f64::from_bits(0x3FF0_0000_0000_0000 | (self.0 >> 12)) - 1.0 + 0.5 / 4_503_599_627_370_496.0
     }
     fn next(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
