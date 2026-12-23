@@ -41,7 +41,6 @@ static void add_condensed(HMODULE dll) {
         check(r->xltype == xltypeMulti && (size_t)r->val.array.columns == 3 + 3 + len);
         if (r->xltype != xltypeMulti) { continue; }
         double tol = strtod(f[7], NULL) * (bx + by); const XLOPER12 *c = r->val.array.lparray;
-        (void)printf("DBG t=%g nt=%g it=%g %g %g %g | want %s %s\n", c[0].val.num, c[1].val.num, c[2].val.num, c[3].val.num, c[4].val.num, c[5].val.num, f[5], f[6]);
         check(within(c[3].val.num, strtod(f[5], NULL), tol)); check(within(c[4].val.num, by, tol)); check(within(c[5].val.num, strtod(f[6], NULL), tol));
     }
     (void)fclose(file); check(rows > 0);
@@ -129,10 +128,13 @@ static XLOPER12 fa_system(int mode, int ns) {
     }
     return add_range(0, x, ns + 1, (int)width);
 }
-static void fa_compare(const XLOPER12 *r, char *list, double rtol) {
-    char *oc = NULL; int i = 0;
+/* The oracle list has 18 scalars, then species 1 of each mole range (0 when there is one species). */
+static void fa_compare(const XLOPER12 *r, char *list, double rtol, int ns) {
+    char *oc = NULL; int i = 0; const int scalars = 18;
     for (const char *t = strtok_s(list, ",", &oc); t != NULL; t = strtok_s(NULL, ",", &oc), ++i) {
-        double want = strtod(t, NULL); check(i < r->val.array.columns && within(r->val.array.lparray[i].val.num, want, rtol * fmax(1.0, fabs(want))));
+        const double want = strtod(t, NULL); int at = i;
+        if (i >= scalars) { if (ns < 2) { check(want == 0); continue; } at = scalars + (i - scalars) * ns + 1; }
+        check(at < r->val.array.columns && within(r->val.array.lparray[at].val.num, want, rtol * fmax(1.0, fabs(want))));
     }
 }
 static void add_finite_area(HMODULE dll) {
@@ -155,10 +157,10 @@ static void add_finite_area(HMODULE dll) {
         const double opt[2] = {1e-12, 200}; (void)opt;
         const XLOPER12 *r = fn(&sys, &m, strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL), strtod(f[2], NULL), &ni, &nc, &ne, &w); ++rows;
         check(r->xltype == xltypeMulti); if (r->xltype != xltypeMulti) { continue; }
-        fa_compare(r, f[6], strtod(f[8], NULL));
+        fa_compare(r, f[6], strtod(f[8], NULL), ns);
     }
     (void)fclose(file); check(rows == 20);
-    double x[ADD_CAP] = {0}; x[0] = 1; x[19] = 100; x[20] = 1000; x[21] = 6000; x[22] = 3.5; x[29] = 3.5; x[35] = 1;
+    double x[ADD_CAP] = {0}; x[0] = 1; x[18] = 100; x[19] = 1000; x[20] = 6000; x[21] = 3.5; x[28] = 3.5; x[35] = 1;
     XLOPER12 sys = add_range(0, x, 2, 18); const double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1); const double zero[1] = {0};
     XLOPER12 ni = add_range(5, zero, 1, 1); XLOPER12 nc = add_range(6, zero, 1, 1); XLOPER12 ne = add_range(7, zero, 1, 1); const double wz[8] = {0}; XLOPER12 w = add_range(3, wz, 1, 8);
     invalid(fn(&sys, &m, 10500, 10, 10, 0.5, &ni, &nc, &ne, &w)); invalid(fn(&sys, &m, 10500, -10, 10, 2, &ni, &nc, &ne, &w));
