@@ -1403,7 +1403,7 @@ Rocket(t_chamber=3298.1643861520492, t_throat=2473.62405876361, pt_pc=0.48713996
 
 ### `equilibrium_newton_tp`
 
-- **In plain words:** Finds the make-up of a hot gas mixture at a given temperature and pressure, with the Newton method on the atom balance.
+- **In plain words:** Solve at fixed temperature and pressure.
 
 - **Call:** `equilibrium_newton_tp(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
@@ -1442,7 +1442,7 @@ Equilibrium(t=1000.0, n_total=1.9998848745741418, iterations=10)
 
 ### `equilibrium_newton_hp`
 
-- **In plain words:** Finds the temperature and make-up of a gas mixture that has a given enthalpy at a given pressure, with the Newton method.
+- **In plain words:** Solve at fixed enthalpy and pressure.
 
 - **Call:** `equilibrium_newton_hp(system: object, h_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_hp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
@@ -1482,7 +1482,7 @@ Equilibrium(t=498.2983865709172, n_total=1.999429380118388, iterations=9)
 
 ### `equilibrium_newton_sp`
 
-- **In plain words:** Finds the temperature and make-up of a gas mixture that has a given entropy at a given pressure, with the Newton method.
+- **In plain words:** Solve at fixed entropy and pressure.
 
 - **Call:** `equilibrium_newton_sp(system: object, s_r: float, p_ratio: float, t_start: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_newton_sp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
@@ -1522,7 +1522,7 @@ Equilibrium(t=2203.0556903329752, n_total=1.999973962815865, iterations=11)
 
 ### `equilibrium_derivatives`
 
-- **In plain words:** Tells you how the equilibrium state changes when the temperature or the pressure changes a little.
+- **In plain words:** Find heat capacity and sound gamma at equilibrium.
 
 - **Call:** `equilibrium_derivatives(system: object, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_derivatives_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `EquilibriumDerivatives`.
 - **Inputs:**
@@ -1561,7 +1561,7 @@ EquilibriumDerivatives(equilibrium=Equilibrium(t=1000.0, n_total=1.9998848745741
 
 ### `equilibrium_sound_speed`
 
-- **In plain words:** Tells you the speed of sound in a gas that stays in equilibrium.
+- **In plain words:** Find sound speed at equilibrium.
 
 - **Call:** `equilibrium_sound_speed(system: object, t: float, p_ratio: float, molar_mass: MutableSequence[float], options: object, n: MutableSequence[float], work: MutableSequence[float]) -> float`. The 32-bit form `equilibrium_sound_speed_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
 - **Inputs:**
@@ -1601,7 +1601,7 @@ Output:
 
 ### `equilibrium_condensed_tp`
 
-- **In plain words:** Finds the make-up of a mixture at a given temperature and pressure when some species are condensed (liquid or solid).
+- **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
 - **Call:** `equilibrium_condensed_tp(system: object, gas_species: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_condensed_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
@@ -1641,7 +1641,7 @@ Equilibrium(t=1000.0, n_total=1.9999999999999987, iterations=6)
 
 ### `equilibrium_ions_tp`
 
-- **In plain words:** Finds the make-up of a mixture that has ions and electrons, at a given temperature and pressure.
+- **In plain words:** Finds charged gas amounts while keeping total charge zero.
 
 - **Call:** `equilibrium_ions_tp(system: object, charges: MutableSequence[float], electron: int, t: float, p_ratio: float, options: object, n: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `equilibrium_ions_tp_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns an `Equilibrium`.
 - **Inputs:**
@@ -1685,7 +1685,7 @@ invalid_input: electron: must index an atomless species of charge -1
 
 ### `reflected_shock`
 
-- **In plain words:** Tells you the state of a gas behind a shock that has been reflected by a wall.
+- **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
 
 - **Call:** `reflected_shock(gamma: float, mach: float) -> object`. The 32-bit form `reflected_shock_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `Detonation`.
 - **Inputs:**
@@ -1718,7 +1718,7 @@ Detonation(mach=1.7320508075688776, p_ratio=3.3333333333333344, rho_ratio=2.2500
 
 ### `rocket_finite_area`
 
-- **In plain words:** Tells you the performance of a rocket whose combustor has a finite area, with the injector, combustor and exit states.
+- **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
 
 - **Call:** `rocket_finite_area(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `FiniteAreaRocket`.
 - **Inputs:**
@@ -1761,7 +1761,7 @@ FiniteAreaRocket(injector=CombustorState(t=3298.1643861520492, p_ratio=1.0, velo
 
 ### `rocket_finite_area_with_options`
 
-- **In plain words:** The same as `rocket_finite_area`, with your own iteration settings.
+- **In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
 
 - **Call:** `rocket_finite_area_with_options(system: object, molar_mass: MutableSequence[float], h_r: float, pinj_ratio: float, pinj_pe: float, ac_at: float, options: object, n_injector: MutableSequence[float], n_combustor: MutableSequence[float], n_exit: MutableSequence[float], work: MutableSequence[float]) -> object`. The 32-bit form `rocket_finite_area_with_options_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `FiniteAreaRocket`.
 - **Inputs:**
