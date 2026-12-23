@@ -141,22 +141,20 @@ fn dispatch<T: Float>(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> 
 fn params(function: u32) -> &'static [&'static [&'static str]] {
     match function {
         0 => &[&["elements"], &["species"], &["out"]], 1 | 2 | 10 | 28 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["out"]], 3 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["t"], &["p_ratio"], &["out"]], 4 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["h_r"], &["out"]],
-        5 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["s_r"], &["p_ratio"], &["out"]], 6 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 7 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 8 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
+        5 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["s_r"], &["p_ratio"], &["out"]], 6 | 44 | 46 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 7 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]], 8 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         9 => &[&["n"], &["a"], &["a_len"], &["b"], &["b_len"]], 11 | 12 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["out"]], 13 => &[&["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["t_products"], &["out"]], 14 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["t_reactants"], &["products"], &["products_len"], &["heat_loss_r"], &["out"]],
         15 => &[&["thermo"], &["thermo_len"], &["reactants"], &["reactants_len"], &["products"], &["products_len"], &["t_flame"], &["out"]], 16 => &[&["gamma"], &["q_rt"], &["out"]], 17 => &[&["formula"], &["formula_len"], &["n"], &["n_len"], &["b"], &["b_len"]], 18 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["out"]],
         19 => &[&["valence"], &["valence_len"], &["fuel"], &["fuel_len"], &["oxidizer"], &["oxidizer_len"], &["ratio"], &["out"]], 20..=23 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["out"]], 24 => &[&["thermo"], &["thermo_len"], &["nu"], &["nu_len"], &["t"], &["p_ref"], &["out"]], 25 => &[&["a"], &["b"], &["ea_r"], &["t"], &["out"]],
         26 => &[&["kf"], &["ln_kc"], &["out"]], 27 => &[&["kf"], &["kr"], &["conc"], &["conc_len"], &["nu"], &["nu_len"], &["out"]], 29 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t"], &["out"]], 30 => &[&["thermo"], &["thermo_len"], &["n"], &["n_len"], &["molar_mass"], &["molar_mass_len"], &["t_c"], &["pc_pe"], &["out"]],
-        31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]], 32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]], 33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]], 34 | 35 | 37 => &[&["gamma"], &["mach"], &["out"]],
+        31 => &[&["gamma"], &["r_specific"], &["t_c"], &["out"]], 32 => &[&["gamma"], &["pe_pc"], &["pa_pc"], &["area_ratio"], &["out"]], 33 => &[&["gamma"], &["r_specific"], &["t_c"], &["pe_pc"], &["out"]], 34 | 35 | 37 | 50 => &[&["gamma"], &["mach"], &["out"]],
         36 => &[&["gamma"], &["area_ratio"], &["supersonic"], &["out"]], 38 => &[&["gamma"], &["p2_p1"], &["out"]], 39 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["h_r"], &["pc_ratio"], &["pc_pe"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         40 => &[&["k0"], &["kinf"], &["m"], &["out"]], 41 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["t3"], &["t1"], &["t2"], &["has_t2"], &["out"]],
         42 => &[&["k0"], &["kinf"], &["m"], &["t"], &["a"], &["b"], &["c"], &["d"], &["e"], &["out"]],
         43 => &[&["system", "thermo", "formula", "b"], &["gas_species"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
-        44 | 46 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         45 => &[&["system", "thermo", "formula", "b"], &["charges"], &["charges_len"], &["electron"], &["t"], &["p_ratio"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         47 => &[&["system", "thermo", "formula", "b"], &["h_r"], &["p_ratio"], &["t_start"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         48 => &[&["system", "thermo", "formula", "b"], &["s_r"], &["p_ratio"], &["t_start"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
         49 => &[&["system", "thermo", "formula", "b"], &["t"], &["p_ratio"], &["molar_mass"], &["molar_mass_len"], &["options", "tol", "max_iter"], &["n"], &["n_len"], &["work"], &["work_len"], &["out"]],
-        50 => &[&["gamma"], &["mach"], &["out"]],
         51 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["input", "h_r", "pinj_ratio", "pinj_pe", "ac_at"], &["n_injector"], &["n_injector_len"], &["n_combustor"], &["n_combustor_len"], &["n_exit"], &["n_exit_len"], &["work"], &["work_len"], &["out"]],
         52 => &[&["system", "thermo", "formula", "b"], &["molar_mass"], &["molar_mass_len"], &["input", "h_r", "pinj_ratio", "pinj_pe", "ac_at"], &["options", "tol", "max_iter"], &["n_injector"], &["n_injector_len"], &["n_combustor"], &["n_combustor_len"], &["n_exit"], &["n_exit_len"], &["work"], &["work_len"], &["out"]],
         _ => &[],
@@ -210,9 +208,9 @@ export!("Returns the core version string.", rm_combustion_wasm_version, (), u32,
 mod tests {
     use super::*;
     fn record(species: usize, c: [f64; 7], formula: &[f64], b: &[f64]) -> Vec<f64> {
-        let mut v = vec![species as f64];
+        let mut v = vec![f64::from(u32::try_from(species).unwrap())];
         for _ in 0..species { v.extend([200.0, 1000.0, 6000.0]); v.extend(c); v.extend(c); }
-        v.push(formula.len() as f64); v.extend(formula); v.push(b.len() as f64); v.extend(b); v
+        v.push(f64::from(u32::try_from(formula.len()).unwrap())); v.extend(formula); v.push(f64::from(u32::try_from(b.len()).unwrap())); v.extend(b); v
     }
     fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
     fn run_f64(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> { let mut out = Vec::new(); call::<f64>(function, args, &mut out)?; Ok(out) }

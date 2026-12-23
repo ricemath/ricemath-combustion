@@ -73,13 +73,15 @@ fn layout(function: &str) -> Option<&'static str> {
         "characteristic_velocity" => "N:gamma N:r_specific N:t_c",
         "thrust_coefficient" => "N:gamma N:pe_pc N:pa_pc N:area_ratio",
         "exhaust_velocity" => "N:gamma N:r_specific N:t_c N:pe_pc",
-        "area_ratio_from_mach" | "pressure_ratio_from_mach" | "normal_shock" => "N:gamma N:mach",
+        "area_ratio_from_mach"
+        | "pressure_ratio_from_mach"
+        | "normal_shock"
+        | "reflected_shock" => "N:gamma N:mach",
         "mach_from_area_ratio" => "N:gamma N:area_ratio N:supersonic",
         "mach_from_shock_pressure_ratio" => "N:gamma N:p2_p1",
         "equilibrium_newton_tp" | "equilibrium_derivatives" => "S N:t N:p_ratio O Z:n D:work",
         "equilibrium_newton_hp" => "S N:h_r N:p_ratio N:t_start O Z:n D:work",
         "equilibrium_newton_sp" => "S N:s_r N:p_ratio N:t_start O Z:n D:work",
-        "reflected_shock" => "N:gamma N:mach",
         "rocket_shifting" => "S L:molar_mass N:h_r N:pc_ratio N:pc_pe O Z:n E:work",
         _ => return None,
     })
