@@ -5,9 +5,16 @@ import ctypes as ct
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from typing import Any
 
 from ._errors import check
 from ._native import DETAIL, LIB, PROTOTYPES, TYPES
+
+
+def _fields_of(record: Any) -> list:
+    """Give the field list of a ctypes record class."""
+    return record._fields_
+
 
 ThermoKind = IntEnum("ThermoKind", "CP_R H_RT S_R G_RT", start=0)
 RESULTS = {}
@@ -27,9 +34,9 @@ for _key, _name in (
         [
             (
                 field,
-                _nested[id(kind)] if id(kind) in _nested else int if kind == ct.c_uint32 else float,
+                _nested.get(id(kind), int if kind == ct.c_uint32 else float),
             )
-            for field, kind in TYPES[""][_key]._fields_
+            for field, kind in _fields_of(TYPES[""][_key])
         ],
         frozen=True,
     )
@@ -37,9 +44,9 @@ for _key, _name in (
 
 def convert(structure: object, types: dict) -> object:
     """Turn a C result record into its dataclass, nested records included."""
-    cls = RESULTS[next(k for k in RESULTS if types[k]._fields_ == type(structure)._fields_)]
+    cls = RESULTS[next(k for k in RESULTS if _fields_of(types[k]) == _fields_of(type(structure)))]
     values = []
-    for field, kind in type(structure)._fields_:
+    for field, kind in _fields_of(type(structure)):
         value = getattr(structure, field)
         values.append(convert(value, types) if hasattr(kind, "_fields_") else value)
     return cls(*values)

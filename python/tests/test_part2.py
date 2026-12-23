@@ -20,10 +20,17 @@ oracle = part1.oracle
 REST = {
     name + suffix
     for name in (
-        "equilibrium_condensed_tp equilibrium_derivatives equilibrium_ions_tp equilibrium_newton_tp "
-        "equilibrium_newton_hp equilibrium_newton_sp equilibrium_sound_speed reflected_shock "
-        "rocket_finite_area rocket_finite_area_with_options"
-    ).split()
+        "equilibrium_condensed_tp",
+        "equilibrium_derivatives",
+        "equilibrium_ions_tp",
+        "equilibrium_newton_tp",
+        "equilibrium_newton_hp",
+        "equilibrium_newton_sp",
+        "equilibrium_sound_speed",
+        "reflected_shock",
+        "rocket_finite_area",
+        "rocket_finite_area_with_options",
+    )
     for suffix in ("", "_f32")
 }
 NAMES = tuple(name for name in tuple(native.PROTOTYPES)[34:-3] if name not in REST)

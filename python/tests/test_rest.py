@@ -5,6 +5,7 @@ import ctypes as ct
 import math
 import sys
 from pathlib import Path
+from typing import Any
 
 import pyrmathcombustion as api
 import pytest
@@ -78,7 +79,7 @@ def test_reflected_shock_matches_reference() -> None:
     """Given the reference rows, when called, then each value is within 32 eps of the scale."""
     count = 0
     for row in rows("reflected_shock.tsv"):
-        got = api.reflected_shock(float(row[1]), float(row[2]))
+        got: Any = api.reflected_shock(float(row[1]), float(row[2]))
         values = [got.mach, got.p_ratio, got.rho_ratio, got.t_ratio]
         for value, want, scale in zip(values, numbers(row[3]), numbers(row[4]), strict=True):
             assert abs(value - want) <= 32 * EPS * scale
@@ -107,15 +108,15 @@ def test_newton_matches_reference() -> None:
         options = TYPES["o"](1e-12, 100)
         p = float(fields["p_ratio"])
         if row[0] == "equilibrium_newton_tp":
-            out = api.equilibrium_newton_tp(system, float(fields["t"]), p, options, n, work)
+            out: Any = api.equilibrium_newton_tp(system, float(fields["t"]), p, options, n, work)
         elif row[0] == "equilibrium_newton_hp":
             start = float(fields["t_start"])
-            out = api.equilibrium_newton_hp(
+            out: Any = api.equilibrium_newton_hp(
                 system, float(fields["h_r"]), p, start, options, n, work
             )
         else:
             start = float(fields["t_start"])
-            out = api.equilibrium_newton_sp(
+            out: Any = api.equilibrium_newton_sp(
                 system, float(fields["s_r"]), p, start, options, n, work
             )
         if row[4].startswith("n:"):
@@ -165,10 +166,10 @@ def test_invalid_inputs_raise_errors() -> None:
         lambda: api.equilibrium_sound_speed(system, -1.0, 1.0, masses, options, n, work),
         lambda: api.reflected_shock(1.4, 0.5),
         lambda: api.rocket_finite_area(
-            system, masses, 0.0, -1.0, 2.0, 2.0, list(n), list(n), list(n), work
+            system, masses, 0.0, -1.0, 2.0, 2.0, n.copy(), n.copy(), n.copy(), work
         ),
         lambda: api.rocket_finite_area_with_options(
-            system, masses, 0.0, -1.0, 2.0, 2.0, options, list(n), list(n), list(n), work
+            system, masses, 0.0, -1.0, 2.0, 2.0, options, n.copy(), n.copy(), n.copy(), work
         ),
     ]
     for call in bad:
