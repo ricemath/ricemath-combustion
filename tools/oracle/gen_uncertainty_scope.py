@@ -16,8 +16,9 @@ from typing import TYPE_CHECKING, NamedTuple
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
-    from mpmath.ctx_mp_python import _mpf as MPFloat
+    MPReal = Any
 
 import mpmath
 from mpmath import exp, log, log10, mp, mpf, sqrt
@@ -84,23 +85,23 @@ def public_functions() -> list[tuple[str, str]]:
 
 
 # Independent formulas evaluated with mpmath.
-# Use the scalar base class for annotations; the public mpf constructor is context-dependent.
+# mpmath installs scalar arithmetic dynamically; MPReal names that dynamic numeric type.
 
 
-def lind_pr(k0: MPFloat, kinf: MPFloat, m: MPFloat) -> MPFloat:
+def lind_pr(k0: MPReal, kinf: MPReal, m: MPReal) -> MPReal:
     """Return the reduced pressure."""
     return k0 * m / kinf
 
 
-def lindemann(k0: MPFloat, kinf: MPFloat, m: MPFloat) -> MPFloat:
+def lindemann(k0: MPReal, kinf: MPReal, m: MPReal) -> MPReal:
     """Evaluate the Lindemann rate."""
     pr = lind_pr(k0, kinf, m)
     return kinf * pr / (1 + pr)
 
 
 def troe(
-    k0: MPFloat, kinf: MPFloat, m: MPFloat, t: MPFloat, *, t2: MPFloat | None = None
-) -> MPFloat:
+    k0: MPReal, kinf: MPReal, m: MPReal, t: MPReal, *, t2: MPReal | None = None
+) -> MPReal:
     """Evaluate the Troe rate with the typical coefficients."""
     a, t3, t1 = TROE_A, TROE_T3, TROE_T1
     pr = lind_pr(k0, kinf, m)
@@ -114,7 +115,7 @@ def troe(
     return lindemann(k0, kinf, m) * exp(log(fc) / (1 + f1 * f1))
 
 
-def sri(k0: MPFloat, kinf: MPFloat, m: MPFloat, t: MPFloat) -> MPFloat:
+def sri(k0: MPReal, kinf: MPReal, m: MPReal, t: MPReal) -> MPReal:
     """Evaluate the SRI rate with the typical coefficients."""
     a, b, c, d, e = SRI_A, SRI_B, SRI_C, SRI_D, SRI_E
     lg = log10(lind_pr(k0, kinf, m))
@@ -122,13 +123,13 @@ def sri(k0: MPFloat, kinf: MPFloat, m: MPFloat, t: MPFloat) -> MPFloat:
     return lindemann(k0, kinf, m) * d * base ** (1 / (1 + lg * lg)) * t**e
 
 
-def area_ratio(g: MPFloat, mach: MPFloat) -> MPFloat:
+def area_ratio(g: MPReal, mach: MPReal) -> MPReal:
     """Return the nozzle area ratio."""
     gm, gp = g - 1, g + 1
     return ((2 / gp) * (1 + gm / 2 * mach**2)) ** (gp / (2 * gm)) / mach
 
 
-def mach_from_area(g: MPFloat, ar: MPFloat) -> MPFloat:
+def mach_from_area(g: MPReal, ar: MPReal) -> MPReal:
     """Supersonic root of A(M) = ar by Newton steps from a series start (mach >= 1)."""
     x = 1 + sqrt(4 * (ar - 1) / (g + 1)) + mpf("1e-30")
     for _ in range(80):
@@ -139,7 +140,7 @@ def mach_from_area(g: MPFloat, ar: MPFloat) -> MPFloat:
     return x
 
 
-def shock(g: MPFloat, m: MPFloat) -> list[MPFloat]:
+def shock(g: MPReal, m: MPReal) -> list[MPReal]:
     """Return downstream normal shock quantities."""
     gm, gp = g - 1, g + 1
     p = 1 + 2 * g / gp * (m * m - 1)
@@ -148,12 +149,12 @@ def shock(g: MPFloat, m: MPFloat) -> list[MPFloat]:
     return [m2, p, dens]
 
 
-def shock_mach_from_p(g: MPFloat, p: MPFloat) -> MPFloat:
+def shock_mach_from_p(g: MPReal, p: MPReal) -> MPReal:
     """Invert the shock pressure ratio."""
     return sqrt(1 + (p - 1) * (g + 1) / (2 * g))
 
 
-def reflected(g: MPFloat, m: MPFloat) -> list[MPFloat]:
+def reflected(g: MPReal, m: MPReal) -> list[MPReal]:
     """Return reflected shock quantities."""
     q, b, h = 1 / m, 1 / g, (g - 1) / g
     d = ((m - 1) / m) * (1 + q)
@@ -163,18 +164,18 @@ def reflected(g: MPFloat, m: MPFloat) -> list[MPFloat]:
     return [mr, 1 + (2 / (1 + b)) * jump]
 
 
-def cj(g: MPFloat, q: MPFloat) -> list[MPFloat]:
+def cj(g: MPReal, q: MPReal) -> list[MPReal]:
     """Return the detonation Mach number."""
     h = (g * g - 1) * q / (2 * g)
     return [sqrt(1 + h) + sqrt(h)]
 
 
-def exhaust(g: MPFloat, r: MPFloat, tc: MPFloat, pe: MPFloat) -> MPFloat:
+def exhaust(g: MPReal, r: MPReal, tc: MPReal, pe: MPReal) -> MPReal:
     """Return the exhaust velocity."""
     return sqrt(2 * g / (g - 1) * r * tc * (1 - pe ** ((g - 1) / g)))
 
 
-def thrust(g: MPFloat, pe: MPFloat, pa: MPFloat, ar: MPFloat) -> MPFloat:
+def thrust(g: MPReal, pe: MPReal, pa: MPReal, ar: MPReal) -> MPReal:
     """Return the thrust coefficient."""
     gm, gp = g - 1, g + 1
     return (
@@ -189,18 +190,18 @@ H1, H2, EPS = mpf("1e-12"), mpf("1e-20"), mpf("1e-40")
 
 
 def slope(
-    f: Callable[[MPFloat], MPFloat],
-    x0: MPFloat,
-    h: MPFloat,
+    f: Callable[[MPReal], MPReal],
+    x0: MPReal,
+    h: MPReal,
     side: int,
-    v0: MPFloat | None = None,
-) -> MPFloat:
+    v0: MPReal | None = None,
+) -> MPReal:
     """Estimate a one-sided slope."""
     v0 = f(x0) if v0 is None else v0
     return (f(x0 + side * h) - v0) / h * side
 
 
-def fmt(x: MPFloat) -> str:
+def fmt(x: MPReal) -> str:
     """Format the value with eight significant digits."""
     return str(mpmath.nstr(x, 8))
 
@@ -208,15 +209,15 @@ def fmt(x: MPFloat) -> str:
 class SeamPoint(NamedTuple):
     """Endpoint values and context for a one-sided seam calculation."""
 
-    x0: MPFloat
-    value_at_x0: MPFloat
-    typical_value: MPFloat
+    x0: MPReal
+    value_at_x0: MPReal
+    typical_value: MPReal
     left: str
     note: str
 
 
 def seam_row(
-    name: str, where: str, f: Callable[[MPFloat], MPFloat], point: SeamPoint
+    name: str, where: str, f: Callable[[MPReal], MPReal], point: SeamPoint
 ) -> tuple[str, ...]:
     """Calculate a seam at the lower input limit."""
     x0, value_at_x0, typical_value, left, note = point
@@ -412,7 +413,7 @@ def seams() -> list[tuple[str, ...]]:
         )
 
     # reverse_rate_constant at kf = 0
-    def reverse_rate(x: MPFloat) -> MPFloat:
+    def reverse_rate(x: MPReal) -> MPReal:
         return x * exp(mpf(-2))
 
     rows.append(
