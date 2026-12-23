@@ -470,6 +470,73 @@ The MATLAB and Octave package has only `version` today. The other functions of t
 
 **Method:** It uses the law of mass action for the forward and the reverse step.
 
+## Reflected shock and finite-area chamber
+
+### reflected_shock
+
+**In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+Call `ricemath.combustion.reflected_shock(gamma, mach)`.
+Give dimensionless finite gamma above one and incident Mach at least one.
+The result holds reflected Mach relative to region 2 and the pressure, density and
+temperature ratios of region 3 over region 2. Invalid inputs raise an input error.
+Pass `single` inputs for single precision.
+
+```matlab
+r = ricemath.combustion.reflected_shock(1.4, 1);
+fprintf('reflected Mach = %.0f\n', r.mach);
+```
+
+<!-- output -->
+```text
+reflected Mach = 1
+```
+
+### rocket_finite_area
+
+**In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+Call `ricemath.combustion.rocket_finite_area(system, mass, h_r, pinj_ratio, pinj_pe, ac_at, ni, nc, ne)`.
+Mass is kg/mol; enthalpy divided by R is mol K. Pressure inputs are ratios:
+`pinj_ratio > 0`, `pinj_pe > 1`; chamber/throat area `ac_at >= 1`.
+Each output composition starts as a vector with one slot per species. Workspace is automatic.
+The result has nested injector and combustor states (K, static/reference pressure, m/s, mol),
+fictitious stagnation/reference pressure and a nozzle record. Updated compositions
+are `n_injector`, `n_combustor` and `n_exit`. Invalid inputs raise input errors;
+species range, no-solution and convergence errors propagate.
+
+```matlab
+callback = @(kind, t) (kind < 2) * 3.5 + (kind == 2) * 3.5 * log(t) + (kind == 3) * (3.5 - 3.5 * log(t));
+sp = struct('t_low', 100, 't_high', 6000, 'eval', callback);
+sys = struct('thermo', sp, 'formula', 1, 'b', 1);
+r = ricemath.combustion.rocket_finite_area(sys, 0.028, 10500, 10, 10, 2, 0, 0, 0);
+fprintf('injector temperature = %.0f K\n', r.injector.t);
+```
+
+<!-- output -->
+```text
+injector temperature = 3000 K
+```
+
+### rocket_finite_area_with_options
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+Call `ricemath.combustion.rocket_finite_area_with_options(system, mass, h_r, pinj_ratio, pinj_pe, ac_at, options, ni, nc, ne)`.
+Inputs, result and errors are the same as the plain call. Options hold `tol` and `max_iter`.
+The following continues the preceding example and checks the same output.
+
+```matlab
+options = struct('tol', sqrt(eps), 'max_iter', 200);
+r = ricemath.combustion.rocket_finite_area_with_options(sys, 0.028, 10500, 10, 10, 2, options, 0, 0, 0);
+fprintf('injector temperature = %.0f K\n', r.injector.t);
+```
+
+<!-- output -->
+```text
+injector temperature = 3000 K
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

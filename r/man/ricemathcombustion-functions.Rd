@@ -28,6 +28,9 @@
 \alias{arrhenius_rate}
 \alias{reverse_rate_constant}
 \alias{rate_of_progress}
+\alias{reflected_shock}
+\alias{rocket_finite_area}
+\alias{rocket_finite_area_with_options}
 \alias{frozen_gamma}
 \alias{frozen_sound_speed}
 \alias{rocket_frozen}

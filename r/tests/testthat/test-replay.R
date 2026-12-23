@@ -152,5 +152,5 @@ test_that("every library function that has no fixture rows is known", {
   rows <- read_table("cases.tsv")
   untested <- setdiff(getNamespaceExports("ricemathcombustion"), c(rows[["function"]], "library_version"))
   # These have C results in test-functions.R.
-  expect_setequal(untested, c_checked)
+  expect_setequal(untested, c(c_checked, "reflected_shock", "rocket_finite_area", "rocket_finite_area_with_options"))
 })

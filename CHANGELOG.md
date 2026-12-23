@@ -1,5 +1,7 @@
 # Release notes
 
+- Add reflected-shock and finite-area C exports and Java methods in both precisions; extend the MATLAB and R header generators.
+
 ## Unreleased
 
 - Ada: new function `CJ_Detonation` in `Ricemath_Combustion_Flame`. It gives the Chapman-Jouguet detonation state as the record `CJ_Values` for `Float` and `Long_Float`, with the checks and errors of the Rust function `cj_detonation`.

@@ -742,6 +742,237 @@ static mxArray *slice_rate_of_progress(const mxArray **inputs, bool narrow, RmCo
         return result;
     }
 }
+static int32_t call_reflected_shock(const double *a, bool narrow, double *v, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        RmCombustionReflectedShock_f32 result;
+        int32_t code = rm_combustion_reflected_shock_f32((float)(a[0]), (float)(a[1]), &result, detail);
+        if (code != 0) { return code; }
+        v[0] = (double)result.mach;
+        v[1] = (double)result.p_ratio;
+        v[2] = (double)result.rho_ratio;
+        v[3] = (double)result.t_ratio;
+        return code;
+    } else {
+        RmCombustionReflectedShock result;
+        int32_t code = rm_combustion_reflected_shock(a[0], a[1], &result, detail);
+        if (code != 0) { return code; }
+        v[0] = result.mach;
+        v[1] = result.p_ratio;
+        v[2] = result.rho_ratio;
+        v[3] = result.t_ratio;
+        return code;
+    }
+}
+static mxArray *slice_rocket_finite_area(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[1]);
+        const float *molar_mass = vector_input(inputs[1], narrow);
+        size_t n_injector_len = mxGetNumberOfElements(inputs[6]);
+        float *n_injector = vector_input(inputs[6], narrow);
+        size_t n_combustor_len = mxGetNumberOfElements(inputs[7]);
+        float *n_combustor = vector_input(inputs[7], narrow);
+        size_t n_exit_len = mxGetNumberOfElements(inputs[8]);
+        float *n_exit = vector_input(inputs[8], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionFiniteAreaRocket_f32 out;
+        int32_t code = rm_combustion_rocket_finite_area_f32(system, molar_mass, molar_mass_len, (float)scalar_input(inputs[2]), (float)scalar_input(inputs[3]), (float)scalar_input(inputs[4]), (float)scalar_input(inputs[5]), n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *injector_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "injector", injector_result);
+        set_result(injector_result, "t", numeric_result((double)out.injector.t, narrow));
+        set_result(injector_result, "p_ratio", numeric_result((double)out.injector.p_ratio, narrow));
+        set_result(injector_result, "velocity", numeric_result((double)out.injector.velocity, narrow));
+        set_result(injector_result, "n_total", numeric_result((double)out.injector.n_total, narrow));
+        mxArray *combustor_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "combustor", combustor_result);
+        set_result(combustor_result, "t", numeric_result((double)out.combustor.t, narrow));
+        set_result(combustor_result, "p_ratio", numeric_result((double)out.combustor.p_ratio, narrow));
+        set_result(combustor_result, "velocity", numeric_result((double)out.combustor.velocity, narrow));
+        set_result(combustor_result, "n_total", numeric_result((double)out.combustor.n_total, narrow));
+        set_result(result, "p_inf_ratio", numeric_result((double)out.p_inf_ratio, narrow));
+        mxArray *rocket_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "rocket", rocket_result);
+        set_result(rocket_result, "t_chamber", numeric_result((double)out.rocket.t_chamber, narrow));
+        set_result(rocket_result, "t_throat", numeric_result((double)out.rocket.t_throat, narrow));
+        set_result(rocket_result, "pt_pc", numeric_result((double)out.rocket.pt_pc, narrow));
+        set_result(rocket_result, "t_exit", numeric_result((double)out.rocket.t_exit, narrow));
+        set_result(rocket_result, "velocity_exit", numeric_result((double)out.rocket.velocity_exit, narrow));
+        set_result(rocket_result, "area_ratio", numeric_result((double)out.rocket.area_ratio, narrow));
+        set_result(rocket_result, "cstar", numeric_result((double)out.rocket.cstar, narrow));
+        set_result(rocket_result, "cf", numeric_result((double)out.rocket.cf, narrow));
+        set_result(rocket_result, "isp_vacuum", numeric_result((double)out.rocket.isp_vacuum, narrow));
+        set_result(result, "n_injector", vector_result(n_injector, n_injector_len, narrow));
+        set_result(result, "n_combustor", vector_result(n_combustor, n_combustor_len, narrow));
+        set_result(result, "n_exit", vector_result(n_exit, n_exit_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[1]);
+        const double *molar_mass = vector_input(inputs[1], narrow);
+        size_t n_injector_len = mxGetNumberOfElements(inputs[6]);
+        double *n_injector = vector_input(inputs[6], narrow);
+        size_t n_combustor_len = mxGetNumberOfElements(inputs[7]);
+        double *n_combustor = vector_input(inputs[7], narrow);
+        size_t n_exit_len = mxGetNumberOfElements(inputs[8]);
+        double *n_exit = vector_input(inputs[8], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionFiniteAreaRocket out;
+        int32_t code = rm_combustion_rocket_finite_area(system, molar_mass, molar_mass_len, scalar_input(inputs[2]), scalar_input(inputs[3]), scalar_input(inputs[4]), scalar_input(inputs[5]), n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *injector_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "injector", injector_result);
+        set_result(injector_result, "t", numeric_result(out.injector.t, narrow));
+        set_result(injector_result, "p_ratio", numeric_result(out.injector.p_ratio, narrow));
+        set_result(injector_result, "velocity", numeric_result(out.injector.velocity, narrow));
+        set_result(injector_result, "n_total", numeric_result(out.injector.n_total, narrow));
+        mxArray *combustor_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "combustor", combustor_result);
+        set_result(combustor_result, "t", numeric_result(out.combustor.t, narrow));
+        set_result(combustor_result, "p_ratio", numeric_result(out.combustor.p_ratio, narrow));
+        set_result(combustor_result, "velocity", numeric_result(out.combustor.velocity, narrow));
+        set_result(combustor_result, "n_total", numeric_result(out.combustor.n_total, narrow));
+        set_result(result, "p_inf_ratio", numeric_result(out.p_inf_ratio, narrow));
+        mxArray *rocket_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "rocket", rocket_result);
+        set_result(rocket_result, "t_chamber", numeric_result(out.rocket.t_chamber, narrow));
+        set_result(rocket_result, "t_throat", numeric_result(out.rocket.t_throat, narrow));
+        set_result(rocket_result, "pt_pc", numeric_result(out.rocket.pt_pc, narrow));
+        set_result(rocket_result, "t_exit", numeric_result(out.rocket.t_exit, narrow));
+        set_result(rocket_result, "velocity_exit", numeric_result(out.rocket.velocity_exit, narrow));
+        set_result(rocket_result, "area_ratio", numeric_result(out.rocket.area_ratio, narrow));
+        set_result(rocket_result, "cstar", numeric_result(out.rocket.cstar, narrow));
+        set_result(rocket_result, "cf", numeric_result(out.rocket.cf, narrow));
+        set_result(rocket_result, "isp_vacuum", numeric_result(out.rocket.isp_vacuum, narrow));
+        set_result(result, "n_injector", vector_result(n_injector, n_injector_len, narrow));
+        set_result(result, "n_combustor", vector_result(n_combustor, n_combustor_len, narrow));
+        set_result(result, "n_exit", vector_result(n_exit, n_exit_len, narrow));
+        return result;
+    }
+}
+static mxArray *slice_rocket_finite_area_with_options(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
+    if (narrow) {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem_f32 system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[1]);
+        const float *molar_mass = vector_input(inputs[1], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[6], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions_f32 options = {(float)scalar_input(required_field(inputs[6], 0, "tol")), (uint32_t)limit};
+        size_t n_injector_len = mxGetNumberOfElements(inputs[7]);
+        float *n_injector = vector_input(inputs[7], narrow);
+        size_t n_combustor_len = mxGetNumberOfElements(inputs[8]);
+        float *n_combustor = vector_input(inputs[8], narrow);
+        size_t n_exit_len = mxGetNumberOfElements(inputs[9]);
+        float *n_exit = vector_input(inputs[9], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        float *work = mxCalloc(work_len ? work_len : 1, sizeof(float));
+        RmCombustionFiniteAreaRocket_f32 out;
+        int32_t code = rm_combustion_rocket_finite_area_with_options_f32(system, molar_mass, molar_mass_len, (float)scalar_input(inputs[2]), (float)scalar_input(inputs[3]), (float)scalar_input(inputs[4]), (float)scalar_input(inputs[5]), options, n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *injector_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "injector", injector_result);
+        set_result(injector_result, "t", numeric_result((double)out.injector.t, narrow));
+        set_result(injector_result, "p_ratio", numeric_result((double)out.injector.p_ratio, narrow));
+        set_result(injector_result, "velocity", numeric_result((double)out.injector.velocity, narrow));
+        set_result(injector_result, "n_total", numeric_result((double)out.injector.n_total, narrow));
+        mxArray *combustor_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "combustor", combustor_result);
+        set_result(combustor_result, "t", numeric_result((double)out.combustor.t, narrow));
+        set_result(combustor_result, "p_ratio", numeric_result((double)out.combustor.p_ratio, narrow));
+        set_result(combustor_result, "velocity", numeric_result((double)out.combustor.velocity, narrow));
+        set_result(combustor_result, "n_total", numeric_result((double)out.combustor.n_total, narrow));
+        set_result(result, "p_inf_ratio", numeric_result((double)out.p_inf_ratio, narrow));
+        mxArray *rocket_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "rocket", rocket_result);
+        set_result(rocket_result, "t_chamber", numeric_result((double)out.rocket.t_chamber, narrow));
+        set_result(rocket_result, "t_throat", numeric_result((double)out.rocket.t_throat, narrow));
+        set_result(rocket_result, "pt_pc", numeric_result((double)out.rocket.pt_pc, narrow));
+        set_result(rocket_result, "t_exit", numeric_result((double)out.rocket.t_exit, narrow));
+        set_result(rocket_result, "velocity_exit", numeric_result((double)out.rocket.velocity_exit, narrow));
+        set_result(rocket_result, "area_ratio", numeric_result((double)out.rocket.area_ratio, narrow));
+        set_result(rocket_result, "cstar", numeric_result((double)out.rocket.cstar, narrow));
+        set_result(rocket_result, "cf", numeric_result((double)out.rocket.cf, narrow));
+        set_result(rocket_result, "isp_vacuum", numeric_result((double)out.rocket.isp_vacuum, narrow));
+        set_result(result, "n_injector", vector_result(n_injector, n_injector_len, narrow));
+        set_result(result, "n_combustor", vector_result(n_combustor, n_combustor_len, narrow));
+        set_result(result, "n_exit", vector_result(n_exit, n_exit_len, narrow));
+        return result;
+    }
+    else {
+        const mxArray *th = required_field(inputs[0], 0, "thermo");
+        const mxArray *fm = required_field(inputs[0], 0, "formula");
+        const mxArray *bt = required_field(inputs[0], 0, "b");
+        RmCombustionSystem system = {thermo_data(th, narrow), mxGetNumberOfElements(th), vector_input(fm, narrow), mxGetNumberOfElements(fm), vector_input(bt, narrow), mxGetNumberOfElements(bt)};
+        size_t molar_mass_len = mxGetNumberOfElements(inputs[1]);
+        const double *molar_mass = vector_input(inputs[1], narrow);
+        double limit = checked_integer(scalar_input(required_field(inputs[6], 0, "max_iter")), true);
+        if (limit > UINT32_MAX) { bad_input("max_iter exceeds uint32"); }
+        RmCombustionOptions options = {scalar_input(required_field(inputs[6], 0, "tol")), (uint32_t)limit};
+        size_t n_injector_len = mxGetNumberOfElements(inputs[7]);
+        double *n_injector = vector_input(inputs[7], narrow);
+        size_t n_combustor_len = mxGetNumberOfElements(inputs[8]);
+        double *n_combustor = vector_input(inputs[8], narrow);
+        size_t n_exit_len = mxGetNumberOfElements(inputs[9]);
+        double *n_exit = vector_input(inputs[9], narrow);
+        size_t work_len = 0;
+        int32_t work_code = rm_combustion_equilibrium_work_len(system.b_len, system.thermo_len, &work_len, detail);
+        if (work_code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        double *work = mxCalloc(work_len ? work_len : 1, sizeof(double));
+        RmCombustionFiniteAreaRocket out;
+        int32_t code = rm_combustion_rocket_finite_area_with_options(system, molar_mass, molar_mass_len, scalar_input(inputs[2]), scalar_input(inputs[3]), scalar_input(inputs[4]), scalar_input(inputs[5]), options, n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, &out, detail);
+        if (code != 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+        mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+        mxArray *injector_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "injector", injector_result);
+        set_result(injector_result, "t", numeric_result(out.injector.t, narrow));
+        set_result(injector_result, "p_ratio", numeric_result(out.injector.p_ratio, narrow));
+        set_result(injector_result, "velocity", numeric_result(out.injector.velocity, narrow));
+        set_result(injector_result, "n_total", numeric_result(out.injector.n_total, narrow));
+        mxArray *combustor_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "combustor", combustor_result);
+        set_result(combustor_result, "t", numeric_result(out.combustor.t, narrow));
+        set_result(combustor_result, "p_ratio", numeric_result(out.combustor.p_ratio, narrow));
+        set_result(combustor_result, "velocity", numeric_result(out.combustor.velocity, narrow));
+        set_result(combustor_result, "n_total", numeric_result(out.combustor.n_total, narrow));
+        set_result(result, "p_inf_ratio", numeric_result(out.p_inf_ratio, narrow));
+        mxArray *rocket_result = mxCreateStructMatrix(1, 1, 0, NULL);
+        set_result(result, "rocket", rocket_result);
+        set_result(rocket_result, "t_chamber", numeric_result(out.rocket.t_chamber, narrow));
+        set_result(rocket_result, "t_throat", numeric_result(out.rocket.t_throat, narrow));
+        set_result(rocket_result, "pt_pc", numeric_result(out.rocket.pt_pc, narrow));
+        set_result(rocket_result, "t_exit", numeric_result(out.rocket.t_exit, narrow));
+        set_result(rocket_result, "velocity_exit", numeric_result(out.rocket.velocity_exit, narrow));
+        set_result(rocket_result, "area_ratio", numeric_result(out.rocket.area_ratio, narrow));
+        set_result(rocket_result, "cstar", numeric_result(out.rocket.cstar, narrow));
+        set_result(rocket_result, "cf", numeric_result(out.rocket.cf, narrow));
+        set_result(rocket_result, "isp_vacuum", numeric_result(out.rocket.isp_vacuum, narrow));
+        set_result(result, "n_injector", vector_result(n_injector, n_injector_len, narrow));
+        set_result(result, "n_combustor", vector_result(n_combustor, n_combustor_len, narrow));
+        set_result(result, "n_exit", vector_result(n_exit, n_exit_len, narrow));
+        return result;
+    }
+}
 static mxArray *slice_frozen_gamma(const mxArray **inputs, bool narrow, RmCombustionErrorDetail *detail) {
     if (narrow) {
         size_t thermo_len = mxGetNumberOfElements(inputs[0]);
@@ -1108,6 +1339,9 @@ static const Binding bindings[] = {
     {"arrhenius_rate", 4, 1, {NULL}, call_arrhenius_rate, NULL},
     {"reverse_rate_constant", 2, 1, {NULL}, call_reverse_rate_constant, NULL},
     {"rate_of_progress", 4, 0, {NULL}, NULL, slice_rate_of_progress},
+    {"reflected_shock", 2, 4, {"mach", "p_ratio", "rho_ratio", "t_ratio"}, call_reflected_shock, NULL},
+    {"rocket_finite_area", 9, 0, {NULL}, NULL, slice_rocket_finite_area},
+    {"rocket_finite_area_with_options", 10, 0, {NULL}, NULL, slice_rocket_finite_area_with_options},
     {"frozen_gamma", 3, 0, {NULL}, NULL, slice_frozen_gamma},
     {"frozen_sound_speed", 4, 0, {NULL}, NULL, slice_frozen_sound_speed},
     {"rocket_frozen", 5, 0, {NULL}, NULL, slice_rocket_frozen},
