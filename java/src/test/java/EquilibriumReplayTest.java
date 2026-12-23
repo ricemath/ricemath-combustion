@@ -257,10 +257,42 @@ public final class EquilibriumReplayTest {
         if (!thrown) {
             throw new AssertionError("an empty molar mass list must raise CombustionException");
         }
+        rejected(() -> Combustion.equilibriumNewtonHp(sys, 0, 0, 1000, o, new double[6]));
+        rejected(() -> Combustion.equilibriumNewtonSp(sys, 0, 0, 1000, o, new double[6]));
+        rejected(() -> Combustion.equilibriumDerivatives(sys, 2500, 0, o, new double[6]));
         long len = Combustion.equilibriumCondensedWorkLen(2, 6) + Combustion.equilibriumIonsWorkLen(2, 6);
         if (len <= 0) {
             throw new AssertionError("work length must be positive");
         }
+    }
+
+    private static void examples() {
+        Thermo gas = new Thermo(200, 6000, (q, t) -> switch (q) {
+            case 0, 1 -> 3.5;
+            case 2 -> 3.5 * Math.log(t);
+            default -> 3.5 * (1 - Math.log(t));
+        });
+        SpeciesSystem sys = new SpeciesSystem(new Thermo[] {gas}, new double[] {1}, new double[] {1});
+        Options o = new Options(Math.sqrt(Math.ulp(1.0)), 200);
+        double[] n = new double[1];
+        check("tp example", Combustion.equilibriumNewtonTp(sys, 1500, 1, o, n).t(), 1500, 1e-6);
+        check("hp example", Combustion.equilibriumNewtonHp(sys, 5250, 1, 1000, o, n).t(), 1500, 1e-6);
+        check("sp example", Combustion.equilibriumNewtonSp(sys, 3.5 * Math.log(1500), 1, 1000, o, n).t(), 1500, 1e-6);
+        check("gamma example", Combustion.equilibriumDerivatives(sys, 1500, 1, o, n).gammaS(), 1.4, 1e-6);
+        check("sound example", Combustion.equilibriumSoundSpeed(sys, 1500, 1, new double[] {.028}, o, n), 789.6738, .00005);
+        check("Newton length", Combustion.equilibriumNewtonWorkLen(1, 1), 14, 0);
+        check("derivative length", Combustion.equilibriumDerivativesWorkLen(1, 1), 14, 0);
+        check("phase length", Combustion.equilibriumCondensedWorkLen(2, 3), 68, 0);
+        check("ion length", Combustion.equilibriumIonsWorkLen(1, 3), 54, 0);
+        SpeciesSystem phase = new SpeciesSystem(new Thermo[] {constant(0), constant(0), constant(-1)},
+            new double[] {1, 0, 1, 0, 1, 0}, new double[] {2, 1});
+        double[] amounts = new double[3];
+        Combustion.equilibriumCondensedTp(phase, 2, 1000, 1, o, amounts);
+        check("phase example", amounts[2], 1.418023, .0000005);
+        SpeciesSystem ions = new SpeciesSystem(new Thermo[] {constant(0), constant(1), constant(0)},
+            new double[] {1, 1, 0}, new double[] {2});
+        Combustion.equilibriumIonsTp(ions, new double[] {0, 1, -1}, 2, 1000, 1, o, amounts);
+        check("ion example", amounts[1], 1.037191, .0000005);
     }
 
     /**
@@ -274,6 +306,7 @@ public final class EquilibriumReplayTest {
         newton(all);
         derivatives(all);
         phases();
+        examples();
         invalid(all);
         System.out.println("EquilibriumReplayTest ok: newton, derivatives, phases (f64/f32), invalid");
     }
