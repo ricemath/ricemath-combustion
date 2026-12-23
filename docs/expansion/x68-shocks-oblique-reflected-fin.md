@@ -84,6 +84,27 @@ mass-flow-per-area input (only the requested area-ratio input is implemented),
 and all language bindings (reserved for subsequent tasks). No requested Rust
 finite-area functionality remains deferred.
 
+## Language binding progress (2026-12-22)
+
+C now exports reflected shock, finite-area rocket and the explicit-options variant
+for double and float. Java offers the same three functions with record results,
+automatic workspace and callback exception containment. C and Java replay both
+reference tables in place with the Rust tolerances and check invalid input.
+The MATLAB and R header generators now recognize the new result types.
+
+The remaining language work is not complete: Python ctypes and PyO3 wrappers, Perl,
+R user documentation,
+Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in.
+These languages are capable of supporting the functions; none is excluded.
+
+R now has generated nested records and reference replay for both precisions.
+
+MATLAB/Octave generated adapters now compile and test both precisions, invalid
+inputs, nested station/nozzle records, and default/options equivalence. Reflected
+shock replays its reference tables; FAC checks one row per chemistry mode and
+precision, using the Rust tolerance. The user page has tested example outputs.
+Python ctypes and direct PyO3 wrappers remain pending together.
+
 ## Ada CJ detonation
 
 The native Ada port of CJ detonation is in `ada/src/ricemath_combustion_flame.ads` and `.adb`. `CJ_Detonation` returns `CJ_Values` for `Float` and `Long_Float`; see `docs/ada.md`. Reflected-shock and finite-area combustor bindings remain separate tasks.

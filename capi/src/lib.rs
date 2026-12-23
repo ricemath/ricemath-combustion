@@ -183,6 +183,8 @@ macro_rules! abi {
     (rocket, $t:ty) => { *mut RmCombustionRocket<$t> };
     (shock, $t:ty) => { *mut RmCombustionShock<$t> };
     (derivs, $t:ty) => { *mut RmCombustionEquilibriumDerivatives<$t> };
+    (reflected, $t:ty) => { *mut RmCombustionReflectedShock<$t> };
+    (fac, $t:ty) => { *mut RmCombustionFiniteAreaRocket<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -436,9 +438,19 @@ pub struct RmCombustionEquilibriumDerivatives<T> {
     /// Isentropic exponent.
     pub gamma_s: T,
 }
-impl<T> From<ricemath_combustion::equilibrium_derivatives::EquilibriumDerivatives<T>> for RmCombustionEquilibriumDerivatives<T> {
+impl<T> From<ricemath_combustion::equilibrium_derivatives::EquilibriumDerivatives<T>>
+    for RmCombustionEquilibriumDerivatives<T>
+{
     fn from(v: ricemath_combustion::equilibrium_derivatives::EquilibriumDerivatives<T>) -> Self {
-        Self { equilibrium: v.equilibrium.into(), cp_r: v.cp_r, cv_r: v.cv_r, dlnv_dlnt: v.dlnv_dlnt, dlnv_dlnp: v.dlnv_dlnp, gamma: v.gamma, gamma_s: v.gamma_s }
+        Self {
+            equilibrium: v.equilibrium.into(),
+            cp_r: v.cp_r,
+            cv_r: v.cv_r,
+            dlnv_dlnt: v.dlnv_dlnt,
+            dlnv_dlnp: v.dlnv_dlnp,
+            gamma: v.gamma,
+            gamma_s: v.gamma_s,
+        }
     }
 }
 fn options_of<T: Float>(options: RmCombustionOptions<T>) -> Options<T> {
@@ -447,7 +459,9 @@ fn options_of<T: Float>(options: RmCombustionOptions<T>) -> Options<T> {
     opts.max_iter = options.max_iter;
     opts
 }
-unsafe fn system_of<'a, T: Float>(system: RmCombustionSystem<T>) -> Result<System<'a, T, Callback<T>>, Error> {
+unsafe fn system_of<'a, T: Float>(
+    system: RmCombustionSystem<T>,
+) -> Result<System<'a, T, Callback<T>>, Error> {
     // SAFETY: checked descriptor buffer; Callback has the same transparent layout.
     let thermo = unsafe { input(system.thermo.cast::<Callback<T>>(), system.thermo_len) };
     // SAFETY: checked formula pointer with caller-guaranteed length.
@@ -456,35 +470,81 @@ unsafe fn system_of<'a, T: Float>(system: RmCombustionSystem<T>) -> Result<Syste
     let b = unsafe { input(system.b, system.b_len) };
     System::new(thermo, formula, b)
 }
-unsafe fn dims_len(elements: usize, species: usize, out: *mut usize, core: fn(usize, usize) -> usize) -> Result<(), Error> {
+unsafe fn dims_len(
+    elements: usize,
+    species: usize,
+    out: *mut usize,
+    core: fn(usize, usize) -> usize,
+) -> Result<(), Error> {
     let valid = elements
         .checked_add(1)
         .and_then(|a| elements.checked_add(2)?.checked_mul(a))
         .and_then(|a| species.checked_mul(2)?.checked_add(a));
     if valid.is_none() {
-        return Err(Error::InvalidInput { name: "elements", reason: "workspace dimensions overflow" });
+        return Err(Error::InvalidInput {
+            name: "elements",
+            reason: "workspace dimensions overflow",
+        });
     }
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(core(elements, species)); }
+    unsafe {
+        out.write(core(elements, species));
+    }
     Ok(())
 }
 unsafe fn newton_len(elements: usize, species: usize, out: *mut usize) -> Result<(), Error> {
     // SAFETY: forwarded contract.
-    unsafe { dims_len(elements, species, out, ricemath_combustion::equilibrium_newton::equilibrium_newton_work_len) }
+    unsafe {
+        dims_len(
+            elements,
+            species,
+            out,
+            ricemath_combustion::equilibrium_newton::equilibrium_newton_work_len,
+        )
+    }
 }
 unsafe fn derivatives_len(elements: usize, species: usize, out: *mut usize) -> Result<(), Error> {
     // SAFETY: forwarded contract.
-    unsafe { dims_len(elements, species, out, ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives_work_len) }
+    unsafe {
+        dims_len(
+            elements,
+            species,
+            out,
+            ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives_work_len,
+        )
+    }
 }
 unsafe fn condensed_len(elements: usize, species: usize, out: *mut usize) -> Result<(), Error> {
     // SAFETY: forwarded contract.
-    unsafe { dims_len(elements, species, out, ricemath_combustion::equilibrium_condensed::equilibrium_condensed_work_len) }
+    unsafe {
+        dims_len(
+            elements,
+            species,
+            out,
+            ricemath_combustion::equilibrium_condensed::equilibrium_condensed_work_len,
+        )
+    }
 }
 unsafe fn ions_len(elements: usize, species: usize, out: *mut usize) -> Result<(), Error> {
     // SAFETY: forwarded contract.
-    unsafe { dims_len(elements, species, out, ricemath_combustion::equilibrium_ions::equilibrium_ions_work_len) }
+    unsafe {
+        dims_len(
+            elements,
+            species,
+            out,
+            ricemath_combustion::equilibrium_ions::equilibrium_ions_work_len,
+        )
+    }
 }
-unsafe fn newton_tp<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T, options: RmCombustionOptions<T>, n: (*mut T, usize), work: (*mut T, usize), out: *mut RmCombustionEquilibrium<T>) -> Result<(), Error> {
+unsafe fn newton_tp<T: Float>(
+    system: RmCombustionSystem<T>,
+    t: T,
+    p_ratio: T,
+    options: RmCombustionOptions<T>,
+    n: (*mut T, usize),
+    work: (*mut T, usize),
+    out: *mut RmCombustionEquilibrium<T>,
+) -> Result<(), Error> {
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -492,9 +552,13 @@ unsafe fn newton_tp<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T, o
     let n = unsafe { output(n.0, n.1) };
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work.0, work.1) };
-    let value = ricemath_combustion::equilibrium_newton::equilibrium_newton_tp(&system, t, p_ratio, &opts, n, work)?;
+    let value = ricemath_combustion::equilibrium_newton::equilibrium_newton_tp(
+        &system, t, p_ratio, &opts, n, work,
+    )?;
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(value.into()); }
+    unsafe {
+        out.write(value.into());
+    }
     Ok(())
 }
 #[rustfmt::skip]
@@ -517,7 +581,15 @@ macro_rules! newton_export {
 }
 newton_export!(newton_hp, equilibrium_newton_hp);
 newton_export!(newton_sp, equilibrium_newton_sp);
-unsafe fn derivatives<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T, options: RmCombustionOptions<T>, n: (*mut T, usize), work: (*mut T, usize), out: *mut RmCombustionEquilibriumDerivatives<T>) -> Result<(), Error> {
+unsafe fn derivatives<T: Float>(
+    system: RmCombustionSystem<T>,
+    t: T,
+    p_ratio: T,
+    options: RmCombustionOptions<T>,
+    n: (*mut T, usize),
+    work: (*mut T, usize),
+    out: *mut RmCombustionEquilibriumDerivatives<T>,
+) -> Result<(), Error> {
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -525,12 +597,25 @@ unsafe fn derivatives<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T,
     let n = unsafe { output(n.0, n.1) };
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work.0, work.1) };
-    let value = ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives(&system, t, p_ratio, &opts, n, work)?;
+    let value = ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives(
+        &system, t, p_ratio, &opts, n, work,
+    )?;
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(value.into()); }
+    unsafe {
+        out.write(value.into());
+    }
     Ok(())
 }
-unsafe fn sound_speed<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T, molar_mass: (*const T, usize), options: RmCombustionOptions<T>, n: (*mut T, usize), work: (*mut T, usize), out: *mut T) -> Result<(), Error> {
+unsafe fn sound_speed<T: Float>(
+    system: RmCombustionSystem<T>,
+    t: T,
+    p_ratio: T,
+    molar_mass: (*const T, usize),
+    options: RmCombustionOptions<T>,
+    n: (*mut T, usize),
+    work: (*mut T, usize),
+    out: *mut T,
+) -> Result<(), Error> {
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -540,12 +625,25 @@ unsafe fn sound_speed<T: Float>(system: RmCombustionSystem<T>, t: T, p_ratio: T,
     let n = unsafe { output(n.0, n.1) };
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work.0, work.1) };
-    let value = ricemath_combustion::equilibrium_derivatives::equilibrium_sound_speed(&system, t, p_ratio, molar_mass, &opts, n, work)?;
+    let value = ricemath_combustion::equilibrium_derivatives::equilibrium_sound_speed(
+        &system, t, p_ratio, molar_mass, &opts, n, work,
+    )?;
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(value); }
+    unsafe {
+        out.write(value);
+    }
     Ok(())
 }
-unsafe fn condensed<T: Float>(system: RmCombustionSystem<T>, gas_species: usize, t: T, p_ratio: T, options: RmCombustionOptions<T>, n: (*mut T, usize), work: (*mut T, usize), out: *mut RmCombustionEquilibrium<T>) -> Result<(), Error> {
+unsafe fn condensed<T: Float>(
+    system: RmCombustionSystem<T>,
+    gas_species: usize,
+    t: T,
+    p_ratio: T,
+    options: RmCombustionOptions<T>,
+    n: (*mut T, usize),
+    work: (*mut T, usize),
+    out: *mut RmCombustionEquilibrium<T>,
+) -> Result<(), Error> {
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -553,12 +651,32 @@ unsafe fn condensed<T: Float>(system: RmCombustionSystem<T>, gas_species: usize,
     let n = unsafe { output(n.0, n.1) };
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work.0, work.1) };
-    let value = ricemath_combustion::equilibrium_condensed::equilibrium_condensed_tp(&system, gas_species, t, p_ratio, &opts, n, work)?;
+    let value = ricemath_combustion::equilibrium_condensed::equilibrium_condensed_tp(
+        &system,
+        gas_species,
+        t,
+        p_ratio,
+        &opts,
+        n,
+        work,
+    )?;
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(value.into()); }
+    unsafe {
+        out.write(value.into());
+    }
     Ok(())
 }
-unsafe fn ions<T: Float>(system: RmCombustionSystem<T>, charges: (*const T, usize), electron: usize, t: T, p_ratio: T, options: RmCombustionOptions<T>, n: (*mut T, usize), work: (*mut T, usize), out: *mut RmCombustionEquilibrium<T>) -> Result<(), Error> {
+unsafe fn ions<T: Float>(
+    system: RmCombustionSystem<T>,
+    charges: (*const T, usize),
+    electron: usize,
+    t: T,
+    p_ratio: T,
+    options: RmCombustionOptions<T>,
+    n: (*mut T, usize),
+    work: (*mut T, usize),
+    out: *mut RmCombustionEquilibrium<T>,
+) -> Result<(), Error> {
     // SAFETY: pointers checked by the export.
     let system = unsafe { system_of(system) }?;
     let opts = options_of(options);
@@ -568,9 +686,13 @@ unsafe fn ions<T: Float>(system: RmCombustionSystem<T>, charges: (*const T, usiz
     let n = unsafe { output(n.0, n.1) };
     // SAFETY: checked workspace, disjoint and exclusive by contract.
     let work = unsafe { output(work.0, work.1) };
-    let value = ricemath_combustion::equilibrium_ions::equilibrium_ions_tp(&system, charges, electron, t, p_ratio, &opts, n, work)?;
+    let value = ricemath_combustion::equilibrium_ions::equilibrium_ions_tp(
+        &system, charges, electron, t, p_ratio, &opts, n, work,
+    )?;
     // SAFETY: checked output is writable and disjoint by contract.
-    unsafe { out.write(value.into()); }
+    unsafe {
+        out.write(value.into());
+    }
     Ok(())
 }
 export!("Returns combined Newton equilibrium workspace length in float values.", rm_combustion_equilibrium_newton_work_len, rm_combustion_equilibrium_newton_work_len_f32, (elements: size, species: size, out: count), newton_len);
@@ -816,6 +938,120 @@ fn falloff_sri<T: Float>() -> SriCall<T> {
         unsafe { store(ricemath_combustion::falloff::falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e]), out) }
     }
 }
+/// Closed-end reflection; ratios compare region 3 with region 2.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmCombustionReflectedShock<T> {
+    /// Reflected Mach number relative to incident-shocked gas.
+    pub mach: T,
+    /// Pressure ratio.
+    pub p_ratio: T,
+    /// Density ratio.
+    pub rho_ratio: T,
+    /// Temperature ratio.
+    pub t_ratio: T,
+}
+/// Finite-area combustion station; composition stays in caller memory.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmCombustionCombustorState<T> {
+    /// Temperature in K.
+    pub t: T,
+    /// Static/reference pressure.
+    pub p_ratio: T,
+    /// Velocity in m/s.
+    pub velocity: T,
+    /// Total moles.
+    pub n_total: T,
+}
+impl<T> From<ricemath_combustion::rocket_finite_area::CombustorState<T>>
+    for RmCombustionCombustorState<T>
+{
+    fn from(v: ricemath_combustion::rocket_finite_area::CombustorState<T>) -> Self {
+        Self {
+            t: v.t,
+            p_ratio: v.p_ratio,
+            velocity: v.velocity,
+            n_total: v.n_total,
+        }
+    }
+}
+/// Injector, combustor end and equilibrium nozzle performance.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmCombustionFiniteAreaRocket<T> {
+    /// Injector-face state, at rest.
+    pub injector: RmCombustionCombustorState<T>,
+    /// Subsonic combustor-end state; sonic at area ratio one.
+    pub combustor: RmCombustionCombustorState<T>,
+    /// Fictitious stagnation/reference pressure.
+    pub p_inf_ratio: T,
+    /// Nozzle performance referenced to fictitious stagnation conditions.
+    pub rocket: RmCombustionRocket<T>,
+}
+impl<T> From<ricemath_combustion::rocket_finite_area::FiniteAreaRocket<T>>
+    for RmCombustionFiniteAreaRocket<T>
+{
+    fn from(v: ricemath_combustion::rocket_finite_area::FiniteAreaRocket<T>) -> Self {
+        Self {
+            injector: v.injector.into(),
+            combustor: v.combustor.into(),
+            p_inf_ratio: v.p_inf_ratio,
+            rocket: v.rocket.into(),
+        }
+    }
+}
+unsafe fn reflected<T: Float>(
+    gamma: T,
+    mach: T,
+    out: *mut RmCombustionReflectedShock<T>,
+) -> Result<(), Error> {
+    let [mach, p_ratio, rho_ratio, t_ratio] =
+        ricemath_combustion::reflected_shock::reflected_shock(gamma, mach)?;
+    // SAFETY: export checked out; caller provides writable disjoint storage.
+    unsafe {
+        out.write(RmCombustionReflectedShock {
+            mach,
+            p_ratio,
+            rho_ratio,
+            t_ratio,
+        });
+    }
+    Ok(())
+}
+unsafe fn finite_area<T: Float>(
+    system: RmCombustionSystem<T>,
+    masses: (*const T, usize),
+    args: ricemath_combustion::rocket_finite_area::FiniteAreaInput<T>,
+    options: &Options<T>,
+    stations: [(*mut T, usize); 3],
+    workspace: (*mut T, usize),
+    out: *mut RmCombustionFiniteAreaRocket<T>,
+) -> Result<(), Error> {
+    // SAFETY: export checked descriptors; caller guarantees their length.
+    let thermo = unsafe { descriptors(system.thermo, system.thermo_len) };
+    // SAFETY: export checked formula; caller guarantees its length.
+    let formula = unsafe { input(system.formula, system.formula_len) };
+    // SAFETY: export checked totals; caller guarantees their length.
+    let totals = unsafe { input(system.b, system.b_len) };
+    let sys = System::new(thermo, formula, totals)?;
+    // SAFETY: export checked masses; caller guarantees their length.
+    let masses = unsafe { input(masses.0, masses.1) };
+    let [(ni, il), (nc, cl), (ne, el)] = stations;
+    // SAFETY: export checked injector buffer; caller guarantees exclusive storage.
+    let ni = unsafe { output(ni, il) };
+    // SAFETY: export checked combustor buffer; caller guarantees exclusive storage.
+    let nc = unsafe { output(nc, cl) };
+    // SAFETY: export checked exit buffer; caller guarantees exclusive storage.
+    let ne = unsafe { output(ne, el) };
+    // SAFETY: export checked workspace; caller guarantees exclusive storage.
+    let work = unsafe { output(workspace.0, workspace.1) };
+    let result = ricemath_combustion::rocket_finite_area::rocket_finite_area_with_options(
+        &sys, masses, args, options, ni, nc, ne, work,
+    );
+    // SAFETY: export checked out; caller guarantees writable disjoint storage.
+    unsafe { store(result, out) }
+}
 unsafe fn mach_area<T: Float>(
     gamma: T,
     area_ratio: T,
@@ -876,6 +1112,36 @@ unsafe fn shifting<T: Float>(
         )
     }
 }
+export!("Closed-end reflected shock; ratios are region 3 over region 2.", rm_combustion_reflected_shock, rm_combustion_reflected_shock_f32, (gamma: scalar, mach: scalar, out: reflected), reflected);
+export!("Equilibrium finite-area combustor and nozzle; default options.", rm_combustion_rocket_finite_area, rm_combustion_rocket_finite_area_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pinj_ratio: scalar, pinj_pe: scalar, ac_at: scalar, n_injector: buffer, n_injector_len: size, n_combustor: buffer, n_combustor_len: size, n_exit: buffer, n_exit_len: size, work: buffer, work_len: size, out: fac), ({
+    type FacCall<T> = unsafe fn(RmCombustionSystem<T>, *const T, usize, T, T, T, T, *mut T, usize, *mut T, usize, *mut T, usize, *mut T, usize, *mut RmCombustionFiniteAreaRocket<T>) -> Result<(), Error>;
+    fn adapter<T: Float>() -> FacCall<T> {
+        |system, molar_mass, molar_mass_len, h_r, pinj_ratio, pinj_pe, ac_at, n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, out| {
+            let opts = Options::default();
+            let args = ricemath_combustion::rocket_finite_area::FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at };
+            // SAFETY: export checked pointers; caller guarantees valid disjoint buffers.
+            unsafe { finite_area(system, (molar_mass, molar_mass_len), args, &opts,
+                [(n_injector, n_injector_len), (n_combustor, n_combustor_len), (n_exit, n_exit_len)],
+                (work, work_len), out) }
+        }
+    }
+    adapter()
+}));
+export!("Equilibrium finite-area combustor and nozzle; caller options.", rm_combustion_rocket_finite_area_with_options, rm_combustion_rocket_finite_area_with_options_f32, (system: system, molar_mass: input, molar_mass_len: size, h_r: scalar, pinj_ratio: scalar, pinj_pe: scalar, ac_at: scalar, options: options, n_injector: buffer, n_injector_len: size, n_combustor: buffer, n_combustor_len: size, n_exit: buffer, n_exit_len: size, work: buffer, work_len: size, out: fac), ({
+    type FacCall<T> = unsafe fn(RmCombustionSystem<T>, *const T, usize, T, T, T, T, RmCombustionOptions<T>, *mut T, usize, *mut T, usize, *mut T, usize, *mut T, usize, *mut RmCombustionFiniteAreaRocket<T>) -> Result<(), Error>;
+    fn adapter<T: Float>() -> FacCall<T> {
+        |system, molar_mass, molar_mass_len, h_r, pinj_ratio, pinj_pe, ac_at, options, n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit, n_exit_len, work, work_len, out| {
+            let mut opts = Options::default();
+            opts.tol = options.tol; opts.max_iter = options.max_iter;
+            let args = ricemath_combustion::rocket_finite_area::FiniteAreaInput { h_r, pinj_ratio, pinj_pe, ac_at };
+            // SAFETY: export checked pointers; caller guarantees valid disjoint buffers.
+            unsafe { finite_area(system, (molar_mass, molar_mass_len), args, &opts,
+                [(n_injector, n_injector_len), (n_combustor, n_combustor_len), (n_exit, n_exit_len)],
+                (work, work_len), out) }
+        }
+    }
+    adapter()
+}));
 export!("Frozen specific-heat ratio of a mixture.", rm_combustion_frozen_gamma, rm_combustion_frozen_gamma_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_gamma, (th(thermo, thermo_len), sl(n, n_len), sc(t)), out));
 export!("Frozen sound speed of a mixture.", rm_combustion_frozen_sound_speed, rm_combustion_frozen_sound_speed_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t: scalar, out: buffer), bridge!(ricemath_combustion::rocket_frozen::frozen_sound_speed, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t)), out));
 export!("Frozen-composition rocket performance.", rm_combustion_rocket_frozen, rm_combustion_rocket_frozen_f32, (thermo: thermo, thermo_len: size, n: input, n_len: size, molar_mass: input, molar_mass_len: size, t_c: scalar, pc_pe: scalar, out: rocket), bridge!(ricemath_combustion::rocket_frozen::rocket_frozen, (th(thermo, thermo_len), sl(n, n_len), sl(molar_mass, molar_mass_len), sc(t_c), sc(pc_pe)), rk));

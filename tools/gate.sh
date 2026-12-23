@@ -581,19 +581,65 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 )
 rm -rf "$tmp"
 
-step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
+step "Java: Maven metadata, bundled jar replay, loader diagnostics and javadoc"
 require_tool javac
 require_tool java
+require_tool jar
 require_tool javadoc
+python3 -I <<'POMCHECK'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse("java/pom.xml").getroot()
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+for field in ("modelVersion", "groupId", "artifactId", "version", "name", "description", "url",
+              "developers/developer/id", "developers/developer/name", "developers/developer/url",
+              "scm/connection", "scm/developerConnection", "scm/url"):
+    node = pom.find("m:" + field.replace("/", "/m:"), ns)
+    assert node is not None and node.text and node.text.strip(), field
+assert pom.findtext("m:groupId", namespaces=ns) == "com.ricemath"
+assert pom.findtext("m:artifactId", namespaces=ns) == "ricemath-combustion"
+version = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]["version"]
+assert pom.findtext("m:version", namespaces=ns) == version
+assert pom.findtext("m:url", namespaces=ns) == "https://ricemath.com"
+assert {x.findtext("m:name", namespaces=ns) for x in pom.findall("m:licenses/m:license", ns)} == {"MIT", "Apache-2.0"}
+for license in pom.findall("m:licenses/m:license", ns):
+    assert license.findtext("m:url", namespaces=ns)
+assert not pom.findall(".//m:dependency", ns), "Java jar must contain no dependency"
+plugins = {p.findtext("m:artifactId", namespaces=ns): p for p in pom.findall("m:build/m:plugins/m:plugin", ns)}
+for artifact, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
+    assert plugins[artifact].findtext("m:version", namespaces=ns)
+    assert goal in [g.text for g in plugins[artifact].findall(".//m:goal", ns)]
+print("POM metadata PASS; version " + version)
+POMCHECK
 JAVA_OUT="$PWD/target/java"
-mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/doc"
-JAVA_LIB="$PWD/target/release/libricemath_combustion_capi.so"
-[ -f "$JAVA_LIB" ] || cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+case "$(uname -s)" in
+  Linux*) JAVA_OS=linux; JAVA_FILE=libricemath_combustion_capi.so ;;
+  Darwin*) JAVA_OS=macos; JAVA_FILE=libricemath_combustion_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_OS=windows; JAVA_FILE=ricemath_combustion_capi.dll ;;
+  *) fail "unsupported Java gate OS" ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) fail "unsupported Java gate architecture" ;;
+esac
+JAVA_LIB="$PWD/target/release/$JAVA_FILE"
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/tests" "$JAVA_OUT/doc" "$JAVA_OUT/resources/native/$JAVA_OS-$JAVA_ARCH" "$JAVA_OUT/resources/META-INF"
+cp "$JAVA_LIB" "$JAVA_OUT/resources/native/$JAVA_OS-$JAVA_ARCH/$JAVA_FILE"
+cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_OUT/resources/META-INF/"
 javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/combustion/*.java
-javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/classes" java/src/test/java/*.java
-for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest; do
-  java --enable-native-access=ALL-UNNAMED -Dricemath.combustion.lib="$JAVA_LIB" -cp "$JAVA_OUT/classes" "$jt"
-done
+jar --create --file "$JAVA_OUT/ricemath-combustion.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_OUT/resources" .
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/ricemath-combustion.jar" -d "$JAVA_OUT/tests" java/src/test/java/*.java
+(
+  unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
+  for jt in CoverageTest ReplayTest EquilibriumReplayTest ErrorThreadTest; do
+    java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" "$jt"
+  done
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$JAVA_OUT/ricemath-combustion.jar:$JAVA_OUT/tests" ErrorThreadTest missing-platform
+)
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" -sourcepath java/src/main/java com.ricemath.combustion
 
 step "Ada: gate branch regression tests"

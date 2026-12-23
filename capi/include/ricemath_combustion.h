@@ -44,6 +44,12 @@ typedef struct { double t_chamber; double t_throat; double pt_pc; double t_exit;
 typedef struct { float t_chamber; float t_throat; float pt_pc; float t_exit; float velocity_exit; float area_ratio; float cstar; float cf; float isp_vacuum; } RmCombustionRocket_f32;
 typedef struct { double mach; double p_ratio; double rho_ratio; double t_ratio; double p0_ratio; } RmCombustionShock;
 typedef struct { float mach; float p_ratio; float rho_ratio; float t_ratio; float p0_ratio; } RmCombustionShock_f32;
+typedef struct { double mach; double p_ratio; double rho_ratio; double t_ratio; } RmCombustionReflectedShock;
+typedef struct { float mach; float p_ratio; float rho_ratio; float t_ratio; } RmCombustionReflectedShock_f32;
+typedef struct { double t; double p_ratio; double velocity; double n_total; } RmCombustionCombustorState;
+typedef struct { float t; float p_ratio; float velocity; float n_total; } RmCombustionCombustorState_f32;
+typedef struct { RmCombustionCombustorState injector; RmCombustionCombustorState combustor; double p_inf_ratio; RmCombustionRocket rocket; } RmCombustionFiniteAreaRocket;
+typedef struct { RmCombustionCombustorState_f32 injector; RmCombustionCombustorState_f32 combustor; float p_inf_ratio; RmCombustionRocket_f32 rocket; } RmCombustionFiniteAreaRocket_f32;
 /* Returns equilibrium workspace length in float values. */
 int32_t rm_combustion_equilibrium_work_len(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_equilibrium_work_len_f32(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail);
@@ -161,6 +167,15 @@ int32_t rm_combustion_reverse_rate_constant_f32(float kf, float ln_kc, float *ou
 /* Net rate of progress of one reaction. */
 int32_t rm_combustion_rate_of_progress(double kf, double kr, const double *conc, size_t conc_len, const double *nu, size_t nu_len, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_rate_of_progress_f32(float kf, float kr, const float *conc, size_t conc_len, const float *nu, size_t nu_len, float *out, RmCombustionErrorDetail *detail);
+/* Closed-end reflected shock; ratios are region 3 over region 2. */
+int32_t rm_combustion_reflected_shock(double gamma, double mach, RmCombustionReflectedShock *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_reflected_shock_f32(float gamma, float mach, RmCombustionReflectedShock_f32 *out, RmCombustionErrorDetail *detail);
+/* Equilibrium finite-area combustor and nozzle; default options. */
+int32_t rm_combustion_rocket_finite_area(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_rocket_finite_area_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pinj_ratio, float pinj_pe, float ac_at, float *n_injector, size_t n_injector_len, float *n_combustor, size_t n_combustor_len, float *n_exit, size_t n_exit_len, float *work, size_t work_len, RmCombustionFiniteAreaRocket_f32 *out, RmCombustionErrorDetail *detail);
+/* Equilibrium finite-area combustor and nozzle; caller options. */
+int32_t rm_combustion_rocket_finite_area_with_options(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pinj_ratio, double pinj_pe, double ac_at, RmCombustionOptions options, double *n_injector, size_t n_injector_len, double *n_combustor, size_t n_combustor_len, double *n_exit, size_t n_exit_len, double *work, size_t work_len, RmCombustionFiniteAreaRocket *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_rocket_finite_area_with_options_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pinj_ratio, float pinj_pe, float ac_at, RmCombustionOptions_f32 options, float *n_injector, size_t n_injector_len, float *n_combustor, size_t n_combustor_len, float *n_exit, size_t n_exit_len, float *work, size_t work_len, RmCombustionFiniteAreaRocket_f32 *out, RmCombustionErrorDetail *detail);
 /* Frozen specific-heat ratio of a mixture. */
 int32_t rm_combustion_frozen_gamma(const RmCombustionThermo *thermo, size_t thermo_len, const double *n, size_t n_len, double t, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_frozen_gamma_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *n, size_t n_len, float t, float *out, RmCombustionErrorDetail *detail);
