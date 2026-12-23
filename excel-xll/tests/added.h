@@ -118,6 +118,23 @@ static void add_newton(HMODULE dll) {
     double mass[1] = {0.028}; XLOPER12 m = add_range(4, mass, 1, 1);
     invalid(sound(&sys, -1, 1, &m, &o, &nn, &w));
 }
+static XLOPER12 fa_system(int mode, int ns) {
+    const size_t width = 18; double x[ADD_CAP] = {0}; x[0] = 1;
+    for (size_t s = 0; s < (size_t)ns; ++s) {
+        double *r = &x[(s + 1) * width]; double a[7] = {3.5, 0, 0, 0, 0, 0, 0}; double bb[7] = {4.0, 0.0002, 0, 0, 0, 1000.0, -3.0};
+        if (mode == 1 && s == 0) { a[1] = 0.0001; }
+        const double *c = (mode == 1 && s == 1) ? bb : a; r[0] = 100; r[1] = 1000; r[2] = 6000;
+        for (size_t j = 0; j < 7; ++j) { r[3 + j] = c[j]; r[10 + j] = c[j]; }
+        r[17] = 1;
+    }
+    return add_range(0, x, ns + 1, (int)width);
+}
+static void fa_compare(const XLOPER12 *r, char *list, double rtol) {
+    char *oc = NULL; int i = 0;
+    for (char *t = strtok_s(list, ",", &oc); t != NULL; t = strtok_s(NULL, ",", &oc), ++i) {
+        double want = strtod(t, NULL); check(i < r->val.array.columns && within(r->val.array.lparray[i].val.num, want, rtol * fmax(1.0, fabs(want))));
+    }
+}
 static void add_finite_area(HMODULE dll) {
     XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
     XLOPER12 *(WINAPI *fo)(XLOPER12 *, XLOPER12 *, double, double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
@@ -130,26 +147,15 @@ static void add_finite_area(HMODULE dll) {
         char *f[9]; char *ctx = NULL; size_t n = 0;
         for (char *t = strtok_s(line, "\t\r\n", &ctx); t != NULL && n < 9; t = strtok_s(NULL, "\t\r\n", &ctx)) { f[n++] = t; }
         check(n == 9); if (n != 9) { continue; }
-        int mode = atoi(f[1]); int ns = mode == 1 ? 2 : 1;
-        double g[2] = {0, 0}; double formula[2] = {1, 1}; double b[1] = {1}; double x[ADD_CAP] = {0}; int width = 18; x[0] = 1;
-        for (int s = 0; s < ns; ++s) {
-            double *r = x + (s + 1) * width; double a[7] = {3.5, 0, 0, 0, 0, 0, 0}; double bb[7] = {4.0, 0.0002, 0, 0, 0, 1000.0, -3.0};
-            if (mode == 1 && s == 0) { a[1] = 0.0001; }
-            const double *c = (mode == 1 && s == 1) ? bb : a; r[0] = 100; r[1] = 1000; r[2] = 6000;
-            for (int j = 0; j < 7; ++j) { r[3 + j] = c[j]; r[10 + j] = c[j]; }
-            r[17] = formula[s];
-        }
-        (void)g; (void)b; XLOPER12 sys = add_range(0, x, ns + 1, width);
+        const int mode = (int)strtol(f[1], NULL, 10); const int ns = mode == 1 ? 2 : 1;
+        XLOPER12 sys = fa_system(mode, ns);
         double mass[2] = {0.028, 0.028}; XLOPER12 m = add_range(4, mass, 1, ns);
         double zero[2] = {0, 0}; XLOPER12 ni = add_range(5, zero, 1, ns); XLOPER12 nc = add_range(6, zero, 1, ns); XLOPER12 ne = add_range(7, zero, 1, ns);
         size_t len = 0; check(rm_combustion_equilibrium_work_len(1, (size_t)ns, &len, NULL) == 0); double wz[64] = {0}; XLOPER12 w = add_range(3, wz, 1, (int)len);
         double opt[2] = {1e-12, 200}; (void)opt;
         const XLOPER12 *r = fn(&sys, &m, strtod(f[3], NULL), strtod(f[4], NULL), strtod(f[5], NULL), strtod(f[2], NULL), &ni, &nc, &ne, &w); ++rows;
         check(r->xltype == xltypeMulti); if (r->xltype != xltypeMulti) { continue; }
-        double rtol = strtod(f[8], NULL); char *oc = NULL; int i = 0;
-        for (char *t = strtok_s(f[6], ",", &oc); t != NULL; t = strtok_s(NULL, ",", &oc), ++i) {
-            double want = strtod(t, NULL); check(i < r->val.array.columns && within(r->val.array.lparray[i].val.num, want, rtol * fmax(1.0, fabs(want))));
-        }
+        fa_compare(r, f[6], strtod(f[8], NULL));
     }
     (void)fclose(file); check(rows == 20);
     double x[ADD_CAP] = {0}; x[0] = 1; x[19] = 100; x[20] = 1000; x[21] = 6000; x[22] = 3.5; x[29] = 3.5; x[35] = 1;
