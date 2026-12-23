@@ -4,3 +4,4 @@
 python/pyo3/src/falloff.rs 4
 src/simd/aarch64.rs 1
 src/simd/x86_64.rs 1
+capi/tests/uncertain.rs 5
