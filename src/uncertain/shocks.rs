@@ -28,8 +28,14 @@ fn cj_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// with a standard deviation above 0 is unavailable; `q_rt` within 2 standard deviations of 0
 /// gives a `near_limit` warning.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`cj_detonation`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::flame::cj_detonation_u;
@@ -38,6 +44,10 @@ fn cj_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// assert!(r.mach.is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`cj_detonation`].
 pub fn cj_detonation_u<T: Float>(
     gamma: Measured<T>,
     q_rt: Measured<T>,
@@ -57,8 +67,14 @@ pub fn cj_detonation_u<T: Float>(
 /// output (order `gamma`, `q_rt`). The outputs are `[mach, p2/p1, rho2/rho1, T2/T1]`; an output
 /// with a gradient that is not finite is unavailable, also when the inputs are exact.
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`cj_detonation_u`] for one result.
+///
 /// # Errors
 /// As `cj_detonation_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::flame::cj_detonation_propagate;
@@ -66,6 +82,10 @@ pub fn cj_detonation_u<T: Float>(
 /// assert!(r[0].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`cj_detonation_u`].
 pub fn cj_detonation_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -99,8 +119,14 @@ fn reflected_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// `reflected_shock` with numbers that have an uncertainty. At `mach = 1` the formula is smooth;
 /// `mach` within 2 standard deviations of 1 gives a `near_limit` warning.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`reflected_shock`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::reflected_shock::reflected_shock_u;
@@ -109,6 +135,10 @@ fn reflected_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// assert!(r.pressure_ratio.is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`reflected_shock`].
 pub fn reflected_shock_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -127,8 +157,14 @@ pub fn reflected_shock_u<T: Float>(
 /// `reflected_shock` with arrays, an optional correlation matrix and the full gradient of each
 /// output (order `gamma`, `mach`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`reflected_shock_u`] for one result.
+///
 /// # Errors
 /// As `reflected_shock_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::reflected_shock::reflected_shock_propagate;
@@ -136,6 +172,10 @@ pub fn reflected_shock_u<T: Float>(
 /// assert!(r[1].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`reflected_shock_u`].
 pub fn reflected_shock_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

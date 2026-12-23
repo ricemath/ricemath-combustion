@@ -32,8 +32,14 @@ fn cstar_d(x: &[Dual<3>; 3]) -> Dual<3> {
 
 /// `characteristic_velocity` with numbers that have an uncertainty.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`characteristic_velocity`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::characteristic_velocity_u;
@@ -43,6 +49,10 @@ fn cstar_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// assert!(c.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`characteristic_velocity`].
 pub fn characteristic_velocity_u<T: Float>(
     gamma: Measured<T>,
     r_specific: Measured<T>,
@@ -55,8 +65,14 @@ pub fn characteristic_velocity_u<T: Float>(
 /// `characteristic_velocity` with arrays, an optional correlation matrix and the full gradient
 /// (order `gamma`, `r_specific`, `t_c`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`characteristic_velocity_u`] for one result.
+///
 /// # Errors
 /// As `characteristic_velocity_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::characteristic_velocity_propagate;
@@ -64,6 +80,10 @@ pub fn characteristic_velocity_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`characteristic_velocity_u`].
 pub fn characteristic_velocity_propagate<T: Float>(
     x: [T; 3],
     std_dev: [T; 3],
@@ -87,9 +107,15 @@ fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// has an infinite slope: the result is an `Unavailable` error when `gamma` or `pe_pc` has a
 /// standard deviation above 0; `pe_pc` within 2 standard deviations of 1 gives `near_limit`.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`thrust_coefficient`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation, `Unavailable`
 /// for no slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::thrust_coefficient_u;
@@ -99,6 +125,10 @@ fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// assert!(c.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`thrust_coefficient`].
 pub fn thrust_coefficient_u<T: Float>(
     gamma: Measured<T>,
     pe_pc: Measured<T>,
@@ -117,8 +147,14 @@ pub fn thrust_coefficient_u<T: Float>(
 /// `thrust_coefficient` with arrays, an optional correlation matrix and the full gradient
 /// (order `gamma`, `pe_pc`, `pa_pc`, `area_ratio`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`thrust_coefficient_u`] for one result.
+///
 /// # Errors
 /// As `thrust_coefficient_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::thrust_coefficient_propagate;
@@ -126,6 +162,10 @@ pub fn thrust_coefficient_u<T: Float>(
 /// assert!(r.gradient[2] < 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`thrust_coefficient_u`].
 pub fn thrust_coefficient_propagate<T: Float>(
     x: [T; 4],
     std_dev: [T; 4],
@@ -146,9 +186,15 @@ fn exhaust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// and has no finite slope (an `Unavailable` error for an input with a standard deviation
 /// above 0).
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`exhaust_velocity`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation, `Unavailable`
 /// for no slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::exhaust_velocity_u;
@@ -158,6 +204,10 @@ fn exhaust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// assert!(c.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`exhaust_velocity`].
 pub fn exhaust_velocity_u<T: Float>(
     gamma: Measured<T>,
     r_specific: Measured<T>,
@@ -176,8 +226,14 @@ pub fn exhaust_velocity_u<T: Float>(
 /// `exhaust_velocity` with arrays, an optional correlation matrix and the full gradient (order
 /// `gamma`, `r_specific`, `t_c`, `pe_pc`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`exhaust_velocity_u`] for one result.
+///
 /// # Errors
 /// As `exhaust_velocity_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::exhaust_velocity_propagate;
@@ -185,6 +241,10 @@ pub fn exhaust_velocity_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`exhaust_velocity_u`].
 pub fn exhaust_velocity_propagate<T: Float>(
     x: [T; 4],
     std_dev: [T; 4],
@@ -209,8 +269,14 @@ fn area_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 
 /// `area_ratio_from_mach` with numbers that have an uncertainty.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`area_ratio_from_mach`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::area_ratio_from_mach_u;
@@ -219,6 +285,10 @@ fn area_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// assert!(a.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`area_ratio_from_mach`].
 pub fn area_ratio_from_mach_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -230,8 +300,14 @@ pub fn area_ratio_from_mach_u<T: Float>(
 /// `area_ratio_from_mach` with arrays, an optional correlation matrix and the full gradient
 /// (order `gamma`, `mach`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`area_ratio_from_mach_u`] for one result.
+///
 /// # Errors
 /// As `area_ratio_from_mach_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::area_ratio_from_mach_propagate;
@@ -239,6 +315,10 @@ pub fn area_ratio_from_mach_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`area_ratio_from_mach_u`].
 pub fn area_ratio_from_mach_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -257,8 +337,14 @@ fn pressure_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 
 /// `pressure_ratio_from_mach` with numbers that have an uncertainty.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`pressure_ratio_from_mach`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::pressure_ratio_from_mach_u;
@@ -267,6 +353,10 @@ fn pressure_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// assert!(p.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`pressure_ratio_from_mach`].
 pub fn pressure_ratio_from_mach_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -278,8 +368,14 @@ pub fn pressure_ratio_from_mach_u<T: Float>(
 /// `pressure_ratio_from_mach` with arrays, an optional correlation matrix and the full
 /// gradient (order `gamma`, `mach`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`pressure_ratio_from_mach_u`] for one result.
+///
 /// # Errors
 /// As `pressure_ratio_from_mach_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::pressure_ratio_from_mach_propagate;
@@ -287,6 +383,10 @@ pub fn pressure_ratio_from_mach_u<T: Float>(
 /// assert!(r.gradient[1] < 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`pressure_ratio_from_mach_u`].
 pub fn pressure_ratio_from_mach_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -326,9 +426,15 @@ fn mach_root_d(mach: f64) -> impl Fn(&[Dual<2>; 2]) -> Dual<2> {
 /// has a standard deviation above 0, and the plain value with standard deviation 0 when the
 /// inputs are exact. A nominal `area_ratio` within 2 standard deviations of 1 gives `near_limit`.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`mach_from_area_ratio`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation, `Unavailable`
 /// for no slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::mach_from_area_ratio_u;
@@ -337,6 +443,10 @@ fn mach_root_d(mach: f64) -> impl Fn(&[Dual<2>; 2]) -> Dual<2> {
 /// assert!(m.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`mach_from_area_ratio`].
 pub fn mach_from_area_ratio_u<T: Float>(
     gamma: Measured<T>,
     area_ratio: Measured<T>,
@@ -350,8 +460,14 @@ pub fn mach_from_area_ratio_u<T: Float>(
 /// `mach_from_area_ratio` with arrays, an optional correlation matrix and the full gradient
 /// (order `gamma`, `area_ratio`). At `area_ratio = 1` the output is unavailable.
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`mach_from_area_ratio_u`] for one result.
+///
 /// # Errors
 /// As `mach_from_area_ratio_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::mach_from_area_ratio_propagate;
@@ -359,6 +475,10 @@ pub fn mach_from_area_ratio_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`mach_from_area_ratio_u`].
 pub fn mach_from_area_ratio_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -388,8 +508,14 @@ fn normal_shock_d(x: &[Dual<2>; 2]) -> [Dual<2>; 5] {
 /// `normal_shock` with numbers that have an uncertainty. `mach` within 2 standard deviations of
 /// 1 gives a `near_limit` warning.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`normal_shock`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::normal_shock_u;
@@ -398,6 +524,10 @@ fn normal_shock_d(x: &[Dual<2>; 2]) -> [Dual<2>; 5] {
 /// assert!(s.pressure_ratio.is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`normal_shock`].
 pub fn normal_shock_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -416,8 +546,14 @@ pub fn normal_shock_u<T: Float>(
 /// `normal_shock` with arrays, an optional correlation matrix and the full gradient of each
 /// output (order `gamma`, `mach`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`normal_shock_u`] for one result.
+///
 /// # Errors
 /// As `normal_shock_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::normal_shock_propagate;
@@ -425,6 +561,10 @@ pub fn normal_shock_u<T: Float>(
 /// assert!(r[1].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`normal_shock_u`].
 pub fn normal_shock_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -443,8 +583,14 @@ fn shock_ratio_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// `mach_from_shock_pressure_ratio` with numbers that have an uncertainty. `p2_p1` within 2
 /// standard deviations of 1 gives a `near_limit` warning.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`mach_from_shock_pressure_ratio`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio_u;
@@ -453,6 +599,10 @@ fn shock_ratio_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// assert!(m.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`mach_from_shock_pressure_ratio`].
 pub fn mach_from_shock_pressure_ratio_u<T: Float>(
     gamma: Measured<T>,
     p2_p1: Measured<T>,
@@ -464,8 +614,14 @@ pub fn mach_from_shock_pressure_ratio_u<T: Float>(
 /// `mach_from_shock_pressure_ratio` with arrays, an optional correlation matrix and the full
 /// gradient (order `gamma`, `p2_p1`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`mach_from_shock_pressure_ratio_u`] for one result.
+///
 /// # Errors
 /// As `mach_from_shock_pressure_ratio_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio_propagate;
@@ -473,6 +629,10 @@ pub fn mach_from_shock_pressure_ratio_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`mach_from_shock_pressure_ratio_u`].
 pub fn mach_from_shock_pressure_ratio_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

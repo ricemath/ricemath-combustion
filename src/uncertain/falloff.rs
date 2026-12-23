@@ -28,8 +28,14 @@ fn lindemann_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// `falloff_rate_lindemann` with numbers that have an uncertainty. At `m = 0` the value is 0 and
 /// only `m` has a slope; `m` within 2 standard deviations of 0 gives a `near_limit` warning.
 ///
+/// # Usage
+///
+/// Use this when inputs have a standard deviation; the plain call [`falloff_rate_lindemann`] has no uncertainty.
+///
 /// # Errors
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::falloff::falloff_rate_lindemann_u;
@@ -39,6 +45,10 @@ fn lindemann_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// assert!(k.std_dev > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`falloff_rate_lindemann`].
 pub fn falloff_rate_lindemann_u<T: Float>(
     k0: Measured<T>,
     kinf: Measured<T>,
@@ -51,8 +61,14 @@ pub fn falloff_rate_lindemann_u<T: Float>(
 /// `falloff_rate_lindemann` with arrays, an optional correlation matrix and the full gradient
 /// (order `k0`, `kinf`, `m`).
 ///
+/// # Usage
+///
+/// Use this when you need the gradient or correlated inputs; use [`falloff_rate_lindemann_u`] for one result.
+///
 /// # Errors
 /// As `falloff_rate_lindemann_u`, and `BadCorrelation`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_combustion::falloff::falloff_rate_lindemann_propagate;
@@ -60,6 +76,10 @@ pub fn falloff_rate_lindemann_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`falloff_rate_lindemann_u`].
 pub fn falloff_rate_lindemann_propagate<T: Float>(
     x: [T; 3],
     std_dev: [T; 3],

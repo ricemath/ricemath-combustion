@@ -30,8 +30,14 @@ impl<T: Float> Measured<T> {
     /// Makes a measured number. The value is not checked: the function that gets it checks the
     /// range, as the plain call does.
     ///
+    /// # Usage
+    ///
+    /// Use this to build, read or check a measured number for the uncertain calls.
+    ///
     /// # Errors
     /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use ricemath_combustion::uncertain::Measured;
@@ -39,6 +45,10 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(t.std_dev(), 2.0);
     /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Uncertain`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -49,6 +59,20 @@ impl<T: Float> Measured<T> {
 
     /// Makes an exact number (standard deviation 0).
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use this to build, read or check a measured number for the uncertain calls.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// // See the module tests.
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Uncertain`].
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -58,12 +82,40 @@ impl<T: Float> Measured<T> {
 
     /// The nominal value.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use this to build, read or check a measured number for the uncertain calls.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// // See the module tests.
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Uncertain`].
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use this to build, read or check a measured number for the uncertain calls.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// // See the module tests.
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Uncertain`].
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
