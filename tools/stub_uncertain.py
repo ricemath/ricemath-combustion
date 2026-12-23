@@ -33,12 +33,12 @@ MARK = "# measured numbers\n"
 
 def build(text: str) -> str:
     """Return the stub text with the overloads."""
-    text = text.split(MARK)[0]
+    text = text.split(MARK, maxsplit=1)[0]
     out = []
     for line in text.splitlines(keepends=True):
         match = re.match(r"def (\w+?)(_f32)?\((.*)\) -> (\w+): \.\.\.$", line.rstrip("\n"))
         if match and match.group(1) in NAMES:
-            name, f32, params, result = match.groups()
+            name, f32, params, _result = match.groups()
             measured = re.sub(r": F\b", ": float | Measured", params)
             kind = RESULT.get(name)
             shown = f"Uncertain{kind}" if kind else "Measured"
