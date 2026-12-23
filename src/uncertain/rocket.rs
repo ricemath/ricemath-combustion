@@ -36,12 +36,12 @@ fn cstar_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::rocket_gamma::characteristic_velocity_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::characteristic_velocity_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let c = characteristic_velocity_u(
 ///     Measured::new(1.2, 0.01)?, Measured::exact(300.0), Measured::new(3500.0, 20.0)?)?;
 /// assert!(c.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn characteristic_velocity_u<T: Float>(
     gamma: Measured<T>,
@@ -59,10 +59,10 @@ pub fn characteristic_velocity_u<T: Float>(
 /// As `characteristic_velocity_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::characteristic_velocity_propagate;
+/// use ricemath_combustion::rocket_gamma::characteristic_velocity_propagate;
 /// let r = characteristic_velocity_propagate([1.2, 300.0, 3500.0], [0.01, 0.0, 20.0], None)?;
 /// assert!(r.gradient[2] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn characteristic_velocity_propagate<T: Float>(
     x: [T; 3],
@@ -92,12 +92,12 @@ fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// for no slope.
 ///
 /// ```
-/// use combustion::rocket_gamma::thrust_coefficient_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::thrust_coefficient_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let c = thrust_coefficient_u(Measured::exact(1.2), Measured::new(0.02, 0.001)?,
 ///     Measured::exact(0.01), Measured::exact(10.0))?;
 /// assert!(c.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn thrust_coefficient_u<T: Float>(
     gamma: Measured<T>,
@@ -121,10 +121,10 @@ pub fn thrust_coefficient_u<T: Float>(
 /// As `thrust_coefficient_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::thrust_coefficient_propagate;
+/// use ricemath_combustion::rocket_gamma::thrust_coefficient_propagate;
 /// let r = thrust_coefficient_propagate([1.2, 0.02, 0.01, 10.0], [0.0, 0.001, 0.0, 0.0], None)?;
 /// assert!(r.gradient[2] < 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn thrust_coefficient_propagate<T: Float>(
     x: [T; 4],
@@ -151,12 +151,12 @@ fn exhaust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// for no slope.
 ///
 /// ```
-/// use combustion::rocket_gamma::exhaust_velocity_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::exhaust_velocity_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let c = exhaust_velocity_u(Measured::exact(1.2), Measured::exact(300.0),
 ///     Measured::new(3500.0, 20.0)?, Measured::exact(0.02))?;
 /// assert!(c.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn exhaust_velocity_u<T: Float>(
     gamma: Measured<T>,
@@ -180,10 +180,10 @@ pub fn exhaust_velocity_u<T: Float>(
 /// As `exhaust_velocity_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::exhaust_velocity_propagate;
+/// use ricemath_combustion::rocket_gamma::exhaust_velocity_propagate;
 /// let r = exhaust_velocity_propagate([1.2, 300.0, 3500.0, 0.02], [0.0, 0.0, 20.0, 0.0], None)?;
 /// assert!(r.gradient[2] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn exhaust_velocity_propagate<T: Float>(
     x: [T; 4],
@@ -213,11 +213,11 @@ fn area_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::rocket_gamma::area_ratio_from_mach_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::area_ratio_from_mach_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let a = area_ratio_from_mach_u(Measured::exact(1.2), Measured::new(3.0, 0.1)?)?;
 /// assert!(a.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn area_ratio_from_mach_u<T: Float>(
     gamma: Measured<T>,
@@ -234,10 +234,10 @@ pub fn area_ratio_from_mach_u<T: Float>(
 /// As `area_ratio_from_mach_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::area_ratio_from_mach_propagate;
+/// use ricemath_combustion::rocket_gamma::area_ratio_from_mach_propagate;
 /// let r = area_ratio_from_mach_propagate([1.2, 3.0], [0.0, 0.1], None)?;
 /// assert!(r.gradient[1] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn area_ratio_from_mach_propagate<T: Float>(
     x: [T; 2],
@@ -261,11 +261,11 @@ fn pressure_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::rocket_gamma::pressure_ratio_from_mach_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::pressure_ratio_from_mach_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let p = pressure_ratio_from_mach_u(Measured::exact(1.2), Measured::new(3.0, 0.1)?)?;
 /// assert!(p.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn pressure_ratio_from_mach_u<T: Float>(
     gamma: Measured<T>,
@@ -282,10 +282,10 @@ pub fn pressure_ratio_from_mach_u<T: Float>(
 /// As `pressure_ratio_from_mach_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::pressure_ratio_from_mach_propagate;
+/// use ricemath_combustion::rocket_gamma::pressure_ratio_from_mach_propagate;
 /// let r = pressure_ratio_from_mach_propagate([1.2, 3.0], [0.0, 0.1], None)?;
 /// assert!(r.gradient[1] < 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn pressure_ratio_from_mach_propagate<T: Float>(
     x: [T; 2],
@@ -331,11 +331,11 @@ fn mach_root_d(mach: f64) -> impl Fn(&[Dual<2>; 2]) -> Dual<2> {
 /// for no slope.
 ///
 /// ```
-/// use combustion::rocket_gamma::mach_from_area_ratio_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::mach_from_area_ratio_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let m = mach_from_area_ratio_u(Measured::exact(1.2), Measured::new(5.0, 0.1)?, true)?;
 /// assert!(m.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn mach_from_area_ratio_u<T: Float>(
     gamma: Measured<T>,
@@ -354,10 +354,10 @@ pub fn mach_from_area_ratio_u<T: Float>(
 /// As `mach_from_area_ratio_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::mach_from_area_ratio_propagate;
+/// use ricemath_combustion::rocket_gamma::mach_from_area_ratio_propagate;
 /// let r = mach_from_area_ratio_propagate([1.2, 5.0], [0.0, 0.1], true, None)?;
 /// assert!(r.gradient[1] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn mach_from_area_ratio_propagate<T: Float>(
     x: [T; 2],
@@ -392,11 +392,11 @@ fn normal_shock_d(x: &[Dual<2>; 2]) -> [Dual<2>; 5] {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::rocket_gamma::normal_shock_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::normal_shock_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let s = normal_shock_u(Measured::exact(1.4), Measured::new(2.0, 0.05)?)?;
 /// assert!(s.pressure_ratio.is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn normal_shock_u<T: Float>(
     gamma: Measured<T>,
@@ -420,10 +420,10 @@ pub fn normal_shock_u<T: Float>(
 /// As `normal_shock_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::normal_shock_propagate;
+/// use ricemath_combustion::rocket_gamma::normal_shock_propagate;
 /// let r = normal_shock_propagate([1.4, 2.0], [0.0, 0.05], None)?;
 /// assert!(r[1].is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn normal_shock_propagate<T: Float>(
     x: [T; 2],
@@ -447,11 +447,11 @@ fn shock_ratio_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::rocket_gamma::mach_from_shock_pressure_ratio_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let m = mach_from_shock_pressure_ratio_u(Measured::exact(1.4), Measured::new(4.0, 0.1)?)?;
 /// assert!(m.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn mach_from_shock_pressure_ratio_u<T: Float>(
     gamma: Measured<T>,
@@ -468,10 +468,10 @@ pub fn mach_from_shock_pressure_ratio_u<T: Float>(
 /// As `mach_from_shock_pressure_ratio_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::rocket_gamma::mach_from_shock_pressure_ratio_propagate;
+/// use ricemath_combustion::rocket_gamma::mach_from_shock_pressure_ratio_propagate;
 /// let r = mach_from_shock_pressure_ratio_propagate([1.4, 4.0], [0.0, 0.1], None)?;
 /// assert!(r.gradient[1] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn mach_from_shock_pressure_ratio_propagate<T: Float>(
     x: [T; 2],

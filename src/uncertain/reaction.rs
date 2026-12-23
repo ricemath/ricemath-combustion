@@ -25,12 +25,12 @@ fn arrhenius_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::reaction::arrhenius_rate_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::reaction::arrhenius_rate_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let m = |v| Measured::exact(v);
 /// let k = arrhenius_rate_u(m(1.0e10), m(0.5), m(8000.0), Measured::new(1000.0, 10.0)?)?;
 /// assert!(k.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn arrhenius_rate_u<T: Float>(
     a: Measured<T>,
@@ -50,10 +50,10 @@ pub fn arrhenius_rate_u<T: Float>(
 /// diagonal other than 1 or is not positive semidefinite.
 ///
 /// ```
-/// use combustion::reaction::arrhenius_rate_propagate;
+/// use ricemath_combustion::reaction::arrhenius_rate_propagate;
 /// let r = arrhenius_rate_propagate([1.0e10, 0.5, 8000.0, 1000.0], [0.0, 0.0, 0.0, 10.0], None)?;
 /// assert!(r.gradient[3] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn arrhenius_rate_propagate<T: Float>(
     x: [T; 4],
@@ -81,11 +81,11 @@ fn reverse_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::reaction::reverse_rate_constant_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::reaction::reverse_rate_constant_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let r = reverse_rate_constant_u(Measured::new(2.0, 0.1)?, Measured::exact(1.0))?;
 /// assert!(r.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn reverse_rate_constant_u<T: Float>(
     kf: Measured<T>,
@@ -102,10 +102,10 @@ pub fn reverse_rate_constant_u<T: Float>(
 /// As `reverse_rate_constant_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::reaction::reverse_rate_constant_propagate;
+/// use ricemath_combustion::reaction::reverse_rate_constant_propagate;
 /// let r = reverse_rate_constant_propagate([2.0, 1.0], [0.1, 0.0], None)?;
 /// assert!(r.gradient[0] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn reverse_rate_constant_propagate<T: Float>(
     x: [T; 2],

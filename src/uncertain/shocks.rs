@@ -32,11 +32,11 @@ fn cj_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::flame::cj_detonation_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::flame::cj_detonation_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let r = cj_detonation_u(Measured::exact(1.4), Measured::new(10.0, 0.5)?)?;
 /// assert!(r.mach.is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn cj_detonation_u<T: Float>(
     gamma: Measured<T>,
@@ -61,10 +61,10 @@ pub fn cj_detonation_u<T: Float>(
 /// As `cj_detonation_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::flame::cj_detonation_propagate;
+/// use ricemath_combustion::flame::cj_detonation_propagate;
 /// let r = cj_detonation_propagate([1.4, 10.0], [0.0, 0.5], None)?;
 /// assert!(r[0].is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn cj_detonation_propagate<T: Float>(
     x: [T; 2],
@@ -103,11 +103,11 @@ fn reflected_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::reflected_shock::reflected_shock_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::reflected_shock::reflected_shock_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let r = reflected_shock_u(Measured::exact(1.4), Measured::new(2.0, 0.05)?)?;
 /// assert!(r.pressure_ratio.is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn reflected_shock_u<T: Float>(
     gamma: Measured<T>,
@@ -131,10 +131,10 @@ pub fn reflected_shock_u<T: Float>(
 /// As `reflected_shock_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::reflected_shock::reflected_shock_propagate;
+/// use ricemath_combustion::reflected_shock::reflected_shock_propagate;
 /// let r = reflected_shock_propagate([1.4, 2.0], [0.0, 0.05], None)?;
 /// assert!(r[1].is_ok());
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn reflected_shock_propagate<T: Float>(
     x: [T; 2],

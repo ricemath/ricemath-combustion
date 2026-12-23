@@ -32,12 +32,12 @@ fn lindemann_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// `Plain` for an invalid nominal input, `BadStdDev` for a bad standard deviation.
 ///
 /// ```
-/// use combustion::falloff::falloff_rate_lindemann_u;
-/// use combustion::uncertain::Measured;
+/// use ricemath_combustion::falloff::falloff_rate_lindemann_u;
+/// use ricemath_combustion::uncertain::Measured;
 /// let k = falloff_rate_lindemann_u(
 ///     Measured::exact(1.0e3), Measured::exact(1.0e9), Measured::new(40.0, 2.0)?)?;
 /// assert!(k.std_dev > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn falloff_rate_lindemann_u<T: Float>(
     k0: Measured<T>,
@@ -55,10 +55,10 @@ pub fn falloff_rate_lindemann_u<T: Float>(
 /// As `falloff_rate_lindemann_u`, and `BadCorrelation`.
 ///
 /// ```
-/// use combustion::falloff::falloff_rate_lindemann_propagate;
+/// use ricemath_combustion::falloff::falloff_rate_lindemann_propagate;
 /// let r = falloff_rate_lindemann_propagate([1.0e3, 1.0e9, 40.0], [0.0, 0.0, 2.0], None)?;
 /// assert!(r.gradient[2] > 0.0);
-/// # Ok::<(), combustion::uncertain::UncertainError>(())
+/// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 pub fn falloff_rate_lindemann_propagate<T: Float>(
     x: [T; 3],

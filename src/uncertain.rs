@@ -34,10 +34,10 @@ impl<T: Float> Measured<T> {
     /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
     ///
     /// ```
-    /// use combustion::uncertain::Measured;
+    /// use ricemath_combustion::uncertain::Measured;
     /// let t = Measured::new(300.0_f64, 2.0)?;
     /// assert_eq!(t.std_dev(), 2.0);
-    /// # Ok::<(), combustion::uncertain::UncertainError>(())
+    /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
     /// ```
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
