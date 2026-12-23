@@ -44,7 +44,7 @@ sub measured {
     my ( $key, $arg ) = @_;
     return ( $arg, 0 ) if !ref $arg;
     croak "$key: an Uncertain object would lose its correlations; pass { value => ..., std_dev => ... } and use the gradient"
-        if blessed($arg) && $arg->isa('Math::RiceMath::Uncertain');
+        if blessed($arg) && ref($arg) =~ /Uncertain/xms;
     croak "invalid argument: $key" if ref $arg ne 'HASH' || !defined $arg->{value};
     croak "std_dev is missing: $key" if !defined $arg->{std_dev};
     return ( $arg->{value}, $arg->{std_dev} );
