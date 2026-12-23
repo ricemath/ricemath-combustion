@@ -3176,4 +3176,465 @@ public final class Combustion {
             return new FiniteAreaRocketF32(readStationF32(out, 0), readStationF32(out, 16), out.get(ValueLayout.JAVA_FLOAT, 32), readRocketF32(out.asSlice(36)));
         }
     }
+
+    private static final String[] UNCERTAIN_ARRHENIUS_RATE_IN = new String[] {"a", "b", "ea_r", "t"};
+    private static final String[] UNCERTAIN_ARRHENIUS_RATE_OUT = new String[] {"result"};
+
+    /**
+     * arrheniusRate with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] arrheniusRatePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_arrhenius_rate", UNCERTAIN_ARRHENIUS_RATE_IN, UNCERTAIN_ARRHENIUS_RATE_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * arrheniusRate with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param a the measured a
+     * @param b the measured b
+     * @param eaR the measured ea_r
+     * @param t the measured t
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain arrheniusRate(Measured a, Measured b, Measured eaR, Measured t) {
+        return arrheniusRatePropagate(UncertainCalls.values(a, b, eaR, t), UncertainCalls.devs(a, b, eaR, t), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_REVERSE_RATE_CONSTANT_IN = new String[] {"kf", "ln_kc"};
+    private static final String[] UNCERTAIN_REVERSE_RATE_CONSTANT_OUT = new String[] {"result"};
+
+    /**
+     * reverseRateConstant with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] reverseRateConstantPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_reverse_rate_constant", UNCERTAIN_REVERSE_RATE_CONSTANT_IN, UNCERTAIN_REVERSE_RATE_CONSTANT_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * reverseRateConstant with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param kf the measured kf
+     * @param lnKc the measured ln_kc
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain reverseRateConstant(Measured kf, Measured lnKc) {
+        return reverseRateConstantPropagate(UncertainCalls.values(kf, lnKc), UncertainCalls.devs(kf, lnKc), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_FALLOFF_RATE_LINDEMANN_IN = new String[] {"k0", "kinf", "m"};
+    private static final String[] UNCERTAIN_FALLOFF_RATE_LINDEMANN_OUT = new String[] {"result"};
+
+    /**
+     * falloffRateLindemann with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] falloffRateLindemannPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_falloff_rate_lindemann", UNCERTAIN_FALLOFF_RATE_LINDEMANN_IN, UNCERTAIN_FALLOFF_RATE_LINDEMANN_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * falloffRateLindemann with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param k0 the measured k0
+     * @param kinf the measured kinf
+     * @param m the measured m
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain falloffRateLindemann(Measured k0, Measured kinf, Measured m) {
+        return falloffRateLindemannPropagate(UncertainCalls.values(k0, kinf, m), UncertainCalls.devs(k0, kinf, m), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_CHARACTERISTIC_VELOCITY_IN = new String[] {"gamma", "r_specific", "t_c"};
+    private static final String[] UNCERTAIN_CHARACTERISTIC_VELOCITY_OUT = new String[] {"result"};
+
+    /**
+     * characteristicVelocity with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] characteristicVelocityPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_characteristic_velocity", UNCERTAIN_CHARACTERISTIC_VELOCITY_IN, UNCERTAIN_CHARACTERISTIC_VELOCITY_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * characteristicVelocity with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param rSpecific the measured r_specific
+     * @param tC the measured t_c
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain characteristicVelocity(Measured gamma, Measured rSpecific, Measured tC) {
+        return characteristicVelocityPropagate(UncertainCalls.values(gamma, rSpecific, tC), UncertainCalls.devs(gamma, rSpecific, tC), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_THRUST_COEFFICIENT_IN = new String[] {"gamma", "pe_pc", "pa_pc", "area_ratio"};
+    private static final String[] UNCERTAIN_THRUST_COEFFICIENT_OUT = new String[] {"result"};
+
+    /**
+     * thrustCoefficient with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] thrustCoefficientPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_thrust_coefficient", UNCERTAIN_THRUST_COEFFICIENT_IN, UNCERTAIN_THRUST_COEFFICIENT_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * thrustCoefficient with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param pePc the measured pe_pc
+     * @param paPc the measured pa_pc
+     * @param areaRatio the measured area_ratio
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain thrustCoefficient(Measured gamma, Measured pePc, Measured paPc, Measured areaRatio) {
+        return thrustCoefficientPropagate(UncertainCalls.values(gamma, pePc, paPc, areaRatio), UncertainCalls.devs(gamma, pePc, paPc, areaRatio), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_EXHAUST_VELOCITY_IN = new String[] {"gamma", "r_specific", "t_c", "pe_pc"};
+    private static final String[] UNCERTAIN_EXHAUST_VELOCITY_OUT = new String[] {"result"};
+
+    /**
+     * exhaustVelocity with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] exhaustVelocityPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_exhaust_velocity", UNCERTAIN_EXHAUST_VELOCITY_IN, UNCERTAIN_EXHAUST_VELOCITY_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * exhaustVelocity with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param rSpecific the measured r_specific
+     * @param tC the measured t_c
+     * @param pePc the measured pe_pc
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain exhaustVelocity(Measured gamma, Measured rSpecific, Measured tC, Measured pePc) {
+        return exhaustVelocityPropagate(UncertainCalls.values(gamma, rSpecific, tC, pePc), UncertainCalls.devs(gamma, rSpecific, tC, pePc), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_AREA_RATIO_FROM_MACH_IN = new String[] {"gamma", "mach"};
+    private static final String[] UNCERTAIN_AREA_RATIO_FROM_MACH_OUT = new String[] {"result"};
+
+    /**
+     * areaRatioFromMach with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] areaRatioFromMachPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_area_ratio_from_mach", UNCERTAIN_AREA_RATIO_FROM_MACH_IN, UNCERTAIN_AREA_RATIO_FROM_MACH_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * areaRatioFromMach with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param mach the measured mach
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain areaRatioFromMach(Measured gamma, Measured mach) {
+        return areaRatioFromMachPropagate(UncertainCalls.values(gamma, mach), UncertainCalls.devs(gamma, mach), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_PRESSURE_RATIO_FROM_MACH_IN = new String[] {"gamma", "mach"};
+    private static final String[] UNCERTAIN_PRESSURE_RATIO_FROM_MACH_OUT = new String[] {"result"};
+
+    /**
+     * pressureRatioFromMach with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] pressureRatioFromMachPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_pressure_ratio_from_mach", UNCERTAIN_PRESSURE_RATIO_FROM_MACH_IN, UNCERTAIN_PRESSURE_RATIO_FROM_MACH_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * pressureRatioFromMach with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param mach the measured mach
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain pressureRatioFromMach(Measured gamma, Measured mach) {
+        return pressureRatioFromMachPropagate(UncertainCalls.values(gamma, mach), UncertainCalls.devs(gamma, mach), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_MACH_FROM_AREA_RATIO_IN = new String[] {"gamma", "area_ratio"};
+    private static final String[] UNCERTAIN_MACH_FROM_AREA_RATIO_OUT = new String[] {"result"};
+
+    /**
+     * machFromAreaRatio with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @param supersonic true for the supersonic branch
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] machFromAreaRatioPropagate(double[] value, double[] stdDev, double[][] corr, boolean supersonic) {
+        return UncertainCalls.propagate("rm_combustion_mach_from_area_ratio", UNCERTAIN_MACH_FROM_AREA_RATIO_IN, UNCERTAIN_MACH_FROM_AREA_RATIO_OUT, value, stdDev, corr, supersonic ? 1 : 0);
+    }
+
+    /**
+     * machFromAreaRatio with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param areaRatio the measured area_ratio
+     * @param supersonic true for the supersonic branch
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain machFromAreaRatio(Measured gamma, Measured areaRatio, boolean supersonic) {
+        return machFromAreaRatioPropagate(UncertainCalls.values(gamma, areaRatio), UncertainCalls.devs(gamma, areaRatio), null, supersonic)[0];
+    }
+
+    private static final String[] UNCERTAIN_MACH_FROM_SHOCK_PRESSURE_RATIO_IN = new String[] {"gamma", "p2_p1"};
+    private static final String[] UNCERTAIN_MACH_FROM_SHOCK_PRESSURE_RATIO_OUT = new String[] {"result"};
+
+    /**
+     * machFromShockPressureRatio with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] machFromShockPressureRatioPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_mach_from_shock_pressure_ratio", UNCERTAIN_MACH_FROM_SHOCK_PRESSURE_RATIO_IN, UNCERTAIN_MACH_FROM_SHOCK_PRESSURE_RATIO_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * machFromShockPressureRatio with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param p2P1 the measured p2_p1
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain machFromShockPressureRatio(Measured gamma, Measured p2P1) {
+        return machFromShockPressureRatioPropagate(UncertainCalls.values(gamma, p2P1), UncertainCalls.devs(gamma, p2P1), null)[0];
+    }
+
+    private static final String[] UNCERTAIN_CJ_DETONATION_IN = new String[] {"gamma", "q_rt"};
+    private static final String[] UNCERTAIN_CJ_DETONATION_OUT = new String[] {"mach", "p_ratio", "rho_ratio", "t_ratio"};
+
+    /**
+     * cjDetonation with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] cjDetonationPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_cj_detonation", UNCERTAIN_CJ_DETONATION_IN, UNCERTAIN_CJ_DETONATION_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * cjDetonation with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param qRt the measured q_rt
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static DetonationU cjDetonation(Measured gamma, Measured qRt) {
+        Uncertain[] r = cjDetonationPropagate(UncertainCalls.values(gamma, qRt), UncertainCalls.devs(gamma, qRt), null);
+        return new DetonationU(r[0], r[1], r[2], r[3]);
+    }
+
+    private static final String[] UNCERTAIN_REFLECTED_SHOCK_IN = new String[] {"gamma", "mach"};
+    private static final String[] UNCERTAIN_REFLECTED_SHOCK_OUT = new String[] {"mach", "p_ratio", "rho_ratio", "t_ratio"};
+
+    /**
+     * reflectedShock with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] reflectedShockPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_reflected_shock", UNCERTAIN_REFLECTED_SHOCK_IN, UNCERTAIN_REFLECTED_SHOCK_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * reflectedShock with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param mach the measured mach
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static ReflectedShockU reflectedShock(Measured gamma, Measured mach) {
+        Uncertain[] r = reflectedShockPropagate(UncertainCalls.values(gamma, mach), UncertainCalls.devs(gamma, mach), null);
+        return new ReflectedShockU(r[0], r[1], r[2], r[3]);
+    }
+
+    private static final String[] UNCERTAIN_NORMAL_SHOCK_IN = new String[] {"gamma", "mach"};
+    private static final String[] UNCERTAIN_NORMAL_SHOCK_OUT = new String[] {"mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"};
+
+    /**
+     * normalShock with arrays: the values and standard deviations in the order of the plain function, and an
+     * optional correlation matrix (null for the identity).
+     *
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param corr the correlation matrix, or null
+     * @return the outputs, each with its value, standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static Uncertain[] normalShockPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return UncertainCalls.propagate("rm_combustion_normal_shock", UNCERTAIN_NORMAL_SHOCK_IN, UNCERTAIN_NORMAL_SHOCK_OUT, value, stdDev, corr, -1);
+    }
+
+    /**
+     * normalShock with measured numbers (value and standard deviation of each input, in the order of the plain
+     * function). The value of the result has the bits of the plain result.
+     *
+     * @param gamma the measured gamma
+     * @param mach the measured mach
+     * @return the result with its standard deviation and gradient
+     * @throws CombustionException when the library rejects the input
+     */
+    public static ShockU normalShock(Measured gamma, Measured mach) {
+        Uncertain[] r = normalShockPropagate(UncertainCalls.values(gamma, mach), UncertainCalls.devs(gamma, mach), null);
+        return new ShockU(r[0], r[1], r[2], r[3], r[4]);
+    }
+
+    /**
+     * Uncertain result of DetonationU.
+     *
+     * @param mach the measured mach
+     * @param pRatio the measured pRatio
+     * @param rhoRatio the measured rhoRatio
+     * @param tRatio the measured tRatio
+     */
+    public record DetonationU(Uncertain mach, Uncertain pRatio, Uncertain rhoRatio, Uncertain tRatio) {
+        /**
+         * The near_limit warnings of the call.
+         *
+         * @return the warnings, each naming an input
+         */
+        public java.util.List<String> warnings() {
+            return mach.warnings();
+        }
+    }
+
+    /**
+     * Uncertain result of ReflectedShockU.
+     *
+     * @param mach the measured mach
+     * @param pRatio the measured pRatio
+     * @param rhoRatio the measured rhoRatio
+     * @param tRatio the measured tRatio
+     */
+    public record ReflectedShockU(Uncertain mach, Uncertain pRatio, Uncertain rhoRatio, Uncertain tRatio) {
+        /**
+         * The near_limit warnings of the call.
+         *
+         * @return the warnings, each naming an input
+         */
+        public java.util.List<String> warnings() {
+            return mach.warnings();
+        }
+    }
+
+    /**
+     * Uncertain result of ShockU.
+     *
+     * @param mach the measured mach
+     * @param pRatio the measured pRatio
+     * @param rhoRatio the measured rhoRatio
+     * @param tRatio the measured tRatio
+     * @param p0Ratio the measured p0Ratio
+     */
+    public record ShockU(Uncertain mach, Uncertain pRatio, Uncertain rhoRatio, Uncertain tRatio, Uncertain p0Ratio) {
+        /**
+         * The near_limit warnings of the call.
+         *
+         * @return the warnings, each naming an input
+         */
+        public java.util.List<String> warnings() {
+            return mach.warnings();
+        }
+    }
 }

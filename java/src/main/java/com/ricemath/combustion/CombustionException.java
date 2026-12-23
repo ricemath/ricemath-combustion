@@ -53,6 +53,10 @@ public final class CombustionException extends RuntimeException {
         this.reason = reason;
     }
 
+    static CombustionException named(ErrorKind kind, String field, String reason) {
+        return new CombustionException(kind, 0, 0, 0, 0, 0, 0, 0, field, reason);
+    }
+
     static CombustionException fromDetail(int status, MemorySegment d) {
         int code = d.get(ValueLayout.JAVA_INT, 0);
         if (code == 0) {

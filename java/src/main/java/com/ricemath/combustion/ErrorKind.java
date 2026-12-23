@@ -19,10 +19,19 @@ public enum ErrorKind {
     /** The kind is not known. */
     UNKNOWN_ERROR,
     /** The C library file could not be loaded. */
-    LIBRARY_NOT_FOUND;
+    LIBRARY_NOT_FOUND,
+    /** A standard deviation is negative, infinite or NaN. */
+    BAD_STD_DEV,
+    /** The correlation matrix is not valid. */
+    BAD_CORRELATION,
+    /** An output is unavailable (a jump), or no output is left. */
+    UNAVAILABLE;
 
     static ErrorKind of(int code) {
         int kind = code & 0xff;
+        if (kind >= 9 && kind <= 11) {
+            return values()[kind];
+        }
         return kind >= 1 && kind <= 8 ? values()[kind - 1] : UNKNOWN_ERROR;
     }
 }
