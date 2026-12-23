@@ -58,7 +58,6 @@ impl<T: Float> Measured<T> {
     }
 
     /// Makes an exact number (standard deviation 0).
-    #[must_use]
     ///
     /// # Usage
     ///
@@ -67,12 +66,16 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// // See the module tests.
+    /// use ricemath_combustion::uncertain::Measured;
+    /// let t = Measured::exact(300.0_f64);
+    /// assert_eq!(t.value(), 300.0);
+    /// assert_eq!(t.std_dev(), 0.0);
     /// ```
     ///
     /// # See also
     ///
     /// [`Uncertain`].
+    #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -81,7 +84,6 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
-    #[must_use]
     ///
     /// # Usage
     ///
@@ -90,18 +92,21 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// // See the module tests.
+    /// use ricemath_combustion::uncertain::Measured;
+    /// let t = Measured::exact(300.0_f64);
+    /// assert_eq!(t.value(), 300.0);
+    /// assert_eq!(t.std_dev(), 0.0);
     /// ```
     ///
     /// # See also
     ///
     /// [`Uncertain`].
+    #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
-    #[must_use]
     ///
     /// # Usage
     ///
@@ -110,12 +115,16 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// // See the module tests.
+    /// use ricemath_combustion::uncertain::Measured;
+    /// let t = Measured::exact(300.0_f64);
+    /// assert_eq!(t.value(), 300.0);
+    /// assert_eq!(t.std_dev(), 0.0);
     /// ```
     ///
     /// # See also
     ///
     /// [`Uncertain`].
+    #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

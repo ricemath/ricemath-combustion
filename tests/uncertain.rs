@@ -7,9 +7,10 @@ use ricemath_combustion::reaction::*;
 use ricemath_combustion::reflected_shock::*;
 use ricemath_combustion::rocket_gamma::*;
 use ricemath_combustion::uncertain::{Measured, UncertainError, WarningKind};
-use std::error::Error;
+use core::error::Error;
 
 type R = Result<(), Box<dyn Error>>;
+type Rows = Vec<(f64, Vec<f64>)>;
 
 fn ex(v: f64) -> Measured<f64> {
     Measured::exact(v)
@@ -24,16 +25,16 @@ fn arr<const N: usize>(x: &[f64]) -> Result<[f64; N], Box<dyn Error>> {
 }
 
 /// The value and the full gradient of each output, by function name.
-fn replay(name: &str, flag: &str, x: &[f64]) -> Result<Vec<(f64, Vec<f64>)>, Box<dyn Error>> {
+fn replay(name: &str, flag: &str, x: &[f64]) -> Result<Rows, Box<dyn Error>> {
     fn one<const N: usize>(
         p: Result<ricemath_combustion::uncertain::Propagated<f64, N>, UncertainError>,
-    ) -> Result<Vec<(f64, Vec<f64>)>, Box<dyn Error>> {
+    ) -> Result<Rows, Box<dyn Error>> {
         let p = p?;
         Ok(vec![(p.output.value, p.gradient.to_vec())])
     }
     fn many<const N: usize, const M: usize>(
         p: Result<[ricemath_combustion::uncertain::PropagatedField<f64, N>; M], UncertainError>,
-    ) -> Result<Vec<(f64, Vec<f64>)>, Box<dyn Error>> {
+    ) -> Result<Rows, Box<dyn Error>> {
         let mut out = Vec::new();
         for f in p? {
             let f = f?;
@@ -125,6 +126,7 @@ fn derivatives_agree_with_the_mpmath_reference() -> R {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one scenario checks every function in turn")]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() -> R {
     // Given a test point, when the _u function runs, then the value bits equal the plain result
     // and std_dev 0 for all inputs gives std_dev 0.
@@ -262,7 +264,7 @@ fn no_slope_points_are_unavailable_and_name_the_input() -> R {
 }
 
 #[test]
-fn bad_std_dev_and_bad_correlation_are_errors() -> R {
+fn bad_std_dev_and_bad_correlation_are_errors() {
     // Given a std_dev that is negative, infinite or NaN, or a bad matrix, then an error.
     for s in [-1.0, f64::INFINITY, f64::NAN] {
         assert_eq!(
@@ -309,7 +311,7 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from_bits(0x3FF0_0000_0000_0000 | (self.0 >> 12)) - 1.0 + 0.5 / 4_503_599_627_370_496.0)
     }
     fn next(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
@@ -321,6 +323,7 @@ fn mc_std(
     n: usize,
     mut f: impl FnMut(&mut Normal) -> Result<f64, Box<dyn Error>>,
 ) -> Result<f64, Box<dyn Error>> {
+    let count = f64::from(u32::try_from(n)?);
     let mut rng = Normal(0x9E37_79B9_7F4A_7C15);
     let mut sum = 0.0;
     let mut sq = 0.0;
@@ -329,8 +332,8 @@ fn mc_std(
         sum += v;
         sq += v * v;
     }
-    let mean = sum / n as f64;
-    Ok((sq / n as f64 - mean * mean).sqrt())
+    let mean = sum / count;
+    Ok((sq / count - mean * mean).sqrt())
 }
 
 #[test]
