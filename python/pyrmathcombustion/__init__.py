@@ -60,4 +60,7 @@ globals().update({cls.__name__: cls for cls in errors.ERRORS.values()})
 CombustionError = errors.CombustionError
 NearLimitWarning = _uncertain.NearLimitWarning
 globals().update({cls.__name__: cls for cls in errors.UNCERTAIN_ERRORS.values()})
-__all__ += ["NearLimitWarning", *(c.__name__ for c in errors.UNCERTAIN_ERRORS.values())]
+globals()["__all__"] += [
+    "NearLimitWarning",
+    *(c.__name__ for c in errors.UNCERTAIN_ERRORS.values()),
+]

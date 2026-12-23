@@ -162,7 +162,9 @@ def wrap(name: str, plain: object) -> object:
                 continue
             if kind == 1 and note not in warned:
                 warned.add(note)
-                message = f"near_limit: input {_input_name(names, note)} is within 2 std_dev of its limit"
+                message = (
+                    f"near_limit: input {_input_name(names, note)} is within 2 std_dev of its limit"
+                )
                 warnings.warn(NearLimitWarning(message), stacklevel=2)
             results.append(_combine(inputs, value, grad))
         if not key:

@@ -62,9 +62,7 @@ def rows() -> list[tuple]:
         name, _point, flag, inputs, k, value, grad = line.split("\t")
         if name == "reflected_shock":
             continue  # not a function of this package
-        out.append(
-            (name, flag, [float(v) for v in inputs.split(",")], int(k), float(value), grad)
-        )
+        out.append((name, flag, [float(v) for v in inputs.split(",")], int(k), float(value), grad))
     return out
 
 
@@ -89,7 +87,9 @@ def test_derivatives_match_reference(row: tuple) -> None:
     scale = max(abs(g) for g in grads)
     for source, g, v in zip(measured, grads, x, strict=True):
         want = g * 0.01 * abs(v)
-        assert abs(got.parts[id(source)] - want) <= 1e-9 * max(abs(want), 1e-3 * scale * 0.01 * abs(v))
+        assert abs(got.parts[id(source)] - want) <= 1e-9 * max(
+            abs(want), 1e-3 * scale * 0.01 * abs(v)
+        )
 
 
 def test_plain_calls_keep_type_and_do_not_import_uncertainty_package() -> None:
