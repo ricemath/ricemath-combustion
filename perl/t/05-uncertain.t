@@ -28,6 +28,7 @@ for my $line (@lines) {
     chomp $line;
     my ( $name, undef, $flag, $inputs, $k, $value, $grad ) = split /\t/xms, $line;
     my $f = Math::RiceMath::Combustion->can($name);
+
     # reflected_shock has no uncertain Perl call
     next if !$f || !Math::RiceMath::Combustion::Uncertain::is_uncertain_function($name);
     my @x    = split /,/xms, $inputs;
