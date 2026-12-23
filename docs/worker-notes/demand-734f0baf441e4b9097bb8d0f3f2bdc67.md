@@ -1,0 +1,3 @@
+Plan: port the engine of src/uncertain.rs and the derivatives of src/uncertain/{falloff,reaction,shocks,rocket}.rs to go/uncertain*.go.
+Measured, U functions, Propagate functions, errors that errors.As reads.
+Then replay tests/data/uncertain_reference.tsv from Go tests (copy in go/testdata with an equality test), then docs/go.md, CHANGELOG, gate.
