@@ -67,6 +67,25 @@ module ricemath_combustion
     real(c_double) :: mach = 0, p_ratio = 0, rho_ratio = 0, t_ratio = 0, p0_ratio = 0
   end type rm_shock
 
+  type, bind(c), public :: rm_equilibrium_derivatives
+    type(rm_equilibrium) :: equilibrium
+    real(c_double) :: cp_r = 0, cv_r = 0, dlnv_dlnt = 0, dlnv_dlnp = 0, gamma = 0, gamma_s = 0
+  end type rm_equilibrium_derivatives
+
+  type, bind(c), public :: rm_reflected_shock
+    real(c_double) :: mach = 0, p_ratio = 0, rho_ratio = 0, t_ratio = 0
+  end type rm_reflected_shock
+
+  type, bind(c), public :: rm_combustor_state
+    real(c_double) :: t = 0, p_ratio = 0, velocity = 0, n_total = 0
+  end type rm_combustor_state
+
+  type, bind(c), public :: rm_finite_area_rocket
+    type(rm_combustor_state) :: injector, combustor
+    real(c_double) :: p_inf_ratio = 0
+    type(rm_rocket) :: rocket
+  end type rm_finite_area_rocket
+
   interface
     function c_error_kind_name(code) bind(c, name="rm_combustion_error_kind_name") result(text)
       import :: c_int32_t, c_ptr
@@ -706,6 +725,183 @@ module ricemath_combustion
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_combustion_falloff_rate_sri
+    ! Equilibrium, derivative, shock and finite-area rocket calls.
+    function rm_combustion_equilibrium_condensed_tp(system, gas_species, t, p_ratio, options, n,  &
+        n_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_condensed_tp") result(status)
+      import
+      type(rm_system), value :: system
+      integer(c_size_t), value :: gas_species
+      real(c_double), value :: t
+      real(c_double), value :: p_ratio
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_condensed_tp
+    function rm_combustion_equilibrium_derivatives(system, t, p_ratio, options, n, n_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_derivatives") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), value :: t
+      real(c_double), value :: p_ratio
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium_derivatives), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_derivatives
+    function rm_combustion_equilibrium_ions_tp(system, charges, charges_len, electron, t, p_ratio,  &
+        options, n, n_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_ions_tp") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), intent(in) :: charges(*)
+      integer(c_size_t), value :: charges_len
+      integer(c_size_t), value :: electron
+      real(c_double), value :: t
+      real(c_double), value :: p_ratio
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_ions_tp
+    function rm_combustion_equilibrium_newton_hp(system, h_r, p_ratio, t_start, options, n, n_len,  &
+        work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_newton_hp") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), value :: h_r
+      real(c_double), value :: p_ratio
+      real(c_double), value :: t_start
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_newton_hp
+    function rm_combustion_equilibrium_newton_sp(system, s_r, p_ratio, t_start, options, n, n_len,  &
+        work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_newton_sp") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), value :: s_r
+      real(c_double), value :: p_ratio
+      real(c_double), value :: t_start
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_newton_sp
+    function rm_combustion_equilibrium_newton_tp(system, t, p_ratio, options, n, n_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_newton_tp") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), value :: t
+      real(c_double), value :: p_ratio
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_equilibrium), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_newton_tp
+    function rm_combustion_equilibrium_sound_speed(system, t, p_ratio, molar_mass, molar_mass_len,  &
+        options, n, n_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_sound_speed") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), value :: t
+      real(c_double), value :: p_ratio
+      real(c_double), intent(in) :: molar_mass(*)
+      integer(c_size_t), value :: molar_mass_len
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n(*)
+      integer(c_size_t), value :: n_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_sound_speed
+    function rm_combustion_reflected_shock(gamma, mach, out, detail) &
+        bind(c, name="rm_combustion_reflected_shock") result(status)
+      import
+      real(c_double), value :: gamma
+      real(c_double), value :: mach
+      type(rm_reflected_shock), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_reflected_shock
+    function rm_combustion_rocket_finite_area(system, molar_mass, molar_mass_len, h_r, pinj_ratio,  &
+        pinj_pe, ac_at, n_injector, n_injector_len, n_combustor, n_combustor_len, n_exit,  &
+        n_exit_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_rocket_finite_area") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), intent(in) :: molar_mass(*)
+      integer(c_size_t), value :: molar_mass_len
+      real(c_double), value :: h_r
+      real(c_double), value :: pinj_ratio
+      real(c_double), value :: pinj_pe
+      real(c_double), value :: ac_at
+      real(c_double), intent(inout) :: n_injector(*)
+      integer(c_size_t), value :: n_injector_len
+      real(c_double), intent(inout) :: n_combustor(*)
+      integer(c_size_t), value :: n_combustor_len
+      real(c_double), intent(inout) :: n_exit(*)
+      integer(c_size_t), value :: n_exit_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_finite_area_rocket), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_rocket_finite_area
+    function rm_combustion_rocket_finite_area_with_options(system, molar_mass, molar_mass_len, h_r,  &
+        pinj_ratio, pinj_pe, ac_at, options, n_injector, n_injector_len, n_combustor,  &
+        n_combustor_len, n_exit, n_exit_len, work, work_len, out, detail) &
+        bind(c, name="rm_combustion_rocket_finite_area_with_options") result(status)
+      import
+      type(rm_system), value :: system
+      real(c_double), intent(in) :: molar_mass(*)
+      integer(c_size_t), value :: molar_mass_len
+      real(c_double), value :: h_r
+      real(c_double), value :: pinj_ratio
+      real(c_double), value :: pinj_pe
+      real(c_double), value :: ac_at
+      type(rm_options), value :: options
+      real(c_double), intent(inout) :: n_injector(*)
+      integer(c_size_t), value :: n_injector_len
+      real(c_double), intent(inout) :: n_combustor(*)
+      integer(c_size_t), value :: n_combustor_len
+      real(c_double), intent(inout) :: n_exit(*)
+      integer(c_size_t), value :: n_exit_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_finite_area_rocket), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_rocket_finite_area_with_options
     ! Returns the low-byte error kind.
     function rm_combustion_error_kind(code) &
         bind(c, name="rm_combustion_error_kind") result(status)
@@ -759,6 +955,16 @@ module ricemath_combustion
   public :: rm_combustion_temperature_from_enthalpy
   public :: rm_combustion_temperature_from_entropy
   public :: rm_combustion_thrust_coefficient
+  public :: rm_combustion_equilibrium_condensed_tp
+  public :: rm_combustion_equilibrium_derivatives
+  public :: rm_combustion_equilibrium_ions_tp
+  public :: rm_combustion_equilibrium_newton_hp
+  public :: rm_combustion_equilibrium_newton_sp
+  public :: rm_combustion_equilibrium_newton_tp
+  public :: rm_combustion_equilibrium_sound_speed
+  public :: rm_combustion_reflected_shock
+  public :: rm_combustion_rocket_finite_area
+  public :: rm_combustion_rocket_finite_area_with_options
   public :: rm_error_kind_name, rm_version, rm_error_text
 
 contains
