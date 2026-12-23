@@ -40,7 +40,7 @@ static void add_condensed(HMODULE dll) {
         check(r->xltype == xltypeMulti && (size_t)r->val.array.columns == 3 + 3 + len);
         if (r->xltype != xltypeMulti) { continue; }
         double tol = strtod(f[7], NULL) * (bx + by); const XLOPER12 *c = r->val.array.lparray;
-        (void)printf("DBG %g %g %g | want %s %s\n", c[3].val.num, c[4].val.num, c[5].val.num, f[5], f[6]);
+        (void)printf("DBG t=%g nt=%g it=%g %g %g %g | want %s %s\n", c[0].val.num, c[1].val.num, c[2].val.num, c[3].val.num, c[4].val.num, c[5].val.num, f[5], f[6]);
         check(within(c[3].val.num, strtod(f[5], NULL), tol)); check(within(c[4].val.num, by, tol)); check(within(c[5].val.num, strtod(f[6], NULL), tol));
     }
     (void)fclose(file); check(rows > 0);
