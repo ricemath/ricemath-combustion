@@ -108,3 +108,7 @@ Python ctypes and direct PyO3 wrappers remain pending together.
 ## Ada CJ detonation
 
 The native Ada port of CJ detonation is in `ada/src/ricemath_combustion_flame.ads` and `.adb`. `CJ_Detonation` returns `CJ_Values` for `Float` and `Long_Float`; see `docs/ada.md`. Reflected-shock and finite-area combustor bindings remain separate tasks.
+
+## Go reflected shock and finite area
+
+Go now has `ReflectedShock`, `RocketFiniteArea` and `RocketFiniteAreaWithOptions` (native ports, see `docs/go.md`). Ada still lacks these and the Newton, derivative, sound-speed, condensed and ion equilibrium functions.

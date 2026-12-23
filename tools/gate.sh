@@ -642,6 +642,24 @@ javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/ricemath-combustion.jar" -d
 )
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" -sourcepath java/src/main/java com.ricemath.combustion
 
+step "C#: build, format and replay tests"
+require_tool dotnet
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+case "$(uname -s)" in
+  Linux*) CS_FILE=libricemath_combustion_capi.so ;;
+  Darwin*) CS_FILE=libricemath_combustion_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) CS_FILE=ricemath_combustion_capi.dll ;;
+  *) fail "unsupported C# gate OS" ;;
+esac
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+CS_TESTS=csharp/tests/RiceMath.Combustion.Tests.csproj
+# csharp/NuGet.config clears the package sources: the restore reads no source and downloads nothing.
+dotnet restore "$CS_TESTS" --force-evaluate
+dotnet build "$CS_TESTS" --no-restore -c Release -warnaserror
+dotnet format csharp/src/RiceMath.Combustion.csproj --verify-no-changes --no-restore
+dotnet format "$CS_TESTS" --verify-no-changes --no-restore
+RICEMATH_COMBUSTION_LIB="$PWD/target/release/$CS_FILE" dotnet "target/csharp/bin/RiceMath.Combustion.Tests/Release/net10.0/RiceMath.Combustion.Tests.dll"
+
 step "Ada: gate branch regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
