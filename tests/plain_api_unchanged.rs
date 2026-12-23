@@ -22,8 +22,18 @@ fn split(line: &str) -> (String, String) {
     } else {
         fields.len().saturating_sub(1)
     };
-    let key = fields.iter().take(key_len).copied().collect::<Vec<_>>().join("\t");
-    let value = fields.iter().skip(key_len).copied().collect::<Vec<_>>().join("\t");
+    let key = fields
+        .iter()
+        .take(key_len)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\t");
+    let value = fields
+        .iter()
+        .skip(key_len)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\t");
     (key, value)
 }
 
@@ -33,8 +43,10 @@ fn plain_calls_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     // present and equal; the failure names the function.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let pinned = std::fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
-    let current: HashMap<String, String> =
-        plain_api::all_lines(root)?.iter().map(|l| split(l)).collect();
+    let current: HashMap<String, String> = plain_api::all_lines(root)?
+        .iter()
+        .map(|l| split(l))
+        .collect();
     let mut bad = Vec::new();
     let mut count = 0_usize;
     for line in pinned.lines().filter(|l| !l.is_empty()) {

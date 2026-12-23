@@ -37,7 +37,11 @@ fn benchmark_document_names_the_plain_calls() -> Result<(), io::Error> {
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(doc.contains("## Plain calls"));
     assert!(doc.contains("--bench plain_calls measure -- --ignored --nocapture"));
-    for name in ["arrhenius_rate", "falloff_rate_troe", "characteristic_velocity"] {
+    for name in [
+        "arrhenius_rate",
+        "falloff_rate_troe",
+        "characteristic_velocity",
+    ] {
         assert!(doc.contains(&format!("| {name} |")), "{name}");
     }
     Ok(())
@@ -51,8 +55,13 @@ fn measure() -> Result<(), io::Error> {
         (
             "arrhenius_rate",
             median_ns(|| {
-                arrhenius_rate(black_box(1.5e3_f64), black_box(0.5), black_box(5000.0), black_box(1000.0))
-                    .unwrap_or(0.0)
+                arrhenius_rate(
+                    black_box(1.5e3_f64),
+                    black_box(0.5),
+                    black_box(5000.0),
+                    black_box(1000.0),
+                )
+                .unwrap_or(0.0)
             }),
         ),
         (

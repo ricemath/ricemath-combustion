@@ -33,9 +33,9 @@ fn each_public_function_is_in_the_scope_table() -> Result<(), std::io::Error> {
     assert!(names.len() > 40, "too few functions found: {}", names.len());
     for name in names {
         let prefix = format!("| `{name}` | ");
-        let row = doc
-            .lines()
-            .find(|l| l.starts_with(&prefix) && (l.contains("| in scope |") || l.contains("| not in scope |")));
+        let row = doc.lines().find(|l| {
+            l.starts_with(&prefix) && (l.contains("| in scope |") || l.contains("| not in scope |"))
+        });
         let row = row.unwrap_or_else(|| panic!("no scope row for {name}"));
         let reason = row.rsplit('|').nth(1).unwrap_or("").trim();
         assert!(!reason.is_empty(), "no reason or limits for {name}");
@@ -51,10 +51,16 @@ fn each_function_in_scope_has_a_seam_row_or_a_no_seam_note() -> Result<(), std::
     let seam_part = doc.split("## Seams").nth(1).unwrap_or("");
     for line in doc.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).unwrap_or("");
-        assert!(seam_part.contains(&format!("`{name}`")), "no seam text for {name}");
+        assert!(
+            seam_part.contains(&format!("`{name}`")),
+            "no seam text for {name}"
+        );
     }
     for line in seam_part.lines().filter(|l| l.starts_with("| `")) {
-        assert!(line.contains("| corner") || line.contains("| jump"), "no result: {line}");
+        assert!(
+            line.contains("| corner") || line.contains("| jump"),
+            "no result: {line}"
+        );
     }
     Ok(())
 }
