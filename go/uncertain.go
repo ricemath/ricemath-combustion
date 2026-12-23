@@ -181,7 +181,7 @@ func lim(name string, lo float64, loOpen bool, hi float64) limit {
 
 var inf = math.Inf(1)
 
-type raw struct {
+type stdResult struct {
 	std  float64
 	grad []float64
 	err  error
@@ -276,7 +276,7 @@ func variance(g, sd []float64, corr [][]float64) float64 {
 // one calculates the standard deviation of one output. strict (the Propagate forms) makes an
 // output unavailable when any derivative is not finite; the U forms look only at inputs with a
 // standard deviation above 0.
-func one(out dual, sd []float64, limits []limit, corr [][]float64, strict bool) raw {
+func one(out dual, sd []float64, limits []limit, corr [][]float64, strict bool) stdResult {
 	g := make([]float64, len(sd))
 	copy(g, out.g)
 	for i, gi := range g {
@@ -284,17 +284,17 @@ func one(out dual, sd []float64, limits []limit, corr [][]float64, strict bool) 
 			continue
 		}
 		if strict || sd[i] > 0 {
-			return raw{err: &UnavailableError{limits[i].noSlope}}
+			return stdResult{err: &UnavailableError{limits[i].noSlope}}
 		}
 	}
 	std := math.Sqrt(variance(g, sd, corr))
 	if math.IsInf(std, 0) || math.IsNaN(std) {
-		return raw{err: &UnavailableError{"the standard deviation is not finite"}}
+		return stdResult{err: &UnavailableError{"the standard deviation is not finite"}}
 	}
-	return raw{std: std, grad: g}
+	return stdResult{std: std, grad: g}
 }
 
-func evaluate(x, sd []float64, limits []limit, corr [][]float64, strict bool, f func([]dual) []dual) ([]raw, *Warning, error) {
+func evaluate(x, sd []float64, limits []limit, corr [][]float64, strict bool, f func([]dual) []dual) ([]stdResult, *Warning, error) {
 	for i, u := range sd {
 		if math.IsInf(u, 0) || math.IsNaN(u) || u < 0 {
 			return nil, nil, &BadStdDevError{limits[i].name}
@@ -314,7 +314,7 @@ func evaluate(x, sd []float64, limits []limit, corr [][]float64, strict bool, f 
 		in[i] = variable(v, i, len(x))
 	}
 	outs := f(in)
-	res := make([]raw, len(outs))
+	res := make([]stdResult, len(outs))
 	for i, o := range outs {
 		res[i] = one(o, sd, limits, corr, strict)
 	}
@@ -337,7 +337,7 @@ func fromF64s[T Float](x []float64) []T {
 	return out
 }
 
-func finish[T Float](values []T, res []raw, w *Warning) []Propagated[T] {
+func finish[T Float](values []T, res []stdResult, w *Warning) []Propagated[T] {
 	out := make([]Propagated[T], len(res))
 	for i, r := range res {
 		if r.err != nil {
