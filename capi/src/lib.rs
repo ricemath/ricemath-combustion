@@ -666,6 +666,10 @@ unsafe fn condensed<T: Float>(
     }
     Ok(())
 }
+#[expect(
+    clippy::too_many_arguments,
+    reason = "C export mirrors the Rust call: one argument per input"
+)]
 unsafe fn ions<T: Float>(
     system: RmCombustionSystem<T>,
     charges: (*const T, usize),
