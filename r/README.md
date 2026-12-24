@@ -963,6 +963,8 @@ cat(sprintf("%.4f\n", equilibrium_sound_speed(sp, 1, 1, 1500, 1, .028)$value))
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change. If you also have measurements with a standard deviation, give an object of the S3 class `uncertain` instead of a number, in any argument. The package only needs the class name and the accessors `nominal` and `std_dev`, and has no import of the class.
 
 ```r

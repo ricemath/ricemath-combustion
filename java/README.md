@@ -810,6 +810,8 @@ after the C call. Workspace is automatic and does not cross the Java API.
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: same signatures, same result types, same result bits. This section is
 only for callers who want a standard deviation with each number.
 

@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Each function below has a last line, "With uncertainty". Read it when an input is a measured number. The page [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) explains it.
+
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens.
 
 You give it the data of each gas. It does the sums and gives you the answer.

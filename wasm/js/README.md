@@ -1717,6 +1717,8 @@ const options = { tol: 1e-10, max_iter: 200 };
 - **Method:** It is `rocketFiniteArea` with your `options`.
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: same signature, same return type, same result bits, no new argument.
 
 A caller who has a measured number can pass `(value, std_dev)` for any input instead of a plain number. The two calls side by side:
