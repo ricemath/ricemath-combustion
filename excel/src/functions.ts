@@ -1052,7 +1052,11 @@ export function arrhenius_rate_u(
   s_t: number,
 ): Range {
   return call(() =>
-    rows("arrhenius_rate", engine().f64.arrheniusRate(meas(a, s_a), meas(b, s_b), meas(ea_r, s_ea_r), meas(t, s_t)), []),
+    rows(
+      "arrhenius_rate",
+      engine().f64.arrheniusRate(meas(a, s_a), meas(b, s_b), meas(ea_r, s_ea_r), meas(t, s_t)),
+      [],
+    ),
   );
 }
 /** Compute the reverse rate constant with a standard deviation for each input.
@@ -1069,7 +1073,11 @@ export function reverse_rate_constant_u(
   s_ln_kc: number,
 ): Range {
   return call(() =>
-    rows("reverse_rate_constant", engine().f64.reverseRateConstant(meas(kf, s_kf), meas(ln_kc, s_ln_kc)), []),
+    rows(
+      "reverse_rate_constant",
+      engine().f64.reverseRateConstant(meas(kf, s_kf), meas(ln_kc, s_ln_kc)),
+      [],
+    ),
   );
 }
 /** Compute the Lindemann falloff rate constant with a standard deviation for each input.
@@ -1090,7 +1098,11 @@ export function falloff_rate_lindemann_u(
   s_m: number,
 ): Range {
   return call(() =>
-    rows("falloff_rate_lindemann", engine().f64.falloffRateLindemann(meas(k0, s_k0), meas(kinf, s_kinf), meas(m, s_m)), []),
+    rows(
+      "falloff_rate_lindemann",
+      engine().f64.falloffRateLindemann(meas(k0, s_k0), meas(kinf, s_kinf), meas(m, s_m)),
+      [],
+    ),
   );
 }
 /** Compute the characteristic velocity c* with a standard deviation for each input.
@@ -1111,7 +1123,15 @@ export function characteristic_velocity_u(
   s_t_c: number,
 ): Range {
   return call(() =>
-    rows("characteristic_velocity", engine().f64.characteristicVelocity(meas(gamma, s_gamma), meas(r_specific, s_r_specific), meas(t_c, s_t_c)), []),
+    rows(
+      "characteristic_velocity",
+      engine().f64.characteristicVelocity(
+        meas(gamma, s_gamma),
+        meas(r_specific, s_r_specific),
+        meas(t_c, s_t_c),
+      ),
+      [],
+    ),
   );
 }
 /** Compute the thrust coefficient with a standard deviation for each input.
@@ -1136,7 +1156,16 @@ export function thrust_coefficient_u(
   s_area_ratio: number,
 ): Range {
   return call(() =>
-    rows("thrust_coefficient", engine().f64.thrustCoefficient(meas(gamma, s_gamma), meas(pe_pc, s_pe_pc), meas(ambient_pc, s_ambient_pc), meas(area_ratio, s_area_ratio)), []),
+    rows(
+      "thrust_coefficient",
+      engine().f64.thrustCoefficient(
+        meas(gamma, s_gamma),
+        meas(pe_pc, s_pe_pc),
+        meas(ambient_pc, s_ambient_pc),
+        meas(area_ratio, s_area_ratio),
+      ),
+      [],
+    ),
   );
 }
 /** Compute the exhaust velocity with a standard deviation for each input.
@@ -1161,7 +1190,16 @@ export function exhaust_velocity_u(
   s_pe_pc: number,
 ): Range {
   return call(() =>
-    rows("exhaust_velocity", engine().f64.exhaustVelocity(meas(gamma, s_gamma), meas(r_specific, s_r_specific), meas(t_c, s_t_c), meas(pe_pc, s_pe_pc)), []),
+    rows(
+      "exhaust_velocity",
+      engine().f64.exhaustVelocity(
+        meas(gamma, s_gamma),
+        meas(r_specific, s_r_specific),
+        meas(t_c, s_t_c),
+        meas(pe_pc, s_pe_pc),
+      ),
+      [],
+    ),
   );
 }
 /** Compute the isentropic area ratio with a standard deviation for each input.
@@ -1178,7 +1216,11 @@ export function area_ratio_from_mach_u(
   s_mach: number,
 ): Range {
   return call(() =>
-    rows("area_ratio_from_mach", engine().f64.areaRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)), []),
+    rows(
+      "area_ratio_from_mach",
+      engine().f64.areaRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)),
+      [],
+    ),
   );
 }
 /** Compute the isentropic pressure ratio with a standard deviation for each input.
@@ -1195,7 +1237,11 @@ export function pressure_ratio_from_mach_u(
   s_mach: number,
 ): Range {
   return call(() =>
-    rows("pressure_ratio_from_mach", engine().f64.pressureRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)), []),
+    rows(
+      "pressure_ratio_from_mach",
+      engine().f64.pressureRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)),
+      [],
+    ),
   );
 }
 /** Compute the Mach number at an area ratio with a standard deviation for each input.
@@ -1214,7 +1260,15 @@ export function mach_from_area_ratio_u(
   s_area_ratio: number,
 ): Range {
   return call(() =>
-    rows("mach_from_area_ratio", engine().f64.machFromAreaRatio(meas(gamma, s_gamma), meas(area_ratio, s_area_ratio), supersonic), []),
+    rows(
+      "mach_from_area_ratio",
+      engine().f64.machFromAreaRatio(
+        meas(gamma, s_gamma),
+        meas(area_ratio, s_area_ratio),
+        supersonic,
+      ),
+      [],
+    ),
   );
 }
 /** Compute the Mach number of a shock with a given pressure ratio with a standard deviation for each input.
@@ -1231,7 +1285,11 @@ export function mach_from_shock_pressure_ratio_u(
   s_p2_p1: number,
 ): Range {
   return call(() =>
-    rows("mach_from_shock_pressure_ratio", engine().f64.machFromShockPressureRatio(meas(gamma, s_gamma), meas(p2_p1, s_p2_p1)), []),
+    rows(
+      "mach_from_shock_pressure_ratio",
+      engine().f64.machFromShockPressureRatio(meas(gamma, s_gamma), meas(p2_p1, s_p2_p1)),
+      [],
+    ),
   );
 }
 /** Compute the Chapman-Jouguet detonation ratios with a standard deviation for each input.
@@ -1248,7 +1306,12 @@ export function cj_detonation_u(
   s_q_rt: number,
 ): Range {
   return call(() =>
-    rows("cj_detonation", engine().f64.cjDetonation(meas(gamma, s_gamma), meas(q_rt, s_q_rt)), ["mach", "p_ratio", "rho_ratio", "t_ratio"]),
+    rows("cj_detonation", engine().f64.cjDetonation(meas(gamma, s_gamma), meas(q_rt, s_q_rt)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+    ]),
   );
 }
 /** Compute the reflected shock ratios with a standard deviation for each input.
@@ -1265,7 +1328,12 @@ export function reflected_shock_u(
   s_mach: number,
 ): Range {
   return call(() =>
-    rows("reflected_shock", engine().f64.reflectedShock(meas(gamma, s_gamma), meas(mach, s_mach)), ["mach", "p_ratio", "rho_ratio", "t_ratio"]),
+    rows("reflected_shock", engine().f64.reflectedShock(meas(gamma, s_gamma), meas(mach, s_mach)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+    ]),
   );
 }
 /** Compute the normal shock ratios with a standard deviation for each input.
@@ -1282,6 +1350,12 @@ export function normal_shock_u(
   s_mach: number,
 ): Range {
   return call(() =>
-    rows("normal_shock", engine().f64.normalShock(meas(gamma, s_gamma), meas(mach, s_mach)), ["mach", "p_ratio", "rho_ratio", "t_ratio", "p0_ratio"]),
+    rows("normal_shock", engine().f64.normalShock(meas(gamma, s_gamma), meas(mach, s_mach)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+      "p0_ratio",
+    ]),
   );
 }
