@@ -21,6 +21,7 @@ static XLOPER12 *wide_call(HMODULE dll, const char *name, const double *a, size_
     return NULL;
 }
 static int near_equal(double got, double want) { return fabs(got - want) <= 1e-9 * fabs(want); }
+static int reject(const char *name, int line) { (void)printf("uncertain row %s: failed at line %d\n", name, line); return 0; }
 static int uncertain_row(HMODULE dll, char **f) {
     double x[8] = {0}; size_t nx = 0; char *ctx = NULL;
     for (const char *s = strtok_s(f[3], ",", &ctx); s != NULL && nx < 4; s = strtok_s(NULL, ",", &ctx)) { x[nx++] = strtod(s, NULL); }
@@ -30,14 +31,14 @@ static int uncertain_row(HMODULE dll, char **f) {
     if (flag) { plain_args[nx] = strcmp(f[2], "supersonic") == 0 ? 1 : 0; u_args[nx] = plain_args[nx]; }
     size_t np = nx + (flag ? 1 : 0); /* the std_dev cells follow the inputs and the flag; they are 0 */
     char name[160]; (void)snprintf(name, sizeof name, "xll_%s", f[0]);
-    const XLOPER12 *plain = wide_call(dll, name, plain_args, np); if (plain == NULL) { return 0; }
+    const XLOPER12 *plain = wide_call(dll, name, plain_args, np); if (plain == NULL) { return reject(f[0], __LINE__); }
     double plain_value = plain->xltype == xltypeNum ? plain->val.num : plain->val.array.lparray[k].val.num;
     (void)snprintf(name, sizeof name, "xll_%s_u", f[0]);
-    const XLOPER12 *got = wide_call(dll, name, u_args, np + nx); if (got == NULL || got->xltype != xltypeMulti) { return 0; }
+    const XLOPER12 *got = wide_call(dll, name, u_args, np + nx); if (got == NULL || got->xltype != xltypeMulti) { return reject(f[0], __LINE__); }
     const XLOPER12 *cells = got->val.array.lparray + 3 * k;
-    if (got->val.array.columns != 3 || !near_equal(cells[0].val.num, want)) { return 0; }
-    if (cells[0].xltype != xltypeNum || cells[1].xltype != xltypeNum || cells[1].val.num != 0) { return 0; }
-    if (!equals(&cells[2], "")) { return 0; }
+    if (got->val.array.columns != 3 || !near_equal(cells[0].val.num, want)) { return reject(f[0], __LINE__); }
+    if (cells[0].xltype != xltypeNum || cells[1].xltype != xltypeNum || cells[1].val.num != 0) { return reject(f[0], __LINE__); }
+    if (!equals(&cells[2], "")) { return reject(f[0], __LINE__); }
     same(&cells[0], plain_value);
     return 1;
 }
