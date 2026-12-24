@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Excel add-in and XLL: 13 functions with the suffix `_U` (`ARRHENIUS_RATE_U`, `CJ_DETONATION_U`, `NORMAL_SHOCK_U` and others) take the inputs of the plain function, then one standard deviation for each input, and give a row of value, std_dev and note for each output. Existing formulas do not change. `FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` have no `_U` twin yet.
+
 - C#: NuGet package `RiceMath.Combustion` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built), and the workflow `.github/workflows/nuget.yml`. The gate packs for its own platform and replays the C# tests from the package.
 
 - Java: `Measured` overloads and `...Propagate` methods of the in-scope functions, with the types `Measured` and `Uncertain` and the error kinds BAD_STD_DEV, BAD_CORRELATION and UNAVAILABLE.
