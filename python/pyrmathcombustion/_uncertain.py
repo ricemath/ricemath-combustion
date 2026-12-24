@@ -51,7 +51,7 @@ def _result_class(key: str) -> type:
 
     def text(self: object) -> str:
         shown = base.__repr__(self)
-        return f"{shown[:-1]}, unavailable={self.unavailable!r})"
+        return f"{shown[:-1]}, unavailable={getattr(self, 'unavailable')!r})"  # noqa: B009
 
     return type(base.__name__, (base,), {"__repr__": text, "__doc__": base.__doc__})
 

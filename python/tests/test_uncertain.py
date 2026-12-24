@@ -103,8 +103,8 @@ def test_derivatives_match_reference(row: tuple) -> None:
     name, flag, x, k, value, grads = row
     grads = [float(g) for g in grads.split(",")]
     measured = [Measured(v, 0.01 * abs(v)) for v in x]
-    got = call(name, flag, measured)
-    plain = call(name, flag, x)
+    got: Any = call(name, flag, measured)
+    plain: Any = call(name, flag, x)
     if name in NAMES:
         field = dataclasses.fields(plain)[k].name
         got, plain = getattr(got, field), getattr(plain, field)
