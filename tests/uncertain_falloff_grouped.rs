@@ -186,8 +186,9 @@ fn troe_monte_carlo_matches_propagated_std_dev() {
         s1 += v;
         s2 += v * v;
     }
-    let mean = s1 / n as f64;
-    let spread = libm::sqrt(s2 / n as f64 - mean * mean);
+    let n_f = f64::from(n);
+    let mean = s1 / n_f;
+    let spread = libm::sqrt(s2 / n_f - mean * mean);
     let rel = (spread - p.output.std_dev).abs() / p.output.std_dev;
     assert!(
         rel < 0.05,

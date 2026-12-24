@@ -123,9 +123,9 @@ fn troe_d(x: &[Dual<8>; 8], has_t2: bool) -> Dual<8> {
     }
     let ln_pr = k0.ln() + m.ln() - kinf.ln();
     let kl = kinf / (1.0 + (-ln_pr).exp());
-    let lg_pr = ln_pr / LN10;
+    let log10_pr = ln_pr / LN10;
     let lg_fc = fc.ln() / LN10;
-    let x_c = lg_pr - 0.4 - 0.67 * lg_fc;
+    let x_c = log10_pr - 0.4 - 0.67 * lg_fc;
     let n = 0.75 - 1.27 * lg_fc;
     let f1 = x_c / (n - 0.14 * x_c);
     let ln_f = fc.ln() / (1.0 + f1 * f1);
@@ -252,8 +252,8 @@ fn sri_d(x: &[Dual<9>; 9]) -> Dual<9> {
     }
     let ln_pr = k0.ln() + m.ln() - kinf.ln();
     let kl = kinf / (1.0 + (-ln_pr).exp());
-    let lg_pr = ln_pr / LN10;
-    let xs = 1.0 / (1.0 + lg_pr * lg_pr);
+    let log10_pr = ln_pr / LN10;
+    let xs = 1.0 / (1.0 + log10_pr * log10_pr);
     let base = a * (-b / t).exp() + (-t / c).exp();
     let ln_f = d.ln() + xs * base.ln() + e * t.ln();
     kl * ln_f.exp()
