@@ -2307,6 +2307,20 @@ The methods are standard ones. In plain words:
 The formulas and the Rust code were written from the mathematics. The crate contains no code from another equilibrium program and no species database.
 The table of citations, with the column that says if a source was read, is in [PROVENANCE.md](https://github.com/ricemath/ricemath-combustion/blob/main/PROVENANCE.md).
 
+## Numbers with an uncertainty
+
+Plain calls do not change. If an input is a measurement, pass `Measured::new(value, std_dev)` and
+call the function with the suffix `_u`. The value of the result is the plain result.
+
+```text
+let k = arrhenius_rate(1e10, 0.5, 8000.0, 1000.0)?;                    // plain
+let k = arrhenius_rate_u(Measured::exact(1e10), Measured::exact(0.5),
+    Measured::exact(8000.0), Measured::new(1000.0, 10.0)?)?;           // uncertain
+```
+
+The result has `value`, `std_dev` and `warning`. Read more in the
+[guide](docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 ### Unreleased
