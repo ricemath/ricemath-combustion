@@ -2,3 +2,4 @@ Plan: remove expects, see clippy count, fix or keep with reasons.
 Removed all 6 expects; split dispatch and a test; running gate
 - 2026-12-24T13:33:45Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
 - 2026-12-24T13:34:47Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
+- 2026-12-24T13:35:51Z launcher: no commit for 62 s; 280 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
