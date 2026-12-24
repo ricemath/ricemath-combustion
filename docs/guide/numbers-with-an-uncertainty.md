@@ -54,7 +54,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-k = PLACEHOLDER
+k = 1.060826e8
 ```
 
 ```rust
@@ -77,7 +77,8 @@ fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
 ```
 
 ```text
-PLACEHOLDER
+k = 1.060826e8 +/- 9.017e6
+same bits as the plain call: true
 ```
 
 | Language | Plain call | Uncertain call |
@@ -92,7 +93,7 @@ PLACEHOLDER
 
 In JavaScript, Perl and MATLAB the inputs count as independent. These languages cannot pass
 the link between two measured numbers. If your inputs are linked, use a language with a
-correlation matrix (Rust, Go, Java, Python, R, Ada, Fortran).
+correlation matrix (see the page of the language).
 
 The Ada, Fortran and COBOL pages show the same pair of calls for their own function names: see the
 [Ada page](../ada.md), the [Fortran page](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md)
@@ -129,7 +130,8 @@ fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
 ```
 
 ```text
-PLACEHOLDER
+warning: near_limit: t
+k = 4.543332e-1
 ```
 
 How a warning looks in each language:
@@ -137,8 +139,8 @@ How a warning looks in each language:
 - Rust: the field `warning` of the result; its text is `near_limit: <input>`.
 - Python: a `NearLimitWarning`. R: a warning of class `ricemath_near_limit`.
 - Java: `Uncertain.warnings()` lists each warning.
-- Go: the result has a warning field. Ada and Fortran: a note on the result.
-- COBOL: the result kind is 1. JavaScript, Perl and MATLAB: the field `warnings` of the result.
+- COBOL: the status is 0 and the note of the result names the input.
+- Go, Ada, Fortran, JavaScript, Perl and MATLAB: see the page of the language.
 
 ## An output that is unavailable
 
@@ -174,7 +176,8 @@ fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
 ```
 
 ```text
-PLACEHOLDER
+independent: std_dev = 4.338e7
+linked: std_dev = 3.454e7
 ```
 
 ## The method is first order

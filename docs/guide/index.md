@@ -11,6 +11,10 @@ Find the page for your task: thermodynamic properties of species and mixtures, r
 - [Compute adiabatic flame temperature](adiabatic-flame-temperature.md): constant-pressure or constant-volume flame temperature for given products, and closed-vessel pressure ratio.
 - [Compute ideal rocket performance](ideal-rocket-performance.md): characteristic velocity, exhaust velocity, thrust coefficient and nozzle area ratio with constant gamma, frozen or shifting composition.
 
+## Later reading
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): pass a measured number (value and standard deviation) and get the spread of the result. Plain calls do not change.
+
 ## Which function do I need?
 
 | Question or synonym | Function | Page |
