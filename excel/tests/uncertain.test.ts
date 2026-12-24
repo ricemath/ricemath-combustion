@@ -41,7 +41,9 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.equal(exact[1], 0, `${name} std_dev of exact inputs`);
     assert.equal(exact[2], "", `${name} note is empty`);
     const plain = fns[name]?.(...args) as unknown as number | Range;
-    const plainValue = typeof plain === "number" ? plain : (plained at a time: std_dev = |gradient| * u
+    const plainValue = typeof plain === "number" ? plain : plain[0]?.[Number(k)];
+    assert.ok(Object.is(exact[0], plainValue), `${name} value has the plain bits`);
+    // one input measured at a time: std_dev = |gradient| * u
     x.forEach((_, i): void => {
       const s = x.map((): number => 0);
       s[i] = 1e-3 * Math.abs(x[i] ?? 1);
