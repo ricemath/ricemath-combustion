@@ -402,7 +402,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id-token: write/);
-  assert.match(publish, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-combustion/);
+  assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-combustion/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /uses: rust-lang\/crates-io-auth-action@/);
   assert.match(publish, /run: cargo publish --locked/);
