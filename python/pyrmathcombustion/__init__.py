@@ -7,8 +7,10 @@ compiled module does not wrap yet comes from the ctypes layer; the public names 
 """
 
 from types import ModuleType
+from typing import Any
 
 from . import _errors as errors
+from . import _uncertain
 from ._functions import FUNCTIONS, RESULTS
 from ._functions import ThermoKind as ThermoKind
 from ._native import LIB
@@ -20,7 +22,11 @@ try:
 except ImportError:
     _compiled = None
 
-BACKEND = "pyrmathcombustion._native" if _compiled is None else "pyrmathcombustion._native_pyo3"
+BACKEND = (
+    "pyrmathcombustion._native"
+    if _compiled is None
+    else "pyrmathcombustion._native_pyo3"
+)
 # The source module of each public function, for tests and for the docs.
 SOURCES = {
     name: BACKEND
@@ -42,13 +48,22 @@ if _compiled is not None:
         )
         for kind, cls in _compiled.ERRORS.items()
     }
-_SELECTED = {
-    name: getattr(_compiled, name) if SOURCES[name] != "pyrmathcombustion._native" else function
+_SELECTED: dict[str, Any] = {
+    name: getattr(_compiled, name)
+    if SOURCES[name] != "pyrmathcombustion._native"
+    else function
     for name, function in FUNCTIONS.items()
 }
+
+# Measured arguments: the same names accept objects with `nominal` and `std_dev`.
+for _name, _function in list(_SELECTED.items()):
+    if _name.removesuffix("_f32") in _uncertain.SPECS:
+        _SELECTED[_name] = _uncertain.wrap(_name, _function)
 
 __version__ = LIB.rm_combustion_version().decode()
 globals().update(_SELECTED, __all__=list(FUNCTIONS))
 globals().update({cls.__name__: cls for cls in RESULTS.values()})
 globals().update({cls.__name__: cls for cls in errors.ERRORS.values()})
 CombustionError = errors.CombustionError
+NearLimitWarning = _uncertain.NearLimitWarning
+globals().update({cls.__name__: cls for cls in errors.UNCERTAIN_ERRORS.values()})

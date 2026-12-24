@@ -2887,6 +2887,7 @@ static const R_CallMethodDef calls[] = {
     {"w_rm_combustion_falloff_rate_troe_f32", (DL_FUNC)&w_rm_combustion_falloff_rate_troe_f32, 8},
     {"w_rm_combustion_falloff_rate_sri", (DL_FUNC)&w_rm_combustion_falloff_rate_sri, 9},
     {"w_rm_combustion_falloff_rate_sri_f32", (DL_FUNC)&w_rm_combustion_falloff_rate_sri_f32, 9},
+    {"w_propagate", (DL_FUNC)&w_propagate, 6},
     {"w_version", (DL_FUNC)&w_version, 0},
     {NULL, NULL, 0}
 };

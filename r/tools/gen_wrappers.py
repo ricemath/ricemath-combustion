@@ -357,6 +357,38 @@ def wrapper(name: str, params: list, *, single: bool) -> tuple:
     return "\n".join(lines), args, [key for key, _ in result]
 
 
+# Functions that also take numbers with an uncertainty (the C library has their _propagate form).
+MEASURED = {
+    "arrhenius_rate",
+    "reverse_rate_constant",
+    "falloff_rate_lindemann",
+    "characteristic_velocity",
+    "thrust_coefficient",
+    "exhaust_velocity",
+    "area_ratio_from_mach",
+    "pressure_ratio_from_mach",
+    "mach_from_area_ratio",
+    "mach_from_shock_pressure_ratio",
+    "cj_detonation",
+    "normal_shock",
+}
+FLAGS = {"mach_from_area_ratio": "supersonic"}
+
+
+def measured_line(short: str, names: list) -> str:
+    """Return the first lines of a function that accepts measured numbers (else an empty text)."""
+    if short not in MEASURED:
+        return ""
+    flag = FLAGS.get(short)
+    reals = [a for a in names if a != flag]
+    listed = ", ".join(f"{a} = {a}" for a in reals)
+    extra = f", flag = {flag}" if flag else ""
+    return (
+        f"  if (rm_any_measured({', '.join(reals)})) {{\n"
+        f'    return(rm_measured_call("{short}", list({listed}), single{extra}))\n  }}\n'
+    )
+
+
 def r_function(name: str, args: list, keys: list) -> str:
     """Return the R function that calls wrapper `name`."""
     short = name[len("rm_combustion_") :]
@@ -377,7 +409,8 @@ def r_function(name: str, args: list, keys: list) -> str:
     tail = (
         f"{call}$value" if keys == ["value"] else (f"{call}${keys[0]}" if len(keys) == 1 else call)
     )
-    return f"{short} <- function({signature}) {{\n  {tail}\n}}\n"
+    head = measured_line(short, names)
+    return f"{short} <- function({signature}) {{\n{head}  {tail}\n}}\n"
 
 
 def generate() -> tuple[dict, list]:
@@ -406,6 +439,7 @@ def generate() -> tuple[dict, list]:
         + "\n\n".join(c_parts)
         + "\n\nstatic const R_CallMethodDef calls[] = {\n"
         + "\n".join(table)
+        + '\n    {"w_propagate", (DL_FUNC)&w_propagate, 6},'
         + '\n    {"w_version", (DL_FUNC)&w_version, 0},\n    {NULL, NULL, 0}\n};\n\n'
         + "void R_init_ricemathcombustion(DllInfo *dll) {\n"
         + "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
@@ -418,8 +452,10 @@ def generate() -> tuple[dict, list]:
 def main() -> None:
     """Write the files, or with `--check` fail when one is stale."""
     files, exports = generate()
-    namespace = "useDynLib(ricemathcombustion, .registration = TRUE)\n" + "".join(
-        f"export({e})\n" for e in [*exports, "library_version"]
+    namespace = (
+        "useDynLib(ricemathcombustion, .registration = TRUE)\n"
+        + "".join(f"export({e})\n" for e in [*exports, "library_version"])
+        + "S3method(print, ricemath_uncertain_result)\n"
     )
     files[ROOT / "r/NAMESPACE"] = namespace
     if "--check" in sys.argv:

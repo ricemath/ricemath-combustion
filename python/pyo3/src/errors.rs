@@ -169,7 +169,7 @@ mod tests {
             assert_eq!(class_for_status(class.status), class);
             assert_eq!(class_for_status(class.status | (3 << 8)), class);
         }
-        for status in [0, 9, 200, 255, 9 | (1 << 8)] {
+        for status in [0, 12, 200, 255, 0x0c | (1 << 8)] {
             assert_eq!(class_for_status(status), FALLBACK);
         }
         let errors = [

@@ -55,7 +55,10 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     require(Path(compiled.__file__).name.startswith("_native_pyo3."), compiled.__file__)
     for name, source in api.SOURCES.items():
         if source == PYO3:
-            require(getattr(api, name) is getattr(compiled, name), f"{name} is not the pyo3 one")
+            # The public function may be the wrapper for measured arguments around the pyo3 one.
+            public = getattr(api, name)
+            public = getattr(public, "__wrapped__", public)
+            require(public is getattr(compiled, name), f"{name} is not the pyo3 one")
     require(PYO3 in api.SOURCES.values(), "no function comes from the pyo3 module")
 
 
