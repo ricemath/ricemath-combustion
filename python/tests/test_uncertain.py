@@ -31,11 +31,13 @@ class Measured:
     def __init__(
         self, nominal: float, std_dev: float, parts: dict | None = None
     ) -> None:
+        """Store the nominal value and the sources."""
         self.nominal = nominal
         self.std_dev = std_dev
         self.parts = {id(self): std_dev} if parts is None else parts
 
     def _lift(self, other: "Measured | float") -> "Measured":
+        """Make a Measured from a number."""
         return other if isinstance(other, Measured) else Measured(float(other), 0.0, {})
 
     def __add__(self, other: "Measured | float") -> "Measured":
@@ -66,6 +68,7 @@ class Measured:
 
 
 def rows() -> list[tuple]:
+    """Read the reference table."""
     out = []
     for line in TABLE.read_text().splitlines():
         name, _point, flag, inputs, k, value, grad = line.split("\t")
@@ -84,7 +87,8 @@ def rows() -> list[tuple]:
     return out
 
 
-def call(name: str, flag: str, args: list) -> Any:
+def call(name: str, flag: str, args: list) -> object:
+    """Call a function of the package by name."""
     function = getattr(api, name)
     return function(*args, FLAGS[flag]) if flag in FLAGS else function(*args)
 
