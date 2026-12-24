@@ -1438,19 +1438,7 @@ The same name cannot work for both calls, because a cell holds one number. A pla
 - An output that is not available at that point shows `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal. If no output is left, the formula shows an error.
 - A standard deviation that is negative, infinite or not a number gives `#NUM!`, and the message names `std_dev`. Point at the cell to read it.
 
-A plain formula and the `_U` formula side by side (the first has one cell, the second spills into a row of three cells):
-
-```text
-=COMBUSTION.ARRHENIUS_RATE(1e10, 0.5, 8000, 1000) | 106082597.404
-=COMBUSTION.ARRHENIUS_RATE_U(1e10, 0.5, 8000, 1000, 0, 0, 0, 10) | 106082597.404, 9017020.77932, ""
-```
-
-A function with many outputs gives one row for each output:
-
-```text
-=COMBUSTION.CJ_DETONATION(1.4, 10) | 3.95605732278, 9.54606056566, 1.63946053280, 5.82268397114
-=COMBUSTION.CJ_DETONATION_U(1.4, 10, 0.02, 0.5) | 3.95605732278, 0.115973366863, ""; 9.54606056566, 0.570168837188, ""; 1.63946053280, 0.00674304471126, ""; 5.82268397114, 0.355669045654, ""
-```
+Each function below shows the plain formula and the `_U` formula side by side. The plain formula has one cell (or one row) of results; the `_U` formula spills into three cells for each output.
 
 A warning, and a refused call:
 
@@ -1459,21 +1447,135 @@ A warning, and a refused call:
 =COMBUSTION.REVERSE_RATE_CONSTANT_U(2, 1, -1, 0) | #NUM!: bad_std_dev (std_dev): std_dev of input `kf` is negative, infinite or NaN
 ```
 
-| Function | Call |
-|---|---|
-| [`ARRHENIUS_RATE_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.ARRHENIUS_RATE_U(a, b, ea_r, t, s_a, s_b, s_ea_r, s_t)` |
-| [`REVERSE_RATE_CONSTANT_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.REVERSE_RATE_CONSTANT_U(kf, ln_kc, s_kf, s_ln_kc)` |
-| [`FALLOFF_RATE_LINDEMANN_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.FALLOFF_RATE_LINDEMANN_U(k0, kinf, m, s_k0, s_kinf, s_m)` |
-| [`CHARACTERISTIC_VELOCITY_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.CHARACTERISTIC_VELOCITY_U(gamma, r_specific, t_c, s_gamma, s_r_specific, s_t_c)` |
-| [`THRUST_COEFFICIENT_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.THRUST_COEFFICIENT_U(gamma, pe_pc, ambient_pc, area_ratio, s_gamma, s_pe_pc, s_ambient_pc, s_area_ratio)` |
-| [`EXHAUST_VELOCITY_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.EXHAUST_VELOCITY_U(gamma, r_specific, t_c, pe_pc, s_gamma, s_r_specific, s_t_c, s_pe_pc)` |
-| [`AREA_RATIO_FROM_MACH_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.AREA_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)` |
-| [`PRESSURE_RATIO_FROM_MACH_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.PRESSURE_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)` |
-| [`MACH_FROM_AREA_RATIO_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.MACH_FROM_AREA_RATIO_U(gamma, area_ratio, supersonic, s_gamma, s_area_ratio)` |
-| [`MACH_FROM_SHOCK_PRESSURE_RATIO_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO_U(gamma, p2_p1, s_gamma, s_p2_p1)` |
-| [`CJ_DETONATION_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.CJ_DETONATION_U(gamma, q_rt, s_gamma, s_q_rt)` |
-| [`REFLECTED_SHOCK_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.REFLECTED_SHOCK_U(gamma, mach, s_gamma, s_mach)` |
-| [`NORMAL_SHOCK_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.NORMAL_SHOCK_U(gamma, mach, s_gamma, s_mach)` |
+### `ARRHENIUS_RATE_U`
+
+- **Call:** `=COMBUSTION.ARRHENIUS_RATE_U(a, b, ea_r, t, s_a, s_b, s_ea_r, s_t)`
+- **Result:** the rate constant as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.ARRHENIUS_RATE(1e10, 0.5, 8000, 1000) | 106082597.404
+=COMBUSTION.ARRHENIUS_RATE_U(1e10, 0.5, 8000, 1000, 0, 0, 0, 10) | 106082597.404, 9017020.77932, ""
+```
+
+### `REVERSE_RATE_CONSTANT_U`
+
+- **Call:** `=COMBUSTION.REVERSE_RATE_CONSTANT_U(kf, ln_kc, s_kf, s_ln_kc)`
+- **Result:** the reverse rate constant as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.REVERSE_RATE_CONSTANT(2, 1) | 0.735758882343
+=COMBUSTION.REVERSE_RATE_CONSTANT_U(2, 1, 0.1, 0.05) | 0.735758882343, 0.0520260095023, ""
+```
+
+### `FALLOFF_RATE_LINDEMANN_U`
+
+- **Call:** `=COMBUSTION.FALLOFF_RATE_LINDEMANN_U(k0, kinf, m, s_k0, s_kinf, s_m)`
+- **Result:** the Lindemann falloff rate constant as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.FALLOFF_RATE_LINDEMANN(1000, 1e9, 40) | 39998.4000640
+=COMBUSTION.FALLOFF_RATE_LINDEMANN_U(1000, 1e9, 40, 10, 1e7, 1) | 39998.4000640, 1076.94680408, ""
+```
+
+### `CHARACTERISTIC_VELOCITY_U`
+
+- **Call:** `=COMBUSTION.CHARACTERISTIC_VELOCITY_U(gamma, r_specific, t_c, s_gamma, s_r_specific, s_t_c)`
+- **Result:** the characteristic velocity c* as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.CHARACTERISTIC_VELOCITY(1.2, 300, 3500) | 1580.02440419
+=COMBUSTION.CHARACTERISTIC_VELOCITY_U(1.2, 300, 3500, 0.01, 3, 35) | 1580.02440419, 12.1328286156, ""
+```
+
+### `THRUST_COEFFICIENT_U`
+
+- **Call:** `=COMBUSTION.THRUST_COEFFICIENT_U(gamma, pe_pc, ambient_pc, area_ratio, s_gamma, s_pe_pc, s_ambient_pc, s_area_ratio)`
+- **Result:** the thrust coefficient as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.THRUST_COEFFICIENT(1.2, 0.02, 0.01, 10) | 1.65485145009
+=COMBUSTION.THRUST_COEFFICIENT_U(1.2, 0.02, 0.01, 10, 0.01, 0.001, 0.001, 0.1) | 1.65485145009, 0.0115077431143, ""
+```
+
+### `EXHAUST_VELOCITY_U`
+
+- **Call:** `=COMBUSTION.EXHAUST_VELOCITY_U(gamma, r_specific, t_c, pe_pc, s_gamma, s_r_specific, s_t_c, s_pe_pc)`
+- **Result:** the exhaust velocity as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.EXHAUST_VELOCITY(1.2, 300, 3500, 0.02) | 2456.70323603
+=COMBUSTION.EXHAUST_VELOCITY_U(1.2, 300, 3500, 0.02, 0.01, 3, 35, 0.001) | 2456.70323603, 25.4418719156, ""
+```
+
+### `AREA_RATIO_FROM_MACH_U`
+
+- **Call:** `=COMBUSTION.AREA_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)`
+- **Result:** the isentropic area ratio as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.AREA_RATIO_FROM_MACH(1.4, 2) | 1.68750000000
+=COMBUSTION.AREA_RATIO_FROM_MACH_U(1.4, 2, 0.01, 0.05) | 1.68750000000, 0.0707228673498, ""
+```
+
+### `PRESSURE_RATIO_FROM_MACH_U`
+
+- **Call:** `=COMBUSTION.PRESSURE_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)`
+- **Result:** the isentropic pressure ratio as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.PRESSURE_RATIO_FROM_MACH(1.4, 2) | 0.127804525463
+=COMBUSTION.PRESSURE_RATIO_FROM_MACH_U(1.4, 2, 0.01, 0.05) | 0.127804525463, 0.00994415695592, ""
+```
+
+### `MACH_FROM_AREA_RATIO_U`
+
+- **Call:** `=COMBUSTION.MACH_FROM_AREA_RATIO_U(gamma, area_ratio, supersonic, s_gamma, s_area_ratio)`
+- **Result:** the Mach number at an area ratio as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.MACH_FROM_AREA_RATIO(1.2, 5, 1) | 2.78504458453
+=COMBUSTION.MACH_FROM_AREA_RATIO_U(1.2, 5, 1, 0.01, 0.1) | 2.78504458453, 0.0231977699592, ""
+```
+
+### `MACH_FROM_SHOCK_PRESSURE_RATIO_U`
+
+- **Call:** `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO_U(gamma, p2_p1, s_gamma, s_p2_p1)`
+- **Result:** the Mach number of a shock as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO(1.4, 4) | 1.88982236505
+=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO_U(1.4, 4, 0.01, 0.1) | 1.88982236505, 0.0227680822318, ""
+```
+
+### `CJ_DETONATION_U`
+
+- **Call:** `=COMBUSTION.CJ_DETONATION_U(gamma, q_rt, s_gamma, s_q_rt)`
+- **Result:** the Chapman-Jouguet detonation ratios as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.CJ_DETONATION(1.4, 10) | 3.95605732278, 9.54606056566, 1.63946053280, 5.82268397114
+=COMBUSTION.CJ_DETONATION_U(1.4, 10, 0.02, 0.5) | 3.95605732278, 0.115973366863, ""; 9.54606056566, 0.570168837188, ""; 1.63946053280, 0.00674304471126, ""; 5.82268397114, 0.355669045654, ""
+```
+
+### `REFLECTED_SHOCK_U`
+
+- **Call:** `=COMBUSTION.REFLECTED_SHOCK_U(gamma, mach, s_gamma, s_mach)`
+- **Result:** the reflected shock ratios as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.REFLECTED_SHOCK(1.4, 2) | 1.73205080757, 3.33333333333, 2.25000000000, 1.48148148148
+=COMBUSTION.REFLECTED_SHOCK_U(1.4, 2, 0.01, 0.05) | 1.73205080757, 0.0259713556995, ""; 3.33333333333, 0.104116242940, ""; 2.25000000000, 0.0454798156161, ""; 1.48148148148, 0.0202545747417, ""
+```
+
+### `NORMAL_SHOCK_U`
+
+- **Call:** `=COMBUSTION.NORMAL_SHOCK_U(gamma, mach, s_gamma, s_mach)`
+- **Result:** the normal shock ratios as one row for each output: value, std_dev, note.
+
+```text
+=COMBUSTION.NORMAL_SHOCK(1.4, 2) | 0.577350269190, 4.50000000000, 2.66666666667, 1.68750000000, 0.720873861485
+=COMBUSTION.NORMAL_SHOCK_U(1.4, 2, 0.01, 0.05) | 0.577350269190, 0.00865711856652, ""; 4.50000000000, 0.233565732480, ""; 2.66666666667, 0.0763538078818, ""; 1.68750000000, 0.0435262133662, ""; 0.720873861485, 0.0234373191003, ""
+```
 
 Functions that Excel does not have today are not in this list. `FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` are in Excel, but the library has no uncertain form of them yet, so they have no `_U` twin. The other functions of this page take arrays or species data, and are not in the scope of uncertain numbers (see `docs/uncertainty-scope.md`).
 
