@@ -95,8 +95,8 @@ mod correlated_call {
         r[2][3] = 0.9;
         r[3][2] = 0.9;
         let linked = arrhenius_rate_propagate(x, sd, Some(&r))?;
-        println!("independent: std_dev = {:.3e}", independent.std_dev);
-        println!("linked: std_dev = {:.3e}", linked.std_dev);
+        println!("independent: std_dev = {:.3e}", independent.output.std_dev);
+        println!("linked: std_dev = {:.3e}", linked.output.std_dev);
         Ok(())
     }
     pub(crate) fn run() {
@@ -133,7 +133,16 @@ fn guide_examples_run() {
         let shown = after.split_once("```text\n").unwrap().1;
         let shown = shown.split("```").next().unwrap();
         assert!(source.contains(&compact(code)), "example drift: {name}");
-        assert_eq!(printed(*run), shown, "printed result differs: {name}");
+        assert_eq!(printed(run), shown, "printed result differs: {name}");
+    }
+}
+
+// Given the examples, when this test is run with --ignored, then it prints each result for the guide.
+#[test]
+#[ignore = "prints the results that the guide shows"]
+fn dump_example_outputs() {
+    for (name, run) in EXAMPLES {
+        print!("@@@ {name}\n{}", printed(run));
     }
 }
 

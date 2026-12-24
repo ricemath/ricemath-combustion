@@ -167,8 +167,8 @@ fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
     r[2][3] = 0.9;
     r[3][2] = 0.9;
     let linked = arrhenius_rate_propagate(x, sd, Some(&r))?;
-    println!("independent: std_dev = {:.3e}", independent.std_dev);
-    println!("linked: std_dev = {:.3e}", linked.std_dev);
+    println!("independent: std_dev = {:.3e}", independent.output.std_dev);
+    println!("linked: std_dev = {:.3e}", linked.output.std_dev);
     Ok(())
 }
 ```
