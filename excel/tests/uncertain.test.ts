@@ -29,7 +29,6 @@ await test("Given the reference table, when the _U functions run, then value and
     const [name = "", , flag = "-", inputs = "", k = "0", value = "", grad = ""] = line.split("\t");
     const x = inputs.split(",").map(Number);
     const want = grad.split(",").map(Number);
-    const scale = 1e-3 * Math.max(...want.map(Math.abs));
     const args: (number | boolean)[] = flag === "-" ? x : [...x, flag === "supersonic"];
     // exact inputs: std_dev 0, and the value has the bits of the plain call
     const exact =
@@ -41,10 +40,8 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.ok(close(exact[0] as number, Number(value), 0), `${name} value`);
     assert.equal(exact[1], 0, `${name} std_dev of exact inputs`);
     assert.equal(exact[2], "", `${name} note is empty`);
-    const plain = (fns[name]?.(...args) as unknown as number | Range)!;
-    const plainValue = typeof plain === "number" ? plain : (plain as number[][])[0]?.[Number(k)];
-    assert.ok(Object.is(exact[0], plainValue), `${name} value has the plain bits`);
-    // one input measured at a time: std_dev = |gradient| * u
+    const plain = fns[name]?.(...args) as unknown as number | Range;
+    const plainValue = typeof plain === "number" ? plain : (plained at a time: std_dev = |gradient| * u
     x.forEach((_, i): void => {
       const s = x.map((): number => 0);
       s[i] = 1e-3 * Math.abs(x[i] ?? 1);

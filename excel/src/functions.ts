@@ -1005,7 +1005,10 @@ export function rocket_finite_area_with_options(
 
 /* Functions with the suffix _U: numbers with a standard deviation. */
 type Cell = number | string | Error;
-type Measured = { value: number; stdDev: number };
+interface Measured {
+  value: number;
+  stdDev: number;
+}
 /** An empty standard deviation cell counts as 0; any other value goes to the library to check. */
 function sd(x: number | null | undefined | string): number {
   return typeof x === "number" ? x : 0;
