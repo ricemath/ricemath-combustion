@@ -118,11 +118,19 @@ macro_rules! go {
     }};
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one flat table of numbered functions"
-)]
 fn dispatch<T: Float>(
+    function: u32,
+    r: &mut Reader<'_>,
+    out: &mut Vec<f64>,
+    text: &mut Vec<u8>,
+) -> Result<(), Failure> {
+    match function {
+        16 | 25 | 26 => dispatch_low::<T>(function, r, out, text),
+        _ => dispatch_high::<T>(function, r, out, text),
+    }
+}
+
+fn dispatch_low<T: Float>(
     function: u32,
     r: &mut Reader<'_>,
     out: &mut Vec<f64>,
@@ -148,6 +156,17 @@ fn dispatch<T: Float>(
             one,
             rx::reverse_rate_constant_propagate::<T>
         ),
+        _ => Err(Fault::BadCall("no uncertain form for this function").into()),
+    }
+}
+
+fn dispatch_high<T: Float>(
+    function: u32,
+    r: &mut Reader<'_>,
+    out: &mut Vec<f64>,
+    text: &mut Vec<u8>,
+) -> Result<(), Failure> {
+    match function {
         31 => go!(
             r,
             out,

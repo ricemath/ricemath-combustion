@@ -1,14 +1,6 @@
 //! Given the uncertain C exports, when they replay `tests/data/uncertain_reference.tsv`, then the
 //! value bits equal the Rust result and the `std_dev` and the gradient agree; errors, notes,
 //! `NULL` pointers, layout and threads behave as the header says.
-#![expect(
-    unsafe_code,
-    clippy::indexing_slicing,
-    clippy::undocumented_unsafe_blocks,
-    clippy::too_many_lines,
-    clippy::panic,
-    reason = "test code: fixed-size rows, direct FFI calls"
-)]
 use core::mem::{offset_of, size_of};
 use ricemath_combustion::flame::cj_detonation_propagate;
 use ricemath_combustion::rocket_gamma as rg;
