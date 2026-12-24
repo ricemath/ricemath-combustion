@@ -4,11 +4,7 @@
  * of the same name (rm_combustion_X becomes rm_cobol_X). Doubles and sizes stay by value, arrays
  * and result structs by pointer, as in the library. The shim holds no state and no callback. */
 #include <stddef.h>
-#include "ricemath_combustion.h"
-
-typedef RmCombustionSystem Sys;
-typedef RmCombustionOptions Opt;
-typedef RmCombustionErrorDetail Det;
+#include "rm_cobol_shim.h"
 
 int32_t rm_cobol_equilibrium_newton_tp(const Sys *s, double t, double p, const Opt *o, double *n, size_t nl, double *w, size_t wl, RmCombustionEquilibrium *out, Det *d) {
     return rm_combustion_equilibrium_newton_tp(*s, t, p, *o, n, nl, w, wl, out, d);
