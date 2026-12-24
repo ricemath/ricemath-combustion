@@ -10,6 +10,7 @@ import ctypes as ct
 import warnings
 from collections.abc import Callable
 from functools import wraps
+from itertools import chain
 from inspect import Parameter, Signature, signature
 from typing import Any
 
@@ -92,7 +93,7 @@ def _propagate(name: str, inputs: tuple, flag: object, count: int) -> list:
         for a, i in enumerate(positions):
             for b, j in enumerate(positions):
                 full[i][j] = sub[a][b]
-        corr = (scalar * (n * n))(*[v for row in full for v in row])
+        corr = (scalar * (n * n))(*chain.from_iterable(full))
     out_value, out_sd = (scalar * count)(), (scalar * count)()
     out_note, out_grad = (ct.c_int32 * count)(), (scalar * (count * n))()
     detail = DETAIL()
@@ -109,7 +110,7 @@ def _propagate(name: str, inputs: tuple, flag: object, count: int) -> list:
     call += [out_value, out_sd, out_note, out_grad, ct.byref(detail)]
     check(function(*call), detail)
     return [
-        (out_value[k], out_sd[k], out_note[k], list(out_grad[k * n : (k + 1) * n]))
+        (out_value[k], out_sd[k], out_note[k], out_grad[k * n : (k + 1) * n].copy())
         for k in range(count)
     ]
 
