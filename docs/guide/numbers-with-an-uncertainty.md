@@ -71,7 +71,10 @@ fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
     )?;
     let plain = arrhenius_rate(1e10_f64, 0.5, 8000.0, 1000.0)?;
     println!("k = {:.6e} +/- {:.3e}", k.value, k.std_dev);
-    println!("same bits as the plain call: {}", k.value.to_bits() == plain.to_bits());
+    println!(
+        "same bits as the plain call: {}",
+        k.value.to_bits() == plain.to_bits()
+    );
     Ok(())
 }
 ```
