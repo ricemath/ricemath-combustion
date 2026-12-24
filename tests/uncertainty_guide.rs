@@ -149,7 +149,7 @@ fn dump_example_outputs() {
 // Given the guide, when the headers are read, then the second section is the one on plain calls.
 #[test]
 fn guide_second_section_is_no_change() {
-    let heads: Vec<_> = GUIDE.lines().filter(|l| l.starts_with("## ")).collect();
+    let heads: Vec<_> = GUIDE.lines().filter(|l| l.starts_with("# ") || l.starts_with("## ")).collect();
     assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
     let plain = GUIDE.find("arrhenius_rate(").unwrap();
     let first_u = GUIDE.find("arrhenius_rate_u").unwrap();
