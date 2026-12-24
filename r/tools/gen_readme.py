@@ -82,14 +82,22 @@ The solver functions also take `tol` (no unit) and `max_iter` (a count).
 
 BOTTOM = """## Numbers with an uncertainty
 
-Plain calls do not change. If you also have measurements with a standard deviation, give an object of the S3 class `uncertain` instead of a number, in any argument. The package only needs the class name and the accessors `nominal` and `std_dev`, and has no import of the class.
+Plain calls do not change. If you also have measurements with a standard deviation, give \
+an object of the S3 class `uncertain` instead of a number, in any argument. The package \
+only needs the class name and the accessors `nominal` and `std_dev`, and has no import of \
+the class.
 
 ```r
 plain <- area_ratio_from_mach(1.4, 2)
 measured <- area_ratio_from_mach(1.4, uncertain(2, 0.1)) # mach = 2 +/- 0.1
 ```
 
-The value of the uncertain result is the plain result. The result is made with the operators of your objects, so correlations are kept. Near a limit of an input (within 2 standard deviations) the call gives the result and a warning of class `ricemath_near_limit` that names the input. A field that is not available is `NA`, and `unavailable` gives the reason. A standard deviation that is negative, infinite or NaN is an error that names `std_dev`.
+The value of the uncertain result is the plain result. The result is made with the \
+operators of your objects, so correlations are kept. Near a limit of an input (within 2 \
+standard deviations) the call gives the result and a warning of class \
+`ricemath_near_limit` that names the input. A field that is not available is `NA`, and \
+`unavailable` gives the reason. A standard deviation that is negative, infinite or NaN is \
+an error that names `std_dev`.
 
 ## Release notes
 

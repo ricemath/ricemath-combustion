@@ -41,6 +41,7 @@ class Measured:
         return other if isinstance(other, Measured) else Measured(float(other), 0.0, {})
 
     def __add__(self, other: "Measured | float") -> "Measured":
+        """Add a number or a Measured."""
         o = self._lift(other)
         keys = {*self.parts, *o.parts}
         parts = {k: self.parts.get(k, 0.0) + o.parts.get(k, 0.0) for k in keys}
@@ -49,12 +50,15 @@ class Measured:
     __radd__ = __add__
 
     def __neg__(self) -> "Measured":
+        """Negate the value and the sources."""
         return Measured(-self.nominal, 0.0, {k: -v for k, v in self.parts.items()})
 
     def __sub__(self, other: "Measured | float") -> "Measured":
+        """Subtract a number or a Measured."""
         return self + -self._lift(other)
 
     def __mul__(self, factor: float) -> "Measured":
+        """Multiply by a number."""
         return Measured(
             self.nominal * factor, 0.0, {k: v * factor for k, v in self.parts.items()}
         )

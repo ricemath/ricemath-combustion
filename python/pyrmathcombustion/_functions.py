@@ -5,7 +5,6 @@ import ctypes as ct
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
-from typing import Any
 
 from ._errors import check
 from ._native import DETAIL, LIB, PROTOTYPES, TYPES

@@ -116,7 +116,7 @@ def _propagate(name: str, inputs: tuple, flag: object, count: int) -> list:
 
 
 def _combine(inputs: tuple, value: float, grad: list) -> object:
-    """Return value + sum of g[i] * (x[i] - x[i].nominal), with the operators of the caller's objects."""
+    """Return value + sum of g[i] * (x[i] - x[i].nominal), with the caller's operators."""
     total = None
     for x, g in zip(inputs, grad, strict=True):
         if _is_measured(x):
