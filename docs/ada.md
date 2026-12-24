@@ -1029,6 +1029,38 @@ x = 1.00000000000000E+00 3.00000000000000E+00
 the linear system is singular
 ```
 
+## Numbers with an uncertainty
+
+This section is for a caller who has measured inputs. A plain call does not change, and the
+plain packages above stay as they are. The package `Ricemath_Combustion_Uncertain` has a function
+of the same name for each function of the table below. Each input is one `Measured`
+(`Value`, `Std_Dev`), in the order of the plain function.
+
+```ada
+--  plain call
+Status_1 := Characteristic_Velocity (1.4, 287.0, 3000.0, C_Star);
+--  uncertain call: one measured number for each input
+Status_2 := Characteristic_Velocity
+  ((1.4, 0.0), (287.0, 0.0), (3000.0, 20.0), Result);
+Put_Line (Image (Result));
+```
+
+`Std_Dev` 0 is an exact input. The value of `Result` has the same bits as the plain result.
+`Result.Gradient` holds the derivatives of the value with respect to the inputs. The optional
+last argument `Corr` is a correlation matrix (identity when none is given). A `Std_Dev` that is
+negative, infinite or NaN gives an error that names `std_dev`.
+
+Read the note of each output with `Result.Note` and `Note_Text (Result)`. `Near_Limit` means that an
+input is within 2 standard deviations of its limit: the result is complete, the status is
+`Success`, and `Result.Input` names the input. `Unavailable` means that this output has no correct
+standard deviation (a jump): `Image` shows the reason, and `Value_Of (Result)` raises
+`Unavailable_Output`. The derivatives come from the C functions with the ending `_propagate`: link
+the C library. Functions in scope: `Arrhenius_Rate`, `Reverse_Rate_Constant`,
+`Falloff_Rate_Lindemann`, `Characteristic_Velocity`, `Thrust_Coefficient`, `Exhaust_Velocity`,
+`Area_Ratio_From_Mach`, `Pressure_Ratio_From_Mach`, `Mach_From_Area_Ratio`,
+`Mach_From_Shock_Pressure_Ratio`, `CJ_Detonation`, `Reflected_Shock` and `Normal_Shock` (the last
+three give a `Result_Array`). Plain calls do not change.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It holds the solver, the mixture, the equilibrium, the flame, the reaction and the rocket gamma functions.

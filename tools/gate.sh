@@ -776,12 +776,14 @@ const block = gate.slice(start, end);
 function run(missing = "", fails = "") {
   const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
   const script = `set -euo pipefail
+J=""
+cargo() { :; }
 step() { :; }
 command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
 gprls() { [[ '${missing}' != AUnit ]]; }
 ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
-${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner")}`;
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
 }
 for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
@@ -803,7 +805,7 @@ function snapshot(folder) {
 }
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
-  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nJ="-j 2"\nstep() { :; }\n${block}`],
     { encoding: "utf8", timeout: 300000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
@@ -839,18 +841,23 @@ project Tests is
    for Source_Dirs use ("$PWD/ada/tests");
    for Object_Dir use "tests";
    for Exec_Dir use "bin";
-   for Main use ("combustion_tests.adb");
+   for Main use ("combustion_tests.adb", "uncertain_tests.adb");
    package Compiler renames Ricemath_Combustion.Compiler;
    package Binder is
       for Default_Switches ("Ada") use ("-z");
    end Binder;
+   package Linker is
+      for Default_Switches ("Ada") use ("-L$PWD/target/release", "-lricemath_combustion_capi", "-ldl", "-lpthread", "-lm");
+   end Linker;
 end Tests;
 ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf '%s: gprbuild\n' SKIPPED
 elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+  cargo build --offline --locked $J --release -p ricemath-combustion-capi
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/combustion_tests"
+  "$ADA_BUILD_ROOT/bin/uncertain_tests"
 else
   printf '%s: AUnit\n' SKIPPED
 fi
