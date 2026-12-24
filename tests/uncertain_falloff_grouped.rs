@@ -162,9 +162,10 @@ fn troe_monte_carlo_matches_propagated_std_dev() {
     let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut uniform = move || {
         state = state
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let high = u32::try_from(state >> 32).unwrap_or(0);
+        (f64::from(high) + 0.5) / 4_294_967_296.0
     };
     let n = 20_000;
     let (mut s1, mut s2) = (0.0, 0.0);
