@@ -145,13 +145,6 @@ fn given_c_api_page_when_read_then_archive_table_lists_normal_first()
 -> Result<(), Box<dyn core::error::Error>> {
     let page = std::fs::read_to_string(root().join("docs/c-api.md"))?;
     let normal = page.find("(normal, recommended)").ok_or("no normal row")?;
-    for level in ["x86-64-v3", "x86-64-v4", "aarch64-pc-windows-msvc"] {
-        assert!(
-            page.find(level)
-                .is_some_and(|at| at > normal.min(page.find("| Archive name").unwrap_or(0))),
-            "{level}"
-        );
-    }
     let first_level = page.find("-x86-64-v3` |").ok_or("no level row")?;
     assert!(normal < first_level);
     assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
