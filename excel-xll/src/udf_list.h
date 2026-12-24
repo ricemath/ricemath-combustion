@@ -94,6 +94,27 @@
 #define DECL_finite_area_options (XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, XLOPER12 *a6, XLOPER12 *a7, XLOPER12 *a8, XLOPER12 *a9, XLOPER12 *a10)
 #define ARGS_finite_area_options a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10
 #define TYPES_finite_area_options "QQQBBBBQQQQQ$"
+#define DECL_measured2 (double a0, double a1, double a2, double a3)
+#define ARGS_measured2 a0, a1, a2, a3
+#define TYPES_measured2 "QBBBB$"
+#define DECL_measured3 (double a0, double a1, double a2, double a3, double a4, double a5)
+#define ARGS_measured3 a0, a1, a2, a3, a4, a5
+#define TYPES_measured3 "QBBBBBB$"
+#define DECL_measured4 (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7)
+#define ARGS_measured4 a0, a1, a2, a3, a4, a5, a6, a7
+#define TYPES_measured4 "QBBBBBBBB$"
+#define DECL_measured_branch (double a0, double a1, double a2, double a3, double a4)
+#define ARGS_measured_branch a0, a1, a2, a3, a4
+#define TYPES_measured_branch "QBBBBB$"
+#define DECL_measured_detonation (double a0, double a1, double a2, double a3)
+#define ARGS_measured_detonation a0, a1, a2, a3
+#define TYPES_measured_detonation "QBBBB$"
+#define DECL_measured_reflected (double a0, double a1, double a2, double a3)
+#define ARGS_measured_reflected a0, a1, a2, a3
+#define TYPES_measured_reflected "QBBBB$"
+#define DECL_measured_shock (double a0, double a1, double a2, double a3)
+#define ARGS_measured_shock a0, a1, a2, a3
+#define TYPES_measured_shock "QBBBB$"
 #endif
 UDF(falloff_rate_lindemann, FALLOFF_RATE_LINDEMANN, three_scalars, "Lindemann falloff rate constant, in the units of kinf.")
 UDF(falloff_rate_troe, FALLOFF_RATE_TROE, troe, "Troe falloff rate constant, in the units of kinf; temperature (K); has_t2 is 0 or 1.")
@@ -148,3 +169,16 @@ UDF(equilibrium_ions_tp, EQUILIBRIUM_IONS_TP, ions_shape, "Equilibrium with ions
 UDF(reflected_shock, REFLECTED_SHOCK, reflected, "Reflected shock mach and ratios; dimensionless inputs and ratios.")
 UDF(rocket_finite_area, ROCKET_FINITE_AREA, finite_area, "Finite-area rocket; H/R (mol K), pressure ratios and area ratio dimensionless, moles, workspace.")
 UDF(rocket_finite_area_with_options, ROCKET_FINITE_AREA_WITH_OPTIONS, finite_area_options, "Finite-area rocket with options; H/R (mol K), pressure ratios and area ratio dimensionless.")
+UDF(arrhenius_rate_u, ARRHENIUS_RATE_U, measured4, "Rate constant with std_dev; activation energy/R (K), temperature (K); one row: value, std_dev, note.")
+UDF(reverse_rate_constant_u, REVERSE_RATE_CONSTANT_U, measured2, "Reverse rate constant with std_dev; ln Kc dimensionless; one row: value, std_dev, note.")
+UDF(falloff_rate_lindemann_u, FALLOFF_RATE_LINDEMANN_U, measured3, "Lindemann falloff rate constant with std_dev, in the units of kinf; one row: value, std_dev, note.")
+UDF(characteristic_velocity_u, CHARACTERISTIC_VELOCITY_U, measured3, "Velocity (m/s) with std_dev; specific gas constant (J/(kg K)), temperature (K); one row: value, std_dev, note.")
+UDF(thrust_coefficient_u, THRUST_COEFFICIENT_U, measured4, "Thrust coefficient with std_dev; dimensionless; one row: value, std_dev, note.")
+UDF(exhaust_velocity_u, EXHAUST_VELOCITY_U, measured4, "Velocity (m/s) with std_dev; specific gas constant (J/(kg K)), temperature (K); one row: value, std_dev, note.")
+UDF(area_ratio_from_mach_u, AREA_RATIO_FROM_MACH_U, measured2, "Area ratio with std_dev; dimensionless; one row: value, std_dev, note.")
+UDF(pressure_ratio_from_mach_u, PRESSURE_RATIO_FROM_MACH_U, measured2, "Pressure ratio with std_dev; dimensionless; one row: value, std_dev, note.")
+UDF(mach_from_area_ratio_u, MACH_FROM_AREA_RATIO_U, measured_branch, "Mach number with std_dev; supersonic flag is 0 or 1 (no std_dev); one row: value, std_dev, note.")
+UDF(mach_from_shock_pressure_ratio_u, MACH_FROM_SHOCK_PRESSURE_RATIO_U, measured2, "Mach number with std_dev; dimensionless; one row: value, std_dev, note.")
+UDF(cj_detonation_u, CJ_DETONATION_U, measured_detonation, "Detonation mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
+UDF(reflected_shock_u, REFLECTED_SHOCK_U, measured_reflected, "Reflected shock mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
+UDF(normal_shock_u, NORMAL_SHOCK_U, measured_shock, "Normal shock mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
