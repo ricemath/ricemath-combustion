@@ -776,6 +776,8 @@ const block = gate.slice(start, end);
 function run(missing = "", fails = "") {
   const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
   const script = `set -euo pipefail
+J=""
+cargo() { :; }
 step() { :; }
 command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
@@ -803,7 +805,7 @@ function snapshot(folder) {
 }
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
-  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nJ="-j 2"\nstep() { :; }\n${block}`],
     { encoding: "utf8", timeout: 300000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
