@@ -113,8 +113,8 @@ Near a corner of the function (a place where the formula changes, but the value 
 the larger `std_dev` is given with the same warning.
 
 ```rust
-use ricemath_combustion::uncertain::Measured;
 use ricemath_combustion::reaction::arrhenius_rate_u;
+use ricemath_combustion::uncertain::Measured;
 
 fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
     // The temperature 300 K with 200 K std_dev: 2 std_dev reach below 0 K.
