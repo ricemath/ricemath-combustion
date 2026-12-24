@@ -178,12 +178,9 @@ pub fn falloff_rate_troe_u<T: Float>(
         t2.map(|x| x.value()),
     )?;
     let t2m = t2.unwrap_or(M::exact(T::ZERO));
-    run_u1(
-        v,
-        &[k0, kinf, m, t, a, t3, t1, t2m],
-        &TROE_LIMITS,
-        &|d| troe_d(d, has_t2),
-    )
+    run_u1(v, &[k0, kinf, m, t, a, t3, t1, t2m], &TROE_LIMITS, &|d| {
+        troe_d(d, has_t2)
+    })
 }
 
 /// `falloff_rate_troe` with arrays, an optional correlation matrix and the full gradient
@@ -226,7 +223,9 @@ pub fn falloff_rate_troe_propagate<T: Float>(
         [a, t3, t1],
         if has_t2 { Some(t2) } else { None },
     )?;
-    run_p1(v, x, std_dev, correlation, &TROE_LIMITS, &|d| troe_d(d, has_t2))
+    run_p1(v, x, std_dev, correlation, &TROE_LIMITS, &|d| {
+        troe_d(d, has_t2)
+    })
 }
 
 const SRI_LIMITS: [Limit; 9] = [
@@ -303,12 +302,7 @@ pub fn falloff_rate_sri_u<T: Float>(
         t.value(),
         [a.value(), b.value(), c.value(), d.value(), e.value()],
     )?;
-    run_u1(
-        v,
-        &[k0, kinf, m, t, a, b, c, d, e],
-        &SRI_LIMITS,
-        &sri_d,
-    )
+    run_u1(v, &[k0, kinf, m, t, a, b, c, d, e], &SRI_LIMITS, &sri_d)
 }
 
 /// `falloff_rate_sri` with arrays, an optional correlation matrix and the full gradient
