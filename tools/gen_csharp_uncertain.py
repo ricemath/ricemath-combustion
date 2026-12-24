@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes csharp/src/Uncertain.g.cs: the _propagate imports and the overloads for Measured.
 
 The table below follows capi/include/ricemath_combustion_uncertain.h (double functions only).
@@ -52,8 +51,6 @@ def main():
         vals = ", ".join(f"{camel(i)}.Value" for i in ins)
         devs = ", ".join(f"{camel(i)}.StdDev" for i in ins)
         rtype = outs[0] if outs else "Uncertain"
-        conv = "[0]" if not outs else ""
-        wrap = ""
         if outs:
             wrap = f"        var r = {P}Propagate(new double[] {{ {vals} }}, new double[] {{ {devs} }}, default{flagd});\n        return new {rtype}({', '.join(f'r[{k}]' for k in range(m))});\n"
         else:
