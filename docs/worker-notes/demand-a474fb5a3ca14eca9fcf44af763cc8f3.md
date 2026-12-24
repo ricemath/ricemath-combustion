@@ -8,3 +8,4 @@ restored header, replaced noqa with attrgetter; gate running
 - 2026-12-24T14:22:19Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: cobol/shim/rm_cobol_shim.h, docs/worker-notes/demand-a474fb5a3ca14eca9fcf44af763cc8f3.md, python/pyrmathcombustion/_uncertain.py.
 - 2026-12-24T14:23:20Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: cobol/shim/rm_cobol_shim.h, docs/worker-notes/demand-a474fb5a3ca14eca9fcf44af763cc8f3.md, python/pyrmathcombustion/_uncertain.py.
 - 2026-12-24T14:24:22Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: cobol/shim/rm_cobol_shim.h, docs/worker-notes/demand-a474fb5a3ca14eca9fcf44af763cc8f3.md, python/pyrmathcombustion/_uncertain.py.
+- 2026-12-24T14:25:22Z launcher: no commit for 60 s; 694 s elapsed. Files changed so far: cobol/shim/rm_cobol_shim.h, docs/worker-notes/demand-a474fb5a3ca14eca9fcf44af763cc8f3.md, python/pyrmathcombustion/_uncertain.py.
