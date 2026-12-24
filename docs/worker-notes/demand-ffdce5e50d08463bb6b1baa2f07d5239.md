@@ -1,3 +1,0 @@
-Plan: fix the gate failures from the reviews (NearLimitWarning in package contract, pyo3 errors status table test, README/stub tests, pyo3 fallback test).
-First read the failing tests, then fix the smallest cause for each.
-- 2026-12-24T04:16:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-ffdce5e50d08463bb6b1baa2f07d5239.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel-xll/tests/uncertain.h, excel/generated/functions.json, excel/src/engine.ts, excel/src/functions.ts.
