@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- C#: NuGet package `RiceMath.Combustion` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built), and the workflow `.github/workflows/nuget.yml`. The gate packs for its own platform and replays the C# tests from the package.
+
 - Java: `Measured` overloads and `...Propagate` methods of the in-scope functions, with the types `Measured` and `Uncertain` and the error kinds BAD_STD_DEV, BAD_CORRELATION and UNAVAILABLE.
 
 - Perl: page and POD sections for reflected_shock, equilibrium_sound_speed, equilibrium_derivatives, equilibrium_newton_tp/hp/sp, equilibrium_condensed_tp, equilibrium_ions_tp, rocket_finite_area and rocket_finite_area_with_options (both precisions), with the example output of each.

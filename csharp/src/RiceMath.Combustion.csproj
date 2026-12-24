@@ -8,10 +8,24 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>RiceMath.Combustion</RootNamespace>
     <AssemblyName>RiceMath.Combustion</AssemblyName>
+    <PackageId>RiceMath.Combustion</PackageId>
+    <Version>0.1.2</Version>
     <Description>Combustion and rocket functions of the RiceMath library for .NET.</Description>
     <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-combustion</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Folder of the native files: target/native/<rid>/<file>, put there by the gate or by nuget.yml. -->
+    <NativeRoot Condition="'$(NativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/native/</NativeRoot>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeRoot)**/*" Pack="true" PackagePath="runtimes/" Condition="Exists('$(NativeRoot)')" />
+  </ItemGroup>
 
 </Project>

@@ -660,6 +660,108 @@ dotnet format csharp/src/RiceMath.Combustion.csproj --verify-no-changes --no-res
 dotnet format "$CS_TESTS" --verify-no-changes --no-restore
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/$CS_FILE" dotnet "target/csharp/bin/RiceMath.Combustion.Tests/Release/net10.0/RiceMath.Combustion.Tests.dll"
 
+step "C#: NuGet package, built for this platform, and replay from the package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) CS_RID=linux-arm64 ;;
+  Darwin-x86_64) CS_RID=osx-x64 ;;
+  Darwin-arm64) CS_RID=osx-arm64 ;;
+  MINGW*-x86_64|MSYS*-x86_64|CYGWIN*-x86_64) CS_RID=win-x64 ;;
+  *) fail "unsupported C# package platform" ;;
+esac
+CS_NATIVE="$PWD/target/csharp/native"
+CS_PKG="$PWD/target/csharp/pkg"
+CS_CONSUMER="$PWD/target/csharp/consumer"
+rm -rf "$CS_NATIVE" "$CS_PKG" "$CS_CONSUMER"
+mkdir -p "$CS_NATIVE/$CS_RID/native" "$CS_PKG" "$CS_CONSUMER"
+cp "target/release/$CS_FILE" "$CS_NATIVE/$CS_RID/native/"
+CARGO_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+dotnet pack csharp/src/RiceMath.Combustion.csproj -c Release -warnaserror -p:NativeRoot="$CS_NATIVE/" -o "$CS_PKG"
+CS_NUPKG="$CS_PKG/RiceMath.Combustion.$CARGO_VERSION.nupkg"
+test -f "$CS_NUPKG" || fail "the package version differs from Cargo.toml ($CARGO_VERSION)"
+python3 -I - "$CS_NUPKG" "$CARGO_VERSION" "$CS_RID" "$CS_FILE" <<'NUPKG_CHECK'
+import re, sys, zipfile
+path, version, rid, native = sys.argv[1:]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+nuspec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+def field(tag):
+    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (tag, tag), nuspec)
+    return m.group(1) if m else None
+assert field("id") == "RiceMath.Combustion", "package id"
+assert field("version") == version, "package version differs from Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "licence expression"
+assert field("readme") == "README.md", "readme"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "project url: %r" % field("projectUrl")
+assert re.search(r'<repository[^>]*url="https://github.com/ricemath/ricemath-combustion"', nuspec), "repository url"
+assert "<dependency " not in nuspec, "package has a dependency"
+assert "README.md" in names, "readme file missing"
+assert "runtimes/%s/native/%s" % (rid, native) in names, "native file missing"
+assert any(n.endswith("RiceMath.Combustion.xml") for n in names), "XML documentation missing"
+NUPKG_CHECK
+cat > "$CS_CONSUMER/NuGet.config" <<NUGET_CONFIG
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$CS_PKG" />
+  </packageSources>
+</configuration>
+NUGET_CONFIG
+cat > "$CS_CONSUMER/Consumer.csproj" <<CONSUMER_CSPROJ
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$PWD/csharp/tests/Program.cs" />
+    <PackageReference Include="RiceMath.Combustion" Version="$CARGO_VERSION" />
+  </ItemGroup>
+</Project>
+CONSUMER_CSPROJ
+(
+  unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  export NUGET_PACKAGES="$PWD/target/csharp/nuget-cache"
+  rm -rf "$NUGET_PACKAGES"
+  dotnet restore "$CS_CONSUMER/Consumer.csproj" --force-evaluate
+  dotnet build "$CS_CONSUMER/Consumer.csproj" --no-restore -c Release
+  dotnet "$CS_CONSUMER/bin/Release/net10.0/Consumer.dll"
+)
+
+step "C#: nuget.yml publishes only on a v tag and calls no workflow of another repository"
+python3 -I - <<'NUGET_YML_CHECK'
+import re, sys
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+faults = []
+if not re.search(r"^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:", text, re.M):
+    faults.append("triggers must be a v* tag and a manual start")
+if not re.search(r"^  publish:\n    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs/tags/v'\)$", text, re.M):
+    faults.append("publish job must run only on a v* tag push")
+if not re.search(r"^    environment: nuget$", text, re.M):
+    faults.append("publish job must use the environment nuget")
+if text.count("dotnet nuget push") != 1:
+    faults.append("exactly one publish command is allowed")
+if "NuGet secret is not set" not in text:
+    faults.append("publish job must stop with a message when the secret is not set")
+if "version already exists on NuGet" not in text:
+    faults.append("publish job must skip a version already on NuGet")
+for number, line in enumerate(text.splitlines(), 1):
+    m = re.match(r"\s*(?:-\s*)?uses:\s+(\S+)", line)
+    if m:
+        ref = m.group(1)
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}", ref):
+            faults.append(f"line {number}: action needs a full commit id")
+        if ".github/workflows/" in ref or ref.startswith("ricemath/"):
+            faults.append(f"line {number}: no uses line may name a workflow of another repository")
+for fault in faults:
+    print("gate: ERROR: .github/workflows/nuget.yml: " + fault, file=sys.stderr)
+sys.exit(1 if faults else 0)
+NUGET_YML_CHECK
+
 step "Ada: gate branch regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
