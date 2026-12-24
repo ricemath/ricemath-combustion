@@ -187,7 +187,9 @@ export async function load(given) {
      */
     const measured = (name, names, args) => {
       /** @type {number[]} */
-      const values = [], sds = [];
+      const values = [];
+      /** @type {number[]} */
+      const sds = [];
       /** @type {number[]} */
       const flags = [];
       names.forEach((key, i) => {
@@ -200,7 +202,7 @@ export async function load(given) {
         if (typeof sd !== 'number') bad(`std_dev is missing or not a number: ${key}`);
         values.push(v.value); sds.push(sd);
       });
-      const id = numbers.get(name);
+      const id = /** @type {number} */ (numbers.get(name));
       const slots = [...values, ...flags, ...sds, 0];
       const ptr = invoke('args', slots.length);
       if (!ptr) fail(STATUS.BAD_CALL);
@@ -231,7 +233,7 @@ export async function load(given) {
       });
       for (const text of warnings) console.warn(`${name}: ${text}`);
       const rest = { warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable) };
-      return Object.freeze(fields[name] ? { ...outputs, ...rest } : { ...outputs[''], ...rest });
+      return Object.freeze(fields[name] ? { ...outputs, ...rest } : { .../** @type {Record<string, unknown>} */ (outputs['']), ...rest });
     };
     /** @type {Record<string, Function>} */
     const api = { call };
