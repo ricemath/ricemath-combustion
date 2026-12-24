@@ -279,8 +279,8 @@ def cobol_test() -> str:
     for name, ins, m, flag in FUNCS:
         n = len(ins)
         c = "RM-" + cobol_name(name) + "-U"
-        o.append(f"               WHEN \"{name}\"")
-        o.append(f"                   PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > {n}")
+        o.extend((f"               WHEN \"{name}\"",
+                  f"                   PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > {n}"))
         o.append(f"                       MOVE WS-X(WS-I) TO {c}-VALUE(WS-I)")
         o.append(f"                       COMPUTE {c}-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))")
         o.append("                   END-PERFORM")
@@ -456,7 +456,7 @@ def ada_body() -> str:
         o += ["      if Corr'Length (1) /= 0 then", f"         if Corr'Length (1) /= {n} or else Corr'Length (2) /= {n} then",
               f"            return Bad_Argument (\"corr\", \"the matrix needs {n} x {n} items\");", "         end if;",
               "         Cp := Corr'Address;", "      end if;",
-              f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp,{' Boolean'"'"'Pos (Supersonic) + 0,' if False else ''}"]
+              f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp,"]
         if flag:
             o[-1] = f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, Boolean'Pos (Supersonic),"
         o += ["         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);",
@@ -499,7 +499,6 @@ def ada_test() -> str:
          "      for I in X.First_Index .. X.Last_Index loop", "         M (I) := (Fixture_Support.Number (X (I)), 0.01 * abs (Fixture_Support.Number (X (I))));",
          "      end loop;",
          "      if Super and then Name /= \"mach_from_area_ratio\" then", "         Fail (\"flag\");", "      end if;"]
-    kw = ""
     first = True
     for name, ins, m, flag in FUNCS:
         call_in = ", ".join(f"M ({i + 1})" for i in range(len(ins)))
