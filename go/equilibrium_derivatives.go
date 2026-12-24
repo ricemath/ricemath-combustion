@@ -34,14 +34,14 @@ func EquilibriumDerivatives[T Float](s System[T], t, pRatio T, o Options[T], n, 
 		}
 		frozen = T(n[j]*cp) + frozen
 	}
-	if err = derivativeMatrix(s, eq.T, n, a, rt, rp); err != nil {
+	if err := derivativeMatrix(s, eq.T, n, a, rt, rp); err != nil {
 		return zero, err
 	}
 	copy(b, a)
-	if err = SolveDense(m, a, rt); err != nil {
+	if err := SolveDense(m, a, rt); err != nil {
 		return zero, err
 	}
-	if err = SolveDense(m, b, rp); err != nil {
+	if err := SolveDense(m, b, rp); err != nil {
 		return zero, err
 	}
 	reaction, err := derivativeReaction(s, eq.T, n, rt)
