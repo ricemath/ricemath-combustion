@@ -16,13 +16,13 @@ func finiteSpecies[T Float](mode string) []Thermo[T] {
 	return []Thermo[T]{mk([7]T{3.5, 0, 0, 0, 0, 0, 0})}
 }
 
-func finiteSystem[T Float](mode string) (System[T], []T) {
+func finiteSystem[T Float](mode string) (sys System[T], mass []T) {
 	sp := finiteSpecies[T](mode)
 	ones := make([]T, len(sp))
 	for i := range ones {
 		ones[i] = 1
 	}
-	mass := make([]T, len(sp))
+	mass = make([]T, len(sp))
 	for i := range mass {
 		mass[i] = 0.028
 	}

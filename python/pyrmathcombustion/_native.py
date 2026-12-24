@@ -87,8 +87,10 @@ equilibrium_newton_hp system:y h_r:s p_ratio:s t_start:s options:o n:b work:b ou
 equilibrium_newton_sp system:y s_r:s p_ratio:s t_start:s options:o n:b work:b out:e
 equilibrium_sound_speed system:y t:s p_ratio:s molar_mass:p options:o n:b work:b out:b
 reflected_shock gamma:s mach:s out:k
-rocket_finite_area system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s n_injector:b n_combustor:b n_exit:b work:b out:a
-rocket_finite_area_with_options system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s options:o n_injector:b n_combustor:b n_exit:b work:b out:a"""
+rocket_finite_area system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s
+ n_injector:b n_combustor:b n_exit:b work:b out:a
+rocket_finite_area_with_options system:y molar_mass:p h_r:s pinj_ratio:s pinj_pe:s ac_at:s options:o
+ n_injector:b n_combustor:b n_exit:b work:b out:a""".replace("\n ", " ")
 STRUCTS = """t Thermo ctx:v t_low:s t_high:s eval:f
 o Options tol:s max_iter:u
 e Equilibrium t:s n_total:s iterations:u

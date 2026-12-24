@@ -12,6 +12,7 @@ from collections.abc import Callable
 from functools import wraps
 from inspect import Parameter, Signature, signature
 from itertools import chain
+from operator import attrgetter
 from typing import Any
 
 from ._errors import check
@@ -49,9 +50,9 @@ def _is_measured(x: object) -> bool:
 def _result_class(key: str) -> type:
     base = RESULTS[key]
 
-    def text(self: Any) -> str:
+    def text(self: object) -> str:
         shown = base.__repr__(self)
-        return f"{shown[:-1]}, unavailable={self.unavailable!r})"
+        return f"{shown[:-1]}, unavailable={attrgetter('unavailable')(self)!r})"
 
     return type(base.__name__, (base,), {"__repr__": text, "__doc__": base.__doc__})
 
@@ -116,7 +117,7 @@ def _propagate(name: str, inputs: tuple, flag: object, count: int) -> list:
 
 
 def _combine(inputs: tuple, value: float, grad: list) -> object:
-    """value + sum of g[i] * (x[i] - x[i].nominal), with the operators of the caller's objects."""
+    """Return value + sum of g[i] * (x[i] - x[i].nominal), with the caller's operators."""
     total = None
     for x, g in zip(inputs, grad, strict=True):
         if _is_measured(x):
@@ -130,7 +131,7 @@ def _input_name(names: tuple, note: int) -> str:
 
 
 def _is_plain(args: tuple, kwargs: dict) -> bool:
-    """True when no argument is a measured number (the plain path, tried first)."""
+    """Tell whether no argument is a measured number (the plain path, tried first)."""
     return not any(
         x.__class__ not in NUMBERS and _is_measured(x)
         for x in (*args, *kwargs.values())

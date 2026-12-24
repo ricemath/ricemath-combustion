@@ -37,29 +37,29 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 	}
 	injector := CombustorState[T]{inj.T, in.PinjRatio, 0, inj.NTotal}
 	mass := orderedSum(len(nInjector), func(j int) T { return T(nInjector[j] * molarMass[j]) })
-	if err = derivedPositive(mass); err != nil {
+	if err := derivedPositive(mass); err != nil {
 		return zero, err
 	}
 	pinf := in.PinjRatio
 	for range options.MaxIter {
-		flow, throat, combustor, predicted, err := finitePass(system, in, options, pinf, mass, nCombustor, nExit, work)
-		if err != nil {
-			return zero, err
+		flow, throat, combustor, predicted, passErr := finitePass(system, in, options, pinf, mass, nCombustor, nExit, work)
+		if passErr != nil {
+			return zero, passErr
 		}
 		diff := predicted/in.PinjRatio - 1
 		if diff < 0 {
 			diff = -diff
 		}
 		if diff <= T(64*epsilon[T]()) {
-			exit, err := finiteExit(flow, in, throat, pinf, nCombustor, nExit, molarMass, mass, work)
-			if err != nil {
-				return zero, err
+			exit, exitErr := finiteExit(flow, in, throat, pinf, nCombustor, nExit, molarMass, mass, work)
+			if exitErr != nil {
+				return zero, exitErr
 			}
-			rocket, err := flow.nozzle(throat, exit)
-			return FiniteAreaRocket[T]{injector, combustor, pinf, rocket}, err
+			rocket, nozzleErr := flow.nozzle(throat, exit)
+			return FiniteAreaRocket[T]{injector, combustor, pinf, rocket}, nozzleErr
 		}
 		pinf = T(pinf * T(in.PinjRatio/predicted))
-		if err = derivedPositive(pinf); err != nil {
+		if err := derivedPositive(pinf); err != nil {
 			return zero, err
 		}
 	}
@@ -68,7 +68,7 @@ func RocketFiniteAreaWithOptions[T Float](system System[T], molarMass []T, in Fi
 
 // finiteExit finds the exit state and checks it is below the throat and that the masses match.
 // finitePass solves one pass of the pinf iteration: the throat, the combustor end and the predicted injector pressure ratio.
-func finitePass[T Float](system System[T], in FiniteAreaInput[T], options Options[T], pinf, mass T, nCombustor, nExit, work []T) (finiteFlow[T], CombustorState[T], CombustorState[T], T, error) {
+func finitePass[T Float](system System[T], in FiniteAreaInput[T], options Options[T], pinf, mass T, nCombustor, nExit, work []T) (outFlow finiteFlow[T], outThroat, outCombustor CombustorState[T], outPredicted T, err error) {
 	var zero3 finiteFlow[T]
 	var none CombustorState[T]
 	inf, err := EquilibriumHp(system, in.HR, pinf, options, nExit, work)
@@ -96,7 +96,8 @@ func finitePass[T Float](system System[T], in FiniteAreaInput[T], options Option
 		return zero3, none, none, 0, err
 	}
 	target := finiteFlux(throat) / in.AcAt
-	if err = derivedPositive(target); err != nil {
+	err = derivedPositive(target)
+	if err != nil {
 		return zero3, none, none, 0, err
 	}
 	qc := pt
@@ -116,7 +117,8 @@ func finitePass[T Float](system System[T], in FiniteAreaInput[T], options Option
 	}
 	combustor.Velocity = T(T(target*combustor.NTotal)*combustor.T) / combustor.PRatio
 	predicted := combustor.PRatio + T(pinf*combustor.Velocity)/T(in.AcAt*flow.characteristic(throat))
-	if err = derivedPositive(predicted); err != nil {
+	err = derivedPositive(predicted)
+	if err != nil {
 		return zero3, none, none, 0, err
 	}
 	return flow, throat, combustor, predicted, nil

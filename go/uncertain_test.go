@@ -100,7 +100,8 @@ func TestUncertainReferenceTable(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", f[0], err)
 		}
-		idx, _ := strconv.Atoi(f[4])
+		idx, idxErr := strconv.Atoi(f[4])
+		must(t, idxErr)
 		wantV, wantG := parseFloats(t, f[5])[0], parseFloats(t, f[6])
 		got := outs[idx]
 		if math.Abs(got.Output.Value-wantV) > 1e-9*math.Abs(wantV) {
@@ -140,7 +141,8 @@ func TestUncertainValueBitsAndExactInputs(t *testing.T) {
 	}
 	ns, err := NormalShockU(m(1.4, 0.01), m(2.0, 0.05))
 	must(t, err)
-	want, _ := NormalShock(1.4, 2.0)
+	want, wantErr := NormalShock(1.4, 2.0)
+	must(t, wantErr)
 	for i, o := range []Uncertain[float64]{ns.MachDownstream, ns.PressureRatio, ns.DensityRatio, ns.TemperatureRatio, ns.StagnationPressureRatio} {
 		if o.Err != nil || math.Float64bits(o.Value) != math.Float64bits(want[i]) {
 			t.Fatalf("normal shock %d: %v", i, o)
@@ -148,7 +150,8 @@ func TestUncertainValueBitsAndExactInputs(t *testing.T) {
 	}
 	f32, err := CharacteristicVelocityU(Measured[float32]{1.2, 0.01}, Exact(float32(300)), Exact(float32(3500)))
 	must(t, err)
-	plain32, _ := CharacteristicVelocity(float32(1.2), 300, 3500)
+	plain32, plain32Err := CharacteristicVelocity(float32(1.2), 300, 3500)
+	must(t, plain32Err)
 	if math.Float32bits(f32.Value) != math.Float32bits(plain32) || f32.StdDev <= 0 {
 		t.Fatalf("float32: %v", f32)
 	}
