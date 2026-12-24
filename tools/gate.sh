@@ -783,7 +783,7 @@ command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
 gprls() { [[ '${missing}' != AUnit ]]; }
 ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
-${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner")}`;
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
 }
 for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
