@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- COBOL: tests and page for `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `falloff_rate_troe` and `falloff_rate_sri`; the gate now builds and runs all tests of `cobol/` and fails when `cobc` is missing. The functions that need a thermo callback are named on the page as not offered.
+
 - C#: `Measured` overloads and `...Propagate` methods (spans and a correlation matrix) of the in-scope functions, with the types `Measured` and `Uncertain` and the error kinds BadStdDev, BadCorrelation and Unavailable. Plain calls do not change. `FalloffRateTroe` and `FalloffRateSri` wait for a C `_propagate` function.
 - Ada, Fortran and COBOL accept numbers with an uncertainty (same names in Ada and Fortran; entries ending in -U in COBOL). Plain calls do not change.
 - Excel add-in and XLL: 13 functions with the suffix `_U` (`ARRHENIUS_RATE_U`, `CJ_DETONATION_U`, `NORMAL_SHOCK_U` and others) take the inputs of the plain function, then one standard deviation for each input, and give a row of value, std_dev and note for each output. Existing formulas do not change. `FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` have no `_U` twin yet.
