@@ -8,7 +8,7 @@ import (
 
 type phaseConstant[T Float] struct{ g T }
 
-func (phaseConstant[T]) TRange() (T, T)     { return 200, 6000 }
+func (phaseConstant[T]) TRange() (lo, hi T) { return 200, 6000 }
 func (phaseConstant[T]) CpR(T) (T, error)   { return 0, nil }
 func (phaseConstant[T]) HRt(T) (T, error)   { return 0, nil }
 func (s phaseConstant[T]) SR(T) (T, error)  { return -s.g, nil }
