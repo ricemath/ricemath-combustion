@@ -12,6 +12,7 @@ from collections.abc import Callable
 from functools import wraps
 from inspect import Parameter, Signature, signature
 from itertools import chain
+from operator import attrgetter
 from typing import Any
 
 from ._errors import check
@@ -51,7 +52,7 @@ def _result_class(key: str) -> type:
 
     def text(self: object) -> str:
         shown = base.__repr__(self)
-        return f"{shown[:-1]}, unavailable={getattr(self, 'unavailable')!r})"  # noqa: B009
+        return f"{shown[:-1]}, unavailable={attrgetter('unavailable')(self)!r})"
 
     return type(base.__name__, (base,), {"__repr__": text, "__doc__": base.__doc__})
 
