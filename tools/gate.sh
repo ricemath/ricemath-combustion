@@ -28,6 +28,37 @@ require_target() {
   esac
 }
 
+# Reads a file list on stdin and fails on scratch, build or binary files.
+# Demo: printf 'x.o\n' | check_scratch_files fails; printf 'x.rs\n' | check_scratch_files passes.
+check_scratch_files() {
+  # Bash matching only: this step needs no grep, sed or find.
+  local path bad=0
+  local re='(\.(orig|tmp|o|so|a|dll|exe|class|pyc)$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib|^perl/MYMETA\.|^python/build/|(^|/)obj/)'
+  while IFS= read -r path; do
+    if [[ $path =~ $re ]]; then
+      printf '%s\n' "$path" >&2
+      bad=1
+    fi
+  done
+  if [ "$bad" -ne 0 ]; then
+    fail "tracked scratch, build or binary file(s) listed above: git rm them"
+  fi
+}
+
+step "Tracked scratch and build files"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git ls-files | check_scratch_files
+else
+  # A copy without git: use its own file list and leave out target/.
+  (
+    shopt -s dotglob globstar nullglob
+    for p in **/*; do
+      [[ $p == target/* || ! -f $p ]] && continue
+      printf '%s\n' "$p"
+    done
+  ) | check_scratch_files
+fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm; do
