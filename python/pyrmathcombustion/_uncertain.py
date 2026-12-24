@@ -10,8 +10,8 @@ import ctypes as ct
 import warnings
 from collections.abc import Callable
 from functools import wraps
-from itertools import chain
 from inspect import Parameter, Signature, signature
+from itertools import chain
 from typing import Any
 
 from ._errors import check
