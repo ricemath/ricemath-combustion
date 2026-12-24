@@ -338,7 +338,7 @@ contains
     if (.not. c_associated(p)) return
     n = int(c_strlen2(p))
     call c_f_pointer(p, chars, [n])
-    allocate (character(len=n) :: s)
+    s = repeat(" ", n)
     do i = 1, n
       s(i:i) = chars(i)
     end do
