@@ -23,6 +23,17 @@ Get versioned archives from [GitHub Releases](https://github.com/ricemath/ricema
 The archive name is `ricemath-combustion-capi-<version>-<target>.tar.gz`.
 On Windows, the name is `ricemath-combustion-capi-<version>-<target>.zip`.
 
+| Archive name ending | Platform | Processor level |
+|---|---|---|
+| `<target>` (normal, recommended) | every target below | baseline |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86_64 | x86-64-v3 |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86_64 | x86-64-v4 |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86_64 | x86-64-v3 |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86_64 | x86-64-v4 |
+
+The normal archive is the first choice. It runs on every processor of its target.
+These targets have a normal archive:
+
 | Target | Platform |
 |---|---|
 | `x86_64-unknown-linux-gnu` | Linux, x86_64, GNU libc |
@@ -30,6 +41,15 @@ On Windows, the name is `ricemath-combustion-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | macOS, Intel |
 | `aarch64-apple-darwin` | macOS, Apple silicon |
 | `x86_64-pc-windows-msvc` | Windows, x86_64, MSVC |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC |
+
+A level archive is named `ricemath-combustion-capi-<version>-<target>-<level>`.
+It is built for a fixed processor level, with no fused multiply-add, so its results have the same bits as the normal archive.
+A program that uses a level archive stops on a processor below that level.
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of its output lists the levels that the processor supports (for example `x86-64-v3 (supported, searched)`).
+When a release runner has no x86-64-v4 processor, the archive is built and not run.
+The release text then has a line `<target> <level>: built and not run`.
 
 Each archive has an `include/` folder with the C99 header.
 The `lib/` folder has the shared and static libraries.
@@ -37,7 +57,7 @@ The Windows archive also has the DLL import library.
 Each archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 Linux archives use Ubuntu 24.04 and require a compatible GNU libc.
 
-Download all five archives and `SHA256SUMS.txt` to one folder.
+Download all ten archives and `SHA256SUMS.txt` to one folder.
 In that folder, run this command:
 
 ```sh

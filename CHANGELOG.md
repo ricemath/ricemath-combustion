@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- C release: add the archive for Windows on ARM64 and the x86-64-v3 and x86-64-v4 archives for Linux and Windows (replayed against the baseline results).
+
 - C#: `Measured` overloads and `...Propagate` methods (spans and a correlation matrix) of the in-scope functions, with the types `Measured` and `Uncertain` and the error kinds BadStdDev, BadCorrelation and Unavailable. Plain calls do not change. `FalloffRateTroe` and `FalloffRateSri` wait for a C `_propagate` function.
 - Ada, Fortran and COBOL accept numbers with an uncertainty (same names in Ada and Fortran; entries ending in -U in COBOL). Plain calls do not change.
 - Excel add-in and XLL: 13 functions with the suffix `_U` (`ARRHENIUS_RATE_U`, `CJ_DETONATION_U`, `NORMAL_SHOCK_U` and others) take the inputs of the plain function, then one standard deviation for each input, and give a row of value, std_dev and note for each output. Existing formulas do not change. `FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` have no `_U` twin yet.

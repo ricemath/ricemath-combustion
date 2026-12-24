@@ -109,7 +109,7 @@ jobs:
           if [[ "$status" -eq 0 ]]; then echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
           elif [[ "$status" -eq 3 ]]; then
             echo "RUN_LEVEL=no" >> "$GITHUB_ENV"
-            echo "$TARGET $LEVEL: built and not run" > "target/level-notes/${TARGET}-${LEVEL}.txt"
+            echo "$TARGET $LEVEL: built and not run" > "target/level-notes/level-note-${TARGET}-${LEVEL}.txt"
           else echo "ERROR: the runner has no x86-64-v3" >&2; exit 1; fi
       - name: Fetch locked dependencies before the offline build
         run: cargo fetch --locked --target "$TARGET"
@@ -231,11 +231,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            target/level-notes/*
-          include-hidden-files: false
+          path: dist/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.level != 'baseline'
+        with:
+          name: c-archive-note-${{ matrix.target }}-${{ matrix.level }}
+          path: target/level-notes/*
+          if-no-files-found: ignore
 
   release:
     needs: build
@@ -268,8 +271,7 @@ jobs:
           archives=(*.tar.gz *.zip)
           test "${#archives[@]}" -eq 10
           # Level notes (not archives) are shown in the release text.
-          notes=$(cat target/level-notes/*.txt 2>/dev/null || true)
-          printf '%s\n' "$notes" > ../release-notes.txt
+          cat level-note-*.txt > ../release-notes.txt 2>/dev/null || : > ../release-notes.txt
           sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach the verified archives to the tag release
@@ -277,5 +279,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$(printf 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.\n\n'; cat release-notes.txt)"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber
