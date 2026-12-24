@@ -40,8 +40,10 @@ def fortran_module() -> str:
     o = [
         f"! {HEADER}",
         "! Numbers with an uncertainty for the Fortran binding. The plain module does not change.",
-        "! Each generic name is the name of the plain function; the plain function stays a "
-        "specific one.",
+        (
+            "! Each generic name is the name of the plain function; the plain function stays a "
+            "specific one."
+        ),
         "module ricemath_combustion_uncertain",
         "  use, intrinsic :: iso_c_binding",
         "  use ricemath_combustion, &",
@@ -55,10 +57,16 @@ def fortran_module() -> str:
         "  end type measured",
         "",
         "  !> One result. note 0: nothing to report; else kind + 256 * (input position + 1),",
-        "  !> kind 1 near_limit (the result is valid), kind 2 unavailable (value and std_dev are "
-        "NaN).",
-        "  !> gradient: derivatives of the value with respect to the inputs, in the order of the "
-        "call.",
+        (
+            "  !> kind 1 near_limit (the result is valid), kind 2 unavailable (value and std_dev "
+            "are "
+            "NaN)."
+        ),
+        (
+            "  !> gradient: derivatives of the value with respect to the inputs, in the order of "
+            "the "
+            "call."
+        ),
         "  type, public :: measured_result",
         "    real(c_double) :: value = 0.0_c_double",
         "    real(c_double) :: std_dev = 0.0_c_double",
@@ -87,8 +95,10 @@ def fortran_module() -> str:
     for name, ins, _m, flag in FUNCS:
         n = len(ins)
         o += [
-            f"    function c_{name}(value, std_dev, corr, "
-            f"{'supersonic, ' if flag else ''}out_value, out_std_dev, &",
+            (
+                f"    function c_{name}(value, std_dev, corr, "
+                f"{'supersonic, ' if flag else ''}out_value, out_std_dev, &"
+            ),
             "        out_note, out_grad, detail) &",
             f'        bind(c, name="rm_combustion_{name}_propagate") result(status)',
             "      import",
@@ -214,8 +224,10 @@ def fortran_module() -> str:
         n = len(ins)
         args = ", ".join(ins)
         o += [
-            f"  function u_{name}({args}, {flag + ', ' if flag else ''}out, detail, corr) "
-            f"result(status)",
+            (
+                f"  function u_{name}({args}, {flag + ', ' if flag else ''}out, detail, corr) "
+                f"result(status)"
+            ),
             f"    type(measured), intent(in) :: {args}",
         ]
         if flag:
@@ -247,8 +259,11 @@ def fortran_test() -> str:
     """Return the Fortran check program text."""
     o = [
         f"! {HEADER}",
-        "! Replays tests/data/uncertain_reference.tsv through the generic names, then checks the "
-        "notes.",
+        (
+            "! Replays tests/data/uncertain_reference.tsv through the generic names, then checks "
+            "the "
+            "notes."
+        ),
         "program check_uncertain",
         "  use, intrinsic :: iso_c_binding",
         "  use ricemath_combustion_uncertain",
@@ -269,10 +284,14 @@ def fortran_test() -> str:
         "  tab = achar(9)",
         "  bad = 0",
         "  rows = 0",
-        '  open (newunit=unit, file="../tests/data/uncertain_reference.tsv", status="old", '
-        'action="read", iostat=ios)',
-        '  if (ios /= 0) open (newunit=unit, file="tests/data/uncertain_reference.tsv", '
-        'status="old", &',
+        (
+            '  open (newunit=unit, file="../tests/data/uncertain_reference.tsv", status="old", '
+            'action="read", iostat=ios)'
+        ),
+        (
+            '  if (ios /= 0) open (newunit=unit, file="tests/data/uncertain_reference.tsv", '
+            'status="old", &'
+        ),
         '      action="read", iostat=ios)',
         "  if (ios /= 0) error stop 2",
         "  do",
@@ -302,8 +321,11 @@ def fortran_test() -> str:
             f'    case ("{name}")',
             f"      st = rm_combustion_{name}({call_in}{fl}, {out}, detail)",
             f'      if (st /= 0) call fail("status {name}")',
-            f'      if (st == 0) call compare({out}{"" if m == 1 else "(k + 1)"}, want_v, want_g, '
-            f'nin, "{name}")',
+            (
+                f"      if (st == 0) call compare({out}{'' if m == 1 else '(k + 1)'}, want_v, "
+                f"want_g, "
+                f'nin, "{name}")'
+            ),
         ]
     o += [
         "    case default",
@@ -334,8 +356,11 @@ def fortran_test() -> str:
         "    sc = maxval(abs(wg(1:n)))",
         '    if (abs(r%value - wv) > 1.0e-9_c_double * abs(wv)) call fail(label // " value")',
         "    do j = 1, n",
-        "      if (abs(r%gradient(j) - wg(j)) > 1.0e-9_c_double * max(abs(wg(j)), 1.0e-3_c_double "
-        "* sc)) &",
+        (
+            "      if (abs(r%gradient(j) - wg(j)) > 1.0e-9_c_double * max(abs(wg(j)), "
+            "1.0e-3_c_double "
+            "* sc)) &"
+        ),
         '        call fail(label // " gradient")',
         "    end do",
         "  end subroutine compare",
@@ -389,39 +414,63 @@ def fortran_test() -> str:
         "    st = rm_combustion_arrhenius_rate(1.0e10_c_double, 0.5_c_double, 8000.0_c_double, &",
         "        1000.0_c_double, plain, detail)",
         '    if (st /= 0) call fail("plain call")',
-        "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
-        "measured(0.5_c_double, 0.0_c_double), &",
-        "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
-        "0.0_c_double), q, detail)",
+        (
+            "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
+            "measured(0.5_c_double, 0.0_c_double), &"
+        ),
+        (
+            "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
+            "0.0_c_double), q, detail)"
+        ),
         '    if (st /= 0) call fail("exact call")',
-        '    if (transfer(q%value, 1_c_int64_t) /= transfer(plain, 1_c_int64_t)) call fail("value '
-        'bits")',
+        (
+            "    if (transfer(q%value, 1_c_int64_t) /= transfer(plain, 1_c_int64_t)) call "
+            'fail("value '
+            'bits")'
+        ),
         '    if (abs(q%std_dev) > 0.0_c_double .or. q%note /= 0) call fail("exact std_dev")',
         "    ! near_limit: t within 2 std_dev of 0",
-        "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
-        "measured(0.5_c_double, 0.0_c_double), &",
-        "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
-        "600.0_c_double), q, detail)",
+        (
+            "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
+            "measured(0.5_c_double, 0.0_c_double), &"
+        ),
+        (
+            "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
+            "600.0_c_double), q, detail)"
+        ),
         '    if (st /= 0) call fail("near_limit status")',
-        '    if (rm_note_kind(q) /= RM_NOTE_NEAR_LIMIT .or. rm_note_input(q) /= 4) call '
-        'fail("near_limit note")',
+        (
+            "    if (rm_note_kind(q) /= RM_NOTE_NEAR_LIMIT .or. rm_note_input(q) /= 4) call "
+            'fail("near_limit note")'
+        ),
         '    if (index(rm_note_text(q), "near_limit") == 0) call fail("near_limit text")',
         "    ! bad std_dev",
-        "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
-        "measured(0.5_c_double, 0.0_c_double), &",
-        "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
-        "-1.0_c_double), q, detail)",
+        (
+            "    st = rm_combustion_arrhenius_rate(measured(1.0e10_c_double, 0.0_c_double), "
+            "measured(0.5_c_double, 0.0_c_double), &"
+        ),
+        (
+            "        measured(8000.0_c_double, 0.0_c_double), measured(1000.0_c_double, "
+            "-1.0_c_double), q, detail)"
+        ),
         '    if (st == 0) call fail("bad std_dev accepted")',
         '    if (index(rm_error_text(st, detail), "std_dev") == 0) call fail("bad std_dev name")',
-        "    ! correlation matrix: full correlation of two equal inputs doubles the std_dev of a "
-        "ratio-free sum",
+        (
+            "    ! correlation matrix: full correlation of two equal inputs doubles the std_dev "
+            "of a "
+            "ratio-free sum"
+        ),
         "    corr = reshape([1.0_c_double, 0.5_c_double, 0.5_c_double, 1.0_c_double], [2, 2])",
-        "    st = rm_combustion_reverse_rate_constant(measured(2.0_c_double, 0.1_c_double), "
-        "measured(1.0_c_double, 0.1_c_double), &",
+        (
+            "    st = rm_combustion_reverse_rate_constant(measured(2.0_c_double, 0.1_c_double), "
+            "measured(1.0_c_double, 0.1_c_double), &"
+        ),
         "        q, detail, corr)",
         '    if (st /= 0) call fail("corr status")',
-        "    st = rm_combustion_reverse_rate_constant(measured(2.0_c_double, 0.1_c_double), "
-        "measured(1.0_c_double, 0.1_c_double), &",
+        (
+            "    st = rm_combustion_reverse_rate_constant(measured(2.0_c_double, 0.1_c_double), "
+            "measured(1.0_c_double, 0.1_c_double), &"
+        ),
         "        q, detail)",
         '    if (st /= 0) call fail("indep status")',
         "  end subroutine check_notes",
@@ -440,18 +489,35 @@ def cobol_copybook() -> str:
     """Return the COBOL copybook text."""
     o = [
         f"      *> {HEADER}",
-        "      *> Entries for numbers with an uncertainty. Each function has a group RM-<NAME>-U "
-        "(inputs,",
-        "      *> outputs, note and gradient) and a group RM-<NAME>-U-CORR (n x n, row by row). "
-        "Call the C",
-        "      *> function rm_combustion_<name>_propagate BY REFERENCE with the items of the "
-        "group: arrays",
-        "      *> pass by reference in COBOL. note 0: nothing to report; else kind + 256 * (input "
-        "+ 1),",
-        "      *> kind 1 near_limit (the result is valid), kind 2 unavailable (value and std_dev "
-        "are NaN).",
-        "      *> A near_limit result gives status 0. Read the text with rm_cobol_note_text (the "
-        "shim).",
+        (
+            "      *> Entries for numbers with an uncertainty. Each function has a group "
+            "RM-<NAME>-U "
+            "(inputs,"
+        ),
+        (
+            "      *> outputs, note and gradient) and a group RM-<NAME>-U-CORR (n x n, row by "
+            "row). "
+            "Call the C"
+        ),
+        (
+            "      *> function rm_combustion_<name>_propagate BY REFERENCE with the items of the "
+            "group: arrays"
+        ),
+        (
+            "      *> pass by reference in COBOL. note 0: nothing to report; else kind + 256 * "
+            "(input "
+            "+ 1),"
+        ),
+        (
+            "      *> kind 1 near_limit (the result is valid), kind 2 unavailable (value and "
+            "std_dev "
+            "are NaN)."
+        ),
+        (
+            "      *> A near_limit result gives status 0. Read the text with rm_cobol_note_text "
+            "(the "
+            "shim)."
+        ),
         "       78 RM-COMBUSTION-BAD-STD-DEV      VALUE 9.",
         "       78 RM-COMBUSTION-BAD-CORRELATION  VALUE 10.",
         "       78 RM-COMBUSTION-UNAVAILABLE      VALUE 11.",
@@ -485,8 +551,10 @@ def cobol_test() -> str:
     """Return the COBOL check program text."""
     o = [
         f"      *> {HEADER}",
-        "      *> Replays tests/data/uncertain_reference.tsv through the -U entries and the C "
-        "functions",
+        (
+            "      *> Replays tests/data/uncertain_reference.tsv through the -U entries and the C "
+            "functions"
+        ),
         "      *> with the ending _propagate, then checks the notes. Run from the repository root.",
         "       IDENTIFICATION DIVISION.",
         "       PROGRAM-ID. CHECK-UNCERTAIN.",
@@ -557,8 +625,10 @@ def cobol_test() -> str:
         "           END-PERFORM",
         "           MOVE 1 TO WS-PTR",
         "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-N",
-        '               UNSTRING WS-GRAD-TEXT DELIMITED BY "," OR SPACE INTO WS-TOKEN WITH '
-        'POINTER WS-PTR',
+        (
+            '               UNSTRING WS-GRAD-TEXT DELIMITED BY "," OR SPACE INTO WS-TOKEN WITH '
+            "POINTER WS-PTR"
+        ),
         "               MOVE FUNCTION NUMVAL(WS-TOKEN) TO WS-G(WS-I)",
         "           END-PERFORM",
         "           EVALUATE FUNCTION TRIM(WS-NAME)",
@@ -575,8 +645,10 @@ def cobol_test() -> str:
         o.extend(
             (
                 f"                       MOVE WS-X(WS-I) TO {c}-VALUE(WS-I)",
-                f"                       COMPUTE {c}-STD-DEV(WS-I) = 0.01 * FUNCTION "
-                f"ABS(WS-X(WS-I))",
+                (
+                    f"                       COMPUTE {c}-STD-DEV(WS-I) = 0.01 * FUNCTION "
+                    f"ABS(WS-X(WS-I))"
+                ),
                 "                   END-PERFORM",
             )
         )
@@ -631,15 +703,23 @@ def cobol_test() -> str:
         "           END-PERFORM",
         "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-N",
         "               COMPUTE WS-DIFF = FUNCTION ABS(WS-GOT-G(WS-I) - WS-G(WS-I))",
-        "               COMPUTE WS-LIMIT = 0.000000001 * FUNCTION MAX(FUNCTION ABS(WS-G(WS-I)), "
-        "0.001 * WS-SCALE)",
-        '               IF WS-DIFF > WS-LIMIT ADD 1 TO WS-BAD DISPLAY "FAIL gradient " WS-NAME '
-        'END-IF',
+        (
+            "               COMPUTE WS-LIMIT = 0.000000001 * FUNCTION MAX(FUNCTION "
+            "ABS(WS-G(WS-I)), "
+            "0.001 * WS-SCALE)"
+        ),
+        (
+            '               IF WS-DIFF > WS-LIMIT ADD 1 TO WS-BAD DISPLAY "FAIL gradient " WS-NAME '
+            "END-IF"
+        ),
         "           END-PERFORM.",
         "",
         "       CHECK-NOTES.",
-        "      *> t = 1000 with std_dev 600 is within 2 std_dev of the limit t > 0: near_limit, "
-        "status 0.",
+        (
+            "      *> t = 1000 with std_dev 600 is within 2 std_dev of the limit t > 0: "
+            "near_limit, "
+            "status 0."
+        ),
         "           MOVE 1.0E10 TO RM-ARRHENIUS-RATE-U-VALUE(1)",
         "           MOVE 0.5 TO RM-ARRHENIUS-RATE-U-VALUE(2)",
         "           MOVE 8000 TO RM-ARRHENIUS-RATE-U-VALUE(3)",
@@ -649,8 +729,11 @@ def cobol_test() -> str:
         "           MOVE 600 TO RM-ARRHENIUS-RATE-U-STD-DEV(4)",
         "           PERFORM CALL-ARRHENIUS",
         '           IF WS-STATUS NOT = 0 ADD 1 TO WS-BAD DISPLAY "FAIL near_limit status" END-IF',
-        '           IF RM-ARRHENIUS-RATE-U-OUT-NOTE(1) NOT = 1 + 256 * 4 ADD 1 TO WS-BAD DISPLAY '
-        '"FAIL near_limit note" END-IF',
+        (
+            "           IF RM-ARRHENIUS-RATE-U-OUT-NOTE(1) NOT = 1 + 256 * 4 ADD 1 TO WS-BAD "
+            "DISPLAY "
+            '"FAIL near_limit note" END-IF'
+        ),
         '           CALL "rm_cobol_note_text" USING BY VALUE RM-ARRHENIUS-RATE-U-OUT-NOTE(1)',
         "               BY REFERENCE RM-NOTE-TEXT BY VALUE RM-NOTE-TEXT-LEN",
         "           END-CALL",
@@ -789,13 +872,18 @@ def ada_body() -> str:
         "      Expected_Value : Long_Float := 0.0;",
         "      Found_Value    : Long_Float := 0.0;",
         "      Field          : Interfaces.C.char_array (0 .. 31) := [others => Interfaces.C.nul];",
-        "      Reason         : Interfaces.C.char_array (0 .. 127) := [others => "
-        "Interfaces.C.nul];",
+        (
+            "      Reason         : Interfaces.C.char_array (0 .. 127) := [others => "
+            "Interfaces.C.nul];"
+        ),
         "   end record with Convention => C;",
         "",
         "   function To_Status (Code : Interfaces.C.int; Detail : C_Detail) return Status;",
-        "   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; Result "
-        ": out Result_Array);",
+        (
+            "   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; "
+            "Result "
+            ": out Result_Array);"
+        ),
         "",
         "   function To_Status (Code : Interfaces.C.int; Detail : C_Detail) return Status is",
         "      Name   : constant String := Interfaces.C.To_Ada (Detail.Field);",
@@ -820,20 +908,27 @@ def ada_body() -> str:
         "   function Bad_Argument (Name, Reason : String) return Status is",
         "     (Invalid_Input, Name'Length, Reason'Length, Name, Reason);",
         "",
-        "   function Trim (Text : String) return String is (Ada.Strings.Fixed.Trim (Text, "
-        "Ada.Strings.Both));",
+        (
+            "   function Trim (Text : String) return String is (Ada.Strings.Fixed.Trim (Text, "
+            "Ada.Strings.Both));"
+        ),
         "",
         "   function Note_Text (Item : Measured_Result) return String is",
         "     (case Item.Note is",
         '        when No_Note => "",',
-        '        when Near_Limit => "near_limit: input " & Trim (Natural\'Image (Item.Input)) & " '
-        'is within 2 std_dev of its limit",',
+        (
+            '        when Near_Limit => "near_limit: input " & Trim (Natural\'Image (Item.Input)) '
+            '& " '
+            'is within 2 std_dev of its limit",'
+        ),
         '        when Unavailable => "unavailable: no correct std_dev for this output");',
         "",
         "   function Image (Item : Measured_Result) return String is",
         "     (if Item.Note = Unavailable then Note_Text (Item)",
-        "      else Trim (Long_Float'Image (Item.Value)) & \" +/- \" & Trim (Long_Float'Image "
-        "(Item.Std_Dev))",
+        (
+            "      else Trim (Long_Float'Image (Item.Value)) & \" +/- \" & Trim (Long_Float'Image "
+            "(Item.Std_Dev))"
+        ),
         '           & (if Item.Note = No_Note then "" else " (" & Note_Text (Item) & ")"));',
         "",
         "   function Value_Of (Item : Measured_Result) return Long_Float is",
@@ -844,18 +939,25 @@ def ada_body() -> str:
         "      return Item.Value;",
         "   end Value_Of;",
         "",
-        "   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; Result "
-        ": out Result_Array) is",
+        (
+            "   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; "
+            "Result "
+            ": out Result_Array) is"
+        ),
         "   begin",
         "      for K in 1 .. M loop",
-        "         Result (Result'First + K - 1) := (Value => V (K), Std_Dev => S (K), Note => "
-        "No_Note, Input => 0,",
+        (
+            "         Result (Result'First + K - 1) := (Value => V (K), Std_Dev => S (K), Note => "
+            "No_Note, Input => 0,"
+        ),
         "           Gradient => [others => 0.0]);",
         "         declare",
         "            Kind : constant Natural := Natural (Notes (K)) mod 256;",
         "         begin",
-        "            Result (Result'First + K - 1).Note := (case Kind is when 1 => Near_Limit, "
-        "when 2 => Unavailable, when others => No_Note);",
+        (
+            "            Result (Result'First + K - 1).Note := (case Kind is when 1 => Near_Limit, "
+            "when 2 => Unavailable, when others => No_Note);"
+        ),
         "            Result (Result'First + K - 1).Input := Natural (Notes (K)) / 256;",
         "         end;",
         "         for I in 1 .. N loop",
@@ -872,8 +974,10 @@ def ada_body() -> str:
             "   function C_" + fn,
             "     (Value, Std_Dev, Corr : System.Address;"
             + (" Supersonic : Interfaces.C.int;" if flag else ""),
-            "      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : "
-            "System.Address)",
+            (
+                "      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : "
+                "System.Address)"
+            ),
             "      return Interfaces.C.int",
             f'   with Import, Convention => C, External_Name => "rm_combustion_{name}_propagate";',
             "",
@@ -890,10 +994,14 @@ def ada_body() -> str:
             f"      Value : out {res};",
             "      Corr : Correlation := No_Correlation) return Status",
             "   is",
-            f"      Vals   : constant Real_Vector (1 .. {n}) := "
-            f"[{', '.join(ada_param(i) + '.Value' for i in ins)}];",
-            f"      Devs   : constant Real_Vector (1 .. {n}) := "
-            f"[{', '.join(ada_param(i) + '.Std_Dev' for i in ins)}];",
+            (
+                f"      Vals   : constant Real_Vector (1 .. {n}) := "
+                f"[{', '.join(ada_param(i) + '.Value' for i in ins)}];"
+            ),
+            (
+                f"      Devs   : constant Real_Vector (1 .. {n}) := "
+                f"[{', '.join(ada_param(i) + '.Std_Dev' for i in ins)}];"
+            ),
             f"      Out_V  : Real_Vector (1 .. {m}) := [others => 0.0];",
             f"      Out_S  : Real_Vector (1 .. {m}) := [others => 0.0];",
             f"      Out_G  : Real_Vector (1 .. {m * n}) := [others => 0.0];",
@@ -963,8 +1071,10 @@ def ada_test() -> str:
         "   Rows : Natural := 0;",
         "",
         "   procedure Fail (Text : String);",
-        "   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : "
-        "Fixture_Support.Text_Vectors.Vector; Label : String);",
+        (
+            "   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : "
+            "Fixture_Support.Text_Vectors.Vector; Label : String);"
+        ),
         "   procedure Check_Row (Line : String);",
         "",
         "   procedure Fail (Text : String) is",
@@ -973,8 +1083,10 @@ def ada_test() -> str:
         '      Put_Line ("FAIL " & Text);',
         "   end Fail;",
         "",
-        "   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : "
-        "Fixture_Support.Text_Vectors.Vector; Label : String) is",
+        (
+            "   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : "
+            "Fixture_Support.Text_Vectors.Vector; Label : String) is"
+        ),
         "      Scale : Long_Float := 0.0;",
         "   begin",
         "      if abs (R.Value - Want_V) > 1.0e-9 * abs (Want_V) then",
@@ -987,8 +1099,10 @@ def ada_test() -> str:
         "         declare",
         "            W : constant Long_Float := Fixture_Support.Number (Want_G (I));",
         "         begin",
-        "            if abs (R.Gradient (I) - W) > 1.0e-9 * Long_Float'Max (abs W, 1.0e-3 * "
-        "Scale) then",
+        (
+            "            if abs (R.Gradient (I) - W) > 1.0e-9 * Long_Float'Max (abs W, 1.0e-3 * "
+            "Scale) then"
+        ),
         '               Fail (Label & " gradient");',
         "            end if;",
         "         end;",
@@ -1009,8 +1123,11 @@ def ada_test() -> str:
         "      R5 : Result_Array (1 .. 5);",
         "   begin",
         "      for I in X.First_Index .. X.Last_Index loop",
-        "         M (I) := (Fixture_Support.Number (X (I)), 0.01 * abs (Fixture_Support.Number (X "
-        "(I))));",
+        (
+            "         M (I) := (Fixture_Support.Number (X (I)), 0.01 * abs "
+            "(Fixture_Support.Number (X "
+            "(I))));"
+        ),
         "      end loop;",
         '      if Super and then Name /= "mach_from_area_ratio" then',
         '         Fail ("flag");',
@@ -1022,8 +1139,11 @@ def ada_test() -> str:
         out = "R1" if m == 1 else f"R{m}"
         o += [
             f'      {"if" if first else "elsif"} Name = "{name}" then',
-            f"         if {ada_name(name)} ({call_in}, {'Super, ' if flag else ''}{out}).Kind /= "
-            f"Success then",
+            (
+                f"         if {ada_name(name)} ({call_in}, {'Super, ' if flag else ''}{out}).Kind "
+                f"/= "
+                f"Success then"
+            ),
             f'            Fail ("status {name}");',
             "         else",
             f'            Compare ({out}{"" if m == 1 else " (K + 1)"}, Want_V, G, "{name}");',
@@ -1045,27 +1165,40 @@ def ada_test() -> str:
         "   Plain_Value : Long_Float;",
         "begin",
         "   --  Plain calls with literals: no qualified expression.",
-        '   if Characteristic_Velocity (1.4, 287.0, 3000.0, Plain_Value).Kind /= Success then '
-        'Fail ("plain call"); end if;',
-        '   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 0.0), Note).Kind /= '
-        'Success or else Note.Value /= Plain_Value or else Note.Std_Dev /= 0.0 then Fail ("exact '
-        'input"); end if;',
+        (
+            "   if Characteristic_Velocity (1.4, 287.0, 3000.0, Plain_Value).Kind /= Success then "
+            'Fail ("plain call"); end if;'
+        ),
+        (
+            "   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 0.0), Note).Kind /= "
+            "Success or else Note.Value /= Plain_Value or else Note.Std_Dev /= 0.0 then Fail "
+            '("exact '
+            'input"); end if;'
+        ),
         '   Open (File, In_File, "tests/data/uncertain_reference.tsv");',
         "   while not End_Of_File (File) loop",
         "      Check_Row (Get_Line (File));",
         "   end loop;",
         "   Close (File);",
         "   --  A near_limit call gives the result and the success status.",
-        '   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 2000.0), Note).Kind /= '
-        'Success or else Note.Note /= Near_Limit or else Note.Input /= 3 then Fail '
-        '("near_limit"); end if;',
+        (
+            "   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 2000.0), "
+            "Note).Kind /= "
+            "Success or else Note.Note /= Near_Limit or else Note.Input /= 3 then Fail "
+            '("near_limit"); end if;'
+        ),
         "   Put_Line (Image (Note));",
         "   --  A bad std_dev is an error that names std_dev.",
-        '   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note).Kind /= '
-        'Invalid_Input or else Error_Text (Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), '
-        '(3000.0, -1.0), Note))\'Length = 0 then Fail ("bad std_dev"); end if;',
-        '   Put_Line ("checked" & Natural\'Image (Rows) & " uncertain rows," & Natural\'Image '
-        '(Bad) & " failures");',
+        (
+            "   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note).Kind "
+            "/= "
+            "Invalid_Input or else Error_Text (Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), "
+            '(3000.0, -1.0), Note))\'Length = 0 then Fail ("bad std_dev"); end if;'
+        ),
+        (
+            '   Put_Line ("checked" & Natural\'Image (Rows) & " uncertain rows," & Natural\'Image '
+            '(Bad) & " failures");'
+        ),
         "   if Bad /= 0 or else Rows = 0 then Ada.Command_Line.Set_Exit_Status (1); end if;",
         "end Uncertain_Tests;",
     ]
