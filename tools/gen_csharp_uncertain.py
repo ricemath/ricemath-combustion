@@ -67,7 +67,7 @@ def main():
 {wrap}    }}
 
     /// <summary>{cname} for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] {P}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default{flagp})
+    public static unsafe Uncertain[] {P}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr{flagp})
     {{
         Uncertainty.Check({P}In, value, stdDev, corr);
         var outValue = new double[{m}];

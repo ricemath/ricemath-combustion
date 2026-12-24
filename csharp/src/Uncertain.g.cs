@@ -80,7 +80,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>arrhenius_rate for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] ArrheniusRatePropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] ArrheniusRatePropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(ArrheniusRateIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -109,7 +109,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>reverse_rate_constant for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] ReverseRateConstantPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] ReverseRateConstantPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(ReverseRateConstantIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -138,7 +138,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>falloff_rate_lindemann for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] FalloffRateLindemannPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] FalloffRateLindemannPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(FalloffRateLindemannIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -167,7 +167,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>characteristic_velocity for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] CharacteristicVelocityPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] CharacteristicVelocityPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(CharacteristicVelocityIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -196,7 +196,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>thrust_coefficient for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] ThrustCoefficientPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] ThrustCoefficientPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(ThrustCoefficientIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -225,7 +225,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>exhaust_velocity for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] ExhaustVelocityPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] ExhaustVelocityPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(ExhaustVelocityIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -254,7 +254,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>area_ratio_from_mach for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] AreaRatioFromMachPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] AreaRatioFromMachPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(AreaRatioFromMachIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -283,7 +283,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>pressure_ratio_from_mach for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] PressureRatioFromMachPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] PressureRatioFromMachPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(PressureRatioFromMachIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -312,7 +312,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>mach_from_area_ratio for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] MachFromAreaRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default, bool supersonic)
+    public static unsafe Uncertain[] MachFromAreaRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr, bool supersonic)
     {
         Uncertainty.Check(MachFromAreaRatioIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -341,7 +341,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>mach_from_shock_pressure_ratio for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] MachFromShockPressureRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] MachFromShockPressureRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(MachFromShockPressureRatioIn, value, stdDev, corr);
         var outValue = new double[1];
@@ -371,7 +371,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>cj_detonation for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] CjDetonationPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] CjDetonationPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(CjDetonationIn, value, stdDev, corr);
         var outValue = new double[4];
@@ -401,7 +401,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>reflected_shock for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] ReflectedShockPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] ReflectedShockPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(ReflectedShockIn, value, stdDev, corr);
         var outValue = new double[4];
@@ -431,7 +431,7 @@ public static unsafe partial class Combustion
     }
 
     /// <summary>normal_shock for arrays: values, standard deviations and the row-major correlation matrix (empty for the identity).</summary>
-    public static unsafe Uncertain[] NormalShockPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)
+    public static unsafe Uncertain[] NormalShockPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
     {
         Uncertainty.Check(NormalShockIn, value, stdDev, corr);
         var outValue = new double[5];

@@ -28,6 +28,15 @@ public enum CombustionErrorKind
 
     /// <summary>The error is not known.</summary>
     Unknown = 8,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 9,
+
+    /// <summary>A correlation matrix is not valid.</summary>
+    BadCorrelation = 10,
+
+    /// <summary>An output of a call with uncertainty is unavailable.</summary>
+    Unavailable = 11,
 }
 
 /// <summary>The exception that a function of the library throws when the C library reports an error.</summary>
@@ -73,6 +82,9 @@ public sealed class CombustionException : Exception
 
     /// <summary>Gets the reason text of the library, or an empty text.</summary>
     public string Reason { get; }
+
+    internal static CombustionException Named(CombustionErrorKind kind, string field, string reason) =>
+        new(kind, 0, null, null, null, null, null, field, reason);
 
     private static string BuildMessage(CombustionErrorKind kind, int position, string field, string reason)
     {
