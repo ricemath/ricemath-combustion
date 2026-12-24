@@ -410,7 +410,7 @@ func checkLen[T Float](n int, x, stdDev []T) error {
 }
 
 // runP is the Propagate form.
-func runP[T Float](values []T, x, sd []T, corr [][]T, limits []limit, f func([]dual) []dual) ([]Propagated[T], error) {
+func runP[T Float](values, x, sd []T, corr [][]T, limits []limit, f func([]dual) []dual) ([]Propagated[T], error) {
 	res, w, err := evaluate(toF64(x), toF64(sd), limits, correlationF64(corr), true, f)
 	if err != nil {
 		return nil, err
