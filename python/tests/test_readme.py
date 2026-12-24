@@ -127,6 +127,7 @@ def test_readme_sections() -> None:
         "Number types",
         "Accuracy",
         "Release notes",
+        "Numbers with an uncertainty",
         "Help",
     ]
     assert README.rstrip().endswith("<!-- user-page -->")
@@ -227,7 +228,10 @@ def test_readme_signatures_match_stubs() -> None:
                 for annotation in [ast.unparse(arg.annotation)]
             )
             result = ast.unparse(node.returns)
-            signatures[node.name] = f"{node.name}({args}) -> {aliases.get(result, result)}"
+            # The plain overload comes first in the stub; later overloads are for uncertain numbers.
+            signatures.setdefault(
+                node.name, f"{node.name}({args}) -> {aliases.get(result, result)}"
+            )
     for signature in documented:
         name = signature.split("(", 1)[0]
         assert signature == signatures[name]
