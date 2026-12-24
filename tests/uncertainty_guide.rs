@@ -38,8 +38,8 @@ mod plain_call {
 
 mod uncertain_call {
     use ricemath_combustion::reaction::arrhenius_rate;
-    use ricemath_combustion::uncertain::Measured;
     use ricemath_combustion::reaction::arrhenius_rate_u;
+    use ricemath_combustion::uncertain::Measured;
 
     fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
         let k = arrhenius_rate_u(
@@ -50,7 +50,10 @@ mod uncertain_call {
         )?;
         let plain = arrhenius_rate(1e10_f64, 0.5, 8000.0, 1000.0)?;
         println!("k = {:.6e} +/- {:.3e}", k.value, k.std_dev);
-        println!("same bits as the plain call: {}", k.value.to_bits() == plain.to_bits());
+        println!(
+            "same bits as the plain call: {}",
+            k.value.to_bits() == plain.to_bits()
+        );
         Ok(())
     }
     pub(crate) fn run() {
@@ -59,8 +62,8 @@ mod uncertain_call {
 }
 
 mod warning_call {
-    use ricemath_combustion::uncertain::Measured;
     use ricemath_combustion::reaction::arrhenius_rate_u;
+    use ricemath_combustion::uncertain::Measured;
 
     fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
         // The temperature 300 K with 200 K std_dev: 2 std_dev reach below 0 K.
@@ -149,8 +152,14 @@ fn dump_example_outputs() {
 // Given the guide, when the headers are read, then the second section is the one on plain calls.
 #[test]
 fn guide_second_section_is_no_change() {
-    let heads: Vec<_> = GUIDE.lines().filter(|l| l.starts_with("# ") || l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
+    let heads: Vec<_> = GUIDE
+        .lines()
+        .filter(|l| l.starts_with("# ") || l.starts_with("## "))
+        .collect();
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
     let plain = GUIDE.find("arrhenius_rate(").unwrap();
     let first_u = GUIDE.find("arrhenius_rate_u").unwrap();
     assert!(plain < first_u, "the plain call comes first");
@@ -164,7 +173,10 @@ fn readme_uncertain_section_is_late() {
     let quick = README.find("## Quick start").unwrap();
     let functions = README.find("## Functions").unwrap();
     assert!(quick < functions && functions < section);
-    assert!(!README[..section].contains("uncertain"), "nothing about uncertainty before the section");
+    assert!(
+        !README[..section].contains("uncertain"),
+        "nothing about uncertainty before the section"
+    );
     let tail = &README[section..];
     assert!(tail.contains("docs/guide/numbers-with-an-uncertainty.md"));
     let end = tail[3..].find("\n## ").map_or(tail.len(), |n| n + 3);
@@ -184,13 +196,20 @@ fn functions_page_names_uncertain_form() {
             continue;
         }
         let head = format!("### {name}\n");
-        let Some(start) = page.find(&head) else { continue };
+        let Some(start) = page.find(&head) else {
+            continue;
+        };
         let body = &page[start + head.len()..];
         let body = &body[..body.find("\n### ").unwrap_or(body.len())];
-        let line = body.lines().find(|l| l.starts_with("**With uncertainty:**"));
+        let line = body
+            .lines()
+            .find(|l| l.starts_with("**With uncertainty:**"));
         let line = line.unwrap_or_else(|| panic!("no uncertainty line for {name}"));
         if kind == "in scope" {
-            assert!(line.contains(&format!("{name}_u")), "{name}: the uncertain form");
+            assert!(
+                line.contains(&format!("{name}_u")),
+                "{name}: the uncertain form"
+            );
             assert!(line.contains("Warning:"), "{name}: warnings");
             assert!(line.contains("Unavailable:"), "{name}: unavailable outputs");
         } else {
