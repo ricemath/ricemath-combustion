@@ -12,3 +12,4 @@ Removed all 6 expects; split dispatch and a test; running gate
 - 2026-12-24T13:43:10Z launcher: no commit for 61 s; 718 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
 - 2026-12-24T13:44:12Z launcher: no commit for 60 s; 780 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
 - 2026-12-24T13:45:20Z launcher: no commit for 62 s; 849 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
+- 2026-12-24T13:46:23Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: capi/tests/uncertain.rs, docs/worker-notes/demand-8f29d9ab9dca4db0b260a5c948f102b9.md, tools/lint/baseline.txt, wasm/src/uncertain.rs.
