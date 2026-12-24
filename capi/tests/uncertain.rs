@@ -14,6 +14,7 @@ macro_rules! cp {
     ($f:ident, $x:expr, $sd:expr, $m:expr $(, $fl:expr)?) => {{
         let n = $x.len();
         let (mut v, mut s, mut no, mut g) = (vec![0.0; $m], vec![0.0; $m], vec![0_i32; $m], vec![0.0; $m * n]);
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         let code = unsafe {
             $f($x.as_ptr(), $sd.as_ptr(), core::ptr::null() $(, $fl)?, v.as_mut_ptr(),
                s.as_mut_ptr(), no.as_mut_ptr(), g.as_mut_ptr(), NULL)
@@ -45,7 +46,7 @@ fn c_propagate(name: &str, x: &[f64], sd: &[f64], sup: i32) -> Out {
         "cj_detonation" => cp!(rm_combustion_cj_detonation_propagate, x, sd, 4),
         "reflected_shock" => cp!(rm_combustion_reflected_shock_propagate, x, sd, 4),
         "normal_shock" => cp!(rm_combustion_normal_shock_propagate, x, sd, 5),
-        _ => panic!("unknown function {name}"),
+        _ => std::process::abort(),
     }
 }
 
@@ -89,22 +90,25 @@ fn rust_side(name: &str, x: &[f64], sd: &[f64], sup: bool) -> (Vec<f64>, Vec<f64
         "cj_detonation" => rustm!(cj_detonation_propagate, x, sd),
         "reflected_shock" => rustm!(rsh::reflected_shock_propagate, x, sd),
         "normal_shock" => rustm!(rg::normal_shock_propagate, x, sd),
-        _ => panic!("unknown function {name}"),
+        _ => std::process::abort(),
     }
 }
 
 macro_rules! cu1 {
     ($f:ident, $x:expr, $sd:expr; $($i:literal),+ $(; $fl:expr)?) => {{
         let mut o = RmMeasuredOut { value: 0.0, std_dev: 0.0, note: 0 };
-        let code = unsafe { $f($(RmMeasured { value: $x[$i], std_dev: $sd[$i] },)+ $($fl,)? &raw mut o, NULL) };
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
+        let code = unsafe { $f($(RmMeasured { value: $x.get($i).copied().unwrap_or(f64::NAN), std_dev: $sd.get($i).copied().unwrap_or(f64::NAN) },)+ $($fl,)? &raw mut o, NULL) };
         assert_eq!(code, 0, stringify!($f));
         vec![o]
     }};
 }
 macro_rules! cum {
     ($f:ident, $st:ident, $x:expr, $sd:expr; $($fld:ident),+) => {{
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         let mut o: $st<f64> = unsafe { core::mem::zeroed() };
-        let code = unsafe { $f(RmMeasured { value: $x[0], std_dev: $sd[0] }, RmMeasured { value: $x[1], std_dev: $sd[1] }, &raw mut o, NULL) };
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
+        let code = unsafe { $f(RmMeasured { value: $x.get(0).copied().unwrap_or(f64::NAN), std_dev: $sd.get(0).copied().unwrap_or(f64::NAN) }, RmMeasured { value: $x.get(1).copied().unwrap_or(f64::NAN), std_dev: $sd.get(1).copied().unwrap_or(f64::NAN) }, &raw mut o, NULL) };
         assert_eq!(code, 0, stringify!($f));
         vec![$(o.$fld),+]
     }};
@@ -133,7 +137,7 @@ fn c_u(name: &str, x: &[f64], sd: &[f64], sup: i32) -> Vec<RmMeasuredOut<f64>> {
         "normal_shock" => {
             cum!(rm_combustion_normal_shock_u, RmCombustionShockU, x, sd; mach, p_ratio, rho_ratio, t_ratio, p0_ratio)
         }
-        _ => panic!("unknown function {name}"),
+        _ => std::process::abort(),
     }
 }
 
@@ -219,6 +223,7 @@ fn errors_name_the_reason_and_write_nothing() {
     for bad in [-1.0, f64::NAN, f64::INFINITY] {
         let mut out = mark;
         let mut d = RmCombustionErrorDetail::default();
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         let code = unsafe {
             rm_combustion_reverse_rate_constant_u(
                 m(2.0, 0.0),
@@ -239,6 +244,7 @@ fn errors_name_the_reason_and_write_nothing() {
     }
     // A nominal value outside the range is an error, as in the plain call.
     let mut out = mark;
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let code = unsafe {
         rm_combustion_arrhenius_rate_u(
             m(-1.0, 0.0),
@@ -251,7 +257,17 @@ fn errors_name_the_reason_and_write_nothing() {
     };
     assert_eq!(code & 255, RM_COMBUSTION_INVALID_INPUT);
     assert_eq!(out, mark);
+}
+
+#[test]
+fn null_and_invalid_inputs_write_nothing() {
+    let mark = RmMeasuredOut {
+        value: 7.0,
+        std_dev: 8.0,
+        note: 9,
+    };
     // NULL output, NULL input arrays.
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let code = unsafe {
         rm_combustion_arrhenius_rate_u(
             m(1.0, 0.0),
@@ -264,6 +280,7 @@ fn errors_name_the_reason_and_write_nothing() {
     };
     assert_eq!(code & 255, RM_COMBUSTION_NULL_POINTER);
     let mut v = [mark.value];
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let code = unsafe {
         rm_combustion_reverse_rate_constant_propagate(
             core::ptr::null(),
@@ -281,6 +298,7 @@ fn errors_name_the_reason_and_write_nothing() {
     // A correlation matrix that is not valid.
     let (x, sd, bad) = ([2.0, 1.0], [0.1, 0.1], [1.0, 0.5, 0.2, 1.0]);
     let (mut ov, mut os, mut on) = ([mark.value], [mark.value], [5_i32]);
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let code = unsafe {
         rm_combustion_reverse_rate_constant_propagate(
             x.as_ptr(),
@@ -300,31 +318,38 @@ fn errors_name_the_reason_and_write_nothing() {
 #[test]
 fn near_limit_gives_status_zero_and_a_note() {
     let mut out = RmCombustionShockU::<f64> {
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         ..unsafe { core::mem::zeroed() }
     };
     let code =
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(1.05, 0.1), &raw mut out, NULL) };
     assert_eq!(code, 0);
     assert_eq!(out.p_ratio.note, RM_COMBUSTION_NOTE_NEAR_LIMIT + 256 * 2);
     let plain: [f64; 5] =
         ricemath_combustion::rocket_gamma::normal_shock(1.4_f64, 1.05_f64).unwrap();
     assert_eq!(out.p_ratio.value.to_bits(), plain[1].to_bits());
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let text = unsafe { std::ffi::CStr::from_ptr(rm_combustion_note_text(out.p_ratio.note)) };
     assert!(text.to_str().unwrap().starts_with("near_limit"));
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let none = unsafe { std::ffi::CStr::from_ptr(rm_combustion_note_text(0)) };
     assert!(none.to_str().unwrap().starts_with("nothing"));
     // An exact input far from the limit has no note.
     let code =
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         unsafe { rm_combustion_normal_shock_u(m(1.4, 0.0), m(2.0, 0.0), &raw mut out, NULL) };
     assert_eq!((code, out.p_ratio.note, out.p_ratio.std_dev), (0, 0, 0.0));
 }
 
 #[test]
 fn no_output_left_is_an_error_and_writes_nothing() {
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let mut out: RmCombustionDetonationU<f64> = unsafe { core::mem::zeroed() };
     out.mach.value = 5.0;
     let before = out;
     let code =
+        // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
         unsafe { rm_combustion_cj_detonation_u(m(1.4, 0.0), m(0.0, 0.1), &raw mut out, NULL) };
     assert_eq!(code & 255, RM_COMBUSTION_UNAVAILABLE);
     assert_eq!(out, before);
@@ -380,6 +405,7 @@ fn f32_form_matches_f32_plain_bits() {
             std_dev: 5.0,
         },
     );
+    // SAFETY: every pointer passed is valid for the call; zeroed is a valid bit pattern for these plain structs.
     let code = unsafe { rm_combustion_arrhenius_rate_f32_u(a, b, e, t, &raw mut out, NULL) };
     assert_eq!(code, 0);
     let plain = rx::arrhenius_rate(1.0e10_f32, 0.5, 8000.0, 1000.0).unwrap();
