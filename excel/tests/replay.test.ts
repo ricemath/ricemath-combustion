@@ -29,7 +29,7 @@ const layouts: Record<string, string> = Object.fromEntries(
     "L L E": "element_totals stoichiometric_ratio",
     "L L L N": "equivalence_ratio",
     // Not in the native fixture results; wasm/tests/falloff.mjs checks their values.
-    "-": "falloff_rate_lindemann falloff_rate_troe falloff_rate_sri equilibrium_condensed_tp equilibrium_ions_tp equilibrium_sound_speed rocket_finite_area rocket_finite_area_with_options",
+    "-": "arrhenius_rate_u reverse_rate_constant_u falloff_rate_lindemann_u characteristic_velocity_u thrust_coefficient_u exhaust_velocity_u area_ratio_from_mach_u pressure_ratio_from_mach_u mach_from_area_ratio_u mach_from_shock_pressure_ratio_u cj_detonation_u reflected_shock_u normal_shock_u falloff_rate_lindemann falloff_rate_troe falloff_rate_sri equilibrium_condensed_tp equilibrium_ions_tp equilibrium_sound_speed rocket_finite_area rocket_finite_area_with_options",
   }).flatMap(([layout, names]): [string, string][] =>
     names.split(" ").map((name): [string, string] => [name, layout]),
   ),

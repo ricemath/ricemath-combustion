@@ -49,11 +49,14 @@ function argument(text: string, sheet: Sheet): number | Range {
   }
   return /^[A-Z]+\d+$/.test(text) ? cell(sheet, text) : Number(text);
 }
+function one(v: number | string | Error): string {
+  if (typeof v === "number") return v.toPrecision(12);
+  if (typeof v === "string") return v === "" ? '""' : v;
+  return v.message;
+}
 function format(value: number | Range): string {
-  if (typeof value === "number") return value.toPrecision(12);
-  return value
-    .map((row): string => row.map((v): string => v.toPrecision(12)).join(", "))
-    .join("; ");
+  if (typeof value === "number") return one(value);
+  return value.map((row): string => row.map(one).join(", ")).join("; ");
 }
 /** Replay one formula such as `=COMBUSTION.MIXTURE_CP_R(A11:Q12, A4:B4, 500)`. */
 export function replay(formula: string, sheet: Sheet): string {
