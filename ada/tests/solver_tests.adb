@@ -1,5 +1,6 @@
 with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Rocket_Gamma;
+with Ricemath_Combustion_Rocket_Frozen;
 with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Reaction;
 with Ricemath_Combustion_Equilibrium_HS;
@@ -101,6 +102,8 @@ package body Solver_Tests is
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
+      package RF is new
+        Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
       function List (Text : String) return Real_Array;
       function List (Text : String) return Real_Array is
          Parts  : constant Fields := Split (Text, ',');
@@ -284,6 +287,54 @@ package body Solver_Tests is
          Good (M.Temperature_From_Entropy (Sp, N, Ent, 1.0, Back));
          Assert (abs (Back - T) <= Bound * T, "entropy inverse");
       end Mixture_Properties;
+      function Frozen_Row
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation;
+      function Frozen_Row
+        (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation
+      is
+         Fn    : constant String := Field (Table, Row, "function");
+         Index : constant String := Field (Table, Row, "index");
+         V     : Real := 0.0;
+         Rock  : Rocket;
+         Mass  : constant Real_Array :=
+           (if Fn = "frozen_gamma"
+            then Real_Array'(1 .. 0 => 0.0)
+            else List (Input (Row, "molar_mass")));
+      begin
+         if Fn = "frozen_gamma" then
+            return Observe (RF.Frozen_Gamma (Sp, N, Num (Row, "t"), V), V);
+         elsif Fn = "frozen_sound_speed" then
+            return
+              Observe
+                (RF.Frozen_Sound_Speed (Sp, N, Mass, Num (Row, "t"), V), V);
+         end if;
+         declare
+            Error : constant Status :=
+              RF.Rocket_Frozen
+                (Sp, N, Mass, Num (Row, "t_c"), Num (Row, "pc_pe"), Rock);
+         begin
+            return
+              Observe
+                (Error,
+                 (if Index = "t_chamber"
+                  then Rock.T_Chamber
+                  elsif Index = "t_throat"
+                  then Rock.T_Throat
+                  elsif Index = "pt_pc"
+                  then Rock.Pt_Pc
+                  elsif Index = "t_exit"
+                  then Rock.T_Exit
+                  elsif Index = "velocity_exit"
+                  then Rock.Velocity_Exit
+                  elsif Index = "area_ratio"
+                  then Rock.Area_Ratio
+                  elsif Index = "cstar"
+                  then Rock.Cstar
+                  elsif Index = "cf"
+                  then Rock.Cf
+                  else Rock.Isp_Vacuum));
+         end;
+      end Frozen_Row;
       function Mixture_Row
         (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation;
       function Mixture_Row
@@ -403,6 +454,9 @@ package body Solver_Tests is
          end loop;
          if Is_Flame then
             return Flame_Row (Row, Sp);
+         elsif Fn in "frozen_gamma" | "frozen_sound_speed" | "rocket_frozen"
+         then
+            return Frozen_Row (Row, Sp, N);
          elsif Is_Mixture then
             return Mixture_Row (Row, Sp, N);
          end if;
@@ -914,7 +968,8 @@ package body Solver_Tests is
      & "element_totals,stoichiometric_ratio,equivalence_ratio,"
      & "reaction_h_r,reaction_ln_kp,characteristic_velocity,"
      & "thrust_coefficient,exhaust_velocity,area_ratio_from_mach,"
-     & "pressure_ratio_from_mach,mach_from_area_ratio";
+     & "pressure_ratio_from_mach,mach_from_area_ratio,frozen_gamma,"
+     & "frozen_sound_speed,rocket_frozen";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
