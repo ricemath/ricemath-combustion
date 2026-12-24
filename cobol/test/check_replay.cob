@@ -63,11 +63,14 @@
        01 SIZE-A                    BINARY-DOUBLE UNSIGNED.
        01 SIZE-B                    BINARY-DOUBLE UNSIGNED.
        01 SUP                       BINARY-LONG.
+       01 SIZE-C                    BINARY-DOUBLE UNSIGNED.
+       01 O2                        BINARY-LONG.
+       01 O3                        BINARY-LONG.
        01 FIELD-TXT                 PIC X(32).
        01 ROWS-N                    BINARY-LONG VALUE 0.
        01 BAD                       BINARY-LONG VALUE 0.
        01 SEEN-TABLE.
-          05 SEEN                   BINARY-LONG OCCURS 13 VALUE 0.
+          05 SEEN                   BINARY-LONG OCCURS 16 VALUE 0.
        01 NAMES-TABLE.
           05 FILLER PIC X(32) VALUE "arrhenius_rate".
           05 FILLER PIC X(32) VALUE "reverse_rate_constant".
@@ -82,8 +85,11 @@
           05 FILLER PIC X(32) VALUE "normal_shock".
           05 FILLER PIC X(32) VALUE "mach_from_shock_pressure_ratio".
           05 FILLER PIC X(32) VALUE "solve_dense".
+          05 FILLER PIC X(32) VALUE "element_totals".
+          05 FILLER PIC X(32) VALUE "stoichiometric_ratio".
+          05 FILLER PIC X(32) VALUE "equivalence_ratio".
        01 NAMES REDEFINES NAMES-TABLE.
-          05 NAME-ENTRY             PIC X(32) OCCURS 13.
+          05 NAME-ENTRY             PIC X(32) OCCURS 16.
        01 NAN-HEX                   PIC X(16) VALUE "7ff8000000000000".
        01 ONE-D                     COMP-2.
        01 TWO-D                     COMP-2.
@@ -122,7 +128,7 @@
                END-IF
            END-PERFORM
            CLOSE RESULTS
-           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 13
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 16
                IF SEEN(K) = 0
                    DISPLAY "no row replayed for "
                        FUNCTION TRIM(NAME-ENTRY(K))
@@ -332,6 +338,59 @@
                    END-PERFORM
                    MOVE LB-TABLE TO XT
                END-IF
+           WHEN "element_totals"
+      *> row layout: len(formula), formula, len(n), n, b (b is written, one slot for each element)
+               MOVE 14 TO KIND
+               COMPUTE LA = XV(1)
+               COMPUTE N = XV(2 + LA)
+               COMPUTE LB-LEN = NX - 2 - LA - N
+               IF LB-LEN > 12
+                   MOVE 12 TO LB-LEN
+               END-IF
+               MOVE LB-LEN TO M
+               MOVE LA TO SIZE-A
+               MOVE N TO SIZE-N
+               MOVE LB-LEN TO SIZE-B
+               CALL "rm_combustion_element_totals" USING
+                   BY REFERENCE XV(2) BY VALUE SIZE-A
+                   BY REFERENCE XV(3 + LA) BY VALUE SIZE-N
+                   BY REFERENCE OV(1) BY VALUE SIZE-B
+                   BY REFERENCE RM-ERROR-DETAIL
+                   RETURNING STATUS-V
+           WHEN "stoichiometric_ratio"
+      *> row layout: len(valence), valence, len(fuel), fuel, oxidizer (the rest)
+               MOVE 15 TO KIND
+               MOVE 1 TO M
+               COMPUTE LA = XV(1)
+               COMPUTE N = XV(2 + LA)
+               COMPUTE LB-LEN = NX - 2 - LA - N
+               MOVE LA TO SIZE-A
+               MOVE N TO SIZE-N
+               MOVE LB-LEN TO SIZE-B
+               CALL "rm_combustion_stoichiometric_ratio" USING
+                   BY REFERENCE XV(2) BY VALUE SIZE-A
+                   BY REFERENCE XV(3 + LA) BY VALUE SIZE-N
+                   BY REFERENCE XV(3 + LA + N) BY VALUE SIZE-B
+                   BY REFERENCE OV(1) BY REFERENCE RM-ERROR-DETAIL
+                   RETURNING STATUS-V
+           WHEN "equivalence_ratio"
+      *> row layout: len(valence), valence, len(fuel), fuel, len(oxidizer), oxidizer, ratio
+               MOVE 16 TO KIND
+               MOVE 1 TO M
+               COMPUTE LA = XV(1)
+               COMPUTE N = XV(2 + LA)
+               COMPUTE O2 = XV(3 + LA + N)
+               COMPUTE O3 = 4 + LA + N + O2
+               MOVE LA TO SIZE-A
+               MOVE N TO SIZE-N
+               MOVE O2 TO SIZE-B
+               CALL "rm_combustion_equivalence_ratio" USING
+                   BY REFERENCE XV(2) BY VALUE SIZE-A
+                   BY REFERENCE XV(3 + LA) BY VALUE SIZE-N
+                   BY REFERENCE XV(4 + LA + N) BY VALUE SIZE-B
+                   BY VALUE XV(O3)
+                   BY REFERENCE OV(1) BY REFERENCE RM-ERROR-DETAIL
+                   RETURNING STATUS-V
            WHEN OTHER
                EXIT PARAGRAPH
            END-EVALUATE
