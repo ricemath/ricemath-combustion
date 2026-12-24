@@ -89,6 +89,7 @@ same bits as the plain call: true
 | Python | `api.arrhenius_rate(1e10, 0.5, 8000, 1000)` | `api.arrhenius_rate(1e10, 0.5, 8000, Uncertain(1000, 10))` |
 | R | `arrhenius_rate(1e10, 0.5, 8000, 1000)` | `arrhenius_rate(1e10, 0.5, 8000, uncertain(1000, 10))` |
 | Go | `combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0)` | `combustion.ArrheniusRateU(exact(1e10), exact(0.5), exact(8000.0), combustion.Measured[float64]{Value: 1000, StdDev: 10})` |
+| C# | `Combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0)` | `Combustion.ArrheniusRate(Measured.Exact(1e10), Measured.Exact(0.5), Measured.Exact(8000.0), new Measured(1000.0, 10.0))` |
 | Java | `Combustion.arrheniusRate(1.0e10, 0.5, 8000.0, 1000.0)` | `Combustion.arrheniusRate(Measured.exact(1.0e10), Measured.exact(0.5), Measured.exact(8000.0), new Measured(1000.0, 10.0))` |
 | JavaScript | `m.f64.arrheniusRate(1e10, 0.5, 8000, 1000)` | `m.f64.arrheniusRate(1e10, 0.5, 8000, { value: 1000, stdDev: 10 })` |
 | Perl | `arrhenius_rate(1e10, 0.5, 8000, 1000)` | `arrhenius_rate(1e10, 0.5, 8000, { value => 1000, std_dev => 10 })` |

@@ -53,6 +53,33 @@ pressure ratio: 4.5
 cp/R of 2 mol: 7
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. If you also know the standard deviation of an input, pass a `Measured` for each real argument, in the order of the plain method. `Measured.Exact(x)` is an exact input. The result is an `Uncertain` with `Value`, `StdDev` and `Gradient`. `Value` has the same bits as the plain result. A multi-output method returns a record of `Uncertain` values.
+
+```csharp
+using System.Globalization;
+using RiceMath.Combustion;
+
+var plain = Combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0);
+var k = Combustion.ArrheniusRate(Measured.Exact(1e10), Measured.Exact(0.5), Measured.Exact(8000.0), new Measured(1000.0, 10.0));
+Console.WriteLine($"plain: k = {plain.ToString("0.000000e+0", CultureInfo.InvariantCulture)}");
+Console.WriteLine($"uncertain: k = {k.Value.ToString("0.000000e+0", CultureInfo.InvariantCulture)} +/- {k.StdDev.ToString("0.000e+0", CultureInfo.InvariantCulture)}");
+
+var near = Combustion.ExhaustVelocity(Measured.Exact(1.4), Measured.Exact(300.0), Measured.Exact(3000.0), new Measured(0.99, 0.01));
+Console.WriteLine($"warning: {near.Warnings[0]}");
+```
+
+Output:
+
+```text
+plain: k = 1.060826e+8
+uncertain: k = 1.060826e+8 +/- 9.017e+6
+warning: near_limit: input pe_pc is within 2 standard deviations of its limit; the result is valid
+```
+
+A warning is not a failure: you get the full result, and `Warnings` and `ToString()` show it. If a jump of the function lies within 2 standard deviations, that output is unavailable: `IsAvailable` is false, and reading `Value`, `StdDev` or `Gradient` throws `CombustionException` (kind `Unavailable`) with the reason. A `Measured` with a negative, infinite or NaN `StdDev` throws kind `BadStdDev`. For linked inputs, each method has a `Propagate` form (for example `ArrheniusRatePropagate`) that takes spans of values and standard deviations and a row-major correlation matrix (`default` for independent inputs). Plain calls do not change.
+
 ## Errors
 
 When the C library rejects an input, the method throws `CombustionException`. The process does not stop. The exception has these properties: `Kind` (`InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence`, `Singular`, `NullPointer`, `Panic` or `Unknown`), `ArgumentPosition` (the 1-based number of the argument at fault, or 0), `Field` (the name of the input), `Reason` (a short text), and `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue` (numbers that the library gives, or `null`). A status code never reaches your program as a number.
