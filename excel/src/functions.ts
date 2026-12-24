@@ -1268,7 +1268,7 @@ export function mach_from_area_ratio_u(
       engine().f64.machFromAreaRatio(
         meas(gamma, s_gamma),
         meas(area_ratio, s_area_ratio),
-        Boolean(supersonic),
+        Boolean(supersonic as boolean | number),
       ),
       [],
     ),
