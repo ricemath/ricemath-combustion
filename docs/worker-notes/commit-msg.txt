@@ -1,0 +1,6 @@
+COMBUST-REFACTORY-21: drop rm_cobol_shim.h, declare shim prototypes in the .c files
+
+The header was outside the allowed paths of the packet. The prototypes now sit in
+rm_cobol_shim.c and rm_cobol_note.c, so -Wmissing-prototypes stays clean.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
