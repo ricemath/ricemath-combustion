@@ -227,3 +227,284 @@ fn rocket_gamma_rejects_bad_inputs() {
     ));
     assert!(area_ratio_from_mach(1.2_f64, f64::NAN).is_err());
 }
+
+// ---- D3.2 to D3.4, D3.8 to D3.10 and D3.16: constructor, workspace and error-variant edges ----
+// These use caller-made synthetic coefficients; no species data of a real substance.
+
+fn next_up_f64(x: f64) -> f64 {
+    f64::from_bits(x.to_bits() + 1)
+}
+fn next_down_f64(x: f64) -> f64 {
+    f64::from_bits(x.to_bits() - 1)
+}
+fn next_up_f32(x: f32) -> f32 {
+    f32::from_bits(x.to_bits() + 1)
+}
+fn next_down_f32(x: f32) -> f32 {
+    f32::from_bits(x.to_bits() - 1)
+}
+
+fn invalid_name<V: core::fmt::Debug>(r: Result<V, Error>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        other => panic!("expected InvalidInput, got {other:?}"),
+    }
+}
+
+/// D3.2: bounds that coincide, reverse or are not finite, and nonfinite coefficients, name the
+/// argument; the outer endpoints work and their exterior neighbours give `OutOfRange`.
+macro_rules! nasa7_edges {
+    ($name:ident, $t:ty, $up:ident, $down:ident) => {
+        #[test]
+        fn $name() {
+            use ricemath_combustion::Thermo;
+            let c: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+            let new = |a: $t, b: $t, d: $t| Nasa7::new(a, b, d, c, c);
+            assert_eq!(invalid_name(new(200.0, 200.0, 6000.0)), "t_mid");
+            assert_eq!(invalid_name(new(200.0, 100.0, 6000.0)), "t_mid");
+            assert_eq!(invalid_name(new(200.0, 1000.0, 1000.0)), "t_high");
+            assert_eq!(invalid_name(new(200.0, 1000.0, 900.0)), "t_high");
+            assert_eq!(invalid_name(new(0.0, 1000.0, 6000.0)), "t_low");
+            assert_eq!(invalid_name(new(-1.0, 1000.0, 6000.0)), "t_low");
+            assert_eq!(invalid_name(new(<$t>::NAN, 1000.0, 6000.0)), "t_low");
+            assert_eq!(invalid_name(new(200.0, <$t>::NAN, 6000.0)), "t_mid");
+            assert_eq!(invalid_name(new(200.0, 1000.0, <$t>::INFINITY)), "t_high");
+            let mut bad = c;
+            bad[3] = <$t>::NAN;
+            assert_eq!(
+                invalid_name(Nasa7::new(200.0, 1000.0, 6000.0, bad, c)),
+                "low"
+            );
+            bad[3] = <$t>::INFINITY;
+            assert_eq!(
+                invalid_name(Nasa7::new(200.0, 1000.0, 6000.0, c, bad)),
+                "high"
+            );
+            let sp = new(200.0, 1000.0, 6000.0).unwrap();
+            assert!(sp.cp_r(200.0).is_ok() && sp.cp_r(6000.0).is_ok());
+            assert!(matches!(
+                sp.cp_r($down(200.0)),
+                Err(Error::OutOfRange { name: "t" })
+            ));
+            assert!(matches!(
+                sp.cp_r($up(6000.0)),
+                Err(Error::OutOfRange { name: "t" })
+            ));
+        }
+    };
+}
+nasa7_edges!(d3_2_nasa7_bounds_f64, f64, next_up_f64, next_down_f64);
+nasa7_edges!(d3_2_nasa7_bounds_f32, f32, next_up_f32, next_down_f32);
+
+/// D3.4: `t = t_mid` takes the low coefficients; the next value above takes the high ones.
+macro_rules! nasa7_mid {
+    ($name:ident, $t:ty, $up:ident, $down:ident) => {
+        #[test]
+        fn $name() {
+            use ricemath_combustion::Thermo;
+            let low: [$t; 7] = [2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let high: [$t; 7] = [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let sp = Nasa7::new(200.0, 1000.0, 6000.0, low, high).unwrap();
+            assert_eq!(sp.cp_r(1000.0).unwrap(), 2.0);
+            assert_eq!(sp.cp_r($down(1000.0)).unwrap(), 2.0);
+            assert_eq!(sp.cp_r($up(1000.0)).unwrap(), 5.0);
+        }
+    };
+}
+nasa7_mid!(d3_4_nasa7_shared_bound_f64, f64, next_up_f64, next_down_f64);
+nasa7_mid!(d3_4_nasa7_shared_bound_f32, f32, next_up_f32, next_down_f32);
+
+/// D3.3: NASA9 shape and bound checks; one, two and three intervals work; a shared bound takes
+/// the lower interval.
+macro_rules! nasa9_edges {
+    ($name:ident, $t:ty, $up:ident) => {
+        #[test]
+        fn $name() {
+            use ricemath_combustion::{Nasa9, Thermo};
+            let row = |a3: $t| -> [$t; 9] { [0.0, 0.0, a3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] };
+            let rows = [row(1.0), row(2.0), row(3.0)];
+            let b: [$t; 4] = [200.0, 1000.0, 3000.0, 6000.0];
+            assert_eq!(invalid_name(Nasa9::new(&b[..1], &[])), "t");
+            assert_eq!(
+                invalid_name(Nasa9::new(
+                    &[200.0, 1000.0, 3000.0, 6000.0, 7000.0],
+                    &[row(1.0); 4]
+                )),
+                "t"
+            );
+            assert_eq!(invalid_name(Nasa9::new(&b[..3], &rows[..1])), "t");
+            assert_eq!(invalid_name(Nasa9::new(&b[..2], &rows[..2])), "t");
+            assert_eq!(invalid_name(Nasa9::new(&[200.0, 200.0], &rows[..1])), "t");
+            assert_eq!(invalid_name(Nasa9::new(&[0.0, 200.0], &rows[..1])), "t");
+            assert_eq!(
+                invalid_name(Nasa9::new(&[200.0, <$t>::NAN], &rows[..1])),
+                "t"
+            );
+            assert_eq!(
+                invalid_name(Nasa9::new(&[200.0, 1000.0, 900.0], &rows[..2])),
+                "t"
+            );
+            let mut bad = row(1.0);
+            bad[8] = <$t>::INFINITY;
+            assert_eq!(invalid_name(Nasa9::new(&b[..2], &[bad])), "a");
+            for k in 1..=3 {
+                let sp = Nasa9::new(&b[..=k], &rows[..k]).unwrap();
+                assert_eq!(sp.t_range(), (200.0, b[k]));
+                assert_eq!(sp.cp_r(200.0).unwrap(), 1.0);
+            }
+            let sp = Nasa9::new(&b, &rows).unwrap();
+            assert_eq!(sp.cp_r(1000.0).unwrap(), 1.0);
+            assert_eq!(sp.cp_r($up(1000.0)).unwrap(), 2.0);
+            assert_eq!(sp.cp_r(3000.0).unwrap(), 2.0);
+            assert_eq!(sp.cp_r($up(3000.0)).unwrap(), 3.0);
+            assert_eq!(sp.cp_r(6000.0).unwrap(), 3.0);
+            assert!(matches!(
+                sp.cp_r($up(6000.0)),
+                Err(Error::OutOfRange { name: "t" })
+            ));
+        }
+    };
+}
+nasa9_edges!(d3_3_nasa9_shapes_f64, f64, next_up_f64);
+nasa9_edges!(d3_3_nasa9_shapes_f32, f32, next_up_f32);
+
+/// D3.8 and D3.9: `Singular` from `solve_dense` and from `equilibrium_tp`, and the workspace length.
+macro_rules! singular_and_work {
+    ($name:ident, $t:ty) => {
+        #[test]
+        fn $name() {
+            use ricemath_combustion::{
+                Options, System, equilibrium_tp, equilibrium_work_len, solve_dense,
+            };
+            // Two equal rows, a zero matrix, and the check order (shape before pivot).
+            let mut a: [$t; 4] = [1.0, 2.0, 2.0, 4.0];
+            let mut b: [$t; 2] = [1.0, 2.0];
+            assert!(matches!(
+                solve_dense(2, &mut a, &mut b),
+                Err(Error::Singular)
+            ));
+            let mut a: [$t; 1] = [0.0];
+            let mut b: [$t; 1] = [1.0];
+            assert!(matches!(
+                solve_dense(1, &mut a, &mut b),
+                Err(Error::Singular)
+            ));
+            let mut a: [$t; 3] = [0.0; 3];
+            assert_eq!(invalid_name(solve_dense(1, &mut a, &mut b)), "a");
+
+            // One element A in species A2 and A, plus an element B that is in no species.
+            let c: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+            let sp = [Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap(); 2];
+            let formula: [$t; 4] = [2.0, 1.0, 0.0, 0.0];
+            let b2: [$t; 2] = [2.0, 1.0];
+            let system = System::new(&sp, &formula, &b2).unwrap();
+            assert_eq!(equilibrium_work_len(2, 2), 3 * 4 + 4);
+            let mut work: [$t; 16] = [0.0; 16];
+            let mut n: [$t; 2] = [1.0; 2];
+            let opt = Options::<$t>::default();
+            assert!(matches!(
+                equilibrium_tp(&system, 1500.0, 1.0, &opt, &mut n, &mut work),
+                Err(Error::Singular)
+            ));
+
+            // Exact length, one short, oversized, and a wrong length of n.
+            let formula: [$t; 2] = [2.0, 1.0];
+            let b1: [$t; 1] = [2.0];
+            let system = System::new(&sp, &formula, &b1).unwrap();
+            let len = equilibrium_work_len(1, 2);
+            assert_eq!(len, 2 * 3 + 4);
+            let mut n: [$t; 2] = [1.0; 2];
+            let mut exact = vec![<$t as Float>::ZERO; len];
+            assert!(equilibrium_tp(&system, 1500.0, 1.0, &opt, &mut n, &mut exact).is_ok());
+            let mut short = vec![<$t as Float>::ZERO; len - 1];
+            assert_eq!(
+                invalid_name(equilibrium_tp(
+                    &system, 1500.0, 1.0, &opt, &mut n, &mut short
+                )),
+                "work"
+            );
+            let mut big = vec![<$t as Float>::ZERO; len + 5];
+            assert!(equilibrium_tp(&system, 1500.0, 1.0, &opt, &mut n, &mut big).is_ok());
+            let mut n3: [$t; 3] = [1.0; 3];
+            assert_eq!(
+                invalid_name(equilibrium_tp(
+                    &system, 1500.0, 1.0, &opt, &mut n3, &mut exact
+                )),
+                "n"
+            );
+        }
+    };
+}
+singular_and_work!(d3_8_d3_9_singular_and_work_f64, f64);
+singular_and_work!(d3_8_d3_9_singular_and_work_f32, f32);
+
+/// D3.10 and D3.16: `NoConvergence` with a small iteration cap, invalid options rejected first,
+/// and one public-call witness for each `Error` variant.
+macro_rules! no_convergence_and_variants {
+    ($name:ident, $t:ty) => {
+        #[test]
+        fn $name() {
+            use ricemath_combustion::{
+                Options, System, Thermo, equilibrium_tp, equilibrium_work_len,
+            };
+            // A2 <=> 2 A with A2 much lower in g/(R t) than 2 A, started far from equilibrium.
+            let low: [$t; 7] = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
+            let atom: [$t; 7] = [2.5, 0.0, 0.0, 0.0, 0.0, 3000.0, 5.0];
+            let sp = [
+                Nasa7::new(200.0, 1000.0, 6000.0, low, low).unwrap(),
+                Nasa7::new(200.0, 1000.0, 6000.0, atom, atom).unwrap(),
+            ];
+            let formula: [$t; 2] = [2.0, 1.0];
+            let b: [$t; 1] = [2.0];
+            let system = System::new(&sp, &formula, &b).unwrap();
+            let mut work = vec![<$t as Float>::ZERO; equilibrium_work_len(1, 2)];
+            let mut capped = Options::<$t>::default();
+            capped.max_iter = 1;
+            let mut n: [$t; 2] = [1e-3, 1.9];
+            match equilibrium_tp(&system, 1500.0, 1.0, &capped, &mut n, &mut work) {
+                Err(Error::NoConvergence { iterations }) => assert_eq!(iterations, 1),
+                other => panic!("expected NoConvergence, got {other:?}"),
+            }
+            // The same start converges with the default budget.
+            let mut n: [$t; 2] = [1e-3, 1.9];
+            let ok = equilibrium_tp(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work);
+            assert!(ok.is_ok(), "{ok:?}");
+            // Invalid options are rejected before any iteration, before the shape of n.
+            let mut zero = Options::<$t>::default();
+            zero.max_iter = 0;
+            let mut short: [$t; 1] = [1.0];
+            assert_eq!(
+                invalid_name(equilibrium_tp(
+                    &system, 1500.0, 1.0, &zero, &mut short, &mut work
+                )),
+                "max_iter"
+            );
+
+            // D3.16: one witness per variant, with the stated diagnostic fields.
+            let sp0 = &sp[0];
+            assert_eq!(invalid_name(sp0.cp_r(<$t>::NAN)), "t");
+            assert!(matches!(
+                sp0.cp_r(100.0),
+                Err(Error::OutOfRange { name: "t" })
+            ));
+            let mut a: [$t; 1] = [0.0];
+            let mut rhs: [$t; 1] = [1.0];
+            assert!(matches!(
+                ricemath_combustion::solve_dense(1, &mut a, &mut rhs),
+                Err(Error::Singular)
+            ));
+            let narrow = [
+                Nasa7::new(200.0, 300.0, 400.0, low, low).unwrap(),
+                Nasa7::new(500.0, 600.0, 700.0, low, low).unwrap(),
+            ];
+            let s2 = System::new(&narrow, &formula, &b).unwrap();
+            let mut n: [$t; 2] = [1.0; 2];
+            assert!(matches!(
+                equilibrium_tp(&s2, 350.0, 1.0, &Options::default(), &mut n, &mut work),
+                Err(Error::NoSolution { .. })
+            ));
+        }
+    };
+}
+no_convergence_and_variants!(d3_10_d3_16_no_convergence_and_variants_f64, f64);
+no_convergence_and_variants!(d3_10_d3_16_no_convergence_and_variants_f32, f32);

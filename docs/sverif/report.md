@@ -45,21 +45,21 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D2.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.16 | yes | normal_shock (5 fresh points per type) and mach_from_shock_pressure_ratio (4 per type) pass in tests/sverif.rs against mpmath at 256 eps relative (f64) and 2e-3 (f32); the 32 eps condition-number bound was not applied, so the claim holds at the test bound only |
 | D3.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: first argument of cj_detonation only |
-| D3.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.2 | yes | tests/sverif.rs: d3_2_nasa7_bounds_f64 and d3_2_nasa7_bounds_f32 (coinciding, reversed and nonfinite bounds, nonfinite coefficients name the argument; both outer endpoints work; the next value outside gives OutOfRange) |
+| D3.3 | yes | tests/sverif.rs: d3_3_nasa9_shapes_f64 and d3_3_nasa9_shapes_f32 (zero and four intervals, shape mismatch, non-rising, nonpositive and nonfinite bounds, nonfinite coefficient are rejected; one, two and three intervals work; shared bounds take the lower interval) |
+| D3.4 | yes | tests/sverif.rs: d3_4_nasa7_shared_bound_f64 and d3_4_nasa7_shared_bound_f32 (t_mid and its lower neighbour take the low coefficients, the next value up takes the high ones) |
 | D3.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: cj_detonation check order only |
-| D3.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.8 | no | tests/sverif.rs: d3_8_d3_9_singular_and_work_f64 and _f32 prove the length (e+1)(e+2)+2s, exact, oversized, one-short (InvalidInput work) and wrong n (InvalidInput n); the integer-overflow probe fails: see F2 |
+| D3.9 | yes | tests/sverif.rs: d3_8_d3_9_singular_and_work_f64 and _f32 (solve_dense on equal rows and on a zero matrix, and equilibrium_tp with an element in no species, all give Singular; a wrong matrix length gives InvalidInput a first) |
+| D3.10 | yes | tests/sverif.rs: d3_10_d3_16_no_convergence_and_variants_f64 and _f32 (max_iter 1 from a far start gives NoConvergence with iterations 1; the default budget converges from the same start; max_iter 0 is rejected before the length of n) |
 | D3.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: area ratio on each side of M=1 checked |
 | D3.13 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.14 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: q_rt=0, M=1 identities (bit-equal ones) hold |
 | D3.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.16 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.16 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: tests/sverif.rs d3_10_d3_16_no_convergence_and_variants_f64 and _f32 give one public-call witness each for InvalidInput, OutOfRange, NoSolution, NoConvergence and Singular; the nonfinite cj_detonation output case and the D5 cross-links are not checked |
 | D4.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D4.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D4.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -230,3 +230,15 @@ Base commit `557291fa`. The fix rows COMBUST-SVERIF-FIX-R3-1-FRESH-POINTS-REST a
 The grade is the lowest grade of the open findings: B. The follow-up rows are in docs/sverif/followups.md (R4-1 to R4-6).
 
 SVERIF: B 2026-12-07 557291fa
+
+## Recheck 5 (edge probes for D3.2 to D3.4 and D3.8 to D3.10)
+
+Base commit `82793755` (tests and this report only; no line of src/, spec/, capi/, wasm/, go/, python/, tests/fixtures/, tests/common/ or tools/ changed).
+
+- `cargo test --offline --locked --test sverif`: 10 new test functions (5 macros for D3.2, D3.3, D3.4, D3.8 and D3.9, D3.10 and D3.16, each run for f64 and f32), no `#[ignore]`. D3.2, D3.3, D3.4, D3.9 and D3.10 are now yes; D3.8 is no (F2); D3.16 has partial evidence for all five error variants.
+- Statements D3.1, D3.5 to D3.7, D3.11 to D3.15 and the rest of D3.16 are still SKIPPED, as are D1.17, D1.19, D1.20, D1.22, D2.x and D4.x of recheck 4; follow-up R4-2 still holds them.
+
+### F2 (grade C): `equilibrium_work_len` overflows on huge dimensions
+`equilibrium_work_len(usize::MAX / 2, 3)` evaluates `(elements + 1) * (elements + 2) + 2 * species` with plain arithmetic: a debug build panics with `attempt to multiply with overflow` (src/equilibrium_tp.rs line 71) and a release build wraps to a wrong, small length. D3.8 asks for controlled overflow behaviour. `equilibrium_tp` is not exposed to this, because a `System` of that size cannot exist as slices, but the public function is. A fix needs a change in src/equilibrium_tp.rs and its spec (for example `checked_mul` with a documented result), which is outside this tests-only row; the owner decides. No test is ignored for it: the failure was shown with a one-line throwaway test that is not committed.
+
+The grade is the lowest grade of the open findings: C (F2) until the owner decides on `equilibrium_work_len`; F1 stays B.
