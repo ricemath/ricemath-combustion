@@ -2178,6 +2178,8 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-combust
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: a plain call has the same signature, result and bits as before. If you also have measurements with a standard deviation, pass an object with the attributes `nominal` and `std_dev` (for example a `pyrmathuncertain.Uncertain`) instead of a number, in any argument. You can mix them with plain numbers. The package does not import or require such a package.
 
 ```py

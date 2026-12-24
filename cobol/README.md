@@ -12,6 +12,8 @@ Call the C library with `CALL "rm_combustion_<name>"` and the copybooks in `cobo
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 A plain call does not change. For numbers with an uncertainty, `copybooks/ricemath-uncertain.cpy`
 has entries whose names end in `-U` (for example `RM-ARRHENIUS-RATE-U`): one group of inputs
 (`-VALUE`, `-STD-DEV`), outputs (`-OUT-VALUE`, `-OUT-STD-DEV`, `-OUT-NOTE`) and the gradient
