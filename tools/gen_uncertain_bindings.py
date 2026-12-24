@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes the uncertain-number layers of the Fortran and COBOL packages (standard library only).
 
 Usage: python3 -I tools/gen_uncertain_bindings.py [--check]
@@ -281,9 +280,9 @@ def cobol_test() -> str:
         c = "RM-" + cobol_name(name) + "-U"
         o.extend((f"               WHEN \"{name}\"",
                   f"                   PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > {n}"))
-        o.append(f"                       MOVE WS-X(WS-I) TO {c}-VALUE(WS-I)")
-        o.append(f"                       COMPUTE {c}-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))")
-        o.append("                   END-PERFORM")
+        o.extend((f"                       MOVE WS-X(WS-I) TO {c}-VALUE(WS-I)",
+                  f"                       COMPUTE {c}-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))",
+                  "                   END-PERFORM"))
         if flag:
             o += ["                   IF FUNCTION TRIM(WS-FLAG) = \"supersonic\"", f"                       MOVE 1 TO {c}-{cobol_name(flag)}",
                   "                   ELSE", f"                       MOVE 0 TO {c}-{cobol_name(flag)}", "                   END-IF"]
