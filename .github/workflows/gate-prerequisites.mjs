@@ -451,7 +451,10 @@ function checkMavenWorkflow(text) {
     assert.doesNotMatch(line, /\.github\/workflows\//);
   }
   const c = readFileSync(new URL("./c-release.yml", import.meta.url), "utf8");
-  const targets = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+  // The C archives add Windows on ARM64 and processor-level builds; the jar uses the 5 baseline runners.
+  const targets = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)\n(?:\s+\w+: \S+\n)*?\s+level: baseline/g)].filter(
+    ([, target]) => target !== "aarch64-pc-windows-msvc",
+  );
   assert.equal(targets.length, 5);
   for (const [, target, runner] of targets) {
     assert.match(text, new RegExp(`target: ${target}\\n\\s+os: ${runner}`));
