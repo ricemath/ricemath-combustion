@@ -38,3 +38,7 @@ export function integer(value: number, name: string): number {
     );
   return value;
 }
+/** An error value for one cell of a result row (the call itself does not fail). */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}

@@ -61,6 +61,19 @@ export const registrations = {
   REFLECTED_SHOCK: functions.reflected_shock,
   ROCKET_FINITE_AREA: functions.rocket_finite_area,
   ROCKET_FINITE_AREA_WITH_OPTIONS: functions.rocket_finite_area_with_options,
+  ARRHENIUS_RATE_U: functions.arrhenius_rate_u,
+  REVERSE_RATE_CONSTANT_U: functions.reverse_rate_constant_u,
+  FALLOFF_RATE_LINDEMANN_U: functions.falloff_rate_lindemann_u,
+  CHARACTERISTIC_VELOCITY_U: functions.characteristic_velocity_u,
+  THRUST_COEFFICIENT_U: functions.thrust_coefficient_u,
+  EXHAUST_VELOCITY_U: functions.exhaust_velocity_u,
+  AREA_RATIO_FROM_MACH_U: functions.area_ratio_from_mach_u,
+  PRESSURE_RATIO_FROM_MACH_U: functions.pressure_ratio_from_mach_u,
+  MACH_FROM_AREA_RATIO_U: functions.mach_from_area_ratio_u,
+  MACH_FROM_SHOCK_PRESSURE_RATIO_U: functions.mach_from_shock_pressure_ratio_u,
+  CJ_DETONATION_U: functions.cj_detonation_u,
+  REFLECTED_SHOCK_U: functions.reflected_shock_u,
+  NORMAL_SHOCK_U: functions.normal_shock_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./combustion.wasm", import.meta.url));
