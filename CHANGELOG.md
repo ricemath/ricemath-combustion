@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Ada: `Frozen_Gamma`, `Frozen_Sound_Speed` and `Rocket_Frozen` (package `Ricemath_Combustion_Rocket_Frozen`), replayed against the reference rows in both precisions. Ada also has `Rocket_Shifting` (package `Ricemath_Combustion_Rocket_Shifting`) with the same replay. `rocket_finite_area` and `rocket_finite_area_with_options` are still open in Ada.
 - C release: add the archive for Windows on ARM64 and the x86-64-v3 and x86-64-v4 archives for Linux and Windows (replayed against the baseline results).
 
 - C#: `Measured` overloads and `...Propagate` methods (spans and a correlation matrix) of the in-scope functions, with the types `Measured` and `Uncertain` and the error kinds BadStdDev, BadCorrelation and Unavailable. Plain calls do not change. `FalloffRateTroe` and `FalloffRateSri` wait for a C `_propagate` function.
