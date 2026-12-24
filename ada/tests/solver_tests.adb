@@ -1,6 +1,7 @@
 with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Rocket_Gamma;
 with Ricemath_Combustion_Rocket_Frozen;
+with Ricemath_Combustion_Rocket_Shifting;
 with Ricemath_Combustion_Flame;
 with Ricemath_Combustion_Reaction;
 with Ricemath_Combustion_Equilibrium_HS;
@@ -104,6 +105,14 @@ package body Solver_Tests is
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       package RF is new
         Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
+      package RS is new
+        Ricemath_Combustion_Rocket_Shifting
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Entropy);
       function List (Text : String) return Real_Array;
       function List (Text : String) return Real_Array is
          Parts  : constant Fields := Split (Text, ',');
@@ -335,6 +344,48 @@ package body Solver_Tests is
                   else Rock.Isp_Vacuum));
          end;
       end Frozen_Row;
+      function Shifting_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Shifting_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
+      is
+         Index : constant String := Field (Table, Row, "index");
+         Rock  : Rocket;
+         Error : constant Status :=
+           RS.Rocket_Shifting
+             (S,
+              List (Input (Row, "molar_mass")),
+              Num (Row, "h_r"),
+              Num (Row, "pc_ratio"),
+              Num (Row, "pc_pe"),
+              (F.Sqrt (F.Epsilon), 200),
+              N,
+              Work,
+              Rock);
+      begin
+         return
+           Observe
+             (Error,
+              (if Index = "t_chamber"
+               then Rock.T_Chamber
+               elsif Index = "t_throat"
+               then Rock.T_Throat
+               elsif Index = "pt_pc"
+               then Rock.Pt_Pc
+               elsif Index = "t_exit"
+               then Rock.T_Exit
+               elsif Index = "velocity_exit"
+               then Rock.Velocity_Exit
+               elsif Index = "area_ratio"
+               then Rock.Area_Ratio
+               elsif Index = "cstar"
+               then Rock.Cstar
+               elsif Index = "cf"
+               then Rock.Cf
+               else Rock.Isp_Vacuum));
+      end Shifting_Row;
       function Mixture_Row
         (Row : Fields; Sp : Thermo_Array; N : Real_Array) return Observation;
       function Mixture_Row
@@ -426,7 +477,8 @@ package body Solver_Tests is
       function TP_Row (Row : Fields) return Observation is
          Names      : constant Fields := Split (Input (Row, "species"), ',');
          Fn         : constant String := Field (Table, Row, "function");
-         Is_Mixture : constant Boolean := Fn (Fn'First) /= 'e';
+         Is_Mixture : constant Boolean :=
+           Fn (Fn'First) /= 'e' and then Fn /= "rocket_shifting";
          Is_Flame   : constant Boolean :=
            Fn
            in "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv";
@@ -461,6 +513,16 @@ package body Solver_Tests is
             return Mixture_Row (Row, Sp, N);
          end if;
          Fill_Formula (Names, Elements, Formula);
+         if Fn = "rocket_shifting" then
+            return
+              Shifting_Row
+                (Row,
+                 (Sp'Unchecked_Access,
+                  Formula'Unchecked_Access,
+                  B'Unchecked_Access),
+                 N,
+                 Work);
+         end if;
          return
            Equilibrium_Row
              (Row,
@@ -969,7 +1031,7 @@ package body Solver_Tests is
      & "reaction_h_r,reaction_ln_kp,characteristic_velocity,"
      & "thrust_coefficient,exhaust_velocity,area_ratio_from_mach,"
      & "pressure_ratio_from_mach,mach_from_area_ratio,frozen_gamma,"
-     & "frozen_sound_speed,rocket_frozen";
+     & "frozen_sound_speed,rocket_frozen,rocket_shifting";
    package Single is new
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
