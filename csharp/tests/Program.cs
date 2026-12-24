@@ -61,6 +61,11 @@ Run("threads", Threads);
 Run("missing-library", MissingLibrary);
 Run("single-precision", SinglePrecision);
 Run("readme-example", ReadmeExample);
+Run("uncertain-plain-calls", UncertainPlainCalls);
+Run("uncertain-replay", UncertainReplay);
+Run("uncertain-variance-errors", UncertainVarianceAndErrors);
+Run("uncertain-near-limit", UncertainNearLimit);
+Run("uncertain-readme", UncertainReadme);
 
 if (failures.Count > 0)
 {
@@ -322,4 +327,149 @@ void ReadmeExample()
     Check(Math.Abs(shock.Mach - 0.5773502691896257) < 1e-12 && Math.Abs(shock.TRatio - 1.6875) < 1e-12, "readme: shock");
     Thermo gas = new(200.0, 6000.0, (kind, t) => kind == ThermoKind.CpR ? 3.5 : 0.0);
     Check(Combustion.MixtureCpR([gas], [2.0], 1000.0) == 7.0, "readme: mixture");
+}
+
+// Given plain calls with double and float arguments, when compiled and run, then no cast is needed and the bits stay.
+void UncertainPlainCalls()
+{
+    double d = Combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0);
+    float f = Combustion.ArrheniusRate(1e10f, 0.5f, 8000.0f, 1000.0f);
+    Uncertain u = Combustion.ArrheniusRate(Measured.Exact(1e10), Measured.Exact(0.5), Measured.Exact(8000.0), Measured.Exact(1000.0));
+    Check(BitConverter.DoubleToInt64Bits(d) == BitConverter.DoubleToInt64Bits(u.Value), "uncertain: value bits of the plain result");
+    Check(u.StdDev == 0.0, "uncertain: exact inputs give std_dev 0");
+    Check(f > 0.0f, "uncertain: float call");
+    Check(Combustion.MachFromAreaRatio(1.4, 5.0, true) > 1.0, "uncertain: plain call with a flag");
+    Check(Combustion.NormalShock(1.4, 2.0).Mach < 1.0, "uncertain: plain record call");
+    Check(Combustion.NormalShock(1.4f, 2.0f).Mach < 1.0f, "uncertain: plain float record call");
+}
+
+static Uncertain[] ReplayCall(string name, string flag, double[] x)
+{
+    double[] sd = new double[x.Length];
+    bool sup = flag == "supersonic";
+    return name switch
+    {
+        "arrhenius_rate" => Combustion.ArrheniusRatePropagate(x, sd, default),
+        "reverse_rate_constant" => Combustion.ReverseRateConstantPropagate(x, sd, default),
+        "falloff_rate_lindemann" => Combustion.FalloffRateLindemannPropagate(x, sd, default),
+        "characteristic_velocity" => Combustion.CharacteristicVelocityPropagate(x, sd, default),
+        "thrust_coefficient" => Combustion.ThrustCoefficientPropagate(x, sd, default),
+        "exhaust_velocity" => Combustion.ExhaustVelocityPropagate(x, sd, default),
+        "area_ratio_from_mach" => Combustion.AreaRatioFromMachPropagate(x, sd, default),
+        "pressure_ratio_from_mach" => Combustion.PressureRatioFromMachPropagate(x, sd, default),
+        "mach_from_area_ratio" => Combustion.MachFromAreaRatioPropagate(x, sd, default, sup),
+        "mach_from_shock_pressure_ratio" => Combustion.MachFromShockPressureRatioPropagate(x, sd, default),
+        "cj_detonation" => Combustion.CjDetonationPropagate(x, sd, default),
+        "reflected_shock" => Combustion.ReflectedShockPropagate(x, sd, default),
+        "normal_shock" => Combustion.NormalShockPropagate(x, sd, default),
+        _ => throw new InvalidOperationException("unknown function " + name),
+    };
+}
+
+static double[] Numbers(string s) => s.Split(',').Select(p => double.Parse(p, CultureInfo.InvariantCulture)).ToArray();
+
+// Given the reference table, when the overloads run, then value and gradient agree with it.
+void UncertainReplay()
+{
+    int rows = 0;
+    foreach (string line in File.ReadLines(Path.Combine(root, "tests", "data", "uncertain_reference.tsv")))
+    {
+        string[] f = line.Split('\t');
+        Uncertain u = ReplayCall(f[0], f[2], Numbers(f[3]))[int.Parse(f[4], CultureInfo.InvariantCulture)];
+        double want = double.Parse(f[5], CultureInfo.InvariantCulture);
+        Check(Math.Abs(u.Value - want) <= 1e-9 * Math.Abs(want), $"uncertain replay: {f[0]} value {u.Value} {want}");
+        double[] wantGrad = Numbers(f[6]);
+        double scale = wantGrad.Max(Math.Abs);
+        double[] got = u.Gradient;
+        for (int i = 0; i < wantGrad.Length; i++)
+        {
+            Check(Math.Abs(got[i] - wantGrad[i]) <= 1e-9 * Math.Max(Math.Abs(wantGrad[i]), 1e-3 * scale), $"uncertain replay: {f[0]} gradient {i}: {got[i]} {wantGrad[i]}");
+        }
+
+        rows++;
+    }
+
+    Check(rows >= 40, "uncertain replay: rows " + rows);
+}
+
+// Given std_dev and a correlation, when propagated, then the variance follows the sum; bad input names the reason.
+void UncertainVarianceAndErrors()
+{
+    Uncertain u = Combustion.ReverseRateConstant(new Measured(2.0, 0.1), new Measured(1.0, 0.2));
+    double[] g = u.Gradient;
+    double want = Math.Sqrt((g[0] * g[0] * 0.01) + (g[1] * g[1] * 0.04));
+    Check(Math.Abs(u.StdDev - want) <= 1e-12 * want, "uncertain: variance without correlation");
+    double[] r = [1.0, 0.5, 0.5, 1.0];
+    Uncertain c = Combustion.ReverseRateConstantPropagate([2.0, 1.0], [0.1, 0.2], r)[0];
+    double wantC = Math.Sqrt((g[0] * g[0] * 0.01) + (g[1] * g[1] * 0.04) + (2 * g[0] * g[1] * 0.1 * 0.2 * 0.5));
+    Check(Math.Abs(c.StdDev - wantC) <= 1e-12 * wantC, "uncertain: variance with correlation");
+
+    foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+    {
+        try
+        {
+            _ = new Measured(1.0, bad);
+            Check(false, "uncertain: std_dev " + bad);
+        }
+        catch (CombustionException e)
+        {
+            Check(e.Kind == CombustionErrorKind.BadStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "uncertain: bad std_dev: " + e.Message);
+        }
+    }
+
+    try
+    {
+        Combustion.ArrheniusRatePropagate([1, 1, 1, 1], [0, double.NaN, 0, 0], default);
+        Check(false, "uncertain: NaN std_dev in the array form");
+    }
+    catch (CombustionException e)
+    {
+        Check(e.Kind == CombustionErrorKind.BadStdDev, "uncertain: NaN std_dev: " + e.Message);
+    }
+
+    try
+    {
+        Combustion.NormalShock(Measured.Exact(1.0), Measured.Exact(2.0));
+        Check(false, "uncertain: gamma 1 is an error");
+    }
+    catch (CombustionException e)
+    {
+        Check(e.Message.Contains("gamma", StringComparison.Ordinal), "uncertain: error names the input: " + e.Message);
+    }
+
+    try
+    {
+        Combustion.ReverseRateConstantPropagate([1, 1], [0, 0], [1.0]);
+        Check(false, "uncertain: bad correlation");
+    }
+    catch (CombustionException e)
+    {
+        Check(e.Kind == CombustionErrorKind.BadCorrelation, "uncertain: bad correlation: " + e.Message);
+    }
+}
+
+// Given an input within 2 std_dev of its limit, when called, then the result has a warning that names it.
+void UncertainNearLimit()
+{
+    Uncertain u = Combustion.ExhaustVelocity(Measured.Exact(1.4), Measured.Exact(300.0), Measured.Exact(3000.0), new Measured(0.99, 0.01));
+    Check(u.IsAvailable && u.Warnings.Count > 0, "uncertain: near_limit warning");
+    Check(u.Warnings[0].Contains("pe_pc", StringComparison.Ordinal) && u.ToString().Contains("near_limit", StringComparison.Ordinal), "uncertain: warning names the input");
+    Uncertain far = Combustion.ExhaustVelocity(Measured.Exact(1.4), Measured.Exact(300.0), Measured.Exact(3000.0), new Measured(0.5, 0.01));
+    Check(far.Warnings.Count == 0, "uncertain: no warning away from the limit");
+    var shock = Combustion.NormalShock(Measured.Exact(1.4), new Measured(2.0, 0.1));
+    Check(Math.Abs(shock.PRatio.Value - 4.5) < 1e-12 && shock.PRatio.StdDev > 0.0, "uncertain: record result");
+}
+
+// Given the README, when its uncertain example runs, then the printed lines equal the page.
+void UncertainReadme()
+{
+    var plain = Combustion.ArrheniusRate(1e10, 0.5, 8000.0, 1000.0);
+    var k = Combustion.ArrheniusRate(Measured.Exact(1e10), Measured.Exact(0.5), Measured.Exact(8000.0), new Measured(1000.0, 10.0));
+    string lines = $"plain: k = {plain.ToString("0.000000e+0", CultureInfo.InvariantCulture)}\n"
+        + $"uncertain: k = {k.Value.ToString("0.000000e+0", CultureInfo.InvariantCulture)} +/- {k.StdDev.ToString("0.000e+0", CultureInfo.InvariantCulture)}\n";
+    var near = Combustion.ExhaustVelocity(Measured.Exact(1.4), Measured.Exact(300.0), Measured.Exact(3000.0), new Measured(0.99, 0.01));
+    lines += $"warning: {near.Warnings[0]}\n";
+    Console.Write(lines);
+    string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    Check(readme.Contains(lines, StringComparison.Ordinal), "uncertain readme: the output block equals the printed lines");
 }
