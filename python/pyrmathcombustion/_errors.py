@@ -47,5 +47,5 @@ for kind, name, base in (
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the matching error class on a nonzero status."""
     if code:
-        kind = code & 255
-        raise (ERRORS.get(kind) or UNCERTAIN_ERRORS.get(kind) or ERRORS[8])(code, detail)
+        extra = UNCERTAIN_ERRORS.get(code & 255)
+        raise (extra or ERRORS.get(code & 255, ERRORS[8]))(code, detail)
