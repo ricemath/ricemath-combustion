@@ -36,5 +36,5 @@ The note field is `-OUT-NOTE`: 0 is nothing; otherwise kind + 256 * (input posit
 near_limit: the result is complete and the status is 0. Kind 2, unavailable: value and std_dev are
 NaN. `CALL "rm_cobol_note_text" USING BY VALUE note BY REFERENCE RM-NOTE-TEXT BY VALUE RM-NOTE-TEXT-LEN`
 gives the text (the shim `shim/rm_cobol_note.c`). A negative, infinite or NaN `std_dev` gives status 9
-and the field `std_dev` in the error detail. The program `examples/uncertain_example.cob` tests the
+and the input name (for example `t`) in the field of the error detail, with a reason that names `std_dev`. The program `examples/uncertain_example.cob` tests the
 note. Plain calls do not change.

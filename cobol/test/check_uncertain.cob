@@ -458,13 +458,15 @@
            MOVE 0 TO WS-I
            INSPECT RM-NOTE-TEXT TALLYING WS-I FOR ALL "near_limit"
            IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL near_limit text" END-IF
-      *> A negative std_dev is an error that names std_dev.
+      *> A negative std_dev is an error: the field names the input (t) and the reason says std_dev.
            MOVE -1 TO RM-ARRHENIUS-RATE-U-STD-DEV(4)
            PERFORM CALL-ARRHENIUS
            IF WS-STATUS = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev accepted" END-IF
            MOVE 0 TO WS-I
-           INSPECT RM-DETAIL-FIELD TALLYING WS-I FOR ALL "std_dev"
-           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name [" RM-DETAIL-FIELD "] st " WS-STATUS END-IF.
+           INSPECT RM-DETAIL-REASON TALLYING WS-I FOR ALL "std_dev"
+           IF WS-I = 0 OR RM-DETAIL-FIELD(1:2) NOT = "t" & X"00"
+               ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name"
+           END-IF.
 
        CALL-ARRHENIUS.
            CALL "rm_combustion_arrhenius_rate_propagate" USING
