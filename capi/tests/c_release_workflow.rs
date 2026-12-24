@@ -114,3 +114,39 @@ fn given_c_api_page_when_read_then_archive_names_targets_and_verification_are_pr
     }
     Ok(())
 }
+
+#[test]
+fn given_workflow_when_read_then_ten_matrix_entries_flags_and_count_are_present()
+-> Result<(), Box<dyn core::error::Error>> {
+    let text = workflow()?;
+    let matrix = text
+        .split_once("        include:\n")
+        .and_then(|(_, tail)| tail.split_once("    runs-on:"))
+        .map(|(entries, _)| entries)
+        .ok_or("no matrix")?;
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(text.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(text.contains("RICEMATH_COMBUSTION_LIB"));
+    assert!(text.contains("python/tests/test_replay.py"));
+    assert!(text.contains("built and not run"));
+    Ok(())
+}
+
+#[test]
+fn given_c_api_page_when_read_then_archive_table_lists_normal_first()
+-> Result<(), Box<dyn core::error::Error>> {
+    let page = std::fs::read_to_string(root().join("docs/c-api.md"))?;
+    let normal = page.find("(normal, recommended)").ok_or("no normal row")?;
+    let first_level = page.find("-x86-64-v3` |").ok_or("no level row")?;
+    assert!(normal < first_level);
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    Ok(())
+}
