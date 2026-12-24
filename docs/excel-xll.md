@@ -143,6 +143,46 @@ Each input range and each output row is limited to 32768 cells; at most 1024
 species are accepted. Result rows include workspace where shown and must fit
 that same cell limit. Input ranges are copied, so output spills do not mutate them.
 
+## Numbers with an uncertainty
+
+Each function in the table below has a twin with `_U` at the end. The twin takes the inputs of
+the plain function in the same order, then one standard deviation for each input in the same
+order. Existing formulas do not change: the plain function keeps its name, its arguments and its
+result. The same name cannot work for both calls, because a cell holds one number.
+
+The `_U` result has 3 columns for each output: the value, the standard deviation (in the unit of
+the value) and a note. A function with many outputs gives one row for each output, in the order of
+the plain function. The value has the same bits as the plain result. A standard deviation of 0 or
+an empty cell is an exact input. The note is empty, or it is `near_limit: <input>` when the input
+plus or minus 2 standard deviations leaves its range. An output that is not available has `#N/A`
+in its first two cells and the reason in its note. A standard deviation that is negative,
+infinite or not a number gives `#NUM!`. As in the rest of this XLL, an error cell carries no
+detail text.
+
+```text
+=COMBUSTION.ARRHENIUS_RATE(1e10, 0.5, 8000, 1000)               106082597.404
+=COMBUSTION.ARRHENIUS_RATE_U(1e10, 0.5, 8000, 1000, 0, 0, 0, 10) 106082597.404, 9017020.77932, (empty)
+```
+
+| Excel name | Arguments, units and ranges (in call order) | C function |
+|---|---|---|
+| `COMBUSTION.ARRHENIUS_RATE_U` | inputs: `a`, `b`, `ea_r`, `t`; then standard deviations: `s_a`, `s_b`, `s_ea_r`, `s_t`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_arrhenius_rate_u` |
+| `COMBUSTION.REVERSE_RATE_CONSTANT_U` | inputs: `kf`, `ln_kc`; then standard deviations: `s_kf`, `s_ln_kc`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_reverse_rate_constant_u` |
+| `COMBUSTION.FALLOFF_RATE_LINDEMANN_U` | inputs: `k0`, `kinf`, `m`; then standard deviations: `s_k0`, `s_kinf`, `s_m`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_falloff_rate_lindemann_u` |
+| `COMBUSTION.CHARACTERISTIC_VELOCITY_U` | inputs: `gamma`, `r_specific`, `t_c`; then standard deviations: `s_gamma`, `s_r_specific`, `s_t_c`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_characteristic_velocity_u` |
+| `COMBUSTION.THRUST_COEFFICIENT_U` | inputs: `gamma`, `pe_pc`, `pa_pc`, `area_ratio`; then standard deviations: `s_gamma`, `s_pe_pc`, `s_pa_pc`, `s_area_ratio`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_thrust_coefficient_u` |
+| `COMBUSTION.EXHAUST_VELOCITY_U` | inputs: `gamma`, `r_specific`, `t_c`, `pe_pc`; then standard deviations: `s_gamma`, `s_r_specific`, `s_t_c`, `s_pe_pc`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_exhaust_velocity_u` |
+| `COMBUSTION.AREA_RATIO_FROM_MACH_U` | inputs: `gamma`, `mach`; then standard deviations: `s_gamma`, `s_mach`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_area_ratio_from_mach_u` |
+| `COMBUSTION.PRESSURE_RATIO_FROM_MACH_U` | inputs: `gamma`, `mach`; then standard deviations: `s_gamma`, `s_mach`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_pressure_ratio_from_mach_u` |
+| `COMBUSTION.MACH_FROM_AREA_RATIO_U` | inputs: `gamma`, `area_ratio`, `supersonic` (0 or 1); then standard deviations: `s_gamma`, `s_area_ratio`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_mach_from_area_ratio_u` |
+| `COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO_U` | inputs: `gamma`, `p2_p1`; then standard deviations: `s_gamma`, `s_p2_p1`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_mach_from_shock_pressure_ratio_u` |
+| `COMBUSTION.CJ_DETONATION_U` | inputs: `gamma`, `q_rt`; then standard deviations: `s_gamma`, `s_q_rt`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_cj_detonation_u` |
+| `COMBUSTION.REFLECTED_SHOCK_U` | inputs: `gamma`, `mach`; then standard deviations: `s_gamma`, `s_mach`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_reflected_shock_u` |
+| `COMBUSTION.NORMAL_SHOCK_U` | inputs: `gamma`, `mach`; then standard deviations: `s_gamma`, `s_mach`. Same units as the plain function; an empty std_dev cell is 0. | `rm_combustion_normal_shock_u` |
+
+`FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` have no `_U` twin: the library has no uncertain form
+of them yet. A function that Excel does not have today is not in this list.
+
 ## Errors
 
 | XLL or C error | Excel result |

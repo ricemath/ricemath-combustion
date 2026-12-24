@@ -1,4 +1,4 @@
-import { call, engine, integer } from "./engine.ts";
+import { call, cellError, engine, integer } from "./engine.ts";
 import type { FiniteAreaRocket, Species, System } from "../../wasm/js/combustion.js";
 type Range = number[][];
 function species(rows: Range): Species[] {
@@ -1000,5 +1000,365 @@ export function rocket_finite_area_with_options(
         work.flat(),
       ),
     ),
+  );
+}
+
+/* Functions with the suffix _U: numbers with a standard deviation. */
+type Cell = number | string | Error;
+interface Measured {
+  value: number;
+  stdDev: number;
+}
+/** An empty standard deviation cell counts as 0; any other value goes to the library to check. */
+function sd(x: number | null | undefined | string): number {
+  return typeof x === "number" ? x : 0;
+}
+function meas(value: number, std_dev: number | null | undefined | string): Measured {
+  return { value, stdDev: sd(std_dev) };
+}
+/** One row for each output: value, std_dev, note. An unavailable output has #N/A and its reason. */
+function rows(name: string, result: unknown, keys: readonly string[]): Range {
+  const r = result as { warnings: readonly string[]; unavailable: Record<string, string> };
+  const note = r.warnings.join("; ");
+  const table = (keys.length ? keys : [name]).map((key): Cell[] => {
+    const out = (keys.length ? (r as unknown as Record<string, unknown>)[key] : r) as {
+      value: number | null;
+      stdDev: number | null;
+    };
+    if (out.value === null || out.stdDev === null) {
+      const why = r.unavailable[key] ?? "unavailable";
+      return [cellError("#N/A", why), cellError("#N/A", why), why];
+    }
+    return [out.value, out.stdDev, note];
+  });
+  return table as unknown as Range;
+}
+/** Compute the Arrhenius rate constant with a standard deviation for each input.
+ * @customfunction ARRHENIUS_RATE_U
+ * @param a Finite positive prefactor; rate units divided by K^b.
+ * @param b Finite temperature exponent, no unit.
+ * @param ea_r Finite activation energy divided by R in K.
+ * @param t Finite positive temperature in K.
+ * @param s_a Standard deviation of a, same unit as a; empty counts as 0, finite and nonnegative.
+ * @param s_b Standard deviation of b, same unit as b; empty counts as 0, finite and nonnegative.
+ * @param s_ea_r Standard deviation of ea_r, same unit as ea_r; empty counts as 0, finite and nonnegative.
+ * @param s_t Standard deviation of t, same unit as t; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function arrhenius_rate_u(
+  a: number,
+  b: number,
+  ea_r: number,
+  t: number,
+  s_a: number,
+  s_b: number,
+  s_ea_r: number,
+  s_t: number,
+): Range {
+  return call(() =>
+    rows(
+      "arrhenius_rate",
+      engine().f64.arrheniusRate(meas(a, s_a), meas(b, s_b), meas(ea_r, s_ea_r), meas(t, s_t)),
+      [],
+    ),
+  );
+}
+/** Compute the reverse rate constant with a standard deviation for each input.
+ * @customfunction REVERSE_RATE_CONSTANT_U
+ * @param kf Finite nonnegative forward rate constant.
+ * @param ln_kc Finite natural log of the concentration equilibrium constant, no unit.
+ * @param s_kf Standard deviation of kf, same unit as kf; empty counts as 0, finite and nonnegative.
+ * @param s_ln_kc Standard deviation of ln_kc, same unit as ln_kc; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function reverse_rate_constant_u(
+  kf: number,
+  ln_kc: number,
+  s_kf: number,
+  s_ln_kc: number,
+): Range {
+  return call(() =>
+    rows(
+      "reverse_rate_constant",
+      engine().f64.reverseRateConstant(meas(kf, s_kf), meas(ln_kc, s_ln_kc)),
+      [],
+    ),
+  );
+}
+/** Compute the Lindemann falloff rate constant with a standard deviation for each input.
+ * @customfunction FALLOFF_RATE_LINDEMANN_U
+ * @param k0 Low-pressure limit rate constant, finite, nonnegative.
+ * @param kinf High-pressure limit rate constant, finite, positive.
+ * @param m Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.
+ * @param s_k0 Standard deviation of k0, same unit as k0; empty counts as 0, finite and nonnegative.
+ * @param s_kinf Standard deviation of kinf, same unit as kinf; empty counts as 0, finite and nonnegative.
+ * @param s_m Standard deviation of m, same unit as m; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function falloff_rate_lindemann_u(
+  k0: number,
+  kinf: number,
+  m: number,
+  s_k0: number,
+  s_kinf: number,
+  s_m: number,
+): Range {
+  return call(() =>
+    rows(
+      "falloff_rate_lindemann",
+      engine().f64.falloffRateLindemann(meas(k0, s_k0), meas(kinf, s_kinf), meas(m, s_m)),
+      [],
+    ),
+  );
+}
+/** Compute the characteristic velocity c* with a standard deviation for each input.
+ * @customfunction CHARACTERISTIC_VELOCITY_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param r_specific Specific gas constant in J/(kg K), finite and positive.
+ * @param t_c Chamber temperature in K, finite and positive.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_r_specific Standard deviation of r_specific, same unit as r_specific; empty counts as 0, finite and nonnegative.
+ * @param s_t_c Standard deviation of t_c, same unit as t_c; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function characteristic_velocity_u(
+  gamma: number,
+  r_specific: number,
+  t_c: number,
+  s_gamma: number,
+  s_r_specific: number,
+  s_t_c: number,
+): Range {
+  return call(() =>
+    rows(
+      "characteristic_velocity",
+      engine().f64.characteristicVelocity(
+        meas(gamma, s_gamma),
+        meas(r_specific, s_r_specific),
+        meas(t_c, s_t_c),
+      ),
+      [],
+    ),
+  );
+}
+/** Compute the thrust coefficient with a standard deviation for each input.
+ * @customfunction THRUST_COEFFICIENT_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param pe_pc Exit pressure divided by chamber pressure, in (0, 1], no unit.
+ * @param ambient_pc Ambient pressure divided by chamber pressure, finite and nonnegative, no unit.
+ * @param area_ratio Exit area divided by throat area, finite and at least 1, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_pe_pc Standard deviation of pe_pc, same unit as pe_pc; empty counts as 0, finite and nonnegative.
+ * @param s_ambient_pc Standard deviation of ambient_pc, same unit as ambient_pc; empty counts as 0, finite and nonnegative.
+ * @param s_area_ratio Standard deviation of area_ratio, same unit as area_ratio; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function thrust_coefficient_u(
+  gamma: number,
+  pe_pc: number,
+  ambient_pc: number,
+  area_ratio: number,
+  s_gamma: number,
+  s_pe_pc: number,
+  s_ambient_pc: number,
+  s_area_ratio: number,
+): Range {
+  return call(() =>
+    rows(
+      "thrust_coefficient",
+      engine().f64.thrustCoefficient(
+        meas(gamma, s_gamma),
+        meas(pe_pc, s_pe_pc),
+        meas(ambient_pc, s_ambient_pc),
+        meas(area_ratio, s_area_ratio),
+      ),
+      [],
+    ),
+  );
+}
+/** Compute the exhaust velocity with a standard deviation for each input.
+ * @customfunction EXHAUST_VELOCITY_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param r_specific Specific gas constant in J/(kg K), finite and positive.
+ * @param t_c Chamber temperature in K, finite and positive.
+ * @param pe_pc Exit pressure divided by chamber pressure, in (0, 1], no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_r_specific Standard deviation of r_specific, same unit as r_specific; empty counts as 0, finite and nonnegative.
+ * @param s_t_c Standard deviation of t_c, same unit as t_c; empty counts as 0, finite and nonnegative.
+ * @param s_pe_pc Standard deviation of pe_pc, same unit as pe_pc; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function exhaust_velocity_u(
+  gamma: number,
+  r_specific: number,
+  t_c: number,
+  pe_pc: number,
+  s_gamma: number,
+  s_r_specific: number,
+  s_t_c: number,
+  s_pe_pc: number,
+): Range {
+  return call(() =>
+    rows(
+      "exhaust_velocity",
+      engine().f64.exhaustVelocity(
+        meas(gamma, s_gamma),
+        meas(r_specific, s_r_specific),
+        meas(t_c, s_t_c),
+        meas(pe_pc, s_pe_pc),
+      ),
+      [],
+    ),
+  );
+}
+/** Compute the isentropic area ratio with a standard deviation for each input.
+ * @customfunction AREA_RATIO_FROM_MACH_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param mach Mach number, finite and positive, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_mach Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function area_ratio_from_mach_u(
+  gamma: number,
+  mach: number,
+  s_gamma: number,
+  s_mach: number,
+): Range {
+  return call(() =>
+    rows(
+      "area_ratio_from_mach",
+      engine().f64.areaRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)),
+      [],
+    ),
+  );
+}
+/** Compute the isentropic pressure ratio with a standard deviation for each input.
+ * @customfunction PRESSURE_RATIO_FROM_MACH_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param mach Mach number, finite and positive, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_mach Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function pressure_ratio_from_mach_u(
+  gamma: number,
+  mach: number,
+  s_gamma: number,
+  s_mach: number,
+): Range {
+  return call(() =>
+    rows(
+      "pressure_ratio_from_mach",
+      engine().f64.pressureRatioFromMach(meas(gamma, s_gamma), meas(mach, s_mach)),
+      [],
+    ),
+  );
+}
+/** Compute the Mach number at an area ratio with a standard deviation for each input.
+ * @customfunction MACH_FROM_AREA_RATIO_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param area_ratio Area divided by throat area, finite and at least 1, no unit.
+ * @param supersonic TRUE selects the supersonic branch; FALSE selects subsonic, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_area_ratio Standard deviation of area_ratio, same unit as area_ratio; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function mach_from_area_ratio_u(
+  gamma: number,
+  area_ratio: number,
+  supersonic: boolean,
+  s_gamma: number,
+  s_area_ratio: number,
+): Range {
+  return call(() =>
+    rows(
+      "mach_from_area_ratio",
+      engine().f64.machFromAreaRatio(
+        meas(gamma, s_gamma),
+        meas(area_ratio, s_area_ratio),
+        Boolean(supersonic as boolean | number),
+      ),
+      [],
+    ),
+  );
+}
+/** Compute the Mach number of a shock with a given pressure ratio with a standard deviation for each input.
+ * @customfunction MACH_FROM_SHOCK_PRESSURE_RATIO_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param p2_p1 Pressure ratio across the shock, finite and at least 1, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_p2_p1 Standard deviation of p2_p1, same unit as p2_p1; empty counts as 0, finite and nonnegative.
+ * @returns 1 row of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function mach_from_shock_pressure_ratio_u(
+  gamma: number,
+  p2_p1: number,
+  s_gamma: number,
+  s_p2_p1: number,
+): Range {
+  return call(() =>
+    rows(
+      "mach_from_shock_pressure_ratio",
+      engine().f64.machFromShockPressureRatio(meas(gamma, s_gamma), meas(p2_p1, s_p2_p1)),
+      [],
+    ),
+  );
+}
+/** Compute the Chapman-Jouguet detonation ratios with a standard deviation for each input.
+ * @customfunction CJ_DETONATION_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param q_rt Heat release q/(R_specific T1), finite and nonnegative, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_q_rt Standard deviation of q_rt, same unit as q_rt; empty counts as 0, finite and nonnegative.
+ * @returns 4 rows of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function cj_detonation_u(
+  gamma: number,
+  q_rt: number,
+  s_gamma: number,
+  s_q_rt: number,
+): Range {
+  return call(() =>
+    rows("cj_detonation", engine().f64.cjDetonation(meas(gamma, s_gamma), meas(q_rt, s_q_rt)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+    ]),
+  );
+}
+/** Compute the reflected shock ratios with a standard deviation for each input.
+ * @customfunction REFLECTED_SHOCK_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param mach Incident shock Mach number, finite and at least 1, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_mach Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.
+ * @returns 4 rows of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function reflected_shock_u(
+  gamma: number,
+  mach: number,
+  s_gamma: number,
+  s_mach: number,
+): Range {
+  return call(() =>
+    rows("reflected_shock", engine().f64.reflectedShock(meas(gamma, s_gamma), meas(mach, s_mach)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+    ]),
+  );
+}
+/** Compute the normal shock ratios with a standard deviation for each input.
+ * @customfunction NORMAL_SHOCK_U
+ * @param gamma Heat capacity ratio, finite and greater than 1, no unit.
+ * @param mach Upstream Mach number, finite and at least 1, no unit.
+ * @param s_gamma Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.
+ * @param s_mach Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.
+ * @returns 5 rows of: value, std_dev, note. The note is empty, or a near_limit warning, or the reason for #N/A. */
+export function normal_shock_u(
+  gamma: number,
+  mach: number,
+  s_gamma: number,
+  s_mach: number,
+): Range {
+  return call(() =>
+    rows("normal_shock", engine().f64.normalShock(meas(gamma, s_gamma), meas(mach, s_mach)), [
+      "mach",
+      "p_ratio",
+      "rho_ratio",
+      "t_ratio",
+      "p0_ratio",
+    ]),
   );
 }

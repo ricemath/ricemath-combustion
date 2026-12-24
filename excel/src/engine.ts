@@ -22,9 +22,13 @@ export function call<T>(fn: () => T): T {
     const code =
       error.code === "invalid_input" ||
       error.code === "out_of_range" ||
-      error.code === "no_solution"
+      error.code === "no_solution" ||
+      error.code === "bad_std_dev" ||
+      error.code === "bad_correlation"
         ? "#NUM!"
-        : "#VALUE!";
+        : error.code === "unavailable"
+          ? "#N/A"
+          : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }
@@ -37,4 +41,8 @@ export function integer(value: number, name: string): number {
       "must be an integer in [0, 4294967295]",
     );
   return value;
+}
+/** An error value for one cell of a result row (the call itself does not fail). */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
 }

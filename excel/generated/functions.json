@@ -1962,6 +1962,563 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ARRHENIUS_RATE_U",
+      "name": "ARRHENIUS_RATE_U",
+      "description": "An empty standard deviation cell counts as 0; any other value goes to the library to check. */\nfunction sd(x: number | null | undefined | string): number {\n  return typeof x === \"number\" ? x : 0;\n}\nfunction meas(value: number, std_dev: number | null | undefined | string): Measured {\n  return { value, stdDev: sd(std_dev) };\n}\n/** One row for each output: value, std_dev, note. An unavailable output has #N/A and its reason. */\nfunction rows(name: string, result: unknown, keys: readonly string[]): Range {\n  const r = result as { warnings: readonly string[]; unavailable: Record<string, string> };\n  const note = r.warnings.join(\"; \");\n  const table = (keys.length ? keys : [name]).map((key): Cell[] => {\n    const out = (keys.length ? (r as unknown as Record<string, unknown>)[key] : r) as {\n      value: number | null;\n      stdDev: number | null;\n    };\n    if (out.value === null || out.stdDev === null) {\n      const why = r.unavailable[key] ?? \"unavailable\";\n      return [cellError(\"#N/A\", why), cellError(\"#N/A\", why), why];\n    }\n    return [out.value, out.stdDev, note];\n  });\n  return table as unknown as Range;\n}\n/** Compute the Arrhenius rate constant with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite positive prefactor; rate units divided by K^b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite temperature exponent, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ea_r",
+          "description": "Finite activation energy divided by R in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite positive temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_a",
+          "description": "Standard deviation of a, same unit as a; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_b",
+          "description": "Standard deviation of b, same unit as b; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_ea_r",
+          "description": "Standard deviation of ea_r, same unit as ea_r; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_t",
+          "description": "Standard deviation of t, same unit as t; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REVERSE_RATE_CONSTANT_U",
+      "name": "REVERSE_RATE_CONSTANT_U",
+      "description": "Compute the reverse rate constant with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "kf",
+          "description": "Finite nonnegative forward rate constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ln_kc",
+          "description": "Finite natural log of the concentration equilibrium constant, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_kf",
+          "description": "Standard deviation of kf, same unit as kf; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_ln_kc",
+          "description": "Standard deviation of ln_kc, same unit as ln_kc; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FALLOFF_RATE_LINDEMANN_U",
+      "name": "FALLOFF_RATE_LINDEMANN_U",
+      "description": "Compute the Lindemann falloff rate constant with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "k0",
+          "description": "Low-pressure limit rate constant, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kinf",
+          "description": "High-pressure limit rate constant, finite, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Third-body concentration in units consistent with k0 and kinf, finite, nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_k0",
+          "description": "Standard deviation of k0, same unit as k0; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_kinf",
+          "description": "Standard deviation of kinf, same unit as kinf; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_m",
+          "description": "Standard deviation of m, same unit as m; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHARACTERISTIC_VELOCITY_U",
+      "name": "CHARACTERISTIC_VELOCITY_U",
+      "description": "Compute the characteristic velocity c* with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_specific",
+          "description": "Specific gas constant in J/(kg K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c",
+          "description": "Chamber temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_r_specific",
+          "description": "Standard deviation of r_specific, same unit as r_specific; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_t_c",
+          "description": "Standard deviation of t_c, same unit as t_c; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THRUST_COEFFICIENT_U",
+      "name": "THRUST_COEFFICIENT_U",
+      "description": "Compute the thrust coefficient with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_pc",
+          "description": "Exit pressure divided by chamber pressure, in (0, 1], no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_pc",
+          "description": "Ambient pressure divided by chamber pressure, finite and nonnegative, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_ratio",
+          "description": "Exit area divided by throat area, finite and at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_pe_pc",
+          "description": "Standard deviation of pe_pc, same unit as pe_pc; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_ambient_pc",
+          "description": "Standard deviation of ambient_pc, same unit as ambient_pc; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_area_ratio",
+          "description": "Standard deviation of area_ratio, same unit as area_ratio; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXHAUST_VELOCITY_U",
+      "name": "EXHAUST_VELOCITY_U",
+      "description": "Compute the exhaust velocity with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_specific",
+          "description": "Specific gas constant in J/(kg K), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_c",
+          "description": "Chamber temperature in K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_pc",
+          "description": "Exit pressure divided by chamber pressure, in (0, 1], no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_r_specific",
+          "description": "Standard deviation of r_specific, same unit as r_specific; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_t_c",
+          "description": "Standard deviation of t_c, same unit as t_c; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_pe_pc",
+          "description": "Standard deviation of pe_pc, same unit as pe_pc; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AREA_RATIO_FROM_MACH_U",
+      "name": "AREA_RATIO_FROM_MACH_U",
+      "description": "Compute the isentropic area ratio with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_mach",
+          "description": "Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRESSURE_RATIO_FROM_MACH_U",
+      "name": "PRESSURE_RATIO_FROM_MACH_U",
+      "description": "Compute the isentropic pressure ratio with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number, finite and positive, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_mach",
+          "description": "Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MACH_FROM_AREA_RATIO_U",
+      "name": "MACH_FROM_AREA_RATIO_U",
+      "description": "Compute the Mach number at an area ratio with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_ratio",
+          "description": "Area divided by throat area, finite and at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supersonic",
+          "description": "TRUE selects the supersonic branch; FALSE selects subsonic, no unit.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_area_ratio",
+          "description": "Standard deviation of area_ratio, same unit as area_ratio; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MACH_FROM_SHOCK_PRESSURE_RATIO_U",
+      "name": "MACH_FROM_SHOCK_PRESSURE_RATIO_U",
+      "description": "Compute the Mach number of a shock with a given pressure ratio with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2_p1",
+          "description": "Pressure ratio across the shock, finite and at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_p2_p1",
+          "description": "Standard deviation of p2_p1, same unit as p2_p1; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CJ_DETONATION_U",
+      "name": "CJ_DETONATION_U",
+      "description": "Compute the Chapman-Jouguet detonation ratios with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_rt",
+          "description": "Heat release q/(R_specific T1), finite and nonnegative, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_q_rt",
+          "description": "Standard deviation of q_rt, same unit as q_rt; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFLECTED_SHOCK_U",
+      "name": "REFLECTED_SHOCK_U",
+      "description": "Compute the reflected shock ratios with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Incident shock Mach number, finite and at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_mach",
+          "description": "Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_U",
+      "name": "NORMAL_SHOCK_U",
+      "description": "Compute the normal shock ratios with a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Heat capacity ratio, finite and greater than 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number, finite and at least 1, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_gamma",
+          "description": "Standard deviation of gamma, same unit as gamma; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_mach",
+          "description": "Standard deviation of mach, same unit as mach; empty counts as 0, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
