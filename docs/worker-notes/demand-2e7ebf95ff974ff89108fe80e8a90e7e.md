@@ -1,1 +1,2 @@
 Plan: run failing python tests, fix NearLimitWarning/stub/readme expectations.
+- 2026-12-24T00:42:15Z launcher: no commit for 60 s; 94 s elapsed. Files changed so far: .github/workflows/nuget.yml, CHANGELOG.md, csharp/README.md, csharp/src/RiceMath.Combustion.csproj, docs/matlab.md, docs/perl.md, docs/wasm.md, docs/worker-notes/demand-2e7ebf95ff974ff89108fe80e8a90e7e.md, matlab/src/mex_core.c, matlab/src/ricemath_combustion_call.m, matlab/tests/test_uncertain.m, perl/MANIFEST.
