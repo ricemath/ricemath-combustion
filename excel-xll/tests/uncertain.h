@@ -6,6 +6,8 @@
  * near_limit note. */
 #include <stdlib.h>
 #include <math.h>
+typedef XLOPER12 *(WINAPI *Wide2)(double, double);
+typedef XLOPER12 *(WINAPI *Wide3)(double, double, double);
 typedef XLOPER12 *(WINAPI *Wide4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Wide5)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Wide6)(double, double, double, double, double, double);
@@ -13,6 +15,8 @@ typedef XLOPER12 *(WINAPI *Wide8)(double, double, double, double, double, double
 typedef XLOPER12 *(WINAPI *Wide10)(double, double, double, double, double, double, double, double, double, double);
 static XLOPER12 *wide_call(HMODULE dll, const char *name, const double *a, size_t n) {
     FARPROC proc = symbol(dll, name); if (proc == NULL) { return NULL; }
+    if (n == 2) { Wide2 f; (void)memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0], a[1]); }
+    if (n == 3) { Wide3 f; (void)memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0], a[1], a[2]); }
     if (n == 4) { Wide4 f; (void)memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0], a[1], a[2], a[3]); }
     if (n == 5) { Wide5 f; (void)memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0], a[1], a[2], a[3], a[4]); }
     if (n == 6) { Wide6 f; (void)memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0], a[1], a[2], a[3], a[4], a[5]); }
