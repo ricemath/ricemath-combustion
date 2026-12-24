@@ -51,8 +51,7 @@ package body Ricemath_Combustion_Rocket_Frozen is
          begin
             if not F.Is_Finite (Mj) or else Mj <= 0.0 then
                return
-                 R.Invalid
-                   ("molar_mass", "must be finite and greater than 0");
+                 R.Invalid ("molar_mass", "must be finite and greater than 0");
             end if;
             Mass := Mass + N (J) * Mj;
          end;
@@ -169,7 +168,8 @@ package body Ricemath_Combustion_Rocket_Frozen is
          Error : constant Status :=
            M.Temperature_From_Entropy (Species, N, Sc, P, T);
          Enth  : constant Status :=
-           (if Error.Kind = Success then M.Mixture_H_R (Species, N, T, H)
+           (if Error.Kind = Success
+            then M.Mixture_H_R (Species, N, T, H)
             else Error);
       begin
          U := 0.0;
