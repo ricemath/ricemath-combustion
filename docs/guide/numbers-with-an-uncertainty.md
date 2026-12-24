@@ -59,8 +59,8 @@ k = 1.060826e8
 
 ```rust
 use ricemath_combustion::reaction::arrhenius_rate;
-use ricemath_combustion::uncertain::Measured;
 use ricemath_combustion::reaction::arrhenius_rate_u;
+use ricemath_combustion::uncertain::Measured;
 
 fn main() -> Result<(), ricemath_combustion::uncertain::UncertainError> {
     let k = arrhenius_rate_u(
