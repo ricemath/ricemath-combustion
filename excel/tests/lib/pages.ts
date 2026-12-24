@@ -51,7 +51,8 @@ function argument(text: string, sheet: Sheet): number | Range {
 }
 function one(v: number | string | Error): string {
   if (typeof v === "number") return v.toPrecision(12);
-  return typeof v === "string" ? v : v.message;
+  if (typeof v === "string") return v === "" ? '""' : v;
+  return v.message;
 }
 function format(value: number | Range): string {
   if (typeof value === "number") return one(value);

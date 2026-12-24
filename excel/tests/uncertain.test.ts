@@ -64,10 +64,7 @@ await test("Given an empty std_dev cell, when called, then it counts as 0", (): 
   assert.equal(r[0]?.[1], 0);
 });
 await test("Given a negative std_dev, when called, then the error names std_dev", (): void => {
-  assert.throws(
-    (): unknown => fns.reverse_rate_constant_u?.(2, 1, -1, 0),
-    /#(NUM|VALUE)!.*std_dev/,
-  );
+  assert.throws((): unknown => fns.reverse_rate_constant_u?.(2, 1, -1, 0), /#NUM!.*std_dev/);
 });
 await test("Given a std_dev near the limit, when called, then the note holds the warning", (): void => {
   const warn = console.warn;
@@ -79,4 +76,10 @@ await test("Given a std_dev near the limit, when called, then the note holds the
 });
 await test("Given a plain call, when called, then the result is a number", (): void => {
   assert.equal(typeof functions.arrhenius_rate(1e10, 0.5, 8000, 1000), "number");
+});
+await test("Given a negative std_dev, when called, then the error is NUM", (): void => {
+  assert.throws(
+    (): unknown => fns.reverse_rate_constant_u?.(2, 1, -1, 0),
+    /^Error: #NUM!.*std_dev/,
+  );
 });

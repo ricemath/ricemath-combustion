@@ -22,9 +22,13 @@ export function call<T>(fn: () => T): T {
     const code =
       error.code === "invalid_input" ||
       error.code === "out_of_range" ||
-      error.code === "no_solution"
+      error.code === "no_solution" ||
+      error.code === "bad_std_dev" ||
+      error.code === "bad_correlation"
         ? "#NUM!"
-        : "#VALUE!";
+        : error.code === "unavailable"
+          ? "#N/A"
+          : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }

@@ -1426,6 +1426,57 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 - **Method:** It uses the law of mass action for the forward and the reverse step.
 
+## Numbers with an uncertainty
+
+Each function in the table below has a twin with `_U` at the end. The twin takes the same inputs in the same order, then one standard deviation for each input in the same order (`s_gamma`, `s_q_rt`, and so on). The `supersonic` flag of `MACH_FROM_AREA_RATIO_U` has no standard deviation. Existing formulas do not change: the plain function keeps its name, its arguments and its result.
+
+The same name cannot work for both calls, because a cell holds one number. A plain function returns one number. The `_U` function returns a row of three cells for each output: the value, the standard deviation (in the unit of the value) and a note. A function with many outputs returns one row for each output, in the order of the plain function.
+
+- The value is the same number as the plain function gives.
+- A standard deviation of 0, or an empty cell, means the input is exact. If all inputs are exact, the standard deviation of the result is 0.
+- The note cell is empty, or it holds the warning `near_limit: <input>`. The warning means that the input plus or minus 2 standard deviations leaves its range. The result is complete; the warning is never hidden.
+- An output that is not available at that point shows `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal. If no output is left, the formula shows an error.
+- A standard deviation that is negative, infinite or not a number gives `#NUM!`, and the message names `std_dev`. Point at the cell to read it.
+
+A plain formula and the `_U` formula side by side (the first has one cell, the second spills into a row of three cells):
+
+```text
+=COMBUSTION.ARRHENIUS_RATE(1e10, 0.5, 8000, 1000) | 106082597.404
+=COMBUSTION.ARRHENIUS_RATE_U(1e10, 0.5, 8000, 1000, 0, 0, 0, 10) | 106082597.404, 9017020.77932, ""
+```
+
+A function with many outputs gives one row for each output:
+
+```text
+=COMBUSTION.CJ_DETONATION(1.4, 10) | 3.95605732278, 9.54606056566, 1.63946053280, 5.82268397114
+=COMBUSTION.CJ_DETONATION_U(1.4, 10, 0.02, 0.5) | 3.95605732278, 0.115973366863, ""; 9.54606056566, 0.570168837188, ""; 1.63946053280, 0.00674304471126, ""; 5.82268397114, 0.355669045654, ""
+```
+
+A warning, and a refused call:
+
+```text
+=COMBUSTION.REVERSE_RATE_CONSTANT_U(2, 1, 1.5, 0) | 0.735758882343, 0.551819161757, near_limit: kf
+=COMBUSTION.REVERSE_RATE_CONSTANT_U(2, 1, -1, 0) | #NUM!: bad_std_dev (std_dev): std_dev of input `kf` is negative, infinite or NaN
+```
+
+| Function | Call |
+|---|---|
+| [`ARRHENIUS_RATE_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.ARRHENIUS_RATE_U(a, b, ea_r, t, s_a, s_b, s_ea_r, s_t)` |
+| [`REVERSE_RATE_CONSTANT_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.REVERSE_RATE_CONSTANT_U(kf, ln_kc, s_kf, s_ln_kc)` |
+| [`FALLOFF_RATE_LINDEMANN_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.FALLOFF_RATE_LINDEMANN_U(k0, kinf, m, s_k0, s_kinf, s_m)` |
+| [`CHARACTERISTIC_VELOCITY_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.CHARACTERISTIC_VELOCITY_U(gamma, r_specific, t_c, s_gamma, s_r_specific, s_t_c)` |
+| [`THRUST_COEFFICIENT_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.THRUST_COEFFICIENT_U(gamma, pe_pc, ambient_pc, area_ratio, s_gamma, s_pe_pc, s_ambient_pc, s_area_ratio)` |
+| [`EXHAUST_VELOCITY_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.EXHAUST_VELOCITY_U(gamma, r_specific, t_c, pe_pc, s_gamma, s_r_specific, s_t_c, s_pe_pc)` |
+| [`AREA_RATIO_FROM_MACH_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.AREA_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)` |
+| [`PRESSURE_RATIO_FROM_MACH_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.PRESSURE_RATIO_FROM_MACH_U(gamma, mach, s_gamma, s_mach)` |
+| [`MACH_FROM_AREA_RATIO_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.MACH_FROM_AREA_RATIO_U(gamma, area_ratio, supersonic, s_gamma, s_area_ratio)` |
+| [`MACH_FROM_SHOCK_PRESSURE_RATIO_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.MACH_FROM_SHOCK_PRESSURE_RATIO_U(gamma, p2_p1, s_gamma, s_p2_p1)` |
+| [`CJ_DETONATION_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.CJ_DETONATION_U(gamma, q_rt, s_gamma, s_q_rt)` |
+| [`REFLECTED_SHOCK_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.REFLECTED_SHOCK_U(gamma, mach, s_gamma, s_mach)` |
+| [`NORMAL_SHOCK_U`](#numbers-with-an-uncertainty) | `=COMBUSTION.NORMAL_SHOCK_U(gamma, mach, s_gamma, s_mach)` |
+
+Functions that Excel does not have today are not in this list. `FALLOFF_RATE_TROE` and `FALLOFF_RATE_SRI` are in Excel, but the library has no uncertain form of them yet, so they have no `_U` twin. The other functions of this page take arrays or species data, and are not in the scope of uncertain numbers (see `docs/uncertainty-scope.md`).
+
 ## Errors
 
 | Library error | Cell | Cause |
