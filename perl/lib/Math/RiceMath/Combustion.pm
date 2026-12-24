@@ -5,6 +5,7 @@ use warnings;
 use Exporter qw(import);
 use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Combustion::FFI;
+use Math::RiceMath::Combustion::Uncertain;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 our @FUNCTIONS = (
@@ -64,8 +65,11 @@ for my $row (@FUNCTIONS) {
     my ( $name, $result, @keys ) = split /\s+/xms, $row;
     for my $suffix ( '', '_f32' ) {
         my $call;
+        my $measured = Math::RiceMath::Combustion::Uncertain::is_uncertain_function($name);
         push @EXPORT_OK, $name . $suffix;
         *{ qualify_to_ref( $name . $suffix, __PACKAGE__ ) } = sub {
+            return Math::RiceMath::Combustion::Uncertain::call( $name, $suffix, @_ )
+                if $measured && grep {ref} @_;
             $call //= Math::RiceMath::Combustion::FFI::make_function( $name, \@keys, $result,
                 $suffix );
             return $call->(@_);

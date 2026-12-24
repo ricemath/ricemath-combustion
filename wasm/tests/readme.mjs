@@ -17,7 +17,7 @@ const wasmPath = process.env.RICEMATH_COMBUSTION_WASM ?? join(root, 'target/wasm
 
 const sections = [
   '# @ricemath/combustion, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
+  '## Numbers with an uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 
 /**

@@ -33,7 +33,7 @@ const typed = [...text.matchAll(/^export\s+declare\s+(?:async\s+)?(?:function|cl
 equal('value declarations of combustion.d.ts and the exports', typed, loaded);
 
 const body = /^export interface Functions \{\n([\s\S]*?)\n\}/m.exec(text);
-const members = body ? [...body[1].matchAll(/^\s*(\w+)\s*[(:<]/gm)].map((x) => x[1]) : [];
+const members = body ? [...new Set([...body[1].matchAll(/^\s*(\w+)\s*[(:<]/gm)].map((x) => x[1]))] : []; // overloads repeat a name
 const { load } = await import(js.href);
 const m = await load(await readFile(wasmPath));
 equal('members of the interface Functions and Object.keys(f64)', members, Object.keys(m.f64));
