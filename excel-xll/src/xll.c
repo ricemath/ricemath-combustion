@@ -296,9 +296,10 @@ static XLOPER12 *measured_rows(const rm_measured_out *out, size_t count, const c
         char text[256] = ""; int kind = out[k].note & 255; uint32_t position = (uint32_t)out[k].note >> 8;
         const char *input = position >= 1 && position <= inputs ? names[position - 1] : "an input";
         if (kind == RM_COMBUSTION_NOTE_NEAR_LIMIT) { (void)snprintf(text, sizeof text, "near_limit: %s", input); }
-        if (kind == RM_COMBUSTION_NOTE_UNAVAILABLE) { (void)snprintf(text, sizeof text, "unavailable: no correct std_dev for this output (%s)", input); }
-        if (kind == RM_COMBUSTION_NOTE_UNAVAILABLE) { error_cell(3*k, xlerrNA); error_cell(3*k+1, xlerrNA); }
-        else { cell(3*k, out[k].value); cell(3*k+1, out[k].std_dev); }
+        if (kind == RM_COMBUSTION_NOTE_UNAVAILABLE) {
+            (void)snprintf(text, sizeof text, "unavailable: no correct std_dev for this output (%s)", input);
+            error_cell(3*k, xlerrNA); error_cell(3*k+1, xlerrNA);
+        } else { cell(3*k, out[k].value); cell(3*k+1, out[k].std_dev); }
         text_cell(3*k+2, note_text[k], text);
     }
     result.xltype = xltypeMulti; result.val.array.lparray = result_cells; result.val.array.rows = (int32_t)count; result.val.array.columns = 3; return &result;
