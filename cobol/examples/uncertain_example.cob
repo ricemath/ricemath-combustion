@@ -45,6 +45,8 @@
            DISPLAY "note: " FUNCTION TRIM(RM-NOTE-TEXT)
            MOVE 0 TO WS-HITS
            INSPECT RM-NOTE-TEXT TALLYING WS-HITS FOR ALL "near_limit"
+      *> A void C call (the note text shim) leaves a value in RETURN-CODE: set it from the result only.
+           MOVE 0 TO RETURN-CODE
            IF WS-STATUS NOT = 0 OR WS-HITS = 0
                DISPLAY "FAIL: expected status 0 and the note near_limit"
                MOVE 1 TO RETURN-CODE

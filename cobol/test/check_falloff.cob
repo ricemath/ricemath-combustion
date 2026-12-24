@@ -78,6 +78,7 @@
            END-IF
            PERFORM CHECK-ERRORS
            DISPLAY "falloff: checked " ROWS-N " rows, " BAD " failures"
+           MOVE 0 TO RETURN-CODE
            IF BAD NOT = 0
                MOVE 1 TO RETURN-CODE
            END-IF
