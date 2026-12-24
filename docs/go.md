@@ -162,6 +162,8 @@ the linear system is singular
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: same signature, same result bits, no new argument. A caller who wants a standard deviation uses the function with `U` at the end of its name. It takes one `Measured` (value, standard deviation) for each input, in the order of the plain function.
 
 ```go

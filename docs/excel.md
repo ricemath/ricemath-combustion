@@ -1428,6 +1428,8 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each function in the table below has a twin with `_U` at the end. The twin takes the same inputs in the same order, then one standard deviation for each input in the same order (`s_gamma`, `s_q_rt`, and so on). The `supersonic` flag of `MACH_FROM_AREA_RATIO_U` has no standard deviation. Existing formulas do not change: the plain function keeps its name, its arguments and its result.
 
 The same name cannot work for both calls, because a cell holds one number. A plain function returns one number. The `_U` function returns a row of three cells for each output: the value, the standard deviation (in the unit of the value) and a note. A function with many outputs returns one row for each output, in the order of the plain function.
