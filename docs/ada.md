@@ -1031,6 +1031,8 @@ the linear system is singular
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is for a caller who has measured inputs. A plain call does not change, and the
 plain packages above stay as they are. The package `Ricemath_Combustion_Uncertain` has a function
 of the same name for each function of the table below. Each input is one `Measured`

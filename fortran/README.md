@@ -353,6 +353,8 @@ The Fortran name of each function is `rm_combustion_` and the name in its headin
 
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is for a caller who has measured inputs. A plain call does not change. The module
 `ricemath_combustion_uncertain` re-exports the plain module and gives each plain function a
 generic name that is the same; the plain function stays a specific procedure of it. Each input is

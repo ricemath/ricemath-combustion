@@ -136,6 +136,8 @@ Illustration, not to scale. Arrows show information passed between groups, not a
 **Result:** Number of float values, not bytes. No error is returned.
 **Example:** `equilibrium_condensed::equilibrium_condensed_work_len(2, 3)` returns 68.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_condensed_tp
 
 **In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
@@ -154,6 +156,8 @@ singular constraints or failure to converge. See the Rust API for ordered checks
 1.0, &Options::default(), &mut n, &mut work)`.
 Use the default options first, then change tolerance or iteration limit as needed.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_ions_work_len
 
 **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
@@ -165,6 +169,8 @@ Use the default options first, then change tolerance or iteration limit as neede
 **Inputs:** Element and species counts; the size expression must fit `usize`.
 **Result:** Number of float values. No error is returned.
 **Example:** `equilibrium_ions::equilibrium_ions_work_len(1, 3)` returns 54.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### equilibrium_ions_tp
 
@@ -183,6 +189,8 @@ singular constraints or failure to converge. Temperature must fit all species da
 **Example:** `equilibrium_ions::equilibrium_ions_tp(&system, &[0.0, 1.0, -1.0], 2, 1500.0,
 1.0, &Options::default(), &mut n, &mut work)`.
 Start with default options; adjust tolerance or the iteration limit afterwards.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### Nasa7::new
 
@@ -266,6 +274,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It adds the heat capacity of each species, weighted by its moles.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### mixture_h_r
 
 **In plain words:** Tells you how much heat energy a gas mixture holds at constant pressure. Use it in energy balances for burners that run at constant pressure.
@@ -281,6 +291,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** `n` is not valid, `t` is not valid, or `t` is outside a species range.
 
 **Method:** It adds the enthalpy of each species, weighted by its moles.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### mixture_s_r
 
@@ -298,6 +310,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It adds the entropy of each species, the mixing term and the pressure term.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### temperature_from_enthalpy
 
 **In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
@@ -313,6 +327,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
 
 **Method:** It searches the temperature range with a bracketing root search.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### temperature_from_entropy
 
@@ -332,6 +348,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 ## Reactions and mixing ratios
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### element_totals
 
 **In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
@@ -347,6 +365,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite.
 
 **Method:** It multiplies the formula matrix by the moles.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### stoichiometric_ratio
 
@@ -364,6 +384,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It divides the valence sum of the fuel by the valence sum of the oxidizer.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equivalence_ratio
 
 **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
@@ -380,6 +402,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It divides the stoichiometric ratio by your ratio.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### reaction_h_r
 
 **In plain words:** Tells you how much heat a reaction gives or takes. A negative result means the reaction gives heat.
@@ -395,6 +419,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
 
 **Method:** It adds the enthalpy of each species, weighted by its coefficient.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### reaction_ln_kp
 
@@ -414,6 +440,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 ## Flames and closed vessels
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### mixture_u_r
 
 **In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
@@ -429,6 +457,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
 
 **Method:** It takes the enthalpy and subtracts the moles times the temperature.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### flame_temperature_hp
 
@@ -446,6 +476,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It finds the temperature at which the products hold the heat energy of the reactants.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### flame_temperature_uv
 
 **In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
@@ -461,6 +493,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
 
 **Method:** It finds the temperature at which the products hold the internal energy of the reactants.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### explosion_pressure_ratio
 
@@ -478,6 +512,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It uses the ideal gas law for the total moles and the temperatures.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### flame_temperature_hp_loss
 
 **In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
@@ -494,6 +530,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 
 **Method:** It finds the temperature at which the products hold the heat of the reactants minus the loss.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### preheat_temperature_hp
 
 **In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
@@ -509,6 +547,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 **It fails when:** an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
 
 **Method:** It computes the heat of the products and searches for the reactant temperature with that heat.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### cj_detonation
 
@@ -529,6 +569,8 @@ Start with default options; adjust tolerance or the iteration limit afterwards.
 ## Equilibrium
 Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium derivatives and sound speed, with four workspace helpers. See the calls, units, errors and checked outputs in [the Go page](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md#additional-equilibrium-functions).
 
+**With uncertainty:** `cj_detonation_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `cj_detonation_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; q_rt finite and >= 0). Unavailable: at q_rt = 0 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### equilibrium_work_len
 
 **In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
@@ -544,6 +586,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** it does not fail.
 
 **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### equilibrium_tp
 
@@ -561,6 +605,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It minimizes the free energy of the gas with Newton steps, and keeps the atom totals fixed.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_hp
 
 **In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
@@ -577,6 +623,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It searches the temperature at which the equilibrium mixture holds the given enthalpy.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_sp
 
 **In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
@@ -592,6 +640,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
 
 **Method:** It searches the temperature at which the equilibrium mixture has the given entropy.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### solve_dense
 
@@ -611,6 +661,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 ## Rockets with constant gamma
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### characteristic_velocity
 
 **In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
@@ -626,6 +678,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** an input is not finite or not in its range.
 
 **Method:** It uses the closed-form relation for a gas with constant gamma.
+
+**With uncertainty:** `characteristic_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `characteristic_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### thrust_coefficient
 
@@ -643,6 +697,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It uses the closed-form relation, with a term for the outside pressure.
 
+**With uncertainty:** `thrust_coefficient_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `thrust_coefficient_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; 0 < pe_pc <= 1; pa_pc finite and >= 0; area_ratio finite and >= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### exhaust_velocity
 
 **In plain words:** Tells you how fast the gas leaves the nozzle.
@@ -658,6 +714,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** an input is not finite or not in its range.
 
 **Method:** It uses the closed-form relation for an ideal, smooth expansion.
+
+**With uncertainty:** `exhaust_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `exhaust_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0; 0 < pe_pc <= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### area_ratio_from_mach
 
@@ -675,6 +733,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It uses the closed-form area-Mach relation.
 
+**With uncertainty:** `area_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `area_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### pressure_ratio_from_mach
 
 **In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
@@ -690,6 +750,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** `gamma` or `mach` is not finite or not in its range.
 
 **Method:** It uses the closed-form smooth-flow pressure relation.
+
+**With uncertainty:** `pressure_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `pressure_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### mach_from_area_ratio
 
@@ -707,6 +769,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It solves the area-Mach relation for the branch that you choose.
 
+**With uncertainty:** `mach_from_area_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `mach_from_area_ratio_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; area_ratio finite and >= 1; supersonic is a flag (not a real number)). Unavailable: at area_ratio = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### normal_shock
 
 **In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
@@ -722,6 +786,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** `gamma` or `mach` is not finite or not in its range.
 
 **Method:** It uses the closed-form shock relations.
+
+**With uncertainty:** `normal_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `normal_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### mach_from_shock_pressure_ratio
 
@@ -741,6 +807,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 ## Rockets with changing heat capacity
 
+**With uncertainty:** `mach_from_shock_pressure_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `mach_from_shock_pressure_ratio_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; p2_p1 finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### frozen_gamma
 
 **In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
@@ -756,6 +824,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
 
 **Method:** It divides the heat capacity by the heat capacity minus the total moles.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### frozen_sound_speed
 
@@ -773,6 +843,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It uses gamma, the gas constant, the temperature and the mean molar mass.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### rocket_frozen
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
@@ -788,6 +860,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** an input is not valid, a temperature is outside a species range, or an inner search fails.
 
 **Method:** It follows a smooth expansion with the heat capacity that changes with temperature, and finds the throat where the mass flow peaks.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### rocket_shifting
 
@@ -807,6 +881,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 ## More functions in the reaction module
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### reaction_s_r
 
 **In plain words:** Tells you how much the disorder of the energy changes in a reaction.
@@ -822,6 +898,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** `nu` or `t` is not valid, or `t` is outside a species range.
 
 **Method:** It adds the entropy of each species, weighted by its coefficient.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### reaction_cp_r
 
@@ -839,6 +917,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It adds the heat capacity of each species, weighted by its coefficient.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### reaction_ln_kc
 
 **In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
@@ -854,6 +934,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range.
 
 **Method:** It takes the logarithm of the pressure constant and adds a term for the change in moles.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### arrhenius_rate
 
@@ -871,6 +953,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It uses the Arrhenius formula in logarithmic form.
 
+**With uncertainty:** `arrhenius_rate_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `arrhenius_rate_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (a > 0; b, ea_r finite; t > 0; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### reverse_rate_constant
 
 **In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
@@ -886,6 +970,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **It fails when:** an input is not valid or the result is not finite.
 
 **Method:** It divides the forward rate constant by the equilibrium constant.
+
+**With uncertainty:** `reverse_rate_constant_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reverse_rate_constant_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (kf finite and >= 0; ln_kc finite; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ### rate_of_progress
 
@@ -903,6 +989,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **Method:** It uses the law of mass action for the forward and the reverse step.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### reflected_shock
 
 **In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
@@ -911,6 +999,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 
 **How it fits:** Use the same incident Mach number in [normal_shock](#normal_shock) for the first jump; multiply corresponding ratios to compare the wall state with the original gas.
 
+**With uncertainty:** `reflected_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reflected_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### rocket_finite_area
 
 **In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
@@ -918,6 +1008,8 @@ Go also provides combined Newton TP/HP/SP, condensed TP, ion TP, equilibrium der
 **More detail:** The result includes injector, combustor-end and nozzle states, with separate output amounts for the injector, combustor and exit. It applies [conservation of momentum](https://en.wikipedia.org/wiki/Momentum#Conservation) with energy and mass balances to a constant-area combustor, then follows an equilibrium expansion. It uses default solve options, assumes zero injector velocity and requires the combustor area to be at least the throat area. Its nozzle pressure ratios and characteristic velocity use a fictitious stagnation pressure rather than injector pressure.
 
 **How it fits:** Construct the system with [System::new](#systemnew); use [rocket_finite_area_with_options](#rocket_finite_area_with_options) to choose solve limits or [rocket_shifting](#rocket_shifting) for a chamber at rest.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### rocket_finite_area_with_options
 
@@ -936,6 +1028,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Extended gas equilibrium
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_newton_work_len
 
 **In plain words:** Count Newton work values.
@@ -949,6 +1043,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result and example:** A count of float values; (1, 1) gives 14.
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### equilibrium_derivatives_work_len
 
@@ -964,6 +1060,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_newton_tp
 
 **In plain words:** Solve at fixed temperature and pressure.
@@ -977,6 +1075,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result and example:** Equilibrium temperature, mole total and iterations. A one-mole gas with cp/R = 3.5 at 1500 K gives t = 1500 K.
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### equilibrium_newton_hp
 
@@ -992,6 +1092,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_newton_sp
 
 **In plain words:** Solve at fixed entropy and pressure.
@@ -1005,6 +1107,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result and example:** Equilibrium state. For one mole with s/R = 3.5 ln(T) at pressure ratio 1, s/R = 3.5 ln(1500) gives t = 1500 K.
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+**With uncertainty:** none. This function takes plain numbers only.
 
 ### equilibrium_derivatives
 
@@ -1020,6 +1124,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
 
+**With uncertainty:** none. This function takes plain numbers only.
+
 ### equilibrium_sound_speed
 
 **In plain words:** Find sound speed at equilibrium.
@@ -1033,3 +1139,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result and example:** Sound speed in m/s. The one-mole gas with cp/R = 3.5, mass .028 kg/mol and T = 1500 K gives 789.6738 m/s.
 
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
+
+**With uncertainty:** none. This function takes plain numbers only.

@@ -42,9 +42,9 @@ _BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|rou
 BANNED = [*_BAN.split("|"), "not yet published", "names no overlap"]
 _PG = ("README.md python/README.md wasm/js/README.md go/README.md java/README.md r/README.md "
        "fortran/README.md cobol/README.md csharp/README.md")
-PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md"]
+PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 FUNCTIONS = "docs/pages/functions.md"
-NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
+NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
 def norm(name: str) -> str:

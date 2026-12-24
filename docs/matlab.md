@@ -805,6 +805,8 @@ The identifier is `ricemath:combustion:<kind>`. The kinds are `invalid_input` (a
 MATLAB and Octave differ here: Octave needs `pkg load ricemath-combustion` or the checkout paths; MATLAB uses the source paths and its own MEX file; `build_pkg` needs Octave; the package needs Octave 8.0.0 or newer; the automatic checks run Octave only.
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: same signature, same return type, same result bits, no new argument.
 
 A caller who has a measured number can pass `(value, std_dev)` for any input instead of a plain number. The two calls side by side:

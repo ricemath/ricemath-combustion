@@ -1925,6 +1925,8 @@ Output:
 | Rocket | `t_chamber` (K), `t_throat` (K), `pt_pc`, `t_exit` (K), `velocity_exit` (m/s), `area_ratio`, `cstar` (m/s), `cf`, `isp_vacuum` (m/s) |
 ## Numbers with an uncertainty
 
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: same signature, same return type, same result bits, no new argument.
 
 A caller who has a measured number can pass `(value, std_dev)` for any input instead of a plain number. The two calls side by side:

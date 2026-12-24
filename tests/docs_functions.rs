@@ -75,6 +75,7 @@ fn preserve_function_facts_and_synchronized_wording() {
                 && !s.starts_with("**[")
                 && !s.starts_with("**More detail:**")
                 && !s.starts_with("**How it fits:**")
+                && !s.starts_with("**With uncertainty:**")
         })
         .collect::<Vec<_>>()
         .join("\n\n");
