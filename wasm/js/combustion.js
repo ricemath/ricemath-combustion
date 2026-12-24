@@ -82,6 +82,20 @@ const fields = { equilibrium_tp: 't n_total iterations', equilibrium_hp: 't n_to
   equilibrium_sound_speed: 'sound_speed', reflected_shock: 'mach p_ratio rho_ratio t_ratio',
   rocket_finite_area: `injector_t injector_p_ratio injector_velocity injector_n_total combustor_t combustor_p_ratio combustor_velocity combustor_n_total p_inf_ratio ${rocket}`,
   rocket_finite_area_with_options: `injector_t injector_p_ratio injector_velocity injector_n_total combustor_t combustor_p_ratio combustor_velocity combustor_n_total p_inf_ratio ${rocket}` };
+
+// Functions with an uncertain form: the number of outputs. A name in this table accepts
+// `{ value, stdDev }` for any real argument; one output has `value`, more have named outputs.
+const uncertain = new Set(['cj_detonation', 'arrhenius_rate', 'reverse_rate_constant', 'characteristic_velocity',
+  'thrust_coefficient', 'exhaust_velocity', 'area_ratio_from_mach', 'pressure_ratio_from_mach',
+  'mach_from_area_ratio', 'normal_shock', 'mach_from_shock_pressure_ratio', 'falloff_rate_lindemann', 'reflected_shock']);
+/** Private signal: an argument is not a number, a flag or a list. */
+const RECORD = Symbol('record');
+/** @param {unknown} v @returns {v is {value: number, stdDev: number}} */
+function isRecord(v) { return typeof v === 'object' && v !== null && !ArrayBuffer.isView(v) && !Array.isArray(v); }
+/** @param {unknown} v A value of the RiceMath uncertain library keeps correlations; a record cannot. */
+function isUncertainObject(v) {
+  return typeof v === 'object' && v !== null && /** @type {object} */ (v).constructor?.name === 'Uncertain';
+}
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new CombustionError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 /** @typedef {readonly number[] | Float64Array | Float32Array} Numbers */
@@ -168,12 +182,64 @@ export async function load(given) {
       const result = invoke('result_ptr'), length = invoke('result_len');
       return Object.freeze(Array.from(new Float64Array(memory.buffer, result, length)));
     };
+    /** Uncertain call: a record `{ value, stdDev }` for an input; a plain number is exact.
+     * @param {string} name @param {string[]} names @param {readonly Argument[]} args
+     */
+    const measured = (name, names, args) => {
+      /** @type {number[]} */
+      const values = [], sds = [];
+      /** @type {number[]} */
+      const flags = [];
+      names.forEach((key, i) => {
+        const v = args[i];
+        if (typeof v === 'boolean') { flags.push(v ? 1 : 0); return; }
+        if (isUncertainObject(v)) bad(`${key}: an Uncertain object would lose its correlations; pass { value, stdDev } and use the gradient`);
+        if (typeof v === 'number') { values.push(v); sds.push(0); return; }
+        if (!isRecord(v) || typeof v.value !== 'number') bad(`invalid argument: ${key}`);
+        const sd = /** @type {unknown} */ (v.stdDev);
+        if (typeof sd !== 'number') bad(`std_dev is missing or not a number: ${key}`);
+        values.push(v.value); sds.push(sd);
+      });
+      const id = numbers.get(name);
+      const slots = [...values, ...flags, ...sds, 0];
+      const ptr = invoke('args', slots.length);
+      if (!ptr) fail(STATUS.BAD_CALL);
+      new Float64Array(memory.buffer, ptr, slots.length).set(slots);
+      const status = invoke(precision === 'call' ? 'call_u' : 'call_u_f32', id);
+      if (status !== STATUS.OK) fail(status);
+      const result = invoke('result_ptr'), length = invoke('result_len');
+      const data = Array.from(new Float64Array(memory.buffer, result, length));
+      const lines = string(invoke('text_ptr')).split('\n');
+      const width = values.length + 3, keys = fields[name]?.split(' ') ?? [''];
+      /** @type {string[]} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      /** @type {Record<string, unknown>} */
+      const outputs = {};
+      keys.forEach((key, k) => {
+        const row = data.slice(k * width, (k + 1) * width), line = lines[k] ?? '';
+        const out = { value: row[0], stdDev: row[1], gradient: Object.freeze(row.slice(3)) };
+        if (row[2] === 2) {
+          unavailable[key || name] = line;
+          Object.assign(out, { value: null, stdDev: null, gradient: null });
+        } else if (row[2] === 1) {
+          const text = `near_limit: ${line}`;
+          if (!warnings.includes(text)) warnings.push(text);
+        }
+        outputs[key] = Object.freeze(out);
+      });
+      for (const text of warnings) console.warn(`${name}: ${text}`);
+      const rest = { warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable) };
+      return Object.freeze(fields[name] ? { ...outputs, ...rest } : { ...outputs[''], ...rest });
+    };
     /** @type {Record<string, Function>} */
     const api = { call };
     for (const [member, name, arguments_] of members) {
       const names = arguments_.split(' ');
       /** @param {...Argument} args */
-      api[member] = (...args) => {
+      /** @param {...Argument} args */
+      const plain = (...args) => {
         if (args.length !== names.length) bad(`wrong argument count: ${name}`);
         /** @type {number[]} */
         const slots = [];
@@ -198,6 +264,7 @@ export async function load(given) {
             for (const v of value) slots.push(v);
           } else if (typeof value === 'boolean') slots.push(value ? 1 : 0);
           else if (typeof value === 'number') slots.push(value);
+          else if (uncertain.has(name) && isRecord(value)) throw RECORD;
           else bad(`invalid argument: ${key}`);
         });
         const values = call(name, slots);
@@ -215,6 +282,12 @@ export async function load(given) {
           offset += length;
         }
         return keys || outputs.length ? Object.freeze(result) : values[0];
+      };
+      if (!uncertain.has(name)) { api[member] = plain; continue; }
+      /** @param {...Argument} args */
+      api[member] = (...args) => {
+        try { return plain(...args); } catch (e) { if (e !== RECORD) throw e; }
+        return measured(name, names, args);
       };
     }
     return Object.freeze(api);

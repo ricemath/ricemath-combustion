@@ -6,7 +6,7 @@ use Carp   qw(croak);
 use Symbol qw(qualify_to_ref);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 our @KINDS
-    = qw(Ok InvalidInput OutOfRange NoSolution NoConvergence Singular NullPointer Panic UnknownError);
+    = qw(Ok InvalidInput OutOfRange NoSolution NoConvergence Singular NullPointer Panic UnknownError BadStdDev BadCorrelation Unavailable);
 
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))

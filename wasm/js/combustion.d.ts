@@ -22,6 +22,16 @@ export type Detonation = Readonly<{ mach: number; p_ratio: number; rho_ratio: nu
 export type Shock = Detonation & Readonly<{ p0_ratio: number }>;
 export type DenseSolution = Readonly<{ a: readonly number[]; b: readonly number[] }>;
 export type ElementTotals = Readonly<{ b: readonly number[] }>;
+export type Measured = Readonly<{ value: number; stdDev: number }>;
+/** A plain number (exact), or a measured number. */
+export type Real = number | Measured;
+/** One output: the gradient is in the order of the inputs; all three are null when unavailable. */
+export type UncertainOutput = Readonly<{ value: number | null; stdDev: number | null; gradient: readonly number[] | null }>;
+export type UncertainExtras = Readonly<{ warnings: readonly string[]; unavailable: Readonly<Record<string, string>> }>;
+export type UncertainResult = UncertainOutput & UncertainExtras;
+export type UncertainReflectedShock = Readonly<{ mach: UncertainOutput; p_ratio: UncertainOutput; rho_ratio: UncertainOutput; t_ratio: UncertainOutput }> & UncertainExtras;
+export type UncertainDetonation = UncertainReflectedShock;
+export type UncertainShock = UncertainReflectedShock & Readonly<{ p0_ratio: UncertainOutput }>;
 /** Both precisions use JS numbers; f32 rounds floating inputs inside the module. */
 export interface Functions {
   call(name: string, args: Numbers): readonly number[];
@@ -42,6 +52,7 @@ export interface Functions {
   equilibriumNewtonSp(system: System, s_r: number, p_ratio: number, t_start: number, options: Options, n: Numbers, work: Numbers): Equilibrium;
   equilibriumSoundSpeed(system: System, t: number, p_ratio: number, molar_mass: Numbers, options: Options, n: Numbers, work: Numbers): SoundSpeed;
   reflectedShock(gamma: number, mach: number): ReflectedShock;
+  reflectedShock(gamma: Real, mach: Real): UncertainReflectedShock;
   rocketFiniteArea(system: System, molar_mass: Numbers, input: FiniteAreaInput, n_injector: Numbers, n_combustor: Numbers, n_exit: Numbers, work: Numbers): FiniteAreaRocket;
   rocketFiniteAreaWithOptions(system: System, molar_mass: Numbers, input: FiniteAreaInput, options: Options, n_injector: Numbers, n_combustor: Numbers, n_exit: Numbers, work: Numbers): FiniteAreaRocket;
   solveDense(n: number, a: Numbers, b: Numbers): DenseSolution;
@@ -52,6 +63,7 @@ export interface Functions {
   flameTemperatureHpLoss(thermo: readonly Species[], reactants: Numbers, t_reactants: number, products: Numbers, heat_loss_r: number): number;
   preheatTemperatureHp(thermo: readonly Species[], reactants: Numbers, products: Numbers, t_flame: number): number;
   cjDetonation(gamma: number, q_rt: number): Detonation;
+  cjDetonation(gamma: Real, q_rt: Real): UncertainDetonation;
   elementTotals(formula: Numbers, n: Numbers, b: Numbers): ElementTotals;
   stoichiometricRatio(valence: Numbers, fuel: Numbers, oxidizer: Numbers): number;
   equivalenceRatio(valence: Numbers, fuel: Numbers, oxidizer: Numbers, ratio: number): number;
@@ -61,22 +73,33 @@ export interface Functions {
   reactionCpR(thermo: readonly Species[], nu: Numbers, t: number): number;
   reactionLnKc(thermo: readonly Species[], nu: Numbers, t: number, p_ref: number): number;
   arrheniusRate(a: number, b: number, ea_r: number, t: number): number;
+  arrheniusRate(a: Real, b: Real, ea_r: Real, t: Real): UncertainResult;
   reverseRateConstant(kf: number, ln_kc: number): number;
+  reverseRateConstant(kf: Real, ln_kc: Real): UncertainResult;
   rateOfProgress(kf: number, kr: number, conc: Numbers, nu: Numbers): number;
   frozenGamma(thermo: readonly Species[], n: Numbers, t: number): number;
   frozenSoundSpeed(thermo: readonly Species[], n: Numbers, molar_mass: Numbers, t: number): number;
   rocketFrozen(thermo: readonly Species[], n: Numbers, molar_mass: Numbers, t_c: number, pc_pe: number): Rocket;
   characteristicVelocity(gamma: number, r_specific: number, t_c: number): number;
+  characteristicVelocity(gamma: Real, r_specific: Real, t_c: Real): UncertainResult;
   thrustCoefficient(gamma: number, pe_pc: number, ambient_pc: number, area_ratio: number): number;
+  thrustCoefficient(gamma: Real, pe_pc: Real, ambient_pc: Real, area_ratio: Real): UncertainResult;
   exhaustVelocity(gamma: number, r_specific: number, t_c: number, pe_pc: number): number;
+  exhaustVelocity(gamma: Real, r_specific: Real, t_c: Real, pe_pc: Real): UncertainResult;
   areaRatioFromMach(gamma: number, mach: number): number;
+  areaRatioFromMach(gamma: Real, mach: Real): UncertainResult;
   pressureRatioFromMach(gamma: number, mach: number): number;
+  pressureRatioFromMach(gamma: Real, mach: Real): UncertainResult;
   machFromAreaRatio(gamma: number, area_ratio: number, supersonic: boolean): number;
+  machFromAreaRatio(gamma: Real, area_ratio: Real, supersonic: boolean): UncertainResult;
   falloffRateLindemann(k0: number, kinf: number, m: number): number;
+  falloffRateLindemann(k0: Real, kinf: Real, m: Real): UncertainResult;
   falloffRateTroe(k0: number, kinf: number, m: number, t: number, a: number, t3: number, t1: number, t2: number, has_t2: boolean): number;
   falloffRateSri(k0: number, kinf: number, m: number, t: number, a: number, b: number, c: number, d: number, e: number): number;
   normalShock(gamma: number, mach: number): Shock;
+  normalShock(gamma: Real, mach: Real): UncertainShock;
   machFromShockPressureRatio(gamma: number, p2_p1: number): number;
+  machFromShockPressureRatio(gamma: Real, p2_p1: Real): UncertainResult;
   rocketShifting(system: System, molar_mass: Numbers, h_r: number, pc_ratio: number, pc_pe: number, options: Options, n: Numbers, work: Numbers): ShiftingRocket;
 }
 export type Combustion = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: readonly string[]; f64: Functions; f32: Functions }>;
