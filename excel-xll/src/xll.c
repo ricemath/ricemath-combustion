@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_combustion.h"
+#include "ricemath_combustion_uncertain.h"
+#include <stdio.h>
 #include <libloaderapi.h>
 #include <minwindef.h>
 /* Bounded per-thread scratch; larger ranges return invalid input. */
@@ -273,6 +275,90 @@ static XLOPER12 *finite_area_options(int32_t (*fn)(RmCombustionSystem system, co
     int32_t code = fn(sys, values[1], n1, a2, a3, a4, a5, opt, values[2], len[0], values[3], len[1], values[4], len[2], values[5], len[3], &out, NULL);
     return finite_tail(code, &out, len[0], len[1], len[2], len[3]);
 }
+/* Numbers with a standard deviation: the _U functions. Each takes the inputs, then one standard
+ * deviation for each input (an empty cell is 0), and gives a result of 3 columns for each output:
+ * value, std_dev, note. An output that is unavailable has #N/A in the first two cells. */
+static _Thread_local XCHAR note_text[8][256];
+static void text_cell(size_t index, XCHAR *buffer, const char *text) {
+    size_t n = strlen(text); if (n > 255) { n = 255; } buffer[0] = (XCHAR)n;
+    for (size_t i = 0; i < n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)text[i]; }
+    result_cells[index].xltype = xltypeStr; result_cells[index].val.str = buffer;
+}
+static void error_cell(size_t index, int code) { result_cells[index].xltype = xltypeErr; result_cells[index].val.err = code; }
+static XLOPER12 *measured_error(int32_t code) {
+    int kind = code & 255;
+    if (kind == RM_COMBUSTION_UNAVAILABLE) { return error(xlerrNA); }
+    if (kind == RM_COMBUSTION_BAD_STD_DEV || kind == RM_COMBUSTION_BAD_CORRELATION) { return error(xlerrNum); }
+    return finish(code, 0);
+}
+static XLOPER12 *measured_rows(const rm_measured_out *out, size_t count, const char *const *names, size_t inputs) {
+    for (size_t k = 0; k < count; ++k) {
+        char text[256] = ""; int kind = out[k].note & 255; uint32_t position = (uint32_t)out[k].note >> 8;
+        const char *input = position >= 1 && position <= inputs ? names[position - 1] : "an input";
+        if (kind == RM_COMBUSTION_NOTE_NEAR_LIMIT) { (void)snprintf(text, sizeof text, "near_limit: %s", input); }
+        if (kind == RM_COMBUSTION_NOTE_UNAVAILABLE) { (void)snprintf(text, sizeof text, "unavailable: no correct std_dev for this output (%s)", input); }
+        if (kind == RM_COMBUSTION_NOTE_UNAVAILABLE) { error_cell(3*k, xlerrNA); error_cell(3*k+1, xlerrNA); }
+        else { cell(3*k, out[k].value); cell(3*k+1, out[k].std_dev); }
+        text_cell(3*k+2, note_text[k], text);
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = result_cells; result.val.array.rows = (int32_t)count; result.val.array.columns = 3; return &result;
+}
+static rm_measured pair(double value, double std_dev) { rm_measured m = {value, std_dev}; return m; }
+typedef int32_t (*Measured2)(rm_measured, rm_measured, rm_measured_out *, RmCombustionErrorDetail *);
+typedef int32_t (*Measured3)(rm_measured, rm_measured, rm_measured, rm_measured_out *, RmCombustionErrorDetail *);
+typedef int32_t (*Measured4)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, RmCombustionErrorDetail *);
+static XLOPER12 *measured2_run(Measured2 fn, const char *const *names, double a0, double a1, double a2, double a3) {
+    rm_measured_out out = {0, 0, 0}; int32_t code = fn(pair(a0, a2), pair(a1, a3), &out, NULL);
+    return code != 0 ? measured_error(code) : measured_rows(&out, 1, names, 2);
+}
+static XLOPER12 *measured3_run(Measured3 fn, const char *const *names, double a0, double a1, double a2, double a3, double a4, double a5) {
+    rm_measured_out out = {0, 0, 0}; int32_t code = fn(pair(a0, a3), pair(a1, a4), pair(a2, a5), &out, NULL);
+    return code != 0 ? measured_error(code) : measured_rows(&out, 1, names, 3);
+}
+static XLOPER12 *measured4_run(Measured4 fn, const char *const *names, double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7) {
+    rm_measured_out out = {0, 0, 0}; int32_t code = fn(pair(a0, a4), pair(a1, a5), pair(a2, a6), pair(a3, a7), &out, NULL);
+    return code != 0 ? measured_error(code) : measured_rows(&out, 1, names, 4);
+}
+/* The flag is the third argument and has no std_dev: the std_dev cells follow it. */
+static XLOPER12 *measured_branch_run(int32_t (*fn)(rm_measured, rm_measured, int32_t, rm_measured_out *, RmCombustionErrorDetail *), const char *const *names, double a0, double a1, double a2, double a3, double a4) {
+    rm_measured_out out = {0, 0, 0}; int32_t code = fn(pair(a0, a3), pair(a1, a4), a2 != 0 ? 1 : 0, &out, NULL);
+    return code != 0 ? measured_error(code) : measured_rows(&out, 1, names, 2);
+}
+static XLOPER12 *measured_detonation_run(int32_t (*fn)(rm_measured, rm_measured, RmCombustionDetonationU *, RmCombustionErrorDetail *), const char *const *names, double a0, double a1, double a2, double a3) {
+    RmCombustionDetonationU out; int32_t code = fn(pair(a0, a2), pair(a1, a3), &out, NULL);
+    if (code != 0) { return measured_error(code); }
+    rm_measured_out all[4] = {out.mach, out.p_ratio, out.rho_ratio, out.t_ratio}; return measured_rows(all, 4, names, 2);
+}
+static XLOPER12 *measured_reflected_run(int32_t (*fn)(rm_measured, rm_measured, RmCombustionReflectedShockU *, RmCombustionErrorDetail *), const char *const *names, double a0, double a1, double a2, double a3) {
+    RmCombustionReflectedShockU out; int32_t code = fn(pair(a0, a2), pair(a1, a3), &out, NULL);
+    if (code != 0) { return measured_error(code); }
+    rm_measured_out all[4] = {out.mach, out.p_ratio, out.rho_ratio, out.t_ratio}; return measured_rows(all, 4, names, 2);
+}
+static XLOPER12 *measured_shock_run(int32_t (*fn)(rm_measured, rm_measured, RmCombustionShockU *, RmCombustionErrorDetail *), const char *const *names, double a0, double a1, double a2, double a3) {
+    RmCombustionShockU out; int32_t code = fn(pair(a0, a2), pair(a1, a3), &out, NULL);
+    if (code != 0) { return measured_error(code); }
+    rm_measured_out all[5] = {out.mach, out.p_ratio, out.rho_ratio, out.t_ratio, out.p0_ratio}; return measured_rows(all, 5, names, 2);
+}
+#define measured2(f, ...) measured2_run(f, names_of_##f, __VA_ARGS__)
+#define measured3(f, ...) measured3_run(f, names_of_##f, __VA_ARGS__)
+#define measured4(f, ...) measured4_run(f, names_of_##f, __VA_ARGS__)
+#define measured_branch(f, ...) measured_branch_run(f, names_of_##f, __VA_ARGS__)
+#define measured_detonation(f, ...) measured_detonation_run(f, names_of_##f, __VA_ARGS__)
+#define measured_reflected(f, ...) measured_reflected_run(f, names_of_##f, __VA_ARGS__)
+#define measured_shock(f, ...) measured_shock_run(f, names_of_##f, __VA_ARGS__)
+static const char *const names_of_rm_combustion_arrhenius_rate_u[] = {"a", "b", "ea_r", "t"};
+static const char *const names_of_rm_combustion_reverse_rate_constant_u[] = {"kf", "ln_kc"};
+static const char *const names_of_rm_combustion_falloff_rate_lindemann_u[] = {"k0", "kinf", "m"};
+static const char *const names_of_rm_combustion_characteristic_velocity_u[] = {"gamma", "r_specific", "t_c"};
+static const char *const names_of_rm_combustion_thrust_coefficient_u[] = {"gamma", "pe_pc", "pa_pc", "area_ratio"};
+static const char *const names_of_rm_combustion_exhaust_velocity_u[] = {"gamma", "r_specific", "t_c", "pe_pc"};
+static const char *const names_of_rm_combustion_area_ratio_from_mach_u[] = {"gamma", "mach"};
+static const char *const names_of_rm_combustion_pressure_ratio_from_mach_u[] = {"gamma", "mach"};
+static const char *const names_of_rm_combustion_mach_from_area_ratio_u[] = {"gamma", "area_ratio"};
+static const char *const names_of_rm_combustion_mach_from_shock_pressure_ratio_u[] = {"gamma", "p2_p1"};
+static const char *const names_of_rm_combustion_cj_detonation_u[] = {"gamma", "q_rt"};
+static const char *const names_of_rm_combustion_reflected_shock_u[] = {"gamma", "mach"};
+static const char *const names_of_rm_combustion_normal_shock_u[] = {"gamma", "mach"};
 #define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape; __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape { return shape(rm_combustion_##fn, ARGS_##shape); }
 #include "udf_list.h"
 #undef UDF
