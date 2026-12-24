@@ -1,3 +1,0 @@
-COMBUST-UNCERTAIN-10-USER-DOCUMENTATION: make the line generator lint clean
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
