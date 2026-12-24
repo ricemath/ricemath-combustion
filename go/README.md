@@ -8,7 +8,9 @@ This page is for the Go package `ricemath.com/combustion`. You give the package 
 
 ## Install
 
-The Go package is not released yet, so `go get` does not work. Build it from a checkout of the repository:
+Install the Go module v0.1.2 with `go get ricemath.com/combustion@v0.1.2`.
+
+To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-combustion
@@ -1939,7 +1941,7 @@ The Go functions take the steps of the Rust code. The `math` functions of Go are
 
 Newest first. Only the changes that a Go user can see are here.
 
-- Unreleased: the Go package is in the repository. It has a tag `go/v0.1.2` ready, but it is not released. `go get` does not work yet. Build it from a checkout.
+- Released: the Go module `ricemath.com/combustion` v0.1.2 is on proxy.golang.org, so `go get ricemath.com/combustion@v0.1.2` works. You can also build it from a checkout.
 - The first Go version, 0.1.2, has every public function of the Rust crate: `SolveDense`, the mixture, reaction, flame, equilibrium and rocket functions, and the types `Thermo`, `Nasa7`, `Nasa9`, `System`, `Options`, `Equilibrium`, `Rocket` and the five error types.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) and in [go/CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/go/CHANGELOG.md).

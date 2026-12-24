@@ -76,7 +76,7 @@ use ricemath_combustion::{
 };
 ```
 
-Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go, C, Perl, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
+Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go module is on proxy.golang.org (`go get ricemath.com/combustion@v0.1.2`). The C, MATLAB and Octave, and Excel parts are not in a package registry. Build them from a checkout. Use the links in the Languages line above.
 
 ## Quick start
 
