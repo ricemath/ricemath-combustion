@@ -30,8 +30,9 @@ def scope_rows() -> dict[str, tuple[bool, str]]:
     return rows
 
 
-def text_for(name: str, in_scope: bool, limits: str) -> str:
+def text_for(name: str, row: tuple[bool, str]) -> str:
     """Return the line for one function."""
+    in_scope, limits = row
     if not in_scope:
         return f"{LINE} none. This function takes plain numbers only."
     if name in UNBOUNDED:
@@ -46,7 +47,10 @@ def text_for(name: str, in_scope: bool, limits: str) -> str:
             "cover, so no std_dev joins the two forms; the other seams are corners"
         )
     else:
-        jump = "none inside the limits; a seam is a corner and the result carries the larger std_dev"
+        jump = (
+            "none inside the limits; a seam is a corner and the result "
+            "carries the larger std_dev"
+        )
     return (
         f"{LINE} `{name}_u` takes one measured number (value, std_dev) for each input, in the "
         f"order of the plain function; `{name}_propagate` takes arrays and a correlation "
@@ -64,8 +68,9 @@ def main() -> None:
     for part in parts[1:]:
         name = part.split("\n", 1)[0][4:].strip("` ")
         if name in rows and LINE not in part:
-            part = part.rstrip("\n") + "\n\n" + text_for(name, *rows[name]) + "\n\n"
-        out.append(part)
+            out.append(part.rstrip("\n") + "\n\n" + text_for(name, rows[name]) + "\n\n")
+        else:
+            out.append(part)
     PAGE.write_text("".join(out).rstrip("\n") + "\n", encoding="utf-8")
 
 
