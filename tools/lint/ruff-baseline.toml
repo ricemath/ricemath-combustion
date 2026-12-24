@@ -1,3 +1,4 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/gen_csharp_uncertain.py" = ["ANN001", "ANN201", "D103", "E501", "E731", "E741", "Q001"]

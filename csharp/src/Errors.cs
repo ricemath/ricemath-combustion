@@ -23,7 +23,7 @@ internal static unsafe class Errors
 
         int kindCode = status & 0xFF;
         int position = (int)((uint)status >> 8);
-        var kind = kindCode is >= 1 and <= 8 ? (CombustionErrorKind)kindCode : CombustionErrorKind.Unknown;
+        var kind = kindCode is >= 1 and <= 11 ? (CombustionErrorKind)kindCode : CombustionErrorKind.Unknown;
         uint set = detail.Set;
         fixed (byte* field = detail.Field)
         fixed (byte* reason = detail.Reason)
