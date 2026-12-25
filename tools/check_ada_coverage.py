@@ -44,8 +44,10 @@ def ada_functions(texts: Iterable[str]) -> set[str]:
     """Return the lower-case subprogram names of the Ada specs."""
     names = set()
     for text in texts:
-        for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE):
-            names.add(m.group(1).lower())
+        names.update(
+            m.group(1).lower()
+            for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE)
+        )
     return names
 
 
@@ -68,9 +70,9 @@ def problems(rust: set[str], ada: set[str], missing: dict[str, str]) -> list[str
 def self_test() -> None:
     """Check the checker on small cases."""
     rust = {"equilibrium_a", "rocket_b"}
-    assert problems(rust, {"equilibrium_a", "rocket_b"}, {}) == []
+    assert not problems(rust, {"equilibrium_a", "rocket_b"}, {})
     assert len(problems(rust, {"equilibrium_a"}, {})) == 1
-    assert problems(rust, {"equilibrium_a"}, {"rocket_b": "x"}) == []
+    assert not problems(rust, {"equilibrium_a"}, {"rocket_b": "x"})
     assert len(problems(rust, rust, {"rocket_b": "x"})) == 1
     assert len(problems(rust, rust, {"flame_c": "x"})) == 1
     assert "rocket_finite_area_with_options" in rust_functions(
