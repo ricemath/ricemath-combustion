@@ -1,4 +1,5 @@
 with Solver_Tests;
+with Finite_Area_Tests;
 with Falloff_Tests;
 with Cj_Detonation_Tests;
 with Ada.Exceptions;
@@ -232,6 +233,7 @@ package body Combustion_Tests is
       pragma Unreferenced (Item);
    begin
       Solver_Tests.Run;
+      Finite_Area_Tests.Run;
       Falloff_Tests;
       Cj_Detonation_Tests;
    end Solvers;
