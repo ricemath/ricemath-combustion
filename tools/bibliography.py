@@ -170,7 +170,7 @@ def complete(
 ) -> tuple[bool, list[str]]:
     """Return (is complete, problems) for one function entry."""
     key, e = entry_for(name, funcs)
-    if e is None:
+    if key is None or e is None:
         return False, []
     kind = e.get("kind")
     if kind not in KINDS:
@@ -213,10 +213,13 @@ def make_bib(works: Reg) -> str:
     types = {"paper": "article", "book": "book", "report": "techreport"}
     for key in sorted(works):
         w = works[key]
-        out.append(f"@{types.get(w['kind'], 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(w["authors"]) + "},")
-        out.append("  title = {" + str(w["title"]) + "},")
-        out.append("  year = {" + str(w["year"]) + "},")
+        out.extend(
+            (
+                f"@{types.get(w['kind'], 'misc')}{{{key},",
+                "  author = {" + " and ".join(w["authors"]) + "},",
+            )
+        )
+        out.extend(("  title = {" + str(w["title"]) + "},", "  year = {" + str(w["year"]) + "},"))
         for field, name in (
             ("container", "journal"),
             ("volume", "volume"),
@@ -229,8 +232,7 @@ def make_bib(works: Reg) -> str:
         ):
             if w.get(field) not in (None, ""):
                 out.append(f"  {name} = {{{w[field]}}},")
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out)
 
 
@@ -253,13 +255,11 @@ def make_page(works: Reg, funcs: Reg) -> str:
     ]
     for key in sorted(works):
         w = works[key]
-        out.append(f"## {key}")
-        out.append("")
+        out.extend((f"## {key}", ""))
         out.append(f"{'; '.join(w['authors'])} ({w['year']}). {w['title']}.")
         fields = ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
         out.extend(f"- {f}: {w[f]}" for f in fields if w.get(f) not in (None, ""))
-        out.append(f"- kind: {w['kind']}")
-        out.append(f"- publication data checked: {w.get('checked', 'no')}")
+        out.extend((f"- kind: {w['kind']}", f"- publication data checked: {w.get('checked', 'no')}"))
         states = {r["read"] for _, r in users[key]}
         out.append(f"- read state: {read_state_words(states)}")
         if users[key]:
