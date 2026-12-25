@@ -20,13 +20,11 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 README_START = "<!-- bibliography:start -->"
 README_END = "<!-- bibliography:end -->"
-WORK_NEXT = "next part"
 
 
 def slug(heading):
     """The anchor of a markdown heading (GitHub rule)."""
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def impl_type(line):
@@ -100,9 +98,8 @@ def headings(root, method):
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("```"):
             fence = not fence
-        elif not fence and line.startswith("#"):
-            if slug(line.lstrip("#")) == anchor:
-                return True
+        elif not fence and line.startswith("#") and slug(line.lstrip("#")) == anchor:
+            return True
     return False
 
 
@@ -266,7 +263,7 @@ def make_page(works, funcs):
 def references_block(name, root, funcs, works, gaps, is_complete, indent):
     key, e = entry_for(name, funcs)
     pad = " " * indent + "///"
-    lines = [f"{pad} # References", f"{pad}"]
+    lines = [f"{pad} # References", pad]
     if e is None:
         return []
     if e.get("kind") == "same-as":
@@ -279,7 +276,7 @@ def references_block(name, root, funcs, works, gaps, is_complete, indent):
         lines.append(f"{pad} - Status: complete.")
     else:
         lines.append(f"{pad} - Status: gap. {gaps.get(name, 'see docs/missing-citations.txt')}.")
-    lines.append(f"{pad}")
+    lines.append(pad)
     return lines
 
 
