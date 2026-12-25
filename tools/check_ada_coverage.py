@@ -17,9 +17,6 @@ WAITING = "not yet in Ada: no Ada package and no reference replay"
 MISSING = {
     "equilibrium_condensed_tp": WAITING,
     "equilibrium_condensed_work_len": WAITING,
-    "equilibrium_derivatives": WAITING,
-    "equilibrium_derivatives_work_len": WAITING,
-    "equilibrium_sound_speed": WAITING,
     "equilibrium_ions_tp": WAITING,
     "equilibrium_ions_work_len": WAITING,
     "equilibrium_newton_tp": WAITING,
