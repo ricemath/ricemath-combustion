@@ -1,6 +1,6 @@
 //! A small dense linear solve: Gaussian elimination with partial pivoting, in place.
 //!
-//! Status: implemented in the seed; validated by `tests/linalg.rs` and `spec/linalg.yaml`.
+//! The specification is in `spec/linalg.yaml` and the tests are in `tests/linalg.rs`.
 //! The equilibrium rows call it for their Newton systems.
 //!
 //! The method (design point D8):

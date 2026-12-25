@@ -1,6 +1,6 @@
 //! The NASA 7-term polynomial form of the thermodynamic functions of an ideal-gas species.
 //!
-//! Status: implemented in the seed; validated by `tests/nasa7.rs` and `spec/nasa7.yaml`.
+//! The specification is in `spec/nasa7.yaml` and the tests are in `tests/nasa7.rs`.
 //!
 //! Two temperature intervals, `[t_low, t_mid]` (coefficients `low`) and `(t_mid, t_high]`
 //! (coefficients `high`); `t = t_mid` takes `low`. With the coefficients `a1 .. a7` of the

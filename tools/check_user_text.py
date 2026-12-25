@@ -14,6 +14,7 @@ names there.
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +38,7 @@ CITATION_KEYS = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):")
 SKIPPED_TOP_DIRS = (".git", "target", "cobol", "docs", "tools", "spec", "src")
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, matched text) for one line of public text."""
     found = []
     for kind, pattern in CHECKS:
@@ -47,7 +48,7 @@ def problems_in_line(text):
     return found
 
 
-def check_lines(path, lines, report):
+def check_lines(path: str, lines: list[str], report: list[str]) -> None:
     """Add 'file:line: kind: text' messages for each bad line."""
     in_code = False
     for number, line in enumerate(lines, start=1):
@@ -60,7 +61,8 @@ def check_lines(path, lines, report):
             report.append(f"{path}:{number}: {kind}: {found}")
 
 
-def check_spec(path, lines, report):
+def check_spec(path: str, lines: list[str], report: list[str]) -> None:
+    """Check only the citation fields of a spec file."""
     """Check only the citation fields of a spec file."""
     for number, line in enumerate(lines, start=1):
         if CITATION_KEYS.match(line):
@@ -68,7 +70,7 @@ def check_spec(path, lines, report):
                 report.append(f"{path}:{number}: {kind}: {found}")
 
 
-def check_src(path, lines, report):
+def check_src(path: str, lines: list[str], report: list[str]) -> None:
     """Check only the doc comments of a Rust file."""
     for number, line in enumerate(lines, start=1):
         stripped = line.lstrip()
@@ -77,12 +79,13 @@ def check_src(path, lines, report):
                 report.append(f"{path}:{number}: {kind}: {found}")
 
 
-def read_lines(path):
+def read_lines(path: Path) -> list[str]:
+    """Return the lines of a text file."""
     return path.read_text(encoding="utf-8", errors="replace").splitlines()
 
 
-def _md_files(root):
-    """The top-level pages and the README of each folder next to them."""
+def _md_files(root: Path) -> Iterator[Path]:
+    """Yield the top-level pages and the README of each folder next to them."""
     for name in ("README.md", "CHANGELOG.md"):
         if (root / name).is_file():
             yield root / name
@@ -93,8 +96,8 @@ def _md_files(root):
                 yield readme
 
 
-def _docs_files(root):
-    """The docs/*.md pages and the pages, guide and validation folders."""
+def _docs_files(root: Path) -> Iterator[Path]:
+    """Yield the docs/*.md pages and the pages, guide and validation folders."""
     docs = root / "docs"
     if not docs.is_dir():
         return
@@ -110,7 +113,7 @@ def _docs_files(root):
                     yield p
 
 
-def public_files(root):
+def public_files(root: Path) -> Iterator[tuple[Path, str]]:
     """Yield (path, kind) pairs for every file the check reads."""
     for p in _md_files(root):
         yield p, "md"
@@ -124,7 +127,7 @@ def public_files(root):
             yield p, "src"
 
 
-def check_repo(root):
+def check_repo(root: Path) -> list[str]:
     report = []
     for path, kind in public_files(root):
         rel = path.relative_to(root).as_posix()
@@ -138,7 +141,7 @@ def check_repo(root):
     return report
 
 
-def self_test():
+def self_test() -> int:
     """Show that the check fails on the bad words and passes on a COBOL name."""
     cases = [
         ("This is a plan row of the work.", True),
@@ -159,7 +162,8 @@ def self_test():
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
         (tmp_root / "docs" / "pages").mkdir(parents=True)
-        (tmp_root / "docs" / "pages" / "bad.md").write_text("line one\nplan row here\n", encoding="utf-8")
+        bad = tmp_root / "docs" / "pages" / "bad.md"
+        bad.write_text("line one\nplan row here\n", encoding="utf-8")
         (tmp_root / "spec").mkdir()
         (tmp_root / "spec" / "good.yaml").write_text("row: COMBUST-X-Y-Z-W\n", encoding="utf-8")
         found = check_repo(tmp_root)
@@ -176,7 +180,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or the repository check."""
     if "--self-test" in argv:
         return self_test()
     report = check_repo(ROOT)
