@@ -538,7 +538,7 @@ def cobol_copybook() -> str:
         "       01 RM-NOTE-TEXT                   PIC X(160).",
         "       01 RM-NOTE-TEXT-LEN               BINARY-DOUBLE UNSIGNED VALUE 160.",
     ]
-    for name, ins, m, flag in FUNCS:
+    for name, ins, m, flag in FFUNCS:
         n = len(ins)
         c = "RM-" + cobol_name(name) + "-U"
         o += [
@@ -644,7 +644,7 @@ def cobol_test() -> str:
         "           END-PERFORM",
         "           EVALUATE FUNCTION TRIM(WS-NAME)",
     ]
-    for name, ins, _m, flag in FUNCS:
+    for name, ins, _m, flag in FFUNCS:
         n = len(ins)
         c = "RM-" + cobol_name(name) + "-U"
         o.extend(

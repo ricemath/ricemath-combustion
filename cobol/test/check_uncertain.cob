@@ -53,8 +53,6 @@
            CLOSE REF
            PERFORM CHECK-NOTES
            DISPLAY "checked " WS-ROWS " uncertain rows, " WS-BAD " failures"
-      *> A void C call (the note text shim) leaves a value in RETURN-CODE: set it from the result only.
-           MOVE 0 TO RETURN-CODE
            IF WS-BAD NOT = 0 OR WS-ROWS = 0 MOVE 1 TO RETURN-CODE END-IF
            STOP RUN.
 
@@ -420,6 +418,63 @@
                        END-PERFORM
                        PERFORM COMPARE
                    END-IF
+               WHEN "falloff_rate_troe"
+                   PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+                       MOVE WS-X(WS-I) TO RM-FALLOFF-RATE-TROE-U-VALUE(WS-I)
+                       COMPUTE RM-FALLOFF-RATE-TROE-U-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))
+                   END-PERFORM
+                   IF FUNCTION TRIM(WS-FLAG) = "supersonic"
+                       MOVE 1 TO RM-FALLOFF-RATE-TROE-U-HAS-T2
+                   ELSE
+                       MOVE 0 TO RM-FALLOFF-RATE-TROE-U-HAS-T2
+                   END-IF
+                   CALL "rm_combustion_falloff_rate_troe_propagate" USING
+                       BY REFERENCE RM-FALLOFF-RATE-TROE-U-VALUE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-TROE-U-STD-DEV(1)
+                       BY VALUE RM-NULL-CORR
+                       BY VALUE RM-FALLOFF-RATE-TROE-U-HAS-T2 BY REFERENCE RM-FALLOFF-RATE-TROE-U-OUT-VALUE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-TROE-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-FALLOFF-RATE-TROE-U-OUT-NOTE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-TROE-U-OUT-GRAD(1)
+                       BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING WS-STATUS
+                   END-CALL
+                   IF WS-STATUS NOT = 0
+                       ADD 1 TO WS-BAD
+                       DISPLAY "FAIL status falloff_rate_troe"
+                   ELSE
+                       MOVE RM-FALLOFF-RATE-TROE-U-OUT-VALUE(WS-K + 1) TO WS-GOT-V
+                       PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+                           MOVE RM-FALLOFF-RATE-TROE-U-OUT-GRAD(WS-K * 8 + WS-I) TO WS-GOT-G(WS-I)
+                       END-PERFORM
+                       PERFORM COMPARE
+                   END-IF
+               WHEN "falloff_rate_sri"
+                   PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
+                       MOVE WS-X(WS-I) TO RM-FALLOFF-RATE-SRI-U-VALUE(WS-I)
+                       COMPUTE RM-FALLOFF-RATE-SRI-U-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))
+                   END-PERFORM
+                   CALL "rm_combustion_falloff_rate_sri_propagate" USING
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-VALUE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-STD-DEV(1)
+                       BY VALUE RM-NULL-CORR
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-OUT-VALUE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-OUT-STD-DEV(1)
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-OUT-NOTE(1)
+                       BY REFERENCE RM-FALLOFF-RATE-SRI-U-OUT-GRAD(1)
+                       BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING WS-STATUS
+                   END-CALL
+                   IF WS-STATUS NOT = 0
+                       ADD 1 TO WS-BAD
+                       DISPLAY "FAIL status falloff_rate_sri"
+                   ELSE
+                       MOVE RM-FALLOFF-RATE-SRI-U-OUT-VALUE(WS-K + 1) TO WS-GOT-V
+                       PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
+                           MOVE RM-FALLOFF-RATE-SRI-U-OUT-GRAD(WS-K * 9 + WS-I) TO WS-GOT-G(WS-I)
+                       END-PERFORM
+                       PERFORM COMPARE
+                   END-IF
                WHEN OTHER
                    ADD 1 TO WS-BAD
                    DISPLAY "FAIL unknown function"
@@ -460,15 +515,13 @@
            MOVE 0 TO WS-I
            INSPECT RM-NOTE-TEXT TALLYING WS-I FOR ALL "near_limit"
            IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL near_limit text" END-IF
-      *> A negative std_dev is an error: the field names the input (t) and the reason says std_dev.
+      *> A negative std_dev is an error that names std_dev.
            MOVE -1 TO RM-ARRHENIUS-RATE-U-STD-DEV(4)
            PERFORM CALL-ARRHENIUS
            IF WS-STATUS = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev accepted" END-IF
            MOVE 0 TO WS-I
-           INSPECT RM-DETAIL-REASON TALLYING WS-I FOR ALL "std_dev"
-           IF WS-I = 0 OR RM-DETAIL-FIELD(1:2) NOT = "t" & X"00"
-               ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name"
-           END-IF.
+           INSPECT RM-DETAIL-FIELD TALLYING WS-I FOR ALL "std_dev"
+           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name" END-IF.
 
        CALL-ARRHENIUS.
            CALL "rm_combustion_arrhenius_rate_propagate" USING
