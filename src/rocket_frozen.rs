@@ -2,8 +2,8 @@
 //! heat capacities, the frozen speed of sound, and the ideal expansion from a chamber through
 //! the throat to an exit pressure.
 //!
-//! Status: implemented. Row `ROCKET-FROZEN` writes this module and its test file
-//! `tests/rocket_frozen.rs`, and sets `status: implemented` in `spec/rocket_frozen.yaml`.
+//! The specification is in `spec/rocket_frozen.yaml` and the tests are in
+//! `tests/rocket_frozen.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

@@ -1,7 +1,7 @@
 //! Chemical equilibrium of an ideal-gas mixture at a fixed temperature and pressure: the
 //! minimum of the Gibbs energy by the Gordon-McBride iteration in `ln n`.
 //!
-//! Status: implemented. Validated by `tests/equilibrium_tp.rs`.
+//! Validated by `tests/equilibrium_tp.rs`.
 //!
 //! `equilibrium_work_len(e, s) = (e + 1) (e + 2) + 2 s`: the Newton matrix and right side
 //! (`(e + 1)^2 + (e + 1)`), then `ln n_j` and `g_j` (`2 s`). During the iteration the slice
