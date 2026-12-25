@@ -17,9 +17,7 @@ generic
        (Species : Data.Thermo'Class; T : Real; Value : out Real)
         return Ricemath_Combustion.Status;
    --  Dense solves and square roots use native math outside SPARK.
-package Ricemath_Combustion_Equilibrium_Derivatives
-  with SPARK_Mode => Off
-is
+package Ricemath_Combustion_Equilibrium_Derivatives with SPARK_Mode => Off is
    --  Heat capacities, volume derivatives and exponents of the gas phase.
    --  Cp_R and Cv_R are in units of R for the moles of B; others have no unit.
    type Derivatives is record

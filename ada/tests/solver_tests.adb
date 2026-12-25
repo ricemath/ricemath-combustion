@@ -105,7 +105,12 @@ package body Solver_Tests is
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       package DV is new
         Ricemath_Combustion_Equilibrium_Derivatives
-          (Real, D, Bounds, Gibbs, H, Cp);
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Cp);
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       package RF is new
         Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
@@ -536,11 +541,16 @@ package body Solver_Tests is
             return
               Observe
                 (Error,
-                 (if Index = "cp_r" then Result.Cp_R
-                  elsif Index = "cv_r" then Result.Cv_R
-                  elsif Index = "dlnv_dlnt" then Result.Dlnv_Dlnt
-                  elsif Index = "dlnv_dlnp" then Result.Dlnv_Dlnp
-                  elsif Index = "gamma_s" then Result.Gamma_S
+                 (if Index = "cp_r"
+                  then Result.Cp_R
+                  elsif Index = "cv_r"
+                  then Result.Cv_R
+                  elsif Index = "dlnv_dlnt"
+                  then Result.Dlnv_Dlnt
+                  elsif Index = "dlnv_dlnp"
+                  then Result.Dlnv_Dlnp
+                  elsif Index = "gamma_s"
+                  then Result.Gamma_S
                   else Result.Gamma));
          end;
       end Derivative_Row;

@@ -15,8 +15,7 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
    function Equilibrium_Derivatives_Work_Len
      (Elements, Species : Natural) return Natural
-   is (2 * (Elements + 1) * (Elements + 1) + 2 * (Elements + 1)
-       + 2 * Species);
+   is (2 * (Elements + 1) * (Elements + 1) + 2 * (Elements + 1) + 2 * Species);
 
    --  Atoms of element K in species J; the closing row (K = elements) is 1.
    function Coeff (S : Data.System; K, J : Natural) return Real;
@@ -50,11 +49,14 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
       Error    : Status := Ok;
    begin
       Result :=
-        (Equilibrium => (0.0, 0.0, 0), Cp_R => 0.0, Cv_R => 0.0,
-         Dlnv_Dlnt => 0.0, Dlnv_Dlnp => 0.0, Gamma => 0.0, Gamma_S => 0.0);
-      if Work'Length
-        < Equilibrium_Derivatives_Work_Len (Elements, Count)
-      then
+        (Equilibrium => (0.0, 0.0, 0),
+         Cp_R        => 0.0,
+         Cv_R        => 0.0,
+         Dlnv_Dlnt   => 0.0,
+         Dlnv_Dlnp   => 0.0,
+         Gamma       => 0.0,
+         Gamma_S     => 0.0);
+      if Work'Length < Equilibrium_Derivatives_Work_Len (Elements, Count) then
          return
            Invalid ("work", "shorter than equilibrium_derivatives_work_len");
       end if;
@@ -85,7 +87,8 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
                   for J in 0 .. Count - 1 loop
                      Sum :=
                        Sum
-                       + Coeff (System, K, J) * Coeff (System, I, J)
+                       + Coeff (System, K, J)
+                         * Coeff (System, I, J)
                          * N (N'First + J);
                   end loop;
                   Matrix (K * M + I) :=
@@ -138,8 +141,7 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
                if Error.Kind /= Success then
                   return Error;
                end if;
-               Reaction :=
-                 Reaction + N (N'First + J) * H * (Dlnn_T + Sum + H);
+               Reaction := Reaction + N (N'First + J) * H * (Dlnn_T + Sum + H);
             end;
          end loop;
          declare
@@ -151,9 +153,13 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
             Gamma     : constant Real := Heat / Isochoric;
          begin
             Result :=
-              (Equilibrium => Eq, Cp_R => Heat, Cv_R => Isochoric,
-               Dlnv_Dlnt => Expansion, Dlnv_Dlnp => Pressure, Gamma => Gamma,
-               Gamma_S => -Gamma / Pressure);
+              (Equilibrium => Eq,
+               Cp_R        => Heat,
+               Cv_R        => Isochoric,
+               Dlnv_Dlnt   => Expansion,
+               Dlnv_Dlnp   => Pressure,
+               Gamma       => Gamma,
+               Gamma_S     => -Gamma / Pressure);
          end;
       end;
       return Ok;
@@ -190,7 +196,10 @@ package body Ricemath_Combustion_Equilibrium_Derivatives is
       end loop;
       Speed :=
         F.Sqrt
-          (D.Gamma_S * D.Equilibrium.N_Total * Gas_Constant * D.Equilibrium.T
+          (D.Gamma_S
+           * D.Equilibrium.N_Total
+           * Gas_Constant
+           * D.Equilibrium.T
            / Mass);
       return Ok;
    end Equilibrium_Sound_Speed;
