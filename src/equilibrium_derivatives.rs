@@ -50,6 +50,11 @@ pub struct EquilibriumDerivatives<T> {
 /// assert_eq!(equilibrium_derivatives_work_len(2, 6), 18 + 6 + 12);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/equilibrium_derivatives.md#equilibrium_derivatives_work_len`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`equilibrium_derivatives()`]: the solve that takes this workspace.
 #[must_use]
@@ -80,6 +85,12 @@ pub fn equilibrium_derivatives_work_len(elements: usize, species: usize) -> usiz
 /// let d = equilibrium_derivatives(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((d.gamma_s - 1.4).abs() < 1e-12);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), equations 2.49a to 2.49c, 2.50, 2.70 to 2.74; read: direct.
+/// - Method: `docs/methods/equilibrium_derivatives.md#equilibrium_derivatives`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`equilibrium_sound_speed()`]: the sound speed in m/s.
@@ -182,6 +193,12 @@ pub fn equilibrium_derivatives<T: Float, S: Thermo<T>>(
 /// let expected = (1.4 * ricemath_combustion::GAS_CONSTANT * 1200.0 / 0.028).sqrt();
 /// assert!((a - expected).abs() <= 1e-9 * expected);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), equation 2.74; read: direct.
+/// - Method: `docs/methods/equilibrium_derivatives.md#equilibrium_sound_speed`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`crate::frozen_sound_speed`]: the same speed at fixed composition.

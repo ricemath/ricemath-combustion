@@ -1,0 +1,285 @@
+["Equilibrium::new"]
+kind = "definition"
+method = "docs/methods/outcome.md#equilibriumnew"
+
+["Nasa7::new"]
+kind = "definition"
+method = "docs/methods/nasa7.md#nasa7new"
+
+["Options::validate"]
+kind = "definition"
+method = "docs/methods/options.md#optionsvalidate"
+
+["Rocket::from_array"]
+kind = "definition"
+method = "docs/methods/outcome.md#rocketfrom_array"
+
+["arrhenius_rate"]
+kind = "definition"
+method = "docs/methods/reaction.md#arrhenius_rate"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["cj_detonation"]
+kind = "derived"
+method = "docs/methods/flame.md#cj_detonation"
+
+["element_totals"]
+kind = "definition"
+method = "docs/methods/reaction.md#element_totals"
+
+["equilibrium_condensed_tp"]
+kind = "published"
+method = "docs/methods/equilibrium_condensed.md#equilibrium_condensed_tp"
+refs = [
+  { work = "gordon1994", locator = "section 2.3; section 3.4, equation (3.7)", read = "direct", role = "formula" },
+]
+
+["equilibrium_condensed_work_len"]
+kind = "definition"
+method = "docs/methods/equilibrium_condensed.md#equilibrium_condensed_work_len"
+
+["equilibrium_derivatives"]
+kind = "published"
+method = "docs/methods/equilibrium_derivatives.md#equilibrium_derivatives"
+refs = [
+  { work = "gordon1994", locator = "equations 2.49a to 2.49c, 2.50, 2.70 to 2.74", read = "direct", role = "formula" },
+]
+
+["equilibrium_derivatives_work_len"]
+kind = "definition"
+method = "docs/methods/equilibrium_derivatives.md#equilibrium_derivatives_work_len"
+
+["equilibrium_hp"]
+kind = "published"
+method = "docs/methods/equilibrium_hs.md#equilibrium_hp"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["equilibrium_ions_tp"]
+kind = "published"
+method = "docs/methods/equilibrium_ions.md#equilibrium_ions_tp"
+refs = [
+  { work = "gordon1994", locator = "section 2.3; section 3.7, equation (3.12)", read = "direct", role = "formula" },
+]
+
+["equilibrium_ions_work_len"]
+kind = "definition"
+method = "docs/methods/equilibrium_ions.md#equilibrium_ions_work_len"
+
+["equilibrium_newton_hp"]
+kind = "published"
+method = "docs/methods/equilibrium_newton.md#equilibrium_newton_hp"
+refs = [
+  { work = "gordon1994", locator = "section 2.4", read = "direct", role = "formula" },
+]
+
+["equilibrium_newton_sp"]
+kind = "published"
+method = "docs/methods/equilibrium_newton.md#equilibrium_newton_sp"
+refs = [
+  { work = "gordon1994", locator = "section 2.4", read = "direct", role = "formula" },
+]
+
+["equilibrium_newton_tp"]
+kind = "published"
+method = "docs/methods/equilibrium_newton.md#equilibrium_newton_tp"
+refs = [
+  { work = "gordon1994", locator = "section 2.4", read = "direct", role = "formula" },
+]
+
+["equilibrium_newton_work_len"]
+kind = "definition"
+method = "docs/methods/equilibrium_newton.md#equilibrium_newton_work_len"
+
+["equilibrium_sound_speed"]
+kind = "published"
+method = "docs/methods/equilibrium_derivatives.md#equilibrium_sound_speed"
+refs = [
+  { work = "gordon1994", locator = "equation 2.74", read = "direct", role = "formula" },
+]
+
+["equilibrium_sp"]
+kind = "published"
+method = "docs/methods/equilibrium_hs.md#equilibrium_sp"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["equilibrium_tp"]
+kind = "published"
+method = "docs/methods/equilibrium_tp.md#equilibrium_tp"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The step-factor rule was written from memory of the method, not read from the report."
+
+["equilibrium_work_len"]
+kind = "definition"
+method = "docs/methods/equilibrium_tp.md#equilibrium_work_len"
+
+["equivalence_ratio"]
+kind = "published"
+method = "docs/methods/reaction.md#equivalence_ratio"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["explosion_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/flame.md#explosion_pressure_ratio"
+
+["falloff_rate_lindemann"]
+kind = "published"
+method = "docs/methods/falloff.md#falloff_rate_lindemann"
+refs = [
+  { work = "lindemann1922", locator = "missing", read = "none", role = "formula" },
+]
+
+["falloff_rate_sri"]
+kind = "published"
+method = "docs/methods/falloff.md#falloff_rate_sri"
+refs = [
+  { work = "stewart1989", locator = "missing", read = "none", role = "formula" },
+]
+
+["falloff_rate_troe"]
+kind = "published"
+method = "docs/methods/falloff.md#falloff_rate_troe"
+refs = [
+  { work = "gilbert1983", locator = "missing", read = "none", role = "formula" },
+]
+
+["flame_temperature_hp"]
+kind = "derived"
+method = "docs/methods/flame.md#flame_temperature_hp"
+
+["flame_temperature_hp_loss"]
+kind = "derived"
+method = "docs/methods/flame.md#flame_temperature_hp_loss"
+
+["flame_temperature_uv"]
+kind = "derived"
+method = "docs/methods/flame.md#flame_temperature_uv"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+
+["frozen_gamma"]
+kind = "derived"
+method = "docs/methods/rocket_frozen.md#frozen_gamma"
+
+["frozen_sound_speed"]
+kind = "derived"
+method = "docs/methods/rocket_frozen.md#frozen_sound_speed"
+
+["mixture_cp_r"]
+kind = "definition"
+method = "docs/methods/mixture.md#mixture_cp_r"
+
+["mixture_h_r"]
+kind = "definition"
+method = "docs/methods/mixture.md#mixture_h_r"
+
+["mixture_s_r"]
+kind = "textbook"
+method = "docs/methods/mixture.md#mixture_s_r"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["mixture_u_r"]
+kind = "derived"
+method = "docs/methods/flame.md#mixture_u_r"
+
+["nasa7_cp_r_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#nasa7_cp_r_batch"
+
+["nasa7_h_rt_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#nasa7_h_rt_batch"
+
+["preheat_temperature_hp"]
+kind = "derived"
+method = "docs/methods/flame.md#preheat_temperature_hp"
+
+["rate_of_progress"]
+kind = "definition"
+method = "docs/methods/reaction.md#rate_of_progress"
+
+["reaction_cp_r"]
+kind = "definition"
+method = "docs/methods/reaction.md#reaction_cp_r"
+
+["reaction_h_r"]
+kind = "definition"
+method = "docs/methods/reaction.md#reaction_h_r"
+
+["reaction_ln_kc"]
+kind = "derived"
+method = "docs/methods/reaction.md#reaction_ln_kc"
+
+["reaction_ln_kp"]
+kind = "definition"
+method = "docs/methods/reaction.md#reaction_ln_kp"
+
+["reaction_s_r"]
+kind = "definition"
+method = "docs/methods/reaction.md#reaction_s_r"
+
+["reflected_shock"]
+kind = "derived"
+method = "docs/methods/reflected_shock.md#reflected_shock"
+
+["reverse_rate_constant"]
+kind = "definition"
+method = "docs/methods/reaction.md#reverse_rate_constant"
+
+["rocket_finite_area"]
+kind = "published"
+method = "docs/methods/rocket_finite_area.md#rocket_finite_area"
+refs = [
+  { work = "gordon1994", locator = "sections 6.1, 6.2.1-6.2.8, 6.4; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32)", read = "direct", role = "formula" },
+]
+
+["rocket_finite_area_with_options"]
+kind = "published"
+method = "docs/methods/rocket_finite_area.md#rocket_finite_area_with_options"
+refs = [
+  { work = "gordon1994", locator = "sections 6.1, 6.2.1-6.2.8, 6.4; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32)", read = "direct", role = "formula" },
+]
+
+["rocket_frozen"]
+kind = "textbook"
+method = "docs/methods/rocket_frozen.md#rocket_frozen"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "missing", read = "none", role = "see-also" },
+]
+
+["solve_dense"]
+kind = "algorithm"
+method = "docs/methods/linalg.md#solve_dense"
+refs = [
+  { work = "golub1996", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["stoichiometric_ratio"]
+kind = "published"
+method = "docs/methods/reaction.md#stoichiometric_ratio"
+refs = [
+  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+]
+
+["temperature_from_enthalpy"]
+kind = "definition"
+method = "docs/methods/mixture.md#temperature_from_enthalpy"
+
+["temperature_from_entropy"]
+kind = "definition"
+method = "docs/methods/mixture.md#temperature_from_entropy"

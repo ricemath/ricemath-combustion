@@ -49,6 +49,12 @@ fn finite_result<T: Float>(value: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Lindemann, F. A. (1922), missing; read: none.
+/// - Method: `docs/methods/falloff.md#falloff_rate_lindemann`.
+/// - Status: gap. source not read; only named.
+///
 /// # See also
 /// [`falloff_rate_troe`] and [`falloff_rate_sri`].
 pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error> {
@@ -82,6 +88,12 @@ pub fn falloff_rate_lindemann<T: Float>(k0: T, kinf: T, m: T) -> Result<T, Error
 /// assert!(k > 0.0 && k < 2.0e6);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Gilbert, R. G. (1983), missing; read: none.
+/// - Method: `docs/methods/falloff.md#falloff_rate_troe`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 /// [`falloff_rate_lindemann`] and [`falloff_rate_sri`].
@@ -142,6 +154,12 @@ pub fn falloff_rate_troe<T: Float>(
 /// assert!(k > 0.0 && k < 2.0e6);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Stewart, P. H. (1989), missing; read: none.
+/// - Method: `docs/methods/falloff.md#falloff_rate_sri`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 /// [`falloff_rate_lindemann`] and [`falloff_rate_troe`].

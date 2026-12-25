@@ -44,6 +44,11 @@ enum Mode<T> {
 /// assert_eq!(equilibrium_newton_work_len(2, 6), 16 + 4 + 12);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/equilibrium_newton.md#equilibrium_newton_work_len`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`equilibrium_newton_hp()`]: a solve that takes this workspace.
 #[must_use]
@@ -74,6 +79,12 @@ pub fn equilibrium_newton_work_len(elements: usize, species: usize) -> usize {
 /// let r = equilibrium_newton_tp(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert_eq!((n[0], r.n_total), (1.0, 1.0));
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), section 2.4; read: direct.
+/// - Method: `docs/methods/equilibrium_newton.md#equilibrium_newton_tp`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`equilibrium_newton_hp()`]: fixed enthalpy; finds `t`.
@@ -112,6 +123,12 @@ pub fn equilibrium_newton_tp<T: Float, S: Thermo<T>>(
 /// let r = equilibrium_newton_hp(&system, h, 1.0, 1200.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 1800.0).abs() < 1e-6);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), section 2.4; read: direct.
+/// - Method: `docs/methods/equilibrium_newton.md#equilibrium_newton_hp`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`crate::equilibrium_hp`]: the root-search solver with the same result.
@@ -157,6 +174,12 @@ pub fn equilibrium_newton_hp<T: Float, S: Thermo<T>>(
 /// let r = equilibrium_newton_sp(&system, s, 1.0, 1200.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 1800.0).abs() < 1e-6);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), section 2.4; read: direct.
+/// - Method: `docs/methods/equilibrium_newton.md#equilibrium_newton_sp`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`crate::equilibrium_sp`]: the root-search solver with the same result.

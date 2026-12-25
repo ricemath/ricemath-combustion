@@ -46,6 +46,11 @@ use crate::thermo::{Thermo, common_range};
 /// assert_eq!(mixture_cp_r(&sp, &[3.0], 1200.0).unwrap(), 10.5);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/mixture.md#mixture_cp_r`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`mixture_h_r`]: enthalpy of the same mixture.
 /// - [`mixture_s_r`]: entropy, with the mixing term.
@@ -82,6 +87,11 @@ pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resu
 /// let h = mixture_h_r(&sp, &[2.0], 1000.0).unwrap();
 /// assert!((h - 7000.0).abs() < 1e-9);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/mixture.md#mixture_h_r`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`temperature_from_enthalpy`]: the inverse, `t` from `H/R`.
@@ -122,6 +132,12 @@ pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resul
 /// let s10 = mixture_s_r(&sp, &[1.0], 1000.0, 10.0).unwrap();
 /// assert!((s1 - s10 - 10.0_f64.ln()).abs() < 1e-12);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/mixture.md#mixture_s_r`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 /// - [`temperature_from_entropy`]: the inverse, `t` from `S/R`.
@@ -190,6 +206,11 @@ fn search_range<T: Float, S: Thermo<T>>(thermo: &[S]) -> Result<(T, T), Error> {
 /// assert!((t - 2500.0).abs() < 1e-9);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/mixture.md#temperature_from_enthalpy`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`mixture_h_r`]: the forward function.
 /// - [`temperature_from_entropy`]: `t` from entropy and pressure.
@@ -231,6 +252,11 @@ pub fn temperature_from_enthalpy<T: Float, S: Thermo<T>>(
 /// let t = temperature_from_entropy(&sp, &[2.0], s, 5.0).unwrap();
 /// assert!((t - 800.0).abs() < 1e-9);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/mixture.md#temperature_from_entropy`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`mixture_s_r`]: the forward function.

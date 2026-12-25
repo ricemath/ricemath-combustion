@@ -267,6 +267,12 @@ fn solve<T: Float, S: Thermo<T>>(
 /// assert!((r.t - 2500.0).abs() < 1e-6);
 /// ```
 ///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/equilibrium_hs.md#equilibrium_hp`.
+/// - Status: gap. source not read; only named.
+///
 /// # See also
 ///
 /// [`equilibrium_sp`] fixes entropy; [`crate::equilibrium_tp()`] fixes temperature;
@@ -311,6 +317,12 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 ///     &system, s, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert!((r.t - 2500.0).abs() < 1e-6);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/equilibrium_hs.md#equilibrium_sp`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 ///

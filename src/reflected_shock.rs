@@ -58,6 +58,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/reflected_shock.md#reflected_shock`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`crate::rocket_gamma::normal_shock`] gives the incident-shock jumps.

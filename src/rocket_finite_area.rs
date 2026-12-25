@@ -79,6 +79,12 @@ pub struct FiniteAreaRocket<T> {
 /// assert!(r.combustor.p_ratio < r.injector.p_ratio);
 /// ```
 ///
+/// # References
+///
+/// - Gordon, S. (1994), sections 6.1, 6.2.1-6.2.8, 6.4; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32); read: direct.
+/// - Method: `docs/methods/rocket_finite_area.md#rocket_finite_area`.
+/// - Status: complete.
+///
 /// # See also
 /// [`rocket_finite_area_with_options`], [`crate::rocket_shifting()`].
 pub fn rocket_finite_area<T: Float, S: Thermo<T>>(
@@ -135,6 +141,12 @@ pub fn rocket_finite_area<T: Float, S: Thermo<T>>(
 ///     &mut inj, &mut end, &mut exit, &mut work).unwrap();
 /// assert!(r.rocket.velocity_exit > r.combustor.velocity);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), sections 6.1, 6.2.1-6.2.8, 6.4; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32); read: direct.
+/// - Method: `docs/methods/rocket_finite_area.md#rocket_finite_area_with_options`.
+/// - Status: complete.
 ///
 /// # See also
 /// [`rocket_finite_area`], [`crate::equilibrium_hp`], [`crate::equilibrium_sp`].

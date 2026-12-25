@@ -51,6 +51,11 @@ impl<T: Float> Options<T> {
     /// assert!(options.validate().is_err());
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/options.md#optionsvalidate`.
+    /// - Status: complete.
+    ///
     /// # See also
     /// - [`crate::equilibrium_tp()`]: takes these options.
     /// - [`crate::equilibrium_hp`]: the fixed-enthalpy solve.
