@@ -12,6 +12,7 @@ HEADERS = (
     "capi/include/ricemath_combustion_uncertain.h",
 )
 OUTPUT = "python/pyo3/src/keep.rs"
+RUSTFMT_WIDTH = 100
 DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_combustion_\w+)\(", re.MULTILINE)
 
 
@@ -38,7 +39,12 @@ def render(names: list[str]) -> str:
         "#[used]",
         f"pub static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new(ricemath_combustion_capi::{n} as *mut ())," for n in names]
+    for name in names:
+        line = f"    AtomicPtr::new(ricemath_combustion_capi::{name} as *mut ()),"
+        if len(line) > RUSTFMT_WIDTH:
+            # The same wrapping as rustfmt, so that `cargo fmt --check` accepts the file.
+            line = f"    AtomicPtr::new(\n        ricemath_combustion_capi::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
 
