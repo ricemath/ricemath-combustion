@@ -11,10 +11,12 @@ use tool_present::tool_present;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
-const SRC: &str = "pub fn alpha() {}\n\n/// Docs.\n///\n/// # See also\n/// None.\npub fn beta() {}\n";
+const SRC: &str =
+    "pub fn alpha() {}\n\n/// Docs.\n///\n/// # See also\n/// None.\npub fn beta() {}\n";
 const WORKS: &str = "[smith2000]\nkind = \"paper\"\nauthors = [\"Smith, A.\"]\ntitle = \"A title\"\nyear = 2000\nchecked = \"no\"\n";
 const FUNCTIONS: &str = "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/sample.md#alpha\"\n\n[\"beta\"]\nkind = \"published\"\nmethod = \"docs/methods/sample.md#beta\"\nrefs = [ { work = \"smith2000\", locator = \"eq. 3\", read = \"direct\", role = \"formula\" } ]\n";
-const METHODS: &str = "# Methods\n\n## alpha\n\nIt returns nothing.\n\n## beta\n\nIt returns nothing, by eq. 3.\n";
+const METHODS: &str =
+    "# Methods\n\n## alpha\n\nIt returns nothing.\n\n## beta\n\nIt returns nothing, by eq. 3.\n";
 
 fn tool() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py")
@@ -76,7 +78,11 @@ fn the_sample_passes_and_the_repository_passes() {
     assert!(run(&root, "--check").status.success());
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = run(repo, "--check");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -98,14 +104,34 @@ fn an_incomplete_function_must_be_in_the_gap_list_and_the_first_list() {
     }
     // Given a function whose only ref has read none, when it is not in the gap list, then fail.
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"none\"");
-    edit(&root, "docs/bibliography/functions.toml", "locator = \"eq. 3\"", "locator = \"missing\"");
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"none\"",
+    );
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "locator = \"eq. 3\"",
+        "locator = \"missing\"",
+    );
     let message = failure(&root);
-    assert!(message.contains("beta: not complete; add it to docs/missing-citations.txt"), "{message}");
+    assert!(
+        message.contains("beta: not complete; add it to docs/missing-citations.txt"),
+        "{message}"
+    );
     // Given it is in the gap list but not in first-gaps.txt, then the check fails.
-    put(&root, "docs/missing-citations.txt", "beta\tsource not read\n");
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        "beta\tsource not read\n",
+    );
     let message = failure(&root);
-    assert!(message.contains("'beta' is not in docs/bibliography/first-gaps.txt"), "{message}");
+    assert!(
+        message.contains("'beta' is not in docs/bibliography/first-gaps.txt"),
+        "{message}"
+    );
     // Given it is in both lists, then the check passes after --write.
     put(&root, "docs/bibliography/first-gaps.txt", "beta\n");
     assert!(run(&root, "--write").status.success());
@@ -121,7 +147,10 @@ fn a_complete_function_in_the_gap_list_fails() {
     put(&root, "docs/missing-citations.txt", "alpha\tno reason\n");
     put(&root, "docs/bibliography/first-gaps.txt", "alpha\n");
     let message = failure(&root);
-    assert!(message.contains("alpha: complete but in docs/missing-citations.txt"), "{message}");
+    assert!(
+        message.contains("alpha: complete but in docs/missing-citations.txt"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -133,7 +162,10 @@ fn a_gap_name_that_is_not_in_src_fails() {
     put(&root, "docs/missing-citations.txt", "ghost\tnext part\n");
     put(&root, "docs/bibliography/first-gaps.txt", "ghost\n");
     let message = failure(&root);
-    assert!(message.contains("'ghost' does not exist in src/"), "{message}");
+    assert!(
+        message.contains("'ghost' does not exist in src/"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -142,9 +174,17 @@ fn a_ref_with_an_unknown_work_fails() {
         return;
     }
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", "work = \"smith2000\"", "work = \"nobody1\"");
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "work = \"smith2000\"",
+        "work = \"nobody1\"",
+    );
     let message = failure(&root);
-    assert!(message.contains("work 'nobody1' that is not in works.toml"), "{message}");
+    assert!(
+        message.contains("work 'nobody1' that is not in works.toml"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -153,13 +193,26 @@ fn a_via_ref_without_via_and_a_missing_heading_fail() {
         return;
     }
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"via\"");
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"via\"",
+    );
     let message = failure(&root);
     assert!(message.contains("read = via; write via"), "{message}");
-    edit(&root, "docs/bibliography/functions.toml", "read = \"via\"", "read = \"direct\"");
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "read = \"via\"",
+        "read = \"direct\"",
+    );
     edit(&root, "docs/methods/sample.md", "## beta", "## other");
     let message = failure(&root);
-    assert!(message.contains("beta: method heading missing"), "{message}");
+    assert!(
+        message.contains("beta: method heading missing"),
+        "{message}"
+    );
 }
 
 #[test]
@@ -168,7 +221,12 @@ fn a_direct_ref_without_a_locator_fails() {
         return;
     }
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", "locator = \"eq. 3\"", "locator = \"missing\"");
+    edit(
+        &root,
+        "docs/bibliography/functions.toml",
+        "locator = \"eq. 3\"",
+        "locator = \"missing\"",
+    );
     let message = failure(&root);
     assert!(message.contains("write its locator"), "{message}");
 }
@@ -181,5 +239,8 @@ fn a_written_file_that_differs_from_write_fails() {
     let root = sample();
     fs::write(root.join("docs/bibliography/works.bib"), "stale\n").expect("write file");
     let message = failure(&root);
-    assert!(message.contains("works.bib: differs from what --write gives"), "{message}");
+    assert!(
+        message.contains("works.bib: differs from what --write gives"),
+        "{message}"
+    );
 }
