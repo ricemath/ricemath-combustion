@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Source register of the public functions: --check and --write.
 
 Run as `python3 -I tools/bibliography.py --check` (gate) or `--write` (makes the generated files).
@@ -113,64 +112,67 @@ def entry_for(name, funcs):
     return None, None
 
 
+def has_locator(r):
+    return r.get("locator", "missing") not in ("", "missing")
+
+
+def one_ref_problems(key, r, works):
+    """Problems of one ref of an entry."""
+    w = r.get("work")
+    out = []
+    if w not in works:
+        out.append(f"{key}: ref names work '{w}' that is not in works.toml")
+    if r.get("read") not in READS:
+        out.append(f"{key}: ref read must be direct, via or none")
+    if r.get("role") not in ROLES:
+        out.append(f"{key}: ref role must be one of {sorted(ROLES)}")
+    if r.get("read") == "via" and r.get("via") not in works:
+        out.append(
+            f"{key}: ref to '{w}' has read = via; write via = \"<key of the work that was read>\""
+        )
+    if r.get("read") in ("direct", "via") and not has_locator(r):
+        out.append(
+            f"{key}: ref to '{w}' is read {r.get('read')}; write its locator (page, section or equation)"
+        )
+    return out
+
+
+def same_as_result(root, name, key, e, funcs, works, seen):
+    """(is complete, problems) for a same-as entry."""
+    of = e.get("of")
+    problems = [f"{key}: a same-as entry has no refs"] if e.get("refs") else []
+    if not of or entry_for(of, funcs)[1] is None:
+        problems.append(f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\"")
+        return False, problems
+    if of in seen:
+        problems.append(f"{key}: same-as loop at {of}")
+        return False, problems
+    ok, sub = complete(root, of, funcs, works, (*seen, name))
+    return ok, problems + sub
+
+
 def complete(root, name, funcs, works, seen=()):
     """(is complete, problems) for one function entry."""
     key, e = entry_for(name, funcs)
     if e is None:
         return False, []
-    problems = []
     kind = e.get("kind")
     if kind not in KINDS:
-        problems.append(f"{key}: kind '{kind}' is not one of {sorted(KINDS)}")
-        return False, problems
+        return False, [f"{key}: kind '{kind}' is not one of {sorted(KINDS)}"]
     if kind == "same-as":
-        of = e.get("of")
-        if e.get("refs"):
-            problems.append(f"{key}: a same-as entry has no refs")
-        if not of or entry_for(of, funcs)[1] is None:
-            problems.append(
-                f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\""
-            )
-            return False, problems
-        if of in seen:
-            problems.append(f"{key}: same-as loop at {of}")
-            return False, problems
-        ok, sub = complete(root, of, funcs, works, seen + (name,))
-        return ok, problems + sub
+        return same_as_result(root, name, key, e, funcs, works, seen)
     method = e.get("method")
     if not method or not headings(root, method):
-        problems.append(
+        return False, [
             f"{key}: method heading missing; write the section '{method}' in docs/methods/"
-        )
-        return False, problems
+        ]
     refs = e.get("refs", [])
-    for r in refs:
-        w = r.get("work")
-        if w not in works:
-            problems.append(f"{key}: ref names work '{w}' that is not in works.toml")
-        if r.get("read") not in READS:
-            problems.append(f"{key}: ref read must be direct, via or none")
-        if r.get("role") not in ROLES:
-            problems.append(f"{key}: ref role must be one of {sorted(ROLES)}")
-        if r.get("read") == "via":
-            v = r.get("via")
-            if not v or v not in works:
-                problems.append(
-                    f"{key}: ref to '{w}' has read = via; write via = \"<key of the work that was read>\""
-                )
-        if r.get("read") in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
-            problems.append(
-                f"{key}: ref to '{w}' is read {r.get('read')}; write its locator (page, section or equation)"
-            )
+    problems = [p for r in refs for p in one_ref_problems(key, r, works)]
     if problems:
         return False, problems
     if kind in ("definition", "derived"):
         return True, []
-    good = any(
-        r.get("read") in ("direct", "via") and r.get("locator", "missing") not in ("", "missing")
-        for r in refs
-    )
-    return good, []
+    return any(r.get("read") in ("direct", "via") and has_locator(r) for r in refs), []
 
 
 def read_state_words(rank_set):
@@ -222,8 +224,11 @@ def make_page(works, funcs):
     out = [
         "# Bibliography",
         "",
-        "Each work below is named by the register in `docs/bibliography/`. "
-        "The text says if the authors read it. A free paper gives the formula, not the right to copy its text.",
+        (
+            "Each work below is named by the register in `docs/bibliography/`. "
+            "The text says if the authors read it. "
+            "A free paper gives the formula, not the right to copy its text."
+        ),
         "",
     ]
     for key in sorted(works):
@@ -261,7 +266,7 @@ def make_page(works, funcs):
 
 
 def references_block(name, root, funcs, works, gaps, is_complete, indent):
-    key, e = entry_for(name, funcs)
+    _, e = entry_for(name, funcs)
     pad = " " * indent + "///"
     lines = [f"{pad} # References", pad]
     if e is None:
@@ -331,7 +336,7 @@ def expected_files(root):
     }
     by_file = {}
     for name, (path, idx) in pub.items():
-        key, e = entry_for(name, funcs)
+        _, e = entry_for(name, funcs)
         if e is None:
             continue
         indent = 4 if "::" in name else 0
@@ -348,7 +353,7 @@ def expected_files(root):
                 re.escape(README_START) + r".*?" + re.escape(README_END),
                 lambda _: block,
                 text,
-                flags=re.S,
+                flags=re.DOTALL,
             )
         else:
             text = re.sub(
@@ -401,13 +406,13 @@ def check(root):
         if w.get("kind") not in WORK_KINDS:
             problems.append(f"works.toml [{k}]: kind must be one of {sorted(WORK_KINDS)}")
     for name in funcs:
-        base = name[:-3] if name.endswith("::*") else name
+        base = name.removesuffix("::*")
         exists = any(n == name or (name.endswith("::*") and n.startswith(base + "::")) for n in pub)
         if not exists:
             problems.append(f"functions.toml: '{name}' does not exist in src/; remove the entry")
     status = {}
     for name in sorted(pub):
-        key, e = entry_for(name, funcs)
+        _, e = entry_for(name, funcs)
         ok, sub = complete(root, name, funcs, works)
         status[name] = ok
         problems += sub
