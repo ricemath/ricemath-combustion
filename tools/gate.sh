@@ -489,6 +489,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "Ada covers the Rust equilibrium, flame and rocket functions or names a reason (standard-library check)"
+python3 -I tools/check_ada_coverage.py --self-test
+python3 -I tools/check_ada_coverage.py
+
 step "public function rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
