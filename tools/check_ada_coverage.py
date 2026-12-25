@@ -13,9 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = re.compile(r"^(equilibrium_|flame|rocket_)")
-WAITING = "not yet in Ada: no Ada package and no reference replay"
+WAITING = "ions solver (charge row): outside the 16 functions of this task; no Ada package"
 MISSING = {
-    "equilibrium_condensed_work_len": WAITING,
     "equilibrium_ions_tp": WAITING,
     "equilibrium_ions_work_len": WAITING,
 }
