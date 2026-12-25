@@ -1,7 +1,7 @@
 //! Pointers to every exported C function of the capi crate.
 //!
-//! The linker keeps the exports in the module file when something refers to them, so the
-//! source package works with no built C library. Made by `tools/gen_keep.py`: do not edit.
+//! The linker keeps the exports in the module file when something refers to them, so
+//! the source package works with no built C library. Made by `tools/gen_keep.py`.
 
 use core::sync::atomic::AtomicPtr;
 
