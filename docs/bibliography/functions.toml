@@ -283,3 +283,204 @@ method = "docs/methods/mixture.md#temperature_from_enthalpy"
 ["temperature_from_entropy"]
 kind = "definition"
 method = "docs/methods/mixture.md#temperature_from_entropy"
+
+["characteristic_velocity"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#characteristic_velocity"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["thrust_coefficient"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#thrust_coefficient"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["exhaust_velocity"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#exhaust_velocity"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["area_ratio_from_mach"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#area_ratio_from_mach"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["pressure_ratio_from_mach"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#pressure_ratio_from_mach"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["normal_shock"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#normal_shock"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["mach_from_shock_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/rocket_gamma.md#mach_from_shock_pressure_ratio"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "see-also" },
+]
+
+["mach_from_area_ratio"]
+kind = "definition"
+method = "docs/methods/rocket_gamma.md#mach_from_area_ratio"
+
+["rocket_shifting"]
+kind = "textbook"
+method = "docs/methods/rocket_shifting.md#rocket_shifting"
+refs = [
+  { work = "sutton2001", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "missing", read = "none", role = "see-also" },
+]
+
+["System::new"]
+kind = "definition"
+method = "docs/methods/system.md#systemnew"
+
+["System::*"]
+kind = "definition"
+method = "docs/methods/system.md#system-accessors"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["Nasa9::new"]
+kind = "definition"
+method = "docs/methods/nasa9.md#nasa9new"
+
+["characteristic_velocity_u"]
+kind = "same-as"
+of = "characteristic_velocity"
+
+["characteristic_velocity_propagate"]
+kind = "same-as"
+of = "characteristic_velocity"
+
+["thrust_coefficient_u"]
+kind = "same-as"
+of = "thrust_coefficient"
+
+["thrust_coefficient_propagate"]
+kind = "same-as"
+of = "thrust_coefficient"
+
+["exhaust_velocity_u"]
+kind = "same-as"
+of = "exhaust_velocity"
+
+["exhaust_velocity_propagate"]
+kind = "same-as"
+of = "exhaust_velocity"
+
+["area_ratio_from_mach_u"]
+kind = "same-as"
+of = "area_ratio_from_mach"
+
+["area_ratio_from_mach_propagate"]
+kind = "same-as"
+of = "area_ratio_from_mach"
+
+["pressure_ratio_from_mach_u"]
+kind = "same-as"
+of = "pressure_ratio_from_mach"
+
+["pressure_ratio_from_mach_propagate"]
+kind = "same-as"
+of = "pressure_ratio_from_mach"
+
+["normal_shock_u"]
+kind = "same-as"
+of = "normal_shock"
+
+["normal_shock_propagate"]
+kind = "same-as"
+of = "normal_shock"
+
+["mach_from_shock_pressure_ratio_u"]
+kind = "same-as"
+of = "mach_from_shock_pressure_ratio"
+
+["mach_from_shock_pressure_ratio_propagate"]
+kind = "same-as"
+of = "mach_from_shock_pressure_ratio"
+
+["mach_from_area_ratio_u"]
+kind = "same-as"
+of = "mach_from_area_ratio"
+
+["mach_from_area_ratio_propagate"]
+kind = "same-as"
+of = "mach_from_area_ratio"
+
+["cj_detonation_u"]
+kind = "same-as"
+of = "cj_detonation"
+
+["cj_detonation_propagate"]
+kind = "same-as"
+of = "cj_detonation"
+
+["falloff_rate_lindemann_u"]
+kind = "same-as"
+of = "falloff_rate_lindemann"
+
+["falloff_rate_lindemann_propagate"]
+kind = "same-as"
+of = "falloff_rate_lindemann"
+
+["falloff_rate_sri_u"]
+kind = "same-as"
+of = "falloff_rate_sri"
+
+["falloff_rate_sri_propagate"]
+kind = "same-as"
+of = "falloff_rate_sri"
+
+["falloff_rate_troe_u"]
+kind = "same-as"
+of = "falloff_rate_troe"
+
+["falloff_rate_troe_propagate"]
+kind = "same-as"
+of = "falloff_rate_troe"
+
+["arrhenius_rate_u"]
+kind = "same-as"
+of = "arrhenius_rate"
+
+["arrhenius_rate_propagate"]
+kind = "same-as"
+of = "arrhenius_rate"
+
+["reverse_rate_constant_u"]
+kind = "same-as"
+of = "reverse_rate_constant"
+
+["reverse_rate_constant_propagate"]
+kind = "same-as"
+of = "reverse_rate_constant"
+
+["reflected_shock_u"]
+kind = "same-as"
+of = "reflected_shock"
+
+["reflected_shock_propagate"]
+kind = "same-as"
+of = "reflected_shock"

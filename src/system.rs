@@ -50,6 +50,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// assert_eq!((s.elements(), s.species()), (1, 2));
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#systemnew`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// - [`element_totals`](crate::element_totals): computes `b` from species moles.
@@ -103,6 +108,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// assert_eq!(system.thermo().len(), 2);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#system-accessors`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// - [`System::species`]: the length of this slice.
@@ -134,6 +144,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// assert_eq!(system.formula()[system.species() + 2], 1.0);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#system-accessors`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// - [`System::b`]: the element totals, one for each row.
@@ -164,6 +179,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// assert_eq!(system.b(), &[2.0]);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#system-accessors`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// - [`element_totals`](crate::element_totals): computes these values from species moles.
@@ -193,6 +213,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// assert_eq!(system.elements(), 1);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#system-accessors`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// - [`System::species`]: the number of species (matrix columns).
@@ -221,6 +246,11 @@ impl<'a, T: Float, S: Thermo<T>> System<'a, T, S> {
     /// let system = System::new(&sp, &[2.0, 1.0], &[2.0]).unwrap();
     /// assert_eq!(system.species(), 2);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/system.md#system-accessors`.
+    /// - Status: complete.
     ///
     /// # See also
     ///
