@@ -1,7 +1,6 @@
 with Ricemath_Combustion_Floats;
 with Fixture_Support;
 with Ricemath_Combustion;
-with Ricemath_Combustion_Mixture;
 with Ricemath_Combustion_Equilibrium_TP;
 with Ricemath_Combustion_Rocket_Finite_Area;
 
@@ -80,8 +79,6 @@ package body Finite_Area_Tests is
            Gibbs,
            H,
            Entropy);
-      package M is new
-        Ricemath_Combustion_Mixture (Real, D, Bounds, H, H, Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       Table : constant Fixture_Table := Read (File_Name);
@@ -104,10 +101,8 @@ package body Finite_Area_Tests is
                  (if Mode = 1
                   then [(A, A), (B, B)]
                   else [0 => (Plain, Plain)]);
-               Sp         : aliased Thermo_Array :=
-                 [0 .. Count - 1 => null];
-               Formula    : aliased Real_Array :=
-                 [0 .. Count - 1 => 1.0];
+               Sp         : aliased Thermo_Array := [0 .. Count - 1 => null];
+               Formula    : aliased Real_Array := [0 .. Count - 1 => 1.0];
                Totals     : aliased Real_Array := [0 => 1.0];
                Mass       : constant Real_Array (0 .. Count - 1) :=
                  [others => 0.028];
