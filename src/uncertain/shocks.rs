@@ -48,7 +48,7 @@ fn cj_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// # References
 ///
 /// Same result as `cj_detonation`; see its sources.
-/// - Status: gap. same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written.
+/// - Status: gap. same result as `cj_detonation`, which is not complete: no source read; derivation of the quadratic not written.
 ///
 /// # See also
 ///
@@ -91,7 +91,7 @@ pub fn cj_detonation_u<T: Float>(
 /// # References
 ///
 /// Same result as `cj_detonation`; see its sources.
-/// - Status: gap. same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written.
+/// - Status: gap. same result as `cj_detonation`, which is not complete: no source read; derivation of the quadratic not written.
 ///
 /// # See also
 ///
