@@ -8,19 +8,22 @@ This page is for the assembly `RiceMath.Combustion`. It targets .NET 10 (`net10.
 
 ## Install
 
-You need the .NET 10 SDK. Add the package. It holds the C library for each platform, so you install no C library:
+You need the .NET 10 SDK.
+
+The package is not on NuGet today. Until then, build it from the source:
+
+1. Build the C library with `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
+2. Build the assembly with `dotnet build csharp/src/RiceMath.Combustion.csproj`.
+3. Add a reference to it in your project with `dotnet add reference csharp/src/RiceMath.Combustion.csproj`.
+4. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the C library file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Combustion
 ```
 
 The package holds the file `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the release workflows have no Windows Arm runner build), so on that platform build the C library yourself and set `RICEMATH_COMBUSTION_LIB`.
-
-To build from the source instead:
-
-1. Build the C library with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
-2. Build the assembly with `dotnet build csharp/src/RiceMath.Combustion.csproj`, and add a reference to it in your project.
-3. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
 
 The assembly looks for the C library in this order: the file named by `RICEMATH_COMBUSTION_LIB`; the file `runtimes/<system>/native/` next to the assembly (for example `runtimes/linux-x64/native/`); the system search path. When none works, the error names the variable and the file name that it expected.
 

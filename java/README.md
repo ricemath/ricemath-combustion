@@ -8,8 +8,14 @@ This page is for the Java package `com.ricemath.combustion`. It calls the C libr
 
 ## Install
 
-The Maven Central publication workflow is prepared; no release has been published by this task.
-For a published version, add one dependency. The jar contains the C library, so you do not need to install it separately.
+The package is not on Maven Central today. Until then, build it from the source. You need JDK 22 or later:
+
+1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
+2. Compile the classes: `mkdir -p out` and then `javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java`.
+3. Make the jar: `jar --create --file ricemath-combustion.jar -C out .`
+4. Put the jar on your class path. Start Java with `-Dricemath.combustion.lib=<full path of the C library file>` and `--enable-native-access=ALL-UNNAMED`.
+
+When the package is on Maven Central, this command installs it. The jar then contains the C library, so you do not need to install it separately.
 
 Maven:
 
