@@ -7,6 +7,7 @@ now has is stale and also fails. Run with --self-test to check the checker.
 """
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +29,8 @@ MISSING = {
 }
 
 
-def rust_functions(text):
+def rust_functions(text: str) -> set[str]:
+    """Return the equilibrium, flame and rocket names of the Rust function list."""
     names = set()
     for line in text.splitlines():
         cols = line.split("\t")
@@ -37,7 +39,8 @@ def rust_functions(text):
     return names
 
 
-def ada_functions(texts):
+def ada_functions(texts: Iterable[str]) -> set[str]:
+    """Return the lower-case subprogram names of the Ada specs."""
     names = set()
     for text in texts:
         for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE):
@@ -45,20 +48,24 @@ def ada_functions(texts):
     return names
 
 
-def problems(rust, ada, missing):
-    out = []
+def problems(rust: set[str], ada: set[str], missing: dict[str, str]) -> list[str]:
+    """Return one line for each mismatch of Rust, Ada and the reasons."""
+    out: list[str] = []
     for name in sorted(rust):
         if name not in ada and name not in missing:
             out.append(f"{name}: in Rust, not in Ada, and no reason in MISSING")
         if name in ada and name in missing:
             out.append(f"{name}: Ada has it, so remove its reason from MISSING")
-    for name in sorted(missing):
-        if name not in rust:
-            out.append(f"{name}: reason given for a name not in the Rust list")
+    out.extend(
+        f"{name}: reason given for a name not in the Rust list"
+        for name in sorted(missing)
+        if name not in rust
+    )
     return out
 
 
-def self_test():
+def self_test() -> None:
+    """Check the checker on small cases."""
     rust = {"equilibrium_a", "rocket_b"}
     assert problems(rust, {"equilibrium_a", "rocket_b"}, {}) == []
     assert len(problems(rust, {"equilibrium_a"}, {})) == 1
@@ -70,7 +77,8 @@ def self_test():
     )
 
 
-def main():
+def main() -> int:
+    """Run the check; return the exit code."""
     self_test()
     if "--self-test" in sys.argv:
         print("ada coverage self-test PASS")
