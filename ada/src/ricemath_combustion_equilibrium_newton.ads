@@ -39,19 +39,19 @@ package Ricemath_Combustion_Equilibrium_Newton with SPARK_Mode => Off is
    --  Errors as TP, with h_r not finite as Invalid_Input (checked first) and
    --  t_start in place of t.
    function Equilibrium_Newton_HP
-     (System         : Data.System;
-      H_R, P_Ratio   : Real;
-      T_Start        : Real;
-      Options        : Data.Options;
-      N, Work        : in out Data.Real_Array;
-      Result         : out Data.Equilibrium) return Ricemath_Combustion.Status;
+     (System       : Data.System;
+      H_R, P_Ratio : Real;
+      T_Start      : Real;
+      Options      : Data.Options;
+      N, Work      : in out Data.Real_Array;
+      Result       : out Data.Equilibrium) return Ricemath_Combustion.Status;
 
    --  Assigned entropy S_R (S/R, mol, with the mixing term); as HP.
    function Equilibrium_Newton_SP
-     (System         : Data.System;
-      S_R, P_Ratio   : Real;
-      T_Start        : Real;
-      Options        : Data.Options;
-      N, Work        : in out Data.Real_Array;
-      Result         : out Data.Equilibrium) return Ricemath_Combustion.Status;
+     (System       : Data.System;
+      S_R, P_Ratio : Real;
+      T_Start      : Real;
+      Options      : Data.Options;
+      N, Work      : in out Data.Real_Array;
+      Result       : out Data.Equilibrium) return Ricemath_Combustion.Status;
 end Ricemath_Combustion_Equilibrium_Newton;

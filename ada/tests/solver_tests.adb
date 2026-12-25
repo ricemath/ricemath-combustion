@@ -113,13 +113,7 @@ package body Solver_Tests is
            H,
            Cp);
       package NW is new
-        Ricemath_Combustion_Equilibrium_Newton
-          (Real,
-           D,
-           Bounds,
-           Gibbs,
-           H,
-           Cp);
+        Ricemath_Combustion_Equilibrium_Newton (Real, D, Bounds, Gibbs, H, Cp);
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       package RF is new
         Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
@@ -452,7 +446,8 @@ package body Solver_Tests is
            NW.Equilibrium_Newton_TP (S, 1500.0, 1.0, O, N, Short, R);
       begin
          Assert (E1.Kind = Invalid_Input and then E1.Name = "t", "newton t");
-         Assert (E2.Kind = Out_Of_Range and then E2.Name = "t", "newton range");
+         Assert
+           (E2.Kind = Out_Of_Range and then E2.Name = "t", "newton range");
          Assert
            (E3.Kind = Invalid_Input and then E3.Name = "p_ratio",
             "newton p_ratio");
@@ -462,8 +457,7 @@ package body Solver_Tests is
            (E5.Kind = Out_Of_Range and then E5.Name = "t_start",
             "newton t_start");
          Assert
-           (E6.Kind = Invalid_Input and then E6.Name = "work",
-            "newton work");
+           (E6.Kind = Invalid_Input and then E6.Name = "work", "newton work");
          N := Cold;
       end Newton_Invalid;
       function Equilibrium_Row
@@ -503,16 +497,29 @@ package body Solver_Tests is
                elsif Fn = "equilibrium_newton_hp"
                then
                  NW.Equilibrium_Newton_HP
-                   (S, Num (Row, "h_r"), P, Num (Row, "t_start"), O, NN, WW,
+                   (S,
+                    Num (Row, "h_r"),
+                    P,
+                    Num (Row, "t_start"),
+                    O,
+                    NN,
+                    WW,
                     Result)
                elsif Fn = "equilibrium_newton_sp"
                then
                  NW.Equilibrium_Newton_SP
-                   (S, Num (Row, "s_r"), P, Num (Row, "t_start"), O, NN, WW,
+                   (S,
+                    Num (Row, "s_r"),
+                    P,
+                    Num (Row, "t_start"),
+                    O,
+                    NN,
+                    WW,
                     Result)
                elsif Fn = "equilibrium_newton_tp"
                then
-                 NW.Equilibrium_Newton_TP (S, Num (Row, "t"), P, O, NN, WW, Result)
+                 NW.Equilibrium_Newton_TP
+                   (S, Num (Row, "t"), P, O, NN, WW, Result)
                else
                  E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
          begin
@@ -650,9 +657,10 @@ package body Solver_Tests is
              (0
               .. (if Fn = "equilibrium_derivatives"
                   then DV.Equilibrium_Derivatives_Work_Len (B'Length, Count)
-                  elsif Fn in "equilibrium_newton_tp"
-                            | "equilibrium_newton_hp"
-                            | "equilibrium_newton_sp"
+                  elsif Fn
+                        in "equilibrium_newton_tp"
+                         | "equilibrium_newton_hp"
+                         | "equilibrium_newton_sp"
                   then NW.Equilibrium_Newton_Work_Len (B'Length, Count)
                   else E.Equilibrium_Work_Len (B'Length, Count))
                  - 1);

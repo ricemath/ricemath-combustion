@@ -57,9 +57,6 @@ package body Ricemath_Combustion_Equilibrium_Newton is
    is
       Sp : Data.Thermo'Class renames S.Species (S.Species'First + J).all;
    begin
-      G := 0.0;
-      H := 0.0;
-      Cp := 0.0;
       declare
          Error : constant Status := G_RT (Sp, T, G);
       begin
@@ -212,25 +209,25 @@ package body Ricemath_Combustion_Equilibrium_Newton is
    end Step_Factor;
 
    function Solve
-     (System    : Data.System;
-      Mode      : Mode_Kind;
-      Target    : Real;
-      T_Name    : String;
-      T0        : Real;
-      P_Ratio   : Real;
-      Options   : Data.Options;
-      N, Work   : in out Data.Real_Array;
-      Result    : out Data.Equilibrium) return Status;
+     (System  : Data.System;
+      Mode    : Mode_Kind;
+      Target  : Real;
+      T_Name  : String;
+      T0      : Real;
+      P_Ratio : Real;
+      Options : Data.Options;
+      N, Work : in out Data.Real_Array;
+      Result  : out Data.Equilibrium) return Status;
    function Solve
-     (System    : Data.System;
-      Mode      : Mode_Kind;
-      Target    : Real;
-      T_Name    : String;
-      T0        : Real;
-      P_Ratio   : Real;
-      Options   : Data.Options;
-      N, Work   : in out Data.Real_Array;
-      Result    : out Data.Equilibrium) return Status
+     (System  : Data.System;
+      Mode    : Mode_Kind;
+      Target  : Real;
+      T_Name  : String;
+      T0      : Real;
+      P_Ratio : Real;
+      Options : Data.Options;
+      N, Work : in out Data.Real_Array;
+      Result  : out Data.Equilibrium) return Status
    is
       Elements : constant Natural := System.B'Length;
       Count    : constant Natural := System.Species'Length;
@@ -262,18 +259,18 @@ package body Ricemath_Combustion_Equilibrium_Newton is
          return Invalid ("work", "shorter than equilibrium_newton_work_len");
       end if;
       declare
-         First           : constant Natural := Work'First;
-         R0              : constant Natural := First + M * M;
-         L0              : constant Natural := R0 + M;
-         A               : Real_Array renames Work (First .. R0 - 1);
-         R               : Real_Array renames Work (R0 .. L0 - 1);
-         Logs            : Real_Array renames Work (L0 .. L0 + Count - 1);
-         Lnp             : constant Real := F.Ln (P_Ratio);
-         Trace           : constant Real := F.Ln (Real (Trace_C64));
-         Total           : Real := Init (N, Logs);
-         T               : Real := T0;
-         Finishing, Full : Boolean := False;
-         Lam, Dln, Dlt   : Real;
+         First            : constant Natural := Work'First;
+         R0               : constant Natural := First + M * M;
+         L0               : constant Natural := R0 + M;
+         A                : Real_Array renames Work (First .. R0 - 1);
+         R                : Real_Array renames Work (R0 .. L0 - 1);
+         Logs             : Real_Array renames Work (L0 .. L0 + Count - 1);
+         Lnp              : constant Real := F.Ln (P_Ratio);
+         Trace            : constant Real := F.Ln (Real (Trace_C64));
+         Total            : Real := Init (N, Logs);
+         T                : Real := T0;
+         Finishing, Full  : Boolean := False;
+         Lam, Dln, Dlt    : Real;
          Size, Frac, Term : Real;
       begin
          for It in Iteration_Count range 1 .. Options.Max_Iter loop
@@ -298,8 +295,7 @@ package body Ricemath_Combustion_Equilibrium_Newton is
                declare
                   Sum      : Real := 0.0;
                   G, H, Cp : Real;
-                  Error    : constant Status :=
-                    Props (System, J, T, G, H, Cp);
+                  Error    : constant Status := Props (System, J, T, G, H, Cp);
                begin
                   if Error.Kind /= Success then
                      return Error;
@@ -350,16 +346,16 @@ package body Ricemath_Combustion_Equilibrium_Newton is
       Options    : Data.Options;
       N, Work    : in out Data.Real_Array;
       Result     : out Data.Equilibrium) return Status
-   is (Solve (System, Mode_TP, 0.0, "t", T, P_Ratio, Options, N, Work, Result));
+   is (Solve
+         (System, Mode_TP, 0.0, "t", T, P_Ratio, Options, N, Work, Result));
 
    function Equilibrium_Newton_HP
-     (System         : Data.System;
-      H_R, P_Ratio   : Real;
-      T_Start        : Real;
-      Options        : Data.Options;
-      N, Work        : in out Data.Real_Array;
-      Result         : out Data.Equilibrium) return Status
-   is
+     (System       : Data.System;
+      H_R, P_Ratio : Real;
+      T_Start      : Real;
+      Options      : Data.Options;
+      N, Work      : in out Data.Real_Array;
+      Result       : out Data.Equilibrium) return Status is
    begin
       if not F.Is_Finite (H_R) then
          Result := (T_Start, 0.0, 0);
@@ -367,18 +363,25 @@ package body Ricemath_Combustion_Equilibrium_Newton is
       end if;
       return
         Solve
-          (System, Mode_HP, H_R, "t_start", T_Start, P_Ratio, Options, N,
-           Work, Result);
+          (System,
+           Mode_HP,
+           H_R,
+           "t_start",
+           T_Start,
+           P_Ratio,
+           Options,
+           N,
+           Work,
+           Result);
    end Equilibrium_Newton_HP;
 
    function Equilibrium_Newton_SP
-     (System         : Data.System;
-      S_R, P_Ratio   : Real;
-      T_Start        : Real;
-      Options        : Data.Options;
-      N, Work        : in out Data.Real_Array;
-      Result         : out Data.Equilibrium) return Status
-   is
+     (System       : Data.System;
+      S_R, P_Ratio : Real;
+      T_Start      : Real;
+      Options      : Data.Options;
+      N, Work      : in out Data.Real_Array;
+      Result       : out Data.Equilibrium) return Status is
    begin
       if not F.Is_Finite (S_R) then
          Result := (T_Start, 0.0, 0);
@@ -386,7 +389,15 @@ package body Ricemath_Combustion_Equilibrium_Newton is
       end if;
       return
         Solve
-          (System, Mode_SP, S_R, "t_start", T_Start, P_Ratio, Options, N,
-           Work, Result);
+          (System,
+           Mode_SP,
+           S_R,
+           "t_start",
+           T_Start,
+           P_Ratio,
+           Options,
+           N,
+           Work,
+           Result);
    end Equilibrium_Newton_SP;
 end Ricemath_Combustion_Equilibrium_Newton;
