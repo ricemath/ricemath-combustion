@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- COBOL: tests and page for `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `falloff_rate_troe` and `falloff_rate_sri`; the gate now builds and runs all tests of `cobol/` and fails when `cobc` is missing. The functions that need a thermo callback are named on the page as not offered.
 - Ada: `Frozen_Gamma`, `Frozen_Sound_Speed` and `Rocket_Frozen` (package `Ricemath_Combustion_Rocket_Frozen`), replayed against the reference rows in both precisions. Ada also has `Rocket_Shifting` (package `Ricemath_Combustion_Rocket_Shifting`) with the same replay. `rocket_finite_area` and `rocket_finite_area_with_options` are still open in Ada.
 - C release: add the archive for Windows on ARM64 and the x86-64-v3 and x86-64-v4 archives for Linux and Windows (replayed against the baseline results).
 

@@ -25,3 +25,7 @@ cobc -x -free -fstatic-call -I "$root/cobol/copybooks" -I "$root/capi/include" \
   -o "$root/target/cobol/uncertain_example" "$root/cobol/examples/uncertain_example.cob" \
   "$root/cobol/shim/rm_cobol_note.c" "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
 (cd "$root" && "$root/target/cobol/uncertain_example")
+cobc -x -free -fstatic-call -I "$root/cobol/copybooks" \
+  -o "$root/target/cobol/check_falloff" "$root/cobol/test/check_falloff.cob" \
+  "$root/target/release/libricemath_combustion_capi.a" -lm -ldl -lpthread
+(cd "$root" && "$root/target/cobol/check_falloff")

@@ -1141,3 +1141,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Errors:** Invalid inputs, temperature outside species data, singular constraints or nonconvergence. Work-count functions only check that the count expression fits.
 
 **With uncertainty:** none. This function takes plain numbers only.
+
+## COBOL
+
+COBOL calls `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `falloff_rate_troe` and `falloff_rate_sri` through `CALL "rm_combustion_<name>"` with the copybooks of `cobol/copybooks/`. Units are the same as the Rust function; an error comes back as a status other than 0. Example: `falloff_rate_troe` with k0 1.5e3, kinf 2.0e6, m 40, t 1000, a 0.6, t3 100, t1 2000 and t2 5000 gives 36687.3077. The functions that need a thermo callback (mixture, reaction, flame, frozen and rocket functions) and the equilibrium functions that take a system by value are not offered in COBOL, because GnuCOBOL cannot write a C callback. See [cobol/README.md](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md).
