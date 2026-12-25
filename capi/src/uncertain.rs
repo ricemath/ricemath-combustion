@@ -490,7 +490,10 @@ one_pair!(
     [k0, kinf, m]
 );
 /// Flat-argument form of `falloff_rate_troe_u` for the C calls (`t2` is read only with `has_t2`).
-#[expect(clippy::too_many_arguments, reason = "one argument for each input of the C call")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one argument for each input of the C call"
+)]
 fn troe_flat_u<T: Float>(
     k0: Measured<T>,
     kinf: Measured<T>,
@@ -502,11 +505,21 @@ fn troe_flat_u<T: Float>(
     t2: Measured<T>,
     has_t2: bool,
 ) -> Result<Uncertain<T>, UncertainError> {
-    fo::falloff_rate_troe_u(k0, kinf, m, t, [a, t3, t1], if has_t2 { Some(t2) } else { None })
+    fo::falloff_rate_troe_u(
+        k0,
+        kinf,
+        m,
+        t,
+        [a, t3, t1],
+        if has_t2 { Some(t2) } else { None },
+    )
 }
 
 /// Flat-argument form of `falloff_rate_sri_u` for the C calls.
-#[expect(clippy::too_many_arguments, reason = "one argument for each input of the C call")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one argument for each input of the C call"
+)]
 fn sri_flat_u<T: Float>(
     k0: Measured<T>,
     kinf: Measured<T>,
