@@ -4,6 +4,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -58,6 +61,9 @@ fn check_keep(dir: &Path) -> bool {
 
 #[test]
 fn gen_keep_check_fails_when_a_function_is_missing() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = root().join("target/keep-check");
     let headers = dir.join("capi/include");
     let source = dir.join("python/pyo3/src");
@@ -82,6 +88,9 @@ fn gen_keep_check_fails_when_a_function_is_missing() {
 
 #[test]
 fn gen_keep_check_passes_on_the_tree() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_keep.py", "--check"])
         .current_dir(root())

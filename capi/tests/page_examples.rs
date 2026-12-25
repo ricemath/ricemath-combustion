@@ -4,11 +4,18 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
 /// Return pairs of (c program, expected output) for the blocks that hold a `main` function.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn programs(page: &str) -> Vec<(String, String)> {
     let mut blocks: Vec<(String, String)> = Vec::new();
     let mut lang = String::new();
@@ -39,6 +46,7 @@ fn programs(page: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn complete_programs_print_the_block_after_them() {
     let build = Command::new(env!("CARGO"))
@@ -55,6 +63,9 @@ fn complete_programs_print_the_block_after_them() {
         found.len() >= 2,
         "the page must hold at least two complete programs"
     );
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("rm-capi-page-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (i, (src, expected)) in found.iter().enumerate() {

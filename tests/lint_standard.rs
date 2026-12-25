@@ -5,6 +5,9 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+mod tool_present;
+use tool_present::tool_present;
+
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 fn probe(files: &[(&str, &str)], script: &str) -> Output {
@@ -38,6 +41,9 @@ fn probe(files: &[(&str, &str)], script: &str) -> Output {
 
 #[test]
 fn conditional_expectations_require_reasons_and_count_each_lint() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given conditional exceptions, when counted, then require reasons and include each lint.
     let output = probe(
         &[(
@@ -52,6 +58,9 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
 
 #[test]
 fn lint_names_with_digits_count_toward_the_baseline() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given numbered Rust lint groups, when counted, then each consumes one baseline exception.
     let output = probe(
         &[(
@@ -65,6 +74,9 @@ fn lint_names_with_digits_count_toward_the_baseline() {
 
 #[test]
 fn exception_markers_cover_bindings_and_skip_build_directories() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given binding markers and ignored build output, when counted, then include only sources.
     let output = probe(
         &[
@@ -85,6 +97,9 @@ fn exception_markers_cover_bindings_and_skip_build_directories() {
 
 #[test]
 fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a failed ruff process, when validating its baseline, then report the tool failure.
     let output = probe(
         &[
@@ -105,17 +120,8 @@ fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
 
 #[test]
 fn fixed_configuration_and_required_mutation_checks_pass() {
-    // Given the repository, when its checker and self-test run, then both accept the standard.
+    // Given the gate file, when read, then it runs every lint step (Rust only).
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for args in [vec![], vec!["--self-test"]] {
-        let output = Command::new("python3")
-            .args(["-I", "tools/lint/check_lints.py"])
-            .args(args)
-            .current_dir(root)
-            .output()
-            .expect("run lint standard checker");
-        assert!(output.status.success(), "{output:?}");
-    }
     let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
     for step in [
         "lint standard v1",
@@ -125,5 +131,19 @@ fn fixed_configuration_and_required_mutation_checks_pass() {
         "shell lint v1",
     ] {
         assert!(gate.contains(&format!("step \"{step}\"")), "{step}");
+    }
+
+    // Given the repository, when its checker and self-test run, then both accept the standard.
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    for args in [vec![], vec!["--self-test"]] {
+        let output = Command::new("python3")
+            .args(["-I", "tools/lint/check_lints.py"])
+            .args(args)
+            .current_dir(root)
+            .output()
+            .expect("run lint standard checker");
+        assert!(output.status.success(), "{output:?}");
     }
 }
