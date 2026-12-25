@@ -147,7 +147,13 @@ for k, start in enumerate(job_starts):
 if "publish" not in job_blocks:
     fail("job publish is missing")
 pub = "\n".join(job_blocks["publish"])
-build_jobs = [n for n in names if n != "publish"]
+# A job whose artifacts are all named extra-* is not a build job for publish (it takes wheels-* only).
+def extra_only(block):
+    joined = "\n".join(block)
+    return "name: extra-" in joined and "name: wheels-" not in joined
+
+
+build_jobs = [n for n in names if n != "publish" and not extra_only(job_blocks[n])]
 if not build_jobs:
     fail("no build job")
 needs = re.search(r"^    needs:\s*(.+)$", pub, re.M)
@@ -1015,6 +1021,31 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${whee
 # The replay and the wheel tests run with the installed wheel; the probe requires the pyo3 module.
 env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/target/python/fixture_results.tsv" \
   RICEMATH_COMBUSTION_WHEEL="$PWD/${wheels[0]}" target/wheel-venv/bin/python -I python/ci/replay_installed.py
+
+step "Python: source package (no C library), install check and free-threaded feature check"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist target/sdist-replay
+(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin sdist --out ../target/sdist) || fail "maturin sdist failed"
+python3 -I - target/sdist <<'SDIST_CHECK'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        sys.exit(f"gate: ERROR: the source package lacks {needed}")
+built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if built:
+    sys.exit(f"gate: ERROR: the source package holds built files: {built}")
+SDIST_CHECK
+bash tools/python/sdist_install_check.sh target/sdist "$PWD/target/python/fixture_results.tsv"
+cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
