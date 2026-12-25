@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text for users has no names of tasks, no `plan row` and no private file names.
 
 Standard library only. Run from anywhere:
@@ -12,7 +11,6 @@ PLAN.md, docs/planning/, docs/expansion/ or docs/sources/: names such as RM-...-
 names there.
 """
 
-import os
 import re
 import sys
 import tempfile
@@ -25,25 +23,27 @@ NOT_ON_PAGES = {
     "docs/worker-notes": "work notes of a run; no page links to them",
 }
 
-# A task name: COMBUST- and at least three words in capitals joined by "-".
-TASK_NAME = re.compile(r"\bCOMBUST-[A-Z0-9]+(?:-[A-Z0-9]+){2,}")
-# A plan row word.
-PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
-# "Row " or "task " before a task name (an optional backtick may come first).
-ROW_BEFORE = re.compile(r"\b(?:Row|task) `?COMBUST-")
+# Each check is (kind, pattern). The first match on a line is reported.
+CHECKS = (
+    # A plan row word.
+    ("plan row", re.compile(r"\bplan rows?\b", re.IGNORECASE)),
+    # A task name: COMBUST- and at least three words in capitals joined by "-".
+    ("task name", re.compile(r"\bCOMBUST-[A-Z0-9]+(?:-[A-Z0-9]+){2,}")),
+    # "Row " or "task " before a task name (an optional backtick may come first).
+    ("Row or task before a task name", re.compile(r"\b(?:Row|task) `?COMBUST-")),
+)
 
 CITATION_KEYS = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):")
+SKIPPED_TOP_DIRS = (".git", "target", "cobol", "docs", "tools", "spec", "src")
 
 
 def problems_in_line(text):
     """Return a list of (kind, matched text) for one line of public text."""
     found = []
-    if PLAN_ROW.search(text):
-        found.append(("plan row", PLAN_ROW.search(text).group(0)))
-    if TASK_NAME.search(text):
-        found.append(("task name", TASK_NAME.search(text).group(0)))
-    if ROW_BEFORE.search(text):
-        found.append(("Row or task before a task name", ROW_BEFORE.search(text).group(0)))
+    for kind, pattern in CHECKS:
+        match = pattern.search(text)
+        if match:
+            found.append((kind, match.group(0)))
     return found
 
 
@@ -72,7 +72,7 @@ def check_src(path, lines, report):
     """Check only the doc comments of a Rust file."""
     for number, line in enumerate(lines, start=1):
         stripped = line.lstrip()
-        if stripped.startswith("//!") or stripped.startswith("///"):
+        if stripped.startswith(("//!", "///")):
             for kind, found in problems_in_line(stripped):
                 report.append(f"{path}:{number}: {kind}: {found}")
 
@@ -81,36 +81,46 @@ def read_lines(path):
     return path.read_text(encoding="utf-8", errors="replace").splitlines()
 
 
-def public_files(root):
-    """Yield (path, kind) pairs for every file the check reads."""
+def _md_files(root):
+    """The top-level pages and the README of each folder next to them."""
     for name in ("README.md", "CHANGELOG.md"):
         if (root / name).is_file():
-            yield root / name, "md"
+            yield root / name
     for sub in sorted(root.iterdir()):
-        if sub.is_dir() and sub.name not in (".git", "target", "cobol", "docs", "tools", "spec", "src"):
+        if sub.is_dir() and sub.name not in SKIPPED_TOP_DIRS:
             readme = sub / "README.md"
             if readme.is_file():
-                yield readme, "md"
+                yield readme
+
+
+def _docs_files(root):
+    """The docs/*.md pages and the pages, guide and validation folders."""
     docs = root / "docs"
-    if docs.is_dir():
-        for p in sorted(docs.glob("*.md")):
-            rel = p.relative_to(root).as_posix()
-            if any(rel == k or rel.startswith(k + "/") for k in NOT_ON_PAGES):
-                continue
-            yield p, "md"
-        for folder in ("pages", "guide", "validation"):
-            base = docs / folder
-            if base.is_dir():
-                for p in sorted(base.rglob("*")):
-                    if p.is_file() and p.suffix in (".md", ".html", ".txt", ".yaml", ".yml"):
-                        yield p, "md"
-    spec = root / "spec"
-    if spec.is_dir():
-        for p in sorted(spec.glob("*.yaml")):
+    if not docs.is_dir():
+        return
+    for p in sorted(docs.glob("*.md")):
+        rel = p.relative_to(root).as_posix()
+        if not any(rel == k or rel.startswith(k + "/") for k in NOT_ON_PAGES):
+            yield p
+    for folder in ("pages", "guide", "validation"):
+        base = docs / folder
+        if base.is_dir():
+            for p in sorted(base.rglob("*")):
+                if p.is_file() and p.suffix in (".md", ".html", ".txt", ".yaml", ".yml"):
+                    yield p
+
+
+def public_files(root):
+    """Yield (path, kind) pairs for every file the check reads."""
+    for p in _md_files(root):
+        yield p, "md"
+    for p in _docs_files(root):
+        yield p, "md"
+    if (root / "spec").is_dir():
+        for p in sorted((root / "spec").glob("*.yaml")):
             yield p, "spec"
-    src = root / "src"
-    if src.is_dir():
-        for p in sorted(src.rglob("*.rs")):
+    if (root / "src").is_dir():
+        for p in sorted((root / "src").rglob("*.rs")):
             yield p, "src"
 
 
@@ -148,8 +158,7 @@ def self_test():
     # The file-level path: a temporary tree with one bad page and one good spec.
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
-        (tmp_root / "docs").mkdir()
-        (tmp_root / "docs" / "pages").mkdir()
+        (tmp_root / "docs" / "pages").mkdir(parents=True)
         (tmp_root / "docs" / "pages" / "bad.md").write_text("line one\nplan row here\n", encoding="utf-8")
         (tmp_root / "spec").mkdir()
         (tmp_root / "spec" / "good.yaml").write_text("row: COMBUST-X-Y-Z-W\n", encoding="utf-8")
