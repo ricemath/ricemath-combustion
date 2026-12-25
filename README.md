@@ -2288,7 +2288,7 @@ All transcendental operations use `libm` through `Float`, also when the default 
 
 ## Accuracy
 
-The checks compared the crate with an independent calculation of high precision. [The validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json) records 39 groups of cases for each type: 1,258 cases for `f64` and 1,245 for `f32`. Each type includes 112 cases that must give an error.
+The checks compared the crate with an independent calculation of high precision. [The validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json) records, for each function that has reference values, the number of cases, the number of cases that must give an error and the largest error, for `f64` and for `f32` when the library has both. A function with no reference values is not in the report.
 The independent calculation used 40 digits (30 for shifting rockets). A second independent derivation checked the mathematics. Property checks tested derivatives, round trips and the balance of elements.
 For the dense solve and the equilibrium at fixed temperature and pressure, 198 `f64` cases and 190 `f32` cases were also compared with the results of numpy and scipy.
 The report gives for each case the error divided by an allowed bound. A value of 1 or less means that the error is inside the bound. The largest values are 1.736 for `f64` and 2.562 for `f32`, both for `mach_from_area_ratio`.
