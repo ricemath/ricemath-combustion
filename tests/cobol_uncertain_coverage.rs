@@ -1,5 +1,5 @@
 //! Coverage of the COBOL folder: every double form with an uncertainty in the C header has a
-//! copybook group and a replay branch in cobol/test/check_uncertain.cob.
+//! copybook group and a replay branch in `cobol/test/check_uncertain.cob`.
 //! A copy of the folder without one of the functions makes this test fail and name it.
 
 use std::fs;
