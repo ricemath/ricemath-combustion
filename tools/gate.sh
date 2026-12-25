@@ -147,7 +147,13 @@ for k, start in enumerate(job_starts):
 if "publish" not in job_blocks:
     fail("job publish is missing")
 pub = "\n".join(job_blocks["publish"])
-build_jobs = [n for n in names if n != "publish"]
+# A job whose artifacts are all named extra-* is not a build job for publish (it takes wheels-* only).
+def extra_only(block):
+    joined = "\n".join(block)
+    return "name: extra-" in joined and "name: wheels-" not in joined
+
+
+build_jobs = [n for n in names if n != "publish" and not extra_only(job_blocks[n])]
 if not build_jobs:
     fail("no build job")
 needs = re.search(r"^    needs:\s*(.+)$", pub, re.M)
