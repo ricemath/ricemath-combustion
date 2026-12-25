@@ -1,7 +1,7 @@
 //! Adiabatic flame temperatures with a given product composition (no dissociation): at a
 //! constant pressure and at a constant volume, and the pressure ratio of a closed vessel.
 //!
-//! Status: implemented; validated by `tests/flame.rs` and `spec/flame.yaml`.
+//! Validated by `tests/flame.rs` and `spec/flame.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -32,7 +32,7 @@
 //! (`check_moles` with the length of `reactants`), `"t_reactants"` (`check_positive`),
 //! `"products"`, `"t_products"`.
 //!
-//! `cj_detonation` (row COMBUST-CJ-DETONATION-ONE-GAMMA, spec `spec/cjdetonation.yaml`):
+//! `cj_detonation` (the specification is in `spec/cjdetonation.yaml` and the tests are in `tests/cjdetonation.rs`):
 //! `pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error>` gives
 //! `[M_cj, p2/p1, rho2/rho1, T2/T1]` of a Chapman-Jouguet detonation of a perfect gas with one
 //! constant `gamma` and the heat release `q_rt = q / (R_specific T1)`. Checks: `"gamma"` finite
