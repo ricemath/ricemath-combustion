@@ -8,7 +8,7 @@ program check_falloff_uncertain
   character(len=1) :: tab
   character(len=4096) :: buf
   character(len=512) :: f(8)
-  real(c_double) :: x(9), want, pv(4), tol
+  real(c_double) :: x(9), want, pv(5)
   type(measured) :: m(9)
   type(measured_result) :: r
   type(rm_error_detail) :: detail
@@ -53,7 +53,6 @@ program check_falloff_uncertain
       if (f(6)(i:i) == ",") np = np + 1
     end do
     read (f(6), *) pv(1:np)
-    tol = 1.0e-12_c_double * abs(want)
     do i = 1, 4
       m(i) = measured(x(i), 0.0_c_double)
     end do
@@ -71,7 +70,7 @@ program check_falloff_uncertain
       st = rm_combustion_falloff_rate_troe(m(1), m(2), m(3), m(4), m(5), m(6), m(7), m(8), &
           has, r, detail)
     else
-      x(5:9) = pv(1:np)
+      x(5:9) = pv(1:5)
       do i = 5, 9
         m(i) = measured(x(i), 0.0_c_double)
       end do

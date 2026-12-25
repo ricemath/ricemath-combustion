@@ -373,10 +373,15 @@ contains
     type(c_ptr) :: p
     character(kind=c_char), pointer :: chars(:)
     integer :: i, n
-    s = ""
-    if (r%note == 0_c_int32_t) return
+    if (r%note == 0_c_int32_t) then
+      s = ""
+      return
+    end if
     p = c_note_text(r%note)
-    if (.not. c_associated(p)) return
+    if (.not. c_associated(p)) then
+      s = ""
+      return
+    end if
     n = int(c_strlen2(p))
     call c_f_pointer(p, chars, [n])
     allocate (character(len=n) :: s)
