@@ -423,11 +423,7 @@
                        MOVE WS-X(WS-I) TO RM-FALLOFF-RATE-TROE-U-VALUE(WS-I)
                        COMPUTE RM-FALLOFF-RATE-TROE-U-STD-DEV(WS-I) = 0.01 * FUNCTION ABS(WS-X(WS-I))
                    END-PERFORM
-                   IF FUNCTION TRIM(WS-FLAG) = "supersonic"
-                       MOVE 1 TO RM-FALLOFF-RATE-TROE-U-HAS-T2
-                   ELSE
-                       MOVE 0 TO RM-FALLOFF-RATE-TROE-U-HAS-T2
-                   END-IF
+                   MOVE 1 TO RM-FALLOFF-RATE-TROE-U-HAS-T2
                    CALL "rm_combustion_falloff_rate_troe_propagate" USING
                        BY REFERENCE RM-FALLOFF-RATE-TROE-U-VALUE(1)
                        BY REFERENCE RM-FALLOFF-RATE-TROE-U-STD-DEV(1)

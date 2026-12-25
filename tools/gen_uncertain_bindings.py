@@ -663,7 +663,9 @@ def cobol_test() -> str:
                 "                   END-PERFORM",
             )
         )
-        if flag:
+        if flag == "has_t2":
+            o += [f"                   MOVE 1 TO {c}-{cobol_name(flag)}"]
+        elif flag:
             o += [
                 '                   IF FUNCTION TRIM(WS-FLAG) = "supersonic"',
                 f"                       MOVE 1 TO {c}-{cobol_name(flag)}",
