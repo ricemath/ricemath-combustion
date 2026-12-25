@@ -1,5 +1,7 @@
 package combustion
 
+import "math"
+
 // Uncertain forms of the plain functions in scope: a function with U at the end of its name takes
 // one Measured for each input, in the order of the plain function. A function with Propagate at
 // the end takes slices of values and standard deviations (and an optional correlation matrix,
