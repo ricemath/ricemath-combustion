@@ -47,5 +47,9 @@ if loaded != module:
     sys.exit(f"the ctypes layer loaded {loaded}, not the module file {module}")
 print(f"ctypes layer loaded the module file {module}; backend {pyrmathcombustion.BACKEND}")
 PY
+# The test builds its oracle with cargo, so it runs below the repository; the installed package
+# comes first (the checkout python/ is not on the path).
+mkdir -p "$root/target/sdist-replay"
+cd "$root/target/sdist-replay"
 RICEMATH_COMBUSTION_RESULTS="$results" PYTHONDONTWRITEBYTECODE=1 \
   "$py" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
