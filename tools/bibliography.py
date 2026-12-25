@@ -256,18 +256,8 @@ def make_page(works: Reg, funcs: Reg) -> str:
         out.append(f"## {key}")
         out.append("")
         out.append(f"{'; '.join(w['authors'])} ({w['year']}). {w['title']}.")
-        for field in (
-            "container",
-            "volume",
-            "issue",
-            "pages",
-            "publisher",
-            "edition",
-            "doi",
-            "url",
-        ):
-            if w.get(field) not in (None, ""):
-                out.append(f"- {field}: {w[field]}")
+        fields = ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
+        out.extend(f"- {f}: {w[f]}" for f in fields if w.get(f) not in (None, ""))
         out.append(f"- kind: {w['kind']}")
         out.append(f"- publication data checked: {w.get('checked', 'no')}")
         states = {r["read"] for _, r in users[key]}
