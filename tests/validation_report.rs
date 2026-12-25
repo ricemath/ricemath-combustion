@@ -1,5 +1,7 @@
 //! Crate-root API coverage and reproducible replay reports.
 mod common;
+mod data_common;
+mod report_extra;
 use common::{Case, Report};
 use ricemath_combustion::{
     Error, Float, Nasa7, Nasa9, Options, Rocket, System, Thermo, area_ratio_from_mach,
@@ -229,8 +231,13 @@ fn reports() -> &'static [(&'static str, &'static str, Report)] {
         out
     })
 }
+fn all_reports() -> Vec<(&'static str, &'static str, Report)> {
+    let mut out = reports().to_vec();
+    out.extend(report_extra::extra_reports());
+    out
+}
 fn report_text() -> String {
-    let lines: Vec<_> = reports().iter().map(|(f, t, r)| format!(
+    let lines: Vec<_> = all_reports().iter().map(|(f, t, r)| format!(
         "    {{\"function\": \"{f}\", \"type\": \"{t}\", \"rows\": {}, \"error_rows\": {}, \"x_rows\": {}, \"worst\": {:.3}}}",
         r.rows, r.error_rows, r.x_rows, r.worst,
     )).collect();

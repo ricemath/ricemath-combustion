@@ -1,7 +1,7 @@
 //! Equilibrium heat capacity, isentropic exponent and sound speed of a gas-phase mixture at
 //! a fixed temperature and pressure, from the converged Newton matrix.
 //!
-//! Status: implemented. Validated by `tests/equilibrium_derivatives.rs`.
+//! Validated by `tests/equilibrium_derivatives.rs`.
 //!
 //! After [`crate::equilibrium_tp()`] converges, the matrix of its iteration (elements, then
 //! the mole sum) is solved for two right sides: the derivative with `ln t` (`-sum a_kj n_j h_j`
