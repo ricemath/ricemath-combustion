@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-combustion",
+ "ricemath-combustion-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-combustion"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-combustion-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-combustion",
 ]
 
 [[package]]

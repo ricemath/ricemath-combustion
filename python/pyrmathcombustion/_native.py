@@ -2,6 +2,7 @@
 """C ABI mirrors and the single ordered prototype registry."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -19,19 +20,32 @@ def library_name() -> str:
     return f"libricemath_combustion_capi.{suffix}"
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None when it is absent."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the environment override, the wheel library or the repository release library."""
+    """Load the environment override, _lib/, the repository library or the pyo3 module file."""
     name = library_name()
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = Path(__file__).resolve().parents[2] / "target/release" / name
     override = os.environ.get("RICEMATH_COMBUSTION_LIB")
+    module = module_file()
     candidates = [Path(override)] if override else [bundled, default]
+    if not override and module is not None:
+        # The module file keeps the exported C functions (a source package has no _lib/).
+        candidates.append(module)
     for selected in candidates:
         if selected.is_file():
             return ct.CDLL(str(selected.resolve()))
     message = (
         f"Library not found: RICEMATH_COMBUSTION_LIB={override or '(unset)'}; "
-        f"wheel={bundled}; default={default}"
+        f"wheel={bundled}; default={default}; module={module or '(not installed)'}"
     )
     raise LibraryNotFoundError(message)
 

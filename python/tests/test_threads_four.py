@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Four threads replay the fixture rows with the same bits as one thread; the GIL stays off."""
+
+import ctypes as ct
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+import test_replay as replay
+import test_threads as base
+
+oracle = replay.oracle
+THREADS = 4
+PROBE = """
+import sys
+check = getattr(sys, "_is_gil_enabled", None)
+before = None if check is None else check()
+import pyrmathcombustion
+after = None if check is None else check()
+print(before, after)
+"""
+
+
+def test_four_threads_equal_one_thread(oracle: ct.CDLL, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given four threads, when each runs every R line, then each result has the serial bits."""
+    base.configure_native_species(monkeypatch)
+    records, end = replay.read_lines(replay.results_path())
+    assert records
+    assert len(records) == end
+    serial = [base.observe(record, oracle) for record in records]
+
+    def worker(_: int) -> list[tuple]:
+        return [base.observe(record, oracle) for record in records]
+
+    with ThreadPoolExecutor(max_workers=THREADS) as pool:
+        runs = list(pool.map(worker, range(THREADS)))
+    for run in runs:
+        assert run == serial
+
+
+def test_import_keeps_the_gil_off() -> None:
+    """Given the GIL is off before the import, when the package loads, then it is still off."""
+    done = subprocess.run(
+        [sys.executable, "-c", PROBE], capture_output=True, text=True, check=True, timeout=30
+    )
+    before, after = done.stdout.split()
+    if before != "False":
+        pytest.skip(f"the GIL is not off before the import (is_gil_enabled: {before})")
+    assert after == "False"

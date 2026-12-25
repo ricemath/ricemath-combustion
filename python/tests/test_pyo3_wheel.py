@@ -99,8 +99,10 @@ def test_pyproject_uses_maturin() -> None:
     require(maturin["bindings"] == "pyo3", "bindings")
     require(maturin["module-name"] == PYO3, "module-name")
     cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text())
-    pyo3 = cargo["dependencies"]["pyo3"]
-    require(any(f.startswith("abi3") for f in pyo3["features"]), "pyo3 is not abi3")
+    features = cargo["features"]
+    require(features["default"] == ["abi3"], "abi3 is not the default feature")
+    require(features["abi3"] == ["pyo3/abi3-py311"], "pyo3 is not abi3")
+    require("free-threaded" in features, "no free-threaded feature")
 
 
 def test_wheel_contents() -> None:
