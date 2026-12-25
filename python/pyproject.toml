@@ -10,7 +10,7 @@ description = "Calculate how hot a flame gets, which gases form, and how fast ga
 keywords = ["combustion", "chemical equilibrium", "flame temperature", "rocket", "nozzle", "thermodynamics", "detonation", "shock wave", "reaction rate"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# license-files: maturin takes LICENSE-MIT and LICENSE-APACHE of the root crate (path dependency).
 # The pyo3 module is abi3 for CPython 3.11 and later (feature abi3-py311 in python/pyo3).
 requires-python = ">=3.11"
 dependencies = []
