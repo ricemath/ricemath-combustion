@@ -26,7 +26,6 @@ MISSING = {
     "equilibrium_newton_hp": WAITING,
     "equilibrium_newton_sp": WAITING,
     "equilibrium_newton_work_len": WAITING,
-    "flame_temperature_hp_loss": WAITING,
 }
 
 
