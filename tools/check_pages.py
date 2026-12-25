@@ -44,7 +44,8 @@ _PG = ("README.md python/README.md wasm/js/README.md go/README.md java/README.md
        "fortran/README.md cobol/README.md csharp/README.md")
 PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 FUNCTIONS = "docs/pages/functions.md"
-# These pages must name every function of docs/pages/functions.md, with or without the user-page line.
+# These pages must name every function of docs/pages/functions.md, in a section or on the
+# "Not in this language" line.
 STRICT_PAGES = ("csharp/README.md", "cobol/README.md")
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
