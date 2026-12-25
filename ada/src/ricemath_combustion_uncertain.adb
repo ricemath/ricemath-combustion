@@ -257,6 +257,27 @@ is
      Convention    => C,
      External_Name => "rm_combustion_normal_shock_propagate";
 
+   function C_Falloff_Rate_Troe
+     (Value, Std_Dev, Corr                       : System.Address;
+      Has_T2                                     : Interfaces.C.int;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
+      Detail                                     : System.Address)
+      return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_combustion_falloff_rate_troe_propagate";
+
+   function C_Falloff_Rate_Sri
+     (Value, Std_Dev, Corr                       : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
+      Detail                                     : System.Address)
+      return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_combustion_falloff_rate_sri_propagate";
+
    function Arrhenius_Rate
      (A, B, Ea_R, T : Measured;
       Value         : out Measured_Result;
@@ -801,5 +822,123 @@ is
       end if;
       return To_Status (Code, Detail);
    end Normal_Shock;
+
+   function Falloff_Rate_Troe
+     (K0, Kinf, M, T, A, T3, T1, T2 : Measured;
+      Has_T2                        : Boolean;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 8) :=
+        [K0.Value,
+         Kinf.Value,
+         M.Value,
+         T.Value,
+         A.Value,
+         T3.Value,
+         T1.Value,
+         T2.Value];
+      Devs   : constant Real_Vector (1 .. 8) :=
+        [K0.Std_Dev,
+         Kinf.Std_Dev,
+         M.Std_Dev,
+         T.Std_Dev,
+         A.Std_Dev,
+         T3.Std_Dev,
+         T1.Std_Dev,
+         T2.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 8) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 8 or else Corr'Length (2) /= 8 then
+            return Bad_Argument ("corr", "the matrix needs 8 x 8 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Falloff_Rate_Troe
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Boolean'Pos (Has_T2),
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (8, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Falloff_Rate_Troe;
+
+   function Falloff_Rate_Sri
+     (K0, Kinf, M, T, A, B, C, D, E : Measured;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 9) :=
+        [K0.Value,
+         Kinf.Value,
+         M.Value,
+         T.Value,
+         A.Value,
+         B.Value,
+         C.Value,
+         D.Value,
+         E.Value];
+      Devs   : constant Real_Vector (1 .. 9) :=
+        [K0.Std_Dev,
+         Kinf.Std_Dev,
+         M.Std_Dev,
+         T.Std_Dev,
+         A.Std_Dev,
+         B.Std_Dev,
+         C.Std_Dev,
+         D.Std_Dev,
+         E.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 9) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 9 or else Corr'Length (2) /= 9 then
+            return Bad_Argument ("corr", "the matrix needs 9 x 9 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Falloff_Rate_Sri
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (9, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Falloff_Rate_Sri;
 
 end Ricemath_Combustion_Uncertain;

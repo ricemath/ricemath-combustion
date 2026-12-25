@@ -144,6 +144,95 @@ package body Ricemath_Combustion_Flame is
       Value : out Real) return Status
    is (Solve (Sp, Nr, Np, Tr, False, Value));
 
+   function Flame_Temperature_HP_Loss
+     (Sp          : Thermo_Array;
+      Nr          : Real_Array;
+      Tr          : Real;
+      Np          : Real_Array;
+      Heat_Loss_R : Real;
+      Value       : out Real) return Status
+   is
+      Total, Lo, Hi, Target : Real;
+      function Evaluate (T : Real; V : out Real) return Status;
+      function Evaluate (T : Real; V : out Real) return Status is
+         S : constant Status := H_R (Sp, Np, T, V);
+      begin
+         V := V - Target;
+         return S;
+      end Evaluate;
+      S0                    : constant Status :=
+        Moles ("reactants", Sp'Length, Nr, Total);
+      S1                    : constant Status :=
+        (if S0.Kind = Success then Search_Range (Sp, Lo, Hi) else S0);
+      S2                    : constant Status :=
+        (if S1.Kind = Success
+         then Check_T ("t_reactants", Tr, Lo, Hi)
+         else S1);
+      S3                    : constant Status :=
+        (if S2.Kind = Success
+         then Moles ("products", Sp'Length, Np, Total)
+         else S2);
+      S4                    : constant Status :=
+        (if S3.Kind /= Success
+         then S3
+         elsif not F.Is_Finite (Heat_Loss_R)
+         then R.Invalid ("heat_loss_r", "must be finite")
+         else Ok);
+   begin
+      Value := 0.0;
+      if S4.Kind /= Success then
+         return S4;
+      end if;
+      declare
+         S : constant Status := H_R (Sp, Nr, Tr, Target);
+      begin
+         if S.Kind /= Success then
+            return S;
+         end if;
+      end;
+      Target := Target - Heat_Loss_R;
+      return R.Root (Evaluate'Access, Lo, Hi, Value);
+   end Flame_Temperature_HP_Loss;
+
+   function Preheat_Temperature_HP
+     (Sp : Thermo_Array; Nr, Np : Real_Array; T_Flame : Real; Value : out Real)
+      return Status
+   is
+      Total, Lo, Hi, Target : Real;
+      function Evaluate (T : Real; V : out Real) return Status;
+      function Evaluate (T : Real; V : out Real) return Status is
+         S : constant Status := H_R (Sp, Nr, T, V);
+      begin
+         V := V - Target;
+         return S;
+      end Evaluate;
+      S0                    : constant Status :=
+        Moles ("reactants", Sp'Length, Nr, Total);
+      S1                    : constant Status :=
+        (if S0.Kind = Success
+         then Moles ("products", Sp'Length, Np, Total)
+         else S0);
+      S2                    : constant Status :=
+        (if S1.Kind = Success then Search_Range (Sp, Lo, Hi) else S1);
+      S3                    : constant Status :=
+        (if S2.Kind = Success
+         then Check_T ("t_flame", T_Flame, Lo, Hi)
+         else S2);
+   begin
+      Value := 0.0;
+      if S3.Kind /= Success then
+         return S3;
+      end if;
+      declare
+         S : constant Status := H_R (Sp, Np, T_Flame, Target);
+      begin
+         if S.Kind /= Success then
+            return S;
+         end if;
+      end;
+      return R.Root (Evaluate'Access, Lo, Hi, Value);
+   end Preheat_Temperature_HP;
+
    function Flame_Temperature_UV
      (Sp    : Thermo_Array;
       Nr    : Real_Array;

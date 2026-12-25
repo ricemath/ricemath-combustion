@@ -95,7 +95,9 @@ export interface Functions {
   falloffRateLindemann(k0: number, kinf: number, m: number): number;
   falloffRateLindemann(k0: Real, kinf: Real, m: Real): UncertainResult;
   falloffRateTroe(k0: number, kinf: number, m: number, t: number, a: number, t3: number, t1: number, t2: number, has_t2: boolean): number;
+  falloffRateTroe(k0: Real, kinf: Real, m: Real, t: Real, a: Real, t3: Real, t1: Real, t2: Real, has_t2: boolean): UncertainResult;
   falloffRateSri(k0: number, kinf: number, m: number, t: number, a: number, b: number, c: number, d: number, e: number): number;
+  falloffRateSri(k0: Real, kinf: Real, m: Real, t: Real, a: Real, b: Real, c: Real, d: Real, e: Real): UncertainResult;
   normalShock(gamma: number, mach: number): Shock;
   normalShock(gamma: Real, mach: Real): UncertainShock;
   machFromShockPressureRatio(gamma: number, p2_p1: number): number;

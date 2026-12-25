@@ -11,6 +11,9 @@ with Ricemath_Combustion;
 with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
+with Ricemath_Combustion_Equilibrium_Derivatives;
+with Ricemath_Combustion_Equilibrium_Newton;
+with Ricemath_Combustion_Equilibrium_Condensed;
 
 package body Solver_Tests is
    use AUnit.Assertions;
@@ -102,6 +105,16 @@ package body Solver_Tests is
            Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
+      package DV is new
+        Ricemath_Combustion_Equilibrium_Derivatives
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Cp);
+      package NW is new
+        Ricemath_Combustion_Equilibrium_Newton (Real, D, Bounds, Gibbs, H, Cp);
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       package RF is new
         Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
@@ -411,6 +424,43 @@ package body Solver_Tests is
          end if;
          return Observe (Error, V);
       end Mixture_Row;
+      --  Invalid input: bad t, p_ratio, h_r, n length and a short work array.
+      procedure Newton_Invalid
+        (S : D.System; N, Work : in out Real_Array; O : Options);
+      procedure Newton_Invalid
+        (S : D.System; N, Work : in out Real_Array; O : Options)
+      is
+         R     : Equilibrium;
+         Short : Real_Array (0 .. Work'Length - 2) := [others => 0.0];
+         Cold  : constant Real_Array := N;
+         E1    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, F.Nan, 1.0, O, N, Work, R);
+         E2    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1.0E9, 1.0, O, N, Work, R);
+         E3    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1500.0, 0.0, O, N, Work, R);
+         E4    : constant Status :=
+           NW.Equilibrium_Newton_HP (S, F.Nan, 1.0, 1500.0, O, N, Work, R);
+         E5    : constant Status :=
+           NW.Equilibrium_Newton_SP (S, 1.0, 1.0, 1.0, O, N, Work, R);
+         E6    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1500.0, 1.0, O, N, Short, R);
+      begin
+         Assert (E1.Kind = Invalid_Input and then E1.Name = "t", "newton t");
+         Assert
+           (E2.Kind = Out_Of_Range and then E2.Name = "t", "newton range");
+         Assert
+           (E3.Kind = Invalid_Input and then E3.Name = "p_ratio",
+            "newton p_ratio");
+         Assert
+           (E4.Kind = Invalid_Input and then E4.Name = "h_r", "newton h_r");
+         Assert
+           (E5.Kind = Out_Of_Range and then E5.Name = "t_start",
+            "newton t_start");
+         Assert
+           (E6.Kind = Invalid_Input and then E6.Name = "work", "newton work");
+         N := Cold;
+      end Newton_Invalid;
       function Equilibrium_Row
         (Row : Fields; S : D.System; N, Work : in out Real_Array)
          return Observation;
@@ -445,9 +495,38 @@ package body Solver_Tests is
                elsif Fn = "equilibrium_sp"
                then
                  HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, NN, WW, Result)
+               elsif Fn = "equilibrium_newton_hp"
+               then
+                 NW.Equilibrium_Newton_HP
+                   (S,
+                    Num (Row, "h_r"),
+                    P,
+                    Num (Row, "t_start"),
+                    O,
+                    NN,
+                    WW,
+                    Result)
+               elsif Fn = "equilibrium_newton_sp"
+               then
+                 NW.Equilibrium_Newton_SP
+                   (S,
+                    Num (Row, "s_r"),
+                    P,
+                    Num (Row, "t_start"),
+                    O,
+                    NN,
+                    WW,
+                    Result)
+               elsif Fn = "equilibrium_newton_tp"
+               then
+                 NW.Equilibrium_Newton_TP
+                   (S, Num (Row, "t"), P, O, NN, WW, Result)
                else
                  E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
          begin
+            if Fn = "equilibrium_newton_tp" and then Index = "t" then
+               Newton_Invalid (S, N, Work, O);
+            end if;
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
             elsif Index = "t" then
@@ -472,6 +551,79 @@ package body Solver_Tests is
             end if;
          end;
       end Equilibrium_Row;
+      function Derivative_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Derivative_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
+      is
+         Index  : constant String := Field (Table, Row, "index");
+         Names  : constant Fields := Split (Input (Row, "species"), ',');
+         O      : constant Options := (F.Sqrt (F.Epsilon), 200);
+         P      : constant Real := Num (Row, "p_ratio");
+         T      : constant Real := Num (Row, "t");
+         Masses : Real_Array (0 .. Natural (Names.Length) - 1);
+         Result : DV.Derivatives;
+         Speed  : Real;
+         Cold   : constant Real_Array := N;
+      begin
+         for J in Masses'Range loop
+            for Raw of Species_Table.Rows loop
+               if Field (Species_Table, Raw, "name") = Names.Element (J + 1)
+               then
+                  Masses (J) :=
+                    Real (Number (Field (Species_Table, Raw, "molar_mass")));
+               end if;
+            end loop;
+         end loop;
+         --  Invalid input: a short work array and a bad molar mass list.
+         declare
+            Short : Real_Array (0 .. Work'Length - 2) := [others => 0.0];
+            Bad   : constant Real_Array :=
+              [for J in Masses'Range => (if J = 0 then 0.0 else 1.0)];
+            E1    : constant Status :=
+              DV.Equilibrium_Derivatives (S, T, P, O, N, Short, Result);
+            E2    : constant Status :=
+              DV.Equilibrium_Sound_Speed (S, T, P, Bad, O, N, Work, Speed);
+         begin
+            Assert
+              (E1.Kind = Invalid_Input and then E1.Name = "work",
+               "derivatives: short work");
+            Assert
+              (E2.Kind = Invalid_Input and then E2.Name = "molar_mass",
+               "sound speed: bad molar mass");
+            N := Cold;
+         end;
+         if Index = "sound_speed" then
+            declare
+               Error : constant Status :=
+                 DV.Equilibrium_Sound_Speed
+                   (S, T, P, Masses, O, N, Work, Speed);
+            begin
+               return Observe (Error, Speed);
+            end;
+         end if;
+         declare
+            Error : constant Status :=
+              DV.Equilibrium_Derivatives (S, T, P, O, N, Work, Result);
+         begin
+            return
+              Observe
+                (Error,
+                 (if Index = "cp_r"
+                  then Result.Cp_R
+                  elsif Index = "cv_r"
+                  then Result.Cv_R
+                  elsif Index = "dlnv_dlnt"
+                  then Result.Dlnv_Dlnt
+                  elsif Index = "dlnv_dlnp"
+                  then Result.Dlnv_Dlnp
+                  elsif Index = "gamma_s"
+                  then Result.Gamma_S
+                  else Result.Gamma));
+         end;
+      end Derivative_Row;
       function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
@@ -481,7 +633,11 @@ package body Solver_Tests is
            Fn (Fn'First) /= 'e' and then Fn /= "rocket_shifting";
          Is_Flame   : constant Boolean :=
            Fn
-           in "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv";
+           in "mixture_u_r"
+            | "flame_temperature_hp"
+            | "flame_temperature_uv"
+            | "flame_temperature_hp_loss"
+            | "preheat_temperature_hp";
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
@@ -498,7 +654,17 @@ package body Solver_Tests is
             then List (Input (Row, "n"))
             else Real_Array'[Objects'Range => 0.0]);
          Work       :
-           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
+           Real_Array
+             (0
+              .. (if Fn = "equilibrium_derivatives"
+                  then DV.Equilibrium_Derivatives_Work_Len (B'Length, Count)
+                  elsif Fn
+                        in "equilibrium_newton_tp"
+                         | "equilibrium_newton_hp"
+                         | "equilibrium_newton_sp"
+                  then NW.Equilibrium_Newton_Work_Len (B'Length, Count)
+                  else E.Equilibrium_Work_Len (B'Length, Count))
+                 - 1);
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
@@ -516,6 +682,16 @@ package body Solver_Tests is
          if Fn = "rocket_shifting" then
             return
               Shifting_Row
+                (Row,
+                 (Sp'Unchecked_Access,
+                  Formula'Unchecked_Access,
+                  B'Unchecked_Access),
+                 N,
+                 Work);
+         end if;
+         if Fn = "equilibrium_derivatives" then
+            return
+              Derivative_Row
                 (Row,
                  (Sp'Unchecked_Access,
                   Formula'Unchecked_Access,
@@ -541,6 +717,23 @@ package body Solver_Tests is
          S  : constant Status :=
            (if Fn = "mixture_u_r"
             then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+            elsif Fn = "flame_temperature_hp_loss"
+            then
+              FL.Flame_Temperature_HP_Loss
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 Num (Row, "heat_loss_r"),
+                 V)
+            elsif Fn = "preheat_temperature_hp"
+            then
+              FL.Preheat_Temperature_HP
+                (Sp,
+                 Get ("reactants"),
+                 Get ("products"),
+                 Num (Row, "t_flame"),
+                 V)
             elsif Fn = "flame_temperature_uv"
             then
               FL.Flame_Temperature_UV
@@ -1036,9 +1229,150 @@ package body Solver_Tests is
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
      Checks (Long_Float, "tests/fixtures/cases.tsv", Core_Names);
+   Loss_Names : constant String :=
+     "flame_temperature_hp_loss,preheat_temperature_hp";
+   package Loss_Single is new
+     Checks (Float, "tests/data/flameloss_f32.tsv", Loss_Names);
+   package Loss_Double is new
+     Checks (Long_Float, "tests/data/flameloss.tsv", Loss_Names);
+   package Derivative_Double is new
+     Checks
+       (Long_Float,
+        "tests/data/equilibrium_derivatives.tsv",
+        "equilibrium_derivatives");
+   package Newton_Double is new
+     Checks
+       (Long_Float,
+        "tests/data/equilibrium_newton.tsv",
+        "equilibrium_newton_tp,equilibrium_newton_hp,equilibrium_newton_sp");
+
+   --  Replay of tests/data/equilibrium_condensed.tsv: gases X and Y with
+   --  zero Gibbs value and a solid X with Gibbs value gc, at 1000 K.
+   procedure Condensed_Replay;
+   procedure Condensed_Replay is
+      package D is new Numerics (Long_Float);
+      use D;
+      type Constant_Species is new Thermo with record
+         G : Long_Float;
+      end record;
+      procedure Bounds (S : Thermo'Class; Lo, Hi : out Long_Float);
+      procedure Bounds (S : Thermo'Class; Lo, Hi : out Long_Float) is
+         pragma Unreferenced (S);
+      begin
+         Lo := 200.0;
+         Hi := 6000.0;
+      end Bounds;
+      function Gibbs
+        (S : Thermo'Class; T : Long_Float; V : out Long_Float) return Status;
+      function Gibbs
+        (S : Thermo'Class; T : Long_Float; V : out Long_Float) return Status
+      is
+         pragma Unreferenced (T);
+      begin
+         V := Constant_Species (S).G;
+         return (Success, 0, 0, "", "");
+      end Gibbs;
+      package C is new
+        Ricemath_Combustion_Equilibrium_Condensed
+          (Long_Float,
+           D,
+           Bounds,
+           Gibbs);
+      Table   : constant Fixture_Table :=
+        Read ("tests/data/equilibrium_condensed.tsv");
+      Formula : aliased constant Real_Array := [1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
+   begin
+      Assert (not Table.Rows.Is_Empty, "condensed rows");
+      for Row of Table.Rows loop
+         declare
+            Gc    : constant Long_Float := Number (Field (Table, Row, "gc"));
+            Bx    : constant Long_Float := Number (Field (Table, Row, "bx"));
+            By    : constant Long_Float := Number (Field (Table, Row, "by"));
+            Tol   : constant Long_Float :=
+              Number (Field (Table, Row, "tol64"));
+            X     : aliased Constant_Species := (G => 0.0);
+            Y     : aliased Constant_Species := (G => 0.0);
+            Solid : aliased Constant_Species := (G => Gc);
+            Sp    : aliased constant Thermo_Array :=
+              [X'Unchecked_Access, Y'Unchecked_Access, Solid'Unchecked_Access];
+            B     : aliased constant Real_Array := [Bx, By];
+            S     : constant System :=
+              (Sp'Unchecked_Access,
+               Formula'Unchecked_Access,
+               B'Unchecked_Access);
+            O     : constant Options := (1.0E-9, 200);
+            Work  :
+              Real_Array (0 .. C.Equilibrium_Condensed_Work_Len (2, 3) - 1);
+         begin
+            for Warm in Boolean loop
+               declare
+                  N     : Real_Array (0 .. 2) :=
+                    (if Warm then [Bx, By, 10.0 * Bx] else [0.0, 0.0, 0.0]);
+                  R     : Equilibrium;
+                  E     : constant Status :=
+                    C.Equilibrium_Condensed_TP
+                      (S,
+                       2,
+                       1000.0,
+                       Number (Field (Table, Row, "p")),
+                       O,
+                       N,
+                       Work,
+                       R);
+                  Bound : constant Long_Float := 1.0E-8 * (Bx + By);
+               begin
+                  Assert (E.Kind = Success, "condensed: " & Error_Text (E));
+                  Assert
+                    (abs (N (0) - Number (Field (Table, Row, "nx"))) <= Bound,
+                     "condensed nx");
+                  Assert (abs (N (1) - By) <= Bound, "condensed ny");
+                  Assert
+                    (abs (N (2) - Number (Field (Table, Row, "nc"))) <= Bound,
+                     "condensed nc");
+                  Assert
+                    (abs (R.N_Total - N (0) - N (1)) <= Bound, "gas total");
+                  Assert (Tol > 0.0, "tolerance column");
+               end;
+            end loop;
+         end;
+      end loop;
+      --  Invalid input: gas count, temperature, work length.
+      declare
+         X    : aliased Constant_Species := (G => 0.0);
+         Sp   : aliased constant Thermo_Array := [0 => X'Unchecked_Access];
+         F1   : aliased constant Real_Array := [0 => 1.0];
+         B    : aliased constant Real_Array := [0 => 1.0];
+         S    : constant System :=
+           (Sp'Unchecked_Access, F1'Unchecked_Access, B'Unchecked_Access);
+         O    : constant Options := (1.0E-9, 200);
+         N    : Real_Array := [0 => 0.0];
+         Work : Real_Array (0 .. C.Equilibrium_Condensed_Work_Len (1, 1) - 1);
+         R    : Equilibrium;
+         E1   : constant Status :=
+           C.Equilibrium_Condensed_TP (S, 0, 1000.0, 1.0, O, N, Work, R);
+         E2   : constant Status :=
+           C.Equilibrium_Condensed_TP (S, 1, 9.0E9, 1.0, O, N, Work, R);
+         E3   : constant Status :=
+           C.Equilibrium_Condensed_TP
+             (S, 1, 1000.0, 1.0, O, N, Work (0 .. 3), R);
+      begin
+         Assert
+           (E1.Kind = Invalid_Input and then E1.Name = "gas_species",
+            "condensed gas_species");
+         Assert (E2.Kind = Out_Of_Range, "condensed range");
+         Assert
+           (E3.Kind = Invalid_Input and then E3.Name = "work",
+            "condensed work");
+      end;
+   end Condensed_Replay;
    procedure Run is
    begin
+      Condensed_Replay;
+      Newton_Double.Run;
+      Derivative_Double.Run;
       Double.Run;
       Single.Run;
+      Loss_Double.Run;
+      Loss_Single.Run;
    end Run;
 end Solver_Tests;

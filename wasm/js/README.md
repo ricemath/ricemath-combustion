@@ -1442,6 +1442,8 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 - **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
 
+Uncertainty: give `{ value, stdDev }` for any real argument. The result has `value`, `stdDev` and `gradient` (8 items; `t2` has no effect when `has_t2` is false).
+
 ### `falloffRateSri`
 
 - **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
@@ -1471,6 +1473,8 @@ const options = { tol: 1e-10, max_iter: 200 };
   ```
 
 - **Method:** It multiplies the Lindemann rate by the SRI broadening factor.
+
+Uncertainty: give `{ value, stdDev }` for any real argument. The result has `value`, `stdDev` and `gradient` (9 items, in the order of the arguments).
 
 ### `equilibriumCondensedTp`
 
@@ -1786,6 +1790,8 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 ## Technical notes
 
 How the module is made, the layers and the checks are in [docs/wasm.md](https://github.com/ricemath/ricemath-combustion/blob/main/docs/wasm.md). The module has no imports. The gate replays the test records through `call` and compares all result bits. A test runs each example of this page with Node and compares the output with the block after it.
+
+The C functions `equilibrium_newton_work_len`, `equilibrium_derivatives_work_len`, `equilibrium_condensed_work_len` and `equilibrium_ions_work_len` have no JavaScript function: the work array is made by the caller, and the page of each solver gives its length. `wasm/tests/c_header.mjs` reads the C headers and fails when a C function is not in JavaScript and has no reason.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

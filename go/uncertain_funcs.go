@@ -1,5 +1,7 @@
 package combustion
 
+import "math"
+
 // Uncertain forms of the plain functions in scope: a function with U at the end of its name takes
 // one Measured for each input, in the order of the plain function. A function with Propagate at
 // the end takes slices of values and standard deviations (and an optional correlation matrix,
@@ -449,4 +451,112 @@ func MachFromShockPressureRatioPropagate[T Float](x, stdDev []T, corr [][]T) (Pr
 		return Propagated[T]{}, err
 	}
 	return runP1(v, x, stdDev, corr, shockRatioLimits, shockRatioD)
+}
+
+// ---- falloff, Troe and SRI
+
+var troeLimits = []limit{
+	lim("k0", 0, true, inf), lim("kinf", 0, true, inf), lim("m", 0, false, inf), lim("t", 0, true, inf),
+	lim("a", -inf, false, inf), lim("t3", 0, true, inf), lim("t1", 0, true, inf), lim("t2", -inf, false, inf),
+}
+
+func troeD(hasT2 bool) func(x []dual) dual {
+	return func(x []dual) dual {
+		k0, kinf, m, t, a, t3, t1, t2 := x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]
+		fc := k(1).sub(a).mul(t.neg().div(t3).exp()).add(a.mul(t.neg().div(t1).exp()))
+		if hasT2 {
+			fc = fc.add(t2.neg().div(t).exp())
+		}
+		if m.v <= 0 {
+			// The plain call gives 0 at m = 0; only m has a slope: k0 times the limit of the factor at Pr -> 0.
+			f0 := math.Exp(math.Log(fc.v) / (1 + 1/(0.14*0.14)))
+			return dual{0, []float64{0, 0, k0.v * f0, 0, 0, 0, 0, 0}}
+		}
+		lnPr := k0.ln().add(m.ln()).sub(kinf.ln())
+		kl := kinf.div(k(1).add(lnPr.neg().exp()))
+		lgPr := lnPr.div(k(math.Ln10))
+		lgFc := fc.ln().div(k(math.Ln10))
+		xc := lgPr.sub(k(0.4)).sub(k(0.67).mul(lgFc))
+		n := k(0.75).sub(k(1.27).mul(lgFc))
+		f1 := xc.div(n.sub(k(0.14).mul(xc)))
+		return kl.mul(fc.ln().div(k(1).add(f1.mul(f1))).exp())
+	}
+}
+
+// FalloffRateTroeU is FalloffRateTroe with numbers that have an uncertainty. p is [a, t3, t1];
+// t2 is nil when that parameter is absent. At m = 0 the value is 0 and only m has a slope.
+func FalloffRateTroeU[T Float](k0, kinf, m, t Measured[T], p [3]Measured[T], t2 *Measured[T]) (Uncertain[T], error) {
+	var t2v *T
+	t2m := Exact(T(0))
+	if t2 != nil {
+		t2v, t2m = &t2.Value, *t2
+	}
+	v, err := FalloffRateTroe(k0.Value, kinf.Value, m.Value, t.Value, [3]T{p[0].Value, p[1].Value, p[2].Value}, t2v)
+	if err != nil {
+		return Uncertain[T]{}, err
+	}
+	return runU1(v, []Measured[T]{k0, kinf, m, t, p[0], p[1], p[2], t2m}, troeLimits, troeD(t2 != nil))
+}
+
+// FalloffRateTroePropagate is FalloffRateTroe with slices, an optional correlation matrix and the
+// full gradient (order k0, kinf, m, t, a, t3, t1, t2). With hasT2 false, t2 has no effect.
+func FalloffRateTroePropagate[T Float](x, stdDev []T, hasT2 bool, corr [][]T) (Propagated[T], error) {
+	if err := checkLen(8, x, stdDev); err != nil {
+		return Propagated[T]{}, err
+	}
+	var t2v *T
+	if hasT2 {
+		t2v = &x[7]
+	}
+	v, err := FalloffRateTroe(x[0], x[1], x[2], x[3], [3]T{x[4], x[5], x[6]}, t2v)
+	if err != nil {
+		return Propagated[T]{}, err
+	}
+	return runP1(v, x, stdDev, corr, troeLimits, troeD(hasT2))
+}
+
+var sriLimits = []limit{
+	lim("k0", 0, true, inf), lim("kinf", 0, true, inf), lim("m", 0, false, inf), lim("t", 0, true, inf),
+	lim("a", -inf, false, inf), lim("b", -inf, false, inf), lim("c", 0, true, inf), lim("d", 0, true, inf),
+	lim("e", -inf, false, inf),
+}
+
+func sriD(x []dual) dual {
+	k0, kinf, m, t, a, b, c, d, e := x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8]
+	if m.v <= 0 {
+		g := make([]float64, 9)
+		g[2] = k0.v * d.v * math.Exp(e.v*math.Log(t.v))
+		return dual{0, g}
+	}
+	lnPr := k0.ln().add(m.ln()).sub(kinf.ln())
+	kl := kinf.div(k(1).add(lnPr.neg().exp()))
+	lgPr := lnPr.div(k(math.Ln10))
+	xs := k(1).div(k(1).add(lgPr.mul(lgPr)))
+	base := a.mul(b.neg().div(t).exp()).add(t.neg().div(c).exp())
+	lnF := d.ln().add(xs.mul(base.ln())).add(e.mul(t.ln()))
+	return kl.mul(lnF.exp())
+}
+
+// FalloffRateSriU is FalloffRateSri with numbers that have an uncertainty. p is [a, b, c, d, e].
+// At m = 0 the value is 0 and only m has a slope.
+func FalloffRateSriU[T Float](k0, kinf, m, t Measured[T], p [5]Measured[T]) (Uncertain[T], error) {
+	v, err := FalloffRateSri(k0.Value, kinf.Value, m.Value, t.Value,
+		[5]T{p[0].Value, p[1].Value, p[2].Value, p[3].Value, p[4].Value})
+	if err != nil {
+		return Uncertain[T]{}, err
+	}
+	return runU1(v, []Measured[T]{k0, kinf, m, t, p[0], p[1], p[2], p[3], p[4]}, sriLimits, sriD)
+}
+
+// FalloffRateSriPropagate is FalloffRateSri with slices, an optional correlation matrix and the
+// full gradient (order k0, kinf, m, t, a, b, c, d, e).
+func FalloffRateSriPropagate[T Float](x, stdDev []T, corr [][]T) (Propagated[T], error) {
+	if err := checkLen(9, x, stdDev); err != nil {
+		return Propagated[T]{}, err
+	}
+	v, err := FalloffRateSri(x[0], x[1], x[2], x[3], [5]T{x[4], x[5], x[6], x[7], x[8]})
+	if err != nil {
+		return Propagated[T]{}, err
+	}
+	return runP1(v, x, stdDev, corr, sriLimits, sriD)
 }

@@ -30,6 +30,16 @@ for (const line of table.split('\n')) {
     else got = api.falloffRateSri(k0, kinf, mm, t, p[0], p[1], p[2], p[3], p[4]);
     if (!(Math.abs(got - want) <= tol * Math.abs(want))) problems.push(`${type} ${line}: got ${got}`);
   }
+  // The uncertain form with exact inputs gives the plain value and a gradient of the right length.
+  if (c[0] !== 'falloff_rate_lindemann') {
+    const ex = (v) => ({ value: v, stdDev: 0 });
+    const u = c[0] === 'falloff_rate_troe'
+      ? m.f64.falloffRateTroe(ex(k0), ex(kinf), ex(mm), ex(t), ex(p[0]), ex(p[1]), ex(p[2]), ex(p[3] ?? 0), p.length === 4)
+      : m.f64.falloffRateSri(ex(k0), ex(kinf), ex(mm), ex(t), ex(p[0]), ex(p[1]), ex(p[2]), ex(p[3]), ex(p[4]));
+    if (!(Math.abs(u.value - want) <= 1e-13 * Math.abs(want)) || u.stdDev !== 0 || u.gradient.length !== (c[0] === 'falloff_rate_troe' ? 8 : 9)) {
+      problems.push(`uncertain ${line}: got ${JSON.stringify(u)}`);
+    }
+  }
   rows++;
 }
 if (rows < 10) problems.push(`only ${rows} rows`);
@@ -37,6 +47,14 @@ for (const bad of [() => m.f64.falloffRateLindemann(-1, 1, 1), () => m.f64.fallo
   try {
     bad();
     problems.push('bad input did not throw');
+  } catch (e) {
+    if (!(e instanceof Error)) problems.push('not an Error');
+  }
+}
+for (const bad of [() => m.f64.falloffRateTroe({ value: -1, stdDev: 0.1 }, 1, 1, 1000, 0.6, 100, 2000, 0, false), () => m.f64.falloffRateSri(1, 1, 1, { value: -5, stdDev: 1 }, 0.5, 100, 1000, 1, 0)]) {
+  try {
+    bad();
+    problems.push('bad uncertain input did not throw');
   } catch (e) {
     if (!(e instanceof Error)) problems.push('not an Error');
   }
