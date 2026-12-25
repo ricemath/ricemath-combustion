@@ -41,7 +41,9 @@ fn probe(files: &[(&str, &str)], script: &str) -> Output {
 
 #[test]
 fn conditional_expectations_require_reasons_and_count_each_lint() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given conditional exceptions, when counted, then require reasons and include each lint.
     let output = probe(
         &[(
@@ -56,7 +58,9 @@ fn conditional_expectations_require_reasons_and_count_each_lint() {
 
 #[test]
 fn lint_names_with_digits_count_toward_the_baseline() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given numbered Rust lint groups, when counted, then each consumes one baseline exception.
     let output = probe(
         &[(
@@ -70,7 +74,9 @@ fn lint_names_with_digits_count_toward_the_baseline() {
 
 #[test]
 fn exception_markers_cover_bindings_and_skip_build_directories() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given binding markers and ignored build output, when counted, then include only sources.
     let output = probe(
         &[
@@ -91,7 +97,9 @@ fn exception_markers_cover_bindings_and_skip_build_directories() {
 
 #[test]
 fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a failed ruff process, when validating its baseline, then report the tool failure.
     let output = probe(
         &[
