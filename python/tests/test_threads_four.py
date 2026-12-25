@@ -41,7 +41,8 @@ def test_four_threads_equal_one_thread(oracle: ct.CDLL, monkeypatch: pytest.Monk
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
-    done = subprocess.run(
+    # The command is this interpreter and a fixed probe string: no outside input reaches it.
+    done = subprocess.run(  # noqa: S603
         [sys.executable, "-c", PROBE], capture_output=True, text=True, check=True, timeout=30
     )
     before, after = done.stdout.split()
