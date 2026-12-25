@@ -1046,7 +1046,8 @@ def ada_body() -> str:
         ]
         if flag:
             o[-1] = (
-                f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, Boolean'Pos ({ada_param(flag)}),"
+                f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, "
+                f"Boolean'Pos ({ada_param(flag)}),"
             )
         o += [
             "         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);",
@@ -1210,40 +1211,49 @@ def ada_test() -> str:
         "   --  Troe and SRI rows of tests/data/falloff.tsv, exact inputs.",
         "   declare",
         "      procedure Check (S : Status; Got : Measured_Result; Want : Long_Float; N : String);",
-        "      procedure Check (S : Status; Got : Measured_Result; Want : Long_Float; N : String) is",
+        (
+            "      procedure Check (S : Status; Got : Measured_Result; Want : Long_Float; "
+            "N : String) is"
+        ),
         "      begin",
         "         if S.Kind /= Success or else abs (Got.Value - Want) > 1.0e-9 * abs Want then",
         '            Fail (N & " uncertain replay");',
         "         end if;",
         "      end Check;",
-        '      Table : constant Fixture_Support.Fixture_Table :=',
+        "      Table : constant Fixture_Support.Fixture_Table :=",
         '        Fixture_Support.Read ("tests/data/falloff.tsv");',
         "   begin",
         "      for Row of Table.Rows loop",
         "         declare",
-        "            N : constant String := Fixture_Support.Field (Table, Row, \"name\");",
+        '            N : constant String := Fixture_Support.Field (Table, Row, "name");',
         "            P : array (1 .. 5) of Long_Float := [others => 0.0];",
         "            Count : Natural := 0;",
         "            Want : constant Long_Float :=",
-        "              Fixture_Support.Number (Fixture_Support.Field (Table, Row, \"k\"));",
+        '              Fixture_Support.Number (Fixture_Support.Field (Table, Row, "k"));',
         "            function Get (C : String) return Measured is",
         "              ((Fixture_Support.Number (Fixture_Support.Field (Table, Row, C)), 0.0));",
         "            Got : Measured_Result;",
         "         begin",
-        "            if N /= \"falloff_rate_lindemann\" then",
+        '            if N /= "falloff_rate_lindemann" then',
         "               for Part of Fixture_Support.Fields'(Fixture_Support.Split",
         "                 (Fixture_Support.Field (Table, Row, \"params\"), ',')) loop",
         "                  Count := Count + 1;",
         "                  P (Count) := Fixture_Support.Number (Part);",
         "               end loop;",
-        "               if N = \"falloff_rate_troe\" then",
-        "                  declare S : constant Status := Falloff_Rate_Troe (Get (\"k0\"), Get (\"kinf\"), Get (\"m\"), Get (\"t\"),",
+        '               if N = "falloff_rate_troe" then',
+        (
+            "                  declare S : constant Status := Falloff_Rate_Troe "
+            '(Get ("k0"), Get ("kinf"), Get ("m"), Get ("t"),'
+        ),
         "                    ((P (1), 0.0)), ((P (2), 0.0)), ((P (3), 0.0)), ((P (4), 0.0)),",
         "                    Count = 4, Got); begin",
         "               Check (S, Got, Want, N);",
         "               end;",
         "               else",
-        "                  declare S : constant Status := Falloff_Rate_Sri (Get (\"k0\"), Get (\"kinf\"), Get (\"m\"), Get (\"t\"),",
+        (
+            "                  declare S : constant Status := Falloff_Rate_Sri "
+            '(Get ("k0"), Get ("kinf"), Get ("m"), Get ("t"),'
+        ),
         "                    ((P (1), 0.0)), ((P (2), 0.0)), ((P (3), 0.0)), ((P (4), 0.0)),",
         "                    ((P (5), 0.0)), Got); begin",
         "               Check (S, Got, Want, N);",
@@ -1255,12 +1265,21 @@ def ada_test() -> str:
         "      end loop;",
         "   end;",
         "   --  One invalid input for each form: a negative k0.",
-        "   if Falloff_Rate_Troe ((-1.0, 0.0), (2.0e6, 0.0), (40.0, 0.0), (1000.0, 0.0), (0.6, 0.0),",
+        (
+            "   if Falloff_Rate_Troe ((-1.0, 0.0), (2.0e6, 0.0), (40.0, 0.0), (1000.0, 0.0), "
+            "(0.6, 0.0),"
+        ),
         "     (100.0, 0.0), (2000.0, 0.0), (5000.0, 0.0), True, Note).Kind /= Invalid_Input then",
         '      Fail ("troe invalid input");',
         "   end if;",
-        "   if Falloff_Rate_Sri ((-1.0, 0.0), (2.0e6, 0.0), (40.0, 0.0), (1000.0, 0.0), (0.5, 0.0),",
-        "     (200.0, 0.0), (1000.0, 0.0), (1.0, 0.0), (0.0, 0.0), Note).Kind /= Invalid_Input then",
+        (
+            "   if Falloff_Rate_Sri ((-1.0, 0.0), (2.0e6, 0.0), (40.0, 0.0), (1000.0, 0.0), "
+            "(0.5, 0.0),"
+        ),
+        (
+            "     (200.0, 0.0), (1000.0, 0.0), (1.0, 0.0), (0.0, 0.0), Note).Kind "
+            "/= Invalid_Input then"
+        ),
         '      Fail ("sri invalid input");',
         "   end if;",
         (
