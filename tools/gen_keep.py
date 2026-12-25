@@ -43,7 +43,10 @@ def render(names: list[str]) -> str:
         line = f"    AtomicPtr::new(ricemath_combustion_capi::{name} as *mut ()),"
         if len(line) > RUSTFMT_WIDTH:
             # The same wrapping as rustfmt, so that `cargo fmt --check` accepts the file.
-            line = f"    AtomicPtr::new(\n        ricemath_combustion_capi::{name} as *mut (),\n    ),"
+            inner = f"        ricemath_combustion_capi::{name} as *mut (),"
+            if len(inner) > RUSTFMT_WIDTH:
+                inner = f"        ricemath_combustion_capi::{name}\n            as *mut (),"
+            line = f"    AtomicPtr::new(\n{inner}\n    ),"
         lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
@@ -51,8 +54,9 @@ def render(names: list[str]) -> str:
 
 def main(argv: list[str]) -> int:
     """Write keep.rs, or with --check compare it with the headers."""
-    text = render(exported(ROOT))
-    path = ROOT / OUTPUT
+    root = pathlib.Path(argv[argv.index("--root") + 1]) if "--root" in argv else ROOT
+    text = render(exported(root))
+    path = root / OUTPUT
     if "--check" in argv:
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             sys.stderr.write(f"{OUTPUT} is out of date: run tools/gen_keep.py\n")

@@ -143,7 +143,8 @@ pub static KEEP: [AtomicPtr<()>; 170] = [
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_f32 as *mut (),
     ),
     AtomicPtr::new(
-        ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_f32_propagate as *mut (),
+        ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_f32_propagate
+            as *mut (),
     ),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_f32_u as *mut (),
