@@ -23,7 +23,7 @@ kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 
 ["cj_detonation"]
-kind = "derived"
+kind = "textbook"
 method = "docs/methods/flame.md#cj_detonation"
 
 ["element_totals"]

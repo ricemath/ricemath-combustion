@@ -340,7 +340,7 @@ pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
 /// # References
 ///
 /// - Method: `docs/methods/flame.md#cj_detonation`.
-/// - Status: complete.
+/// - Status: gap. no source read; derivation of the quadratic not written.
 ///
 /// # See also
 /// - [`explosion_pressure_ratio`]: the closed-vessel pressure rise.
