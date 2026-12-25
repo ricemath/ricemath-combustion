@@ -18,7 +18,15 @@ from typing import Any
 Reg = dict[str, Any]
 Path = pathlib.Path
 
-KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
+KINDS = {
+    "published",
+    "textbook",
+    "derived",
+    "definition",
+    "algorithm",
+    "constants",
+    "same-as",
+}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
@@ -90,7 +98,9 @@ def load(root: Path) -> tuple[Reg, Reg, dict[str, str], set[str]]:
     first_file = reg / "first-gaps.txt"
     if first_file.exists():
         first = {
-            x.strip() for x in first_file.read_text(encoding="utf-8").splitlines() if x.strip()
+            x.strip()
+            for x in first_file.read_text(encoding="utf-8").splitlines()
+            if x.strip()
         }
     return works, funcs, gaps, first
 
@@ -156,7 +166,9 @@ def same_as_result(
     of = e.get("of")
     problems = [f"{key}: a same-as entry has no refs"] if e.get("refs") else []
     if not of or entry_for(of, funcs)[1] is None:
-        problems.append(f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\"")
+        problems.append(
+            f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\""
+        )
         return False, problems
     if of in seen:
         problems.append(f"{key}: same-as loop at {of}")
@@ -219,7 +231,12 @@ def make_bib(works: Reg) -> str:
                 "  author = {" + " and ".join(w["authors"]) + "},",
             )
         )
-        out.extend(("  title = {" + str(w["title"]) + "},", "  year = {" + str(w["year"]) + "},"))
+        out.extend(
+            (
+                "  title = {" + str(w["title"]) + "},",
+                "  year = {" + str(w["year"]) + "},",
+            )
+        )
         for field, name in (
             ("container", "journal"),
             ("volume", "volume"),
@@ -257,16 +274,31 @@ def make_page(works: Reg, funcs: Reg) -> str:
         w = works[key]
         out.extend((f"## {key}", ""))
         out.append(f"{'; '.join(w['authors'])} ({w['year']}). {w['title']}.")
-        fields = ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
+        fields = (
+            "container",
+            "volume",
+            "issue",
+            "pages",
+            "publisher",
+            "edition",
+            "doi",
+            "url",
+        )
         out.extend(f"- {f}: {w[f]}" for f in fields if w.get(f) not in (None, ""))
-        out.extend((f"- kind: {w['kind']}", f"- publication data checked: {w.get('checked', 'no')}"))
+        out.extend(
+            (
+                f"- kind: {w['kind']}",
+                f"- publication data checked: {w.get('checked', 'no')}",
+            )
+        )
         states = {r["read"] for _, r in users[key]}
         out.append(f"- read state: {read_state_words(states)}")
         if users[key]:
             out.append(
                 "- used by: "
                 + ", ".join(
-                    f"`{n}` ({r['role']}, {r.get('locator', 'missing')})" for n, r in users[key]
+                    f"`{n}` ({r['role']}, {r.get('locator', 'missing')})"
+                    for n, r in users[key]
                 )
             )
         else:
@@ -276,7 +308,12 @@ def make_page(works: Reg, funcs: Reg) -> str:
 
 
 def references_block(
-    name: str, regs: tuple[Reg, Reg], gaps: dict[str, str], *, is_complete: bool, indent: int
+    name: str,
+    regs: tuple[Reg, Reg],
+    gaps: dict[str, str],
+    *,
+    is_complete: bool,
+    indent: int,
 ) -> list[str]:
     """Make the rustdoc `# References` lines of one function."""
     funcs, works = regs
@@ -293,7 +330,9 @@ def references_block(
     if is_complete:
         lines.append(f"{pad} - Status: complete.")
     else:
-        lines.append(f"{pad} - Status: gap. {gaps.get(name, 'see docs/missing-citations.txt')}.")
+        lines.append(
+            f"{pad} - Status: gap. {gaps.get(name, 'see docs/missing-citations.txt')}."
+        )
     lines.append(pad)
     return lines
 
@@ -322,7 +361,9 @@ def apply_references(text: str, items: list[tuple[int, list[str]]]) -> str:
                 del doc[k:m]
             else:
                 k += 1
-        see = next((i for i, d in enumerate(doc) if d.strip() == "/// # See also"), None)
+        see = next(
+            (i for i, d in enumerate(doc) if d.strip() == "/// # See also"), None
+        )
         pos = see if see is not None else len(doc)
         if see is None and doc and doc[-1].strip() != "///":
             block = [block[0].split("//")[0] + "///", *block]
@@ -356,7 +397,9 @@ def expected_files(root: Path) -> dict[Path, str]:
         if e is None:
             continue
         indent = 4 if "::" in name else 0
-        block = references_block(name, (funcs, works), gaps, is_complete=done[name], indent=indent)
+        block = references_block(
+            name, (funcs, works), gaps, is_complete=done[name], indent=indent
+        )
         by_file.setdefault(path, []).append((idx, block))
     for path, items in by_file.items():
         out[path] = apply_references(path.read_text(encoding="utf-8"), items)
@@ -389,7 +432,9 @@ def spec_problems(root: Path, funcs: Reg, works: Reg) -> list[str]:
     for e in funcs.values():
         for r in e.get("refs", []):
             best[r["work"]] = max(best.get(r["work"], 0), RANK.get(r.get("read"), 0))
-    for path in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
+    for path in (
+        sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []
+    ):
         work = None
         for line in path.read_text(encoding="utf-8").splitlines():
             m = re.match(r"\s*(?:- )?work:\s*(\S+)", line)
@@ -427,8 +472,13 @@ def entry_exists_problems(funcs: Reg, pub: dict[str, Any]) -> list[str]:
     out = []
     for name in funcs:
         base = name.removesuffix("::*")
-        if not any(n == name or (name.endswith("::*") and n.startswith(base + "::")) for n in pub):
-            out.append(f"functions.toml: '{name}' does not exist in src/; remove the entry")
+        if not any(
+            n == name or (name.endswith("::*") and n.startswith(base + "::"))
+            for n in pub
+        ):
+            out.append(
+                f"functions.toml: '{name}' does not exist in src/; remove the entry"
+            )
     return out
 
 
@@ -447,18 +497,26 @@ def status_problems(
                 "write an entry"
             )
         if e is not None and not ok and name not in gaps and not sub:
-            out.append(f"{name}: not complete; add it to docs/missing-citations.txt with a reason")
+            out.append(
+                f"{name}: not complete; add it to docs/missing-citations.txt with a reason"
+            )
         if ok and name in gaps:
-            out.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
+            out.append(
+                f"{name}: complete but in docs/missing-citations.txt; remove that line"
+            )
     return out
 
 
-def gap_problems(pub: dict[str, Any], gaps: dict[str, str], first: set[str]) -> list[str]:
+def gap_problems(
+    pub: dict[str, Any], gaps: dict[str, str], first: set[str]
+) -> list[str]:
     """List gap-list problems."""
     out = []
     for name in sorted(gaps):
         if name not in pub:
-            out.append(f"missing-citations.txt: '{name}' does not exist in src/; remove the line")
+            out.append(
+                f"missing-citations.txt: '{name}' does not exist in src/; remove the line"
+            )
         if name not in first:
             out.append(
                 f"missing-citations.txt: '{name}' is not in docs/bibliography/first-gaps.txt; "
@@ -501,7 +559,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
+    ap.add_argument(
+        "--root", default=str(pathlib.Path(__file__).resolve().parent.parent)
+    )
     args = ap.parse_args()
     root = pathlib.Path(args.root).resolve()
     if args.write:
