@@ -53,7 +53,11 @@ contains
 
   logical function is_excepted(name)
     character(len=*), intent(in) :: name
-    is_excepted = any(trim(name) == [(trim(excepted(k)), k=1, size(excepted))])
+    integer :: m
+    is_excepted = .false.
+    do m = 1, size(excepted)
+      if (trim(name) == trim(excepted(m))) is_excepted = .true.
+    end do
   end function is_excepted
 
   ! The C name after "rm_combustion_" of a declaration line, without a prefix and without "_f32".
