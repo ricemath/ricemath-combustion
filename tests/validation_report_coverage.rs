@@ -6,12 +6,30 @@ use std::{collections::BTreeSet, fs, path::PathBuf};
 /// be in the report. A function with a reference error outside its tolerance goes here with the
 /// words "open fault" and the numbers (none today).
 const NOT_IN_REPORT: [(&str, &str); 6] = [
-    ("System::new", "constructor of a checked container; only input checks, no reference rows"),
-    ("Options::validate", "input check of the options; only error-name tests, no reference rows"),
-    ("equilibrium_condensed_work_len", "buffer size helper; checked by its own size test"),
-    ("equilibrium_ions_work_len", "buffer size helper; checked by its own size test"),
-    ("equilibrium_newton_work_len", "buffer size helper; checked by its own size test"),
-    ("equilibrium_derivatives_work_len", "buffer size helper; checked by its own size test"),
+    (
+        "System::new",
+        "constructor of a checked container; only input checks, no reference rows",
+    ),
+    (
+        "Options::validate",
+        "input check of the options; only error-name tests, no reference rows",
+    ),
+    (
+        "equilibrium_condensed_work_len",
+        "buffer size helper; checked by its own size test",
+    ),
+    (
+        "equilibrium_ions_work_len",
+        "buffer size helper; checked by its own size test",
+    ),
+    (
+        "equilibrium_newton_work_len",
+        "buffer size helper; checked by its own size test",
+    ),
+    (
+        "equilibrium_derivatives_work_len",
+        "buffer size helper; checked by its own size test",
+    ),
 ];
 
 fn read(path: &str) -> String {
@@ -47,7 +65,11 @@ fn each_documented_function_is_reported_or_listed() {
     let report = reported();
     let listed: BTreeSet<_> = NOT_IN_REPORT.iter().map(|(n, _)| *n).collect();
     let docs = documented();
-    assert!(docs.len() >= 40, "found {} documented functions", docs.len());
+    assert!(
+        docs.len() >= 40,
+        "found {} documented functions",
+        docs.len()
+    );
     for name in &docs {
         assert!(
             report.contains(&report_name(name)) != listed.contains(name.as_str()),
@@ -62,7 +84,10 @@ fn not_in_report_names_are_documented_and_have_reasons() {
     for (name, reason) in NOT_IN_REPORT {
         assert!(docs.iter().any(|d| d == name), "{name} is not documented");
         assert!(reason.len() >= 10, "{name}: reason too short");
-        assert!(!reported().contains(&report_name(name)), "{name} is in the report too");
+        assert!(
+            !reported().contains(&report_name(name)),
+            "{name} is in the report too"
+        );
     }
 }
 

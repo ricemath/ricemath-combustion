@@ -49,8 +49,9 @@ impl Acc {
         let err = (got - o).abs();
         self.report.worst = self.report.worst.max(err / unit);
         if err > bound || got.is_nan() {
-            self.failures
-                .push(format!("{at}: got {got:e}, oracle {o:e}, error {err:e}, bound {bound:e}"));
+            self.failures.push(format!(
+                "{at}: got {got:e}, oracle {o:e}, error {err:e}, bound {bound:e}"
+            ));
         }
     }
     /// Counts a route X value; it must be near the oracle.
@@ -58,7 +59,8 @@ impl Acc {
         if x != "-" {
             self.report.x_rows += 1;
             if (x.parse::<f64>().unwrap() - o).abs() > tol {
-                self.failures.push(format!("{at}: route X {x} is far from {o:e}"));
+                self.failures
+                    .push(format!("{at}: route X {x} is far from {o:e}"));
             }
         }
     }
@@ -73,7 +75,8 @@ impl Acc {
             Err(other) => format!("{other:?}"),
         };
         if name != want && name != format!("InvalidInput:{want}") {
-            self.failures.push(format!("{at}: expected {want}, got {name}"));
+            self.failures
+                .push(format!("{at}: expected {want}, got {name}"));
         }
     }
     fn finish(self, function: &str, kind: &str) -> Report {
@@ -133,7 +136,11 @@ fn species<T: Float>(names: &str) -> Vec<Nasa7<T>> {
 /// Rows of the layout `function case variant inputs index error o o_dec unit scale k x`: the
 /// bound is `k * unit * scale`, the unit is `eps` or 1 (`tol`).
 fn eps_bound<T: Float>(c: &[&str]) -> (f64, f64) {
-    let unit = if c[8] == "eps" { T::EPSILON.to_f64() } else { 1.0 };
+    let unit = if c[8] == "eps" {
+        T::EPSILON.to_f64()
+    } else {
+        1.0
+    };
     (num(c[10]) * unit * num(c[9]), unit * num(c[9]))
 }
 
@@ -147,7 +154,10 @@ fn cj<T: Float>(text: &str) -> Report {
             a.error(c[3], c[5], r.map(|_| ()));
             continue;
         }
-        let i = ["m", "p", "rho", "t"].iter().position(|n| *n == c[4]).unwrap();
+        let i = ["m", "p", "rho", "t"]
+            .iter()
+            .position(|n| *n == c[4])
+            .unwrap();
         let o = num(c[6]);
         let (bound, unit) = eps_bound::<T>(&c);
         a.value(c[3], r.unwrap().get(i).unwrap().to_f64(), o, bound, unit);
@@ -188,7 +198,12 @@ fn kinetics<T: Float>(text: &str, function: &str) -> Report {
         let got = match function {
             "arrhenius_rate" => arrhenius_rate(t(f["a"]), t(f["b"]), t(f["ea_r"]), t(f["t"])),
             "reverse_rate_constant" => reverse_rate_constant(t(f["kf"]), t(f["ln_kc"])),
-            _ => rate_of_progress(t(f["kf"]), t(f["kr"]), &list::<T>(f["conc"]), &list::<T>(f["nu"])),
+            _ => rate_of_progress(
+                t(f["kf"]),
+                t(f["kr"]),
+                &list::<T>(f["conc"]),
+                &list::<T>(f["nu"]),
+            ),
         };
         if c[3] != "-" {
             a.error(c[2], c[3], got.map(|_| ()));
@@ -209,7 +224,11 @@ fn rxthermo<T: Float>(text: &str, function: &str) -> Report {
     for c in lines(text).filter(|c| c[0] == function) {
         a.report.rows += 1;
         let f = inputs(c[3]);
-        let (sp, nu, tk) = (species::<T>(f["species"]), list::<T>(f["nu"]), t::<T>(f["t"]));
+        let (sp, nu, tk) = (
+            species::<T>(f["species"]),
+            list::<T>(f["nu"]),
+            t::<T>(f["t"]),
+        );
         let got = match function {
             "reaction_s_r" => reaction_s_r(&sp, &nu, tk),
             "reaction_cp_r" => reaction_cp_r(&sp, &nu, tk),
@@ -303,7 +322,10 @@ fn finite_area<T: Float>(text: &str, with_options: bool) -> Report {
         a.report.rows += 1;
         let mut sp: Vec<Nasa7<T>> = Vec::new();
         let cs: Vec<[T; 7]> = if c[1] == "1" {
-            vec![[3.5, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0], [4.0, 0.0002, 0.0, 0.0, 0.0, 1000.0, -3.0]]
+            vec![
+                [3.5, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0],
+                [4.0, 0.0002, 0.0, 0.0, 0.0, 1000.0, -3.0],
+            ]
         } else {
             vec![[3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
         }
@@ -328,7 +350,9 @@ fn finite_area<T: Float>(text: &str, with_options: bool) -> Report {
         let mut work = vec![T::ZERO; ricemath_combustion::equilibrium_work_len(1, n)];
         let r = if with_options {
             let o = Options::default();
-            rocket_finite_area_with_options(&system, &mass, args, &o, &mut ni, &mut nc, &mut ne, &mut work)
+            rocket_finite_area_with_options(
+                &system, &mass, args, &o, &mut ni, &mut nc, &mut ne, &mut work,
+            )
         } else {
             rocket_finite_area(&system, &mass, args, &mut ni, &mut nc, &mut ne, &mut work)
         };
@@ -346,8 +370,15 @@ fn finite_area<T: Float>(text: &str, with_options: bool) -> Report {
             }
         }
     }
-    a.finish(if with_options { "rocket_finite_area_with_options" } else { "rocket_finite_area" }, T::NAME)
-        .clone_report()
+    a.finish(
+        if with_options {
+            "rocket_finite_area_with_options"
+        } else {
+            "rocket_finite_area"
+        },
+        T::NAME,
+    )
+    .clone_report()
 }
 
 /// Synthetic species with a constant `g/(RT)`.
@@ -411,7 +442,13 @@ fn ions<T: Float>(text: &str) -> Report {
         equilibrium_ions_tp(&sys, &q, 2, cv(1000.0), cv(p), &opts, &mut n, &mut w).unwrap();
         let tol = num(c[if T::MANTISSA_DIGITS == 24 { 8 } else { 7 }]);
         a.value(c[0], n[0].to_f64(), num(c[5]), tol * b, tol * b);
-        a.value(c[0], n[1].to_f64(), num(c[6]), tol * num(c[6]), tol * num(c[6]));
+        a.value(
+            c[0],
+            n[1].to_f64(),
+            num(c[6]),
+            tol * num(c[6]),
+            tol * num(c[6]),
+        );
     }
     a.finish("equilibrium_ions_tp", T::NAME).clone_report()
 }
@@ -419,7 +456,11 @@ fn ions<T: Float>(text: &str) -> Report {
 /// The rows of a layout-`function case variant inputs index error o ...` file with their cells.
 fn system_rows(text: &str, keep: impl Fn(&Row) -> bool) -> Vec<(Row, Vec<String>)> {
     let cells = lines(text).map(|c| c.iter().map(|s| (*s).to_string()).collect::<Vec<_>>());
-    rows(text).into_iter().zip(cells).filter(|(r, _)| keep(r)).collect()
+    rows(text)
+        .into_iter()
+        .zip(cells)
+        .filter(|(r, _)| keep(r))
+        .collect()
 }
 
 fn derivatives(text: &str, function: &str) -> Report {
@@ -447,8 +488,15 @@ fn derivatives(text: &str, function: &str) -> Report {
         a.value(&at, got, row.o, row.bound, num(&c[9]));
         a.x(&at, &c[11], row.o, 1e-6 * row.o.abs());
     }
-    a.finish(if sound { "equilibrium_sound_speed" } else { "equilibrium_derivatives" }, "f64")
-        .clone_report()
+    a.finish(
+        if sound {
+            "equilibrium_sound_speed"
+        } else {
+            "equilibrium_derivatives"
+        },
+        "f64",
+    )
+    .clone_report()
 }
 
 fn newton(text: &str, function: &str) -> Report {
@@ -456,11 +504,16 @@ fn newton(text: &str, function: &str) -> Report {
     let mut cache: Option<(String, f64, Vec<f64>)> = None;
     for (row, c) in system_rows(text, |r| r.function == function) {
         a.report.rows += 1;
-        let key = format!("{:?}", row.inputs.iter().collect::<std::collections::BTreeMap<_, _>>());
+        let key = format!(
+            "{:?}",
+            row.inputs
+                .iter()
+                .collect::<std::collections::BTreeMap<_, _>>()
+        );
         if cache.as_ref().is_none_or(|k| k.0 != key) {
             let (thermo, formula, _) = system_data(&row);
             let b = row.list("b");
-        let system = System::new(&thermo, &formula, &b).unwrap();
+            let system = System::new(&thermo, &formula, &b).unwrap();
             let mut n = vec![0.0; thermo.len()];
             let mut work =
                 vec![0.0; equilibrium_newton_work_len(system.elements(), system.species())];
@@ -470,10 +523,22 @@ fn newton(text: &str, function: &str) -> Report {
                     equilibrium_newton_tp(&system, row.num("t"), p, o, &mut n, &mut work)
                 }
                 "equilibrium_newton_hp" => equilibrium_newton_hp(
-                    &system, row.num("h_r"), p, row.num("t_start"), o, &mut n, &mut work,
+                    &system,
+                    row.num("h_r"),
+                    p,
+                    row.num("t_start"),
+                    o,
+                    &mut n,
+                    &mut work,
                 ),
                 _ => equilibrium_newton_sp(
-                    &system, row.num("s_r"), p, row.num("t_start"), o, &mut n, &mut work,
+                    &system,
+                    row.num("s_r"),
+                    p,
+                    row.num("t_start"),
+                    o,
+                    &mut n,
+                    &mut work,
                 ),
             }
             .unwrap();
@@ -487,7 +552,13 @@ fn newton(text: &str, function: &str) -> Report {
             "n_total" => n[names.len()],
             idx => n[names.iter().position(|s| format!("n:{s}") == idx).unwrap()],
         };
-        a.value(&format!("{function} {}", row.index), got, row.o, row.bound, num(&c[9]));
+        a.value(
+            &format!("{function} {}", row.index),
+            got,
+            row.o,
+            row.bound,
+            num(&c[9]),
+        );
         a.x(&row.index, &c[11], row.o, 1e-6 * row.o.abs());
     }
     a.finish(function, "f64").clone_report()
@@ -505,7 +576,11 @@ trait Name {
     const NAME: &'static str;
 }
 impl<T: Float> Name for T {
-    const NAME: &'static str = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
+    const NAME: &'static str = if T::MANTISSA_DIGITS == 24 {
+        "f32"
+    } else {
+        "f64"
+    };
 }
 
 /// The new entries, all f64 first and then all f32 (the order of the old entries).
@@ -520,9 +595,21 @@ pub(crate) fn extra_reports() -> Vec<Entry> {
             let rs = include_str!(concat!("../data/reflected_shock", $suffix, ".tsv"));
             let fa = include_str!(concat!("../data/rocket_finite_area", $suffix, ".tsv"));
             $out.push(("cj_detonation", $kind, cj::<$ty>(cj_text)));
-            $out.push(("flame_temperature_hp_loss", $kind, flameloss::<$ty>(loss, "flame_temperature_hp_loss")));
-            $out.push(("preheat_temperature_hp", $kind, flameloss::<$ty>(loss, "preheat_temperature_hp")));
-            for f in ["arrhenius_rate", "rate_of_progress", "reverse_rate_constant"] {
+            $out.push((
+                "flame_temperature_hp_loss",
+                $kind,
+                flameloss::<$ty>(loss, "flame_temperature_hp_loss"),
+            ));
+            $out.push((
+                "preheat_temperature_hp",
+                $kind,
+                flameloss::<$ty>(loss, "preheat_temperature_hp"),
+            ));
+            for f in [
+                "arrhenius_rate",
+                "rate_of_progress",
+                "reverse_rate_constant",
+            ] {
                 $out.push((f, $kind, kinetics::<$ty>(kin, f)));
             }
             for f in ["reaction_cp_r", "reaction_ln_kc", "reaction_s_r"] {
@@ -530,21 +617,45 @@ pub(crate) fn extra_reports() -> Vec<Entry> {
             }
             $out.push(("reflected_shock", $kind, reflected::<$ty>(rs)));
             $out.push(("rocket_finite_area", $kind, finite_area::<$ty>(fa, false)));
-            $out.push(("rocket_finite_area_with_options", $kind, finite_area::<$ty>(fa, true)));
+            $out.push((
+                "rocket_finite_area_with_options",
+                $kind,
+                finite_area::<$ty>(fa, true),
+            ));
             for f in ["mach_from_shock_pressure_ratio", "normal_shock"] {
                 $out.push((f, $kind, normalshock::<$ty>(ns, f)));
             }
-            $out.push(("equilibrium_condensed_tp", $kind, condensed::<$ty>(include_str!("../data/equilibrium_condensed.tsv"))));
-            $out.push(("equilibrium_ions_tp", $kind, ions::<$ty>(include_str!("../data/equilibrium_ions.tsv"))));
+            $out.push((
+                "equilibrium_condensed_tp",
+                $kind,
+                condensed::<$ty>(include_str!("../data/equilibrium_condensed.tsv")),
+            ));
+            $out.push((
+                "equilibrium_ions_tp",
+                $kind,
+                ions::<$ty>(include_str!("../data/equilibrium_ions.tsv")),
+            ));
         }};
     }
     let mut out: Vec<Entry> = Vec::new();
     both!(out, "f64", f64, "", "");
     let d = include_str!("../data/equilibrium_derivatives.tsv");
-    out.push(("equilibrium_derivatives", "f64", derivatives(d, "equilibrium_derivatives")));
-    out.push(("equilibrium_sound_speed", "f64", derivatives(d, "equilibrium_sound_speed")));
+    out.push((
+        "equilibrium_derivatives",
+        "f64",
+        derivatives(d, "equilibrium_derivatives"),
+    ));
+    out.push((
+        "equilibrium_sound_speed",
+        "f64",
+        derivatives(d, "equilibrium_sound_speed"),
+    ));
     let n = include_str!("../data/equilibrium_newton.tsv");
-    for f in ["equilibrium_newton_hp", "equilibrium_newton_sp", "equilibrium_newton_tp"] {
+    for f in [
+        "equilibrium_newton_hp",
+        "equilibrium_newton_sp",
+        "equilibrium_newton_tp",
+    ] {
         out.push((f, "f64", newton(n, f)));
     }
     both!(out, "f32", f32, "", "_f32");
