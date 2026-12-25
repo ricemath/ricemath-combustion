@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULES = re.compile(r"^(equilibrium_|flame|rocket_)")
 WAITING = "not yet in Ada: no Ada package and no reference replay"
 MISSING = {
-    "equilibrium_condensed_tp": WAITING,
     "equilibrium_condensed_work_len": WAITING,
     "equilibrium_ions_tp": WAITING,
     "equilibrium_ions_work_len": WAITING,

@@ -44,7 +44,8 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
       end if;
       for J in 0 .. Count - 1 loop
          if not (for some I in 0 .. Elements - 1 => Atom (I, J) > 0.0) then
-            return Invalid ("formula", "every species must contain an element");
+            return
+              Invalid ("formula", "every species must contain an element");
          end if;
       end loop;
       declare
@@ -71,8 +72,7 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
          return Invalid ("max_iter", "must be at least 1");
       elsif N'Length /= Count then
          return Invalid ("n", "must have one value per species");
-      elsif Work'Length < Equilibrium_Condensed_Work_Len (Elements, Count)
-      then
+      elsif Work'Length < Equilibrium_Condensed_Work_Len (Elements, Count) then
          return
            Invalid ("work", "shorter than equilibrium_condensed_work_len");
       end if;
@@ -91,6 +91,12 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
          Total  : Real := 0.0;
          Warm   : Boolean := True;
          Start  : Real := 0.0;
+
+         function Mu (J : Natural) return Real;
+         function Potential (J : Natural) return Real;
+         procedure Assemble;
+         function Balanced return Boolean;
+         function Update_Phases return Boolean;
 
          function Mu (J : Natural) return Real
          is (G (G'First + J) + Logs (Logs'First + J) - Total + Lnp);
@@ -124,8 +130,7 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                         else 0.0);
                      Residual := Residual - Ak * N (N'First + J);
                      if J < Gas then
-                        Residual :=
-                          Residual + Ak * N (N'First + J) * Mu (J);
+                        Residual := Residual + Ak * N (N'First + J) * Mu (J);
                         for I in 0 .. Elements loop
                            Ai := (if I < Elements then Atom (I, J) else 1.0);
                            Matrix (Matrix'First + K * M + I) :=
@@ -133,13 +138,15 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                              + Ak * N (N'First + J) * Ai;
                         end loop;
                      elsif Active (Active'First + J) = 1.0 then
-                        Matrix (Matrix'First + K * M + Elements + 1 + J - Gas) :=
+                        Matrix
+                          (Matrix'First + K * M + Elements + 1 + J - Gas) :=
                           Ak;
                      end if;
                   end loop;
                   if K = Elements then
                      Matrix (Matrix'First + K * M + Elements) :=
-                       Matrix (Matrix'First + K * M + Elements) - F.Exp (Total);
+                       Matrix (Matrix'First + K * M + Elements)
+                       - F.Exp (Total);
                   end if;
                   Rhs (Rhs'First + K) := Residual;
                else
@@ -211,7 +218,8 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                if Error.Kind /= Success then
                   return Error;
                elsif not F.Is_Finite (G (G'First + J)) then
-                  return Invalid ("thermo", "chemical potentials must be finite");
+                  return
+                    Invalid ("thermo", "chemical potentials must be finite");
                end if;
             end;
          end loop;
@@ -261,8 +269,7 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                Size := abs Dn;
                for J in 0 .. Count - 1 loop
                   if J < Gas then
-                     Steps (Steps'First + J) :=
-                       -Mu (J) + Potential (J) + Dn;
+                     Steps (Steps'First + J) := -Mu (J) + Potential (J) + Dn;
                      Size := Real'Max (Size, abs Steps (Steps'First + J));
                   else
                      Steps (Steps'First + J) :=

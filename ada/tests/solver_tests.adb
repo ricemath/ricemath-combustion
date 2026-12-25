@@ -13,6 +13,7 @@ with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
 with Ricemath_Combustion_Equilibrium_Derivatives;
 with Ricemath_Combustion_Equilibrium_Newton;
+with Ricemath_Combustion_Equilibrium_Condensed;
 
 package body Solver_Tests is
    use AUnit.Assertions;
@@ -1244,8 +1245,129 @@ package body Solver_Tests is
        (Long_Float,
         "tests/data/equilibrium_newton.tsv",
         "equilibrium_newton_tp,equilibrium_newton_hp,equilibrium_newton_sp");
+
+   --  Replay of tests/data/equilibrium_condensed.tsv: gases X and Y with
+   --  zero Gibbs value and a solid X with Gibbs value gc, at 1000 K.
+   procedure Condensed_Replay;
+   procedure Condensed_Replay is
+      package D is new Numerics (Long_Float);
+      use D;
+      type Constant_Species is new Thermo with record
+         G : Long_Float;
+      end record;
+      procedure Bounds (S : Thermo'Class; Lo, Hi : out Long_Float);
+      procedure Bounds (S : Thermo'Class; Lo, Hi : out Long_Float) is
+         pragma Unreferenced (S);
+      begin
+         Lo := 200.0;
+         Hi := 6000.0;
+      end Bounds;
+      function Gibbs
+        (S : Thermo'Class; T : Long_Float; V : out Long_Float) return Status;
+      function Gibbs
+        (S : Thermo'Class; T : Long_Float; V : out Long_Float) return Status
+      is
+         pragma Unreferenced (T);
+      begin
+         V := Constant_Species (S).G;
+         return (Success, 0, 0, "", "");
+      end Gibbs;
+      package C is new
+        Ricemath_Combustion_Equilibrium_Condensed
+          (Long_Float,
+           D,
+           Bounds,
+           Gibbs);
+      Table   : constant Fixture_Table :=
+        Read ("tests/data/equilibrium_condensed.tsv");
+      Formula : aliased constant Real_Array := [1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
+   begin
+      Assert (not Table.Rows.Is_Empty, "condensed rows");
+      for Row of Table.Rows loop
+         declare
+            Gc    : constant Long_Float := Number (Field (Table, Row, "gc"));
+            Bx    : constant Long_Float := Number (Field (Table, Row, "bx"));
+            By    : constant Long_Float := Number (Field (Table, Row, "by"));
+            Tol   : constant Long_Float :=
+              Number (Field (Table, Row, "tol64"));
+            X     : aliased Constant_Species := (G => 0.0);
+            Y     : aliased Constant_Species := (G => 0.0);
+            Solid : aliased Constant_Species := (G => Gc);
+            Sp    : aliased constant Thermo_Array :=
+              [X'Unchecked_Access, Y'Unchecked_Access, Solid'Unchecked_Access];
+            B     : aliased constant Real_Array := [Bx, By];
+            S     : constant System :=
+              (Sp'Unchecked_Access,
+               Formula'Unchecked_Access,
+               B'Unchecked_Access);
+            O     : constant Options := (1.0E-9, 200);
+            Work  :
+              Real_Array (0 .. C.Equilibrium_Condensed_Work_Len (2, 3) - 1);
+         begin
+            for Warm in Boolean loop
+               declare
+                  N     : Real_Array (0 .. 2) :=
+                    (if Warm then [Bx, By, 10.0 * Bx] else [0.0, 0.0, 0.0]);
+                  R     : Equilibrium;
+                  E     : constant Status :=
+                    C.Equilibrium_Condensed_TP
+                      (S,
+                       2,
+                       1000.0,
+                       Number (Field (Table, Row, "p")),
+                       O,
+                       N,
+                       Work,
+                       R);
+                  Bound : constant Long_Float := 1.0E-8 * (Bx + By);
+               begin
+                  Assert (E.Kind = Success, "condensed: " & Error_Text (E));
+                  Assert
+                    (abs (N (0) - Number (Field (Table, Row, "nx"))) <= Bound,
+                     "condensed nx");
+                  Assert (abs (N (1) - By) <= Bound, "condensed ny");
+                  Assert
+                    (abs (N (2) - Number (Field (Table, Row, "nc"))) <= Bound,
+                     "condensed nc");
+                  Assert
+                    (abs (R.N_Total - N (0) - N (1)) <= Bound, "gas total");
+                  Assert (Tol > 0.0, "tolerance column");
+               end;
+            end loop;
+         end;
+      end loop;
+      --  Invalid input: gas count, temperature, work length.
+      declare
+         X    : aliased Constant_Species := (G => 0.0);
+         Sp   : aliased constant Thermo_Array := [0 => X'Unchecked_Access];
+         F1   : aliased constant Real_Array := [0 => 1.0];
+         B    : aliased constant Real_Array := [0 => 1.0];
+         S    : constant System :=
+           (Sp'Unchecked_Access, F1'Unchecked_Access, B'Unchecked_Access);
+         O    : constant Options := (1.0E-9, 200);
+         N    : Real_Array := [0 => 0.0];
+         Work : Real_Array (0 .. C.Equilibrium_Condensed_Work_Len (1, 1) - 1);
+         R    : Equilibrium;
+         E1   : constant Status :=
+           C.Equilibrium_Condensed_TP (S, 0, 1000.0, 1.0, O, N, Work, R);
+         E2   : constant Status :=
+           C.Equilibrium_Condensed_TP (S, 1, 9.0E9, 1.0, O, N, Work, R);
+         E3   : constant Status :=
+           C.Equilibrium_Condensed_TP
+             (S, 1, 1000.0, 1.0, O, N, Work (0 .. 3), R);
+      begin
+         Assert
+           (E1.Kind = Invalid_Input and then E1.Name = "gas_species",
+            "condensed gas_species");
+         Assert (E2.Kind = Out_Of_Range, "condensed range");
+         Assert
+           (E3.Kind = Invalid_Input and then E3.Name = "work",
+            "condensed work");
+      end;
+   end Condensed_Replay;
    procedure Run is
    begin
+      Condensed_Replay;
       Newton_Double.Run;
       Derivative_Double.Run;
       Double.Run;
