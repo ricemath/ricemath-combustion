@@ -914,6 +914,9 @@ diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: uncertain header is generated"
 python3 -I tools/gen_capi_uncertain.py --check
 
+step "C library: each in-scope function of the scope page has an uncertain form"
+python3 -I tools/check_uncertain_scope.py
+
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_combustion.h"\n#include "ricemath_combustion_uncertain.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o

@@ -17,6 +17,8 @@ ONE = [
     ("arrhenius_rate", ["a", "b", "ea_r", "t"], False),
     ("reverse_rate_constant", ["kf", "ln_kc"], False),
     ("falloff_rate_lindemann", ["k0", "kinf", "m"], False),
+    ("falloff_rate_troe", ["k0", "kinf", "m", "t", "a", "t3", "t1", "t2"], "has_t2"),
+    ("falloff_rate_sri", ["k0", "kinf", "m", "t", "a", "b", "c", "d", "e"], False),
     ("characteristic_velocity", ["gamma", "r_specific", "t_c"], False),
     ("thrust_coefficient", ["gamma", "pe_pc", "pa_pc", "area_ratio"], False),
     ("exhaust_velocity", ["gamma", "r_specific", "t_c", "pe_pc"], False),
@@ -112,7 +114,7 @@ def build() -> str:
 
 
 def declare(
-    name: str, ins: list[str], outs: tuple[str, int], suffix: str, *, flag: bool
+    name: str, ins: list[str], outs: tuple[str, int], suffix: str, *, flag: bool | str
 ) -> list[str]:
     """Declare the _u and _propagate functions of one real type."""
     out_type, n_out = outs
@@ -120,9 +122,10 @@ def declare(
     meas = "rm_measured" + suffix
     out_type += suffix
     params = ", ".join(f"{meas} {i}" for i in ins)
-    if flag:
-        params += ", int32_t supersonic"
-    fl = ", int32_t supersonic" if flag else ""
+    flag_name = "supersonic" if flag is True else flag
+    if flag_name:
+        params += f", int32_t {flag_name}"
+    fl = f", int32_t {flag_name}" if flag_name else ""
     note = (
         f"/* {name}{suffix}: inputs ({', '.join(ins)}), {n_out} output(s). corr is n x n row-major "
         "or NULL; out_grad is outputs x inputs, row-major, or NULL. */"

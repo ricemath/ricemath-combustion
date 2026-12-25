@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub static KEEP: [AtomicPtr<()>; 170] = [
+pub static KEEP: [AtomicPtr<()>; 178] = [
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_f32 as *mut ()),
     AtomicPtr::new(
@@ -112,8 +112,20 @@ pub static KEEP: [AtomicPtr<()>; 170] = [
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32_propagate as *mut (),
+    ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32_propagate as *mut (),
+    ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_flame_temperature_hp as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_flame_temperature_hp_f32 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_flame_temperature_hp_loss as *mut ()),

@@ -489,6 +489,70 @@ one_pair!(
     fo::falloff_rate_lindemann_propagate,
     [k0, kinf, m]
 );
+/// Flat-argument form of `falloff_rate_troe_u` for the C calls (`t2` is read only with `has_t2`).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one argument for each input of the C call"
+)]
+fn troe_flat_u<T: Float>(
+    k0: Measured<T>,
+    kinf: Measured<T>,
+    m: Measured<T>,
+    t: Measured<T>,
+    a: Measured<T>,
+    t3: Measured<T>,
+    t1: Measured<T>,
+    t2: Measured<T>,
+    has_t2: bool,
+) -> Result<Uncertain<T>, UncertainError> {
+    fo::falloff_rate_troe_u(
+        k0,
+        kinf,
+        m,
+        t,
+        [a, t3, t1],
+        if has_t2 { Some(t2) } else { None },
+    )
+}
+
+/// Flat-argument form of `falloff_rate_sri_u` for the C calls.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one argument for each input of the C call"
+)]
+fn sri_flat_u<T: Float>(
+    k0: Measured<T>,
+    kinf: Measured<T>,
+    m: Measured<T>,
+    t: Measured<T>,
+    a: Measured<T>,
+    b: Measured<T>,
+    c: Measured<T>,
+    d: Measured<T>,
+    e: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    fo::falloff_rate_sri_u(k0, kinf, m, t, [a, b, c, d, e])
+}
+
+one_pair!(
+    rm_combustion_falloff_rate_troe_u,
+    rm_combustion_falloff_rate_troe_f32_u,
+    rm_combustion_falloff_rate_troe_propagate,
+    rm_combustion_falloff_rate_troe_f32_propagate,
+    troe_flat_u,
+    fo::falloff_rate_troe_propagate,
+    [k0, kinf, m, t, a, t3, t1, t2],
+    flag has_t2
+);
+one_pair!(
+    rm_combustion_falloff_rate_sri_u,
+    rm_combustion_falloff_rate_sri_f32_u,
+    rm_combustion_falloff_rate_sri_propagate,
+    rm_combustion_falloff_rate_sri_f32_propagate,
+    sri_flat_u,
+    fo::falloff_rate_sri_propagate,
+    [k0, kinf, m, t, a, b, c, d, e]
+);
 one_pair!(
     rm_combustion_characteristic_velocity_u,
     rm_combustion_characteristic_velocity_f32_u,

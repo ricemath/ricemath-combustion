@@ -87,11 +87,81 @@ static int check_f32(void) {
     return 0;
 }
 
+static const rm_measured TROE_X[8] = { { 1.5e3, 0.0 }, { 2.0e6, 0.0 }, { 40.0, 2.0 }, { 1000.0, 5.0 },
+                                       { 0.6, 0.0 }, { 100.0, 0.0 }, { 2000.0, 0.0 }, { 7.0, 0.0 } };
+
+static void identity8(double *c) {
+    size_t i;
+    for (i = 0; i < 8U; i++) {
+        c[i * 9U] = 1.0;
+    }
+}
+
+/* Troe: the value equals the plain call. */
+static int check_troe_value(void) {
+    rm_measured_out out;
+    double plain = 0.0;
+    const rm_measured *x = TROE_X;
+    CHECK(rm_combustion_falloff_rate_troe(1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 0, &plain, NULL) == 0);
+    CHECK(rm_combustion_falloff_rate_troe_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 0, &out, NULL) == 0);
+    CHECK(out.value == plain && out.std_dev > 0.0 && out.note == 0);
+    return 0;
+}
+
+/* Troe: a correlated pair of inputs changes the std_dev. */
+static int check_troe_corr(void) {
+    const double v[8] = { 1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0 };
+    const double sd[8] = { 0.0, 0.0, 2.0, 5.0, 0.0, 0.0, 0.0, 0.0 };
+    double corr[64] = { 0.0 };
+    double os_indep = 0.0;
+    double os_corr = 0.0;
+    double ov = 0.0;
+    double g[8];
+    int32_t note = 0;
+    identity8(corr);
+    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os_indep, &note, g, NULL) == 0);
+    CHECK(g[2] != 0.0);
+    corr[2 * 8 + 3] = 0.9;
+    corr[3 * 8 + 2] = 0.9;
+    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os_corr, &note, NULL, NULL) == 0);
+    CHECK(os_corr != os_indep);
+    return 0;
+}
+
+/* Troe: m within 2 std_dev of 0 gives near_limit (kind 1, input position 3). */
+static int check_troe_near(void) {
+    rm_measured_out out;
+    rm_measured x[8];
+    memcpy(x, TROE_X, sizeof x);
+    x[2].value = 1.0;
+    CHECK(rm_combustion_falloff_rate_troe_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 1, &out, NULL) == 0);
+    CHECK(out.note == 1 + 256 * 3);
+    return 0;
+}
+
+/* SRI: the value equals the plain call, in both precisions. */
+static int check_sri(void) {
+    rm_measured_out out;
+    rm_measured_out_f32 out32;
+    double plain = 0.0;
+    rm_measured x[9] = { { 1.5e3, 0.0 }, { 2.0e6, 0.0 }, { 40.0, 2.0 }, { 1000.0, 5.0 }, { 0.54, 0.0 },
+                         { 201.0, 0.0 }, { 1024.0, 0.0 }, { 1.0, 0.0 }, { 0.0, 0.0 } };
+    rm_measured_f32 f[9] = { { 1.5e3f, 0.0f }, { 2.0e6f, 0.0f }, { 40.0f, 2.0f }, { 1000.0f, 0.0f }, { 0.54f, 0.0f },
+                             { 201.0f, 0.0f }, { 1024.0f, 0.0f }, { 1.0f, 0.0f }, { 0.0f, 0.0f } };
+    CHECK(rm_combustion_falloff_rate_sri(1.5e3, 2.0e6, 40.0, 1000.0, 0.54, 201.0, 1024.0, 1.0, 0.0, &plain, NULL) == 0);
+    CHECK(rm_combustion_falloff_rate_sri_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], &out, NULL) == 0);
+    CHECK(out.value == plain && out.std_dev > 0.0);
+    CHECK(rm_combustion_falloff_rate_sri_f32_u(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], &out32, NULL) == 0);
+    CHECK(out32.std_dev > 0.0f);
+    return 0;
+}
+
 int main(void) {
     if (check_layout() != 0 || check_side_by_side() != 0 || check_bad_std_dev() != 0) {
         return 1;
     }
-    if (check_near_limit() != 0 || check_propagate() != 0 || check_f32() != 0) {
+    if (check_near_limit() != 0 || check_propagate() != 0 || check_f32() != 0 || check_troe_value() != 0 || check_troe_corr() != 0 ||
+        check_troe_near() != 0 || check_sri() != 0) {
         return 1;
     }
     return 0;
