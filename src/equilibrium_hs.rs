@@ -1,7 +1,7 @@
 //! Chemical equilibrium at a fixed enthalpy and pressure (the adiabatic flame temperature
 //! with dissociation) and at a fixed entropy and pressure (an isentropic state).
 //!
-//! Status: implemented. Validated by `tests/equilibrium_hs.rs`.
+//! Validated by `tests/equilibrium_hs.rs`.
 //!
 //! Functions (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
