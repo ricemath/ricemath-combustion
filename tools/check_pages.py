@@ -16,7 +16,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[R]({B}r/README.md)",
         f"[Perl]({B}docs/perl.md)",
         f"[Java]({B}java/README.md)",
-        f"[Ada (under construction)]({UC}ada)",
+        f"[Ada]({B}docs/ada.md)",
         f"[Kotlin (under construction)]({UC}kotlin)",
         f"[Fortran]({B}fortran/README.md)",
         f"[COBOL]({B}cobol/README.md)",
