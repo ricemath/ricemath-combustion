@@ -5,6 +5,7 @@ Compares the equilibrium, flame and rocket functions of the Rust list
 Ada lacks must have a reason in MISSING below. A reason for a function that Ada
 now has is stale and also fails. Run with --self-test to check the checker.
 """
+
 import re
 import sys
 from collections.abc import Iterable
