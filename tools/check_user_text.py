@@ -63,7 +63,6 @@ def check_lines(path: str, lines: list[str], report: list[str]) -> None:
 
 def check_spec(path: str, lines: list[str], report: list[str]) -> None:
     """Check only the citation fields of a spec file."""
-    """Check only the citation fields of a spec file."""
     for number, line in enumerate(lines, start=1):
         if CITATION_KEYS.match(line):
             for kind, found in problems_in_line(line):
@@ -128,6 +127,7 @@ def public_files(root: Path) -> Iterator[tuple[Path, str]]:
 
 
 def check_repo(root: Path) -> list[str]:
+    """Return the problem messages of every public file under root."""
     report = []
     for path, kind in public_files(root):
         rel = path.relative_to(root).as_posix()
