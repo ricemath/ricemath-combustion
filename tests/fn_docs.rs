@@ -5,6 +5,9 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+mod tool_present;
+use tool_present::tool_present;
+
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 fn check(source: &str) -> Output {
@@ -27,6 +30,7 @@ fn check(source: &str) -> Output {
 
 #[test]
 fn missing_sections_fail_with_location_and_fenced_headings_do_not_count() {
+    if !tool_present("python3", "--version") { return; }
     // Given an undocumented public function, when checked, then report every missing section.
     let output = check("pub fn missing() -> Result<(), Error> { Ok(()) }\n");
     assert_eq!(output.status.code(), Some(1));
@@ -45,6 +49,7 @@ fn missing_sections_fail_with_location_and_fenced_headings_do_not_count() {
 
 #[test]
 fn result_returns_and_documented_methods_require_the_correct_sections() {
+    if !tool_present("python3", "--version") { return; }
     // Given complete basic sections, when the return is Result, then Errors is also required.
     let docs =
         "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Other.\n";
