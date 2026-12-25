@@ -14,7 +14,9 @@ fn read(path: &str) -> String {
 
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let marker = format!("\n  {name}:\n");
-    let rest = text.split_once(marker.as_str()).map_or("", |(_, rest)| rest);
+    let rest = text
+        .split_once(marker.as_str())
+        .map_or("", |(_, rest)| rest);
     rest.split("\n\n  ").next().unwrap_or("")
 }
 
@@ -27,7 +29,10 @@ fn wheels_yml_has_sdist_and_freethreaded_with_extra_artifacts() {
     assert!(free.contains("name: extra-freethreaded-"));
     assert!(free.contains("--no-default-features --features free-threaded"));
     assert!(free.contains("fail-fast: false"));
-    assert!(!sdist.contains("cargo build"), "the sdist job builds no C library");
+    assert!(
+        !sdist.contains("cargo build"),
+        "the sdist job builds no C library"
+    );
     let publish = job(&text, "publish");
     assert!(publish.contains("pattern: wheels-*"));
     assert!(publish.contains("needs: wheels"));

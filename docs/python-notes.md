@@ -141,3 +141,7 @@ These records are internal, so they are not stable.
 Keep each callback and buffer alive until the call returns.
 A callback must not raise an exception.
 The [Python guide](python.md) gives the record layout.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the core crate, of `capi/` and of `python/pyo3/`, and no built library. The module `_native_pyo3` links the C functions of `capi/` and keeps them (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the module file as its last choice. The free-threaded wheel is built with `--no-default-features --features free-threaded`, which marks the module as safe to use without the GIL (Python 3.14t only).
