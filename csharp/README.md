@@ -140,83 +140,11 @@ Output: `area ratio at Mach 2: 1.6875`
 
 Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
-### AreaRatioFromMach
+### EquilibriumCondensedWorkLen
 
-**In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+**In plain words:** Tells you how much work memory to reserve for phase equilibrium.
 
-**C#:** `double Combustion.AreaRatioFromMach(double gamma, double mach)` (and an overload with `float`)
-
-**Inputs:** `gamma`, above 1. `mach`, above 0.
-
-**Result:** The local area divided by the throat area.
-
-**It fails when:** `gamma` or `mach` is not finite or not in its range.
-
-### CharacteristicVelocity
-
-**In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
-
-**C#:** `double Combustion.CharacteristicVelocity(double gamma, double rSpecific, double tC)` (and an overload with `float`)
-
-**Inputs:** `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0.
-
-**Result:** The characteristic velocity in m/s.
-
-**It fails when:** an input is not finite or not in its range.
-
-### ElementTotals
-
-**In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
-
-**C#:** `void Combustion.ElementTotals(ReadOnlySpan<double> formula, ReadOnlySpan<double> n, Span<double> b)` (and an overload with `float`)
-
-**Inputs:** `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals.
-
-**Result:** The moles of atoms of each element, written into `b`.
-
-**It fails when:** `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite.
-
-### EquilibriumHp
-
-**In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
-
-**C#:** `Equilibrium Combustion.EquilibriumHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double hR, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
-
-**Inputs:** `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
-
-**Result:** The temperature, the total moles and the iterations. The moles are in `n`.
-
-**It fails when:** an input is not valid, `h_r` is outside the range of the data, or the inner solve fails.
-
-### EquilibriumSp
-
-**In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
-
-**C#:** `Equilibrium Combustion.EquilibriumSp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double sR, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
-
-**Inputs:** `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
-
-**Result:** The temperature, the total moles and the iterations. The moles are in `n`.
-
-**It fails when:** an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
-
-### EquilibriumTp
-
-**In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
-
-**C#:** `Equilibrium Combustion.EquilibriumTp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
-
-**Inputs:** `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list.
-
-**Result:** The temperature, the total moles and the number of iterations. The moles of each species are in `n`.
-
-**It fails when:** an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved.
-
-### EquilibriumWorkLen
-
-**In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
-
-**C#:** `long Combustion.EquilibriumWorkLen(int elements, int species)`
+**C#:** `long Combustion.EquilibriumCondensedWorkLen(int elements, int species)` (and an overload with `float`)
 
 **Inputs:** `elements`, the number of elements. `species`, the number of species.
 
@@ -224,101 +152,41 @@ Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 **It fails when:** it does not fail.
 
-### EquivalenceRatio
+### EquilibriumCondensedTp
 
-**In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+**In plain words:** Finds the gas and solid or liquid amounts at a given temperature and pressure.
 
-**C#:** `double Combustion.EquivalenceRatio(ReadOnlySpan<double> valence, ReadOnlySpan<double> fuel, ReadOnlySpan<double> oxidizer, double ratio)` (and an overload with `float`)
+**C#:** `Equilibrium Combustion.EquilibriumCondensedTp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, int gasSpecies, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
 
-**Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `gas_species`, the number of gas species: the gas species come first, and each other species is a pure solid or liquid. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumCondensedWorkLen`.
 
-**Result:** The equivalence ratio, with no unit.
+**Result:** The temperature in K, the total moles and the number of iterations. The moles of each species are in `n`.
 
-**It fails when:** the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0.
+**It fails when:** an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
 
-### ExhaustVelocity
+### EquilibriumIonsWorkLen
 
-**In plain words:** Tells you how fast the gas leaves the nozzle.
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
 
-**C#:** `double Combustion.ExhaustVelocity(double gamma, double rSpecific, double tC, double pePc)` (and an overload with `float`)
+**C#:** `long Combustion.EquilibriumIonsWorkLen(int elements, int species)` (and an overload with `float`)
 
-**Inputs:** `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1.
+**Inputs:** `elements`, the number of elements. `species`, the number of species.
 
-**Result:** The exit speed in m/s.
+**Result:** The length that the `work` list must have.
 
-**It fails when:** an input is not finite or not in its range.
+**It fails when:** it does not fail.
 
-### ExplosionPressureRatio
+### EquilibriumIonsTp
 
-**In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+**In plain words:** Finds charged gas amounts while keeping total charge zero.
 
-**C#:** `double Combustion.ExplosionPressureRatio(ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products, double tProducts)` (and an overload with `float`)
+**C#:** `Equilibrium Combustion.EquilibriumIonsTp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, ReadOnlySpan<double> charges, int electron, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
 
-**Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `charges`, the charge of each species (positive for a cation). `electron`, the index of the electron: it has no atoms and the charge -1. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumIonsWorkLen`.
 
-**Result:** The final pressure divided by the start pressure, with no unit.
+**Result:** The temperature in K, the total moles (with the electrons) and the number of iterations. The moles of each species are in `n`.
 
-**It fails when:** a list or a temperature is not valid, or the lists differ in length.
-
-### FlameTemperatureHp
-
-**In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
-
-**C#:** `double Combustion.FlameTemperatureHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products)` (and an overload with `float`)
-
-**Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range.
-
-**Result:** The flame temperature in K.
-
-**It fails when:** an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish.
-
-### FlameTemperatureUv
-
-**In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
-
-**C#:** `double Combustion.FlameTemperatureUv(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products)` (and an overload with `float`)
-
-**Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range.
-
-**Result:** The flame temperature in K.
-
-**It fails when:** an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
-
-### FrozenGamma
-
-**In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
-
-**C#:** `double Combustion.FrozenGamma(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double t)` (and an overload with `float`)
-
-**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range.
-
-**Result:** Gamma, with no unit.
-
-**It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
-
-### FrozenSoundSpeed
-
-**In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
-
-**C#:** `double Combustion.FrozenSoundSpeed(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, ReadOnlySpan<double> molarMass, double t)` (and an overload with `float`)
-
-**Inputs:** `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K.
-
-**Result:** The speed of sound in m/s.
-
-**It fails when:** `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range.
-
-### MachFromAreaRatio
-
-**In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
-
-**C#:** `double Combustion.MachFromAreaRatio(double gamma, double areaRatio, bool supersonic)` (and an overload with `float`)
-
-**Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
-
-**Result:** The Mach number. At area ratio 1 it is 1.
-
-**It fails when:** an input is not valid, the search has no answer in its range, or the search does not finish.
+**It fails when:** a charge or the electron index is not valid, an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
 
 ### MixtureCpR
 
@@ -356,29 +224,65 @@ Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 **It fails when:** `n`, `t` or `p_ratio` is not valid, or `t` is outside a species range.
 
-### MixtureUR
+### TemperatureFromEnthalpy
 
-**In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+**In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
 
-**C#:** `double Combustion.MixtureUR(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double t)` (and an overload with `float`)
+**C#:** `double Combustion.TemperatureFromEnthalpy(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double hR)` (and an overload with `float`)
 
-**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
+**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range.
 
-**Result:** The internal energy divided by R, in mole kelvin.
+**Result:** The temperature in K.
 
-**It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
+**It fails when:** `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
 
-### PressureRatioFromMach
+### TemperatureFromEntropy
 
-**In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+**In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
 
-**C#:** `double Combustion.PressureRatioFromMach(double gamma, double mach)` (and an overload with `float`)
+**C#:** `double Combustion.TemperatureFromEntropy(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double sR, double pRatio)` (and an overload with `float`)
 
-**Inputs:** `gamma`, above 1. `mach`, above 0.
+**Inputs:** `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit.
 
-**Result:** The local pressure divided by the chamber pressure.
+**Result:** The temperature in K.
 
-**It fails when:** `gamma` or `mach` is not finite or not in its range.
+**It fails when:** an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps.
+
+### ElementTotals
+
+**In plain words:** Counts how many atoms of each element are in a mixture. You need these totals before you ask for an equilibrium.
+
+**C#:** `void Combustion.ElementTotals(ReadOnlySpan<double> formula, ReadOnlySpan<double> n, Span<double> b)` (and an overload with `float`)
+
+**Inputs:** `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals.
+
+**Result:** The moles of atoms of each element, written into `b`.
+
+**It fails when:** `b` is empty, `n` has a bad number or the wrong size for `formula`, or a formula number is not finite.
+
+### StoichiometricRatio
+
+**In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+
+**C#:** `double Combustion.StoichiometricRatio(ReadOnlySpan<double> valence, ReadOnlySpan<double> fuel, ReadOnlySpan<double> oxidizer)` (and an overload with `float`)
+
+**Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
+
+**Result:** The units of oxidizer for each unit of fuel.
+
+**It fails when:** the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign.
+
+### EquivalenceRatio
+
+**In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
+
+**C#:** `double Combustion.EquivalenceRatio(ReadOnlySpan<double> valence, ReadOnlySpan<double> fuel, ReadOnlySpan<double> oxidizer, double ratio)` (and an overload with `float`)
+
+**Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
+
+**Result:** The equivalence ratio, with no unit.
+
+**It fails when:** the lists differ in length, a number is not finite, the fuel and oxidizer sums have the wrong sign, or `ratio` is not above 0.
 
 ### ReactionHR
 
@@ -404,6 +308,270 @@ Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 **It fails when:** `nu` has the wrong length or a bad number, or `t` is not valid or outside a species range.
 
+### MixtureUR
+
+**In plain words:** Tells you how much heat energy a gas holds in a closed box of fixed size. Use it for explosions in closed vessels.
+
+**C#:** `double Combustion.MixtureUR(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double t)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species.
+
+**Result:** The internal energy divided by R, in mole kelvin.
+
+**It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
+
+### FlameTemperatureHp
+
+**In plain words:** Tells you how hot a flame gets at constant pressure when you know the burnt gases. Use it for open burners.
+
+**C#:** `double Combustion.FlameTemperatureHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range.
+
+**Result:** The flame temperature in K.
+
+**It fails when:** an input is not valid, the species ranges do not overlap, the heat target is not reached in the range, or the search does not finish.
+
+### FlameTemperatureUv
+
+**In plain words:** Tells you how hot a flame gets in a closed box of fixed size when you know the burnt gases. Use it for closed vessels.
+
+**C#:** `double Combustion.FlameTemperatureUv(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range.
+
+**Result:** The flame temperature in K.
+
+**It fails when:** an input is not valid, the species ranges do not overlap, the energy target is not reached in the range, or the search does not finish.
+
+### ExplosionPressureRatio
+
+**In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
+
+**C#:** `double Combustion.ExplosionPressureRatio(ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products, double tProducts)` (and an overload with `float`)
+
+**Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
+
+**Result:** The final pressure divided by the start pressure, with no unit.
+
+**It fails when:** a list or a temperature is not valid, or the lists differ in length.
+
+### FlameTemperatureHpLoss
+
+**In plain words:** Tells you how hot a flame gets at constant pressure when some heat leaves the flame.
+
+**C#:** `double Combustion.FlameTemperatureHpLoss(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, double tReactants, ReadOnlySpan<double> products, double heatLossR)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species. `t_reactants`, the start temperature in K. `heat_loss_r`, the heat that leaves, divided by R, in mol K. A negative number adds heat.
+
+**Result:** The flame temperature in K.
+
+**It fails when:** an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
+
+### PreheatTemperatureHp
+
+**In plain words:** Tells you how warm you must heat the reactants to reach a flame temperature that you want.
+
+**C#:** `double Combustion.PreheatTemperatureHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> reactants, ReadOnlySpan<double> products, double tFlame)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `reactants` and `products`, the moles of each species. `t_flame`, the flame temperature that you want, in K, inside every species range.
+
+**Result:** The start temperature of the reactants in K.
+
+**It fails when:** an input is not valid, the species ranges do not overlap, the target is not reached, or the search does not finish in 200 steps.
+
+### CjDetonation
+
+**In plain words:** Tells you how a detonation wave moves through a gas. A detonation is a flame that moves faster than sound.
+
+**C#:** `Detonation Combustion.CjDetonation(double gamma, double qRt)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1, no unit. `q_rt`, the heat that the reaction releases divided by R times the start temperature, 0 or more, no unit.
+
+**Result:** A record with `Mach`, the Mach number of the wave, and `PRatio`, `RhoRatio` and `TRatio`, the ratios of pressure, density and temperature behind the wave.
+
+**It fails when:** `gamma` or `q_rt` is not valid, or the result is not finite.
+
+### EquilibriumWorkLen
+
+**In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+**C#:** `long Combustion.EquilibriumWorkLen(int elements, int species)`
+
+**Inputs:** `elements`, the number of elements. `species`, the number of species.
+
+**Result:** The length that the `work` list must have.
+
+**It fails when:** it does not fail.
+
+### EquilibriumTp
+
+**In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
+
+**C#:** `Equilibrium Combustion.EquilibriumTp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list.
+
+**Result:** The temperature, the total moles and the number of iterations. The moles of each species are in `n`.
+
+**It fails when:** an input or a list size is not valid, the temperature ranges do not overlap, the iteration does not settle in the limit, or the matrix cannot be solved.
+
+### EquilibriumHp
+
+**In plain words:** Tells you the temperature and the make-up of a burnt gas when you know its heat energy and the pressure. Use it for a flame in which the gases break apart.
+
+**C#:** `Equilibrium Combustion.EquilibriumHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double hR, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
+
+**Result:** The temperature, the total moles and the iterations. The moles are in `n`.
+
+**It fails when:** an input is not valid, `h_r` is outside the range of the data, or the inner solve fails.
+
+### EquilibriumSp
+
+**In plain words:** Tells you the temperature and the make-up of a gas after a smooth change that keeps its entropy at a new pressure.
+
+**C#:** `Equilibrium Combustion.EquilibriumSp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double sR, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`.
+
+**Result:** The temperature, the total moles and the iterations. The moles are in `n`.
+
+**It fails when:** an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
+
+### SolveDense
+
+**In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+
+**C#:** `void Combustion.SolveDense(int n, Span<double> a, Span<double> b)` (and an overload with `float`)
+
+**Inputs:** `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers.
+
+**Result:** Nothing. The answer replaces `b`.
+
+**It fails when:** a size is wrong, a number is not finite, or the matrix is singular (has no single answer).
+
+### CharacteristicVelocity
+
+**In plain words:** Tells you how well a rocket chamber turns heat into thrust. A higher number means a better engine for the same nozzle.
+
+**C#:** `double Combustion.CharacteristicVelocity(double gamma, double rSpecific, double tC)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0.
+
+**Result:** The characteristic velocity in m/s.
+
+**It fails when:** an input is not finite or not in its range.
+
+### ThrustCoefficient
+
+**In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+
+**C#:** `double Combustion.ThrustCoefficient(double gamma, double pePc, double paPc, double areaRatio)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1.
+
+**Result:** The thrust coefficient, with no unit.
+
+**It fails when:** an input is not finite or not in its range.
+
+### ExhaustVelocity
+
+**In plain words:** Tells you how fast the gas leaves the nozzle.
+
+**C#:** `double Combustion.ExhaustVelocity(double gamma, double rSpecific, double tC, double pePc)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1.
+
+**Result:** The exit speed in m/s.
+
+**It fails when:** an input is not finite or not in its range.
+
+### AreaRatioFromMach
+
+**In plain words:** Tells you how wide the nozzle must be, compared with its throat, to reach a given Mach number.
+
+**C#:** `double Combustion.AreaRatioFromMach(double gamma, double mach)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `mach`, above 0.
+
+**Result:** The local area divided by the throat area.
+
+**It fails when:** `gamma` or `mach` is not finite or not in its range.
+
+### PressureRatioFromMach
+
+**In plain words:** Tells you how far the pressure drops in a nozzle at a given Mach number.
+
+**C#:** `double Combustion.PressureRatioFromMach(double gamma, double mach)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `mach`, above 0.
+
+**Result:** The local pressure divided by the chamber pressure.
+
+**It fails when:** `gamma` or `mach` is not finite or not in its range.
+
+### MachFromAreaRatio
+
+**In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
+
+**C#:** `double Combustion.MachFromAreaRatio(double gamma, double areaRatio, bool supersonic)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
+
+**Result:** The Mach number. At area ratio 1 it is 1.
+
+**It fails when:** an input is not valid, the search has no answer in its range, or the search does not finish.
+
+### NormalShock
+
+**In plain words:** Tells you what happens to a gas when it crosses a shock wave, a thin front where the gas jumps to a new state.
+
+**C#:** `Shock Combustion.NormalShock(double gamma, double mach)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1, no unit. `mach`, the Mach number in front of the shock, at least 1.
+
+**Result:** A record with `Mach`, the Mach number behind the shock, and `PRatio`, `RhoRatio` and `TRatio`, the ratios of pressure, density and temperature.
+
+**It fails when:** `gamma` or `mach` is not finite or not in its range.
+
+### MachFromShockPressureRatio
+
+**In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
+
+**C#:** `double Combustion.MachFromShockPressureRatio(double gamma, double p2P1)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1.
+
+**Result:** The Mach number in front of the shock.
+
+**It fails when:** `gamma` or `p2_p1` is not finite or not in its range.
+
+### FrozenGamma
+
+**In plain words:** Tells you the gamma of a mixture at one temperature when its make-up stays fixed.
+
+**C#:** `double Combustion.FrozenGamma(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double t)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range.
+
+**Result:** Gamma, with no unit.
+
+**It fails when:** `n` or `t` is not valid, or `t` is outside a species range.
+
+### FrozenSoundSpeed
+
+**In plain words:** Tells you how fast sound moves in a mixture whose make-up stays fixed.
+
+**C#:** `double Combustion.FrozenSoundSpeed(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, ReadOnlySpan<double> molarMass, double t)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K.
+
+**Result:** The speed of sound in m/s.
+
+**It fails when:** `n`, `molar_mass` or `t` is not valid, or `t` is outside a species range.
+
 ### RocketFrozen
 
 **In plain words:** Tells you the performance of a rocket nozzle when the gas keeps its make-up while it expands. You get temperatures, speeds and the nozzle shape.
@@ -428,65 +596,264 @@ Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 **It fails when:** an input is not valid, an equilibrium solve fails, or the throat search fails.
 
-### SolveDense
+### ReactionSR
 
-**In plain words:** Solves a small set of linear equations. The equilibrium solver uses it, and you can use it too.
+**In plain words:** Tells you how much the disorder of the energy changes in a reaction.
 
-**C#:** `void Combustion.SolveDense(int n, Span<double> a, Span<double> b)` (and an overload with `float`)
+**C#:** `double Combustion.ReactionSR(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> nu, double t)` (and an overload with `float`)
 
-**Inputs:** `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers.
+**Inputs:** `thermo`, the species. `nu`, the signed coefficients, one for each species. `t`, the temperature in K, inside every species range.
 
-**Result:** Nothing. The answer replaces `b`.
+**Result:** The reaction entropy divided by R.
 
-**It fails when:** a size is wrong, a number is not finite, or the matrix is singular (has no single answer).
+**It fails when:** `nu` or `t` is not valid, or `t` is outside a species range.
 
-### StoichiometricRatio
+### ReactionCpR
 
-**In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
+**In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
 
-**C#:** `double Combustion.StoichiometricRatio(ReadOnlySpan<double> valence, ReadOnlySpan<double> fuel, ReadOnlySpan<double> oxidizer)` (and an overload with `float`)
+**C#:** `double Combustion.ReactionCpR(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> nu, double t)` (and an overload with `float`)
 
-**Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
+**Inputs:** `thermo`, the species. `nu`, the signed coefficients, one for each species. `t`, the temperature in K, inside every species range.
 
-**Result:** The units of oxidizer for each unit of fuel.
+**Result:** The reaction heat capacity divided by R.
 
-**It fails when:** the lists differ in length, a number is not finite, or the fuel and oxidizer sums have the wrong sign.
+**It fails when:** `nu` or `t` is not valid, or `t` is outside a species range.
 
-### TemperatureFromEnthalpy
+### ReactionLnKc
 
-**In plain words:** Tells you the temperature of a mixture when you know how much heat energy it holds. The make-up of the mixture stays the same.
+**In plain words:** Tells you which side of a reaction the balance favors, in terms of concentration and not pressure.
 
-**C#:** `double Combustion.TemperatureFromEnthalpy(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double hR)` (and an overload with `float`)
+**C#:** `double Combustion.ReactionLnKc(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> nu, double t, double pRef)` (and an overload with `float`)
 
-**Inputs:** `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range.
+**Inputs:** `thermo`, the species. `nu`, the signed coefficients, one for each species. `t`, the temperature in K, inside every species range. `p_ref`, the reference pressure in Pa, above 0.
 
-**Result:** The temperature in K.
+**Result:** The natural logarithm of the concentration equilibrium constant.
 
-**It fails when:** `n` or `h_r` is not valid, the species ranges do not overlap, `h_r` is outside the range, or the search does not finish in 200 steps.
+**It fails when:** `nu`, `p_ref` or `t` is not valid, or `t` is outside a species range.
 
-### TemperatureFromEntropy
+### ArrheniusRate
 
-**In plain words:** Tells you the temperature of a mixture after a smooth change that keeps the entropy and sets a new pressure. The make-up stays the same.
+**In plain words:** Tells you how fast a reaction goes at a given temperature.
 
-**C#:** `double Combustion.TemperatureFromEntropy(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> n, double sR, double pRatio)` (and an overload with `float`)
+**C#:** `double Combustion.ArrheniusRate(double a, double b, double eaR, double t)` (and an overload with `float`)
 
-**Inputs:** `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit.
+**Inputs:** `a`, the pre-exponential factor, 0 or more. `b`, the temperature exponent. `ea_r`, the activation energy divided by R, in K. `t`, the temperature in K, above 0.
 
-**Result:** The temperature in K.
+**Result:** The rate constant k = a * t^b * exp(-ea_r / t), in the unit of `a`.
 
-**It fails when:** an input is not valid, the species ranges do not overlap, `s_r` is outside the range, or the search does not finish in 200 steps.
+**It fails when:** an input is not valid or the result is not finite.
 
-### ThrustCoefficient
+### ReverseRateConstant
 
-**In plain words:** Tells you how much a nozzle multiplies the chamber pressure into thrust.
+**In plain words:** Tells you how fast a reaction runs backward when you know its forward speed and its balance.
 
-**C#:** `double Combustion.ThrustCoefficient(double gamma, double pePc, double paPc, double areaRatio)` (and an overload with `float`)
+**C#:** `double Combustion.ReverseRateConstant(double kf, double lnKc)` (and an overload with `float`)
 
-**Inputs:** `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1.
+**Inputs:** `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant.
 
-**Result:** The thrust coefficient, with no unit.
+**Result:** The reverse rate constant.
 
-**It fails when:** an input is not finite or not in its range.
+**It fails when:** an input is not valid or the result is not finite.
+
+### RateOfProgress
+
+**In plain words:** Tells you how fast a reaction moves forward, net of the backward movement.
+
+**C#:** `double Combustion.RateOfProgress(double kf, double kr, ReadOnlySpan<double> conc, ReadOnlySpan<double> nu)` (and an overload with `float`)
+
+**Inputs:** `kf` and `kr`, the forward and reverse rate constants. `conc`, the concentrations (0 or more). `nu`, the signed coefficients, one for each concentration.
+
+**Result:** The net rate.
+
+**It fails when:** an input is not valid, the lists differ in length, or the result is not finite.
+
+### ReflectedShock
+
+**In plain words:** Find the shock that returns from a closed wall. The gas starts and ends at rest at the wall.
+
+**C#:** `ReflectedShock Combustion.ReflectedShock(double gamma, double mach)` (and an overload with `float`)
+
+**Inputs:** `gamma`, above 1. `mach`, the Mach number of the first shock, at least 1.
+
+**Result:** A record with `Mach`, the Mach number of the returning shock, and `PRatio`, `RhoRatio` and `TRatio`, the ratios of pressure, density and temperature at the wall, compared with the gas behind the first shock.
+
+**It fails when:** `gamma` or `mach` is not finite or not in its range.
+
+### RocketFiniteArea
+
+**In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+**C#:** `FiniteAreaRocket Combustion.RocketFiniteArea(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, ReadOnlySpan<double> molarMass, double hR, double pinjRatio, double pinjPe, double acAt, Span<double> nInjector, Span<double> nCombustor, Span<double> nExit, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `h_r`, the enthalpy divided by R, in mol K. `pinj_ratio`, the injector pressure divided by the data pressure, above 0. `pinj_pe`, the injector pressure divided by the exit pressure, above 1. `ac_at`, the combustor area divided by the throat area, at least 1. `n_injector`, `n_combustor` and `n_exit`, the lists that receive the moles of each species at the injector, at the end of the combustor and at the exit. `work`, the work list, with the length from `EquilibriumWorkLen`. It uses the default options.
+
+**Result:** A record with the states `Injector` and `Combustor` (`T`, `PRatio`, `Velocity`, `NTotal`), `PInfRatio`, and `Rocket` (the nozzle result).
+
+**It fails when:** an input or a list size is not valid, a temperature is outside a species range, the solve does not settle, or the matrix cannot be solved.
+
+### RocketFiniteAreaWithOptions
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+**C#:** `FiniteAreaRocket Combustion.RocketFiniteAreaWithOptions(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, ReadOnlySpan<double> molarMass, double hR, double pinjRatio, double pinjPe, double acAt, Options options, Span<double> nInjector, Span<double> nCombustor, Span<double> nExit, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `h_r`, the enthalpy divided by R, in mol K. `pinj_ratio`, the injector pressure divided by the data pressure, above 0. `pinj_pe`, the injector pressure divided by the exit pressure, above 1. `ac_at`, the combustor area divided by the throat area, at least 1. `n_injector`, `n_combustor` and `n_exit`, the lists that receive the moles of each species at the injector, at the end of the combustor and at the exit. `work`, the work list, with the length from `EquilibriumWorkLen`. `options`, the tolerance and iteration limit.
+
+**Result:** A record with the states `Injector` and `Combustor` (`T`, `PRatio`, `Velocity`, `NTotal`), `PInfRatio`, and `Rocket` (the nozzle result).
+
+**It fails when:** an input or a list size is not valid, a temperature is outside a species range, the solve does not settle, or the matrix cannot be solved.
+
+### EquilibriumNewtonWorkLen
+
+**In plain words:** Count Newton work values.
+
+**C#:** `long Combustion.EquilibriumNewtonWorkLen(int elements, int species)` (and an overload with `float`)
+
+**Inputs:** `elements`, the number of elements. `species`, the number of species.
+
+**Result:** The length that the `work` list must have.
+
+**It fails when:** it does not fail.
+
+### EquilibriumDerivativesWorkLen
+
+**In plain words:** Count derivative work values.
+
+**C#:** `long Combustion.EquilibriumDerivativesWorkLen(int elements, int species)` (and an overload with `float`)
+
+**Inputs:** `elements`, the number of elements. `species`, the number of species.
+
+**Result:** The length that the `work` list must have.
+
+**It fails when:** it does not fail.
+
+### EquilibriumNewtonTp
+
+**In plain words:** Solve at fixed temperature and pressure.
+
+**C#:** `Equilibrium Combustion.EquilibriumNewtonTp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumNewtonWorkLen`.
+
+**Result:** The temperature in K, the total moles and the number of iterations. The moles of each species are in `n`.
+
+**It fails when:** an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
+
+### EquilibriumNewtonHp
+
+**In plain words:** Solve at fixed enthalpy and pressure.
+
+**C#:** `Equilibrium Combustion.EquilibriumNewtonHp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double hR, double pRatio, double tStart, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `h_r`, the enthalpy divided by R, in mol K. `p_ratio`, the pressure divided by the data pressure, above 0. `t_start`, the first guess of the temperature in K, inside every species range. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumNewtonWorkLen`.
+
+**Result:** The temperature in K, the total moles and the number of iterations. The moles of each species are in `n`.
+
+**It fails when:** an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
+
+### EquilibriumNewtonSp
+
+**In plain words:** Solve at fixed entropy and pressure.
+
+**C#:** `Equilibrium Combustion.EquilibriumNewtonSp(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double sR, double pRatio, double tStart, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `s_r`, the entropy divided by R, in mol. `p_ratio`, the pressure divided by the data pressure, above 0. `t_start`, the first guess of the temperature in K, inside every species range. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumNewtonWorkLen`.
+
+**Result:** The temperature in K, the total moles and the number of iterations. The moles of each species are in `n`.
+
+**It fails when:** an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
+
+### EquilibriumDerivatives
+
+**In plain words:** Find heat capacity and sound gamma at equilibrium.
+
+**C#:** `EquilibriumDerivatives Combustion.EquilibriumDerivatives(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double t, double pRatio, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumDerivativesWorkLen`.
+
+**Result:** A record with the `Equilibrium` result, `CpR` and `CvR` (in mol), `DlnvDlnt` and `DlnvDlnp` (the log-volume derivatives), and `Gamma` and `GammaS` (no unit). The moles of each species are in `n`.
+
+**It fails when:** an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
+
+### EquilibriumSoundSpeed
+
+**In plain words:** Find sound speed at equilibrium.
+
+**C#:** `double Combustion.EquilibriumSoundSpeed(ReadOnlySpan<Thermo> thermo, ReadOnlySpan<double> formula, ReadOnlySpan<double> b, double t, double pRatio, ReadOnlySpan<double> molarMass, Options options, Span<double> n, Span<double> work)` (and an overload with `float`)
+
+**Inputs:** `thermo`, the species. `formula`, the atoms of each element in each species (one row for each element, one column for each species). `b`, the total moles of each element. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `options`, the tolerance and iteration limit. `n`, the list that receives the moles of each species. `work`, the work list, with the length from the work-length method. Take the length of `work` from `EquilibriumDerivativesWorkLen`.
+
+**Result:** The sound speed in m/s.
+
+**It fails when:** a molar mass is not above 0, or an input or a list size is not valid, the temperature is outside a species range, the matrix cannot be solved, or the iteration does not settle.
+
+Not in this language: `Nasa7::new`, `Nasa9::new`, `System::new`, `Options::validate`.
+
+## Examples of the shock, reaction, flame and equilibrium functions
+
+One example for each group of functions. It uses gases with a constant heat capacity.
+
+```csharp
+using RiceMath.Combustion;
+
+// Shocks and detonation.
+var det = Combustion.CjDetonation(1.4, 10.0);
+var back = Combustion.ReflectedShock(1.4, 2.0);
+var mach = Combustion.MachFromShockPressureRatio(1.4, 4.5);
+Console.WriteLine($"CJ Mach: {det.Mach:F4}");
+Console.WriteLine($"reflected Mach: {back.Mach:F4}");
+Console.WriteLine($"Mach from pressure ratio 4.5: {mach:F4}");
+
+// Reactions: A -> B, with two species.
+Thermo a = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.SR => 10.0, ThermoKind.GRt => 1.0, _ => 3.5 });
+Thermo b = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 2.5, ThermoKind.SR => 12.0, ThermoKind.GRt => 3.0, _ => 2.5 });
+double[] nu = [-1.0, 1.0];
+Console.WriteLine($"reaction cp/R: {Combustion.ReactionCpR([a, b], nu, 1000.0):F4}");
+Console.WriteLine($"reaction s/R: {Combustion.ReactionSR([a, b], nu, 1000.0):F4}");
+Console.WriteLine($"reaction ln Kc: {Combustion.ReactionLnKc([a, b], nu, 1000.0, 101325.0):F4}");
+var kr = Combustion.ReverseRateConstant(2.0, Math.Log(2.0));
+Console.WriteLine($"reverse rate constant: {kr:F4}");
+Console.WriteLine($"rate of progress: {Combustion.RateOfProgress(2.0, kr, [3.0, 1.0], nu):F4}");
+
+// Flames: one species with cp/R = 3.5.
+Thermo gas = new(100.0, 6000.0, (kind, t) => kind == ThermoKind.CpR ? 3.5 : kind == ThermoKind.HRt ? 3.5 : 0.0);
+Console.WriteLine($"flame with loss: {Combustion.FlameTemperatureHpLoss([gas], [1.0], 300.0, [1.0], 175.0):F4}");
+Console.WriteLine($"preheat: {Combustion.PreheatTemperatureHp([gas], [2.0], [1.0], 600.0):F4}");
+
+// Equilibrium: one fixed gas (one element, one species).
+var gasEq = new Thermo(200.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.HRt => 3.5, ThermoKind.SR => 3.5 * Math.Log(t), _ => 3.5 - 3.5 * Math.Log(t) });
+double[] formula = [1.0];
+double[] bTotals = [1.0];
+var options = new Options(1e-10, 100);
+double[] n = new double[1];
+double[] work = new double[Combustion.EquilibriumNewtonWorkLen(1, 1)];
+var eq = Combustion.EquilibriumNewtonTp([gasEq], formula, bTotals, 1500.0, 1.0, options, n, work);
+Console.WriteLine($"Newton TP: T = {eq.T:F1} K, n = {n[0]:F4}");
+double[] workD = new double[Combustion.EquilibriumDerivativesWorkLen(1, 1)];
+var der = Combustion.EquilibriumDerivatives([gasEq], formula, bTotals, 1500.0, 1.0, options, n, workD);
+Console.WriteLine($"gamma_s: {der.GammaS:F4}");
+double speed = Combustion.EquilibriumSoundSpeed([gasEq], formula, bTotals, 1500.0, 1.0, [0.028], options, n, workD);
+Console.WriteLine($"sound speed: {speed:F4} m/s");
+```
+
+Output:
+
+```text
+CJ Mach: 3.9561
+reflected Mach: 1.7321
+Mach from pressure ratio 4.5: 2.0000
+reaction cp/R: -1.0000
+reaction s/R: 2.0000
+reaction ln Kc: -2.0000
+reverse rate constant: 1.0000
+rate of progress: 5.0000
+flame with loss: 250.0000
+preheat: 300.0000
+Newton TP: T = 1500.0 K, n = 1.0000
+gamma_s: 1.4000
+sound speed: 789.6738 m/s
+```
 
 ## Functions of the C library without a C# method
 
