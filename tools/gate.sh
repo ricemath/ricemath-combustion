@@ -486,6 +486,10 @@ step "user pages: plain words, Languages line, footer (standard-library check wi
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text: no task names, plan rows or private file names (standard-library check with self-test)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 

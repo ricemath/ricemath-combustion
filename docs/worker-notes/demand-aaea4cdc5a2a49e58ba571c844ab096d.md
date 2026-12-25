@@ -1,3 +1,5 @@
 - Plan: remove task names, 'plan row' and private file names from src/flame.rs doc comments and alike copies.
 - Then add tools/check_user_text.py with self-test and a gate.sh step.
 - Gate: run only focused checks, not whole gate (time limit 40 min).
+- Edited src comments, added tools/check_user_text.py + gate step; checker passes. Next: focused cargo test flame.
+- Last: flame tests pass (5/5); checker ok; committing.
