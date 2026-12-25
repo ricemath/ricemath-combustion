@@ -1844,6 +1844,8 @@ Output:
 
 - **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
 
+Uncertainty: `FalloffRateTroeU(k0, kinf, m, t, p, t2)` takes `Measured` values (p is `[3]Measured`; t2 is nil when absent). `FalloffRateTroePropagate(x, stdDev, hasT2, corr)` takes slices (order k0, kinf, m, t, a, t3, t1, t2) and gives the full gradient.
+
 ### `FalloffRateSri`
 
 - **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
@@ -1873,6 +1875,8 @@ Output:
 ```
 
 - **Method:** It multiplies the Lindemann rate by the SRI broadening factor. Use `d = 1` and `e = 0` for the three-parameter form.
+
+Uncertainty: `FalloffRateSriU(k0, kinf, m, t, p)` takes `Measured` values (p is `[5]Measured`). `FalloffRateSriPropagate(x, stdDev, corr)` takes slices (order k0, kinf, m, t, a, b, c, d, e) and gives the full gradient. At m = 0 the value is 0 and only m has a slope.
 
 ### `DefaultOptions`
 

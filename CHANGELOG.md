@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Go and JavaScript: forms with an uncertainty of `falloff_rate_troe` and `falloff_rate_sri` (`FalloffRateTroeU`, `FalloffRateTroePropagate`, `FalloffRateSriU`, `FalloffRateSriPropagate`; in JavaScript pass `{ value, stdDev }`). Ada and Fortran: the forms with an uncertainty of these two functions and 8 Ada equilibrium and flame functions are not written yet.
 - C: `_u` and `_propagate` forms (f64 and f32) of `falloff_rate_troe` (with a `has_t2` flag) and `falloff_rate_sri`; the gate now checks that each in-scope function of `docs/uncertainty-scope.md` has both forms in the C header.
 - Python: the workflow `wheels.yml` builds a source package (artifact `extra-sdist`, no built C library inside) and wheels for free-threaded Python 3.14t (artifacts `extra-freethreaded-*`); neither goes to PyPI yet.
 - COBOL: tests and page for `element_totals`, `stoichiometric_ratio`, `equivalence_ratio`, `falloff_rate_troe` and `falloff_rate_sri`; the gate now builds and runs all tests of `cobol/` and fails when `cobc` is missing. The functions that need a thermo callback are named on the page as not offered.

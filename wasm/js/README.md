@@ -1442,6 +1442,8 @@ const options = { tol: 1e-10, max_iter: 200 };
 
 - **Method:** It multiplies the Lindemann rate by the Troe broadening factor.
 
+Uncertainty: give `{ value, stdDev }` for any real argument. The result has `value`, `stdDev` and `gradient` (8 items; `t2` has no effect when `has_t2` is false).
+
 ### `falloffRateSri`
 
 - **In plain words:** Tells you the speed of a reaction that depends on pressure, with the SRI correction.
@@ -1471,6 +1473,8 @@ const options = { tol: 1e-10, max_iter: 200 };
   ```
 
 - **Method:** It multiplies the Lindemann rate by the SRI broadening factor.
+
+Uncertainty: give `{ value, stdDev }` for any real argument. The result has `value`, `stdDev` and `gradient` (9 items, in the order of the arguments).
 
 ### `equilibriumCondensedTp`
 
