@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ada coverage check (standard library only).
 
 Compares the equilibrium, flame and rocket functions of the Rust list
@@ -41,7 +40,7 @@ def rust_functions(text):
 def ada_functions(texts):
     names = set()
     for text in texts:
-        for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.M):
+        for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE):
             names.add(m.group(1).lower())
     return names
 
