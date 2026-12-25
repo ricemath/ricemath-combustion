@@ -443,3 +443,7 @@ NaN. `CALL "rm_cobol_note_text" USING BY VALUE note BY REFERENCE RM-NOTE-TEXT BY
 gives the text (the shim `shim/rm_cobol_note.c`). A negative, infinite or NaN `std_dev` gives status 9
 and the input name (for example `t`) in the field of the error detail, with a reason that names `std_dev`. The program `examples/uncertain_example.cob` tests the
 note. Plain calls do not change.
+
+## Forms with an uncertainty of falloff_rate_troe and falloff_rate_sri
+
+The copybook has the groups `RM-FALLOFF-RATE-TROE-U` and `RM-FALLOFF-RATE-SRI-U`; call the C `rm_combustion_falloff_rate_troe_propagate` and `rm_combustion_falloff_rate_sri_propagate` BY REFERENCE. For Troe, `RM-FALLOFF-RATE-TROE-U-HAS-T2` is 1 when `t2` is given. The single-precision (`_f32`) forms are not offered: COBOL has COMP-2 (double) only.

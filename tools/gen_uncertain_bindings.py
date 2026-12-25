@@ -538,7 +538,7 @@ def cobol_copybook() -> str:
         "       01 RM-NOTE-TEXT                   PIC X(160).",
         "       01 RM-NOTE-TEXT-LEN               BINARY-DOUBLE UNSIGNED VALUE 160.",
     ]
-    for name, ins, m, flag in FUNCS:
+    for name, ins, m, flag in FFUNCS:
         n = len(ins)
         c = "RM-" + cobol_name(name) + "-U"
         o += [
@@ -644,7 +644,7 @@ def cobol_test() -> str:
         "           END-PERFORM",
         "           EVALUATE FUNCTION TRIM(WS-NAME)",
     ]
-    for name, ins, _m, flag in FUNCS:
+    for name, ins, _m, flag in FFUNCS:
         n = len(ins)
         c = "RM-" + cobol_name(name) + "-U"
         o.extend(
@@ -663,7 +663,9 @@ def cobol_test() -> str:
                 "                   END-PERFORM",
             )
         )
-        if flag:
+        if flag == "has_t2":
+            o += [f"                   MOVE 1 TO {c}-{cobol_name(flag)}"]
+        elif flag:
             o += [
                 '                   IF FUNCTION TRIM(WS-FLAG) = "supersonic"',
                 f"                       MOVE 1 TO {c}-{cobol_name(flag)}",
@@ -756,8 +758,10 @@ def cobol_test() -> str:
         "           PERFORM CALL-ARRHENIUS",
         '           IF WS-STATUS = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev accepted" END-IF',
         "           MOVE 0 TO WS-I",
-        '           INSPECT RM-DETAIL-FIELD TALLYING WS-I FOR ALL "std_dev"',
-        '           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name" END-IF.',
+        '           INSPECT RM-DETAIL-REASON TALLYING WS-I FOR ALL "std_dev"',
+        '           IF WS-I = 0 OR RM-DETAIL-FIELD(1:2) NOT = "t" & X"00"',
+        '               ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name"',
+        "           END-IF.",
         "",
         "       CALL-ARRHENIUS.",
         '           CALL "rm_combustion_arrhenius_rate_propagate" USING',
