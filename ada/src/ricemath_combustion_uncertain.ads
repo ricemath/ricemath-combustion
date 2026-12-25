@@ -6,7 +6,9 @@
 
 with Ricemath_Combustion; use Ricemath_Combustion;
 
-package Ricemath_Combustion_Uncertain with SPARK_Mode => Off is
+package Ricemath_Combustion_Uncertain
+  with SPARK_Mode => Off
+is
    type Measured is record
       Value   : Long_Float;
       Std_Dev : Long_Float;
@@ -26,8 +28,10 @@ package Ricemath_Combustion_Uncertain with SPARK_Mode => Off is
    end record;
 
    type Result_Array is array (Positive range <>) of Measured_Result;
-   type Correlation is array (Positive range <>, Positive range <>) of Long_Float;
-   No_Correlation : constant Correlation (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
+   type Correlation is
+     array (Positive range <>, Positive range <>) of Long_Float;
+   No_Correlation : constant Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
 
    Unavailable_Output : exception;
 
@@ -42,68 +46,70 @@ package Ricemath_Combustion_Uncertain with SPARK_Mode => Off is
 
    function Arrhenius_Rate
      (A, B, Ea_R, T : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value         : out Measured_Result;
+      Corr          : Correlation := No_Correlation) return Status;
 
    function Reverse_Rate_Constant
      (Kf, Ln_kc : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value     : out Measured_Result;
+      Corr      : Correlation := No_Correlation) return Status;
 
    function Falloff_Rate_Lindemann
      (K0, Kinf, M : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status;
 
    function Characteristic_Velocity
      (Gamma, R_specific, T_C : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value                  : out Measured_Result;
+      Corr                   : Correlation := No_Correlation) return Status;
 
    function Thrust_Coefficient
      (Gamma, Pe_Pc, Pa_Pc, Area_ratio : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value                           : out Measured_Result;
+      Corr                            : Correlation := No_Correlation)
+      return Status;
 
    function Exhaust_Velocity
      (Gamma, R_specific, T_C, Pe_Pc : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status;
 
    function Area_Ratio_From_Mach
      (Gamma, Mach : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status;
 
    function Pressure_Ratio_From_Mach
      (Gamma, Mach : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status;
 
    function Mach_From_Area_Ratio
      (Gamma, Area_ratio : Measured;
-      Supersonic : Boolean;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Supersonic        : Boolean;
+      Value             : out Measured_Result;
+      Corr              : Correlation := No_Correlation) return Status;
 
    function Mach_From_Shock_Pressure_Ratio
      (Gamma, P2_P1 : Measured;
-      Value : out Measured_Result;
-      Corr : Correlation := No_Correlation) return Status;
+      Value        : out Measured_Result;
+      Corr         : Correlation := No_Correlation) return Status;
 
    function Cj_Detonation
      (Gamma, Q_Rt : Measured;
-      Value : out Result_Array;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status;
 
    function Reflected_Shock
      (Gamma, Mach : Measured;
-      Value : out Result_Array;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status;
 
    function Normal_Shock
      (Gamma, Mach : Measured;
-      Value : out Result_Array;
-      Corr : Correlation := No_Correlation) return Status;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status;
 
 end Ricemath_Combustion_Uncertain;
