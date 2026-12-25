@@ -790,6 +790,71 @@ Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 Not in this language: `Nasa7::new`, `Nasa9::new`, `System::new`, `Options::validate`.
 
+## Examples of the shock, reaction, flame and equilibrium functions
+
+One example for each group of functions. It uses gases with a constant heat capacity.
+
+```csharp
+using RiceMath.Combustion;
+
+// Shocks and detonation.
+var det = Combustion.CjDetonation(1.4, 10.0);
+var back = Combustion.ReflectedShock(1.4, 2.0);
+var mach = Combustion.MachFromShockPressureRatio(1.4, 4.5);
+Console.WriteLine($"CJ Mach: {det.Mach:F4}");
+Console.WriteLine($"reflected Mach: {back.Mach:F4}");
+Console.WriteLine($"Mach from pressure ratio 4.5: {mach:F4}");
+
+// Reactions: A -> B, with two species.
+Thermo a = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.SR => 10.0, ThermoKind.GRt => 1.0, _ => 3.5 });
+Thermo b = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 2.5, ThermoKind.SR => 12.0, ThermoKind.GRt => 3.0, _ => 2.5 });
+double[] nu = [-1.0, 1.0];
+Console.WriteLine($"reaction cp/R: {Combustion.ReactionCpR([a, b], nu, 1000.0):F4}");
+Console.WriteLine($"reaction s/R: {Combustion.ReactionSR([a, b], nu, 1000.0):F4}");
+Console.WriteLine($"reaction ln Kc: {Combustion.ReactionLnKc([a, b], nu, 1000.0, 101325.0):F4}");
+var kr = Combustion.ReverseRateConstant(2.0, Math.Log(2.0));
+Console.WriteLine($"reverse rate constant: {kr:F4}");
+Console.WriteLine($"rate of progress: {Combustion.RateOfProgress(2.0, kr, [3.0, 1.0], nu):F4}");
+
+// Flames: one species with cp/R = 3.5.
+Thermo gas = new(100.0, 6000.0, (kind, t) => kind == ThermoKind.CpR ? 3.5 : kind == ThermoKind.HRt ? 3.5 : 0.0);
+Console.WriteLine($"flame with loss: {Combustion.FlameTemperatureHpLoss([gas], [1.0], 300.0, [1.0], 175.0):F4}");
+Console.WriteLine($"preheat: {Combustion.PreheatTemperatureHp([gas], [2.0], [1.0], 600.0):F4}");
+
+// Equilibrium: one fixed gas (one element, one species).
+var gasEq = new Thermo(200.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.HRt => 3.5, ThermoKind.SR => 3.5 * Math.Log(t), _ => 3.5 - 3.5 * Math.Log(t) });
+double[] formula = [1.0];
+double[] bTotals = [1.0];
+var options = new Options(1e-10, 100);
+double[] n = new double[1];
+double[] work = new double[Combustion.EquilibriumNewtonWorkLen(1, 1)];
+var eq = Combustion.EquilibriumNewtonTp([gasEq], formula, bTotals, 1500.0, 1.0, options, n, work);
+Console.WriteLine($"Newton TP: T = {eq.T:F1} K, n = {n[0]:F4}");
+double[] workD = new double[Combustion.EquilibriumDerivativesWorkLen(1, 1)];
+var der = Combustion.EquilibriumDerivatives([gasEq], formula, bTotals, 1500.0, 1.0, options, n, workD);
+Console.WriteLine($"gamma_s: {der.GammaS:F4}");
+double speed = Combustion.EquilibriumSoundSpeed([gasEq], formula, bTotals, 1500.0, 1.0, [0.028], options, n, workD);
+Console.WriteLine($"sound speed: {speed:F4} m/s");
+```
+
+Output:
+
+```text
+CJ Mach: 3.9561
+reflected Mach: 1.7321
+Mach from pressure ratio 4.5: 2.0000
+reaction cp/R: -1.0000
+reaction s/R: 2.0000
+reaction ln Kc: -2.0000
+reverse rate constant: 1.0000
+rate of progress: 5.0000
+flame with loss: 250.0000
+preheat: 300.0000
+Newton TP: T = 1500.0 K, n = 1.0000
+gamma_s: 1.4000
+sound speed: 789.6738 m/s
+```
+
 ## Functions of the C library without a C# method
 
 | Function | Reason |
