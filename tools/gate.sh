@@ -966,7 +966,8 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_combustion_wasm.wasm target/wasm/combustion.wasm
 node wasm/tests/check-types.mjs target/wasm/combustion.wasm
-  node wasm/tests/falloff.mjs target/wasm/combustion.wasm
+node wasm/tests/falloff.mjs target/wasm/combustion.wasm
+node wasm/tests/c_header.mjs
 node wasm/tests/uncertain.mjs target/wasm/combustion.wasm
 node wasm/tests/errors.mjs target/wasm/combustion.wasm
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results -- --all > target/wasm/fixture_results.tsv

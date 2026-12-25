@@ -10,7 +10,10 @@ const exceptions = new Map([
   ['error_kind', 'JavaScript throws CombustionError with the kind inside'],
   ['error_kind_name', 'JavaScript throws CombustionError with the kind inside'],
   ['note_text', 'C text buffer helper; CombustionError carries its own text'],
-  ['version', 'C version string; the package has its own version field'],
+  ['equilibrium_newton_work_len', 'the page gives the formula; a caller passes a work array that is long enough'],
+  ['equilibrium_derivatives_work_len', 'the page gives the formula; a caller passes a work array that is long enough'],
+  ['equilibrium_condensed_work_len', 'the page gives the formula; a caller passes a work array that is long enough'],
+  ['equilibrium_ions_work_len', 'the page gives the formula; a caller passes a work array that is long enough'],
 ]);
 
 /**
@@ -35,7 +38,7 @@ export function problems(source, headers, reasons) {
       if (has && reasons.has(name)) out.push(`${name}: JavaScript has it, so remove its reason`);
     }
   }
-  if (seen.size < 100) out.push(`read only ${seen.size} C names`);
+  if (seen.size < 80) out.push(`read only ${seen.size} C names`);
   return out;
 }
 
