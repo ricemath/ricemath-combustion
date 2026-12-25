@@ -6,6 +6,7 @@ Optional `--root DIR` points at another tree (the tests use a small sample tree)
 The form of the register files is explained in docs/bibliography/README.md.
 Python standard library only.
 """
+
 import argparse
 import pathlib
 import re
@@ -83,7 +84,9 @@ def load(root):
     first = set()
     first_file = reg / "first-gaps.txt"
     if first_file.exists():
-        first = {x.strip() for x in first_file.read_text(encoding="utf-8").splitlines() if x.strip()}
+        first = {
+            x.strip() for x in first_file.read_text(encoding="utf-8").splitlines() if x.strip()
+        }
     return works, funcs, gaps, first
 
 
@@ -128,7 +131,9 @@ def complete(root, name, funcs, works, seen=()):
         if e.get("refs"):
             problems.append(f"{key}: a same-as entry has no refs")
         if not of or entry_for(of, funcs)[1] is None:
-            problems.append(f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\"")
+            problems.append(
+                f"{key}: same-as 'of' must name an entry; write of = \"<plain function>\""
+            )
             return False, problems
         if of in seen:
             problems.append(f"{key}: same-as loop at {of}")
@@ -137,7 +142,9 @@ def complete(root, name, funcs, works, seen=()):
         return ok, problems + sub
     method = e.get("method")
     if not method or not headings(root, method):
-        problems.append(f"{key}: method heading missing; write the section '{method}' in docs/methods/")
+        problems.append(
+            f"{key}: method heading missing; write the section '{method}' in docs/methods/"
+        )
         return False, problems
     refs = e.get("refs", [])
     for r in refs:
@@ -151,9 +158,13 @@ def complete(root, name, funcs, works, seen=()):
         if r.get("read") == "via":
             v = r.get("via")
             if not v or v not in works:
-                problems.append(f"{key}: ref to '{w}' has read = via; write via = \"<key of the work that was read>\"")
+                problems.append(
+                    f"{key}: ref to '{w}' has read = via; write via = \"<key of the work that was read>\""
+                )
         if r.get("read") in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
-            problems.append(f"{key}: ref to '{w}' is read {r.get('read')}; write its locator (page, section or equation)")
+            problems.append(
+                f"{key}: ref to '{w}' is read {r.get('read')}; write its locator (page, section or equation)"
+            )
     if problems:
         return False, problems
     if kind in ("definition", "derived"):
@@ -188,9 +199,16 @@ def make_bib(works):
         out.append("  author = {" + " and ".join(w["authors"]) + "},")
         out.append("  title = {" + str(w["title"]) + "},")
         out.append("  year = {" + str(w["year"]) + "},")
-        for field, name in (("container", "journal"), ("volume", "volume"), ("issue", "number"),
-                            ("pages", "pages"), ("publisher", "publisher"), ("edition", "edition"),
-                            ("doi", "doi"), ("url", "url")):
+        for field, name in (
+            ("container", "journal"),
+            ("volume", "volume"),
+            ("issue", "number"),
+            ("pages", "pages"),
+            ("publisher", "publisher"),
+            ("edition", "edition"),
+            ("doi", "doi"),
+            ("url", "url"),
+        ):
             if w.get(field) not in (None, ""):
                 out.append(f"  {name} = {{{w[field]}}},")
         out.append("}")
@@ -204,15 +222,28 @@ def make_page(works, funcs):
         for r in funcs[name].get("refs", []):
             if r.get("work") in users:
                 users[r["work"]].append((name, r))
-    out = ["# Bibliography", "",
-           "Each work below is named by the register in `docs/bibliography/`. "
-           "The text says if the authors read it. A free paper gives the formula, not the right to copy its text.", ""]
+    out = [
+        "# Bibliography",
+        "",
+        "Each work below is named by the register in `docs/bibliography/`. "
+        "The text says if the authors read it. A free paper gives the formula, not the right to copy its text.",
+        "",
+    ]
     for key in sorted(works):
         w = works[key]
         out.append(f"## {key}")
         out.append("")
         out.append(f"{'; '.join(w['authors'])} ({w['year']}). {w['title']}.")
-        for field in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
+        for field in (
+            "container",
+            "volume",
+            "issue",
+            "pages",
+            "publisher",
+            "edition",
+            "doi",
+            "url",
+        ):
             if w.get(field) not in (None, ""):
                 out.append(f"- {field}: {w[field]}")
         out.append(f"- kind: {w['kind']}")
@@ -220,7 +251,12 @@ def make_page(works, funcs):
         states = {r["read"] for _, r in users[key]}
         out.append(f"- read state: {read_state_words(states)}")
         if users[key]:
-            out.append("- used by: " + ", ".join(f"`{n}` ({r['role']}, {r.get('locator', 'missing')})" for n, r in users[key]))
+            out.append(
+                "- used by: "
+                + ", ".join(
+                    f"`{n}` ({r['role']}, {r.get('locator', 'missing')})" for n, r in users[key]
+                )
+            )
         else:
             out.append("- used by: no function yet")
         out.append("")
@@ -280,9 +316,11 @@ def apply_references(text, items):
 
 
 def readme_line(total, done, gap_count):
-    return (f"{README_START}\nSources: {done} of {total} public functions show their sources and method; "
-            f"{gap_count} are still in the gap list. See [the bibliography](docs/pages/bibliography.md) "
-            f"and [the register](docs/bibliography/README.md).\n{README_END}")
+    return (
+        f"{README_START}\nSources: {done} of {total} public functions show their sources and method; "
+        f"{gap_count} are still in the gap list. See [the bibliography](docs/pages/bibliography.md) "
+        f"and [the register](docs/bibliography/README.md).\n{README_END}"
+    )
 
 
 def expected_files(root):
@@ -309,9 +347,19 @@ def expected_files(root):
         text = readme.read_text(encoding="utf-8")
         block = readme_line(len(pub), sum(done.values()), len(pub) - sum(done.values()))
         if README_START in text:
-            text = re.sub(re.escape(README_START) + r".*?" + re.escape(README_END), lambda _: block, text, flags=re.S)
+            text = re.sub(
+                re.escape(README_START) + r".*?" + re.escape(README_END),
+                lambda _: block,
+                text,
+                flags=re.S,
+            )
         else:
-            text = re.sub(r"(The table of citations[^\n]*\n)", lambda m: m.group(1) + "\n" + block + "\n", text, count=1)
+            text = re.sub(
+                r"(The table of citations[^\n]*\n)",
+                lambda m: m.group(1) + "\n" + block + "\n",
+                text,
+                count=1,
+            )
         out[readme] = text
     return out
 
@@ -330,13 +378,17 @@ def spec_problems(root, funcs, works):
             if m:
                 work = m.group(1).strip("\"'")
                 if work not in works:
-                    problems.append(f"{path.name}: citation names work '{work}' that is not in works.toml")
+                    problems.append(
+                        f"{path.name}: citation names work '{work}' that is not in works.toml"
+                    )
                     work = None
                 continue
             m = re.match(r"\s*read:\s*(\w+)", line)
             if m and work:
                 if RANK.get(m.group(1), 0) > best.get(work, 0):
-                    problems.append(f"{path.name}: citation of '{work}' says read {m.group(1)}; the register says less")
+                    problems.append(
+                        f"{path.name}: citation of '{work}' says read {m.group(1)}; the register says less"
+                    )
                 work = None
     return problems
 
@@ -363,16 +415,24 @@ def check(root):
         status[name] = ok
         problems += sub
         if e is None and name not in gaps:
-            problems.append(f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry")
+            problems.append(
+                f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry"
+            )
         if e is not None and not ok and name not in gaps and not sub:
-            problems.append(f"{name}: not complete; add it to docs/missing-citations.txt with a reason")
+            problems.append(
+                f"{name}: not complete; add it to docs/missing-citations.txt with a reason"
+            )
         if ok and name in gaps:
             problems.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
     for name in sorted(gaps):
         if name not in pub:
-            problems.append(f"missing-citations.txt: '{name}' does not exist in src/; remove the line")
+            problems.append(
+                f"missing-citations.txt: '{name}' does not exist in src/; remove the line"
+            )
         if name not in first:
-            problems.append(f"missing-citations.txt: '{name}' is not in docs/bibliography/first-gaps.txt; the list only gets shorter")
+            problems.append(
+                f"missing-citations.txt: '{name}' is not in docs/bibliography/first-gaps.txt; the list only gets shorter"
+            )
     for name in sorted(first):
         if name not in pub:
             problems.append(f"first-gaps.txt: '{name}' does not exist in src/; remove the line")
@@ -380,7 +440,9 @@ def check(root):
     if not problems:
         for path, text in expected_files(root).items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
-                problems.append(f"{path.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write")
+                problems.append(
+                    f"{path.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
+                )
     return problems
 
 
