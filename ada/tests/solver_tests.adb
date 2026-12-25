@@ -12,6 +12,7 @@ with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
 with Ricemath_Combustion_Equilibrium_Derivatives;
+with Ricemath_Combustion_Equilibrium_Newton;
 
 package body Solver_Tests is
    use AUnit.Assertions;
@@ -105,6 +106,14 @@ package body Solver_Tests is
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
       package DV is new
         Ricemath_Combustion_Equilibrium_Derivatives
+          (Real,
+           D,
+           Bounds,
+           Gibbs,
+           H,
+           Cp);
+      package NW is new
+        Ricemath_Combustion_Equilibrium_Newton
           (Real,
            D,
            Bounds,
@@ -420,6 +429,43 @@ package body Solver_Tests is
          end if;
          return Observe (Error, V);
       end Mixture_Row;
+      --  Invalid input: bad t, p_ratio, h_r, n length and a short work array.
+      procedure Newton_Invalid
+        (S : D.System; N, Work : in out Real_Array; O : Options);
+      procedure Newton_Invalid
+        (S : D.System; N, Work : in out Real_Array; O : Options)
+      is
+         R     : Equilibrium;
+         Short : Real_Array (0 .. Work'Length - 2) := [others => 0.0];
+         Cold  : constant Real_Array := N;
+         E1    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, F.Nan, 1.0, O, N, Work, R);
+         E2    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1.0E9, 1.0, O, N, Work, R);
+         E3    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1500.0, 0.0, O, N, Work, R);
+         E4    : constant Status :=
+           NW.Equilibrium_Newton_HP (S, F.Nan, 1.0, 1500.0, O, N, Work, R);
+         E5    : constant Status :=
+           NW.Equilibrium_Newton_SP (S, 1.0, 1.0, 1.0, O, N, Work, R);
+         E6    : constant Status :=
+           NW.Equilibrium_Newton_TP (S, 1500.0, 1.0, O, N, Short, R);
+      begin
+         Assert (E1.Kind = Invalid_Input and then E1.Name = "t", "newton t");
+         Assert (E2.Kind = Out_Of_Range and then E2.Name = "t", "newton range");
+         Assert
+           (E3.Kind = Invalid_Input and then E3.Name = "p_ratio",
+            "newton p_ratio");
+         Assert
+           (E4.Kind = Invalid_Input and then E4.Name = "h_r", "newton h_r");
+         Assert
+           (E5.Kind = Out_Of_Range and then E5.Name = "t_start",
+            "newton t_start");
+         Assert
+           (E6.Kind = Invalid_Input and then E6.Name = "work",
+            "newton work");
+         N := Cold;
+      end Newton_Invalid;
       function Equilibrium_Row
         (Row : Fields; S : D.System; N, Work : in out Real_Array)
          return Observation;
@@ -454,9 +500,25 @@ package body Solver_Tests is
                elsif Fn = "equilibrium_sp"
                then
                  HS.Equilibrium_SP (S, Num (Row, "s_r"), P, O, NN, WW, Result)
+               elsif Fn = "equilibrium_newton_hp"
+               then
+                 NW.Equilibrium_Newton_HP
+                   (S, Num (Row, "h_r"), P, Num (Row, "t_start"), O, NN, WW,
+                    Result)
+               elsif Fn = "equilibrium_newton_sp"
+               then
+                 NW.Equilibrium_Newton_SP
+                   (S, Num (Row, "s_r"), P, Num (Row, "t_start"), O, NN, WW,
+                    Result)
+               elsif Fn = "equilibrium_newton_tp"
+               then
+                 NW.Equilibrium_Newton_TP (S, Num (Row, "t"), P, O, NN, WW, Result)
                else
                  E.Equilibrium_TP (S, Num (Row, "t"), P, O, NN, WW, Result));
          begin
+            if Fn = "equilibrium_newton_tp" and then Index = "t" then
+               Newton_Invalid (S, N, Work, O);
+            end if;
             if Error.Kind /= Success then
                return Observe (Error, 0.0);
             elsif Index = "t" then
@@ -588,6 +650,10 @@ package body Solver_Tests is
              (0
               .. (if Fn = "equilibrium_derivatives"
                   then DV.Equilibrium_Derivatives_Work_Len (B'Length, Count)
+                  elsif Fn in "equilibrium_newton_tp"
+                            | "equilibrium_newton_hp"
+                            | "equilibrium_newton_sp"
+                  then NW.Equilibrium_Newton_Work_Len (B'Length, Count)
                   else E.Equilibrium_Work_Len (B'Length, Count))
                  - 1);
       begin
@@ -1165,8 +1231,14 @@ package body Solver_Tests is
        (Long_Float,
         "tests/data/equilibrium_derivatives.tsv",
         "equilibrium_derivatives");
+   package Newton_Double is new
+     Checks
+       (Long_Float,
+        "tests/data/equilibrium_newton.tsv",
+        "equilibrium_newton_tp,equilibrium_newton_hp,equilibrium_newton_sp");
    procedure Run is
    begin
+      Newton_Double.Run;
       Derivative_Double.Run;
       Double.Run;
       Single.Run;

@@ -19,10 +19,6 @@ MISSING = {
     "equilibrium_condensed_work_len": WAITING,
     "equilibrium_ions_tp": WAITING,
     "equilibrium_ions_work_len": WAITING,
-    "equilibrium_newton_tp": WAITING,
-    "equilibrium_newton_hp": WAITING,
-    "equilibrium_newton_sp": WAITING,
-    "equilibrium_newton_work_len": WAITING,
 }
 
 
