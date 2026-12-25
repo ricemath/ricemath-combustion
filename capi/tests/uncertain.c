@@ -110,8 +110,8 @@ static int check_troe_value(void) {
 
 /* Troe: a correlated pair of inputs changes the std_dev. */
 static int check_troe_corr(void) {
-    double v[8] = { 1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0 };
-    double sd[8] = { 0.0, 0.0, 2.0, 5.0, 0.0, 0.0, 0.0, 0.0 };
+    const double v[8] = { 1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0 };
+    const double sd[8] = { 0.0, 0.0, 2.0, 5.0, 0.0, 0.0, 0.0, 0.0 };
     double corr[64] = { 0.0 };
     double os_indep = 0.0;
     double os_corr = 0.0;
