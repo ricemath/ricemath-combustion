@@ -26,6 +26,24 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
       Tr    : Real;
       Np    : Real_Array;
       Value : out Real) return Status;
+   --  As Flame_Temperature_HP, with H_products(T) = H_reactants(t_reactants)
+   --  - Heat_Loss_R (K). Errors in order: reactants, range, t_reactants,
+   --  products, heat_loss_r; then No_Solution or No_Convergence.
+   function Flame_Temperature_HP_Loss
+     (Sp          : Thermo_Array;
+      Nr          : Real_Array;
+      Tr          : Real;
+      Np          : Real_Array;
+      Heat_Loss_R : Real;
+      Value       : out Real) return Status;
+   --  Reactant temperature in K with H_reactants(T) = H_products(t_flame).
+   --  Errors in order: reactants, products, range, t_flame; then No_Solution
+   --  or No_Convergence.
+   function Preheat_Temperature_HP
+     (Sp     : Thermo_Array;
+      Nr, Np : Real_Array;
+      T_Flame : Real;
+      Value  : out Real) return Status;
    --  The same with U/R (constant volume).
    function Flame_Temperature_UV
      (Sp    : Thermo_Array;
