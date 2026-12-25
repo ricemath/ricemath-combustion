@@ -6,9 +6,10 @@ use std::fs;
 use std::path::PathBuf;
 
 /// Names in the C header that COBOL does not take, each with its reason.
-const EXCEPTIONS: &[(&str, &str)] = &[
-    ("*_f32", "single precision: COBOL has COMP-2 (double) only, the double form is in the folder"),
-];
+const EXCEPTIONS: &[(&str, &str)] = &[(
+    "*_f32",
+    "single precision: COBOL has COMP-2 (double) only, the double form is in the folder",
+)];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -20,7 +21,10 @@ fn header_names(header: &str) -> Vec<String> {
     for part in header.split("rm_combustion_").skip(1) {
         if let Some(end) = part.find("_propagate(") {
             let name = &part[..end];
-            if name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+            if name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+            {
                 out.push(name.to_string());
             }
         }
@@ -31,10 +35,12 @@ fn header_names(header: &str) -> Vec<String> {
 }
 
 fn is_excepted(name: &str) -> bool {
-    EXCEPTIONS.iter().any(|(pat, _)| match pat.strip_prefix('*') {
-        Some(suffix) => name.ends_with(suffix),
-        None => name == *pat,
-    })
+    EXCEPTIONS
+        .iter()
+        .any(|(pat, _)| match pat.strip_prefix('*') {
+            Some(suffix) => name.ends_with(suffix),
+            None => name == *pat,
+        })
 }
 
 /// Names from the header that have no copybook group or no replay branch.
@@ -59,8 +65,14 @@ fn cobol_folder_has_every_uncertain_double_form() {
     let test_src = fs::read_to_string(root().join("cobol/test/check_uncertain.cob"))
         .expect("read the COBOL uncertain test");
     let gaps = missing(&header, &copybook, &test_src);
-    assert!(gaps.is_empty(), "COBOL folder lacks the uncertain form of: {gaps:?}");
-    assert!(header_names(&header).len() > 20, "the header scan found too few names");
+    assert!(
+        gaps.is_empty(),
+        "COBOL folder lacks the uncertain form of: {gaps:?}"
+    );
+    assert!(
+        header_names(&header).len() > 20,
+        "the header scan found too few names"
+    );
 }
 
 #[test]
