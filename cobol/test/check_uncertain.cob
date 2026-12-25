@@ -517,7 +517,7 @@
            IF WS-STATUS = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev accepted" END-IF
            MOVE 0 TO WS-I
            INSPECT RM-DETAIL-FIELD TALLYING WS-I FOR ALL "std_dev"
-           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name" END-IF.
+           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name [" RM-DETAIL-FIELD "] st " WS-STATUS END-IF.
 
        CALL-ARRHENIUS.
            CALL "rm_combustion_arrhenius_rate_propagate" USING
