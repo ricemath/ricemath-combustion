@@ -46,7 +46,9 @@ def ada_functions(texts: Iterable[str]) -> set[str]:
     for text in texts:
         names.update(
             m.group(1).lower()
-            for m in re.finditer(r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE)
+            for m in re.finditer(
+                r"^\s*(?:function|procedure)\s+([A-Za-z_0-9]+)", text, re.MULTILINE
+            )
         )
     return names
 
