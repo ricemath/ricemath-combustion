@@ -219,6 +219,17 @@ begin
    end if;
    --  Troe and SRI rows of tests/data/falloff.tsv, exact inputs.
    declare
+      procedure Check
+        (S : Status; Got : Measured_Result; Want : Long_Float; N : String);
+      procedure Check
+        (S : Status; Got : Measured_Result; Want : Long_Float; N : String) is
+      begin
+         if S.Kind /= Success
+           or else abs (Got.Value - Want) > 1.0e-9 * abs Want
+         then
+            Fail (N & " uncertain replay");
+         end if;
+      end Check;
       Table : constant Fixture_Support.Fixture_Table :=
         Fixture_Support.Read ("tests/data/falloff.tsv");
    begin
@@ -235,7 +246,6 @@ begin
                    (Fixture_Support.Field (Table, Row, C)),
                  0.0));
             Got   : Measured_Result;
-            S     : Status;
          begin
             if N /= "falloff_rate_lindemann" then
                for Part of
@@ -247,36 +257,39 @@ begin
                   P (Count) := Fixture_Support.Number (Part);
                end loop;
                if N = "falloff_rate_troe" then
-                  S :=
-                    Falloff_Rate_Troe
-                      (Get ("k0"),
-                       Get ("kinf"),
-                       Get ("m"),
-                       Get ("t"),
-                       ((P (1), 0.0)),
-                       ((P (2), 0.0)),
-                       ((P (3), 0.0)),
-                       ((P (4), 0.0)),
-                       Count = 4,
-                       Got);
+                  declare
+                     S : constant Status :=
+                       Falloff_Rate_Troe
+                         (Get ("k0"),
+                          Get ("kinf"),
+                          Get ("m"),
+                          Get ("t"),
+                          ((P (1), 0.0)),
+                          ((P (2), 0.0)),
+                          ((P (3), 0.0)),
+                          ((P (4), 0.0)),
+                          Count = 4,
+                          Got);
+                  begin
+                     Check (S, Got, Want, N);
+                  end;
                else
-                  S :=
-                    Falloff_Rate_Sri
-                      (Get ("k0"),
-                       Get ("kinf"),
-                       Get ("m"),
-                       Get ("t"),
-                       ((P (1), 0.0)),
-                       ((P (2), 0.0)),
-                       ((P (3), 0.0)),
-                       ((P (4), 0.0)),
-                       ((P (5), 0.0)),
-                       Got);
-               end if;
-               if S.Kind /= Success
-                 or else abs (Got.Value - Want) > 1.0e-9 * abs Want
-               then
-                  Fail (N & " uncertain replay");
+                  declare
+                     S : constant Status :=
+                       Falloff_Rate_Sri
+                         (Get ("k0"),
+                          Get ("kinf"),
+                          Get ("m"),
+                          Get ("t"),
+                          ((P (1), 0.0)),
+                          ((P (2), 0.0)),
+                          ((P (3), 0.0)),
+                          ((P (4), 0.0)),
+                          ((P (5), 0.0)),
+                          Got);
+                  begin
+                     Check (S, Got, Want, N);
+                  end;
                end if;
                Rows := Rows + 1;
             end if;
