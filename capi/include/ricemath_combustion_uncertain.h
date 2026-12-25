@@ -64,6 +64,22 @@ int32_t rm_combustion_falloff_rate_lindemann_propagate(const double *value, cons
 int32_t rm_combustion_falloff_rate_lindemann_f32_u(rm_measured_f32 k0, rm_measured_f32 kinf, rm_measured_f32 m, rm_measured_out_f32 *out, RmCombustionErrorDetail *detail);
 /* falloff_rate_lindemann_f32: inputs (k0, kinf, m), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
 int32_t rm_combustion_falloff_rate_lindemann_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, RmCombustionErrorDetail *detail);
+/* falloff_rate_troe with numbers that have an uncertainty. */
+int32_t rm_combustion_falloff_rate_troe_u(rm_measured k0, rm_measured kinf, rm_measured m, rm_measured t, rm_measured a, rm_measured t3, rm_measured t1, rm_measured t2, int32_t has_t2, rm_measured_out *out, RmCombustionErrorDetail *detail);
+/* falloff_rate_troe: inputs (k0, kinf, m, t, a, t3, t1, t2), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
+int32_t rm_combustion_falloff_rate_troe_propagate(const double *value, const double *std_dev, const double *corr, int32_t has_t2, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmCombustionErrorDetail *detail);
+/* falloff_rate_troe_f32 with numbers that have an uncertainty. */
+int32_t rm_combustion_falloff_rate_troe_f32_u(rm_measured_f32 k0, rm_measured_f32 kinf, rm_measured_f32 m, rm_measured_f32 t, rm_measured_f32 a, rm_measured_f32 t3, rm_measured_f32 t1, rm_measured_f32 t2, int32_t has_t2, rm_measured_out_f32 *out, RmCombustionErrorDetail *detail);
+/* falloff_rate_troe_f32: inputs (k0, kinf, m, t, a, t3, t1, t2), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
+int32_t rm_combustion_falloff_rate_troe_f32_propagate(const float *value, const float *std_dev, const float *corr, int32_t has_t2, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, RmCombustionErrorDetail *detail);
+/* falloff_rate_sri with numbers that have an uncertainty. */
+int32_t rm_combustion_falloff_rate_sri_u(rm_measured k0, rm_measured kinf, rm_measured m, rm_measured t, rm_measured a, rm_measured b, rm_measured c, rm_measured d, rm_measured e, rm_measured_out *out, RmCombustionErrorDetail *detail);
+/* falloff_rate_sri: inputs (k0, kinf, m, t, a, b, c, d, e), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
+int32_t rm_combustion_falloff_rate_sri_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmCombustionErrorDetail *detail);
+/* falloff_rate_sri_f32 with numbers that have an uncertainty. */
+int32_t rm_combustion_falloff_rate_sri_f32_u(rm_measured_f32 k0, rm_measured_f32 kinf, rm_measured_f32 m, rm_measured_f32 t, rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 c, rm_measured_f32 d, rm_measured_f32 e, rm_measured_out_f32 *out, RmCombustionErrorDetail *detail);
+/* falloff_rate_sri_f32: inputs (k0, kinf, m, t, a, b, c, d, e), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
+int32_t rm_combustion_falloff_rate_sri_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, RmCombustionErrorDetail *detail);
 /* characteristic_velocity with numbers that have an uncertainty. */
 int32_t rm_combustion_characteristic_velocity_u(rm_measured gamma, rm_measured r_specific, rm_measured t_c, rm_measured_out *out, RmCombustionErrorDetail *detail);
 /* characteristic_velocity: inputs (gamma, r_specific, t_c), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL. */
