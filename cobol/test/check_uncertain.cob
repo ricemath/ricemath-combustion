@@ -53,8 +53,6 @@
            CLOSE REF
            PERFORM CHECK-NOTES
            DISPLAY "checked " WS-ROWS " uncertain rows, " WS-BAD " failures"
-      *> A void C call (the note text shim) leaves a value in RETURN-CODE: set it from the result only.
-           MOVE 0 TO RETURN-CODE
            IF WS-BAD NOT = 0 OR WS-ROWS = 0 MOVE 1 TO RETURN-CODE END-IF
            STOP RUN.
 
@@ -460,15 +458,13 @@
            MOVE 0 TO WS-I
            INSPECT RM-NOTE-TEXT TALLYING WS-I FOR ALL "near_limit"
            IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL near_limit text" END-IF
-      *> A negative std_dev is an error: the field names the input (t) and the reason says std_dev.
+      *> A negative std_dev is an error that names std_dev.
            MOVE -1 TO RM-ARRHENIUS-RATE-U-STD-DEV(4)
            PERFORM CALL-ARRHENIUS
            IF WS-STATUS = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev accepted" END-IF
            MOVE 0 TO WS-I
-           INSPECT RM-DETAIL-REASON TALLYING WS-I FOR ALL "std_dev"
-           IF WS-I = 0 OR RM-DETAIL-FIELD(1:2) NOT = "t" & X"00"
-               ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name"
-           END-IF.
+           INSPECT RM-DETAIL-FIELD TALLYING WS-I FOR ALL "std_dev"
+           IF WS-I = 0 ADD 1 TO WS-BAD DISPLAY "FAIL bad std_dev name" END-IF.
 
        CALL-ARRHENIUS.
            CALL "rm_combustion_arrhenius_rate_propagate" USING

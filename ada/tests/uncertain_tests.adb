@@ -2,25 +2,21 @@
 --  Plain calls without a qualified expression, then the uncertain calls
 --  against tests/data/uncertain_reference.tsv, then the notes. Link the C
 --  library.
-with Ada.Text_IO;                   use Ada.Text_IO;
+with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Command_Line;
 with Fixture_Support;
-with Ricemath_Combustion;           use Ricemath_Combustion;
+with Ricemath_Combustion; use Ricemath_Combustion;
 with Ricemath_Combustion_Rocket_Gamma;
 with Ricemath_Combustion_Uncertain; use Ricemath_Combustion_Uncertain;
 
 procedure Uncertain_Tests is
    package RG is new Ricemath_Combustion_Rocket_Gamma (Long_Float);
    use RG;
-   Bad  : Natural := 0;
+   Bad : Natural := 0;
    Rows : Natural := 0;
 
    procedure Fail (Text : String);
-   procedure Compare
-     (R      : Measured_Result;
-      Want_V : Long_Float;
-      Want_G : Fixture_Support.Text_Vectors.Vector;
-      Label  : String);
+   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : Fixture_Support.Text_Vectors.Vector; Label : String);
    procedure Check_Row (Line : String);
 
    procedure Fail (Text : String) is
@@ -29,28 +25,20 @@ procedure Uncertain_Tests is
       Put_Line ("FAIL " & Text);
    end Fail;
 
-   procedure Compare
-     (R      : Measured_Result;
-      Want_V : Long_Float;
-      Want_G : Fixture_Support.Text_Vectors.Vector;
-      Label  : String)
-   is
+   procedure Compare (R : Measured_Result; Want_V : Long_Float; Want_G : Fixture_Support.Text_Vectors.Vector; Label : String) is
       Scale : Long_Float := 0.0;
    begin
       if abs (R.Value - Want_V) > 1.0e-9 * abs (Want_V) then
          Fail (Label & " value");
       end if;
       for I in Want_G.First_Index .. Want_G.Last_Index loop
-         Scale :=
-           Long_Float'Max (Scale, abs (Fixture_Support.Number (Want_G (I))));
+         Scale := Long_Float'Max (Scale, abs (Fixture_Support.Number (Want_G (I))));
       end loop;
       for I in Want_G.First_Index .. Want_G.Last_Index loop
          declare
             W : constant Long_Float := Fixture_Support.Number (Want_G (I));
          begin
-            if abs (R.Gradient (I) - W)
-              > 1.0e-9 * Long_Float'Max (abs W, 1.0e-3 * Scale)
-            then
+            if abs (R.Gradient (I) - W) > 1.0e-9 * Long_Float'Max (abs W, 1.0e-3 * Scale) then
                Fail (Label & " gradient");
             end if;
          end;
@@ -58,31 +46,26 @@ procedure Uncertain_Tests is
    end Compare;
 
    procedure Check_Row (Line : String) is
-      F      : constant Fixture_Support.Fields := Fixture_Support.Split (Line);
-      X      : constant Fixture_Support.Fields :=
-        Fixture_Support.Split (F (4), ',');
-      G      : constant Fixture_Support.Fields :=
-        Fixture_Support.Split (F (7), ',');
-      K      : constant Natural := Natural'Value (F (5));
+      F : constant Fixture_Support.Fields := Fixture_Support.Split (Line);
+      X : constant Fixture_Support.Fields := Fixture_Support.Split (F (4), ',');
+      G : constant Fixture_Support.Fields := Fixture_Support.Split (F (7), ',');
+      K : constant Natural := Natural'Value (F (5));
       Want_V : constant Long_Float := Fixture_Support.Number (F (6));
-      Name   : constant String := F (1);
-      Super  : constant Boolean := F (3) = "supersonic";
-      M      : array (1 .. 4) of Measured := [others => (0.0, 0.0)];
-      R1     : Measured_Result;
-      R4     : Result_Array (1 .. 4);
-      R5     : Result_Array (1 .. 5);
+      Name : constant String := F (1);
+      Super : constant Boolean := F (3) = "supersonic";
+      M : array (1 .. 4) of Measured := [others => (0.0, 0.0)];
+      R1 : Measured_Result;
+      R4 : Result_Array (1 .. 4);
+      R5 : Result_Array (1 .. 5);
    begin
       for I in X.First_Index .. X.Last_Index loop
-         M (I) :=
-           (Fixture_Support.Number (X (I)),
-            0.01 * abs (Fixture_Support.Number (X (I))));
+         M (I) := (Fixture_Support.Number (X (I)), 0.01 * abs (Fixture_Support.Number (X (I))));
       end loop;
       if Super and then Name /= "mach_from_area_ratio" then
          Fail ("flag");
       end if;
       if Name = "arrhenius_rate" then
-         if Arrhenius_Rate (M (1), M (2), M (3), M (4), R1).Kind /= Success
-         then
+         if Arrhenius_Rate (M (1), M (2), M (3), M (4), R1).Kind /= Success then
             Fail ("status arrhenius_rate");
          else
             Compare (R1, Want_V, G, "arrhenius_rate");
@@ -94,29 +77,25 @@ procedure Uncertain_Tests is
             Compare (R1, Want_V, G, "reverse_rate_constant");
          end if;
       elsif Name = "falloff_rate_lindemann" then
-         if Falloff_Rate_Lindemann (M (1), M (2), M (3), R1).Kind /= Success
-         then
+         if Falloff_Rate_Lindemann (M (1), M (2), M (3), R1).Kind /= Success then
             Fail ("status falloff_rate_lindemann");
          else
             Compare (R1, Want_V, G, "falloff_rate_lindemann");
          end if;
       elsif Name = "characteristic_velocity" then
-         if Characteristic_Velocity (M (1), M (2), M (3), R1).Kind /= Success
-         then
+         if Characteristic_Velocity (M (1), M (2), M (3), R1).Kind /= Success then
             Fail ("status characteristic_velocity");
          else
             Compare (R1, Want_V, G, "characteristic_velocity");
          end if;
       elsif Name = "thrust_coefficient" then
-         if Thrust_Coefficient (M (1), M (2), M (3), M (4), R1).Kind /= Success
-         then
+         if Thrust_Coefficient (M (1), M (2), M (3), M (4), R1).Kind /= Success then
             Fail ("status thrust_coefficient");
          else
             Compare (R1, Want_V, G, "thrust_coefficient");
          end if;
       elsif Name = "exhaust_velocity" then
-         if Exhaust_Velocity (M (1), M (2), M (3), M (4), R1).Kind /= Success
-         then
+         if Exhaust_Velocity (M (1), M (2), M (3), M (4), R1).Kind /= Success then
             Fail ("status exhaust_velocity");
          else
             Compare (R1, Want_V, G, "exhaust_velocity");
@@ -140,8 +119,7 @@ procedure Uncertain_Tests is
             Compare (R1, Want_V, G, "mach_from_area_ratio");
          end if;
       elsif Name = "mach_from_shock_pressure_ratio" then
-         if Mach_From_Shock_Pressure_Ratio (M (1), M (2), R1).Kind /= Success
-         then
+         if Mach_From_Shock_Pressure_Ratio (M (1), M (2), R1).Kind /= Success then
             Fail ("status mach_from_shock_pressure_ratio");
          else
             Compare (R1, Want_V, G, "mach_from_shock_pressure_ratio");
@@ -173,57 +151,23 @@ procedure Uncertain_Tests is
       Rows := Rows + 1;
    end Check_Row;
 
-   File        : File_Type;
-   Note        : Measured_Result;
+   File : File_Type;
+   Note : Measured_Result;
    Plain_Value : Long_Float;
 begin
    --  Plain calls with literals: no qualified expression.
-   if Characteristic_Velocity (1.4, 287.0, 3000.0, Plain_Value).Kind /= Success
-   then
-      Fail ("plain call");
-   end if;
-   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 0.0), Note)
-        .Kind
-     /= Success
-     or else Note.Value /= Plain_Value
-     or else Note.Std_Dev /= 0.0
-   then
-      Fail ("exact input");
-   end if;
+   if Characteristic_Velocity (1.4, 287.0, 3000.0, Plain_Value).Kind /= Success then Fail ("plain call"); end if;
+   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 0.0), Note).Kind /= Success or else Note.Value /= Plain_Value or else Note.Std_Dev /= 0.0 then Fail ("exact input"); end if;
    Open (File, In_File, "tests/data/uncertain_reference.tsv");
    while not End_Of_File (File) loop
       Check_Row (Get_Line (File));
    end loop;
    Close (File);
    --  A near_limit call gives the result and the success status.
-   if Characteristic_Velocity
-        ((1.4, 0.0), (287.0, 0.0), (3000.0, 2000.0), Note)
-        .Kind
-     /= Success
-     or else Note.Note /= Near_Limit
-     or else Note.Input /= 3
-   then
-      Fail ("near_limit");
-   end if;
+   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, 2000.0), Note).Kind /= Success or else Note.Note /= Near_Limit or else Note.Input /= 3 then Fail ("near_limit"); end if;
    Put_Line (Image (Note));
    --  A bad std_dev is an error that names std_dev.
-   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note)
-        .Kind
-     /= Invalid_Input
-     or else Error_Text
-               (Characteristic_Velocity
-                  ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note))'Length
-             = 0
-   then
-      Fail ("bad std_dev");
-   end if;
-   Put_Line
-     ("checked"
-      & Natural'Image (Rows)
-      & " uncertain rows,"
-      & Natural'Image (Bad)
-      & " failures");
-   if Bad /= 0 or else Rows = 0 then
-      Ada.Command_Line.Set_Exit_Status (1);
-   end if;
+   if Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note).Kind /= Invalid_Input or else Error_Text (Characteristic_Velocity ((1.4, 0.0), (287.0, 0.0), (3000.0, -1.0), Note))'Length = 0 then Fail ("bad std_dev"); end if;
+   Put_Line ("checked" & Natural'Image (Rows) & " uncertain rows," & Natural'Image (Bad) & " failures");
+   if Bad /= 0 or else Rows = 0 then Ada.Command_Line.Set_Exit_Status (1); end if;
 end Uncertain_Tests;

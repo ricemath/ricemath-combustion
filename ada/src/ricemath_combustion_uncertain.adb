@@ -4,9 +4,7 @@ with Interfaces;
 with Interfaces.C;
 with System;
 
-package body Ricemath_Combustion_Uncertain
-  with SPARK_Mode => Off
-is
+package body Ricemath_Combustion_Uncertain with SPARK_Mode => Off is
    use type Interfaces.C.int;
 
    type Real_Vector is array (Positive range <>) of aliased Long_Float;
@@ -20,74 +18,48 @@ is
       Index          : Interfaces.Unsigned_64 := 0;
       Expected_Value : Long_Float := 0.0;
       Found_Value    : Long_Float := 0.0;
-      Field          : Interfaces.C.char_array (0 .. 31) :=
-        [others => Interfaces.C.nul];
-      Reason         : Interfaces.C.char_array (0 .. 127) :=
-        [others => Interfaces.C.nul];
-   end record
-   with Convention => C;
+      Field          : Interfaces.C.char_array (0 .. 31) := [others => Interfaces.C.nul];
+      Reason         : Interfaces.C.char_array (0 .. 127) := [others => Interfaces.C.nul];
+   end record with Convention => C;
 
-   function To_Status
-     (Code : Interfaces.C.int; Detail : C_Detail) return Status;
-   procedure Unpack
-     (N, M    : Positive;
-      V, S, G : Real_Vector;
-      Notes   : Int_Vector;
-      Result  : out Result_Array);
+   function To_Status (Code : Interfaces.C.int; Detail : C_Detail) return Status;
+   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; Result : out Result_Array);
 
-   function To_Status
-     (Code : Interfaces.C.int; Detail : C_Detail) return Status
-   is
+   function To_Status (Code : Interfaces.C.int; Detail : C_Detail) return Status is
       Name   : constant String := Interfaces.C.To_Ada (Detail.Field);
       Reason : constant String := Interfaces.C.To_Ada (Detail.Reason);
    begin
       case Natural (Code) mod 256 is
-         when 0      =>
+         when 0 =>
             return (Success, 0, 0, "", "");
-
-         when 2      =>
+         when 2 =>
             return (Out_Of_Range, Name'Length, 0, Name, "");
-
          when 3 | 11 =>
             return (No_Solution, 0, Reason'Length, "", Reason);
-
-         when 4      =>
+         when 4 =>
             return (No_Convergence, 0, 0, "", "", 0);
-
-         when 5      =>
+         when 5 =>
             return (Singular, 0, 0, "", "");
-
          when others =>
             return (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
       end case;
    end To_Status;
 
-   function Bad_Argument (Name, Reason : String) return Status
-   is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
+   function Bad_Argument (Name, Reason : String) return Status is
+     (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
 
-   function Trim (Text : String) return String
-   is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+   function Trim (Text : String) return String is (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
 
-   function Note_Text (Item : Measured_Result) return String
-   is (case Item.Note is
-         when No_Note     => "",
-         when Near_Limit  =>
-           "near_limit: input "
-           & Trim (Natural'Image (Item.Input))
-           & " is within 2 std_dev of its limit",
-         when Unavailable =>
-           "unavailable: no correct std_dev for this output");
+   function Note_Text (Item : Measured_Result) return String is
+     (case Item.Note is
+        when No_Note => "",
+        when Near_Limit => "near_limit: input " & Trim (Natural'Image (Item.Input)) & " is within 2 std_dev of its limit",
+        when Unavailable => "unavailable: no correct std_dev for this output");
 
-   function Image (Item : Measured_Result) return String
-   is (if Item.Note = Unavailable
-       then Note_Text (Item)
-       else
-         Trim (Long_Float'Image (Item.Value))
-         & " +/- "
-         & Trim (Long_Float'Image (Item.Std_Dev))
-         & (if Item.Note = No_Note
-            then ""
-            else " (" & Note_Text (Item) & ")"));
+   function Image (Item : Measured_Result) return String is
+     (if Item.Note = Unavailable then Note_Text (Item)
+      else Trim (Long_Float'Image (Item.Value)) & " +/- " & Trim (Long_Float'Image (Item.Std_Dev))
+           & (if Item.Note = No_Note then "" else " (" & Note_Text (Item) & ")"));
 
    function Value_Of (Item : Measured_Result) return Long_Float is
    begin
@@ -97,27 +69,15 @@ is
       return Item.Value;
    end Value_Of;
 
-   procedure Unpack
-     (N, M    : Positive;
-      V, S, G : Real_Vector;
-      Notes   : Int_Vector;
-      Result  : out Result_Array) is
+   procedure Unpack (N, M : Positive; V, S, G : Real_Vector; Notes : Int_Vector; Result : out Result_Array) is
    begin
       for K in 1 .. M loop
-         Result (Result'First + K - 1) :=
-           (Value    => V (K),
-            Std_Dev  => S (K),
-            Note     => No_Note,
-            Input    => 0,
-            Gradient => [others => 0.0]);
+         Result (Result'First + K - 1) := (Value => V (K), Std_Dev => S (K), Note => No_Note, Input => 0,
+           Gradient => [others => 0.0]);
          declare
             Kind : constant Natural := Natural (Notes (K)) mod 256;
          begin
-            Result (Result'First + K - 1).Note :=
-              (case Kind is
-                 when 1      => Near_Limit,
-                 when 2      => Unavailable,
-                 when others => No_Note);
+            Result (Result'First + K - 1).Note := (case Kind is when 1 => Near_Limit, when 2 => Unavailable, when others => No_Note);
             Result (Result'First + K - 1).Input := Natural (Notes (K)) / 256;
          end;
          for I in 1 .. N loop
@@ -127,145 +87,90 @@ is
    end Unpack;
 
    function C_Arrhenius_Rate
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_arrhenius_rate_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_arrhenius_rate_propagate";
 
    function C_Reverse_Rate_Constant
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_reverse_rate_constant_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_reverse_rate_constant_propagate";
 
    function C_Falloff_Rate_Lindemann
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_falloff_rate_lindemann_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_falloff_rate_lindemann_propagate";
 
    function C_Characteristic_Velocity
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_characteristic_velocity_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_characteristic_velocity_propagate";
 
    function C_Thrust_Coefficient
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_thrust_coefficient_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_thrust_coefficient_propagate";
 
    function C_Exhaust_Velocity
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_exhaust_velocity_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_exhaust_velocity_propagate";
 
    function C_Area_Ratio_From_Mach
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_area_ratio_from_mach_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_area_ratio_from_mach_propagate";
 
    function C_Pressure_Ratio_From_Mach
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_pressure_ratio_from_mach_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_pressure_ratio_from_mach_propagate";
 
    function C_Mach_From_Area_Ratio
-     (Value, Std_Dev, Corr                       : System.Address;
-      Supersonic                                 : Interfaces.C.int;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address; Supersonic : Interfaces.C.int;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_mach_from_area_ratio_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_mach_from_area_ratio_propagate";
 
    function C_Mach_From_Shock_Pressure_Ratio
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_mach_from_shock_pressure_ratio_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_mach_from_shock_pressure_ratio_propagate";
 
    function C_Cj_Detonation
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_cj_detonation_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_cj_detonation_propagate";
 
    function C_Reflected_Shock
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_reflected_shock_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_reflected_shock_propagate";
 
    function C_Normal_Shock
-     (Value, Std_Dev, Corr                       : System.Address;
-      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-      Detail                                     : System.Address)
+     (Value, Std_Dev, Corr : System.Address;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : System.Address)
       return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_combustion_normal_shock_propagate";
+   with Import, Convention => C, External_Name => "rm_combustion_normal_shock_propagate";
 
    function Arrhenius_Rate
      (A, B, Ea_R, T : Measured;
-      Value         : out Measured_Result;
-      Corr          : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 4) :=
-        [A.Value, B.Value, Ea_R.Value, T.Value];
-      Devs   : constant Real_Vector (1 .. 4) :=
-        [A.Std_Dev, B.Std_Dev, Ea_R.Std_Dev, T.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 4) := [A.Value, B.Value, Ea_R.Value, T.Value];
+      Devs   : constant Real_Vector (1 .. 4) := [A.Std_Dev, B.Std_Dev, Ea_R.Std_Dev, T.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 4) := [others => 0.0];
@@ -282,16 +187,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Arrhenius_Rate
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Arrhenius_Rate (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (4, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -301,8 +198,8 @@ is
 
    function Reverse_Rate_Constant
      (Kf, Ln_kc : Measured;
-      Value     : out Measured_Result;
-      Corr      : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Kf.Value, Ln_kc.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Kf.Std_Dev, Ln_kc.Std_Dev];
@@ -322,16 +219,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Reverse_Rate_Constant
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Reverse_Rate_Constant (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -341,13 +230,11 @@ is
 
    function Falloff_Rate_Lindemann
      (K0, Kinf, M : Measured;
-      Value       : out Measured_Result;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 3) :=
-        [K0.Value, Kinf.Value, M.Value];
-      Devs   : constant Real_Vector (1 .. 3) :=
-        [K0.Std_Dev, Kinf.Std_Dev, M.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 3) := [K0.Value, Kinf.Value, M.Value];
+      Devs   : constant Real_Vector (1 .. 3) := [K0.Std_Dev, Kinf.Std_Dev, M.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 3) := [others => 0.0];
@@ -364,16 +251,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Falloff_Rate_Lindemann
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Falloff_Rate_Lindemann (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (3, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -383,13 +262,11 @@ is
 
    function Characteristic_Velocity
      (Gamma, R_specific, T_C : Measured;
-      Value                  : out Measured_Result;
-      Corr                   : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 3) :=
-        [Gamma.Value, R_specific.Value, T_C.Value];
-      Devs   : constant Real_Vector (1 .. 3) :=
-        [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 3) := [Gamma.Value, R_specific.Value, T_C.Value];
+      Devs   : constant Real_Vector (1 .. 3) := [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 3) := [others => 0.0];
@@ -406,16 +283,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Characteristic_Velocity
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Characteristic_Velocity (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (3, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -425,14 +294,11 @@ is
 
    function Thrust_Coefficient
      (Gamma, Pe_Pc, Pa_Pc, Area_ratio : Measured;
-      Value                           : out Measured_Result;
-      Corr                            : Correlation := No_Correlation)
-      return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 4) :=
-        [Gamma.Value, Pe_Pc.Value, Pa_Pc.Value, Area_ratio.Value];
-      Devs   : constant Real_Vector (1 .. 4) :=
-        [Gamma.Std_Dev, Pe_Pc.Std_Dev, Pa_Pc.Std_Dev, Area_ratio.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 4) := [Gamma.Value, Pe_Pc.Value, Pa_Pc.Value, Area_ratio.Value];
+      Devs   : constant Real_Vector (1 .. 4) := [Gamma.Std_Dev, Pe_Pc.Std_Dev, Pa_Pc.Std_Dev, Area_ratio.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 4) := [others => 0.0];
@@ -449,16 +315,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Thrust_Coefficient
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Thrust_Coefficient (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (4, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -468,14 +326,11 @@ is
 
    function Exhaust_Velocity
      (Gamma, R_specific, T_C, Pe_Pc : Measured;
-      Value                         : out Measured_Result;
-      Corr                          : Correlation := No_Correlation)
-      return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 4) :=
-        [Gamma.Value, R_specific.Value, T_C.Value, Pe_Pc.Value];
-      Devs   : constant Real_Vector (1 .. 4) :=
-        [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev, Pe_Pc.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 4) := [Gamma.Value, R_specific.Value, T_C.Value, Pe_Pc.Value];
+      Devs   : constant Real_Vector (1 .. 4) := [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev, Pe_Pc.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 4) := [others => 0.0];
@@ -492,16 +347,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Exhaust_Velocity
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Exhaust_Velocity (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (4, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -511,8 +358,8 @@ is
 
    function Area_Ratio_From_Mach
      (Gamma, Mach : Measured;
-      Value       : out Measured_Result;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
@@ -532,16 +379,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Area_Ratio_From_Mach
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Area_Ratio_From_Mach (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -551,8 +390,8 @@ is
 
    function Pressure_Ratio_From_Mach
      (Gamma, Mach : Measured;
-      Value       : out Measured_Result;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
@@ -572,16 +411,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Pressure_Ratio_From_Mach
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Pressure_Ratio_From_Mach (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -591,14 +422,12 @@ is
 
    function Mach_From_Area_Ratio
      (Gamma, Area_ratio : Measured;
-      Supersonic        : Boolean;
-      Value             : out Measured_Result;
-      Corr              : Correlation := No_Correlation) return Status
+      Supersonic : Boolean;
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
-      Vals   : constant Real_Vector (1 .. 2) :=
-        [Gamma.Value, Area_ratio.Value];
-      Devs   : constant Real_Vector (1 .. 2) :=
-        [Gamma.Std_Dev, Area_ratio.Std_Dev];
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Area_ratio.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Area_ratio.Std_Dev];
       Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
       Out_G  : Real_Vector (1 .. 2) := [others => 0.0];
@@ -615,17 +444,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Mach_From_Area_Ratio
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Boolean'Pos (Supersonic),
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Mach_From_Area_Ratio (Vals'Address, Devs'Address, Cp, Boolean'Pos (Supersonic),
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -635,8 +455,8 @@ is
 
    function Mach_From_Shock_Pressure_Ratio
      (Gamma, P2_P1 : Measured;
-      Value        : out Measured_Result;
-      Corr         : Correlation := No_Correlation) return Status
+      Value : out Measured_Result;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, P2_P1.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, P2_P1.Std_Dev];
@@ -656,16 +476,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Mach_From_Shock_Pressure_Ratio
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Mach_From_Shock_Pressure_Ratio (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result (1);
@@ -675,8 +487,8 @@ is
 
    function Cj_Detonation
      (Gamma, Q_Rt : Measured;
-      Value       : out Result_Array;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Result_Array;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Q_Rt.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Q_Rt.Std_Dev];
@@ -699,16 +511,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Cj_Detonation
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Cj_Detonation (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 4, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result;
@@ -718,8 +522,8 @@ is
 
    function Reflected_Shock
      (Gamma, Mach : Measured;
-      Value       : out Result_Array;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Result_Array;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
@@ -742,16 +546,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Reflected_Shock
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Reflected_Shock (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 4, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result;
@@ -761,8 +557,8 @@ is
 
    function Normal_Shock
      (Gamma, Mach : Measured;
-      Value       : out Result_Array;
-      Corr        : Correlation := No_Correlation) return Status
+      Value : out Result_Array;
+      Corr : Correlation := No_Correlation) return Status
    is
       Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
       Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
@@ -785,16 +581,8 @@ is
          end if;
          Cp := Corr'Address;
       end if;
-      Code :=
-        C_Normal_Shock
-          (Vals'Address,
-           Devs'Address,
-           Cp,
-           Out_V'Address,
-           Out_S'Address,
-           Notes'Address,
-           Out_G'Address,
-           Detail'Address);
+      Code := C_Normal_Shock (Vals'Address, Devs'Address, Cp,
+         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);
       if Code = 0 then
          Unpack (2, 5, Out_V, Out_S, Out_G, Notes, Result);
          Value := Result;

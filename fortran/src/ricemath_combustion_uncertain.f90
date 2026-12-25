@@ -16,7 +16,9 @@ module ricemath_combustion_uncertain
     plain_mach_from_shock_pressure_ratio => rm_combustion_mach_from_shock_pressure_ratio, &
     plain_cj_detonation => rm_combustion_cj_detonation, &
     plain_reflected_shock => rm_combustion_reflected_shock, &
-    plain_normal_shock => rm_combustion_normal_shock
+    plain_normal_shock => rm_combustion_normal_shock, &
+    plain_falloff_rate_troe => rm_combustion_falloff_rate_troe, &
+    plain_falloff_rate_sri => rm_combustion_falloff_rate_sri
   implicit none
 
   !> One measured number: value and standard deviation (the unit of the value).
@@ -32,7 +34,7 @@ module ricemath_combustion_uncertain
     real(c_double) :: value = 0.0_c_double
     real(c_double) :: std_dev = 0.0_c_double
     integer(c_int32_t) :: note = 0_c_int32_t
-    real(c_double) :: gradient(4) = 0.0_c_double
+    real(c_double) :: gradient(9) = 0.0_c_double
   end type measured_result
 
   integer(c_int32_t), parameter, public :: RM_COMBUSTION_BAD_STD_DEV = 9
@@ -196,6 +198,29 @@ module ricemath_combustion_uncertain
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_normal_shock
+    function c_falloff_rate_troe(value, std_dev, corr, has_t2, out_value, out_std_dev, &
+        out_note, out_grad, detail) &
+        bind(c, name="rm_combustion_falloff_rate_troe_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      integer(c_int32_t), value :: has_t2
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_falloff_rate_troe
+    function c_falloff_rate_sri(value, std_dev, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) &
+        bind(c, name="rm_combustion_falloff_rate_sri_propagate") result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note(*)
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_falloff_rate_sri
   end interface
 
   interface rm_combustion_arrhenius_rate
@@ -263,6 +288,16 @@ module ricemath_combustion_uncertain
     procedure plain_normal_shock
   end interface rm_combustion_normal_shock
   ! generic name of the plain function
+  interface rm_combustion_falloff_rate_troe
+    module procedure u_falloff_rate_troe
+    procedure plain_falloff_rate_troe
+  end interface rm_combustion_falloff_rate_troe
+  ! generic name of the plain function
+  interface rm_combustion_falloff_rate_sri
+    module procedure u_falloff_rate_sri
+    procedure plain_falloff_rate_sri
+  end interface rm_combustion_falloff_rate_sri
+  ! generic name of the plain function
   ! The plain names of the plain module stay public here: one use statement is enough.
   private :: c_note_text
   private :: c_strlen2
@@ -282,6 +317,8 @@ module ricemath_combustion_uncertain
   private :: c_cj_detonation
   private :: c_reflected_shock
   private :: c_normal_shock
+  private :: c_falloff_rate_troe
+  private :: c_falloff_rate_sri
   private :: u_arrhenius_rate
   private :: u_reverse_rate_constant
   private :: u_falloff_rate_lindemann
@@ -295,6 +332,8 @@ module ricemath_combustion_uncertain
   private :: u_cj_detonation
   private :: u_reflected_shock
   private :: u_normal_shock
+  private :: u_falloff_rate_troe
+  private :: u_falloff_rate_sri
   private :: plain_arrhenius_rate
   private :: plain_reverse_rate_constant
   private :: plain_falloff_rate_lindemann
@@ -308,6 +347,8 @@ module ricemath_combustion_uncertain
   private :: plain_cj_detonation
   private :: plain_reflected_shock
   private :: plain_normal_shock
+  private :: plain_falloff_rate_troe
+  private :: plain_falloff_rate_sri
 
 contains
 
@@ -338,7 +379,7 @@ contains
     if (.not. c_associated(p)) return
     n = int(c_strlen2(p))
     call c_f_pointer(p, chars, [n])
-    s = repeat(" ", n)
+    allocate (character(len=n) :: s)
     do i = 1, n
       s(i:i) = chars(i)
     end do
@@ -640,5 +681,44 @@ contains
     if (status == 0_c_int32_t) call pack_results(2, 5, ov, os, on, og, r)
     out = r
   end function u_normal_shock
+
+  function u_falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail, corr) result(status)
+    type(measured), intent(in) :: k0, kinf, m, t, a, t3, t1, t2
+    integer(c_int32_t), value :: has_t2
+    type(measured_result), intent(out) :: out
+    type(rm_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    real(c_double) :: v(8), s(8), ov(1), os(1), og(8)
+    real(c_double), target :: c(64)
+    integer(c_int32_t) :: on(1)
+    type(measured_result) :: r(1)
+    type(c_ptr) :: cp
+    v = [k0%value, kinf%value, m%value, t%value, a%value, t3%value, t1%value, t2%value]
+    s = [k0%std_dev, kinf%std_dev, m%std_dev, t%std_dev, a%std_dev, t3%std_dev, t1%std_dev, t2%std_dev]
+    call prep_corr(corr, 8, c, cp)
+    status = c_falloff_rate_troe(v, s, cp, has_t2, ov, os, on, og, detail)
+    if (status == 0_c_int32_t) call pack_results(8, 1, ov, os, on, og, r)
+    out = r(1)
+  end function u_falloff_rate_troe
+
+  function u_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail, corr) result(status)
+    type(measured), intent(in) :: k0, kinf, m, t, a, b, c, d, e
+    type(measured_result), intent(out) :: out
+    type(rm_error_detail), intent(inout) :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: status
+    real(c_double) :: v(9), s(9), ov(1), os(1), og(9)
+    real(c_double), target :: c(81)
+    integer(c_int32_t) :: on(1)
+    type(measured_result) :: r(1)
+    type(c_ptr) :: cp
+    v = [k0%value, kinf%value, m%value, t%value, a%value, b%value, c%value, d%value, e%value]
+    s = [k0%std_dev, kinf%std_dev, m%std_dev, t%std_dev, a%std_dev, b%std_dev, c%std_dev, d%std_dev, e%std_dev]
+    call prep_corr(corr, 9, c, cp)
+    status = c_falloff_rate_sri(v, s, cp, ov, os, on, og, detail)
+    if (status == 0_c_int32_t) call pack_results(9, 1, ov, os, on, og, r)
+    out = r(1)
+  end function u_falloff_rate_sri
 
 end module ricemath_combustion_uncertain
