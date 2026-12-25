@@ -505,13 +505,13 @@ package body Solver_Tests is
          --  Invalid input: a short work array and a bad molar mass list.
          declare
             Short : Real_Array (0 .. Work'Length - 2) := [others => 0.0];
-            Bad   : Real_Array := Masses;
+            Bad   : constant Real_Array :=
+              [for J in Masses'Range => (if J = 0 then 0.0 else 1.0)];
             E1    : constant Status :=
               DV.Equilibrium_Derivatives (S, T, P, O, N, Short, Result);
-            E2    : Status;
+            E2    : constant Status :=
+              DV.Equilibrium_Sound_Speed (S, T, P, Bad, O, N, Work, Speed);
          begin
-            Bad (0) := 0.0;
-            E2 := DV.Equilibrium_Sound_Speed (S, T, P, Bad, O, N, Work, Speed);
             Assert
               (E1.Kind = Invalid_Input and then E1.Name = "work",
                "derivatives: short work");
@@ -523,7 +523,8 @@ package body Solver_Tests is
          if Index = "sound_speed" then
             declare
                Error : constant Status :=
-                 DV.Equilibrium_Sound_Speed (S, T, P, Masses, O, N, Work, Speed);
+                 DV.Equilibrium_Sound_Speed
+                   (S, T, P, Masses, O, N, Work, Speed);
             begin
                return Observe (Error, Speed);
             end;
