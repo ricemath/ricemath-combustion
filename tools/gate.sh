@@ -436,6 +436,8 @@ EXTRA = (
     "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
     "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
+    "tools/bibliography.py", "docs/bibliography/", "docs/methods/", "docs/missing-citations.txt",
+    "docs/pages/bibliography.md",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
