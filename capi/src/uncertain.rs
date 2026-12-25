@@ -308,7 +308,7 @@ unsafe fn write_prop<T: Float, const N: usize, const M: usize>(
 
 /// One real output: `_u`, `_propagate` and the f32 forms.
 macro_rules! unc_one {
-    ($t:ty, $fu:ident, $fp:ident, $rust_u:path, $rust_p:path,
+    ($t:ty, $fu:ident, $fp:ident, $rust_u:expr, $rust_p:path,
      [$($p:ident),+] $(, flag $fl:ident)?) => {
         /// Uncertain call: one `rm_measured` for each real input, in the order of the plain call.
         /// # Safety
@@ -378,7 +378,7 @@ macro_rules! names_len {
 
 /// Several real outputs in a result struct, one `rm_measured_out` for each field.
 macro_rules! unc_many {
-    ($t:ty, $fu:ident, $fp:ident, $rust_u:path, $rust_p:path, $st:ident,
+    ($t:ty, $fu:ident, $fp:ident, $rust_u:expr, $rust_p:path, $st:ident,
      [$($p:ident),+], { $($cf:ident: $rf:ident),+ }) => {
         /// Uncertain call: one `rm_measured` for each real input; one `rm_measured_out` for each
         /// field of the result. An unavailable output has note kind 2; the call is a failure only
@@ -444,7 +444,7 @@ macro_rules! unc_many {
 }
 
 macro_rules! one_pair {
-    ($fu:ident, $fu32:ident, $fp:ident, $fp32:ident, $ru:path, $rp:path,
+    ($fu:ident, $fu32:ident, $fp:ident, $fp32:ident, $ru:expr, $rp:path,
      [$($p:ident),+] $(, flag $fl:ident)?) => {
         unc_one!(f64, $fu, $fp, $ru, $rp, [$($p),+] $(, flag $fl)?);
         unc_one!(f32, $fu32, $fp32, $ru, $rp, [$($p),+] $(, flag $fl)?);
@@ -489,57 +489,14 @@ one_pair!(
     fo::falloff_rate_lindemann_propagate,
     [k0, kinf, m]
 );
-/// Flat-argument form of `falloff_rate_troe_u` for the C calls (`t2` is read only with `has_t2`).
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one argument for each input of the C call"
-)]
-fn troe_flat_u<T: Float>(
-    k0: Measured<T>,
-    kinf: Measured<T>,
-    m: Measured<T>,
-    t: Measured<T>,
-    a: Measured<T>,
-    t3: Measured<T>,
-    t1: Measured<T>,
-    t2: Measured<T>,
-    has_t2: bool,
-) -> Result<Uncertain<T>, UncertainError> {
-    fo::falloff_rate_troe_u(
-        k0,
-        kinf,
-        m,
-        t,
-        [a, t3, t1],
-        if has_t2 { Some(t2) } else { None },
-    )
-}
-
-/// Flat-argument form of `falloff_rate_sri_u` for the C calls.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one argument for each input of the C call"
-)]
-fn sri_flat_u<T: Float>(
-    k0: Measured<T>,
-    kinf: Measured<T>,
-    m: Measured<T>,
-    t: Measured<T>,
-    a: Measured<T>,
-    b: Measured<T>,
-    c: Measured<T>,
-    d: Measured<T>,
-    e: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
-    fo::falloff_rate_sri_u(k0, kinf, m, t, [a, b, c, d, e])
-}
-
 one_pair!(
     rm_combustion_falloff_rate_troe_u,
     rm_combustion_falloff_rate_troe_f32_u,
     rm_combustion_falloff_rate_troe_propagate,
     rm_combustion_falloff_rate_troe_f32_propagate,
-    troe_flat_u,
+    |k0, kinf, m, t, a, t3, t1, t2, has_t2| {
+        fo::falloff_rate_troe_u(k0, kinf, m, t, [a, t3, t1], if has_t2 { Some(t2) } else { None })
+    },
     fo::falloff_rate_troe_propagate,
     [k0, kinf, m, t, a, t3, t1, t2],
     flag has_t2
@@ -549,7 +506,7 @@ one_pair!(
     rm_combustion_falloff_rate_sri_f32_u,
     rm_combustion_falloff_rate_sri_propagate,
     rm_combustion_falloff_rate_sri_f32_propagate,
-    sri_flat_u,
+    |k0, kinf, m, t, a, b, c, d, e| fo::falloff_rate_sri_u(k0, kinf, m, t, [a, b, c, d, e]),
     fo::falloff_rate_sri_propagate,
     [k0, kinf, m, t, a, b, c, d, e]
 );
