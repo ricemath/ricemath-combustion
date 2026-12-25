@@ -15,7 +15,7 @@ is
    end record;
 
    type Note_Kind is (No_Note, Near_Limit, Unavailable);
-   type Gradient_Array is array (1 .. 4) of Long_Float;
+   type Gradient_Array is array (1 .. 9) of Long_Float;
 
    --  Note: near_limit (valid result, Input names the input) or unavailable
    --  (value and std_dev are NaN; Value_Of raises Unavailable_Output).
@@ -111,5 +111,18 @@ is
      (Gamma, Mach : Measured;
       Value       : out Result_Array;
       Corr        : Correlation := No_Correlation) return Status;
+
+   function Falloff_Rate_Troe
+     (K0, Kinf, M, T, A, T3, T1, T2 : Measured;
+      Has_T2                        : Boolean;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status;
+
+   function Falloff_Rate_Sri
+     (K0, Kinf, M, T, A, B, C, D, E : Measured;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status;
 
 end Ricemath_Combustion_Uncertain;

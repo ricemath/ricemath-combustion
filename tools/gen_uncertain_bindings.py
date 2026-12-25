@@ -791,6 +791,7 @@ def ada_param(s: str) -> str:
         "q_rt": "Q_Rt",
         "pe_pc": "Pe_Pc",
         "pa_pc": "Pa_Pc",
+        "has_t2": "Has_T2",
     }.get(s, s.capitalize())
 
 
@@ -812,7 +813,7 @@ def ada_spec() -> str:
         "   end record;",
         "",
         "   type Note_Kind is (No_Note, Near_Limit, Unavailable);",
-        "   type Gradient_Array is array (1 .. 4) of Long_Float;",
+        "   type Gradient_Array is array (1 .. 9) of Long_Float;",
         "",
         "   --  Note: near_limit (valid result, Input names the input) or unavailable",
         "   --  (value and std_dev are NaN; Value_Of raises Unavailable_Output).",
@@ -840,11 +841,11 @@ def ada_spec() -> str:
         "   function Value_Of (Item : Measured_Result) return Long_Float;",
         "",
     ]
-    for name, ins, m, flag in FUNCS:
+    for name, ins, m, flag in FFUNCS:
         params = ", ".join(ada_param(i) for i in ins)
         o += [f"   function {ada_name(name)}", f"     ({params} : Measured;"]
         if flag:
-            o.append("      Supersonic : Boolean;")
+            o.append(f"      {ada_param(flag)} : Boolean;")
         o += [
             f"      Value : out {'Measured_Result' if m == 1 else 'Result_Array'};",
             "      Corr : Correlation := No_Correlation) return Status;",
@@ -973,13 +974,13 @@ def ada_body() -> str:
         "   end Unpack;",
         "",
     ]
-    for name, ins, _m, flag in FUNCS:
+    for name, ins, _m, flag in FFUNCS:
         n = len(ins)
         fn = ada_name(name)
         o += [
             "   function C_" + fn,
             "     (Value, Std_Dev, Corr : System.Address;"
-            + (" Supersonic : Interfaces.C.int;" if flag else ""),
+            + (f" {ada_param(flag)} : Interfaces.C.int;" if flag else ""),
             (
                 "      Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address; Detail : "
                 "System.Address)"
@@ -988,14 +989,14 @@ def ada_body() -> str:
             f'   with Import, Convention => C, External_Name => "rm_combustion_{name}_propagate";',
             "",
         ]
-    for name, ins, m, flag in FUNCS:
+    for name, ins, m, flag in FFUNCS:
         n = len(ins)
         fn = ada_name(name)
         params = ", ".join(ada_param(i) for i in ins)
         res = "Measured_Result" if m == 1 else "Result_Array"
         o += [f"   function {fn}", f"     ({params} : Measured;"]
         if flag:
-            o.append("      Supersonic : Boolean;")
+            o.append(f"      {ada_param(flag)} : Boolean;")
         o += [
             f"      Value : out {res};",
             "      Corr : Correlation := No_Correlation) return Status",
@@ -1040,7 +1041,7 @@ def ada_body() -> str:
         ]
         if flag:
             o[-1] = (
-                f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, Boolean'Pos (Supersonic),"
+                f"      Code := C_{fn} (Vals'Address, Devs'Address, Cp, Boolean'Pos ({ada_param(flag)}),"
             )
         o += [
             "         Out_V'Address, Out_S'Address, Notes'Address, Out_G'Address, Detail'Address);",
