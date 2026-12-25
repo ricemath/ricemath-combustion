@@ -87,7 +87,7 @@ const fields = { equilibrium_tp: 't n_total iterations', equilibrium_hp: 't n_to
 // `{ value, stdDev }` for any real argument; one output has `value`, more have named outputs.
 const uncertain = new Set(['cj_detonation', 'arrhenius_rate', 'reverse_rate_constant', 'characteristic_velocity',
   'thrust_coefficient', 'exhaust_velocity', 'area_ratio_from_mach', 'pressure_ratio_from_mach',
-  'mach_from_area_ratio', 'normal_shock', 'mach_from_shock_pressure_ratio', 'falloff_rate_lindemann', 'reflected_shock']);
+  'mach_from_area_ratio', 'normal_shock', 'mach_from_shock_pressure_ratio', 'falloff_rate_lindemann', 'falloff_rate_troe', 'falloff_rate_sri', 'reflected_shock']);
 /** Private signal: an argument is not a number, a flag or a list. */
 const RECORD = Symbol('record');
 /** @param {unknown} v @returns {v is {value: number, stdDev: number}} */

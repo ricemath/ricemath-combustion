@@ -235,6 +235,19 @@ fn dispatch_high<T: Float>(
             one,
             fo::falloff_rate_lindemann_propagate::<T>
         ),
+        41 => {
+            let x = arr::<T, 8>(r)?;
+            let has_t2 = r.flag()?;
+            let s = arr::<T, 8>(r)?;
+            let c = corr::<T, 8>(r)?;
+            r.end()?;
+            one(
+                fo::falloff_rate_troe_propagate(x, s, has_t2, c.as_ref()),
+                out,
+                text,
+            )
+        }
+        42 => go!(r, out, text, T, 9, one, fo::falloff_rate_sri_propagate::<T>),
         50 => go!(r, out, text, T, 2, many, rs::reflected_shock_propagate::<T>),
         _ => Err(Fault::BadCall("no uncertain form for this function").into()),
     }
