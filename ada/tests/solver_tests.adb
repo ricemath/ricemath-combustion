@@ -11,6 +11,7 @@ with Ricemath_Combustion;
 with Ricemath_Combustion_Floats;
 with Ricemath_Combustion_Linalg;
 with Ricemath_Combustion_Equilibrium_TP;
+with Ricemath_Combustion_Equilibrium_Derivatives;
 
 package body Solver_Tests is
    use AUnit.Assertions;
@@ -102,6 +103,9 @@ package body Solver_Tests is
            Entropy);
       package E is new
         Ricemath_Combustion_Equilibrium_TP (Real, D, Bounds, Gibbs);
+      package DV is new
+        Ricemath_Combustion_Equilibrium_Derivatives
+          (Real, D, Bounds, Gibbs, H, Cp);
       package RG is new Ricemath_Combustion_Rocket_Gamma (Real);
       package RF is new
         Ricemath_Combustion_Rocket_Frozen (Real, D, Bounds, Cp, H, Entropy);
@@ -472,6 +476,73 @@ package body Solver_Tests is
             end if;
          end;
       end Equilibrium_Row;
+      function Derivative_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation;
+      function Derivative_Row
+        (Row : Fields; S : D.System; N, Work : in out Real_Array)
+         return Observation
+      is
+         Index  : constant String := Field (Table, Row, "index");
+         Names  : constant Fields := Split (Input (Row, "species"), ',');
+         O      : constant Options := (F.Sqrt (F.Epsilon), 200);
+         P      : constant Real := Num (Row, "p_ratio");
+         T      : constant Real := Num (Row, "t");
+         Masses : Real_Array (0 .. Natural (Names.Length) - 1);
+         Result : DV.Derivatives;
+         Speed  : Real;
+         Cold   : constant Real_Array := N;
+      begin
+         for J in Masses'Range loop
+            for Raw of Species_Table.Rows loop
+               if Field (Species_Table, Raw, "name") = Names.Element (J + 1)
+               then
+                  Masses (J) :=
+                    Real (Number (Field (Species_Table, Raw, "molar_mass")));
+               end if;
+            end loop;
+         end loop;
+         --  Invalid input: a short work array and a bad molar mass list.
+         declare
+            Short : Real_Array (0 .. Work'Length - 2) := [others => 0.0];
+            Bad   : Real_Array := Masses;
+            E1    : constant Status :=
+              DV.Equilibrium_Derivatives (S, T, P, O, N, Short, Result);
+            E2    : Status;
+         begin
+            Bad (0) := 0.0;
+            E2 := DV.Equilibrium_Sound_Speed (S, T, P, Bad, O, N, Work, Speed);
+            Assert
+              (E1.Kind = Invalid_Input and then E1.Name = "work",
+               "derivatives: short work");
+            Assert
+              (E2.Kind = Invalid_Input and then E2.Name = "molar_mass",
+               "sound speed: bad molar mass");
+            N := Cold;
+         end;
+         if Index = "sound_speed" then
+            declare
+               Error : constant Status :=
+                 DV.Equilibrium_Sound_Speed (S, T, P, Masses, O, N, Work, Speed);
+            begin
+               return Observe (Error, Speed);
+            end;
+         end if;
+         declare
+            Error : constant Status :=
+              DV.Equilibrium_Derivatives (S, T, P, O, N, Work, Result);
+         begin
+            return
+              Observe
+                (Error,
+                 (if Index = "cp_r" then Result.Cp_R
+                  elsif Index = "cv_r" then Result.Cv_R
+                  elsif Index = "dlnv_dlnt" then Result.Dlnv_Dlnt
+                  elsif Index = "dlnv_dlnp" then Result.Dlnv_Dlnp
+                  elsif Index = "gamma_s" then Result.Gamma_S
+                  else Result.Gamma));
+         end;
+      end Derivative_Row;
       function Flame_Row (Row : Fields; Sp : Thermo_Array) return Observation;
       function TP_Row (Row : Fields) return Observation;
       function TP_Row (Row : Fields) return Observation is
@@ -502,7 +573,12 @@ package body Solver_Tests is
             then List (Input (Row, "n"))
             else Real_Array'[Objects'Range => 0.0]);
          Work       :
-           Real_Array (0 .. E.Equilibrium_Work_Len (B'Length, Count) - 1);
+           Real_Array
+             (0
+              .. (if Fn = "equilibrium_derivatives"
+                  then DV.Equilibrium_Derivatives_Work_Len (B'Length, Count)
+                  else E.Equilibrium_Work_Len (B'Length, Count))
+                 - 1);
       begin
          for J in Objects'Range loop
             Objects (J) := Load (Names.Element (J + 1));
@@ -520,6 +596,16 @@ package body Solver_Tests is
          if Fn = "rocket_shifting" then
             return
               Shifting_Row
+                (Row,
+                 (Sp'Unchecked_Access,
+                  Formula'Unchecked_Access,
+                  B'Unchecked_Access),
+                 N,
+                 Work);
+         end if;
+         if Fn = "equilibrium_derivatives" then
+            return
+              Derivative_Row
                 (Row,
                  (Sp'Unchecked_Access,
                   Formula'Unchecked_Access,
@@ -1063,8 +1149,14 @@ package body Solver_Tests is
      Checks (Float, "tests/data/flameloss_f32.tsv", Loss_Names);
    package Loss_Double is new
      Checks (Long_Float, "tests/data/flameloss.tsv", Loss_Names);
+   package Derivative_Double is new
+     Checks
+       (Long_Float,
+        "tests/data/equilibrium_derivatives.tsv",
+        "equilibrium_derivatives");
    procedure Run is
    begin
+      Derivative_Double.Run;
       Double.Run;
       Single.Run;
       Loss_Double.Run;
