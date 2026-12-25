@@ -35,7 +35,7 @@ func TestEveryCHeaderFunctionHasAGoFunction(t *testing.T) {
 		if strings.HasSuffix(file, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(file)
+		data, err := os.ReadFile(filepath.Clean(file))
 		must(t, err)
 		source.Write(data)
 	}

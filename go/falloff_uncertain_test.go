@@ -22,6 +22,22 @@ func falloffUInputs(t *testing.T, row []string) (x []float64, want float64) {
 	return append(x, p...), want
 }
 
+func troePlain(hasT2 bool) func(y []float64) float64 {
+	return func(y []float64) float64 {
+		var t2 *float64
+		if hasT2 {
+			t2 = &y[7]
+		}
+		v, _ := FalloffRateTroe(y[0], y[1], y[2], y[3], [3]float64{y[4], y[5], y[6]}, t2)
+		return v
+	}
+}
+
+func sriPlain(y []float64) float64 {
+	v, _ := FalloffRateSri(y[0], y[1], y[2], y[3], [5]float64{y[4], y[5], y[6], y[7], y[8]})
+	return v
+}
+
 func TestFalloffRateTroeUSriUReplay(t *testing.T) {
 	// Given the rows of tests/data/falloff.tsv, when the Propagate and U forms run with exact
 	// inputs, then the value is the table value and each slope agrees with a central difference.
@@ -41,20 +57,10 @@ func TestFalloffRateTroeUSriUReplay(t *testing.T) {
 				z = zeros(8)
 			}
 			got, err = FalloffRateTroePropagate(x, z, hasT2, nil)
-			plain = func(y []float64) float64 {
-				var t2 *float64
-				if hasT2 {
-					t2 = &y[7]
-				}
-				v, _ := FalloffRateTroe(y[0], y[1], y[2], y[3], [3]float64{y[4], y[5], y[6]}, t2)
-				return v
-			}
+			plain = troePlain(hasT2)
 		case "falloff_rate_sri":
 			got, err = FalloffRateSriPropagate(x, z, nil)
-			plain = func(y []float64) float64 {
-				v, _ := FalloffRateSri(y[0], y[1], y[2], y[3], [5]float64{y[4], y[5], y[6], y[7], y[8]})
-				return v
-			}
+			plain = sriPlain
 		default:
 			continue
 		}
