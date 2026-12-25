@@ -40,10 +40,8 @@ package Ricemath_Combustion_Flame with SPARK_Mode => Off is
    --  Errors in order: reactants, products, range, t_flame; then No_Solution
    --  or No_Convergence.
    function Preheat_Temperature_HP
-     (Sp     : Thermo_Array;
-      Nr, Np : Real_Array;
-      T_Flame : Real;
-      Value  : out Real) return Status;
+     (Sp : Thermo_Array; Nr, Np : Real_Array; T_Flame : Real; Value : out Real)
+      return Status;
    --  The same with U/R (constant volume).
    function Flame_Temperature_UV
      (Sp    : Thermo_Array;

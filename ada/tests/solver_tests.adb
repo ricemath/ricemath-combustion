@@ -481,7 +481,11 @@ package body Solver_Tests is
            Fn (Fn'First) /= 'e' and then Fn /= "rocket_shifting";
          Is_Flame   : constant Boolean :=
            Fn
-           in "mixture_u_r" | "flame_temperature_hp" | "flame_temperature_uv";
+           in "mixture_u_r"
+            | "flame_temperature_hp"
+            | "flame_temperature_uv"
+            | "flame_temperature_hp_loss"
+            | "preheat_temperature_hp";
          Elements   : constant Fields :=
            Split ((if Is_Mixture then "X" else Input (Row, "elements")), ',');
          Count      : constant Natural := Natural (Names.Length);
@@ -541,6 +545,23 @@ package body Solver_Tests is
          S  : constant Status :=
            (if Fn = "mixture_u_r"
             then FL.Mixture_U_R (Sp, Get ("n"), Num (Row, "t"), V)
+            elsif Fn = "flame_temperature_hp_loss"
+            then
+              FL.Flame_Temperature_HP_Loss
+                (Sp,
+                 Get ("reactants"),
+                 Num (Row, "t_reactants"),
+                 Get ("products"),
+                 Num (Row, "heat_loss_r"),
+                 V)
+            elsif Fn = "preheat_temperature_hp"
+            then
+              FL.Preheat_Temperature_HP
+                (Sp,
+                 Get ("reactants"),
+                 Get ("products"),
+                 Num (Row, "t_flame"),
+                 V)
             elsif Fn = "flame_temperature_uv"
             then
               FL.Flame_Temperature_UV
@@ -1036,9 +1057,17 @@ package body Solver_Tests is
      Checks (Float, "tests/fixtures/cases_f32.tsv", Core_Names);
    package Double is new
      Checks (Long_Float, "tests/fixtures/cases.tsv", Core_Names);
+   Loss_Names : constant String :=
+     "flame_temperature_hp_loss,preheat_temperature_hp";
+   package Loss_Single is new
+     Checks (Float, "tests/data/flameloss_f32.tsv", Loss_Names);
+   package Loss_Double is new
+     Checks (Long_Float, "tests/data/flameloss.tsv", Loss_Names);
    procedure Run is
    begin
       Double.Run;
       Single.Run;
+      Loss_Double.Run;
+      Loss_Single.Run;
    end Run;
 end Solver_Tests;

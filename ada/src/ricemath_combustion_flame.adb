@@ -160,18 +160,19 @@ package body Ricemath_Combustion_Flame is
          V := V - Target;
          return S;
       end Evaluate;
-      S0 : constant Status := Moles ("reactants", Sp'Length, Nr, Total);
-      S1 : constant Status :=
+      S0                    : constant Status :=
+        Moles ("reactants", Sp'Length, Nr, Total);
+      S1                    : constant Status :=
         (if S0.Kind = Success then Search_Range (Sp, Lo, Hi) else S0);
-      S2 : constant Status :=
+      S2                    : constant Status :=
         (if S1.Kind = Success
          then Check_T ("t_reactants", Tr, Lo, Hi)
          else S1);
-      S3 : constant Status :=
+      S3                    : constant Status :=
         (if S2.Kind = Success
          then Moles ("products", Sp'Length, Np, Total)
          else S2);
-      S4 : constant Status :=
+      S4                    : constant Status :=
         (if S3.Kind /= Success
          then S3
          elsif not F.Is_Finite (Heat_Loss_R)
@@ -194,10 +195,8 @@ package body Ricemath_Combustion_Flame is
    end Flame_Temperature_HP_Loss;
 
    function Preheat_Temperature_HP
-     (Sp      : Thermo_Array;
-      Nr, Np  : Real_Array;
-      T_Flame : Real;
-      Value   : out Real) return Status
+     (Sp : Thermo_Array; Nr, Np : Real_Array; T_Flame : Real; Value : out Real)
+      return Status
    is
       Total, Lo, Hi, Target : Real;
       function Evaluate (T : Real; V : out Real) return Status;
@@ -207,14 +206,15 @@ package body Ricemath_Combustion_Flame is
          V := V - Target;
          return S;
       end Evaluate;
-      S0 : constant Status := Moles ("reactants", Sp'Length, Nr, Total);
-      S1 : constant Status :=
+      S0                    : constant Status :=
+        Moles ("reactants", Sp'Length, Nr, Total);
+      S1                    : constant Status :=
         (if S0.Kind = Success
          then Moles ("products", Sp'Length, Np, Total)
          else S0);
-      S2 : constant Status :=
+      S2                    : constant Status :=
         (if S1.Kind = Success then Search_Range (Sp, Lo, Hi) else S1);
-      S3 : constant Status :=
+      S3                    : constant Status :=
         (if S2.Kind = Success
          then Check_T ("t_flame", T_Flame, Lo, Hi)
          else S2);
