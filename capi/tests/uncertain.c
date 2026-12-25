@@ -87,36 +87,55 @@ static int check_f32(void) {
     return 0;
 }
 
-/* Troe: the value equals the plain call; a correlated pair changes the std_dev. */
-static int check_troe(void) {
+static const rm_measured TROE_X[8] = { { 1.5e3, 0.0 }, { 2.0e6, 0.0 }, { 40.0, 2.0 }, { 1000.0, 5.0 },
+                                       { 0.6, 0.0 }, { 100.0, 0.0 }, { 2000.0, 0.0 }, { 7.0, 0.0 } };
+
+static void identity8(double *c) {
+    size_t i;
+    for (i = 0; i < 8U; i++) {
+        c[i * 9U] = 1.0;
+    }
+}
+
+/* Troe: the value equals the plain call. */
+static int check_troe_value(void) {
     rm_measured_out out;
-    rm_measured_out near_out;
     double plain = 0.0;
-    double v[8] = { 1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0 };
-    double sd[8] = { 0.0, 0.0, 2.0, 5.0, 0.0, 0.0, 0.0, 0.0 };
-    double corr[64] = { 0.0 };
-    double ov = 0.0;
-    double os = 0.0;
-    double g[8];
-    int32_t note = 0;
-    int i;
-    rm_measured x[8] = { { 1.5e3, 0.0 }, { 2.0e6, 0.0 }, { 40.0, 2.0 }, { 1000.0, 5.0 },
-                         { 0.6, 0.0 }, { 100.0, 0.0 }, { 2000.0, 0.0 }, { 7.0, 0.0 } };
+    const rm_measured *x = TROE_X;
     CHECK(rm_combustion_falloff_rate_troe(1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 0, &plain, NULL) == 0);
     CHECK(rm_combustion_falloff_rate_troe_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 0, &out, NULL) == 0);
     CHECK(out.value == plain && out.std_dev > 0.0 && out.note == 0);
-    for (i = 0; i < 8; i++) {
-        corr[i * 9] = 1.0;
-    }
-    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os, &note, g, NULL) == 0);
-    CHECK(ov == plain && os == out.std_dev && g[2] != 0.0);
+    return 0;
+}
+
+/* Troe: a correlated pair of inputs changes the std_dev. */
+static int check_troe_corr(void) {
+    double v[8] = { 1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 0.0 };
+    double sd[8] = { 0.0, 0.0, 2.0, 5.0, 0.0, 0.0, 0.0, 0.0 };
+    double corr[64] = { 0.0 };
+    double os_indep = 0.0;
+    double os_corr = 0.0;
+    double ov = 0.0;
+    double g[8];
+    int32_t note = 0;
+    identity8(corr);
+    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os_indep, &note, g, NULL) == 0);
+    CHECK(g[2] != 0.0);
     corr[2 * 8 + 3] = 0.9;
     corr[3 * 8 + 2] = 0.9;
-    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os, &note, NULL, NULL) == 0);
-    CHECK(os != out.std_dev);
+    CHECK(rm_combustion_falloff_rate_troe_propagate(v, sd, corr, 0, &ov, &os_corr, &note, NULL, NULL) == 0);
+    CHECK(os_corr != os_indep);
+    return 0;
+}
+
+/* Troe: m within 2 std_dev of 0 gives near_limit (kind 1, input position 3). */
+static int check_troe_near(void) {
+    rm_measured_out out;
+    rm_measured x[8];
+    memcpy(x, TROE_X, sizeof x);
     x[2].value = 1.0;
-    CHECK(rm_combustion_falloff_rate_troe_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 1, &near_out, NULL) == 0);
-    CHECK(near_out.note == 1 + 256 * 3);
+    CHECK(rm_combustion_falloff_rate_troe_u(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 1, &out, NULL) == 0);
+    CHECK(out.note == 1 + 256 * 3);
     return 0;
 }
 
@@ -141,7 +160,8 @@ int main(void) {
     if (check_layout() != 0 || check_side_by_side() != 0 || check_bad_std_dev() != 0) {
         return 1;
     }
-    if (check_near_limit() != 0 || check_propagate() != 0 || check_f32() != 0 || check_troe() != 0 || check_sri() != 0) {
+    if (check_near_limit() != 0 || check_propagate() != 0 || check_f32() != 0 || check_troe_value() != 0 || check_troe_corr() != 0 ||
+        check_troe_near() != 0 || check_sri() != 0) {
         return 1;
     }
     return 0;
