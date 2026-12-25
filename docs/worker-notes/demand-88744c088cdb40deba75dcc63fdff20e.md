@@ -3,3 +3,4 @@
 - Plan: read cobol/ layout and check_falloff.cob, add the two functions, tests first, coverage test, docs, CHANGELOG.
 - Keep scope: cobol/, docs/, tests/ (new coverage tests), CHANGELOG.md.
 - fixed doc backticks + rustfmt on tests/cobol_uncertain_coverage.rs; running its test
+- reverted ada/ churn (style-only, outside task limits) to base a8cc0829
