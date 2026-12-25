@@ -5,3 +5,5 @@
 - fixed doc backticks + rustfmt on tests/cobol_uncertain_coverage.rs; running its test
 - reverted ada/ churn (style-only, outside task limits) to base a8cc0829
 - committed af07a09d; now building capi and running COBOL uncertain check
+- COBOL check_uncertain: 0 failures. check_falloff run next
+- check_falloff: 0 failures. Work done; committing final notes.
