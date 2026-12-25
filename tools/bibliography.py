@@ -6,11 +6,17 @@ The form of the register files is explained in docs/bibliography/README.md.
 Python standard library only.
 """
 
+from __future__ import annotations
+
 import argparse
 import pathlib
 import re
 import sys
 import tomllib
+from typing import Any
+
+Reg = dict[str, Any]
+Path = pathlib.Path
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
@@ -22,12 +28,12 @@ KEYS_NEEDED = ("kind", "authors", "title", "year", "checked")
 README_END = "<!-- bibliography:end -->"
 
 
-def slug(heading):
+def slug(heading: str) -> str:
     """The anchor of a markdown heading (GitHub rule)."""
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
-def impl_type(line):
+def impl_type(line: str) -> str | None:
     """The type name of an `impl` line at indent 0, or None."""
     rest = line[4:].lstrip()
     if rest.startswith("<"):
@@ -45,7 +51,7 @@ def impl_type(line):
     return m.group(1) if m else None
 
 
-def public_functions(root):
+def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
     """name -> (path, line index) of each public function in src/."""
     found = {}
     for path in sorted((root / "src").rglob("*.rs")):
@@ -68,7 +74,7 @@ def public_functions(root):
     return found
 
 
-def load(root):
+def load(root: Path) -> tuple[Reg, Reg, dict[str, str], set[str]]:
     reg = root / "docs" / "bibliography"
     works = tomllib.loads((reg / "works.toml").read_text(encoding="utf-8"))
     funcs = tomllib.loads((reg / "functions.toml").read_text(encoding="utf-8"))
@@ -88,7 +94,7 @@ def load(root):
     return works, funcs, gaps, first
 
 
-def headings(root, method):
+def headings(root: Path, method: str) -> bool:
     """True when `method` (docs/methods/<module>.md#<anchor>) names a heading that exists."""
     file, _, anchor = method.partition("#")
     path = root / file
@@ -103,7 +109,7 @@ def headings(root, method):
     return False
 
 
-def entry_for(name, funcs):
+def entry_for(name: str, funcs: Reg) -> tuple[str | None, Reg | None]:
     if name in funcs:
         return name, funcs[name]
     if "::" in name:
@@ -113,11 +119,11 @@ def entry_for(name, funcs):
     return None, None
 
 
-def has_locator(r):
+def has_locator(r: Reg) -> bool:
     return r.get("locator", "missing") not in ("", "missing")
 
 
-def one_ref_problems(key, r, works):
+def one_ref_problems(key: str, r: Reg, works: Reg) -> list[str]:
     """Problems of one ref of an entry."""
     w = r.get("work")
     out = []
@@ -138,8 +144,11 @@ def one_ref_problems(key, r, works):
     return out
 
 
-def same_as_result(root, name, key, e, funcs, works, seen):
+def same_as_result(
+    root: Path, name: str, key: str, e: Reg, regs: tuple[Reg, Reg], seen: tuple[str, ...]
+) -> tuple[bool, list[str]]:
     """(is complete, problems) for a same-as entry."""
+    funcs, works = regs
     of = e.get("of")
     problems = [f"{key}: a same-as entry has no refs"] if e.get("refs") else []
     if not of or entry_for(of, funcs)[1] is None:
@@ -152,7 +161,9 @@ def same_as_result(root, name, key, e, funcs, works, seen):
     return ok, problems + sub
 
 
-def complete(root, name, funcs, works, seen=()):
+def complete(
+    root: Path, name: str, funcs: Reg, works: Reg, seen: tuple[str, ...] = ()
+) -> tuple[bool, list[str]]:
     """(is complete, problems) for one function entry."""
     key, e = entry_for(name, funcs)
     if e is None:
@@ -161,7 +172,7 @@ def complete(root, name, funcs, works, seen=()):
     if kind not in KINDS:
         return False, [f"{key}: kind '{kind}' is not one of {sorted(KINDS)}"]
     if kind == "same-as":
-        return same_as_result(root, name, key, e, funcs, works, seen)
+        return same_as_result(root, name, key, e, (funcs, works), seen)
     method = e.get("method")
     if not method or not headings(root, method):
         return False, [
@@ -176,7 +187,7 @@ def complete(root, name, funcs, works, seen=()):
     return any(r.get("read") in ("direct", "via") and has_locator(r) for r in refs), []
 
 
-def read_state_words(rank_set):
+def read_state_words(rank_set: set[str]) -> str:
     if "direct" in rank_set:
         return "read directly by the authors"
     if "via" in rank_set:
@@ -184,13 +195,13 @@ def read_state_words(rank_set):
     return "not read; the work is only named"
 
 
-def fmt_ref(r, works):
+def fmt_ref(r: Reg, works: Reg) -> str:
     w = works[r["work"]]
     where = r.get("locator", "missing")
     return f"{w['authors'][0] if w.get('authors') else r['work']} ({w.get('year', 'n.d.')}), {where}; read: {r['read']}"
 
 
-def make_bib(works):
+def make_bib(works: Reg) -> str:
     out = []
     types = {"paper": "article", "book": "book", "report": "techreport"}
     for key in sorted(works):
@@ -216,7 +227,7 @@ def make_bib(works):
     return "\n".join(out)
 
 
-def make_page(works, funcs):
+def make_page(works: Reg, funcs: Reg) -> str:
     users = {k: [] for k in works}
     for name in sorted(funcs):
         for r in funcs[name].get("refs", []):
@@ -266,7 +277,10 @@ def make_page(works, funcs):
     return "\n".join(out)
 
 
-def references_block(name, root, funcs, works, gaps, is_complete, indent):
+def references_block(
+    name: str, regs: tuple[Reg, Reg], gaps: dict[str, str], is_complete: bool, indent: int
+) -> list[str]:
+    funcs, works = regs
     _, e = entry_for(name, funcs)
     pad = " " * indent + "///"
     lines = [f"{pad} # References", pad]
@@ -286,7 +300,7 @@ def references_block(name, root, funcs, works, gaps, is_complete, indent):
     return lines
 
 
-def apply_references(text, items):
+def apply_references(text: str, items: list[tuple[int, list[str]]]) -> str:
     """items: list of (line index of fn, block lines). Returns the new text."""
     lines = text.split("\n")
     for idx, block in sorted(items, key=lambda x: -x[0]):
@@ -318,7 +332,7 @@ def apply_references(text, items):
     return "\n".join(lines)
 
 
-def readme_line(total, done, gap_count):
+def readme_line(total: int, done: int, gap_count: int) -> str:
     return (
         f"{README_START}\nSources: {done} of {total} public functions show their sources and method; "
         f"{gap_count} are still in the gap list. See [the bibliography](docs/pages/bibliography.md) "
@@ -326,7 +340,7 @@ def readme_line(total, done, gap_count):
     )
 
 
-def expected_files(root):
+def expected_files(root: Path) -> dict[Path, str]:
     """path -> expected text of each generated file."""
     works, funcs, gaps, _ = load(root)
     pub = public_functions(root)
@@ -341,7 +355,7 @@ def expected_files(root):
         if e is None:
             continue
         indent = 4 if "::" in name else 0
-        block = references_block(name, root, funcs, works, gaps, done[name], indent)
+        block = references_block(name, (funcs, works), gaps, done[name], indent)
         by_file.setdefault(path, []).append((idx, block))
     for path, items in by_file.items():
         out[path] = apply_references(path.read_text(encoding="utf-8"), items)
@@ -367,7 +381,7 @@ def expected_files(root):
     return out
 
 
-def spec_problems(root, funcs, works):
+def spec_problems(root: Path, funcs: Reg, works: Reg) -> list[str]:
     """A spec citation with `work:` names a work and says no more than the register."""
     problems = []
     best = {}
@@ -396,7 +410,7 @@ def spec_problems(root, funcs, works):
     return problems
 
 
-def work_problems(works):
+def work_problems(works: Reg) -> list[str]:
     out = []
     for k, w in works.items():
         out += [f"works.toml [{k}]: missing '{f}'" for f in KEYS_NEEDED if f not in w]
@@ -405,7 +419,7 @@ def work_problems(works):
     return out
 
 
-def entry_exists_problems(funcs, pub):
+def entry_exists_problems(funcs: Reg, pub: dict[str, Any]) -> list[str]:
     out = []
     for name in funcs:
         base = name.removesuffix("::*")
@@ -414,7 +428,9 @@ def entry_exists_problems(funcs, pub):
     return out
 
 
-def status_problems(root, funcs, works, pub, gaps):
+def status_problems(
+    root: Path, funcs: Reg, works: Reg, pub: dict[str, Any], gaps: dict[str, str]
+) -> list[str]:
     out = []
     for name in sorted(pub):
         _, e = entry_for(name, funcs)
@@ -431,7 +447,7 @@ def status_problems(root, funcs, works, pub, gaps):
     return out
 
 
-def gap_problems(pub, gaps, first):
+def gap_problems(pub: dict[str, Any], gaps: dict[str, str], first: set[str]) -> list[str]:
     out = []
     for name in sorted(gaps):
         if name not in pub:
@@ -448,7 +464,7 @@ def gap_problems(pub, gaps, first):
     return out
 
 
-def file_problems(root):
+def file_problems(root: Path) -> list[str]:
     return [
         f"{path.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
         for path, text in expected_files(root).items()
@@ -456,7 +472,7 @@ def file_problems(root):
     ]
 
 
-def check(root):
+def check(root: Path) -> list[str]:
     works, funcs, gaps, first = load(root)
     pub = public_functions(root)
     problems = work_problems(works)
@@ -469,7 +485,7 @@ def check(root):
     return problems
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
