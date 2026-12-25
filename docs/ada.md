@@ -955,6 +955,65 @@ if Status.Kind /= Success then
 end if;
 ```
 
+### Rocket_Finite_Area
+
+**In plain words:** Find the gas states and nozzle performance when the combustion chamber has a finite area.
+
+**Where:** the generic package `Ricemath_Combustion_Rocket_Finite_Area`.
+
+**Ada call:**
+
+```ada
+function Rocket_Finite_Area
+  (System                          : Data.System;
+   Molar_Mass                      : Real_Array;
+   Input                           : Finite_Area_Input;
+   N_Injector, N_Combustor, N_Exit : in out Real_Array;
+   Work                            : in out Real_Array;
+   Value                           : out Finite_Area_Rocket) return Status;
+```
+
+**Units, limits and errors:** `Input.H_R` is in mol K. `Input.Pinj_Ratio` is the injector pressure over the species reference pressure, `Input.Pinj_Pe` is the injector pressure over the exit pressure (above 1), and `Input.Ac_At` is the combustor area over the throat area (at least 1). `Molar_Mass` is in kg/mol, velocities are in m/s and temperatures in K. Options are (sqrt (epsilon), 200). Errors, in order: `molar_mass`, `h_r`, `pinj_ratio`, `pinj_pe`, `ac_at`, `tol`, `max_iter`, `n_injector`, `n_combustor`, `n_exit`, `work` (kind `Invalid_Input`); `pinj_pe` again when the exit is not below the throat. Equilibrium errors pass through. `No_Solution` means a bad derived state, and `No_Convergence` means the pressure iteration did not finish.
+
+**Example:**
+
+```ada
+Status := Fa.Rocket_Finite_Area (System);
+if Status.Kind /= Success then
+   Put_Line (Error_Text (Status));
+end if;
+```
+
+### Rocket_Finite_Area_With_Options
+
+**In plain words:** Find the finite-area chamber and nozzle result with your chosen solve limits.
+
+**Where:** the generic package `Ricemath_Combustion_Rocket_Finite_Area`.
+
+**Ada call:**
+
+```ada
+function Rocket_Finite_Area_With_Options
+  (System                          : Data.System;
+   Molar_Mass                      : Real_Array;
+   Input                           : Finite_Area_Input;
+   Options             : Data.Options;
+   N_Injector, N_Combustor, N_Exit : in out Real_Array;
+   Work                            : in out Real_Array;
+   Value                           : out Finite_Area_Rocket) return Status;
+```
+
+**Units, limits and errors:** `Input.H_R` is in mol K. `Input.Pinj_Ratio` is the injector pressure over the species reference pressure, `Input.Pinj_Pe` is the injector pressure over the exit pressure (above 1), and `Input.Ac_At` is the combustor area over the throat area (at least 1). `Molar_Mass` is in kg/mol, velocities are in m/s and temperatures in K. `Options` holds the tolerance and the iteration limit; `Max_Iter` also limits the outer pressure iteration. Errors, in order: `molar_mass`, `h_r`, `pinj_ratio`, `pinj_pe`, `ac_at`, `tol`, `max_iter`, `n_injector`, `n_combustor`, `n_exit`, `work` (kind `Invalid_Input`); `pinj_pe` again when the exit is not below the throat. Equilibrium errors pass through. `No_Solution` means a bad derived state, and `No_Convergence` means the pressure iteration did not finish.
+
+**Example:**
+
+```ada
+Status := Fa.Rocket_Finite_Area_With_Options (System);
+if Status.Kind /= Success then
+   Put_Line (Error_Text (Status));
+end if;
+```
+
 ## Errors
 
 | Kind | Text from `Error_Text` |
