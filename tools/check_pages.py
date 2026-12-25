@@ -44,6 +44,9 @@ _PG = ("README.md python/README.md wasm/js/README.md go/README.md java/README.md
        "fortran/README.md cobol/README.md csharp/README.md")
 PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 FUNCTIONS = "docs/pages/functions.md"
+# These pages must name every function of docs/pages/functions.md, in a section or on the
+# "Not in this language" line.
+STRICT_PAGES = ("csharp/README.md", "cobol/README.md")
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
@@ -90,7 +93,7 @@ def check_functions_in_page(
     known = {norm(k): v for k, v in fns.items()}
     skip: set[str] = set()
     for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
-        skip |= {norm(x) for x in re.findall(r"[A-Za-z_0-9]+", m.group(1))}
+        skip |= {norm(x) for x in re.findall(r"[A-Za-z_0-9:]+", m.group(1))}
     errs = []
     seen = set()
     for name, para in sections(body).items():
@@ -128,6 +131,12 @@ def check_page(path: str, text: str, fns: dict[str, str | None], names: set[str]
     return errs
 
 
+def check_strict(text: str, fns: dict[str, str | None]) -> list[str]:
+    """Check that a page has a section or a 'Not in this language' name for each function."""
+    body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
+    return check_functions_in_page(body, text, fns, set(fns))
+
+
 def run() -> list[str]:
     """Check the files of the repository and return the faults."""
     try:
@@ -143,7 +152,10 @@ def run() -> list[str]:
     for p in paths:
         t = Path(p).read_text(encoding="utf-8")
         found = found or MARK in t
-        errs += [f"{p}: {e}" for e in check_page(p, t, fns, names)]
+        strict = p in STRICT_PAGES
+        errs += [f"{p}: {e}" for e in check_page(p, t, fns, set(fns) if strict else names)]
+        if strict and MARK not in t:
+            errs += [f"{p}: {e}" for e in check_strict(t, fns)]
     if not found:
         errs.append("no page has the user-page line")
     return errs
@@ -183,6 +195,12 @@ def self_test() -> None:
     assert root_functions(lib) == {"rafter_length", "solve_dense"}
     assert any("no ###" in e for e in check_functions("x", names))
     assert any("In plain" in e for e in check_functions("### rafter_length\n\nx\n", names))
+    strict_fns: dict[str, str | None] = {"a_fn": "Does a.", "Nasa7::new": "Makes a."}
+    page = "### AFn\n\n**In plain words:** Does a.\n"
+    assert any("Nasa7::new" in e for e in check_strict(page, strict_fns))
+    assert not check_strict(page + "\nNot in this language: `Nasa7::new`.\n", strict_fns)
+    assert any("differs" in e for e in check_strict(page.replace("Does", "Did"), strict_fns))
+    assert any("a_fn" in e for e in check_strict("x\n", {"a_fn": "Does a."}))
     print("self-test ok")
 
 
