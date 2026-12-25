@@ -441,13 +441,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(4), s(4), ov(1), os(1), og(4)
-    real(c_double), target :: c(16)
+    real(c_double), target :: cc(16)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [a%value, b%value, ea_r%value, t%value]
     s = [a%std_dev, b%std_dev, ea_r%std_dev, t%std_dev]
-    call prep_corr(corr, 4, c, cp)
+    call prep_corr(corr, 4, cc, cp)
     status = c_arrhenius_rate(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(4, 1, ov, os, on, og, r)
     out = r(1)
@@ -460,13 +460,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(1), os(1), og(2)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [kf%value, ln_kc%value]
     s = [kf%std_dev, ln_kc%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_reverse_rate_constant(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 1, ov, os, on, og, r)
     out = r(1)
@@ -479,13 +479,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(3), s(3), ov(1), os(1), og(3)
-    real(c_double), target :: c(9)
+    real(c_double), target :: cc(9)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [k0%value, kinf%value, m%value]
     s = [k0%std_dev, kinf%std_dev, m%std_dev]
-    call prep_corr(corr, 3, c, cp)
+    call prep_corr(corr, 3, cc, cp)
     status = c_falloff_rate_lindemann(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(3, 1, ov, os, on, og, r)
     out = r(1)
@@ -498,13 +498,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(3), s(3), ov(1), os(1), og(3)
-    real(c_double), target :: c(9)
+    real(c_double), target :: cc(9)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, r_specific%value, t_c%value]
     s = [gamma%std_dev, r_specific%std_dev, t_c%std_dev]
-    call prep_corr(corr, 3, c, cp)
+    call prep_corr(corr, 3, cc, cp)
     status = c_characteristic_velocity(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(3, 1, ov, os, on, og, r)
     out = r(1)
@@ -517,13 +517,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(4), s(4), ov(1), os(1), og(4)
-    real(c_double), target :: c(16)
+    real(c_double), target :: cc(16)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, pe_pc%value, pa_pc%value, area_ratio%value]
     s = [gamma%std_dev, pe_pc%std_dev, pa_pc%std_dev, area_ratio%std_dev]
-    call prep_corr(corr, 4, c, cp)
+    call prep_corr(corr, 4, cc, cp)
     status = c_thrust_coefficient(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(4, 1, ov, os, on, og, r)
     out = r(1)
@@ -536,13 +536,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(4), s(4), ov(1), os(1), og(4)
-    real(c_double), target :: c(16)
+    real(c_double), target :: cc(16)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, r_specific%value, t_c%value, pe_pc%value]
     s = [gamma%std_dev, r_specific%std_dev, t_c%std_dev, pe_pc%std_dev]
-    call prep_corr(corr, 4, c, cp)
+    call prep_corr(corr, 4, cc, cp)
     status = c_exhaust_velocity(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(4, 1, ov, os, on, og, r)
     out = r(1)
@@ -555,13 +555,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(1), os(1), og(2)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, mach%value]
     s = [gamma%std_dev, mach%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_area_ratio_from_mach(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 1, ov, os, on, og, r)
     out = r(1)
@@ -574,13 +574,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(1), os(1), og(2)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, mach%value]
     s = [gamma%std_dev, mach%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_pressure_ratio_from_mach(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 1, ov, os, on, og, r)
     out = r(1)
@@ -594,13 +594,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(1), os(1), og(2)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, area_ratio%value]
     s = [gamma%std_dev, area_ratio%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_mach_from_area_ratio(v, s, cp, supersonic, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 1, ov, os, on, og, r)
     out = r(1)
@@ -613,13 +613,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(1), os(1), og(2)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [gamma%value, p2_p1%value]
     s = [gamma%std_dev, p2_p1%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_mach_from_shock_pressure_ratio(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 1, ov, os, on, og, r)
     out = r(1)
@@ -632,13 +632,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(4), os(4), og(8)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(4)
     type(measured_result) :: r(4)
     type(c_ptr) :: cp
     v = [gamma%value, q_rt%value]
     s = [gamma%std_dev, q_rt%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_cj_detonation(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 4, ov, os, on, og, r)
     out = r
@@ -651,13 +651,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(4), os(4), og(8)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(4)
     type(measured_result) :: r(4)
     type(c_ptr) :: cp
     v = [gamma%value, mach%value]
     s = [gamma%std_dev, mach%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_reflected_shock(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 4, ov, os, on, og, r)
     out = r
@@ -670,13 +670,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(2), s(2), ov(5), os(5), og(10)
-    real(c_double), target :: c(4)
+    real(c_double), target :: cc(4)
     integer(c_int32_t) :: on(5)
     type(measured_result) :: r(5)
     type(c_ptr) :: cp
     v = [gamma%value, mach%value]
     s = [gamma%std_dev, mach%std_dev]
-    call prep_corr(corr, 2, c, cp)
+    call prep_corr(corr, 2, cc, cp)
     status = c_normal_shock(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(2, 5, ov, os, on, og, r)
     out = r
@@ -690,13 +690,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(8), s(8), ov(1), os(1), og(8)
-    real(c_double), target :: c(64)
+    real(c_double), target :: cc(64)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [k0%value, kinf%value, m%value, t%value, a%value, t3%value, t1%value, t2%value]
     s = [k0%std_dev, kinf%std_dev, m%std_dev, t%std_dev, a%std_dev, t3%std_dev, t1%std_dev, t2%std_dev]
-    call prep_corr(corr, 8, c, cp)
+    call prep_corr(corr, 8, cc, cp)
     status = c_falloff_rate_troe(v, s, cp, has_t2, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(8, 1, ov, os, on, og, r)
     out = r(1)
@@ -709,13 +709,13 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: status
     real(c_double) :: v(9), s(9), ov(1), os(1), og(9)
-    real(c_double), target :: c(81)
+    real(c_double), target :: cc(81)
     integer(c_int32_t) :: on(1)
     type(measured_result) :: r(1)
     type(c_ptr) :: cp
     v = [k0%value, kinf%value, m%value, t%value, a%value, b%value, c%value, d%value, e%value]
     s = [k0%std_dev, kinf%std_dev, m%std_dev, t%std_dev, a%std_dev, b%std_dev, c%std_dev, d%std_dev, e%std_dev]
-    call prep_corr(corr, 9, c, cp)
+    call prep_corr(corr, 9, cc, cp)
     status = c_falloff_rate_sri(v, s, cp, ov, os, on, og, detail)
     if (status == 0_c_int32_t) call pack_results(9, 1, ov, os, on, og, r)
     out = r(1)
