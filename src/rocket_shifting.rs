@@ -2,7 +2,7 @@
 //! enthalpy and pressure, and the isentropic expansion with the composition at equilibrium
 //! at each pressure.
 //!
-//! Status: implemented. Validated by `tests/rocket_shifting.rs`.
+//! Validated by `tests/rocket_shifting.rs`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):

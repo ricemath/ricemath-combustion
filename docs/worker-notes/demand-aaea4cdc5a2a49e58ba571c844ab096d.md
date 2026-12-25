@@ -1,0 +1,3 @@
+- Plan: remove task names, 'plan row' and private file names from src/flame.rs doc comments and alike copies.
+- Then add tools/check_user_text.py with self-test and a gate.sh step.
+- Gate: run only focused checks, not whole gate (time limit 40 min).

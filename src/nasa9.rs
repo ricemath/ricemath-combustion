@@ -1,6 +1,6 @@
 //! The NASA 9-term polynomial form of the thermodynamic functions of an ideal-gas species.
 //!
-//! Status: implemented; validated by `tests/nasa9.rs` and `spec/nasa9.yaml`.
+//! Validated by `tests/nasa9.rs` and `spec/nasa9.yaml`.
 //!
 //! Public API (the spec file holds the formula, the input
 //! rules, the citations and the routes):
