@@ -66,6 +66,7 @@ Run("uncertain-replay", UncertainReplay);
 Run("uncertain-variance-errors", UncertainVarianceAndErrors);
 Run("uncertain-near-limit", UncertainNearLimit);
 Run("uncertain-readme", UncertainReadme);
+Run("function-examples", FunctionExamples);
 
 if (failures.Count > 0)
 {
@@ -472,4 +473,41 @@ void UncertainReadme()
     Console.Write(lines);
     string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
     Check(readme.Contains(lines, StringComparison.Ordinal), "uncertain readme: the output block equals the printed lines");
+}
+
+// Given the function sections of the README, when their four examples run, then the printed lines equal the page.
+void FunctionExamples()
+{
+    var det = Combustion.CjDetonation(1.4, 10.0);
+    var back = Combustion.ReflectedShock(1.4, 2.0);
+    var mach = Combustion.MachFromShockPressureRatio(1.4, 4.5);
+    string lines = $"CJ Mach: {det.Mach:F4}\nreflected Mach: {back.Mach:F4}\nMach from pressure ratio 4.5: {mach:F4}\n";
+    Thermo a = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.SR => 10.0, ThermoKind.GRt => 1.0, _ => 3.5 });
+    Thermo b = new(100.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 2.5, ThermoKind.SR => 12.0, ThermoKind.GRt => 3.0, _ => 2.5 });
+    double[] nu = [-1.0, 1.0];
+    lines += $"reaction cp/R: {Combustion.ReactionCpR([a, b], nu, 1000.0):F4}\n";
+    lines += $"reaction s/R: {Combustion.ReactionSR([a, b], nu, 1000.0):F4}\n";
+    lines += $"reaction ln Kc: {Combustion.ReactionLnKc([a, b], nu, 1000.0, 101325.0):F4}\n";
+    var kr = Combustion.ReverseRateConstant(2.0, Math.Log(2.0));
+    lines += $"reverse rate constant: {kr:F4}\n";
+    lines += $"rate of progress: {Combustion.RateOfProgress(2.0, kr, [3.0, 1.0], nu):F4}\n";
+    Thermo gas = new(100.0, 6000.0, (kind, t) => kind == ThermoKind.CpR ? 3.5 : kind == ThermoKind.HRt ? 3.5 : 0.0);
+    lines += $"flame with loss: {Combustion.FlameTemperatureHpLoss([gas], [1.0], 300.0, [1.0], 175.0):F4}\n";
+    lines += $"preheat: {Combustion.PreheatTemperatureHp([gas], [2.0], [1.0], 600.0):F4}\n";
+    var gasEq = new Thermo(200.0, 6000.0, (kind, t) => kind switch { ThermoKind.CpR => 3.5, ThermoKind.HRt => 3.5, ThermoKind.SR => 3.5 * Math.Log(t), _ => 3.5 - 3.5 * Math.Log(t) });
+    double[] formula = [1.0];
+    double[] bTotals = [1.0];
+    var options = new Options(1e-10, 100);
+    double[] n = new double[1];
+    double[] work = new double[Combustion.EquilibriumNewtonWorkLen(1, 1)];
+    var eq = Combustion.EquilibriumNewtonTp([gasEq], formula, bTotals, 1500.0, 1.0, options, n, work);
+    lines += $"Newton TP: T = {eq.T:F1} K, n = {n[0]:F4}\n";
+    double[] workD = new double[Combustion.EquilibriumDerivativesWorkLen(1, 1)];
+    var der = Combustion.EquilibriumDerivatives([gasEq], formula, bTotals, 1500.0, 1.0, options, n, workD);
+    lines += $"gamma_s: {der.GammaS:F4}\n";
+    double speed = Combustion.EquilibriumSoundSpeed([gasEq], formula, bTotals, 1500.0, 1.0, [0.028], options, n, workD);
+    lines += $"sound speed: {speed:F4} m/s\n";
+    Console.Write(lines);
+    string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    Check(readme.Contains(lines, StringComparison.Ordinal), "function examples: the output block equals the printed lines");
 }
