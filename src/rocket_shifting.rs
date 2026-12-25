@@ -93,7 +93,7 @@ use crate::{Float, GAS_CONSTANT, Options, Rocket, System, Thermo, mixture_h_r, m
 /// - Sutton, G. P. (not checked), missing; read: none.
 /// - Gordon, S. (1994), missing; read: none.
 /// - Method: `docs/methods/rocket_shifting.md#rocket_shifting`.
-/// - Status: gap. next part.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 ///
