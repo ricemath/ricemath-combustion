@@ -1,6 +1,6 @@
 # combustion, for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combustion/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/under-construction.md#vb)
 
 When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle. Engineers who design engines, burners and rockets use it. Students use it to learn.
 
@@ -8,19 +8,22 @@ This page is for the assembly `RiceMath.Combustion`. It targets .NET 10 (`net10.
 
 ## Install
 
-You need the .NET 10 SDK. Add the package. It holds the C library for each platform, so you install no C library:
+You need the .NET 10 SDK.
+
+The package is not on NuGet today. Until then, build it from the source:
+
+1. Build the C library with `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
+2. Build the assembly with `dotnet build csharp/src/RiceMath.Combustion.csproj`.
+3. Add a reference to it in your project with `dotnet add reference csharp/src/RiceMath.Combustion.csproj`.
+4. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the C library file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Combustion
 ```
 
 The package holds the file `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the release workflows have no Windows Arm runner build), so on that platform build the C library yourself and set `RICEMATH_COMBUSTION_LIB`.
-
-To build from the source instead:
-
-1. Build the C library with `cargo build --release --manifest-path capi/Cargo.toml`. The file is then in `target/release/`.
-2. Build the assembly with `dotnet build csharp/src/RiceMath.Combustion.csproj`, and add a reference to it in your project.
-3. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
 
 The assembly looks for the C library in this order: the file named by `RICEMATH_COMBUSTION_LIB`; the file `runtimes/<system>/native/` next to the assembly (for example `runtimes/linux-x64/native/`); the system search path. When none works, the error names the variable and the file name that it expected.
 
