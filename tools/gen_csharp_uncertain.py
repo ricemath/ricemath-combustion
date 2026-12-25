@@ -50,7 +50,8 @@ def main() -> None:
         n, m = len(ins), len(names)
         sup = "int supersonic, " if flag else ""
         imp.append(
-            f"    [LibraryImport(Lib, EntryPoint = \"rm_combustion_{cname}_propagate\")]\n"
+            '    [LibraryImport(Lib, EntryPoint = "rm_combustion_'
+            f'{cname}_propagate")]\n'
             "    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]\n"
             f"    internal static partial int {P}Propagate(double* value, double* stdDev, "
             f"double* corr, {sup}double* outValue, double* outStdDev, int* outNote, "
@@ -84,6 +85,10 @@ def main() -> None:
             f"/// <summary>{cname} for arrays: values, standard deviations and the row-major "
             "correlation matrix (empty for the identity).</summary>"
         )
+        fixed_line = (
+            "fixed (double* pv = value, ps = stdDev, pc = corr, "
+            "pov = outValue, pos = outStdDev, pog = outGrad)"
+        )
         sig = "ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr"
         api.append(f"""    private static readonly string[] {P}In = [{q(ins)}];
     private static readonly string[] {P}Out = [{q(names)}];
@@ -103,7 +108,7 @@ def main() -> None:
         var outGrad = new double[{m * n}];
         ErrorDetail detail = default;
         int status;
-        fixed (double* pv = value, ps = stdDev, pc = corr, pov = outValue, pos = outStdDev, pog = outGrad)
+        {fixed_line}
         fixed (int* pon = outNote)
         {{
             status = Native.{P}Propagate(pv, ps, pc, {flagc}pov, pos, pon, pog, &detail);
