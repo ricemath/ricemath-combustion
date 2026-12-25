@@ -314,7 +314,8 @@ fn finite_area<T: Float>(text: &str, with_options: bool) -> Report {
             let (lo, mid, hi) = (T::from_f64(100.0), T::from_f64(1000.0), T::from_f64(6000.0));
             sp.push(Nasa7::new(lo, mid, hi, k, k).unwrap());
         }
-        let system = System::new(&sp, &vec![T::ONE; sp.len()], &[T::ONE]).unwrap();
+        let (formula, totals) = (vec![T::ONE; sp.len()], [T::ONE]);
+        let system = System::new(&sp, &formula, &totals).unwrap();
         let mass = vec![T::from_f64(0.028); sp.len()];
         let args = FiniteAreaInput {
             ac_at: t(c[2]),
@@ -378,7 +379,8 @@ fn condensed<T: Float>(text: &str) -> Report {
         let cv = T::from_f64;
         let sp = [Constant(cv(0.0)), Constant(cv(0.0)), Constant(cv(gc))];
         let formula = [cv(1.0), cv(0.0), cv(1.0), cv(0.0), cv(1.0), cv(0.0)];
-        let sys = System::new(&sp, &formula, &[cv(bx), cv(by)]).unwrap();
+        let totals = [cv(bx), cv(by)];
+        let sys = System::new(&sp, &formula, &totals).unwrap();
         let mut w = vec![cv(0.0); equilibrium_condensed_work_len(2, 3)];
         let tol = num(c[if T::MANTISSA_DIGITS == 24 { 8 } else { 7 }]);
         let unit = tol * (bx + by);
@@ -400,7 +402,8 @@ fn ions<T: Float>(text: &str) -> Report {
         let (p, gi, ge, b) = (num(c[1]), num(c[2]), num(c[3]), num(c[4]));
         let cv = T::from_f64;
         let sp = [Constant(cv(0.0)), Constant(cv(gi)), Constant(cv(ge))];
-        let sys = System::new(&sp, &[cv(1.0), cv(1.0), cv(0.0)], &[cv(b)]).unwrap();
+        let (formula, totals) = ([cv(1.0), cv(1.0), cv(0.0)], [cv(b)]);
+        let sys = System::new(&sp, &formula, &totals).unwrap();
         let mut w = vec![cv(0.0); equilibrium_ions_work_len(1, 3)];
         let mut n = [cv(0.0); 3];
         let q = [cv(0.0), cv(1.0), cv(-1.0)];
@@ -425,7 +428,8 @@ fn derivatives(text: &str, function: &str) -> Report {
     for (row, c) in system_rows(text, |r| (r.index == "sound_speed") == sound) {
         a.report.rows += 1;
         let (thermo, formula, masses) = system_data(&row);
-        let system = System::new(&thermo, &formula, &row.list("b")).unwrap();
+        let b = row.list("b");
+        let system = System::new(&thermo, &formula, &b).unwrap();
         let mut n = vec![0.0; thermo.len()];
         let mut work =
             vec![0.0; equilibrium_derivatives_work_len(system.elements(), system.species())];
@@ -455,7 +459,8 @@ fn newton(text: &str, function: &str) -> Report {
         let key = format!("{:?}", row.inputs.iter().collect::<std::collections::BTreeMap<_, _>>());
         if cache.as_ref().is_none_or(|k| k.0 != key) {
             let (thermo, formula, _) = system_data(&row);
-            let system = System::new(&thermo, &formula, &row.list("b")).unwrap();
+            let b = row.list("b");
+        let system = System::new(&thermo, &formula, &b).unwrap();
             let mut n = vec![0.0; thermo.len()];
             let mut work =
                 vec![0.0; equilibrium_newton_work_len(system.elements(), system.species())];
