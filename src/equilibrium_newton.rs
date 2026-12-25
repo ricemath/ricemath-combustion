@@ -1,7 +1,7 @@
 //! Gas-phase equilibrium with the temperature in the same Newton system: given `t` and
 //! pressure, enthalpy and pressure, or entropy and pressure.
 //!
-//! Status: implemented. Validated by `tests/equilibrium_newton.rs`.
+//! Validated by `tests/equilibrium_newton.rs`.
 //!
 //! The unknowns are the element potentials `pi_i`, `d ln N` and `d ln t`; the matrix has
 //! `e + 2` rows (`e` elements). The element, mole-sum and state rows follow the

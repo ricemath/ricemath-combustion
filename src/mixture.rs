@@ -1,7 +1,7 @@
 //! Ideal-gas mixtures of a fixed composition: the heat capacity, enthalpy and entropy, and the
 //! temperature at a given enthalpy or entropy.
 //!
-//! Status: implemented in the seed; validated by `tests/mixture.rs` and `spec/mixture.yaml`.
+//! The specification is in `spec/mixture.yaml` and the tests are in `tests/mixture.rs`.
 //!
 //! The moles `n` (one value for each species, each at least 0) are in the unit of the
 //! caller (for example mol, or mol per kg of mixture); the results are per that unit:
