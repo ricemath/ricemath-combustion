@@ -72,7 +72,7 @@ impl Acc {
             Err(Error::NoSolution { .. }) => "NoSolution".to_string(),
             Err(other) => format!("{other:?}"),
         };
-        if name != want && format!("InvalidInput:{name}") != want {
+        if name != want && name != format!("InvalidInput:{want}") {
             self.failures.push(format!("{at}: expected {want}, got {name}"));
         }
     }
