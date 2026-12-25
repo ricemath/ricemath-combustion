@@ -111,17 +111,22 @@ impl Thing {
 
 #[test]
 fn crate_and_gate_keep_documentation_checks() {
-    // Given the crate, when checked, then docs pass and the gate retains both documentation checks.
+    // Given the gate file, when read, then it keeps both documentation checks (Rust only).
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
+    assert!(gate.contains("\npython3 -I tools/lint/check_fn_docs.py\n"));
+    assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc"));
+    assert!(gate.contains("\npython3 -I tools/lint/check_lints.py\n"));
+    assert!(gate.contains("\npython3 -I tools/lint/check_lints.py --self-test\n"));
+
+    // Given the crate, when checked, then docs pass (needs python3).
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(root)
         .output()
         .expect("check crate documentation");
     assert!(output.status.success(), "{output:?}");
-    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
-    assert!(gate.contains("\npython3 -I tools/lint/check_fn_docs.py\n"));
-    assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc"));
-    assert!(gate.contains("\npython3 -I tools/lint/check_lints.py\n"));
-    assert!(gate.contains("\npython3 -I tools/lint/check_lints.py --self-test\n"));
 }
