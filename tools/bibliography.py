@@ -18,6 +18,7 @@ READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 README_START = "<!-- bibliography:start -->"
+KEYS_NEEDED = ("kind", "authors", "title", "year", "checked")
 README_END = "<!-- bibliography:end -->"
 
 
@@ -395,56 +396,76 @@ def spec_problems(root, funcs, works):
     return problems
 
 
-def check(root):
-    works, funcs, gaps, first = load(root)
-    pub = public_functions(root)
-    problems = []
+def work_problems(works):
+    out = []
     for k, w in works.items():
-        for f in ("kind", "authors", "title", "year", "checked"):
-            if f not in w:
-                problems.append(f"works.toml [{k}]: missing '{f}'")
+        out += [f"works.toml [{k}]: missing '{f}'" for f in KEYS_NEEDED if f not in w]
         if w.get("kind") not in WORK_KINDS:
-            problems.append(f"works.toml [{k}]: kind must be one of {sorted(WORK_KINDS)}")
+            out.append(f"works.toml [{k}]: kind must be one of {sorted(WORK_KINDS)}")
+    return out
+
+
+def entry_exists_problems(funcs, pub):
+    out = []
     for name in funcs:
         base = name.removesuffix("::*")
-        exists = any(n == name or (name.endswith("::*") and n.startswith(base + "::")) for n in pub)
-        if not exists:
-            problems.append(f"functions.toml: '{name}' does not exist in src/; remove the entry")
-    status = {}
+        if not any(n == name or (name.endswith("::*") and n.startswith(base + "::")) for n in pub):
+            out.append(f"functions.toml: '{name}' does not exist in src/; remove the entry")
+    return out
+
+
+def status_problems(root, funcs, works, pub, gaps):
+    out = []
     for name in sorted(pub):
         _, e = entry_for(name, funcs)
         ok, sub = complete(root, name, funcs, works)
-        status[name] = ok
-        problems += sub
+        out += sub
         if e is None and name not in gaps:
-            problems.append(
+            out.append(
                 f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry"
             )
         if e is not None and not ok and name not in gaps and not sub:
-            problems.append(
-                f"{name}: not complete; add it to docs/missing-citations.txt with a reason"
-            )
+            out.append(f"{name}: not complete; add it to docs/missing-citations.txt with a reason")
         if ok and name in gaps:
-            problems.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
+            out.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
+    return out
+
+
+def gap_problems(pub, gaps, first):
+    out = []
     for name in sorted(gaps):
         if name not in pub:
-            problems.append(
-                f"missing-citations.txt: '{name}' does not exist in src/; remove the line"
-            )
+            out.append(f"missing-citations.txt: '{name}' does not exist in src/; remove the line")
         if name not in first:
-            problems.append(
+            out.append(
                 f"missing-citations.txt: '{name}' is not in docs/bibliography/first-gaps.txt; the list only gets shorter"
             )
-    for name in sorted(first):
-        if name not in pub:
-            problems.append(f"first-gaps.txt: '{name}' does not exist in src/; remove the line")
+    out += [
+        f"first-gaps.txt: '{name}' does not exist in src/; remove the line"
+        for name in sorted(first)
+        if name not in pub
+    ]
+    return out
+
+
+def file_problems(root):
+    return [
+        f"{path.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
+        for path, text in expected_files(root).items()
+        if not path.exists() or path.read_text(encoding="utf-8") != text
+    ]
+
+
+def check(root):
+    works, funcs, gaps, first = load(root)
+    pub = public_functions(root)
+    problems = work_problems(works)
+    problems += entry_exists_problems(funcs, pub)
+    problems += status_problems(root, funcs, works, pub, gaps)
+    problems += gap_problems(pub, gaps, first)
     problems += spec_problems(root, funcs, works)
     if not problems:
-        for path, text in expected_files(root).items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                problems.append(
-                    f"{path.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
-                )
+        problems += file_problems(root)
     return problems
 
 
