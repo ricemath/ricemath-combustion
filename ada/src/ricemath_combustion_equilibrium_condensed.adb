@@ -22,60 +22,37 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
       return M * M + M + 4 * Species;
    end Equilibrium_Condensed_Work_Len;
 
-   function Equilibrium_Condensed_TP
-     (System      : Data.System;
-      Gas_Species : Natural;
-      T, P_Ratio  : Real;
-      Options     : Data.Options;
-      N, Work     : in out Data.Real_Array;
-      Result      : out Data.Equilibrium) return Status
+   function Check_Formula
+     (System : Data.System; Gas : Natural) return Status;
+   function Check_Formula
+     (System : Data.System; Gas : Natural) return Status
    is
       Elements : constant Natural := System.B'Length;
       Count    : constant Natural := System.Species'Length;
-      Gas      : constant Natural := Gas_Species;
-      M        : constant Natural := Elements + 1 + Count - Gas_Species;
-      Lo, Hi   : Real;
       function Atom (I, J : Natural) return Real
       is (System.Formula (System.Formula'First + I * Count + J));
    begin
-      Result := (T, 0.0, 0);
-      if Gas = 0 or else Gas > Count then
-         return Invalid ("gas_species", "must be in 1..=species");
-      end if;
-      for J in 0 .. Count - 1 loop
-         if not (for some I in 0 .. Elements - 1 => Atom (I, J) > 0.0) then
-            return
-              Invalid ("formula", "every species must contain an element");
-         end if;
-      end loop;
       declare
-         Ranged : constant Status :=
-           E.Search_Range (System.Species.all, Lo, Hi);
+         Check : constant Status := Check_Formula (System, Gas);
       begin
-         if Ranged.Kind /= Success then
-            return Ranged;
+         if Check.Kind /= Success then
+            return Check;
          end if;
       end;
-      if not F.Is_Finite (T) or else T <= 0.0 then
-         return Invalid ("t", "must be finite and greater than 0");
-      elsif T < Lo or else T > Hi then
-         return (Out_Of_Range, 1, 0, "t", "");
-      elsif not F.Is_Finite (P_Ratio) or else P_Ratio <= 0.0 then
-         return Invalid ("p_ratio", "must be finite and greater than 0");
-      elsif not F.Is_Finite (Options.Tol)
-        or else Options.Tol <= 0.0
-        or else Options.Tol >= 1.0
-      then
-         return
-           Invalid ("tol", "must be finite, greater than 0 and less than 1");
-      elsif Options.Max_Iter = 0 then
-         return Invalid ("max_iter", "must be at least 1");
-      elsif N'Length /= Count then
-         return Invalid ("n", "must have one value per species");
-      elsif Work'Length < Equilibrium_Condensed_Work_Len (Elements, Count) then
-         return
-           Invalid ("work", "shorter than equilibrium_condensed_work_len");
-      end if;
+      declare
+         Check : constant Status := Check_Temperature (System, T, P_Ratio);
+      begin
+         if Check.Kind /= Success then
+            return Check;
+         end if;
+      end;
+      declare
+         Check : constant Status := Check_Options (System, Options, N, Work);
+      begin
+         if Check.Kind /= Success then
+            return Check;
+         end if;
+      end;
       declare
          W      : constant Natural := Work'First;
          Matrix : Real_Array renames Work (W .. W + M * M - 1);
@@ -97,6 +74,12 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
          procedure Assemble;
          function Balanced return Boolean;
          function Update_Phases return Boolean;
+         function Init_Potentials return Status;
+         procedure Init_Moles;
+         procedure Compute_Steps (Dn : Real; Size : in out Real);
+         procedure Apply_Steps
+           (Lam : Real; Solid_Size : out Real; Removed : out Boolean);
+         function Gas_Total return Real;
 
          function Mu (J : Natural) return Real
          is (G (G'First + J) + Logs (Logs'First + J) - Total + Lnp);
@@ -206,56 +189,121 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
             end if;
             return False;
          end Update_Phases;
+         function Init_Potentials return Status is
+         begin
+            for J in 0 .. Count - 1 loop
+               declare
+                  Error : constant Status :=
+                    G_RT
+                      (System.Species (System.Species'First + J).all,
+                       T,
+                       G (G'First + J));
+               begin
+                  if Error.Kind /= Success then
+                     return Error;
+                  elsif not F.Is_Finite (G (G'First + J)) then
+                     return
+                       Invalid
+                         ("thermo", "chemical potentials must be finite");
+                  end if;
+               end;
+            end loop;
+            return Ok;
+         end Init_Potentials;
+
+         procedure Init_Moles is
+         begin
+            for J in 0 .. Count - 1 loop
+               declare
+                  V : constant Real := N (N'First + J);
+               begin
+                  Warm :=
+                    Warm
+                    and then F.Is_Finite (V)
+                    and then (if J < Gas then V > 0.0 else V >= 0.0);
+               end;
+            end loop;
+            for V of System.B.all loop
+               Start := Start + V;
+            end loop;
+            Start := Start / 2.0;
+            Active := [others => 0.0];
+            for J in 0 .. Count - 1 loop
+               if J < Gas then
+                  if not Warm then
+                     N (N'First + J) := Start;
+                  end if;
+                  Logs (Logs'First + J) := F.Ln (N (N'First + J));
+                  Total := Total + N (N'First + J);
+               else
+                  N (N'First + J) := 0.0;
+                  Logs (Logs'First + J) := 0.0;
+               end if;
+            end loop;
+            Total := F.Ln (Total);
+         end Init_Moles;
+
+         procedure Compute_Steps (Dn : Real; Size : in out Real) is
+         begin
+            for J in 0 .. Count - 1 loop
+               if J < Gas then
+                  Steps (Steps'First + J) := -Mu (J) + Potential (J) + Dn;
+                  Size := Real'Max (Size, abs Steps (Steps'First + J));
+               else
+                  Steps (Steps'First + J) :=
+                    Rhs (Rhs'First + Elements + 1 + J - Gas);
+               end if;
+            end loop;
+         end Compute_Steps;
+
+         procedure Apply_Steps
+           (Lam : Real; Solid_Size : out Real; Removed : out Boolean)
+         is
+            Relative : Real;
+         begin
+            Solid_Size := 0.0;
+            Removed := False;
+            for J in 0 .. Count - 1 loop
+               if J < Gas then
+                  Logs (Logs'First + J) :=
+                    Logs (Logs'First + J) + Lam * Steps (Steps'First + J);
+                  N (N'First + J) := F.Exp (Logs (Logs'First + J));
+               else
+                  N (N'First + J) :=
+                    N (N'First + J) + Lam * Steps (Steps'First + J);
+                  if N (N'First + J) < 0.0 then
+                     N (N'First + J) := 0.0;
+                     Active (Active'First + J) := 0.0;
+                     Removed := True;
+                  end if;
+                  Relative := abs Steps (Steps'First + J) / F.Exp (Total);
+                  Solid_Size := Real'Max (Solid_Size, Relative);
+               end if;
+            end loop;
+         end Apply_Steps;
+
+         function Gas_Total return Real is
+            Sum : Real := 0.0;
+         begin
+            for J in 0 .. Gas - 1 loop
+               Sum := Sum + N (N'First + J);
+            end loop;
+            return Sum;
+         end Gas_Total;
       begin
-         for J in 0 .. Count - 1 loop
-            declare
-               Error : constant Status :=
-                 G_RT
-                   (System.Species (System.Species'First + J).all,
-                    T,
-                    G (G'First + J));
-            begin
-               if Error.Kind /= Success then
-                  return Error;
-               elsif not F.Is_Finite (G (G'First + J)) then
-                  return
-                    Invalid ("thermo", "chemical potentials must be finite");
-               end if;
-            end;
-         end loop;
-         for J in 0 .. Count - 1 loop
-            declare
-               V : constant Real := N (N'First + J);
-            begin
-               Warm :=
-                 Warm
-                 and then F.Is_Finite (V)
-                 and then (if J < Gas then V > 0.0 else V >= 0.0);
-            end;
-         end loop;
-         for V of System.B.all loop
-            Start := Start + V;
-         end loop;
-         Start := Start / 2.0;
-         Active := [others => 0.0];
-         for J in 0 .. Count - 1 loop
-            if J < Gas then
-               if not Warm then
-                  N (N'First + J) := Start;
-               end if;
-               Logs (Logs'First + J) := F.Ln (N (N'First + J));
-               Total := Total + N (N'First + J);
-            else
-               N (N'First + J) := 0.0;
-               Logs (Logs'First + J) := 0.0;
+         declare
+            Error : constant Status := Init_Potentials;
+         begin
+            if Error.Kind /= Success then
+               return Error;
             end if;
-         end loop;
-         Total := F.Ln (Total);
+         end;
+         Init_Moles;
          for It in Iteration_Count range 1 .. Options.Max_Iter loop
             declare
-               Dn, Size, Lam, Solid_Size, Relative : Real;
-               Removed                             : Boolean := False;
-               Finite                              : Boolean := True;
+               Dn, Size, Lam, Solid_Size : Real;
+               Removed                   : Boolean;
+               Finite                    : Boolean := True;
             begin
                Assemble;
                declare
@@ -267,36 +315,11 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                end;
                Dn := Rhs (Rhs'First + Elements);
                Size := abs Dn;
-               for J in 0 .. Count - 1 loop
-                  if J < Gas then
-                     Steps (Steps'First + J) := -Mu (J) + Potential (J) + Dn;
-                     Size := Real'Max (Size, abs Steps (Steps'First + J));
-                  else
-                     Steps (Steps'First + J) :=
-                       Rhs (Rhs'First + Elements + 1 + J - Gas);
-                  end if;
-               end loop;
+               Compute_Steps (Dn, Size);
                exit when not F.Is_Finite (Size);
                Lam := (if Size > 2.0 then 2.0 / Size else 1.0);
                Total := Total + Lam * Dn;
-               Solid_Size := 0.0;
-               for J in 0 .. Count - 1 loop
-                  if J < Gas then
-                     Logs (Logs'First + J) :=
-                       Logs (Logs'First + J) + Lam * Steps (Steps'First + J);
-                     N (N'First + J) := F.Exp (Logs (Logs'First + J));
-                  else
-                     N (N'First + J) :=
-                       N (N'First + J) + Lam * Steps (Steps'First + J);
-                     if N (N'First + J) < 0.0 then
-                        N (N'First + J) := 0.0;
-                        Active (Active'First + J) := 0.0;
-                        Removed := True;
-                     end if;
-                     Relative := abs Steps (Steps'First + J) / F.Exp (Total);
-                     Solid_Size := Real'Max (Solid_Size, Relative);
-                  end if;
-               end loop;
+               Apply_Steps (Lam, Solid_Size, Removed);
                for V of N loop
                   Finite := Finite and then F.Is_Finite (V);
                end loop;
@@ -307,15 +330,8 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
                  and then Balanced
                  and then not Update_Phases
                then
-                  declare
-                     Gas_Total : Real := 0.0;
-                  begin
-                     for J in 0 .. Gas - 1 loop
-                        Gas_Total := Gas_Total + N (N'First + J);
-                     end loop;
-                     Result := (T, Gas_Total, It);
-                     return Ok;
-                  end;
+                  Result := (T, Gas_Total, It);
+                  return Ok;
                end if;
             end;
          end loop;
