@@ -53,6 +53,59 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
            Value);
    end Rocket_Finite_Area;
 
+   function Check_Input
+     (System                          : Data.System;
+      Molar_Mass                      : Real_Array;
+      Input                           : Finite_Area_Input;
+      Options                         : Data.Options;
+      N_Injector, N_Combustor, N_Exit : Real_Array;
+      Work                            : Real_Array) return Status;
+   function Check_Input
+     (System                          : Data.System;
+      Molar_Mass                      : Real_Array;
+      Input                           : Finite_Area_Input;
+      Options                         : Data.Options;
+      N_Injector, N_Combustor, N_Exit : Real_Array;
+      Work                            : Real_Array) return Status
+   is
+      Count : constant Natural := System.Species'Length;
+   begin
+      if Molar_Mass'Length /= Count then
+         return
+           R.Invalid ("molar_mass", "must have one value for each species");
+      end if;
+      for Mj of Molar_Mass loop
+         if not Positive_Finite (Mj) then
+            return
+              R.Invalid ("molar_mass", "must be finite and greater than 0");
+         end if;
+      end loop;
+      if not F.Is_Finite (Input.H_R) then
+         return R.Invalid ("h_r", "must be finite");
+      elsif not Positive_Finite (Input.Pinj_Ratio) then
+         return R.Invalid ("pinj_ratio", "must be finite and greater than 0");
+      elsif not F.Is_Finite (Input.Pinj_Pe) or else Input.Pinj_Pe <= 1.0 then
+         return R.Invalid ("pinj_pe", "must be finite and greater than one");
+      elsif not F.Is_Finite (Input.Ac_At) or else Input.Ac_At < 1.0 then
+         return R.Invalid ("ac_at", "must be finite and at least one");
+      elsif not Positive_Finite (Options.Tol) then
+         return R.Invalid ("tol", "must be finite and greater than 0");
+      elsif Options.Max_Iter = 0 then
+         return R.Invalid ("max_iter", "must be at least 1");
+      elsif N_Injector'Length /= Count then
+         return
+           R.Invalid ("n_injector", "must have one value for each species");
+      elsif N_Combustor'Length /= Count then
+         return
+           R.Invalid ("n_combustor", "must have one value for each species");
+      elsif N_Exit'Length /= Count then
+         return R.Invalid ("n_exit", "must have one value for each species");
+      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count) then
+         return R.Invalid ("work", "shorter than equilibrium_work_len");
+      end if;
+      return Ok;
+   end Check_Input;
+
    function Rocket_Finite_Area_With_Options
      (System                          : Data.System;
       Molar_Mass                      : Real_Array;
@@ -62,7 +115,6 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
       Work                            : in out Real_Array;
       Value                           : out Finite_Area_Rocket) return Status
    is
-      Count    : constant Natural := System.Species'Length;
       Gas      : constant Real := Data.Gas_Constant;
       Mass     : Real := 0.0;
       Pinf     : Real := 0.0;
@@ -199,76 +251,11 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
          return Ok;
       end Mass_Ok;
 
-   begin
-      Value := (others => <>);
-      if Molar_Mass'Length /= Count then
-         return
-           R.Invalid ("molar_mass", "must have one value for each species");
-      end if;
-      for Mj of Molar_Mass loop
-         if not Positive_Finite (Mj) then
-            return
-              R.Invalid ("molar_mass", "must be finite and greater than 0");
-         end if;
-      end loop;
-      if not F.Is_Finite (Input.H_R) then
-         return R.Invalid ("h_r", "must be finite");
-      elsif not Positive_Finite (Input.Pinj_Ratio) then
-         return R.Invalid ("pinj_ratio", "must be finite and greater than 0");
-      elsif not F.Is_Finite (Input.Pinj_Pe) or else Input.Pinj_Pe <= 1.0 then
-         return R.Invalid ("pinj_pe", "must be finite and greater than one");
-      elsif not F.Is_Finite (Input.Ac_At) or else Input.Ac_At < 1.0 then
-         return R.Invalid ("ac_at", "must be finite and at least one");
-      elsif not Positive_Finite (Options.Tol) then
-         return R.Invalid ("tol", "must be finite and greater than 0");
-      elsif Options.Max_Iter = 0 then
-         return R.Invalid ("max_iter", "must be at least 1");
-      elsif N_Injector'Length /= Count then
-         return
-           R.Invalid ("n_injector", "must have one value for each species");
-      elsif N_Combustor'Length /= Count then
-         return
-           R.Invalid ("n_combustor", "must have one value for each species");
-      elsif N_Exit'Length /= Count then
-         return R.Invalid ("n_exit", "must have one value for each species");
-      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count) then
-         return R.Invalid ("work", "shorter than equilibrium_work_len");
-      end if;
-      declare
-         Err : constant Status :=
-           HS.Equilibrium_HP
-             (System,
-              Input.H_R,
-              Input.Pinj_Ratio,
-              Options,
-              N_Injector,
-              Work,
-              Inj);
+      function Solve_Throat return Status;
+      function Finish_Exit return Status;
+
+      function Solve_Throat return Status is
       begin
-         if Err.Kind /= Success then
-            return Err;
-         end if;
-      end;
-      Injector := (Inj.T, Input.Pinj_Ratio, 0.0, Inj.N_Total);
-      Mass := Mass_Of (N_Injector);
-      declare
-         Err : constant Status := Derived (Mass);
-      begin
-         if Err.Kind /= Success then
-            return Err;
-         end if;
-      end;
-      Pinf := Input.Pinj_Ratio;
-      for Iteration in 1 .. Options.Max_Iter loop
-         declare
-            Err : constant Status :=
-              HS.Equilibrium_HP
-                (System, Input.H_R, Pinf, Options, N_Exit, Work, Inf);
-         begin
-            if Err.Kind /= Success then
-               return Err;
-            end if;
-         end;
          Tinf := Inf.T;
          declare
             Err : constant Status :=
@@ -328,17 +315,11 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
             end if;
          end;
          Comb.Velocity := Target * Comb.N_Total * Comb.T / Comb.P_Ratio;
-         declare
-            Predicted : constant Real :=
-              Comb.P_Ratio
-              + Pinf * Comb.Velocity / (Input.Ac_At * Characteristic);
-            Check     : constant Status := Derived (Predicted);
-         begin
-            if Check.Kind /= Success then
-               return Check;
-            end if;
-            if abs (Predicted / Input.Pinj_Ratio - 1.0) <= 64.0 * F.Epsilon
-            then
+         return Ok;
+      end Solve_Throat;
+
+      function Finish_Exit return Status is
+      begin
                declare
                   Err : constant Status :=
                     State
@@ -414,6 +395,80 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
                      Rocket      => Rock);
                   return Ok;
                end;
+      end Finish_Exit;
+
+   begin
+      Value := (others => <>);
+      declare
+         Err : constant Status :=
+           Check_Input
+             (System,
+              Molar_Mass,
+              Input,
+              Options,
+              N_Injector,
+              N_Combustor,
+              N_Exit,
+              Work);
+      begin
+         if Err.Kind /= Success then
+            return Err;
+         end if;
+      end;
+      declare
+         Err : constant Status :=
+           HS.Equilibrium_HP
+             (System,
+              Input.H_R,
+              Input.Pinj_Ratio,
+              Options,
+              N_Injector,
+              Work,
+              Inj);
+      begin
+         if Err.Kind /= Success then
+            return Err;
+         end if;
+      end;
+      Injector := (Inj.T, Input.Pinj_Ratio, 0.0, Inj.N_Total);
+      Mass := Mass_Of (N_Injector);
+      declare
+         Err : constant Status := Derived (Mass);
+      begin
+         if Err.Kind /= Success then
+            return Err;
+         end if;
+      end;
+      Pinf := Input.Pinj_Ratio;
+      for Iteration in 1 .. Options.Max_Iter loop
+         declare
+            Err : constant Status :=
+              HS.Equilibrium_HP
+                (System, Input.H_R, Pinf, Options, N_Exit, Work, Inf);
+         begin
+            if Err.Kind /= Success then
+               return Err;
+            end if;
+         end;
+         declare
+            Err : constant Status := Solve_Throat;
+         begin
+            if Err.Kind /= Success then
+               return Err;
+            end if;
+         end;
+         declare
+            Predicted : constant Real :=
+              Comb.P_Ratio
+              + Pinf * Comb.Velocity / (Input.Ac_At * Characteristic);
+            Check     : constant Status := Derived (Predicted);
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+            if abs (Predicted / Input.Pinj_Ratio - 1.0) <= 64.0 * F.Epsilon
+            then
+               return Finish_Exit;
             end if;
             Pinf := Pinf * (Input.Pinj_Ratio / Predicted);
             declare
