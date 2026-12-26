@@ -37,7 +37,7 @@ SPECS = {
     "normal_shock": (("gamma", "mach"), "h"),
 }
 # A flag that is not a real number: it follows the real inputs and is never measured.
-EXTRA = {"mach_from_area_ratio": "supersonic"}
+EXTRA = {"mach_from_area_ratio": "supersonic", "falloff_rate_troe": "has_t2"}
 NUMBERS = frozenset({float, int, bool})
 
 

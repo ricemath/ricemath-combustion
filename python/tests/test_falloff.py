@@ -119,3 +119,44 @@ def test_bad_input_names_the_field() -> None:
             with pytest.raises(_errors.ERRORS[1]) as caught:
                 getattr(api, name + suffix)(*args)
             assert caught.value.name == field
+
+
+class Measured(float):
+    """A float with `nominal` and `std_dev`; `x - x.nominal` is 0.0, so only the value is used."""
+
+    std_dev: float
+
+    def __new__(cls, nominal: float, std_dev: float) -> "Measured":
+        made = float.__new__(cls, nominal)
+        made.std_dev = std_dev
+        return made
+
+    @property
+    def nominal(self) -> float:
+        return float(self)
+
+
+TROE_ARGS = (1.5e3, 2.0e6, 40.0, 1000.0, 0.6, 100.0, 2000.0, 5000.0, 1)
+SRI_ARGS = (1.5e3, 2.0e6, 40.0, 1000.0, 0.54, 201.0, 1024.0, 1.0, 0.0)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_uncertain_troe_and_sri_match_plain(suffix: str) -> None:
+    """Given measured inputs with zero std_dev, when troe or sri runs, then it equals the plain call."""
+    for name, args in (("falloff_rate_troe", TROE_ARGS), ("falloff_rate_sri", SRI_ARGS)):
+        measured = [Measured(x, 0.0) for x in args[:-1]] + [args[-1]]
+        if name == "falloff_rate_sri":
+            measured = [Measured(x, 0.0) for x in args]
+        plain = getattr(api, name + suffix)(*args)
+        assert getattr(api, name + suffix)(*measured) == plain
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_uncertain_troe_and_sri_reject_bad_std_dev(suffix: str) -> None:
+    """Given a negative std_dev on a rate constant, when troe or sri runs, then the error names std_dev."""
+    troe = [Measured(TROE_ARGS[0], -1.0)] + list(TROE_ARGS[1:])
+    sri = [Measured(SRI_ARGS[0], -1.0)] + list(SRI_ARGS[1:])
+    for name, args in (("falloff_rate_troe", troe), ("falloff_rate_sri", sri)):
+        with pytest.raises(_errors.ERRORS[1]) as caught:
+            getattr(api, name + suffix)(*args)
+        assert caught.value.name == "std_dev"
