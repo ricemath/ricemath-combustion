@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Read by tests/doc_examples.rs, tests/docs_functions.rs, tests/overview_page.rs,
     # tests/validation_report.rs and tests/validation_report_coverage.rs.
-    "/docs/guide/", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/pages/functions.md",
+    "/docs/guide/", "/docs/images/", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/pages/functions.md",
     # Tests of the repository itself (documents outside the package, lint, generators, other
     # programs) and the files that only they use. The gate and the platform run them from the
     # repository; they are not in the package.
