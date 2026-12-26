@@ -1,0 +1,9 @@
+COMBUST-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: gate workflow runs only for shared branches
+
+The gate workflow ran for every push of every task branch, although task
+branches are gated on the developer's machine before merge. The trigger now
+runs for pushes to main, dev-* and release/**, for tags and for pull requests.
+Superseded runs of a branch are cancelled, except tags and release branches.
+The prerequisite test in gate-prerequisites.mjs reads the new trigger text.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
