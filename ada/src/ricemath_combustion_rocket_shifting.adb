@@ -26,6 +26,15 @@ package body Ricemath_Combustion_Rocket_Shifting is
       Pc_Pe      : Real;
       Options    : Data.Options;
       N, Work    : Real_Array) return Status
+;
+   function Validate
+     (System     : Data.System;
+      Molar_Mass : Real_Array;
+      H_R        : Real;
+      Pc_Ratio   : Real;
+      Pc_Pe      : Real;
+      Options    : Data.Options;
+      N, Work    : Real_Array) return Status
    is
       Count : constant Natural := System.Species'Length;
    begin
@@ -66,7 +75,6 @@ package body Ricemath_Combustion_Rocket_Shifting is
       N, Work    : in out Real_Array;
       Value      : out Rocket) return Status
    is
-      Count        : constant Natural := System.Species'Length;
       Mass, Hc, Sc : Real := 0.0;
       Pt, Pe       : Real := 0.0;
       Tt, Ut, Nt   : Real := 0.0;
@@ -115,7 +123,8 @@ package body Ricemath_Combustion_Rocket_Shifting is
       Value := (others => 0.0);
       declare
          Check : constant Status :=
-           Validate (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
+           Validate
+             (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
       begin
          if Check.Kind /= Success then
             return Check;
