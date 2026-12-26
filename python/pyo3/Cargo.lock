@@ -105,6 +105,7 @@ dependencies = [
  "pyo3",
  "ricemath-combustion",
  "ricemath-combustion-capi",
+ "ricemath-core",
 ]
 
 [[package]]
