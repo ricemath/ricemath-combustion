@@ -436,8 +436,8 @@ fn split<T: Float, const N: usize>(x: &[Measured<T>; N]) -> ([f64; N], [f64; N])
     let mut v = [0.0; N];
     let mut s = [0.0; N];
     for ((a, b), m) in v.iter_mut().zip(s.iter_mut()).zip(x) {
-        *a = m.value.to_f64();
-        *b = m.std_dev.to_f64();
+        *a = m.value().to_f64();
+        *b = m.std_dev().to_f64();
     }
     (v, s)
 }
