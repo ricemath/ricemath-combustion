@@ -494,48 +494,64 @@ print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) +
 PYPACKAGE
 
 step "crates.io package: tests run from the unpacked package (no python3, node or git)"
+# Files are made with python3 and bash builtins only: the gate may run with a thin PATH.
 PKG_TARGET="$PWD/target/package-test"
-PKG_TMP=$(mktemp -d "${TMPDIR:-/tmp}/ricemath-package-test.XXXXXX")
-PKG_BIN="$PKG_TMP/bin"
-PKG_UNPACK="$PKG_TMP/unpacked"
-PKG_LOG="$PKG_TMP/test.log"
-mkdir -p "$PKG_BIN" "$PKG_UNPACK" "$PWD/target"
-rm -f target/package/ricemath-combustion-*.crate
+PKG_TMP=$(python3 -I - <<'PYTMP'
+import os
+import tempfile
+
+os.makedirs("target/package", exist_ok=True)
+for name in os.listdir("target/package"):
+    if name.startswith("ricemath-combustion-") and name.endswith(".crate"):
+        os.remove(os.path.join("target/package", name))
+print(tempfile.mkdtemp(prefix="ricemath-package-test."))
+PYTMP
+)
 cargo package --no-verify --allow-dirty --offline
-PKG_CRATES=(target/package/ricemath-combustion-*.crate)
-if [ "${#PKG_CRATES[@]}" -ne 1 ] || [ ! -f "${PKG_CRATES[0]}" ]; then
-  rm -rf "$PKG_TMP"
-  fail "expected exactly one .crate file of ricemath-combustion"
-fi
-python3 -I - "${PKG_CRATES[0]}" "$PKG_UNPACK" <<'PYUNPACK'
+PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
+import glob
+import os
+import shutil
+import stat
 import sys
 import tarfile
 
-with tarfile.open(sys.argv[1], "r:gz") as tar:
-    tar.extractall(sys.argv[2], filter="data")
+tmp = sys.argv[1]
+crates = glob.glob("target/package/ricemath-combustion-*.crate")
+if len(crates) != 1 or not os.path.isfile(crates[0]):
+    shutil.rmtree(tmp, ignore_errors=True)
+    sys.exit("expected exactly one .crate file of ricemath-combustion")
+unpacked = os.path.join(tmp, "unpacked")
+os.makedirs(unpacked)
+with tarfile.open(crates[0], "r:gz") as tar:
+    tar.extractall(unpacked, filter="data")
+bin_dir = os.path.join(tmp, "bin")
+os.makedirs(bin_dir)
+for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+    found = shutil.which(tool)
+    if found:
+        os.symlink(found, os.path.join(bin_dir, tool))
+for tool in ("python3", "node", "git"):
+    path = os.path.join(bin_dir, tool)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("#!/bin/sh\necho \"" + tool + " is not available in the package test\" >&2\nexit 127\n")
+    os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+print(glob.glob(os.path.join(unpacked, "ricemath-combustion-*"))[0])
 PYUNPACK
-for tool in cargo rustc cc gcc ld as ar; do
-  found=$(command -v "$tool" 2>/dev/null || true)
-  if [ -n "$found" ]; then ln -s "$found" "$PKG_BIN/$tool"; fi
-done
-for tool in python3 node git; do
-  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$PKG_BIN/$tool"
-  chmod +x "$PKG_BIN/$tool"
-done
-PKG_ROOT=("$PKG_UNPACK"/ricemath-combustion-*)
+) || fail "cannot unpack the package"
+PKG_LOG="$PKG_TMP/test.log"
 PKG_STATUS=0
 (
-  cd "${PKG_ROOT[0]}"
-  PATH="$PKG_BIN" HOME="${HOME:-/}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$PKG_TARGET" \
+  cd "$PKG_ROOT"
+  PATH="$PKG_TMP/bin" HOME="${HOME:-/}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$PKG_TARGET" \
     cargo test --offline > "$PKG_LOG" 2>&1
 ) || PKG_STATUS=$?
 if [ "$PKG_STATUS" -ne 0 ]; then
   cat "$PKG_LOG"
-  rm -rf "$PKG_TMP"
-  fail "tests of the unpacked package failed"
 fi
-PKG_TOTAL=$(python3 -I - "$PKG_LOG" <<'PYSUM'
+PKG_TOTAL=$(python3 -I - "$PKG_LOG" "$PKG_TMP" <<'PYSUM'
 import re
+import shutil
 import sys
 
 total = 0
@@ -544,10 +560,11 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
         match = re.match(r"test result: ok\. (\d+) passed", line)
         if match:
             total += int(match.group(1))
+shutil.rmtree(sys.argv[2], ignore_errors=True)
 print(total)
 PYSUM
 )
-rm -rf "$PKG_TMP"
+[ "$PKG_STATUS" -eq 0 ] || fail "tests of the unpacked package failed"
 echo "unpacked package: $PKG_TOTAL tests passed"
 [ "$PKG_TOTAL" -gt 0 ] || fail "no test ran in the unpacked package"
 
