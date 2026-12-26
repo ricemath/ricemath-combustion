@@ -975,6 +975,26 @@ for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit",
     assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
   });
 }
+test("Given gnatcheck exits 1 with a report file, when Ada runs, then it stops and prints the finding", () => {
+  const finding = "ada/src/stub.adb:7:3: goto statement";
+  const script = `set -euo pipefail
+J=""
+cargo() { :; }
+step() { :; }
+command() { return 0; }
+nice() { shift 2; "$@"; }
+gprls() { return 0; }
+gprbuild() { :; }
+gnatformat() { :; }
+gnatprove() { :; }
+test_runner() { :; }
+gnatcheck() { local out=""; while [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then out="$2"; fi; shift; done; printf '%s\\n' '${finding}' > "$out"; return 1; }
+${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
+  const result = spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stdout.split("\n").includes(finding), result.stdout);
+  assert.match(result.stderr, /gnatcheck failed with exit code 1/);
+});
 function snapshot(folder) {
   return readdirSync(folder).sort().flatMap((name) => {
     const path = `${folder}/${name}`;
