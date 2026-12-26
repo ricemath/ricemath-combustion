@@ -25,8 +25,7 @@ package body Ricemath_Combustion_Rocket_Shifting is
       Pc_Ratio   : Real;
       Pc_Pe      : Real;
       Options    : Data.Options;
-      N, Work    : Real_Array) return Status
-;
+      N, Work    : Real_Array) return Status;
    function Validate
      (System     : Data.System;
       Molar_Mass : Real_Array;

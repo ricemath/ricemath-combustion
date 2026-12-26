@@ -22,10 +22,8 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
       return M * M + M + 4 * Species;
    end Equilibrium_Condensed_Work_Len;
 
-   function Check_Formula
-     (System : Data.System; Gas : Natural) return Status;
-   function Check_Formula
-     (System : Data.System; Gas : Natural) return Status
+   function Check_Formula (System : Data.System; Gas : Natural) return Status;
+   function Check_Formula (System : Data.System; Gas : Natural) return Status
    is
       Elements : constant Natural := System.B'Length;
       Count    : constant Natural := System.Species'Length;
@@ -66,13 +64,11 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
    end Check_Temperature;
 
    function Check_Options
-     (System  : Data.System;
-      Options : Data.Options;
-      N, Work : Data.Real_Array) return Status;
+     (System : Data.System; Options : Data.Options; N, Work : Data.Real_Array)
+      return Status;
    function Check_Options
-     (System  : Data.System;
-      Options : Data.Options;
-      N, Work : Data.Real_Array) return Status
+     (System : Data.System; Options : Data.Options; N, Work : Data.Real_Array)
+      return Status
    is
       Elements : constant Natural := System.B'Length;
       Count    : constant Natural := System.Species'Length;
