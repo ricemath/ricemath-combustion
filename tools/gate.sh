@@ -990,6 +990,7 @@ test("Given Ada sources, when real Ada gate steps run, then ada stays clean", ()
 });
 ADA_GATE_TESTS
 step "Ada: build with warnings as errors"
+if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
 mkdir -p "$ADA_BUILD_ROOT" "$ADA_BUILD_ROOT/bin" "$ADA_BUILD_ROOT/tests"
@@ -1008,7 +1009,18 @@ ada_check gprbuild -p -j2 -P ada/ricemath_combustion.gpr
 step "Ada: gnatformat --check"
 ada_check gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 step "Ada: gnatcheck"
-ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+rm -f "$ADA_BUILD_ROOT/gnatcheck.out"
+gnatcheck_status=0
+gnatcheck_log="$ADA_BUILD_ROOT/gnatcheck.log"
+ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1 || gnatcheck_status=$?
+if [ "$gnatcheck_status" -ne 0 ]; then
+  if ! grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$ADA_BUILD_ROOT/gnatcheck.out" 2>/dev/null; then
+    cat "$gnatcheck_log"
+  fi
+  printf 'gnatcheck failed with exit code %s\n' "$gnatcheck_status" >&2
+  exit "$gnatcheck_status"
+fi
+cat "$gnatcheck_log"
 step "Ada: gnatprove level 2 silver (SPARK units)"
 ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
 step "Ada: AUnit tests (Float and Long_Float)"
