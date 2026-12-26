@@ -499,8 +499,11 @@ PKG_TARGET="$PWD/target/package-test"
 PWD_REPO="$PWD"
 PKG_TMP=$(python3 -I - <<'PYTMP'
 import os
+import shutil
 import tempfile
 
+# Test programs keep the folder of the unpacked package in them: start from a clean target folder.
+shutil.rmtree("target/package-test", ignore_errors=True)
 print(tempfile.mkdtemp(prefix="ricemath-package-test."))
 PYTMP
 )
