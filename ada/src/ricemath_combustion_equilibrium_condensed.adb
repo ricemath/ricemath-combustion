@@ -32,6 +32,84 @@ package body Ricemath_Combustion_Equilibrium_Condensed is
       function Atom (I, J : Natural) return Real
       is (System.Formula (System.Formula'First + I * Count + J));
    begin
+      if Gas = 0 or else Gas > Count then
+         return Invalid ("gas_species", "must be in 1..=species");
+      end if;
+      for J in 0 .. Count - 1 loop
+         if not (for some I in 0 .. Elements - 1 => Atom (I, J) > 0.0) then
+            return
+              Invalid ("formula", "every species must contain an element");
+         end if;
+      end loop;
+      return Ok;
+   end Check_Formula;
+
+   function Check_Temperature
+     (System : Data.System; T, P_Ratio : Real) return Status;
+   function Check_Temperature
+     (System : Data.System; T, P_Ratio : Real) return Status
+   is
+      Lo, Hi : Real;
+      Ranged : constant Status := E.Search_Range (System.Species.all, Lo, Hi);
+   begin
+      if Ranged.Kind /= Success then
+         return Ranged;
+      end if;
+      if not F.Is_Finite (T) or else T <= 0.0 then
+         return Invalid ("t", "must be finite and greater than 0");
+      elsif T < Lo or else T > Hi then
+         return (Out_Of_Range, 1, 0, "t", "");
+      elsif not F.Is_Finite (P_Ratio) or else P_Ratio <= 0.0 then
+         return Invalid ("p_ratio", "must be finite and greater than 0");
+      end if;
+      return Ok;
+   end Check_Temperature;
+
+   function Check_Options
+     (System  : Data.System;
+      Options : Data.Options;
+      N, Work : Data.Real_Array) return Status;
+   function Check_Options
+     (System  : Data.System;
+      Options : Data.Options;
+      N, Work : Data.Real_Array) return Status
+   is
+      Elements : constant Natural := System.B'Length;
+      Count    : constant Natural := System.Species'Length;
+   begin
+      if not F.Is_Finite (Options.Tol)
+        or else Options.Tol <= 0.0
+        or else Options.Tol >= 1.0
+      then
+         return
+           Invalid ("tol", "must be finite, greater than 0 and less than 1");
+      elsif Options.Max_Iter = 0 then
+         return Invalid ("max_iter", "must be at least 1");
+      elsif N'Length /= Count then
+         return Invalid ("n", "must have one value per species");
+      elsif Work'Length < Equilibrium_Condensed_Work_Len (Elements, Count) then
+         return
+           Invalid ("work", "shorter than equilibrium_condensed_work_len");
+      end if;
+      return Ok;
+   end Check_Options;
+
+   function Equilibrium_Condensed_TP
+     (System      : Data.System;
+      Gas_Species : Natural;
+      T, P_Ratio  : Real;
+      Options     : Data.Options;
+      N, Work     : in out Data.Real_Array;
+      Result      : out Data.Equilibrium) return Status
+   is
+      Elements : constant Natural := System.B'Length;
+      Count    : constant Natural := System.Species'Length;
+      Gas      : constant Natural := Gas_Species;
+      M        : constant Natural := Elements + 1 + Count - Gas_Species;
+      function Atom (I, J : Natural) return Real
+      is (System.Formula (System.Formula'First + I * Count + J));
+   begin
+      Result := (T, 0.0, 0);
       declare
          Check : constant Status := Check_Formula (System, Gas);
       begin
