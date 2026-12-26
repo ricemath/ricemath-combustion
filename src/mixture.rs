@@ -135,9 +135,9 @@ pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resul
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), section 2.3, equations (2.16) and (2.17), page 6; read: direct.
 /// - Method: `docs/methods/mixture.md#mixture_s_r`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`temperature_from_entropy`]: the inverse, `t` from `S/R`.

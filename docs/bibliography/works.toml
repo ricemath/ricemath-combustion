@@ -8,7 +8,8 @@ title = "Computer Program for Calculation of Complex Chemical Equilibrium Compos
 year = 1994
 publisher = "NASA"
 container = "NASA Reference Publication 1311"
-checked = "no"
+url = "https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf"
+checked = "NASA NTRS record, part 1 file read 2026-12-26"
 
 [lindemann1922]
 kind = "paper"

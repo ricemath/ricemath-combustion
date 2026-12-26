@@ -1,10 +1,6 @@
 cj_detonation	no source read; derivation of the quadratic not written
 cj_detonation_propagate	same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written
 cj_detonation_u	same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written
-equilibrium_hp	source not read; only named
-equilibrium_sp	source not read; only named
-equilibrium_tp	source not read; only named
-equivalence_ratio	source not read; only named
 falloff_rate_lindemann	source not read; only named
 falloff_rate_lindemann_propagate	same result as falloff_rate_lindemann, which is not complete: source not read; only named
 falloff_rate_lindemann_u	same result as falloff_rate_lindemann, which is not complete: source not read; only named
@@ -14,8 +10,4 @@ falloff_rate_sri_u	same result as falloff_rate_sri, which is not complete: sourc
 falloff_rate_troe	source not read; only named
 falloff_rate_troe_propagate	same result as falloff_rate_troe, which is not complete: source not read; only named
 falloff_rate_troe_u	same result as falloff_rate_troe, which is not complete: source not read; only named
-mixture_s_r	source not read; only named
-rocket_frozen	source not read; only named
-rocket_shifting	source not read; only named
 solve_dense	source not read; only named
-stoichiometric_ratio	source not read; only named

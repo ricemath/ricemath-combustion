@@ -269,9 +269,9 @@ fn solve<T: Float, S: Thermo<T>>(
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), section 2.3, equations (2.13a), (2.13b), (2.14), pages 5-6; section 2.3.1, equations (2.18) to (2.22), pages 6-7; section 3.1, page 13; read: direct.
 /// - Method: `docs/methods/equilibrium_hs.md#equilibrium_hp`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -320,9 +320,9 @@ pub fn equilibrium_hp<T: Float, S: Thermo<T>>(
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), section 2.3, equations (2.15a), (2.15b), (2.16), (2.17), page 6; section 2.3.1, equations (2.18) to (2.22), pages 6-7; read: direct.
 /// - Method: `docs/methods/equilibrium_hs.md#equilibrium_sp`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 ///

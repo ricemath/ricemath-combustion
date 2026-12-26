@@ -56,8 +56,9 @@ method = "docs/methods/equilibrium_derivatives.md#equilibrium_derivatives_work_l
 kind = "published"
 method = "docs/methods/equilibrium_hs.md#equilibrium_hp"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "section 2.3, equations (2.13a), (2.13b), (2.14), pages 5-6; section 2.3.1, equations (2.18) to (2.22), pages 6-7; section 3.1, page 13", read = "direct", role = "formula" },
 ]
+differs = "Same state definition (assigned h and p). The report solves ln T as a Newton variable together with the composition (tables 2.2 and 2.3); the code searches for T by a bracketed root search over repeated equilibrium_tp calls. Different algorithm, same equations; the report starts at T = 3800 K when no estimate is given, the code starts at the middle of the range."
 
 ["equilibrium_ions_tp"]
 kind = "published"
@@ -106,16 +107,18 @@ refs = [
 kind = "published"
 method = "docs/methods/equilibrium_hs.md#equilibrium_sp"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "section 2.3, equations (2.15a), (2.15b), (2.16), (2.17), page 6; section 2.3.1, equations (2.18) to (2.22), pages 6-7", read = "direct", role = "formula" },
 ]
+differs = "Same state definition (assigned s and p). The report solves ln T as a Newton variable together with the composition; the code searches for T by a bracketed root search over repeated equilibrium_tp calls. Different algorithm, same equations. The code treats every species as a gas in the mixing term (see mixture_s_r)."
 
 ["equilibrium_tp"]
 kind = "published"
 method = "docs/methods/equilibrium_tp.md#equilibrium_tp"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "algorithm" },
+  { work = "gordon1994", locator = "section 2.3, equations (2.7a), (2.10), (2.11), (2.12a), (2.12b), pages 4-5; section 3.1, page 13; section 3.3, equations (3.1) to (3.4), page 14", read = "direct", role = "algorithm" },
 ]
-note = "The step-factor rule was written from memory of the method, not read from the report."
+note = "The step-factor rule was compared with equations (3.1) to (3.3) of the report after it was written; it agrees."
+differs = "The step-factor rule (lam1 = 2/max(5|dlnN|, |dln n_j|), lam2 from the 9.2103404 bound, lam = min(1, lam1, lam2)) agrees with equations (3.1) to (3.3) for a problem with no temperature variable. The code has no condensed species, no ions and no T correction. The stop rule of the code (one more full step within options.tol) is not the report test of equations (3.5) and (3.6); the code does not test mass balance. The start n = 0.1/NG agrees with section 3.1."
 
 ["equilibrium_work_len"]
 kind = "definition"
@@ -125,8 +128,9 @@ method = "docs/methods/equilibrium_tp.md#equilibrium_work_len"
 kind = "published"
 method = "docs/methods/reaction.md#equivalence_ratio"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "chapter 9, equation (9.19), page 43", read = "direct", role = "formula" },
 ]
+differs = "Equation (9.19) is phi = (f/a)/(f/a)stoich, the same as the code stoichiometric_ratio / ratio. The report finds the stoichiometric point from the chemical ratio r of equation (9.18), which uses separate positive and negative oxidation states of each element (V+ and V-); the code takes one signed valence for each element, so r and phi cannot differ as in the report example CH3OH + 1/2 O2 (r = 2, phi = 3)."
 
 ["explosion_pressure_ratio"]
 kind = "derived"
@@ -189,8 +193,9 @@ method = "docs/methods/mixture.md#mixture_h_r"
 kind = "textbook"
 method = "docs/methods/mixture.md#mixture_s_r"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "section 2.3, equations (2.16) and (2.17), page 6", read = "direct", role = "formula" },
 ]
+differs = "Equation (2.17) gives S_j = S0_j - R ln(n_j/n) - R ln P for a gas and S_j = S0_j for a condensed species. The code applies the mixing term to every species with n_j > 0 and has no condensed-phase case; p_ratio is P relative to the data pressure."
 
 ["mixture_u_r"]
 kind = "derived"
@@ -259,8 +264,9 @@ kind = "textbook"
 method = "docs/methods/rocket_frozen.md#rocket_frozen"
 refs = [
   { work = "sutton2001", locator = "missing", read = "none", role = "formula" },
-  { work = "gordon1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gordon1994", locator = "section 6.5, equations (6.37) to (6.40), page 32; section 6.2.1, equation (6.3), page 26", read = "direct", role = "see-also" },
 ]
+note = "The report conservation equation (6.3) is the energy step of the code. The report finds the throat from equations (6.15) to (6.17) with a Mach 1 test; the code takes the maximum of the mass flux. The throat relations were not compared further."
 
 ["solve_dense"]
 kind = "algorithm"
@@ -273,8 +279,9 @@ refs = [
 kind = "published"
 method = "docs/methods/reaction.md#stoichiometric_ratio"
 refs = [
-  { work = "gordon1994", locator = "missing", read = "none", role = "formula" },
+  { work = "gordon1994", locator = "chapter 9, equations (9.14) to (9.18), pages 42-43", read = "direct", role = "formula" },
 ]
+differs = "The stoichiometric point is r = 1 in equation (9.18), r = -V+/V-, which gives o/f = -vf/vo for the code. The report has V+ and V- for each element of fuel and of oxidizer; the code takes one signed valence for each element and counts only the fuel sum as positive and the oxidizer sum as negative (NoSolution otherwise)."
 
 ["temperature_from_enthalpy"]
 kind = "definition"
@@ -342,8 +349,9 @@ kind = "textbook"
 method = "docs/methods/rocket_shifting.md#rocket_shifting"
 refs = [
   { work = "sutton2001", locator = "missing", read = "none", role = "formula" },
-  { work = "gordon1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gordon1994", locator = "section 6.3, page 27; section 6.2.1, equation (6.3), page 26", read = "direct", role = "see-also" },
 ]
+note = "The report conservation equation (6.3) is the energy step of the code. The report finds the throat from equations (6.15) to (6.17) with a Mach 1 test; the code takes the maximum of the mass flux. The throat relations were not compared further."
 
 ["System::new"]
 kind = "definition"

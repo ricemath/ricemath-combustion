@@ -7,7 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X of the dense solve (`numpy.linalg.solve`) |
 | scipy | 1.18.1 | BSD-3-Clause | documentation | route X of the equilibrium at fixed `T` and `p` (`scipy.optimize.root`, method `lm`) |
-| Gordon, S. and McBride, B. J. (1994), NASA RP-1311 | as published | public report (cite, no text copied) | text | the equilibrium method and the rocket model; not read for the seed (`read: none`) |
+| Gordon, S. and McBride, B. J. (1994), NASA RP-1311 | as published | public report (cite, no text copied) | text | the equilibrium method and the rocket model; read later for the places in the register (see the fetched-sources table below); not read for the seed |
 | McBride, Zehe and Gordon (2002), NASA TP-2002-211556 | as published | public report (cite, no text copied) | text | the 9-term polynomial form; not read for the seed (`read: none`) |
 | The books in `spec/*.yaml` (Turns; Sutton and Biblarz; Golub and Van Loan) | as published | books (cite, no text copied) | text | not read for the seed (`read: none`), not on the machine of the seed session |
 
@@ -17,8 +17,8 @@ mpmath, numpy or scipy, and no code of them is in this repository.
 
 The Rust code and the oracle are written new from the mathematics (ideal-gas thermodynamics, the
 Lagrange conditions of the Gibbs-energy minimum, isentropic flow). The step-factor rule of the
-equilibrium iteration in the stub doc of `src/equilibrium_tp.rs` is written from memory of the
-method, not read from the report (`PLAN.md`, "Not measured or not done in the seed").
+equilibrium iteration in the stub doc of `src/equilibrium_tp.rs` was written from memory of the
+method; it was compared with equations (3.1) to (3.3) of RP-1311 part 1 afterwards and agrees (`PLAN.md`, "Not measured or not done in the seed").
 
 Not read and not to be read for this crate (plan row THERMO-8 names them as the existing tools):
 the code of NASA CEA (Fortran, Apache-2.0) and of Cantera (C++ and Python, BSD-3-Clause). Their
