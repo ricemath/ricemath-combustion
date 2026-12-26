@@ -24,6 +24,8 @@ SPECS = {
     "arrhenius_rate": (("a", "b", "ea_r", "t"), None),
     "reverse_rate_constant": (("kf", "ln_kc"), None),
     "falloff_rate_lindemann": (("k0", "kinf", "m"), None),
+    "falloff_rate_troe": (("k0", "kinf", "m", "t", "a", "t3", "t1", "t2"), None),
+    "falloff_rate_sri": (("k0", "kinf", "m", "t", "a", "b", "c", "d", "e"), None),
     "characteristic_velocity": (("gamma", "r_specific", "t_c"), None),
     "thrust_coefficient": (("gamma", "pe_pc", "ambient_pc", "area_ratio"), None),
     "exhaust_velocity": (("gamma", "r_specific", "t_c", "pe_pc"), None),
@@ -35,7 +37,7 @@ SPECS = {
     "normal_shock": (("gamma", "mach"), "h"),
 }
 # A flag that is not a real number: it follows the real inputs and is never measured.
-EXTRA = {"mach_from_area_ratio": "supersonic"}
+EXTRA = {"mach_from_area_ratio": "supersonic", "falloff_rate_troe": "has_t2"}
 NUMBERS = frozenset({float, int, bool})
 
 

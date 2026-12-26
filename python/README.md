@@ -1235,6 +1235,7 @@ falloff_rate_lindemann = 58252.42718
 - **In plain words:** Tells you the speed of a pressure-dependent reaction with the Troe correction.
 
 - **Call:** `falloff_rate_troe(k0: float, kinf: float, m: float, t: float, a: float, t3: float, t1: float, t2: float, has_t2: int) -> float`. The 32-bit form `falloff_rate_troe_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
+- **Measured:** `falloff_rate_troe` also takes measured numbers (objects with `nominal` and `std_dev`) for each input in the order of the call; a `std_dev` that is negative, infinite or NaN raises `BadStdDev`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1275,6 +1276,7 @@ falloff_rate_troe = 36687.30768
 - **In plain words:** Tells you the speed of a pressure-dependent reaction with the SRI correction.
 
 - **Call:** `falloff_rate_sri(k0: float, kinf: float, m: float, t: float, a: float, b: float, c: float, d: float, e: float) -> float`. The 32-bit form `falloff_rate_sri_f32` takes the same arguments in the same order. It uses 32-bit numbers and returns a `float`.
+- **Measured:** `falloff_rate_sri` also takes measured numbers (objects with `nominal` and `std_dev`) for each input in the order of the call; a `std_dev` that is negative, infinite or NaN raises `BadStdDev`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
