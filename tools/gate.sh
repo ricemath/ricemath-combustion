@@ -545,7 +545,8 @@ text = text[: text.index("[workspace]")].replace("[lints]\nworkspace = true\n", 
 with open(core, "w", encoding="utf-8") as handle:
     handle.write(text)
 PYCOPY
-cargo package --workspace --no-verify --allow-dirty --offline --manifest-path "$PKG_TMP/src/ricemath-combustion/Cargo.toml"
+# The cd can fail only when python3 is a stub (the prerequisite tests); cargo is then still the first program to run.
+(cd "$PKG_TMP/src/ricemath-combustion" 2>/dev/null || true; cargo package --workspace --no-verify --allow-dirty --offline)
 PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
 import glob
 import os
