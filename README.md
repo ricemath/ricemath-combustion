@@ -2308,7 +2308,7 @@ The formulas and the Rust code were written from the mathematics. The crate cont
 The table of citations, with the column that says if a source was read, is in [PROVENANCE.md](https://github.com/ricemath/ricemath-combustion/blob/main/PROVENANCE.md).
 
 <!-- bibliography:start -->
-Sources: 85 of 106 public functions show their sources and method; 21 are still in the gap list. See [the bibliography](docs/pages/bibliography.md) and [the register](docs/bibliography/README.md).
+Sources: 81 of 102 public functions show their sources and method; 21 are still in the gap list. See [the bibliography](docs/pages/bibliography.md) and [the register](docs/bibliography/README.md).
 <!-- bibliography:end -->
 
 ## Numbers with an uncertainty
@@ -2322,14 +2322,14 @@ let k = arrhenius_rate_u(Measured::exact(1e10), Measured::exact(0.5),
     Measured::exact(8000.0), Measured::new(1000.0, 10.0)?)?;           // uncertain
 ```
 
-The result has `value`, `std_dev` and `warning`. Read more in the
+The result has `value`, `std_dev` and `warning`. The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of `ricemath_core::measured` (alias `num_core`), exported again at the same paths of `ricemath_combustion::uncertain`, with `Fraction` for `Measured::from_fraction`. `Measured::new` now gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, so `?` still works in a function that returns `UncertainError`. Read more in the
 [guide](docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
 
 ### Unreleased
 
-Nothing yet.
+- Rust API change (for release 0.2.0): the measured-value types are the shared types of `ricemath-core`; `Measured::new` gives the shared error type. See the CHANGELOG.
 
 ### Rust 0.1.2 (2026-12-14)
 

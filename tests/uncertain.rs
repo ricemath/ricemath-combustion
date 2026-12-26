@@ -17,7 +17,7 @@ fn ex(v: f64) -> Measured<f64> {
 }
 
 fn me(v: f64, s: f64) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v, s)
+    Ok(Measured::new(v, s)?)
 }
 
 fn arr<const N: usize>(x: &[f64]) -> Result<[f64; N], Box<dyn Error>> {
@@ -272,7 +272,7 @@ fn bad_std_dev_and_bad_correlation_are_errors() {
     // Given a std_dev that is negative, infinite or NaN, or a bad matrix, then an error.
     for s in [-1.0, f64::INFINITY, f64::NAN] {
         assert_eq!(
-            Measured::new(1.0, s),
+            Measured::new(1.0, s).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { input: "" })
         );
     }

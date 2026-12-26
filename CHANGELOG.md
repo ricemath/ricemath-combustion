@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version does not change): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types of `ricemath_core::measured`, which the ricemath libraries share; `Fraction` is exported too. `Measured::new` gives `num_core::measured::UncertainError`; the error of this library has `From` for it, with the same texts. The library now depends on `ricemath-core` (alias `num_core`), the checked copy in `vendor/generated/num-core/` until version 0.1.3 is published. New `tools/check_core_snapshot.py` in the gate.
 - CI: the GitHub `gate` workflow runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are gated on the developer's machine before merge, and superseded runs of a branch are cancelled.
 - Python: the uncertain form of `falloff_rate_troe` and `falloff_rate_sri` (the same names take measured numbers, one input per real rate constant and parameter; the 32-bit forms too), tested against the plain calls and the bad-std_dev error.
 - COBOL: forms with an uncertainty of `falloff_rate_troe` (`RM-FALLOFF-RATE-TROE-U`, `RM-FALLOFF-RATE-TROE-U-HAS-T2` is always 1) and `falloff_rate_sri` (`RM-FALLOFF-RATE-SRI-U`) call the C `_propagate` functions directly; replayed in `cobol/test/check_uncertain.cob`. `tests/cobol_uncertain_coverage.rs` fails when a double uncertain form of the C header has no COBOL group or replay branch. Single-precision (`_f32`) forms are not in COBOL, which has COMP-2 only.
