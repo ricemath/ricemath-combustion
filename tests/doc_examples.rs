@@ -649,14 +649,27 @@ fn dump_example_outputs() {
     }
 }
 
+// The text after `key =`; an array that cargo wrote over several lines is returned whole.
 fn value<'a>(source: &'a str, key: &str) -> &'a str {
-    source
-        .lines()
-        .find_map(|line| {
-            let (name, value) = line.split_once('=')?;
-            (name.trim() == key).then(|| value.trim())
-        })
-        .unwrap()
+    let mut offset = 0;
+    for line in source.split_inclusive('\n') {
+        let start = offset;
+        offset += line.len();
+        let Some((name, rest)) = line.split_once('=') else {
+            continue;
+        };
+        if name.trim() != key {
+            continue;
+        }
+        let rest = rest.trim();
+        if rest.starts_with('[') && !rest.ends_with(']') {
+            let end = source[start..].find(']').unwrap() + start + 1;
+            let from = source[start..].find('=').unwrap() + start + 1;
+            return source[from..end].trim();
+        }
+        return rest;
+    }
+    panic!("key {key} not found");
 }
 
 fn strings(value: &str) -> Vec<&str> {

@@ -532,7 +532,7 @@ text = text.replace('version = "0.1.3" }', 'version = "0.1.3", path = "../num-co
 text = re.sub(r"\[patch\.crates-io\]\n[^\[]*", "", text)
 cut = text.index("[workspace]")
 with open(os.path.join(tmp, "src", "Cargo.toml"), "w", encoding="utf-8") as handle:
-    handle.write(text[cut:].replace('members = ["capi", "wasm"]', 'members = ["ricemath-combustion", "num-core"]'))
+    handle.write(text[cut:].replace('members = ["capi", "wasm"]', 'members = ["ricemath-combustion", "num-core"]\nresolver = "3"'))
 with open(manifest, "w", encoding="utf-8") as handle:
     handle.write(text[:cut])
 core = os.path.join(tmp, "src", "num-core", "Cargo.toml")
@@ -542,7 +542,7 @@ text = text[: text.index("[workspace]")].replace("[lints]\nworkspace = true\n", 
 with open(core, "w", encoding="utf-8") as handle:
     handle.write(text)
 PYCOPY
-(cd "$PKG_TMP/src/ricemath-combustion" && cargo package -p ricemath-combustion --no-verify --allow-dirty --offline)
+(cd "$PKG_TMP/src/ricemath-combustion" && cargo package --workspace --no-verify --allow-dirty --offline)
 PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
 import glob
 import os
