@@ -104,9 +104,9 @@ def falloff_rate_lindemann(k0: F, kinf: F, m: F) -> F: ...  # pyright: ignore[re
 @overload
 def falloff_rate_lindemann(k0: float | Measured, kinf: float | Measured, m: float | Measured) -> Measured: ...
 @overload
-def falloff_rate_troe(
+def falloff_rate_troe(  # pyright: ignore[reportOverlappingOverload]
     k0: F, kinf: F, m: F, t: F, a: F, t3: F, t1: F, t2: F, has_t2: int,
-) -> F: ...  # pyright: ignore[reportOverlappingOverload]
+) -> F: ...
 @overload
 def falloff_rate_troe(
     k0: float | Measured, kinf: float | Measured, m: float | Measured, t: float | Measured,
@@ -114,9 +114,9 @@ def falloff_rate_troe(
     has_t2: int,
 ) -> Measured: ...
 @overload
-def falloff_rate_sri(
+def falloff_rate_sri(  # pyright: ignore[reportOverlappingOverload]
     k0: F, kinf: F, m: F, t: F, a: F, b: F, c: F, d: F, e: F,
-) -> F: ...  # pyright: ignore[reportOverlappingOverload]
+) -> F: ...
 @overload
 def falloff_rate_sri(
     k0: float | Measured, kinf: float | Measured, m: float | Measured, t: float | Measured,

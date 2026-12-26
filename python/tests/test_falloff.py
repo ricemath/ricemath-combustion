@@ -8,9 +8,11 @@ against both reference columns.
 
 import re
 from pathlib import Path
+from typing import Self
+
+import pytest
 
 import pyrmathcombustion as api
-import pytest
 from pyrmathcombustion import _errors
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -126,7 +128,7 @@ class Measured(float):
 
     std_dev: float
 
-    def __new__(cls, nominal: float, std_dev: float) -> "Measured":
+    def __new__(cls, nominal: float, std_dev: float) -> Self:
         made = float.__new__(cls, nominal)
         made.std_dev = std_dev
         return made
