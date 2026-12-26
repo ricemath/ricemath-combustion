@@ -13,8 +13,8 @@ func falloffUInputs(t *testing.T, row []string) (x []float64, want float64) {
 	p, err := fixture.Floats(row[5], ",")
 	must(t, err)
 	for _, c := range row[1:5] {
-		v, _, err := fixture.Float(c)
-		must(t, err)
+		v, _, ferr := fixture.Float(c)
+		must(t, ferr)
 		x = append(x, v)
 	}
 	want, _, err = fixture.Float(row[6])
@@ -28,13 +28,19 @@ func troePlain(hasT2 bool) func(y []float64) float64 {
 		if hasT2 {
 			t2 = &y[7]
 		}
-		v, _ := FalloffRateTroe(y[0], y[1], y[2], y[3], [3]float64{y[4], y[5], y[6]}, t2)
+		v, err := FalloffRateTroe(y[0], y[1], y[2], y[3], [3]float64{y[4], y[5], y[6]}, t2)
+		if err != nil {
+			panic(err)
+		}
 		return v
 	}
 }
 
 func sriPlain(y []float64) float64 {
-	v, _ := FalloffRateSri(y[0], y[1], y[2], y[3], [5]float64{y[4], y[5], y[6], y[7], y[8]})
+	v, err := FalloffRateSri(y[0], y[1], y[2], y[3], [5]float64{y[4], y[5], y[6], y[7], y[8]})
+	if err != nil {
+		panic(err)
+	}
 	return v
 }
 

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads replay the fixture rows with the same bits as one thread; the GIL stays off."""
 
+import asyncio
 import ctypes as ct
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -41,10 +41,17 @@ def test_four_threads_equal_one_thread(oracle: ct.CDLL, monkeypatch: pytest.Monk
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
-    done = subprocess.run(
-        [sys.executable, "-c", PROBE], capture_output=True, text=True, check=True, timeout=30
-    )
-    before, after = done.stdout.split()
+
+    # The command is this interpreter and a fixed probe string: no outside input reaches it.
+    async def probe() -> str:
+        child = await asyncio.create_subprocess_exec(
+            sys.executable, "-c", PROBE, stdout=asyncio.subprocess.PIPE
+        )
+        out, _ = await asyncio.wait_for(child.communicate(), timeout=30)
+        assert child.returncode == 0
+        return out.decode()
+
+    before, after = asyncio.run(probe()).split()
     if before != "False":
         pytest.skip(f"the GIL is not off before the import (is_gil_enabled: {before})")
     assert after == "False"
