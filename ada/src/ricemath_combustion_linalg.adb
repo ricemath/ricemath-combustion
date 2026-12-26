@@ -5,11 +5,47 @@ package body Ricemath_Combustion_Linalg is
    package F is new Ricemath_Combustion_Floats (Real);
    function Invalid (Name, Reason : String) return Status
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
+   procedure Swap_Rows
+     (N : Natural; A, B : in out Data.Real_Array; K, P : Natural);
+
+   procedure Eliminate
+     (N : Natural; A, B : in out Data.Real_Array; K : Natural);
+
+   procedure Swap_Rows
+     (N : Natural; A, B : in out Data.Real_Array; K, P : Natural)
+   is
+      Temp : Real;
+   begin
+      for J in 0 .. N - 1 loop
+         Temp := A (A'First + K * N + J);
+         A (A'First + K * N + J) := A (A'First + P * N + J);
+         A (A'First + P * N + J) := Temp;
+      end loop;
+      Temp := B (B'First + K);
+      B (B'First + K) := B (B'First + P);
+      B (B'First + P) := Temp;
+   end Swap_Rows;
+
+   procedure Eliminate
+     (N : Natural; A, B : in out Data.Real_Array; K : Natural)
+   is
+      Factor : Real;
+   begin
+      for I in K + 1 .. N - 1 loop
+         Factor := A (A'First + I * N + K) / A (A'First + K * N + K);
+         for J in K .. N - 1 loop
+            A (A'First + I * N + J) :=
+              A (A'First + I * N + J) - Factor * A (A'First + K * N + J);
+         end loop;
+         B (B'First + I) := B (B'First + I) - Factor * B (B'First + K);
+      end loop;
+   end Eliminate;
+
    function Solve_Dense
      (N : Natural; A, B : in out Data.Real_Array) return Status
    is
-      Best, Temp, Factor, Sum : Real;
-      P                       : Natural;
+      Best, Temp, Sum : Real;
+      P               : Natural;
    begin
       if N = 0
         or else A'Length / N /= N
@@ -35,23 +71,9 @@ package body Ricemath_Combustion_Linalg is
             return (Singular, 0, 0, "", "");
          end if;
          if P /= K then
-            for J in 0 .. N - 1 loop
-               Temp := A (A'First + K * N + J);
-               A (A'First + K * N + J) := A (A'First + P * N + J);
-               A (A'First + P * N + J) := Temp;
-            end loop;
-            Temp := B (B'First + K);
-            B (B'First + K) := B (B'First + P);
-            B (B'First + P) := Temp;
+            Swap_Rows (N, A, B, K, P);
          end if;
-         for I in K + 1 .. N - 1 loop
-            Factor := A (A'First + I * N + K) / A (A'First + K * N + K);
-            for J in K .. N - 1 loop
-               A (A'First + I * N + J) :=
-                 A (A'First + I * N + J) - Factor * A (A'First + K * N + J);
-            end loop;
-            B (B'First + I) := B (B'First + I) - Factor * B (B'First + K);
-         end loop;
+         Eliminate (N, A, B, K);
       end loop;
       for K in reverse 0 .. N - 1 loop
          Sum := B (B'First + K);
