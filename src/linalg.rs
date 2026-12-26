@@ -40,6 +40,12 @@ use crate::float::Float;
 /// assert!((b[0] - 0.8).abs() < 1e-15 && (b[1] - 1.4).abs() < 1e-15);
 /// ```
 ///
+/// # References
+///
+/// - Golub, G. H. (not checked), missing; read: none.
+/// - Method: `docs/methods/linalg.md#solve_dense`.
+/// - Status: gap. source not read; only named.
+///
 /// # See also
 /// - [`crate::equilibrium_tp()`]: calls this solve for its Newton system.
 /// - [`crate::element_totals`]: builds element totals, a matrix-times-moles product.

@@ -82,6 +82,11 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 /// assert_eq!(frozen_gamma(&sp, &[1.0], 1200.0).unwrap(), 1.4);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/rocket_frozen.md#frozen_gamma`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`frozen_sound_speed`] includes molar mass; [`crate::mixture_cp_r`] gives heat capacity.
@@ -120,6 +125,11 @@ pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resu
 /// let expected = (1.4 * ricemath_combustion::GAS_CONSTANT * 1200.0 / 0.028).sqrt();
 /// assert!((a - expected).abs() <= 1e-9 * expected);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/rocket_frozen.md#frozen_sound_speed`.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -189,6 +199,13 @@ fn mixture_mass<T: Float>(n: &[T], molar_mass: &[T]) -> Result<T, Error> {
 /// assert_eq!(r.cf, r.velocity_exit / r.cstar);
 /// assert!(r.t_exit < r.t_throat && r.t_throat < r.t_chamber);
 /// ```
+///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/rocket_frozen.md#rocket_frozen`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 ///

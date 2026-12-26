@@ -1,0 +1,57 @@
+# Works named by the register. `checked` says where the publication data were checked.
+# A work that nobody read has `read: none` in functions.toml.
+
+[gordon1994]
+kind = "report"
+authors = ["Gordon, S.", "McBride, B. J."]
+title = "Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis"
+year = 1994
+publisher = "NASA"
+container = "NASA Reference Publication 1311"
+checked = "no"
+
+[lindemann1922]
+kind = "paper"
+authors = ["Lindemann, F. A."]
+title = "title not checked"
+year = 1922
+container = "Transactions of the Faraday Society"
+checked = "no"
+
+[gilbert1983]
+kind = "paper"
+authors = ["Gilbert, R. G.", "Luther, K.", "Troe, J."]
+title = "Theory of Thermal Unimolecular Reactions in the Fall-off Range. II. Weak Collision Rate Constants"
+year = 1983
+container = "Berichte der Bunsengesellschaft für physikalische Chemie"
+volume = "87"
+issue = "2"
+pages = "169-177"
+doi = "10.1002/bbpc.19830870218"
+checked = "Crossref register, 2026-12-25"
+
+[stewart1989]
+kind = "paper"
+authors = ["Stewart, P. H.", "Larson, C. W.", "Golden, D. M."]
+title = "Pressure and temperature dependence of reactions proceeding via a bound complex. 2. Application to 2CH3 → C2H5 + H"
+year = 1989
+container = "Combustion and Flame"
+volume = "75"
+issue = "1"
+pages = "25-31"
+doi = "10.1016/0010-2180(89)90084-9"
+checked = "Crossref register, 2026-12-25"
+
+[golub1996]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+year = "not checked"
+checked = "no"
+
+[sutton2001]
+kind = "book"
+authors = ["Sutton, G. P.", "Biblarz, O."]
+title = "Rocket Propulsion Elements"
+year = "not checked"
+checked = "no"

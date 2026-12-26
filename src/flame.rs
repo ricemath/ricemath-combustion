@@ -71,6 +71,11 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 /// assert_eq!(mixture_u_r(&sp, &[2.0], 400.0).unwrap(), 2000.0);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#mixture_u_r`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`crate::mixture_h_r`]: enthalpy `H/R` of the same mixture.
 /// - [`flame_temperature_uv`]: the temperature from a `U` balance.
@@ -104,6 +109,11 @@ pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resul
 /// let t = flame_temperature_hp(&sp, &[1.0], 400.0, &[1.0]).unwrap();
 /// assert!((t - 400.0).abs() < 1e-9);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#flame_temperature_hp`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`flame_temperature_uv`]: the same balance at constant volume.
@@ -150,6 +160,11 @@ pub fn flame_temperature_hp<T: Float, S: Thermo<T>>(
 /// assert!((t - 400.0).abs() < 1e-9);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#flame_temperature_uv`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`flame_temperature_hp`]: the same balance at constant pressure.
 /// - [`mixture_u_r`]: the internal energy that this function balances.
@@ -191,6 +206,11 @@ pub fn flame_temperature_uv<T: Float, S: Thermo<T>>(
 /// assert_eq!(ratio, 3.0);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#explosion_pressure_ratio`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`flame_temperature_uv`]: the constant-volume product temperature.
 /// - [`flame_temperature_hp`]: the constant-pressure counterpart.
@@ -228,6 +248,11 @@ pub fn explosion_pressure_ratio<T: Float>(
 /// let sp = [Nasa7::new(200.0_f64, 1000.0, 6000.0, c, c).unwrap()];
 /// assert!(flame_temperature_hp_loss(&sp, &[1.0], 400.0, &[1.0], 350.0).unwrap() < 400.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#flame_temperature_hp_loss`.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`preheat_temperature_hp`]: solve for the reactant temperature instead.
@@ -270,6 +295,11 @@ pub fn flame_temperature_hp_loss<T: Float, S: Thermo<T>>(
 /// assert!((preheat_temperature_hp(&sp, &[1.0], &[1.0], 400.0).unwrap() - 400.0).abs() < 1e-9);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#preheat_temperature_hp`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`flame_temperature_hp_loss`]: include heat removal.
 pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
@@ -306,6 +336,11 @@ pub fn preheat_temperature_hp<T: Float, S: Thermo<T>>(
 /// use ricemath_combustion::flame::cj_detonation;
 /// assert_eq!(cj_detonation(1.4_f64, 0.0).unwrap(), [1.0, 1.0, 1.0, 1.0]);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/flame.md#cj_detonation`.
+/// - Status: gap. no source read; derivation of the quadratic not written.
 ///
 /// # See also
 /// - [`explosion_pressure_ratio`]: the closed-vessel pressure rise.

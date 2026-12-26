@@ -81,6 +81,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "bibliography register: every public function shows its sources and method"
+python3 -I tools/bibliography.py --check
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JSWORKFLOWS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -433,6 +436,8 @@ EXTRA = (
     "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
     "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
+    "tools/bibliography.py", "docs/bibliography/", "docs/methods/", "docs/missing-citations.txt",
+    "docs/pages/bibliography.md",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000

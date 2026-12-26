@@ -23,6 +23,11 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 /// assert_eq!(equilibrium_condensed_work_len(2, 3), 68);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/equilibrium_condensed.md#equilibrium_condensed_work_len`.
+/// - Status: complete.
+///
 /// # See also
 /// [`equilibrium_condensed_tp()`] borrows this memory.
 #[must_use]
@@ -65,6 +70,12 @@ pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize 
 ///     &Options::default(), &mut n, &mut w).unwrap();
 /// assert!((result.n_total - 1.0).abs() < 1e-7);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), section 2.3; section 3.4, equation (3.7); read: direct.
+/// - Method: `docs/methods/equilibrium_condensed.md#equilibrium_condensed_tp`.
+/// - Status: complete.
 ///
 /// # See also
 /// [`crate::equilibrium_ions::equilibrium_ions_tp`] includes a charge conservation row.

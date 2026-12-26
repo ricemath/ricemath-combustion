@@ -33,6 +33,11 @@ impl<T> Equilibrium<T> {
     /// assert_eq!((e.t, e.n_total, e.iterations), (3000.0, 2.5, 7));
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/outcome.md#equilibriumnew`.
+    /// - Status: complete.
+    ///
     /// # See also
     /// - [`crate::equilibrium_tp()`]: returns this type.
     /// - [`crate::equilibrium_hp`]: returns it with the solved temperature.
@@ -93,6 +98,11 @@ impl<T: Copy> Rocket<T> {
     /// let r = Rocket::from_array([1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]);
     /// assert_eq!((r.t_chamber, r.pt_pc, r.isp_vacuum), (1.0, 3.0, 9.0));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/outcome.md#rocketfrom_array`.
+    /// - Status: complete.
     ///
     /// # See also
     /// - [`crate::rocket_frozen()`]: performance at frozen composition.

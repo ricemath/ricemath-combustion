@@ -19,6 +19,9 @@ include = [
     "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
     # Read by tests/lint_standard.rs and tests/fn_docs.rs.
     "/tools/gate.sh", "/tools/lint/",
+    # Read by tests/bibliography/main.rs (the register check and the files it compares).
+    "/tools/bibliography.py", "/docs/bibliography/", "/docs/methods/", "/docs/missing-citations.txt",
+    "/docs/pages/bibliography.md",
 ]
 
 [lib]

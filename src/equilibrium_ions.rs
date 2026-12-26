@@ -21,6 +21,11 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 /// assert_eq!(equilibrium_ions_work_len(1, 3), 54);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/equilibrium_ions.md#equilibrium_ions_work_len`.
+/// - Status: complete.
+///
 /// # See also
 /// [`equilibrium_ions_tp()`] uses this caller-owned workspace.
 #[must_use]
@@ -60,6 +65,12 @@ pub fn equilibrium_ions_work_len(elements: usize, species: usize) -> usize {
 ///     &Options::default(), &mut n, &mut w).unwrap();
 /// assert!((n[1] - n[2]).abs() < 1e-7);
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), section 2.3; section 3.7, equation (3.12); read: direct.
+/// - Method: `docs/methods/equilibrium_ions.md#equilibrium_ions_tp`.
+/// - Status: complete.
 ///
 /// # See also
 /// [`crate::equilibrium_newton::equilibrium_newton_tp`] handles neutral gases.

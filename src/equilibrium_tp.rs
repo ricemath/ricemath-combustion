@@ -62,6 +62,11 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 /// assert_eq!(equilibrium_work_len(2, 6), 24);
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/equilibrium_tp.md#equilibrium_work_len`.
+/// - Status: complete.
+///
 /// # See also
 /// - [`crate::equilibrium_tp()`]: the solve that takes this workspace.
 /// - [`crate::equilibrium_hp`]: equilibrium at fixed enthalpy and pressure.
@@ -111,6 +116,12 @@ struct Lin<'a, T> {
 /// let result = equilibrium_tp(&system, 1500.0, 1.0, &Options::default(), &mut n, &mut work).unwrap();
 /// assert_eq!((n[0], result.n_total), (1.0, 1.0));
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/equilibrium_tp.md#equilibrium_tp`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 /// - [`crate::equilibrium_hp`]: fixed enthalpy and pressure; finds `t`.

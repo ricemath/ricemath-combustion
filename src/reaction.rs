@@ -68,6 +68,11 @@ use crate::thermo::Thermo;
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#element_totals`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`stoichiometric_ratio`] computes oxidizer demand; [`crate::System::new`] accepts element totals.
@@ -119,6 +124,12 @@ pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(
 /// assert_eq!(r, 0.5);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/reaction.md#stoichiometric_ratio`.
+/// - Status: gap. source not read; only named.
 ///
 /// # See also
 ///
@@ -179,6 +190,12 @@ pub fn stoichiometric_ratio<T: Float>(
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/reaction.md#equivalence_ratio`.
+/// - Status: gap. source not read; only named.
+///
 /// # See also
 ///
 /// [`stoichiometric_ratio`] gives the stoichiometric demand; [`element_totals`] computes element amounts.
@@ -226,6 +243,11 @@ pub fn equivalence_ratio<T: Float>(
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reaction_h_r`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`reaction_ln_kp`] gives the equilibrium constant; [`crate::mixture_h_r`] sums mixture enthalpy.
@@ -271,6 +293,11 @@ pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reaction_ln_kp`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`reaction_h_r`] gives reaction enthalpy; [`crate::equilibrium_tp()`] solves for equilibrium composition.
@@ -309,6 +336,11 @@ fn check_nu<T: Float>(species: usize, nu: &[T]) -> Result<(), Error> {
 /// use ricemath_combustion::{reaction::reaction_s_r, Nasa7};
 /// assert_eq!(reaction_s_r::<f64, Nasa7<f64>>(&[], &[], 1000.0).unwrap(), 0.0);
 /// ```
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reaction_s_r`.
+/// - Status: complete.
+///
 /// # See also
 /// [`reaction_h_r`], [`reaction_cp_r`], and [`reaction_ln_kp`].
 pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error> {
@@ -329,6 +361,11 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
 /// use ricemath_combustion::{reaction::reaction_cp_r, Nasa7};
 /// assert_eq!(reaction_cp_r::<f64, Nasa7<f64>>(&[], &[], 1000.0).unwrap(), 0.0);
 /// ```
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reaction_cp_r`.
+/// - Status: complete.
+///
 /// # See also
 /// [`reaction_h_r`] and [`reaction_s_r`].
 pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Result<T, Error> {
@@ -352,6 +389,11 @@ pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Re
 /// use ricemath_combustion::{reaction::reaction_ln_kc, Nasa7};
 /// assert_eq!(reaction_ln_kc::<f64, Nasa7<f64>>(&[], &[], 1000.0, 1e5).unwrap(), 0.0);
 /// ```
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reaction_ln_kc`.
+/// - Status: complete.
+///
 /// # See also
 /// [`reaction_ln_kp`] and [`reaction_s_r`].
 pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
@@ -382,6 +424,11 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
 /// assert_eq!(arrhenius_rate(2.0_f64, 0.0, 0.0, 300.0)?, 2.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#arrhenius_rate`.
+/// - Status: complete.
 ///
 /// # See also
 /// [`reverse_rate_constant`] and [`rate_of_progress`].
@@ -414,6 +461,11 @@ pub fn arrhenius_rate<T: Float>(a: T, b: T, ea_r: T, t: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#reverse_rate_constant`.
+/// - Status: complete.
+///
 /// # See also
 /// [`arrhenius_rate`] and [`rate_of_progress`].
 pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error> {
@@ -445,6 +497,11 @@ pub fn reverse_rate_constant<T: Float>(kf: T, ln_kc: T) -> Result<T, Error> {
 /// assert_eq!(rate_of_progress(2.0_f64, 1.0, &[3.0, 2.0], &[-1.0, 1.0])?, 4.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/reaction.md#rate_of_progress`.
+/// - Status: complete.
 ///
 /// # See also
 /// [`arrhenius_rate`] and [`reverse_rate_constant`].

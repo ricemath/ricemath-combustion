@@ -36,6 +36,11 @@ pub enum BatchError {
 /// assert!(matches!(ricemath_combustion::batch::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`nasa7_cp_r_batch`] and [`nasa7_h_rt_batch`] use this kernel.
@@ -90,6 +95,11 @@ fn run<T: Float>(
 /// assert_eq!(out[0], sp.cp_r(300.0));
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#nasa7_cp_r_batch`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`nasa7_h_rt_batch`] gives the enthalpy.
@@ -124,6 +134,11 @@ pub fn nasa7_cp_r_batch<T: Float>(
 /// assert_eq!(out[0], sp.h_rt(300.0));
 /// ```
 ///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#nasa7_h_rt_batch`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`nasa7_cp_r_batch`] gives the heat capacity.
@@ -152,6 +167,11 @@ pub fn nasa7_h_rt_batch<T: Float>(
 /// force_scalar_kernel(false);
 /// # }
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#force_scalar_kernel`.
+/// - Status: complete.
 ///
 /// # See also
 ///
