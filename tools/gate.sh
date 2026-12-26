@@ -496,18 +496,53 @@ PYPACKAGE
 step "crates.io package: tests run from the unpacked package (no python3, node or git)"
 # Files are made with python3 and bash builtins only: the gate may run with a thin PATH.
 PKG_TARGET="$PWD/target/package-test"
+PWD_REPO="$PWD"
 PKG_TMP=$(python3 -I - <<'PYTMP'
 import os
 import tempfile
 
-os.makedirs("target/package", exist_ok=True)
-for name in os.listdir("target/package"):
-    if name.startswith("ricemath-combustion-") and name.endswith(".crate"):
-        os.remove(os.path.join("target/package", name))
 print(tempfile.mkdtemp(prefix="ricemath-package-test."))
 PYTMP
 )
-cargo package --no-verify --allow-dirty --offline
+# Cargo ignores [patch] when it packages, and the offline index has no ricemath-core 0.1.3 yet.
+# So the package is made from a copy of the listed files with a path dependency on the checked
+# copy of ricemath-core. The packed manifest keeps only the version requirement.
+python3 -I - "$PKG_TMP" <<'PYCOPY'
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+tmp = sys.argv[1]
+listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=True)
+root = os.path.join(tmp, "src", "ricemath-combustion")
+for rel in listing.stdout.split():
+    if rel in ("Cargo.toml.orig", ".cargo_vcs_info.json") or not os.path.isfile(rel):
+        continue
+    dest = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.copy2(rel, dest)
+shutil.copytree("vendor/generated/num-core", os.path.join(tmp, "src", "num-core"))
+manifest = os.path.join(root, "Cargo.toml")
+with open("Cargo.toml", encoding="utf-8") as handle:
+    text = handle.read()
+text = text.replace('version = "0.1.3" }', 'version = "0.1.3", path = "../num-core" }', 1)
+text = re.sub(r"\[patch\.crates-io\]\n[^\[]*", "", text)
+cut = text.index("[workspace]")
+with open(os.path.join(tmp, "src", "Cargo.toml"), "w", encoding="utf-8") as handle:
+    handle.write(text[cut:].replace('members = ["capi", "wasm"]', 'members = ["ricemath-combustion", "num-core"]'))
+with open(manifest, "w", encoding="utf-8") as handle:
+    handle.write(text[:cut])
+core = os.path.join(tmp, "src", "num-core", "Cargo.toml")
+with open(core, encoding="utf-8") as handle:
+    text = handle.read()
+text = text[: text.index("[workspace]")].replace("[lints]\nworkspace = true\n", "")
+with open(core, "w", encoding="utf-8") as handle:
+    handle.write(text)
+PYCOPY
+(cd "$PKG_TMP/src/ricemath-combustion" && cargo package -p ricemath-combustion --no-verify --allow-dirty --offline)
 PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
 import glob
 import os
@@ -517,7 +552,7 @@ import sys
 import tarfile
 
 tmp = sys.argv[1]
-crates = glob.glob("target/package/ricemath-combustion-*.crate")
+crates = glob.glob(os.path.join(tmp, "src", "target", "package", "ricemath-combustion-*.crate"))
 if len(crates) != 1 or not os.path.isfile(crates[0]):
     shutil.rmtree(tmp, ignore_errors=True)
     sys.exit("expected exactly one .crate file of ricemath-combustion")
@@ -544,7 +579,7 @@ PKG_STATUS=0
 (
   cd "$PKG_ROOT"
   PATH="$PKG_TMP/bin" HOME="${HOME:-/}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$PKG_TARGET" \
-    cargo test --offline > "$PKG_LOG" 2>&1
+    cargo test --offline --config "patch.crates-io.ricemath-core.path=\"$PWD_REPO/vendor/generated/num-core\"" > "$PKG_LOG" 2>&1
 ) || PKG_STATUS=$?
 if [ "$PKG_STATUS" -ne 0 ]; then
   cat "$PKG_LOG"
