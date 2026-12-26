@@ -1059,7 +1059,8 @@ if len(archives) != 1:
 with tarfile.open(archives[0]) as tar:
     names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
 for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-               "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+               "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE",
+               "vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/src/lib.rs"):
     if needed not in names:
         sys.exit(f"gate: ERROR: the source package lacks {needed}")
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
