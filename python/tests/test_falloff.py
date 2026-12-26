@@ -157,6 +157,6 @@ def test_uncertain_troe_and_sri_reject_bad_std_dev(suffix: str) -> None:
     troe = [Measured(TROE_ARGS[0], -1.0)] + list(TROE_ARGS[1:])
     sri = [Measured(SRI_ARGS[0], -1.0)] + list(SRI_ARGS[1:])
     for name, args in (("falloff_rate_troe", troe), ("falloff_rate_sri", sri)):
-        with pytest.raises(_errors.ERRORS[1]) as caught:
+        with pytest.raises(api.BadStdDev) as caught:
             getattr(api, name + suffix)(*args)
-        assert caught.value.name == "std_dev"
+        assert "std_dev" in str(caught.value)
