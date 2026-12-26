@@ -19,197 +19,8 @@ pub(crate) mod reaction;
 pub(crate) mod rocket;
 pub(crate) mod shocks;
 
-/// A real number with a standard deviation (zero for an exact number).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// Makes a measured number. The value is not checked: the function that gets it checks the
-    /// range, as the plain call does.
-    ///
-    /// # Usage
-    ///
-    /// Use this to build, read or check a measured number for the uncertain calls.
-    ///
-    /// # Errors
-    /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_combustion::uncertain::Measured;
-    /// let t = Measured::new(300.0_f64, 2.0)?;
-    /// assert_eq!(t.std_dev(), 2.0);
-    /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
-    /// ```
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measurednew`.
-    /// - Status: complete.
-    ///
-    /// # See also
-    ///
-    /// [`Uncertain`].
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// Makes an exact number (standard deviation 0).
-    ///
-    /// # Usage
-    ///
-    /// Use this to build, read or check a measured number for the uncertain calls.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_combustion::uncertain::Measured;
-    /// let t = Measured::exact(300.0_f64);
-    /// assert_eq!(t.value(), 300.0);
-    /// assert_eq!(t.std_dev(), 0.0);
-    /// ```
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
-    /// - Status: complete.
-    ///
-    /// # See also
-    ///
-    /// [`Uncertain`].
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The nominal value.
-    ///
-    /// # Usage
-    ///
-    /// Use this to build, read or check a measured number for the uncertain calls.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_combustion::uncertain::Measured;
-    /// let t = Measured::exact(300.0_f64);
-    /// assert_eq!(t.value(), 300.0);
-    /// assert_eq!(t.std_dev(), 0.0);
-    /// ```
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
-    /// - Status: complete.
-    ///
-    /// # See also
-    ///
-    /// [`Uncertain`].
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Use this to build, read or check a measured number for the uncertain calls.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_combustion::uncertain::Measured;
-    /// let t = Measured::exact(300.0_f64);
-    /// assert_eq!(t.value(), 300.0);
-    /// assert_eq!(t.std_dev(), 0.0);
-    /// ```
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
-    /// - Status: complete.
-    ///
-    /// # See also
-    ///
-    /// [`Uncertain`].
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value plus or minus 2 standard deviations leaves the range of an input.
-    NearLimit,
-}
-
-/// A warning on a result: the result is complete, but a caller should look at it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-
-/// A result with its standard deviation.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The value (the bits of the plain result).
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        match self.warning {
-            Some(w) => write!(f, " (warning: {w})"),
-            None => Ok(()),
-        }
-    }
-}
-
-/// An output that has no correct standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -250,7 +61,19 @@ impl fmt::Display for UncertainError {
 
 impl core::error::Error for UncertainError {}
 
-impl core::error::Error for Unavailable {}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        match e {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non-exhaustive: a later variant has no local text yet.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<crate::Error> for UncertainError {
     fn from(e: crate::Error) -> Self {
