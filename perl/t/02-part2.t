@@ -34,7 +34,8 @@ for my $line (@build_rows) {
 my $library = $libs{ricemath_combustion};
 my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
 push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
-push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm}, $libs{ricemath_core} );
+push @command,
+    map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm}, $libs{ricemath_core} );
 is( system( @command, '-o', "$dir/species.so" ), 0, 'Rust callbacks built' );
 my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
 my %evals;
