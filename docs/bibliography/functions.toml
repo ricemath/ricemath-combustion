@@ -353,14 +353,6 @@ method = "docs/methods/system.md#systemnew"
 kind = "definition"
 method = "docs/methods/system.md#system-accessors"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-
 ["Nasa9::new"]
 kind = "definition"
 method = "docs/methods/nasa9.md#nasa9new"

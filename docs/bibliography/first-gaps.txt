@@ -1,7 +1,3 @@
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 Nasa9::new
 System::b
 System::elements
