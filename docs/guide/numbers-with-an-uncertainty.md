@@ -16,6 +16,10 @@ and the other [guides](index.md) cover the plain calls.
 
 If you never use an uncertain number, you never see one.
 
+## One type for all ricemath libraries
+
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of `ricemath_core::measured` (alias `num_core`), exported again at the same paths of `ricemath_combustion::uncertain`, with `Fraction` for `Measured::from_fraction`. `Measured::new` now gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, so `?` still works in a function that returns `UncertainError`.
+
 ## When to use it
 
 Use it when an input has a measured spread and you want the spread of the result. For example,

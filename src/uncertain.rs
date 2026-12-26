@@ -8,7 +8,12 @@
 //!
 //! The derivatives are exact (forward mode, written for each formula). The variance is
 //! `sum_ij g_i g_j u_i u_j r_ij`. The value of a result has the bits of the plain result. The
-//! module needs no allocation and no dependency other than `libm`.
+//! module needs no allocation. It depends on `libm` and on the shared number crate `ricemath-core`.
+//!
+//! The measured-value types are shared by the ricemath libraries: [`Measured`], [`Uncertain`],
+//! [`Warning`], [`WarningKind`], [`Unavailable`] and [`Field`] are the types of
+//! `ricemath_core::measured`, exported again here. [`Fraction`] is exported for
+//! `Measured::from_fraction`.
 
 use crate::Float;
 use core::fmt;
