@@ -16,6 +16,8 @@ package body Ricemath_Combustion_Linalg is
    procedure Swap_Rows (N, K, P : Natural; A, B : in out Data.Real_Array) is
       Temp : Real;
    begin
+      goto Done;
+      <<Done>> null;
       for J in 0 .. N - 1 loop
          Temp := A (A'First + K * N + J);
          A (A'First + K * N + J) := A (A'First + P * N + J);
