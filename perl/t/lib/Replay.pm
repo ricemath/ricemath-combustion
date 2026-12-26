@@ -104,7 +104,7 @@ sub new {
     my $library = $libs{ricemath_combustion};
     my @command = qw(nice -n 10 rustc --edition=2021 --crate-type=cdylib);
     push @command, "$dir/species.rs", "--extern=ricemath_combustion=$library";
-    push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm} );
+    push @command, map { '-Ldependency=' . dirname($_) } ( $library, $libs{libm}, $libs{ricemath_core} );
     croak 'cannot build species callbacks' if system( @command, '-o', "$dir/species.so" ) != 0;
     my $oracle = FFI::Platypus->new( api => 2, lib => ["$dir/species.so"] );
     my %evals;
