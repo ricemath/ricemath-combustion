@@ -433,11 +433,14 @@ FILES = (
 FOLDERS = ("src/", "tests/", "examples/")
 # The extra paths of the include list of Cargo.toml that tests read (a "/" ending is a folder).
 EXTRA = (
-    "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
-    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
-    "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
-    "tools/bibliography.py", "docs/bibliography/", "docs/methods/", "docs/missing-citations.txt",
-    "docs/pages/bibliography.md",
+    "docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "docs/pages/functions.md",
+)
+# Tests of the repository itself: they are not in the package (the next step runs the package tests).
+LEFT_OUT = (
+    "tests/bibliography/", "tests/cobol_uncertain_coverage.rs", "tests/doc_links.rs", "tests/fn_docs.rs",
+    "tests/free_threaded_wheels.rs", "tests/lint_standard.rs", "tests/plain_api/",
+    "tests/plain_api_unchanged.rs", "tests/plain_api_write.rs", "tests/data/plain_api.txt",
+    "tests/tool_present/", "tests/uncertainty_pages.rs", "tests/uncertainty_scope.rs",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
@@ -453,6 +456,10 @@ def allowed(path):
     return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
 
 
+def left_out(path):
+    return any(path == name or (name.endswith("/") and path.startswith(name)) for name in LEFT_OUT)
+
+
 try:
     listing = subprocess.run(
         ["cargo", "package", "--list", "--allow-dirty", "--offline"],
@@ -466,6 +473,8 @@ paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
 for path in paths:
     if not allowed(path):
         fail("path is not allowed in the package: " + path)
+    if left_out(path):
+        fail("a test of the repository is in the package: " + path)
 for path in REQUIRED:
     if path not in paths:
         fail("required file is not in the package: " + path)
