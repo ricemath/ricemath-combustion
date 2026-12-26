@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored copy of ricemath-core against its SNAPSHOT file (standard library only).
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -7,103 +6,114 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT must match one regular file of the folder. A missing,
 extra, changed or linked file fails the check and the file is named.
 """
+
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
-DEFAULT = "vendor/generated/num-core"
+DEFAULT = Path("vendor/generated/num-core")
+SELF_TEST_DIR = Path("target/core-snapshot-selftest")
+PARTS = 3
 
 
-def check(folder):
-    """Return a list of problem texts (empty when the folder matches SNAPSHOT)."""
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
-        return [snap + ": SNAPSHOT is missing"]
+def read_listed(snap: Path) -> dict[str, str]:
+    """Return the path to sha256 map of the `file` lines of SNAPSHOT."""
     listed = {}
-    with open(snap, encoding="utf-8") as handle:
-        for line in handle.read().splitlines():
-            parts = line.split(" ", 2)
-            if len(parts) == 3 and parts[0] == "file":
-                listed[parts[2]] = parts[1]
-    found = set()
-    for root, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            if os.path.islink(full):
-                problems.append(os.path.relpath(full, folder) + ": linked file")
-        for name in files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if rel == "SNAPSHOT" or os.path.islink(full):
-                continue
-            found.add(rel)
-            if rel not in listed:
-                problems.append(rel + ": extra file")
-                continue
-            with open(full, "rb") as handle:
-                digest = hashlib.sha256(handle.read()).hexdigest()
-            if digest != listed[rel]:
-                problems.append(rel + ": changed file")
-    for rel in sorted(listed):
-        if rel not in found and not os.path.islink(os.path.join(folder, rel)):
-            problems.append(rel + ": missing file")
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) == PARTS and parts[0] == "file":
+            listed[parts[2]] = parts[1]
+    return listed
+
+
+def one_file(folder: Path, path: Path, listed: dict[str, str]) -> str | None:
+    """Return the problem of one file of the folder, or None."""
+    rel = path.relative_to(folder).as_posix()
+    if path.is_symlink():
+        return rel + ": linked file"
+    if rel == "SNAPSHOT" or path.is_dir():
+        return None
+    if rel not in listed:
+        return rel + ": extra file"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != listed[rel]:
+        return rel + ": changed file"
+    return None
+
+
+def check(folder: Path) -> list[str]:
+    """Return the problem texts (empty when the folder matches SNAPSHOT)."""
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
+        return [str(snap) + ": SNAPSHOT is missing"]
+    listed = read_listed(snap)
+    found = sorted(folder.rglob("*"))
+    problems = [p for p in (one_file(folder, f, listed) for f in found) if p]
+    present = {f.relative_to(folder).as_posix() for f in found}
+    problems.extend(
+        rel + ": missing file" for rel in sorted(listed) if rel not in present
+    )
     return problems
 
 
-def self_test():
-    """Work on copies below target/: a clean copy passes; each damage fails and names the file."""
-    base = os.path.join("target", "core-snapshot-selftest")
-    shutil.rmtree(base, ignore_errors=True)
-    os.makedirs(base)
+def names(folder: Path, rel: str) -> bool:
+    """Return True when check names the file `rel`."""
+    return any(p.startswith(rel + ":") for p in check(folder))
+
+
+def self_test() -> str | None:
+    """Work on copies below target/. Return an error text, or None when all is right."""
+    shutil.rmtree(SELF_TEST_DIR, ignore_errors=True)
+    SELF_TEST_DIR.mkdir(parents=True)
     try:
-        def fresh(tag):
-            dest = os.path.join(base, tag)
+
+        def fresh(tag: str) -> Path:
+            dest = SELF_TEST_DIR / tag
             shutil.copytree(DEFAULT, dest, symlinks=True)
             return dest
 
         if check(fresh("clean")):
             return "a clean copy was refused"
         changed = fresh("changed")
-        with open(os.path.join(changed, "src", "lib.rs"), "ab") as handle:
+        with (changed / "src" / "lib.rs").open("ab") as handle:
             handle.write(b" ")
-        if not any(p.startswith("src/lib.rs") for p in check(changed)):
-            return "a changed file was not named"
         missing = fresh("missing")
-        os.remove(os.path.join(missing, "src", "rules.rs"))
-        if not any(p.startswith("src/rules.rs") for p in check(missing)):
-            return "a missing file was not named"
+        (missing / "src" / "rules.rs").unlink()
         extra = fresh("extra")
-        with open(os.path.join(extra, "src", "extra.rs"), "w", encoding="utf-8") as handle:
-            handle.write("\n")
-        if not any(p.startswith("src/extra.rs") for p in check(extra)):
-            return "an extra file was not named"
+        (extra / "src" / "extra.rs").write_text("\n", encoding="utf-8")
         linked = fresh("linked")
-        os.remove(os.path.join(linked, "src", "rules.rs"))
-        os.symlink("lib.rs", os.path.join(linked, "src", "rules.rs"))
-        if not any(p.startswith("src/rules.rs") for p in check(linked)):
-            return "a linked file was not named"
+        (linked / "src" / "rules.rs").unlink()
+        (linked / "src" / "rules.rs").symlink_to("lib.rs")
+        cases = [
+            (changed, "src/lib.rs"),
+            (missing, "src/rules.rs"),
+            (extra, "src/extra.rs"),
+            (linked, "src/rules.rs"),
+        ]
+        for folder, rel in cases:
+            if not names(folder, rel):
+                return "the problem of " + rel + " was not named"
         return None
     finally:
-        shutil.rmtree(base, ignore_errors=True)
+        shutil.rmtree(SELF_TEST_DIR, ignore_errors=True)
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test and return the exit code."""
     if argv == ["--self-test"]:
         error = self_test()
         if error:
-            print("check_core_snapshot self-test FAILED: " + error)
+            sys.stdout.write("check_core_snapshot self-test FAILED: " + error + "\n")
             return 1
-        print("check_core_snapshot self-test ok")
+        sys.stdout.write("check_core_snapshot self-test ok\n")
         return 0
-    folder = argv[0] if argv else DEFAULT
+    folder = Path(argv[0]) if argv else DEFAULT
     problems = check(folder)
     for problem in problems:
-        print("check_core_snapshot: " + problem)
+        sys.stdout.write("check_core_snapshot: " + problem + "\n")
     if problems:
         return 1
-    print("check_core_snapshot: " + folder + " matches SNAPSHOT")
+    sys.stdout.write("check_core_snapshot: " + str(folder) + " matches SNAPSHOT\n")
     return 0
 
 
