@@ -18,6 +18,44 @@ package body Ricemath_Combustion_Rocket_Shifting is
    package RF is new
      Ricemath_Combustion_Rocket_Frozen (Real, Data, T_Range, H_RT, H_RT, S_R);
    Ok : constant Status := (Success, 0, 0, "", "");
+   function Validate
+     (System     : Data.System;
+      Molar_Mass : Real_Array;
+      H_R        : Real;
+      Pc_Ratio   : Real;
+      Pc_Pe      : Real;
+      Options    : Data.Options;
+      N, Work    : Real_Array) return Status
+   is
+      Count : constant Natural := System.Species'Length;
+   begin
+      if Molar_Mass'Length /= Count then
+         return
+           R.Invalid ("molar_mass", "must have one value for each species");
+      end if;
+      for Mj of Molar_Mass loop
+         if not F.Is_Finite (Mj) or else Mj <= 0.0 then
+            return
+              R.Invalid ("molar_mass", "must be finite and greater than 0");
+         end if;
+      end loop;
+      if not F.Is_Finite (H_R) then
+         return R.Invalid ("h_r", "must be finite");
+      elsif not F.Is_Finite (Pc_Ratio) or else Pc_Ratio <= 0.0 then
+         return R.Invalid ("pc_ratio", "must be finite and greater than 0");
+      elsif not F.Is_Finite (Pc_Pe) or else Pc_Pe <= 1.0 then
+         return R.Invalid ("pc_pe", "must be finite and greater than 1");
+      elsif not F.Is_Finite (Options.Tol) or else Options.Tol <= 0.0 then
+         return R.Invalid ("tol", "must be finite and greater than 0");
+      elsif Options.Max_Iter = 0 then
+         return R.Invalid ("max_iter", "must be at least 1");
+      elsif N'Length /= Count then
+         return R.Invalid ("n", "must have one value for each species");
+      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count) then
+         return R.Invalid ("work", "shorter than equilibrium_work_len");
+      end if;
+      return Ok;
+   end Validate;
    function Rocket_Shifting
      (System     : Data.System;
       Molar_Mass : Real_Array;
@@ -75,31 +113,14 @@ package body Ricemath_Combustion_Rocket_Shifting is
       end Flux;
    begin
       Value := (others => 0.0);
-      if Molar_Mass'Length /= Count then
-         return
-           R.Invalid ("molar_mass", "must have one value for each species");
-      end if;
-      for Mj of Molar_Mass loop
-         if not F.Is_Finite (Mj) or else Mj <= 0.0 then
-            return
-              R.Invalid ("molar_mass", "must be finite and greater than 0");
+      declare
+         Check : constant Status :=
+           Validate (System, Molar_Mass, H_R, Pc_Ratio, Pc_Pe, Options, N, Work);
+      begin
+         if Check.Kind /= Success then
+            return Check;
          end if;
-      end loop;
-      if not F.Is_Finite (H_R) then
-         return R.Invalid ("h_r", "must be finite");
-      elsif not F.Is_Finite (Pc_Ratio) or else Pc_Ratio <= 0.0 then
-         return R.Invalid ("pc_ratio", "must be finite and greater than 0");
-      elsif not F.Is_Finite (Pc_Pe) or else Pc_Pe <= 1.0 then
-         return R.Invalid ("pc_pe", "must be finite and greater than 1");
-      elsif not F.Is_Finite (Options.Tol) or else Options.Tol <= 0.0 then
-         return R.Invalid ("tol", "must be finite and greater than 0");
-      elsif Options.Max_Iter = 0 then
-         return R.Invalid ("max_iter", "must be at least 1");
-      elsif N'Length /= Count then
-         return R.Invalid ("n", "must have one value for each species");
-      elsif Work'Length < E.Equilibrium_Work_Len (System.B'Length, Count) then
-         return R.Invalid ("work", "shorter than equilibrium_work_len");
-      end if;
+      end;
       declare
          Error : constant Status :=
            HS.Equilibrium_HP
