@@ -484,6 +484,64 @@ if size > LIMIT:
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PYPACKAGE
 
+step "crates.io package: tests run from the unpacked package (no python3, node or git)"
+PKG_TARGET="$PWD/target/package-test"
+PKG_TMP=$(mktemp -d "${TMPDIR:-/tmp}/ricemath-package-test.XXXXXX")
+PKG_BIN="$PKG_TMP/bin"
+PKG_UNPACK="$PKG_TMP/unpacked"
+PKG_LOG="$PKG_TMP/test.log"
+mkdir -p "$PKG_BIN" "$PKG_UNPACK" "$PWD/target"
+rm -f target/package/ricemath-combustion-*.crate
+cargo package --no-verify --allow-dirty --offline
+PKG_CRATES=(target/package/ricemath-combustion-*.crate)
+if [ "${#PKG_CRATES[@]}" -ne 1 ] || [ ! -f "${PKG_CRATES[0]}" ]; then
+  rm -rf "$PKG_TMP"
+  fail "expected exactly one .crate file of ricemath-combustion"
+fi
+python3 -I - "${PKG_CRATES[0]}" "$PKG_UNPACK" <<'PYUNPACK'
+import sys
+import tarfile
+
+with tarfile.open(sys.argv[1], "r:gz") as tar:
+    tar.extractall(sys.argv[2], filter="data")
+PYUNPACK
+for tool in cargo rustc cc gcc ld as ar; do
+  found=$(command -v "$tool" 2>/dev/null || true)
+  if [ -n "$found" ]; then ln -s "$found" "$PKG_BIN/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$PKG_BIN/$tool"
+  chmod +x "$PKG_BIN/$tool"
+done
+PKG_ROOT=("$PKG_UNPACK"/ricemath-combustion-*)
+PKG_STATUS=0
+(
+  cd "${PKG_ROOT[0]}"
+  PATH="$PKG_BIN" HOME="${HOME:-/}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$PKG_TARGET" \
+    cargo test --offline > "$PKG_LOG" 2>&1
+) || PKG_STATUS=$?
+if [ "$PKG_STATUS" -ne 0 ]; then
+  cat "$PKG_LOG"
+  rm -rf "$PKG_TMP"
+  fail "tests of the unpacked package failed"
+fi
+PKG_TOTAL=$(python3 -I - "$PKG_LOG" <<'PYSUM'
+import re
+import sys
+
+total = 0
+with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+    for line in handle:
+        match = re.match(r"test result: ok\. (\d+) passed", line)
+        if match:
+            total += int(match.group(1))
+print(total)
+PYSUM
+)
+rm -rf "$PKG_TMP"
+echo "unpacked package: $PKG_TOTAL tests passed"
+[ "$PKG_TOTAL" -gt 0 ] || fail "no test ran in the unpacked package"
+
 step "vendored ricemath-core matches its SNAPSHOT (standard-library check with self-test)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
