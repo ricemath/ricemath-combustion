@@ -8,11 +8,11 @@ Species lists are those of `thermo`; `nu` has one finite signed coefficient per 
 
 ## stoichiometric_ratio
 
-`vf = sum valence_i fuel_i`, `vo = sum valence_i oxidizer_i`, result `-vf/vo` (oxidizer units per fuel unit). Checks: lengths of `fuel` and `oxidizer` against `valence`; finiteness of `valence`, `fuel`, `oxidizer`; `NoSolution` when `vf <= 0` or `vo >= 0`. Gap: the valence method is attributed to NASA RP-1311; the report was not read.
+`vf = sum valence_i fuel_i`, `vo = sum valence_i oxidizer_i`, result `-vf/vo` (oxidizer units per fuel unit). Checks: lengths of `fuel` and `oxidizer` against `valence`; finiteness of `valence`, `fuel`, `oxidizer`; `NoSolution` when `vf <= 0` or `vo >= 0`. Source: NASA RP-1311 part 1, chapter 9, equations (9.14) to (9.18) (chemical ratio r = 1 at the stoichiometric point). The report has V+ and V- for each element; the code has one signed valence.
 
 ## equivalence_ratio
 
-The same checks, then `ratio` finite and > 0; result `stoichiometric_ratio / ratio`. Gap: as `stoichiometric_ratio`.
+The same checks, then `ratio` finite and > 0; result `stoichiometric_ratio / ratio`. Source: NASA RP-1311 part 1, equation (9.19), `phi = (f/a)/(f/a)_stoich`.
 
 ## reaction_h_r
 

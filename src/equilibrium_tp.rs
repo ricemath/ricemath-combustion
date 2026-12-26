@@ -119,9 +119,9 @@ struct Lin<'a, T> {
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), section 2.3, equations (2.7a), (2.10), (2.11), (2.12a), (2.12b), pages 4-5; section 3.1, page 13; section 3.3, equations (3.1) to (3.4), page 14; read: direct.
 /// - Method: `docs/methods/equilibrium_tp.md#equilibrium_tp`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 /// - [`crate::equilibrium_hp`]: fixed enthalpy and pressure; finds `t`.

@@ -127,9 +127,9 @@ pub fn element_totals<T: Float>(formula: &[T], n: &[T], b: &mut [T]) -> Result<(
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), chapter 9, equations (9.14) to (9.18), pages 42-43; read: direct.
 /// - Method: `docs/methods/reaction.md#stoichiometric_ratio`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -192,9 +192,9 @@ pub fn stoichiometric_ratio<T: Float>(
 ///
 /// # References
 ///
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), chapter 9, equation (9.19), page 43; read: direct.
 /// - Method: `docs/methods/reaction.md#equivalence_ratio`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 ///
