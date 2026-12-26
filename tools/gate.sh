@@ -433,7 +433,7 @@ FILES = (
 FOLDERS = ("src/", "tests/", "examples/")
 # The extra paths of the include list of Cargo.toml that tests read (a "/" ending is a folder).
 EXTRA = (
-    "docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "docs/pages/functions.md",
+    "docs/guide/", "docs/images/", "docs/metadata.toml", "docs/validation-report.json", "docs/pages/functions.md",
 )
 # Tests of the repository itself: they are not in the package (the next step runs the package tests).
 LEFT_OUT = (
