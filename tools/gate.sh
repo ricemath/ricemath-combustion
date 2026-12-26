@@ -545,7 +545,7 @@ text = text[: text.index("[workspace]")].replace("[lints]\nworkspace = true\n", 
 with open(core, "w", encoding="utf-8") as handle:
     handle.write(text)
 PYCOPY
-(cd "$PKG_TMP/src/ricemath-combustion" && cargo package --workspace --no-verify --allow-dirty --offline)
+cargo package --workspace --no-verify --allow-dirty --offline --manifest-path "$PKG_TMP/src/ricemath-combustion/Cargo.toml"
 PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
 import glob
 import os
