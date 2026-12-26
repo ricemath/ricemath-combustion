@@ -320,81 +320,77 @@ package body Ricemath_Combustion_Rocket_Finite_Area is
 
       function Finish_Exit return Status is
       begin
+         declare
+            Err : constant Status :=
+              State
+                (1.0 / Input.Pinj_Pe * Input.Pinj_Ratio / Pinf,
+                 N_Exit,
+                 Exit_S);
+         begin
+            if Err.Kind /= Success then
+               return Err;
+            end if;
+         end;
+         if Exit_S.P_Ratio >= Throat.P_Ratio then
+            return
+              R.Invalid
+                ("pinj_pe", "the exit pressure must be below the throat");
+         end if;
+         declare
+            Err : constant Status := Mass_Ok (N_Combustor);
+         begin
+            if Err.Kind /= Success then
+               return Err;
+            end if;
+         end;
+         declare
+            Err : constant Status := Mass_Ok (N_Exit);
+         begin
+            if Err.Kind /= Success then
+               return Err;
+            end if;
+         end;
+         declare
+            Cstar  : constant Real := Characteristic;
+            Rock   : constant Data.Rocket :=
+              (T_Chamber     => Tinf,
+               T_Throat      => Throat.T,
+               Pt_Pc         => Throat.P_Ratio / Pinf,
+               T_Exit        => Exit_S.T,
+               Velocity_Exit => Exit_S.Velocity,
+               Area_Ratio    => Flux (Throat) / Flux (Exit_S),
+               Cstar         => Cstar,
+               Cf            => Exit_S.Velocity / Cstar,
+               Isp_Vacuum    =>
+                 Exit_S.Velocity
+                 + Exit_S.N_Total * Gas * Exit_S.T / (Mass * Exit_S.Velocity));
+            Fields : constant array (1 .. 9) of Real :=
+              [Rock.T_Chamber,
+               Rock.T_Throat,
+               Rock.Pt_Pc,
+               Rock.T_Exit,
+               Rock.Velocity_Exit,
+               Rock.Area_Ratio,
+               Rock.Cstar,
+               Rock.Cf,
+               Rock.Isp_Vacuum];
+         begin
+            for V of Fields loop
                declare
-                  Err : constant Status :=
-                    State
-                      (1.0 / Input.Pinj_Pe * Input.Pinj_Ratio / Pinf,
-                       N_Exit,
-                       Exit_S);
+                  Err : constant Status := Derived (V);
                begin
                   if Err.Kind /= Success then
                      return Err;
                   end if;
                end;
-               if Exit_S.P_Ratio >= Throat.P_Ratio then
-                  return
-                    R.Invalid
-                      ("pinj_pe",
-                       "the exit pressure must be below the throat");
-               end if;
-               declare
-                  Err : constant Status := Mass_Ok (N_Combustor);
-               begin
-                  if Err.Kind /= Success then
-                     return Err;
-                  end if;
-               end;
-               declare
-                  Err : constant Status := Mass_Ok (N_Exit);
-               begin
-                  if Err.Kind /= Success then
-                     return Err;
-                  end if;
-               end;
-               declare
-                  Cstar  : constant Real := Characteristic;
-                  Rock   : constant Data.Rocket :=
-                    (T_Chamber     => Tinf,
-                     T_Throat      => Throat.T,
-                     Pt_Pc         => Throat.P_Ratio / Pinf,
-                     T_Exit        => Exit_S.T,
-                     Velocity_Exit => Exit_S.Velocity,
-                     Area_Ratio    => Flux (Throat) / Flux (Exit_S),
-                     Cstar         => Cstar,
-                     Cf            => Exit_S.Velocity / Cstar,
-                     Isp_Vacuum    =>
-                       Exit_S.Velocity
-                       + Exit_S.N_Total
-                         * Gas
-                         * Exit_S.T
-                         / (Mass * Exit_S.Velocity));
-                  Fields : constant array (1 .. 9) of Real :=
-                    [Rock.T_Chamber,
-                     Rock.T_Throat,
-                     Rock.Pt_Pc,
-                     Rock.T_Exit,
-                     Rock.Velocity_Exit,
-                     Rock.Area_Ratio,
-                     Rock.Cstar,
-                     Rock.Cf,
-                     Rock.Isp_Vacuum];
-               begin
-                  for V of Fields loop
-                     declare
-                        Err : constant Status := Derived (V);
-                     begin
-                        if Err.Kind /= Success then
-                           return Err;
-                        end if;
-                     end;
-                  end loop;
-                  Value :=
-                    (Injector    => Injector,
-                     Combustor   => Comb,
-                     P_Inf_Ratio => Pinf,
-                     Rocket      => Rock);
-                  return Ok;
-               end;
+            end loop;
+            Value :=
+              (Injector    => Injector,
+               Combustor   => Comb,
+               P_Inf_Ratio => Pinf,
+               Rocket      => Rock);
+            return Ok;
+         end;
       end Finish_Exit;
 
    begin
