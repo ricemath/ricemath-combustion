@@ -13,15 +13,17 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Read by tests/doc_examples.rs (metadata, guide pages and the links of README.md and the guide).
-    "/PLAN.md", "/spec/", "/docs/guide/", "/docs/metadata.toml", "/docs/validation-report.json",
-    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
-    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
-    # Read by tests/lint_standard.rs and tests/fn_docs.rs.
-    "/tools/gate.sh", "/tools/lint/",
-    # Read by tests/bibliography/main.rs (the register check and the files it compares).
-    "/tools/bibliography.py", "/docs/bibliography/", "/docs/methods/", "/docs/missing-citations.txt",
-    "/docs/pages/bibliography.md",
+    # Read by tests/doc_examples.rs, tests/docs_functions.rs, tests/overview_page.rs,
+    # tests/validation_report.rs and tests/validation_report_coverage.rs.
+    "/docs/guide/", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/pages/functions.md",
+    # Tests of the repository itself (documents outside the package, lint, generators, other
+    # programs) and the files that only they use. The gate and the platform run them from the
+    # repository; they are not in the package.
+    "!/tests/bibliography/**", "!/tests/cobol_uncertain_coverage.rs", "!/tests/doc_links.rs",
+    "!/tests/fn_docs.rs", "!/tests/free_threaded_wheels.rs", "!/tests/lint_standard.rs",
+    "!/tests/plain_api/**", "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs",
+    "!/tests/data/plain_api.txt", "!/tests/tool_present/**", "!/tests/uncertainty_pages.rs",
+    "!/tests/uncertainty_scope.rs",
 ]
 
 [lib]
