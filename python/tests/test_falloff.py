@@ -10,9 +10,8 @@ import re
 from pathlib import Path
 from typing import Self
 
-import pytest
-
 import pyrmathcombustion as api
+import pytest
 from pyrmathcombustion import _errors
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,7 +43,9 @@ def load_rows() -> list[Row]:
     for line in TABLE.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith(("#", "name")):
             continue
-        name, k0, kinf, third, temperature, params, reference, route_x = line.split("\t")
+        name, k0, kinf, third, temperature, params, reference, route_x = line.split(
+            "\t"
+        )
         numbers = [float(k0), float(kinf), float(third), float(temperature)]
         found.append((name, numbers, params, float(reference), float(route_x)))
     return found
@@ -83,9 +84,15 @@ def test_each_built_function_is_callable() -> None:
     assert len(ROWS) == 10
 
 
-@pytest.mark.parametrize(("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)])
-@pytest.mark.parametrize("row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)])
-def test_rows_agree_with_the_rust_reference(suffix: str, tolerance: float, row: Row) -> None:
+@pytest.mark.parametrize(
+    ("suffix", "tolerance"), [("", F64_TOLERANCE), ("_f32", F32_TOLERANCE)]
+)
+@pytest.mark.parametrize(
+    "row", ROWS, ids=[f"{index}-{row[0]}" for index, row in enumerate(ROWS)]
+)
+def test_rows_agree_with_the_rust_reference(
+    suffix: str, tolerance: float, row: Row
+) -> None:
     """Given a falloff row, when that form runs, then it meets the Rust test tolerance."""
     name, numbers, params, reference, route_x = row
     value = getattr(api, name + suffix)(*arguments(name, numbers, params))
@@ -110,10 +117,22 @@ def test_bad_input_names_the_field() -> None:
     cases = (
         ("falloff_rate_lindemann", (-1.0, 1.0, 1.0), "k0"),
         ("falloff_rate_lindemann", (1.0, 1.0, -1.0), "m"),
-        ("falloff_rate_troe", (1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2), "has_t2"),
+        (
+            "falloff_rate_troe",
+            (1.0, 1.0, 1.0, 1000.0, 0.6, 100.0, 2000.0, 0.0, 2),
+            "has_t2",
+        ),
         ("falloff_rate_troe", (1.0, 1.0, 1.0, -1.0, 0.6, 100.0, 2000.0, 0.0, 0), "t"),
-        ("falloff_rate_troe", (1.0, 1.0, 1.0, 900.0, 9.0, 1.0e4, 1.0, 0.0, 0), "f_cent"),
-        ("falloff_rate_sri", (1.0, 1.0, 1.0, 1000.0, 0.5, 200.0, 1000.0, 0.0, 0.0), "d"),
+        (
+            "falloff_rate_troe",
+            (1.0, 1.0, 1.0, 900.0, 9.0, 1.0e4, 1.0, 0.0, 0),
+            "f_cent",
+        ),
+        (
+            "falloff_rate_sri",
+            (1.0, 1.0, 1.0, 1000.0, 0.5, 200.0, 1000.0, 0.0, 0.0),
+            "d",
+        ),
         ("falloff_rate_sri", (1.0, 1.0, 1.0, 900.0, -9.0, 0.0, 1.0, 1.0, 0.0), "base"),
     )
     for name, args, field in cases:
@@ -145,7 +164,10 @@ SRI_ARGS = (1.5e3, 2.0e6, 40.0, 1000.0, 0.54, 201.0, 1024.0, 1.0, 0.0)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_uncertain_troe_and_sri_match_plain(suffix: str) -> None:
     """Given measured inputs with zero std_dev, when troe or sri runs, then it equals the plain call."""
-    for name, args in (("falloff_rate_troe", TROE_ARGS), ("falloff_rate_sri", SRI_ARGS)):
+    for name, args in (
+        ("falloff_rate_troe", TROE_ARGS),
+        ("falloff_rate_sri", SRI_ARGS),
+    ):
         measured = [Measured(x, 0.0) for x in args[:-1]] + [args[-1]]
         if name == "falloff_rate_sri":
             measured = [Measured(x, 0.0) for x in args]
