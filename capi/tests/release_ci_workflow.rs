@@ -31,13 +31,21 @@ fn each_job_tests_the_unpacked_package() -> std::io::Result<()> {
     let text = workflow()?;
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: package");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: package"
+        );
         assert!(body.contains("tar -xzf"), "{name}: unpack");
         assert!(body.contains("unpacked"), "{name}: unpacked folder");
     }
-    assert!(job(&text, "native").contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"));
+    assert!(job(&text, "native").contains(
+        "CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"
+    ));
     assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }}"));
-    assert!(!text.contains("cargo test --release --locked --workspace\n"), "no whole-workspace test");
+    assert!(
+        !text.contains("cargo test --release --locked --workspace\n"),
+        "no whole-workspace test"
+    );
     Ok(())
 }
 
@@ -48,7 +56,10 @@ fn native_and_alpine_check_for_one_crate_file() -> std::io::Result<()> {
     let text = workflow()?;
     for name in ["native", "musl"] {
         let body = job(&text, name);
-        assert!(body.contains("expected exactly one .crate file"), "{name}: one file");
+        assert!(
+            body.contains("expected exactly one .crate file"),
+            "{name}: one file"
+        );
     }
     assert!(job(&text, "native").contains("\"${#crates[@]}\" -ne 1"));
     assert!(job(&text, "musl").contains("\"$#\" -ne 1"));
@@ -60,7 +71,9 @@ fn native_and_alpine_check_for_one_crate_file() -> std::io::Result<()> {
 fn windows_path_goes_through_cygpath() -> std::io::Result<()> {
     let text = workflow()?;
     let body = job(&text, "native");
-    assert!(body.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(body.contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
     Ok(())
 }
 
@@ -69,13 +82,20 @@ fn windows_path_goes_through_cygpath() -> std::io::Result<()> {
 #[test]
 fn emulated_job_uses_the_cross_config() -> std::io::Result<()> {
     let text = workflow()?;
-    assert!(job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml"));
+    assert!(
+        job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml")
+    );
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let cross = std::fs::read_to_string(root.join(".github/cross.toml"))?;
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = cross.split_once(&format!("[target.{target}]\n")).map_or("", |(_, t)| t);
+        let table = cross
+            .split_once(&format!("[target.{target}]\n"))
+            .map_or("", |(_, t)| t);
         let table = table.split("\n[").next().unwrap_or("");
-        assert!(table.contains("runner = \"native\""), "{target}: native runner");
+        assert!(
+            table.contains("runner = \"native\""),
+            "{target}: native runner"
+        );
     }
     Ok(())
 }
