@@ -2308,7 +2308,7 @@ The formulas and the Rust code were written from the mathematics. The crate cont
 The table of citations, with the column that says if a source was read, is in [PROVENANCE.md](https://github.com/ricemath/ricemath-combustion/blob/main/PROVENANCE.md).
 
 <!-- bibliography:start -->
-Sources: 44 of 106 public functions show their sources and method; 62 are still in the gap list. See [the bibliography](docs/pages/bibliography.md) and [the register](docs/bibliography/README.md).
+Sources: 85 of 106 public functions show their sources and method; 21 are still in the gap list. See [the bibliography](docs/pages/bibliography.md) and [the register](docs/bibliography/README.md).
 <!-- bibliography:end -->
 
 ## Numbers with an uncertainty

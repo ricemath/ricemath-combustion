@@ -45,6 +45,11 @@ fn cj_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `cj_detonation`; see its sources.
+/// - Status: gap. same result as `cj_detonation`, which is not complete: no source read; derivation of the quadratic not written.
+///
 /// # See also
 ///
 /// [`cj_detonation`].
@@ -82,6 +87,11 @@ pub fn cj_detonation_u<T: Float>(
 /// assert!(r[0].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `cj_detonation`; see its sources.
+/// - Status: gap. same result as `cj_detonation`, which is not complete: no source read; derivation of the quadratic not written.
 ///
 /// # See also
 ///
@@ -136,6 +146,11 @@ fn reflected_d(x: &[Dual<2>; 2]) -> [Dual<2>; 4] {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `reflected_shock`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`reflected_shock`].
@@ -176,6 +191,11 @@ pub fn reflected_shock_u<T: Float>(
 /// assert!(r[1].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `reflected_shock`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///

@@ -49,6 +49,11 @@ fn lindemann_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `falloff_rate_lindemann`; see its sources.
+/// - Status: gap. same result as `falloff_rate_lindemann`, which is not complete: source not read; only named.
+///
 /// # See also
 ///
 /// [`falloff_rate_lindemann`].
@@ -79,6 +84,11 @@ pub fn falloff_rate_lindemann_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `falloff_rate_lindemann`; see its sources.
+/// - Status: gap. same result as `falloff_rate_lindemann`, which is not complete: source not read; only named.
 ///
 /// # See also
 ///
@@ -156,6 +166,11 @@ fn troe_d(x: &[Dual<8>; 8], has_t2: bool) -> Dual<8> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `falloff_rate_troe`; see its sources.
+/// - Status: gap. same result as `falloff_rate_troe`, which is not complete: source not read; only named.
+///
 /// # See also
 ///
 /// [`falloff_rate_troe`].
@@ -204,6 +219,11 @@ pub fn falloff_rate_troe_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `falloff_rate_troe`; see its sources.
+/// - Status: gap. same result as `falloff_rate_troe`, which is not complete: source not read; only named.
 ///
 /// # See also
 ///
@@ -284,6 +304,11 @@ fn sri_d(x: &[Dual<9>; 9]) -> Dual<9> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `falloff_rate_sri`; see its sources.
+/// - Status: gap. same result as `falloff_rate_sri`, which is not complete: source not read; only named.
+///
 /// # See also
 ///
 /// [`falloff_rate_sri`].
@@ -325,6 +350,11 @@ pub fn falloff_rate_sri_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `falloff_rate_sri`; see its sources.
+/// - Status: gap. same result as `falloff_rate_sri`, which is not complete: source not read; only named.
 ///
 /// # See also
 ///

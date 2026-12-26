@@ -331,10 +331,15 @@ def references_block(
         lines.append(f"{pad} - Status: complete.")
     else:
         lines.append(
-            f"{pad} - Status: gap. {gaps.get(name, 'see docs/missing-citations.txt')}."
+            f"{pad} - Status: gap. {tick_names(gaps.get(name, 'see docs/missing-citations.txt'))}."
         )
     lines.append(pad)
     return lines
+
+
+def tick_names(text: str) -> str:
+    """Put a backtick pair round each snake_case word, for the doc_markdown lint."""
+    return re.sub(r"(?<!`)\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b(?!`)", r"`\g<0>`", text)
 
 
 def apply_references(text: str, items: list[tuple[int, list[str]]]) -> str:

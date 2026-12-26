@@ -46,6 +46,11 @@ impl<T: Float> Measured<T> {
     /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// [`Uncertain`].
@@ -71,6 +76,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(t.value(), 300.0);
     /// assert_eq!(t.std_dev(), 0.0);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - Status: complete.
     ///
     /// # See also
     ///
@@ -98,6 +108,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(t.std_dev(), 0.0);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - Status: complete.
+    ///
     /// # See also
     ///
     /// [`Uncertain`].
@@ -120,6 +135,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(t.value(), 300.0);
     /// assert_eq!(t.std_dev(), 0.0);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - Status: complete.
     ///
     /// # See also
     ///

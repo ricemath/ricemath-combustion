@@ -88,6 +88,13 @@ use crate::{Float, GAS_CONSTANT, Options, Rocket, System, Thermo, mixture_h_r, m
 /// assert!(r.velocity_exit > 1700.0 && r.velocity_exit < 1800.0);
 /// ```
 ///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Gordon, S. (1994), missing; read: none.
+/// - Method: `docs/methods/rocket_shifting.md#rocket_shifting`.
+/// - Status: gap. source not read; only named.
+///
 /// # See also
 ///
 /// [`equilibrium_hp`] supplies the chamber state; [`equilibrium_sp`] supplies expansion

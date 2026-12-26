@@ -50,6 +50,11 @@ fn cstar_d(x: &[Dual<3>; 3]) -> Dual<3> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `characteristic_velocity`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`characteristic_velocity`].
@@ -85,6 +90,11 @@ pub fn characteristic_velocity_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `characteristic_velocity`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -138,6 +148,11 @@ fn thrust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `thrust_coefficient`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`thrust_coefficient`].
@@ -179,6 +194,11 @@ pub fn thrust_coefficient_u<T: Float>(
 /// assert!(r.gradient[2] < 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `thrust_coefficient`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -229,6 +249,11 @@ fn exhaust_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `exhaust_velocity`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`exhaust_velocity`].
@@ -270,6 +295,11 @@ pub fn exhaust_velocity_u<T: Float>(
 /// assert!(r.gradient[2] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `exhaust_velocity`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -322,6 +352,11 @@ fn area_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `area_ratio_from_mach`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`area_ratio_from_mach`].
@@ -351,6 +386,11 @@ pub fn area_ratio_from_mach_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `area_ratio_from_mach`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -390,6 +430,11 @@ fn pressure_mach_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `pressure_ratio_from_mach`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`pressure_ratio_from_mach`].
@@ -419,6 +464,11 @@ pub fn pressure_ratio_from_mach_u<T: Float>(
 /// assert!(r.gradient[1] < 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `pressure_ratio_from_mach`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -487,6 +537,11 @@ fn mach_root_d(mach: f64) -> impl Fn(&[Dual<2>; 2]) -> Dual<2> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `mach_from_area_ratio`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`mach_from_area_ratio`].
@@ -518,6 +573,11 @@ pub fn mach_from_area_ratio_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `mach_from_area_ratio`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -574,6 +634,11 @@ fn normal_shock_d(x: &[Dual<2>; 2]) -> [Dual<2>; 5] {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `normal_shock`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`normal_shock`].
@@ -610,6 +675,11 @@ pub fn normal_shock_u<T: Float>(
 /// assert!(r[1].is_ok());
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `normal_shock`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -656,6 +726,11 @@ fn shock_ratio_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `mach_from_shock_pressure_ratio`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`mach_from_shock_pressure_ratio`].
@@ -685,6 +760,11 @@ pub fn mach_from_shock_pressure_ratio_u<T: Float>(
 /// assert!(r.gradient[1] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `mach_from_shock_pressure_ratio`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///

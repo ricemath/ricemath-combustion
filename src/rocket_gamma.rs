@@ -106,6 +106,12 @@ fn check_pressure<T: Float>(pe_pc: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#characteristic_velocity`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`exhaust_velocity`] gives exit speed; [`thrust_coefficient`] includes ambient pressure;
@@ -148,6 +154,12 @@ pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Res
 /// assert_eq!(cf, 0.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#thrust_coefficient`.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -203,6 +215,12 @@ pub fn thrust_coefficient<T: Float>(
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#exhaust_velocity`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`characteristic_velocity`] gives chamber performance; [`thrust_coefficient`] includes pressure thrust;
@@ -240,6 +258,12 @@ pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> 
 /// assert!((a - 1.0_f64).abs() <= 4.0 * f64::EPSILON);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#area_ratio_from_mach`.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -279,6 +303,12 @@ pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
 ///
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#pressure_ratio_from_mach`.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`area_ratio_from_mach`] gives nozzle geometry; [`exhaust_velocity`] uses exit/chamber pressure.
@@ -316,6 +346,11 @@ pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// assert_eq!(mach_from_area_ratio(1.4, 1.0, true)?, 1.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/rocket_gamma.md#mach_from_area_ratio`.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -367,6 +402,12 @@ pub fn mach_from_area_ratio<T: Float>(
 /// assert_eq!(normal_shock(1.4_f64, 1.0)?, [1.0; 5]);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#normal_shock`.
+/// - Status: complete.
+///
 /// # See also
 /// [`mach_from_shock_pressure_ratio`] inverts the static pressure jump.
 pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
@@ -403,6 +444,12 @@ pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
 /// assert_eq!(mach_from_shock_pressure_ratio(1.4_f64, 1.0)?, 1.0);
 /// # Ok::<(), ricemath_combustion::Error>(())
 /// ```
+/// # References
+///
+/// - Sutton, G. P. (not checked), missing; read: none.
+/// - Method: `docs/methods/rocket_gamma.md#mach_from_shock_pressure_ratio`.
+/// - Status: complete.
+///
 /// # See also
 /// [`normal_shock`] returns all five shock quantities.
 pub fn mach_from_shock_pressure_ratio<T: Float>(gamma: T, p2_p1: T) -> Result<T, Error> {

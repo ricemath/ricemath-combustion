@@ -94,6 +94,11 @@ impl<T: Float> Nasa9<T> {
     /// assert_eq!(sp.h_rt(1000.0).unwrap(), 2.5);
     /// ```
     ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/nasa9.md#nasa9new`.
+    /// - Status: complete.
+    ///
     /// # See also
     /// - [`crate::Nasa7::new`]: the 7-term form.
     /// - [`crate::Thermo`]: the functions of the species made here.

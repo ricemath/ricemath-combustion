@@ -39,6 +39,11 @@ fn arrhenius_d(x: &[Dual<4>; 4]) -> Dual<4> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `arrhenius_rate`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`arrhenius_rate`].
@@ -71,6 +76,11 @@ pub fn arrhenius_rate_u<T: Float>(
 /// assert!(r.gradient[3] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `arrhenius_rate`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///
@@ -114,6 +124,11 @@ fn reverse_d(x: &[Dual<2>; 2]) -> Dual<2> {
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
 ///
+/// # References
+///
+/// Same result as `reverse_rate_constant`; see its sources.
+/// - Status: complete.
+///
 /// # See also
 ///
 /// [`reverse_rate_constant`].
@@ -143,6 +158,11 @@ pub fn reverse_rate_constant_u<T: Float>(
 /// assert!(r.gradient[0] > 0.0);
 /// # Ok::<(), ricemath_combustion::uncertain::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// Same result as `reverse_rate_constant`; see its sources.
+/// - Status: complete.
 ///
 /// # See also
 ///

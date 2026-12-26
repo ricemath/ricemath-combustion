@@ -1,62 +1,21 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-Nasa9::new	next part
-System::b	next part
-System::elements	next part
-System::formula	next part
-System::new	next part
-System::species	next part
-System::thermo	next part
-area_ratio_from_mach	next part
-area_ratio_from_mach_propagate	next part
-area_ratio_from_mach_u	next part
-arrhenius_rate_propagate	next part
-arrhenius_rate_u	next part
-characteristic_velocity	next part
-characteristic_velocity_propagate	next part
-characteristic_velocity_u	next part
 cj_detonation	no source read; derivation of the quadratic not written
-cj_detonation_propagate	next part
-cj_detonation_u	next part
+cj_detonation_propagate	same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written
+cj_detonation_u	same result as cj_detonation, which is not complete: no source read; derivation of the quadratic not written
 equilibrium_hp	source not read; only named
 equilibrium_sp	source not read; only named
 equilibrium_tp	source not read; only named
 equivalence_ratio	source not read; only named
-exhaust_velocity	next part
-exhaust_velocity_propagate	next part
-exhaust_velocity_u	next part
 falloff_rate_lindemann	source not read; only named
-falloff_rate_lindemann_propagate	next part
-falloff_rate_lindemann_u	next part
+falloff_rate_lindemann_propagate	same result as falloff_rate_lindemann, which is not complete: source not read; only named
+falloff_rate_lindemann_u	same result as falloff_rate_lindemann, which is not complete: source not read; only named
 falloff_rate_sri	source not read; only named
-falloff_rate_sri_propagate	next part
-falloff_rate_sri_u	next part
+falloff_rate_sri_propagate	same result as falloff_rate_sri, which is not complete: source not read; only named
+falloff_rate_sri_u	same result as falloff_rate_sri, which is not complete: source not read; only named
 falloff_rate_troe	source not read; only named
-falloff_rate_troe_propagate	next part
-falloff_rate_troe_u	next part
-mach_from_area_ratio	next part
-mach_from_area_ratio_propagate	next part
-mach_from_area_ratio_u	next part
-mach_from_shock_pressure_ratio	next part
-mach_from_shock_pressure_ratio_propagate	next part
-mach_from_shock_pressure_ratio_u	next part
+falloff_rate_troe_propagate	same result as falloff_rate_troe, which is not complete: source not read; only named
+falloff_rate_troe_u	same result as falloff_rate_troe, which is not complete: source not read; only named
 mixture_s_r	source not read; only named
-normal_shock	next part
-normal_shock_propagate	next part
-normal_shock_u	next part
-pressure_ratio_from_mach	next part
-pressure_ratio_from_mach_propagate	next part
-pressure_ratio_from_mach_u	next part
-reflected_shock_propagate	next part
-reflected_shock_u	next part
-reverse_rate_constant_propagate	next part
-reverse_rate_constant_u	next part
 rocket_frozen	source not read; only named
-rocket_shifting	next part
+rocket_shifting	source not read; only named
 solve_dense	source not read; only named
 stoichiometric_ratio	source not read; only named
-thrust_coefficient	next part
-thrust_coefficient_propagate	next part
-thrust_coefficient_u	next part
