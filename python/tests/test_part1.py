@@ -63,6 +63,7 @@ export!(eval64, f64); export!(eval32, f32);
         "-O", "--extern=ricemath_combustion=" + library, "-o", str(output),
         "-Ldependency=" + str(Path(library).parent),
         "-Ldependency=" + str(Path(libraries["libm"]).parent),
+        "-Ldependency=" + str(Path(libraries["ricemath_core"]).parent),
     ]
     # fmt: on
     _, status = os.waitpid(os.posix_spawn("/usr/bin/env", command, os.environ.copy()), 0)
