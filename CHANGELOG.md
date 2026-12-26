@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Ada: five long subprograms (`Equilibrium_Condensed_TP`, the Newton `Solve`, `Solve_Dense`, `Rocket_Finite_Area_With_Options`, `Rocket_Shifting`) are split into private helpers with the same calculations in the same order, so gnatcheck reports no cyclomatic complexity finding; no result or public name changes.
 - Package: the crate package holds only the tests of functions, so `cargo test` in the downloaded crate is green; the gate and the platform run (release-ci) test the unpacked package, and the tests of the repository itself run from the repository.
 - Rust API change (for release 0.2.0; the package version does not change): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types of `ricemath_core::measured`, which the ricemath libraries share; `Fraction` is exported too. `Measured::new` gives `num_core::measured::UncertainError`; the error of this library has `From` for it, with the same texts. The library now depends on `ricemath-core` (alias `num_core`), the checked copy in `vendor/generated/num-core/` until version 0.1.3 is published. New `tools/check_core_snapshot.py` in the gate.
 - CI: the GitHub `gate` workflow runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are gated on the developer's machine before merge, and superseded runs of a branch are cancelled.

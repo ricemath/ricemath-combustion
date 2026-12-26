@@ -208,6 +208,112 @@ package body Ricemath_Combustion_Equilibrium_Newton is
       Full := Lam2 >= Lam1 and Big <= 2.0;
    end Step_Factor;
 
+   function Check_Args
+     (System  : Data.System;
+      T_Name  : String;
+      T0      : Real;
+      P_Ratio : Real;
+      Options : Data.Options;
+      N, Work : Data.Real_Array) return Status;
+   function Check_Args
+     (System  : Data.System;
+      T_Name  : String;
+      T0      : Real;
+      P_Ratio : Real;
+      Options : Data.Options;
+      N, Work : Data.Real_Array) return Status
+   is
+      Elements : constant Natural := System.B'Length;
+      Count    : constant Natural := System.Species'Length;
+      Lo, Hi   : Real;
+      Ranged   : constant Status :=
+        E.Search_Range (System.Species.all, Lo, Hi);
+   begin
+      if Ranged.Kind /= Success then
+         return Ranged;
+      elsif not F.Is_Finite (T0) or else T0 <= 0.0 then
+         return Invalid (T_Name, "must be finite and greater than 0");
+      elsif T0 < Lo or else T0 > Hi then
+         return (Out_Of_Range, T_Name'Length, 0, T_Name, "");
+      elsif not F.Is_Finite (P_Ratio) or else P_Ratio <= 0.0 then
+         return Invalid ("p_ratio", "must be finite and greater than 0");
+      end if;
+      if not F.Is_Finite (Options.Tol)
+        or else Options.Tol <= 0.0
+        or else Options.Tol >= 1.0
+      then
+         return
+           Invalid ("tol", "must be finite, greater than 0 and less than 1");
+      elsif Options.Max_Iter = 0 then
+         return Invalid ("max_iter", "must be at least 1");
+      elsif N'Length /= Count then
+         return Invalid ("n", "must have one value for each species");
+      elsif Work'Length < Equilibrium_Newton_Work_Len (Elements, Count) then
+         return Invalid ("work", "shorter than equilibrium_newton_work_len");
+      end if;
+      return Ok;
+   end Check_Args;
+
+   --  Newton direction for each species into N; R holds the solved system.
+   function Directions
+     (System        : Data.System;
+      T, Lnp, Total : Real;
+      Dln, Dlt      : Real;
+      Logs, R       : Real_Array;
+      N             : in out Real_Array) return Status;
+   function Directions
+     (System        : Data.System;
+      T, Lnp, Total : Real;
+      Dln, Dlt      : Real;
+      Logs, R       : Real_Array;
+      N             : in out Real_Array) return Status
+   is
+      Elements : constant Natural := System.B'Length;
+      Count    : constant Natural := System.Species'Length;
+   begin
+      for J in 0 .. Count - 1 loop
+         declare
+            Sum      : Real := 0.0;
+            G, H, Cp : Real;
+            Error    : constant Status := Props (System, J, T, G, H, Cp);
+         begin
+            if Error.Kind /= Success then
+               return Error;
+            end if;
+            for I in 0 .. Elements - 1 loop
+               Sum :=
+                 Sum
+                 + System.Formula (System.Formula'First + I * Count + J)
+                   * R (R'First + I);
+            end loop;
+            N (N'First + J) :=
+              -(G + Logs (Logs'First + J) - Total + Lnp) + Sum + Dln + H * Dlt;
+         end;
+      end loop;
+      return Ok;
+   end Directions;
+
+   --  Largest relative change, used for the convergence test.
+   function Change_Size
+     (Logs, N : Real_Array; Total, Dln, Dlt : Real) return Real;
+   function Change_Size
+     (Logs, N : Real_Array; Total, Dln, Dlt : Real) return Real
+   is
+      Trace      : constant Real := F.Ln (Real (Trace_C64));
+      Size       : Real := Real'Max (abs Dln, abs Dlt);
+      Frac, Term : Real;
+   begin
+      for J in 0 .. Logs'Length - 1 loop
+         Frac := Logs (Logs'First + J) - Total;
+         Term := abs N (N'First + J);
+         if not (Frac > Trace) then
+            Term := F.Exp (Frac) * Term;
+         end if;
+         Size := Real'Max (Size, Term);
+      end loop;
+      return Size;
+   end Change_Size;
+
    function Solve
      (System  : Data.System;
       Mode    : Mode_Kind;
@@ -237,41 +343,30 @@ package body Ricemath_Combustion_Equilibrium_Newton is
         E.Search_Range (System.Species.all, Lo, Hi);
    begin
       Result := (T0, 0.0, 0);
+      declare
+         Check : constant Status :=
+           Check_Args (System, T_Name, T0, P_Ratio, Options, N, Work);
+      begin
+         if Check.Kind /= Success then
+            return Check;
+         end if;
+      end;
       if Ranged.Kind /= Success then
          return Ranged;
-      elsif not F.Is_Finite (T0) or else T0 <= 0.0 then
-         return Invalid (T_Name, "must be finite and greater than 0");
-      elsif T0 < Lo or else T0 > Hi then
-         return (Out_Of_Range, T_Name'Length, 0, T_Name, "");
-      elsif not F.Is_Finite (P_Ratio) or else P_Ratio <= 0.0 then
-         return Invalid ("p_ratio", "must be finite and greater than 0");
-      elsif not F.Is_Finite (Options.Tol)
-        or else Options.Tol <= 0.0
-        or else Options.Tol >= 1.0
-      then
-         return
-           Invalid ("tol", "must be finite, greater than 0 and less than 1");
-      elsif Options.Max_Iter = 0 then
-         return Invalid ("max_iter", "must be at least 1");
-      elsif N'Length /= Count then
-         return Invalid ("n", "must have one value for each species");
-      elsif Work'Length < Equilibrium_Newton_Work_Len (Elements, Count) then
-         return Invalid ("work", "shorter than equilibrium_newton_work_len");
       end if;
       declare
-         First            : constant Natural := Work'First;
-         R0               : constant Natural := First + M * M;
-         L0               : constant Natural := R0 + M;
-         A                : Real_Array renames Work (First .. R0 - 1);
-         R                : Real_Array renames Work (R0 .. L0 - 1);
-         Logs             : Real_Array renames Work (L0 .. L0 + Count - 1);
-         Lnp              : constant Real := F.Ln (P_Ratio);
-         Trace            : constant Real := F.Ln (Real (Trace_C64));
-         Total            : Real := Init (N, Logs);
-         T                : Real := T0;
-         Finishing, Full  : Boolean := False;
-         Lam, Dln, Dlt    : Real;
-         Size, Frac, Term : Real;
+         First           : constant Natural := Work'First;
+         R0              : constant Natural := First + M * M;
+         L0              : constant Natural := R0 + M;
+         A               : Real_Array renames Work (First .. R0 - 1);
+         R               : Real_Array renames Work (R0 .. L0 - 1);
+         Logs            : Real_Array renames Work (L0 .. L0 + Count - 1);
+         Lnp             : constant Real := F.Ln (P_Ratio);
+         Total           : Real := Init (N, Logs);
+         T               : Real := T0;
+         Finishing, Full : Boolean := False;
+         Lam, Dln, Dlt   : Real;
+         Size            : Real;
       begin
          for It in Iteration_Count range 1 .. Options.Max_Iter loop
             declare
@@ -291,25 +386,14 @@ package body Ricemath_Combustion_Equilibrium_Newton is
             end;
             Dln := R (R0 + M - 2);
             Dlt := R (R0 + M - 1);
-            for J in 0 .. Count - 1 loop
-               declare
-                  Sum      : Real := 0.0;
-                  G, H, Cp : Real;
-                  Error    : constant Status := Props (System, J, T, G, H, Cp);
-               begin
-                  if Error.Kind /= Success then
-                     return Error;
-                  end if;
-                  for I in 0 .. Elements - 1 loop
-                     Sum :=
-                       Sum
-                       + System.Formula (System.Formula'First + I * Count + J)
-                         * R (R0 + I);
-                  end loop;
-                  N (N'First + J) :=
-                    -(G + Logs (L0 + J) - Total + Lnp) + Sum + Dln + H * Dlt;
-               end;
-            end loop;
+            declare
+               Error : constant Status :=
+                 Directions (System, T, Lnp, Total, Dln, Dlt, Logs, R, N);
+            begin
+               if Error.Kind /= Success then
+                  return Error;
+               end if;
+            end;
             Step_Factor (Logs, N, Total, Dln, Dlt, Lam, Full);
             for J in 0 .. Count - 1 loop
                Logs (L0 + J) := Logs (L0 + J) + Lam * N (N'First + J);
@@ -325,15 +409,7 @@ package body Ricemath_Combustion_Equilibrium_Newton is
                end loop;
                return Ok;
             end if;
-            Size := Real'Max (abs Dln, abs Dlt);
-            for J in 0 .. Count - 1 loop
-               Frac := Logs (L0 + J) - Total;
-               Term := abs N (N'First + J);
-               if not (Frac > Trace) then
-                  Term := F.Exp (Frac) * Term;
-               end if;
-               Size := Real'Max (Size, Term);
-            end loop;
+            Size := Change_Size (Logs, N, Total, Dln, Dlt);
             Finishing := Full and then Size <= Options.Tol;
          end loop;
       end;
