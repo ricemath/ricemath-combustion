@@ -28,5 +28,8 @@ fn from_fraction_gives_an_exact_input() {
 fn shared_error_text_is_kept() {
     // Given Measured::new(1.0, -1.0), when `?` makes the library error, then the text is as before.
     let e = Measured::new(1.0_f64, -1.0).map_err(UncertainError::from);
-    assert_eq!(e.err().map(|e| e.to_string()).as_deref(), Some("std_dev is negative, infinite or NaN"));
+    assert_eq!(
+        e.err().map(|e| e.to_string()).as_deref(),
+        Some("std_dev is negative, infinite or NaN")
+    );
 }
