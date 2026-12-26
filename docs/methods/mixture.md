@@ -12,7 +12,7 @@ Moles `n` (one finite value >= 0 per species, positive sum) are in the unit of t
 
 ## mixture_s_r
 
-`S/R = sum over n_j > 0 of n_j (s_j/R - ln(n_j/n) - ln p_ratio)`, `n = sum n_j`; `p_ratio` finite and > 0 (checked after `n` and `t`, before the species ranges). A species with zero moles adds nothing. Gap: the mixing term is the textbook ideal-gas entropy; no source was read and no derivation is written here.
+`S/R = sum over n_j > 0 of n_j (s_j/R - ln(n_j/n) - ln p_ratio)`, `n = sum n_j`; `p_ratio` finite and > 0 (checked after `n` and `t`, before the species ranges). A species with zero moles adds nothing. Source: NASA RP-1311 part 1, equations (2.16) and (2.17). The report has no mixing term for condensed species; the code applies it to every species.
 
 ## temperature_from_enthalpy
 

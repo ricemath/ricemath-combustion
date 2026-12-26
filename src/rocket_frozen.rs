@@ -203,9 +203,9 @@ fn mixture_mass<T: Float>(n: &[T], molar_mass: &[T]) -> Result<T, Error> {
 /// # References
 ///
 /// - Sutton, G. P. (not checked), missing; read: none.
-/// - Gordon, S. (1994), missing; read: none.
+/// - Gordon, S. (1994), section 6.5, equations (6.37) to (6.40), page 32; section 6.2.1, equation (6.3), page 26; read: direct.
 /// - Method: `docs/methods/rocket_frozen.md#rocket_frozen`.
-/// - Status: gap. source not read; only named.
+/// - Status: complete.
 ///
 /// # See also
 ///

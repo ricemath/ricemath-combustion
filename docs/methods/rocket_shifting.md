@@ -13,4 +13,4 @@ Steps of the code, in order:
 
 Each equilibrium call starts from the moles of the call before; at the end `n` holds the exit composition. Errors: `InvalidInput` as listed, and those of `equilibrium_hp` and `equilibrium_sp` (`NoSolution`, `NoConvergence`, `OutOfRange`).
 
-Gap: the relations are those of Sutton and Biblarz and of NASA RP-1311; neither was read, and no full derivation is written here. The velocity step is the energy equation `H_c - H = u^2 m/(2 R)` for a chamber at rest, with the entropy `S_c` held fixed; the throat rule is the maximum of mass flux per area.
+Gap: the relations are those of Sutton and Biblarz and of NASA RP-1311; only the report was read (equation (6.3) and section 6.3); Sutton and Biblarz was not, and no full derivation is written here. The velocity step is the energy equation `H_c - H = u^2 m/(2 R)` for a chamber at rest, with the entropy `S_c` held fixed; the throat rule is the maximum of mass flux per area.
