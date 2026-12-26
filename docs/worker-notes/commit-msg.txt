@@ -1,6 +1,0 @@
-COMBUST-MEASURED-1: Perl tests find the vendored ricemath-core when they build the species library
-
-The species cdylib built with rustc needs the dependency directory of
-ricemath_core now that the crate depends on it.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
