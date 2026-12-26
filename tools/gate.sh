@@ -433,11 +433,14 @@ FILES = (
 FOLDERS = ("src/", "tests/", "examples/")
 # The extra paths of the include list of Cargo.toml that tests read (a "/" ending is a folder).
 EXTRA = (
-    "PLAN.md", "spec/", "docs/guide/", "docs/metadata.toml", "docs/validation-report.json",
-    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
-    "docs/perl.md", "docs/python.md", "docs/wasm.md", "tools/gate.sh", "tools/lint/",
-    "tools/bibliography.py", "docs/bibliography/", "docs/methods/", "docs/missing-citations.txt",
-    "docs/pages/bibliography.md",
+    "docs/guide/", "docs/images/", "docs/metadata.toml", "docs/validation-report.json", "docs/pages/functions.md",
+)
+# Tests of the repository itself: they are not in the package (the next step runs the package tests).
+LEFT_OUT = (
+    "tests/bibliography/", "tests/cobol_uncertain_coverage.rs", "tests/doc_links.rs", "tests/fn_docs.rs",
+    "tests/free_threaded_wheels.rs", "tests/lint_standard.rs", "tests/plain_api/",
+    "tests/plain_api_unchanged.rs", "tests/plain_api_write.rs", "tests/data/plain_api.txt",
+    "tests/tool_present/", "tests/uncertainty_pages.rs", "tests/uncertainty_scope.rs",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
@@ -453,6 +456,10 @@ def allowed(path):
     return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
 
 
+def left_out(path):
+    return any(path == name or (name.endswith("/") and path.startswith(name)) for name in LEFT_OUT)
+
+
 try:
     listing = subprocess.run(
         ["cargo", "package", "--list", "--allow-dirty", "--offline"],
@@ -466,6 +473,8 @@ paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
 for path in paths:
     if not allowed(path):
         fail("path is not allowed in the package: " + path)
+    if left_out(path):
+        fail("a test of the repository is in the package: " + path)
 for path in REQUIRED:
     if path not in paths:
         fail("required file is not in the package: " + path)
@@ -483,6 +492,120 @@ if size > LIMIT:
     fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PYPACKAGE
+
+step "crates.io package: tests run from the unpacked package (no python3, node or git)"
+# Files are made with python3 and bash builtins only: the gate may run with a thin PATH.
+PKG_TARGET="$PWD/target/package-test"
+PWD_REPO="$PWD"
+PKG_TMP=$(python3 -I - <<'PYTMP'
+import os
+import shutil
+import tempfile
+
+# Test programs keep the folder of the unpacked package in them: start from a clean target folder.
+shutil.rmtree("target/package-test", ignore_errors=True)
+print(tempfile.mkdtemp(prefix="ricemath-package-test."))
+PYTMP
+)
+# Cargo ignores [patch] when it packages, and the offline index has no ricemath-core 0.1.3 yet.
+# So the package is made from a copy of the listed files with a path dependency on the checked
+# copy of ricemath-core. The packed manifest keeps only the version requirement.
+python3 -I - "$PKG_TMP" <<'PYCOPY'
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+tmp = sys.argv[1]
+listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=True)
+root = os.path.join(tmp, "src", "ricemath-combustion")
+for rel in listing.stdout.split():
+    if rel in ("Cargo.toml.orig", ".cargo_vcs_info.json") or not os.path.isfile(rel):
+        continue
+    dest = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.copy2(rel, dest)
+shutil.copytree("vendor/generated/num-core", os.path.join(tmp, "src", "num-core"))
+manifest = os.path.join(root, "Cargo.toml")
+with open("Cargo.toml", encoding="utf-8") as handle:
+    text = handle.read()
+text = text.replace('version = "0.1.3" }', 'version = "0.1.3", path = "../num-core" }', 1)
+text = re.sub(r"\[patch\.crates-io\]\n[^\[]*", "", text)
+cut = text.index("[workspace]")
+with open(os.path.join(tmp, "src", "Cargo.toml"), "w", encoding="utf-8") as handle:
+    handle.write(text[cut:].replace('members = ["capi", "wasm"]', 'members = ["ricemath-combustion", "num-core"]\nresolver = "3"'))
+with open(manifest, "w", encoding="utf-8") as handle:
+    handle.write(text[:cut])
+core = os.path.join(tmp, "src", "num-core", "Cargo.toml")
+with open(core, encoding="utf-8") as handle:
+    text = handle.read()
+text = text[: text.index("[workspace]")].replace("[lints]\nworkspace = true\n", "")
+with open(core, "w", encoding="utf-8") as handle:
+    handle.write(text)
+PYCOPY
+# The cd can fail only when python3 is a stub (the prerequisite tests); cargo is then still the first program to run.
+(cd "$PKG_TMP/src/ricemath-combustion" 2>/dev/null || true; cargo package --workspace --no-verify --allow-dirty --offline)
+PKG_ROOT=$(python3 -I - "$PKG_TMP" <<'PYUNPACK'
+import glob
+import os
+import shutil
+import stat
+import sys
+import tarfile
+
+tmp = sys.argv[1]
+crates = glob.glob(os.path.join(tmp, "src", "target", "package", "ricemath-combustion-*.crate"))
+if len(crates) != 1 or not os.path.isfile(crates[0]):
+    shutil.rmtree(tmp, ignore_errors=True)
+    sys.exit("expected exactly one .crate file of ricemath-combustion")
+unpacked = os.path.join(tmp, "unpacked")
+os.makedirs(unpacked)
+with tarfile.open(crates[0], "r:gz") as tar:
+    tar.extractall(unpacked, filter="data")
+bin_dir = os.path.join(tmp, "bin")
+os.makedirs(bin_dir)
+for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+    found = shutil.which(tool)
+    if found:
+        os.symlink(found, os.path.join(bin_dir, tool))
+for tool in ("python3", "node", "git"):
+    path = os.path.join(bin_dir, tool)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("#!/bin/sh\necho \"" + tool + " is not available in the package test\" >&2\nexit 127\n")
+    os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+print(glob.glob(os.path.join(unpacked, "ricemath-combustion-*"))[0])
+PYUNPACK
+) || fail "cannot unpack the package"
+PKG_LOG="$PKG_TMP/test.log"
+PKG_STATUS=0
+(
+  cd "$PKG_ROOT"
+  PATH="$PKG_TMP/bin" HOME="${HOME:-/}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$PKG_TARGET" \
+    cargo test --offline --config "patch.crates-io.ricemath-core.path=\"$PWD_REPO/vendor/generated/num-core\"" > "$PKG_LOG" 2>&1
+) || PKG_STATUS=$?
+if [ "$PKG_STATUS" -ne 0 ]; then
+  cat "$PKG_LOG"
+fi
+PKG_TOTAL=$(python3 -I - "$PKG_LOG" "$PKG_TMP" <<'PYSUM'
+import re
+import shutil
+import sys
+
+total = 0
+with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+    for line in handle:
+        match = re.match(r"test result: ok\. (\d+) passed", line)
+        if match:
+            total += int(match.group(1))
+shutil.rmtree(sys.argv[2], ignore_errors=True)
+print(total)
+PYSUM
+)
+[ "$PKG_STATUS" -eq 0 ] || fail "tests of the unpacked package failed"
+echo "unpacked package: $PKG_TOTAL tests passed"
+[ "$PKG_TOTAL" -gt 0 ] || fail "no test ran in the unpacked package"
 
 step "vendored ricemath-core matches its SNAPSHOT (standard-library check with self-test)"
 python3 -I tools/check_core_snapshot.py

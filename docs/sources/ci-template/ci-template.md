@@ -32,6 +32,7 @@ Change its package name and URL by hand.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
+- `release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder), so a test that reads a file outside the package must be left out of `include` in `Cargo.toml`. The emulated job needs `.github/cross.toml` (`CROSS_CONFIG`): one table for each target, and `runner = "native"` for targets where the QEMU of the cross image calculates wrongly.
 
 ## crates.io
 
