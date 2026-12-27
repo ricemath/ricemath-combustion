@@ -12,10 +12,12 @@ LICENCE_FILES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normal_text(data: bytes) -> bytes:
+    """Return the bytes with Windows line ends made Unix line ends."""
     return data.replace(b"\r\n", b"\n")
 
 
 def wheel_faults(wheel_path: Path, root: Path) -> list[str]:
+    """List the licence faults of one wheel against the root files."""
     faults = []
     with zipfile.ZipFile(wheel_path) as wheel:
         names = wheel.namelist()
@@ -31,6 +33,7 @@ def wheel_faults(wheel_path: Path, root: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in FOLDER and return the exit status."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2

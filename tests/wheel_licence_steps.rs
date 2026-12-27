@@ -60,7 +60,7 @@ fn every_maturin_build_step_stages_the_licence_files_first() {
         steps(&text).iter().any(|s| s.contains("maturin build")),
         "the test must see the maturin build steps"
     );
-    assert!(steps_missing_stage(&text).is_empty());
+    assert_eq!(steps_missing_stage(&text), Vec::<String>::new());
 }
 
 /// Each wheel job checks its wheels before the upload.
@@ -93,7 +93,7 @@ fn a_copy_without_the_stage_call_is_refused() {
     let text = read(".github/workflows/wheels.yml");
     let changed = text.replace(&format!("bash {STAGE}\n"), "");
     assert_ne!(changed, text, "the mutation must change the text");
-    assert!(!steps_missing_stage(&changed).is_empty());
+    assert_ne!(steps_missing_stage(&changed), Vec::<String>::new());
 }
 
 /// A changed copy that drops the check call is refused.
@@ -115,9 +115,8 @@ fn a_check_after_the_upload_is_refused() {
     assert!(!job_missing_check(body), "the real job checks first");
     let check_step = "      - name: Check the wheel licence files";
     let without_check = body.replace(CHECK, "tools/python/other.py");
-    let moved = format!(
-        "{without_check}\n{check_step}\n        run: python3 -I {CHECK} wheelhouse\n"
-    );
+    let moved =
+        format!("{without_check}\n{check_step}\n        run: python3 -I {CHECK} wheelhouse\n");
     assert!(moved.contains("actions/upload-artifact"));
     assert!(job_missing_check(&moved));
 }
