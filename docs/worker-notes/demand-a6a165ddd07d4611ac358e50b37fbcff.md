@@ -1,1 +1,2 @@
 - start: read AGENTS.md, php/, java replay tests; write tools/gen_php.py, php/gate.sh, tests, README.
+- read headers, check_pages, gate; design: generic ffi marshalling generator gen_php.py
