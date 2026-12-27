@@ -284,7 +284,6 @@ def propagate_func(proto: Proto) -> tuple[list[tuple[str, str]], list[str], str]
     """Write a propagate function: the labels, the body and the result type."""
     single = proto.params[0][0].startswith("const float")
     t = "Float" if single else "Double"
-    ctype = "float" if single else "double"
     n, m = propagate_counts(proto.doc)
     extra = [x for x in proto.params if x[1] in BOOLS]
     labels = [("value", f"[{t}]"), ("stdDev", f"[{t}]")]
@@ -302,13 +301,13 @@ def propagate_func(proto: Proto) -> tuple[list[tuple[str, str]], list[str], str]
         "let p_std = cAlloc(stdDev); defer { p_std.deallocate() }",
         f"let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}",
         "let p_corr = p_corr_buffer",
-        f"let o_value = UnsafeMutablePointer<{ctype}>.allocate(capacity: {m})",
+        f"let o_value = UnsafeMutablePointer<{t}>.allocate(capacity: {m})",
         "defer { o_value.deallocate() }",
-        f"let o_std = UnsafeMutablePointer<{ctype}>.allocate(capacity: {m})",
+        f"let o_std = UnsafeMutablePointer<{t}>.allocate(capacity: {m})",
         "defer { o_std.deallocate() }",
         f"let o_note = UnsafeMutablePointer<Int32>.allocate(capacity: {m})",
         "defer { o_note.deallocate() }",
-        f"let o_grad: UnsafeMutablePointer<{ctype}>? = gradient ? .allocate(capacity: {m * n}) : nil",
+        f"let o_grad: UnsafeMutablePointer<{t}>? = gradient ? .allocate(capacity: {m * n}) : nil",
         "defer { o_grad?.deallocate() }",
         f"let status = {proto.name}({', '.join(call)})",
         "try check(status, detail)",
@@ -353,7 +352,9 @@ def make_func(proto: Proto) -> Func:
         body = write_func(proto, plan)
         labels, ret = plan.labels, plan.ret
     tag = form + ("32" if single else "")
-    return Func(base, camel(base), labels, ret, body, proto.doc, proto.name, tag)
+    func = Func(base, camel(base), labels, ret, body, proto.doc, proto.name, tag)
+    func.throws = any("ErrorDetail" in c for c, _ in proto.params)
+    return func
 
 
 def info_body(call: str, ret: str) -> list[str]:
@@ -371,3 +372,365 @@ def func_source(f: Func) -> str:
         head += f" -> {f.ret}"
     body = "\n".join("    " + line for line in f.body)
     return f"/// {f.doc}\n{head} {{\n{body}\n}}"
+
+
+SUPPORT = '''import CRiceMathCombustion
+
+/// The quantities that a species function gives, for the first argument of the function.
+public enum Quantity {
+    /// Heat capacity at constant pressure divided by R.
+    public static let cpR: Int32 = 0
+    /// Enthalpy divided by R T.
+    public static let hRT: Int32 = 1
+    /// Entropy divided by R.
+    public static let sR: Int32 = 2
+    /// Gibbs energy divided by R T.
+    public static let gRT: Int32 = 3
+}
+
+/// An error of the library: the kind, the position of the input at fault and the text.
+public struct CombustionError: Error, Sendable, CustomStringConvertible {
+    /// The kind of the error.
+    public let kind: ErrorKind
+    /// The status code of the C library.
+    public let code: Int32
+    /// The position of the input at fault, counted from 1; 0 when no input is at fault.
+    public let argument: Int
+    /// The name of the input at fault.
+    public let field: String
+    /// The reason in words.
+    public let reason: String
+    /// The expected count, when the library gives it.
+    public let expected: UInt64?
+    /// The count that was found, when the library gives it.
+    public let found: UInt64?
+    /// The index of the item at fault, when the library gives it.
+    public let index: UInt64?
+    /// The expected value, when the library gives it.
+    public let expectedValue: Double?
+    /// The value that was found, when the library gives it.
+    public let foundValue: Double?
+
+    init(code: Int32, detail: RmCombustionErrorDetail) {
+        self.code = code
+        kind = ErrorKind(rawValue: code & 0xFF) ?? .unknownError
+        argument = Int(code >> 8)
+        field = cText(detail.field)
+        reason = cText(detail.reason)
+        expected = detail.set & 1 != 0 ? detail.expected : nil
+        found = detail.set & 2 != 0 ? detail.found : nil
+        index = detail.set & 4 != 0 ? detail.index : nil
+        expectedValue = detail.set & 8 != 0 ? detail.expected_value : nil
+        foundValue = detail.set & 16 != 0 ? detail.found_value : nil
+    }
+
+    init(kind: ErrorKind, field: String, reason: String) {
+        self.kind = kind
+        code = kind.rawValue
+        argument = 0
+        self.field = field
+        self.reason = reason
+        expected = nil
+        found = nil
+        index = nil
+        expectedValue = nil
+        foundValue = nil
+    }
+
+    public var description: String {
+        "\\(kind): \\(field): \\(reason)"
+    }
+}
+
+func cText<T>(_ tuple: T) -> String {
+    withUnsafeBytes(of: tuple) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+}
+
+func check(_ status: Int32, _ detail: RmCombustionErrorDetail) throws {
+    if status != 0 {
+        throw CombustionError(code: status, detail: detail)
+    }
+}
+
+func cAlloc<E>(_ values: [E]) -> UnsafeMutablePointer<E> {
+    let pointer = UnsafeMutablePointer<E>.allocate(capacity: max(values.count, 1))
+    values.withUnsafeBufferPointer { buffer in
+        if let base = buffer.baseAddress {
+            pointer.initialize(from: base, count: values.count)
+        }
+    }
+    return pointer
+}
+
+func cRead<E>(_ pointer: UnsafeMutablePointer<E>, _ count: Int) -> [E] {
+    Array(UnsafeBufferPointer(start: pointer, count: count))
+}
+
+/// The result of a `Propagate` call.
+public struct Propagated: Sendable {
+    /// The value of each output.
+    public let value: [Double]
+    /// The standard deviation of each output.
+    public let stdDev: [Double]
+    /// The note of each output; 0 means nothing to report.
+    public let note: [Int32]
+    /// The partial derivatives, outputs by inputs, row by row; nil when not asked for.
+    public let gradient: [Double]?
+}
+
+/// The result of a `Propagate` call in `Float`.
+public struct PropagatedFloat: Sendable {
+    /// The value of each output.
+    public let value: [Float]
+    /// The standard deviation of each output.
+    public let stdDev: [Float]
+    /// The note of each output; 0 means nothing to report.
+    public let note: [Int32]
+    /// The partial derivatives, outputs by inputs, row by row; nil when not asked for.
+    public let gradient: [Float]?
+}
+
+extension MeasuredResult {
+    /// The kind of the note: 0 nothing, 1 near a limit, 2 not available.
+    public var noteKind: Int { Int(note & 0xFF) }
+    /// The position of the input that the note names, counted from 0; nil when there is none.
+    public var noteInput: Int? { note >> 8 == 0 ? nil : Int(note >> 8) - 1 }
+}
+
+extension MeasuredResultFloat {
+    /// The kind of the note: 0 nothing, 1 near a limit, 2 not available.
+    public var noteKind: Int { Int(note & 0xFF) }
+    /// The position of the input that the note names, counted from 0; nil when there is none.
+    public var noteInput: Int? { note >> 8 == 0 ? nil : Int(note >> 8) - 1 }
+}
+
+extension Measured {
+    /// An input with no uncertainty.
+    public static func exact(_ value: Double) -> Measured { Measured(value: value, stdDev: 0) }
+}
+
+extension MeasuredFloat {
+    /// An input with no uncertainty.
+    public static func exact(_ value: Float) -> MeasuredFloat { MeasuredFloat(value: value, stdDev: 0) }
+}
+'''
+
+SCALAR_TEMPLATE = '''
+final class ThermoBox{S}: @unchecked Sendable {
+    let eval: @Sendable (Int32, {T}) -> {T}
+    init(_ eval: @escaping @Sendable (Int32, {T}) -> {T}) { self.eval = eval }
+}
+
+/// A species: the range of temperature in K and a function that gives one quantity.
+public struct Thermo{S}: Sendable {
+    /// The lowest temperature in K.
+    public var tLow: {T}
+    /// The highest temperature in K.
+    public var tHigh: {T}
+    /// The function: the quantity (see `Quantity`) and the temperature in K give the value.
+    public var eval: @Sendable (Int32, {T}) -> {T}
+
+    public init(tLow: {T}, tHigh: {T}, eval: @escaping @Sendable (Int32, {T}) -> {T}) {
+        self.tLow = tLow
+        self.tHigh = tHigh
+        self.eval = eval
+    }
+}
+
+/// A set of species, with the formula matrix and the element totals.
+public struct System{S}: Sendable {
+    /// The species.
+    public var thermo: [Thermo{S}]
+    /// The formula matrix, element by element, row by row.
+    public var formula: [{T}]
+    /// The moles of each element.
+    public var b: [{T}]
+
+    public init(thermo: [Thermo{S}], formula: [{T}], b: [{T}]) {
+        self.thermo = thermo
+        self.formula = formula
+        self.b = b
+    }
+}
+
+final class CThermo{S} {
+    let pointer: UnsafeMutablePointer<RmCombustionThermo{F}>
+    let count: Int
+    private let boxes: [Unmanaged<ThermoBox{S}>]
+
+    init(_ list: [Thermo{S}]) {
+        let p = UnsafeMutablePointer<RmCombustionThermo{F}>.allocate(capacity: max(list.count, 1))
+        var held: [Unmanaged<ThermoBox{S}>] = []
+        for (i, item) in list.enumerated() {
+            let box = Unmanaged.passRetained(ThermoBox{S}(item.eval))
+            held.append(box)
+            (p + i).initialize(to: RmCombustionThermo{F}(
+                ctx: box.toOpaque(), t_low: item.tLow, t_high: item.tHigh,
+                eval: { context, quantity, t in
+                    guard let context else { return .nan }
+                    return Unmanaged<ThermoBox{S}>.fromOpaque(context).takeUnretainedValue()
+                        .eval(quantity, t)
+                }))
+        }
+        pointer = p
+        boxes = held
+        count = list.count
+    }
+
+    deinit {
+        for box in boxes { box.release() }
+        pointer.deallocate()
+    }
+}
+
+final class CSystem{S} {
+    let thermo: CThermo{S}
+    let formula: UnsafeMutablePointer<{T}>
+    let b: UnsafeMutablePointer<{T}>
+    let value: RmCombustionSystem{F}
+
+    init(_ system: System{S}) {
+        let h = CThermo{S}(system.thermo)
+        let f = cAlloc(system.formula)
+        let e = cAlloc(system.b)
+        thermo = h
+        formula = f
+        b = e
+        value = RmCombustionSystem{F}(
+            thermo: UnsafePointer(h.pointer), thermo_len: h.count,
+            formula: UnsafePointer(f), formula_len: system.formula.count,
+            b: UnsafePointer(e), b_len: system.b.count)
+    }
+
+    deinit {
+        formula.deallocate()
+        b.deallocate()
+    }
+}
+'''
+
+
+def support_source() -> str:
+    """Write the support file: errors, species and the memory helpers."""
+    text = HEADER + SUPPORT
+    for suffix, scalar, tag in (("", "Double", ""), ("Float", "Float", "_f32")):
+        part = SCALAR_TEMPLATE.replace("{S}", suffix).replace("{T}", scalar)
+        text += part.replace("{F}", tag)
+    return text
+
+
+def resolve(funcs: list[Func]) -> None:
+    """Give a Float suffix to a function with the same signature as an earlier one."""
+    seen: set[tuple[str, ...]] = set()
+    for f in funcs:
+        key = (f.swift_name, *(f"{label}:{typ}" for label, typ in f.labels))
+        if key in seen:
+            f.swift_name += "Float"
+            key = (f.swift_name, *(f"{label}:{typ}" for label, typ in f.labels))
+        seen.add(key)
+
+
+def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
+    """Write the text of each generated Swift file."""
+    text = "\n".join(headers)
+    structs = [s for s in read_structs(text)]
+    funcs = [make_func(p) for p in read_protos(text)]
+    resolve(funcs)
+    types = HEADER + "import CRiceMathCombustion\n\n" + kinds_source(read_kinds(text)) + "\n\n"
+    types += "\n\n".join(struct_source(s) for s in structs) + "\n"
+    body = HEADER + "import CRiceMathCombustion\n\n"
+    body += "\n\n".join(func_source(f) for f in funcs) + "\n"
+    files = {"Support.swift": support_source(), "Types.swift": types, "Functions.swift": body}
+    return files, funcs
+
+
+def read_functions(text: str) -> dict[str, dict[str, str]]:
+    """Read the In plain words, Inputs and Result lines of each section of functions.md."""
+    out: dict[str, dict[str, str]] = {}
+    pattern = r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)"
+    for m in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
+        item = {}
+        for key in ("In plain words", "Inputs", "Result"):
+            found = re.search(rf"^\*\*{key}:\*\*[ \t]*(.*?)$", m[2], re.MULTILINE)
+            if found:
+                item[key] = found[1].strip()
+        out[m[1].strip("` ")] = item
+    return out
+
+
+def cell(text: str) -> str:
+    """Make text safe for a table cell."""
+    return text.replace("|", "/")
+
+
+def signature(f: Func) -> str:
+    """Write the Swift signature of a function for the page."""
+    args = ", ".join(f"{label}: {typ}" for label, typ in f.labels)
+    return f"func {f.swift_name}({args}){' throws' if f.throws else ''} -> {f.ret}"
+
+
+def page_block(funcs: list[Func], info: dict[str, dict[str, str]]) -> str:
+    """Write the function table and the function sections of the page."""
+    by_key = {flat(k): v for k, v in info.items() if "::" not in k}
+    groups: dict[str, list[Func]] = {}
+    for f in funcs:
+        groups.setdefault(f.base, []).append(f)
+    table = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
+    sections = []
+    used = set()
+    for base, group in groups.items():
+        first = group[0]
+        item = by_key.get(flat(base), {})
+        if item:
+            used.add(flat(base))
+        inputs = item.get("Inputs") or first.doc
+        result = item.get("Result") or "See the description."
+        forms = {f.form for f in group}
+        also = []
+        if any(x.endswith("32") for x in forms):
+            also.append("`Float`")
+        if "u" in forms or "u32" in forms:
+            also.append("`Measured` (result `MeasuredResult`)")
+        if "propagate" in forms or "propagate32" in forms:
+            also.append(f"`{first.swift_name}Propagate` (arrays and a correlation matrix)")
+        tail = f" Also: {', '.join(also)}." if also else ""
+        table.append(f"| `{first.swift_name}` | {cell(inputs)} | {cell(result)}{tail} |")
+        if item.get("In plain words"):
+            sections.append(
+                f"### {first.swift_name}\n\n**In plain words:** {item['In plain words']}\n\n"
+                f"**Swift:**\n\n`{signature(first)}`\n\n**Inputs:** {inputs}\n\n"
+                f"**Result:** {result}\n"
+            )
+    left = sorted(k for k in info if flat(k) not in used)
+    tail_line = "Not in this language: " + ", ".join(f"`{k}`" for k in left) + "\n"
+    return "\n".join(table) + "\n\n" + "\n".join(sections) + "\n" + (tail_line if left else "")
+
+
+def with_block(page: str, block: str) -> str:
+    """Put the generated block between the two marker comments of the page."""
+    start = page.index(BEGIN) + len(BEGIN)
+    stop = page.index(END)
+    return page[:start] + "\n\n" + block + "\n" + page[stop:]
+
+
+def main(argv: list[str]) -> int:
+    """Write the files, or with `--check` compare them. Return the exit code."""
+    files, funcs = swift_files([h.read_text(encoding="utf-8") for h in HEADERS])
+    info = read_functions(FUNCTIONS.read_text(encoding="utf-8"))
+    wanted = {SRC / n: t for n, t in files.items()}
+    wanted[PAGE] = with_block(PAGE.read_text(encoding="utf-8"), page_block(funcs, info))
+    bad = 0
+    for path, text in wanted.items():
+        have = path.read_text(encoding="utf-8") if path.exists() else None
+        if "--check" in argv:
+            if have != text:
+                print(f"gen_swift: {path} differs from the generated text")
+                bad = 1
+        elif have != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

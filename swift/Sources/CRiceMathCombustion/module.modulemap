@@ -1,0 +1,6 @@
+module CRiceMathCombustion [system] {
+    header "../../../capi/include/ricemath_combustion.h"
+    header "../../../capi/include/ricemath_combustion_uncertain.h"
+    link "ricemath_combustion_capi"
+    export *
+}
