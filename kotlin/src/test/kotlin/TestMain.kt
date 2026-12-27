@@ -292,7 +292,7 @@ private fun replay() {
     if (replayed.size < 14) fail("too few functions replayed: ${replayed.size}")
     val camel = { s: String -> s.split("_").mapIndexed { k, w -> if (k == 0) w else w.replaceFirstChar { c -> c.uppercase() } }.joinToString("") }
     val done = replayed.keys.map { camel(it.removeSuffix("_f32")) }.toSet()
-    val none = kotlinNames().filter { it !in done && it != "version" }.sorted()
+    val none = kotlinNames().filter { it !in done && it != "version" && !it.contains('$') }.sorted()
     println("no replay data in the Kotlin test (the Java test replays or checks them; no failure): $none")
 }
 
@@ -368,7 +368,7 @@ private fun errors() {
 private fun page() {
     val text = Files.readString(Path.of("kotlin/README.md"))
     if (text.contains("package: in preparation")) fail("the page still says: in preparation")
-    for (name in kotlinNames().filter { it != "INSTANCE" && !it.startsWith("get") }) {
+    for (name in kotlinNames().filter { it != "INSTANCE" && !it.startsWith("get") && !it.contains('$') }) {
         if (!text.contains("`$name`")) fail("the page has no table line for $name")
     }
     for (head in listOf("## Install", "## Quick start", "## Errors", "## Release notes")) {
