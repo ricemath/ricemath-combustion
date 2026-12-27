@@ -2,7 +2,80 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combustion/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-combustion/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-combustion/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-combustion/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-combustion/blob/main/vb/README.md)
 
-PLACEHOLDER
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle.
+
+This page is for the Swift package `RiceMathCombustion`. It is a thin layer over the C library of this project. It has no calculation of its own. This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not on a package index. Build it from the source folder:
+
+1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file `libricemath_combustion_capi.so` is then in `target/release/`.
+2. In your `Package.swift`, add a path dependency on the `swift/` folder of this repository: `.package(path: "../ricemath-combustion/swift")`. Add the product `RiceMathCombustion` to your target.
+3. Build with the folder of the C library: `swift build -Xlinker -L<full path>/target/release -Xlinker -rpath -Xlinker <full path>/target/release`.
+
+## Quick start
+
+This program asks for the area ratio of a nozzle at Mach 2 for a gas with gamma 1.4. Then it asks again with a standard deviation on one input. Last, it makes an input error on purpose.
+
+```swift
+import RiceMathCombustion
+
+let ratio = try areaRatioFromMach(gamma: 1.4, mach: 2.0)
+print("nozzle area ratio at Mach 2: \(ratio)")
+let measured = try areaRatioFromMach(gamma: Measured(value: 1.4, stdDev: 0.01), mach: .exact(2.0))
+print("with a standard deviation: \(measured.value) +/- \(measured.stdDev)")
+do {
+    _ = try areaRatioFromMach(gamma: 0.5, mach: 2.0)
+} catch let error as CombustionError {
+    print("kind: \(error.kind)")
+    print("argument: \(error.argument)")
+    print("field: \(error.field)")
+    print("reason: \(error.reason)")
+}
+```
+
+It prints:
+
+```text
+nozzle area ratio at Mach 2: 1.6875000000000004
+with a standard deviation: 1.6875000000000004 +/- 0.007607648120782982
+kind: invalidInput
+argument: 1
+field: gamma
+reason: must be finite and above the lower bound
+```
+
+## Errors
+
+Every function that can fail throws `CombustionError`. Read the error like this:
+
+- `kind` is a value of `ErrorKind`: `invalidInput`, `outOfRange`, `noSolution`, `noConvergence`, `singular`, `nullPointer`, `panic`, `unknownError`, `badStdDev`, `badCorrelation` or `unavailable`.
+- `argument` is the position of the input at fault, counted from 1. It is 0 when no input is at fault.
+- `field` and `reason` name the input and tell why it failed.
+- `expected`, `found`, `index`, `expectedValue` and `foundValue` hold more facts when the library gives them. Each one is `nil` when it is not set.
+
+A species function must not stop the program: it cannot throw.
+
+## Number types
+
+Each function has a `Double` form. It also has a `Float` form with the same name. The types of the `Float` form have the suffix `Float`: `ThermoFloat`, `SystemFloat`, `OptionsFloat`, `EquilibriumFloat`, `DetonationFloat`, `RocketFloat` and `ShockFloat`. A function that has no number argument of its own (for example `equilibriumWorkLen`) has the name `equilibriumWorkLenFloat` for the `Float` form.
+
+A species is `Thermo(tLow:tHigh:eval:)`. The function `eval` gives one property of the species at the temperature `t` in K. The first argument of `eval` is one of `Quantity.cpR`, `Quantity.hRT`, `Quantity.sR` and `Quantity.gRT`. A result that is an array (`n`, `b`, `work` and `a` of `solveDense`) is an `inout` argument: give an array of the right length and read it after the call. The `work` array must have the length that the `workLen` function of the same call gives.
+
+## Numbers with an uncertainty
+
+A call with `Measured(value:stdDev:)` for each input gives a `MeasuredResult`. `Measured.exact(x)` is an exact input. Read the result like this:
+
+- `value` is the number, and `stdDev` is its standard deviation in the same unit.
+- `note` is 0 when there is nothing to report. `noteKind` is 1 when an input is within 2 standard deviations of its limit. The result is valid. `noteKind` is 2 when the result is not available: `value` and `stdDev` are not a number. `noteInput` is the position of the input that the note names, counted from 0. `noteText(note:)` gives the text of a note.
+- A negative or infinite standard deviation throws the kind `badStdDev`.
+
+A function with several outputs (`cjDetonation`, `reflectedShock`, `normalShock`) gives a struct of `MeasuredResult` values. The functions with the suffix `Propagate` take arrays of values and standard deviations, an optional correlation matrix `corr` (n by n, row by row) and `gradient: true` for the partial derivatives. They give `Propagated` (or `PropagatedFloat`) with `value`, `stdDev`, `note` and `gradient`.
+
+## Functions
+
+The table has one line for each function. The `Float` and `Measured` forms share the line of the plain function.
 
 <!-- functions: begin, written by tools/gen_swift.py -->
 
