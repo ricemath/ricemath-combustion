@@ -29,12 +29,15 @@ plan( skip_all => 'make is not installed; cannot check the distribution' ) if !$
 my $licence = File::Spec->catfile( $Bin, '..', 'LICENSE' );
 my $licence_text = do {
     local $INPUT_RECORD_SEPARATOR = undef;
-    open my $in, '<', $licence;
-    <$in>;
+    open my $in, '<', $licence or croak "Cannot read $licence: $!";
+    my $text = <$in>;
+    close $in or croak "Cannot close $licence: $!";
+    $text;
 };
-like( $licence_text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
+my @licence_lines = split /\n/xms, $licence_text;
+ok( ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @licence_lines ),
     'LICENSE has the full Apache Licence 2.0 text' );
-like( $licence_text, qr/^Permission is hereby granted, free of charge/m,
+ok( ( grep { /^Permission is hereby granted, free of charge/xms } @licence_lines ),
     'LICENSE has the full MIT Licence text' );
 
 # Given the dist, when built in a temporary copy, then no build file enters the checkout.
