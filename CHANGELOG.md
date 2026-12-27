@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Perl: `perl/LICENSE` has the full text of the Apache Licence 2.0 (in place of the pointer to the web address) and the full MIT text; `perl/t/21-dist.t` checks both.
+- Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line links to them, and `tools/gate.sh` has a step for each.
 - The C shared library now records its own name, not the build folder, so a program linked with it starts on another Mac or Linux machine.
 - Gate: the Ada build test allows 30 minutes (was 300 seconds), so a busy machine no longer stops it; the two stand-in script tests allow 60 seconds. When the limit stops the child, the assert says "stopped after 1800 seconds". No test is removed and no check is weaker.
 - Release: each wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`). The gate uses both scripts.

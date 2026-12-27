@@ -143,3 +143,7 @@ The fixed kind, kind-name and version functions have no detail argument.
 Check null pointers first, call the core, write successful outputs, then write detail.
 The field is the core argument name, or the C argument name for a null pointer.
 No error state is stored in the process or a thread.
+
+## Language folders: kotlin, php, swift, vb
+
+1. Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page (`README.md`) and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

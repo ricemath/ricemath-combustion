@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-combustion/blob/main/"
-UC = B + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
     [
         f"[Rust]({B}README.md)",
@@ -17,15 +16,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Perl]({B}docs/perl.md)",
         f"[Java]({B}java/README.md)",
         f"[Ada]({B}docs/ada.md)",
-        f"[Kotlin (under construction)]({UC}kotlin)",
+        f"[Kotlin]({B}kotlin/README.md)",
         f"[Fortran]({B}fortran/README.md)",
         f"[COBOL]({B}cobol/README.md)",
         f"[MATLAB and Octave]({B}docs/matlab.md)",
         f"[C# and .NET]({B}csharp/README.md)",
         f"[Excel]({B}docs/excel.md)",
-        f"[PHP (under construction)]({UC}php)",
-        f"[Swift (under construction)]({UC}swift)",
-        f"[Visual Basic (under construction)]({UC}vb)",
+        f"[PHP]({B}php/README.md)",
+        f"[Swift]({B}swift/README.md)",
+        f"[Visual Basic]({B}vb/README.md)",
     ]
 )
 FOOTER = (
@@ -41,12 +40,14 @@ MARK = "<!-- user-page -->"
 _BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
 BANNED = [*_BAN.split("|"), "not yet published", "names no overlap"]
 _PG = ("README.md python/README.md wasm/js/README.md go/README.md java/README.md r/README.md "
-       "fortran/README.md cobol/README.md csharp/README.md")
+       "fortran/README.md cobol/README.md csharp/README.md kotlin/README.md php/README.md "
+       "swift/README.md vb/README.md")
 PAGES = [*_PG.split(), "docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 FUNCTIONS = "docs/pages/functions.md"
 # These pages must name every function of docs/pages/functions.md, in a section or on the
 # "Not in this language" line.
 STRICT_PAGES = ("csharp/README.md", "cobol/README.md")
+PREP = "<!-- package: in preparation -->"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
@@ -126,7 +127,7 @@ def check_page(path: str, text: str, fns: dict[str, str | None], names: set[str]
         errs.append("the '## Release notes' header is missing")
     body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
     errs += [f"banned text '{w}'" for w in BANNED if w in body]
-    if base not in NO_RELEASE_NOTES:
+    if base not in NO_RELEASE_NOTES and PREP not in body:
         errs += check_functions_in_page(body, text, fns, names)
     return errs
 
@@ -185,6 +186,9 @@ def self_test() -> None:
     skipped = ok + "\nNot in this language: other_fn\n"
     assert not check_page("a/README.md", skipped, fns, two)
     assert not check_page("a/under-construction.md", good, fns, names)
+    prep = good.replace("# x\n", f"# x\n\n{PREP}\n")
+    assert not check_page("kotlin/README.md", prep, fns, names)
+    assert any("left out" in e for e in check_page("kotlin/README.md", good, fns, names))
     omitted = good + "\nNot in this language: rafter_length\n"
     assert not check_page("a/README.md", omitted, fns, names)
     tech = ok + "\n## Technical notes\n\nPLAN.md\n"
