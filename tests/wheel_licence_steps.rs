@@ -114,7 +114,7 @@ fn a_check_after_the_upload_is_refused() {
     let body = job(&text, "freethreaded");
     assert!(!job_missing_check(body), "the real job checks first");
     let check_step = "      - name: Check the wheel licence files";
-    let without_check = body.replace(check_step, "      - name: Check removed");
+    let without_check = body.replace(CHECK, "tools/python/other.py");
     let moved = format!(
         "{without_check}\n{check_step}\n        run: python3 -I {CHECK} wheelhouse\n"
     );
