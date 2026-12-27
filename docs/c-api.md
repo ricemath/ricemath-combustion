@@ -2027,8 +2027,8 @@ This form takes tolerance and maximum iterations in `options`.
 
 The plain calls below use the caller-owned `n`, `work`, `out` and optional error
 detail buffers. Each has an `_f32` form with float values and float structs.
-The full runnable example is `capi/tests/equilibrium_examples.c`; the gate compiles
-it and checks its output against this page. It defines `system` with one synthetic
+The full runnable example is `capi/tests/equilibrium_examples.c`; it is compiled
+and its output is checked against this page. It defines `system` with one synthetic
 species whose cp/R and h/(R T) are 3.5 and whose s/R is 3.5 ln(T), one atom per
 species and one mole of atoms. The examples start with default options
 `{sqrt(DBL_EPSILON), 200}`. `mass` is .028 kg/mol.
