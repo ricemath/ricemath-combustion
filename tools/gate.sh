@@ -81,6 +81,24 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate"
+python3 -I tools/third_party_notices.py --check
+
+step "licence copies: npm package and C archive carry NOTICE with the licence files"
+python3 -I <<'NOTICECOPIES'
+import sys
+from pathlib import Path
+
+checks = {
+    "wasm/build-npm.sh": "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/",
+    "wasm/js/package.json": '"NOTICE"',
+    ".github/workflows/c-release.yml": 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"',
+}
+bad = [path for path, text in checks.items() if text not in Path(path).read_text(encoding="utf-8")]
+if bad:
+    sys.exit(f"gate: ERROR: NOTICE is missing from the package step of: {bad}")
+NOTICECOPIES
+
 step "bibliography register: every public function shows its sources and method"
 python3 -I tools/bibliography.py --check
 
@@ -1181,8 +1199,11 @@ PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 # maturin is a gate prerequisite, so this step never skips.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+# The copies in python/ are made here and git-ignored; the wheel carries them as licence files.
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
 rm -rf target/wheels target/wheel-venv python/pyrmathcombustion/_lib
 # The ctypes layer of the wheel loads the C library of capi/ from pyrmathcombustion/_lib/.
 mkdir -p python/pyrmathcombustion/_lib
@@ -1193,6 +1214,18 @@ rm -rf python/pyrmathcombustion/_lib
 mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.2-cp311-abi3-*.whl')
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.2-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
+# The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE, each equal to the root file.
+python3 -I - "${wheels[0]}" <<'WHEELLICENCES' || fail "the wheel lacks a licence file equal to the root file"
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        members = [n for n in wheel.namelist() if n.endswith(".dist-info/licenses/" + name)]
+        if len(members) != 1 or wheel.read(members[0]) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel licence file {name} is missing or differs from the root file")
+WHEELLICENCES
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
 # The replay and the wheel tests run with the installed wheel; the probe requires the pyo3 module.
