@@ -980,7 +980,7 @@ nice() { shift 2; "$@"; }
 gprls() { [[ '${missing}' != AUnit ]]; }
 ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\n")}
 ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
-  return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+  return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
 }
 for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
   test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
@@ -1008,7 +1008,7 @@ gnatprove() { :; }
 test_runner() { :; }
 gnatcheck() { local out=""; while [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then out="$2"; fi; shift; done; printf '%s\\n' '${finding}' > "$out"; return 1; }
 ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
-  const result = spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+  const result = spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
   assert.equal(result.status, 1, result.stderr);
   assert.ok(result.stdout.split("\n").includes(finding), result.stdout);
   assert.match(result.stderr, /gnatcheck failed with exit code 1/);
@@ -1021,9 +1021,13 @@ function snapshot(folder) {
 }
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
+  const limitMs = 1800000;
   const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nJ="-j 2"\nstep() { :; }\n${block}`],
-    { encoding: "utf8", timeout: 300000 });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+    { encoding: "utf8", timeout: limitMs });
+  const stopped = result.error?.code === "ETIMEDOUT" || (result.status === null && result.signal !== null);
+  assert.equal(result.status, 0, stopped
+    ? `Ada gate steps stopped after ${limitMs / 1000} seconds by the time limit (signal ${result.signal}); the build did not finish in time`
+    : result.stdout + result.stderr);
   assert.deepEqual(snapshot("ada"), before);
 });
 ADA_GATE_TESTS

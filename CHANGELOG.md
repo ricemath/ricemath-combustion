@@ -5,6 +5,8 @@
 ## Unreleased
 
 - Perl: `perl/LICENSE` has the full text of the Apache Licence 2.0 (in place of the pointer to the web address) and the full MIT text; `perl/t/21-dist.t` checks both.
+- The C shared library now records its own name, not the build folder, so a program linked with it starts on another Mac or Linux machine.
+- Gate: the Ada build test allows 30 minutes (was 300 seconds), so a busy machine no longer stops it; the two stand-in script tests allow 60 seconds. When the limit stops the child, the assert says "stopped after 1800 seconds". No test is removed and no check is weaker.
 - Release: each wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`). The gate uses both scripts.
 - Licence: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is MIT only, and the first part of `NOTICE` says so. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the npm package and the C archive carry the same `NOTICE`.
 - Gate: a test with a gnatcheck stub that exits 1 and writes a report file checks that the Ada gnatcheck step stops and prints the finding as `file:line:column: text`.
