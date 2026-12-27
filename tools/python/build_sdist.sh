@@ -14,13 +14,16 @@ fi
 
 saved="$(mktemp -d "${TMPDIR:-/tmp}/combust-sdist-licences.XXXXXX")"
 restore_licences() {
+  local status=$?
   local name
+  trap - EXIT
   for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
     if [[ -f "$saved/$name" ]]; then
       mv "$saved/$name" "$root/python/$name"
     fi
   done
   rmdir "$saved"
+  exit "$status"
 }
 trap restore_licences EXIT
 

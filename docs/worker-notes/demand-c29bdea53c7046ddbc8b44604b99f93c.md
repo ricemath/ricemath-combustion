@@ -4,3 +4,5 @@ I will add focused tests for archive contents and workflow command use, then run
 The existing source package build was duplicated in the gate and wheels workflow; platform-wheels.yml is absent.
 Added a helper that temporarily moves the Python licence copies and restores them via EXIT trap.
 Next I am checking shell syntax, the focused Rust workflow test, and a real sdist build if maturin is available.
+The first real archive check exposed a nested vendor LICENSE-MIT; the gate now checks exactly one root-level copy.
+The archive check passed and confirmed the three Python copies were restored; shell and workflow checks are next.
