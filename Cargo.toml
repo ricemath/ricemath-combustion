@@ -23,7 +23,7 @@ include = [
     "!/tests/fn_docs.rs", "!/tests/free_threaded_wheels.rs", "!/tests/lint_standard.rs",
     "!/tests/plain_api/**", "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs",
     "!/tests/data/plain_api.txt", "!/tests/tool_present/**", "!/tests/uncertainty_pages.rs",
-    "!/tests/uncertainty_scope.rs",
+    "!/tests/uncertainty_scope.rs", "!/tests/wheel_licence_steps.rs",
 ]
 
 [lib]
