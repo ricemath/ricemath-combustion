@@ -148,12 +148,14 @@ class Measured(float):
     std_dev: float
 
     def __new__(cls, nominal: float, std_dev: float) -> Self:
+        """Build a measured float that carries its standard deviation."""
         made = float.__new__(cls, nominal)
         made.std_dev = std_dev
         return made
 
     @property
     def nominal(self) -> float:
+        """Return the nominal value as a plain float."""
         return float(self)
 
 
@@ -163,7 +165,7 @@ SRI_ARGS = (1.5e3, 2.0e6, 40.0, 1000.0, 0.54, 201.0, 1024.0, 1.0, 0.0)
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_uncertain_troe_and_sri_match_plain(suffix: str) -> None:
-    """Given measured inputs with zero std_dev, when troe or sri runs, then it equals the plain call."""
+    """Given measured inputs with zero std_dev, when troe or sri runs, it equals the plain call."""
     for name, args in (
         ("falloff_rate_troe", TROE_ARGS),
         ("falloff_rate_sri", SRI_ARGS),
@@ -177,9 +179,9 @@ def test_uncertain_troe_and_sri_match_plain(suffix: str) -> None:
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_uncertain_troe_and_sri_reject_bad_std_dev(suffix: str) -> None:
-    """Given a negative std_dev on a rate constant, when troe or sri runs, then the error names std_dev."""
-    troe = [Measured(TROE_ARGS[0], -1.0)] + list(TROE_ARGS[1:])
-    sri = [Measured(SRI_ARGS[0], -1.0)] + list(SRI_ARGS[1:])
+    """Given a negative std_dev on a rate, when troe or sri runs, then the error names std_dev."""
+    troe = [Measured(TROE_ARGS[0], -1.0), *TROE_ARGS[1:]]
+    sri = [Measured(SRI_ARGS[0], -1.0), *SRI_ARGS[1:]]
     for name, args in (("falloff_rate_troe", troe), ("falloff_rate_sri", sri)):
         with pytest.raises(api.BadStdDev) as caught:
             getattr(api, name + suffix)(*args)
