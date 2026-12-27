@@ -48,7 +48,6 @@ FUNCTIONS = "docs/pages/functions.md"
 # "Not in this language" line.
 STRICT_PAGES = ("csharp/README.md", "cobol/README.md")
 PREP = "<!-- package: in preparation -->"
-LANGUAGE_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
