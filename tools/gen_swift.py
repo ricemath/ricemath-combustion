@@ -195,7 +195,7 @@ def plan_thermo(p: Plan, ctype: str, label: str) -> None:
     p.after.append(f"withExtendedLifetime(h_{label}) {{}}")
 
 
-def plan_array(p: Plan, base: str, name: str, const: bool) -> None:
+def plan_array(p: Plan, base: str, name: str, *, const: bool) -> None:
     """Add an array argument; a not-const array is changed in place."""
     label = camel(name)
     p.labels.append((label, f"[{swift_type(base)}]" if const else f"inout [{swift_type(base)}]"))
@@ -233,7 +233,7 @@ def plan_param(p: Plan, ctype: str, name: str, nxt: str) -> bool:
     elif ctype.startswith("RmCombustionSystem"):
         plan_system(p, ctype, label)
     elif ctype.endswith("*") and nxt == f"{name}_len":
-        plan_array(p, base, name, ctype.startswith("const"))
+        plan_array(p, base, name, const=ctype.startswith("const"))
         return True
     elif name in BOOLS:
         p.labels.append((label, "Bool"))
@@ -293,13 +293,14 @@ def propagate_func(proto: Proto) -> tuple[list[tuple[str, str]], list[str], str]
     call += [f"{camel(x[1])} ? 1 : 0" for x in extra]
     call += ["o_value", "o_std", "o_note", "o_grad", "&detail"]
     body = [
-        f"guard value.count == {n}, stdDev.count == {n}, (corr?.count ?? {n * n}) == {n * n} else {{",
+        f"guard value.count == {n}, stdDev.count == {n},",
+        f"    (corr?.count ?? {n * n}) == {n * n} else {{",
         '    throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")',
         "}",
         "var detail = RmCombustionErrorDetail()",
         "let p_value = cAlloc(value); defer { p_value.deallocate() }",
         "let p_std = cAlloc(stdDev); defer { p_std.deallocate() }",
-        f"let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}",
+        "let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}",
         "let p_corr = p_corr_buffer",
         f"let o_value = UnsafeMutablePointer<{t}>.allocate(capacity: {m})",
         "defer { o_value.deallocate() }",
@@ -375,7 +376,7 @@ def func_source(f: Func) -> str:
     return f"/// {f.doc}\n{head} {{\n{body}\n}}"
 
 
-SUPPORT = '''import CRiceMathCombustion
+SUPPORT = """import CRiceMathCombustion
 
 /// The quantities that a species function gives, for the first argument of the function.
 public enum Quantity {
@@ -512,11 +513,13 @@ extension Measured {
 
 extension MeasuredFloat {
     /// An input with no uncertainty.
-    public static func exact(_ value: Float) -> MeasuredFloat { MeasuredFloat(value: value, stdDev: 0) }
+    public static func exact(_ value: Float) -> MeasuredFloat {
+        MeasuredFloat(value: value, stdDev: 0)
+    }
 }
-'''
+"""
 
-SCALAR_TEMPLATE = '''
+SCALAR_TEMPLATE = """
 final class ThermoBox{S}: @unchecked Sendable {
     let eval: @Sendable (Int32, {T}) -> {T}
     init(_ eval: @escaping @Sendable (Int32, {T}) -> {T}) { self.eval = eval }
@@ -608,7 +611,7 @@ final class CSystem{S} {
         b.deallocate()
     }
 }
-'''
+"""
 
 
 def support_source() -> str:
@@ -634,7 +637,7 @@ def resolve(funcs: list[Func]) -> None:
 def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
     """Write the text of each generated Swift file."""
     text = "\n".join(headers)
-    structs = [s for s in read_structs(text)]
+    structs = read_structs(text)
     funcs = [make_func(p) for p in read_protos(text)]
     resolve(funcs)
     types = HEADER + "import CRiceMathCombustion\n\n" + kinds_source(read_kinds(text)) + "\n\n"

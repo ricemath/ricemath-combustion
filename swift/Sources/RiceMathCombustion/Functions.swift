@@ -1537,13 +1537,14 @@ public func arrheniusRate(a: Measured, b: Measured, eaR: Measured, t: Measured) 
 
 /// arrhenius_rate: inputs (a, b, ea_r, t), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func arrheniusRatePropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1571,13 +1572,14 @@ public func arrheniusRate(a: MeasuredFloat, b: MeasuredFloat, eaR: MeasuredFloat
 
 /// arrhenius_rate_f32: inputs (a, b, ea_r, t), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func arrheniusRatePropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1605,13 +1607,14 @@ public func reverseRateConstant(kf: Measured, lnKc: Measured) throws -> Measured
 
 /// reverse_rate_constant: inputs (kf, ln_kc), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func reverseRateConstantPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1639,13 +1642,14 @@ public func reverseRateConstant(kf: MeasuredFloat, lnKc: MeasuredFloat) throws -
 
 /// reverse_rate_constant_f32: inputs (kf, ln_kc), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func reverseRateConstantPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1673,13 +1677,14 @@ public func falloffRateLindemann(k0: Measured, kinf: Measured, m: Measured) thro
 
 /// falloff_rate_lindemann: inputs (k0, kinf, m), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateLindemannPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 3, stdDev.count == 3, (corr?.count ?? 9) == 9 else {
+    guard value.count == 3, stdDev.count == 3,
+        (corr?.count ?? 9) == 9 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1707,13 +1712,14 @@ public func falloffRateLindemann(k0: MeasuredFloat, kinf: MeasuredFloat, m: Meas
 
 /// falloff_rate_lindemann_f32: inputs (k0, kinf, m), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateLindemannPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 3, stdDev.count == 3, (corr?.count ?? 9) == 9 else {
+    guard value.count == 3, stdDev.count == 3,
+        (corr?.count ?? 9) == 9 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1741,13 +1747,14 @@ public func falloffRateTroe(k0: Measured, kinf: Measured, m: Measured, t: Measur
 
 /// falloff_rate_troe: inputs (k0, kinf, m, t, a, t3, t1, t2), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateTroePropagate(value: [Double], stdDev: [Double], hasT2: Bool, corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 8, stdDev.count == 8, (corr?.count ?? 64) == 64 else {
+    guard value.count == 8, stdDev.count == 8,
+        (corr?.count ?? 64) == 64 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1775,13 +1782,14 @@ public func falloffRateTroe(k0: MeasuredFloat, kinf: MeasuredFloat, m: MeasuredF
 
 /// falloff_rate_troe_f32: inputs (k0, kinf, m, t, a, t3, t1, t2), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateTroePropagate(value: [Float], stdDev: [Float], hasT2: Bool, corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 8, stdDev.count == 8, (corr?.count ?? 64) == 64 else {
+    guard value.count == 8, stdDev.count == 8,
+        (corr?.count ?? 64) == 64 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1809,13 +1817,14 @@ public func falloffRateSri(k0: Measured, kinf: Measured, m: Measured, t: Measure
 
 /// falloff_rate_sri: inputs (k0, kinf, m, t, a, b, c, d, e), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateSriPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 9, stdDev.count == 9, (corr?.count ?? 81) == 81 else {
+    guard value.count == 9, stdDev.count == 9,
+        (corr?.count ?? 81) == 81 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1843,13 +1852,14 @@ public func falloffRateSri(k0: MeasuredFloat, kinf: MeasuredFloat, m: MeasuredFl
 
 /// falloff_rate_sri_f32: inputs (k0, kinf, m, t, a, b, c, d, e), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func falloffRateSriPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 9, stdDev.count == 9, (corr?.count ?? 81) == 81 else {
+    guard value.count == 9, stdDev.count == 9,
+        (corr?.count ?? 81) == 81 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1877,13 +1887,14 @@ public func characteristicVelocity(gamma: Measured, rSpecific: Measured, tC: Mea
 
 /// characteristic_velocity: inputs (gamma, r_specific, t_c), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func characteristicVelocityPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 3, stdDev.count == 3, (corr?.count ?? 9) == 9 else {
+    guard value.count == 3, stdDev.count == 3,
+        (corr?.count ?? 9) == 9 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1911,13 +1922,14 @@ public func characteristicVelocity(gamma: MeasuredFloat, rSpecific: MeasuredFloa
 
 /// characteristic_velocity_f32: inputs (gamma, r_specific, t_c), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func characteristicVelocityPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 3, stdDev.count == 3, (corr?.count ?? 9) == 9 else {
+    guard value.count == 3, stdDev.count == 3,
+        (corr?.count ?? 9) == 9 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1945,13 +1957,14 @@ public func thrustCoefficient(gamma: Measured, pePc: Measured, paPc: Measured, a
 
 /// thrust_coefficient: inputs (gamma, pe_pc, pa_pc, area_ratio), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func thrustCoefficientPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -1979,13 +1992,14 @@ public func thrustCoefficient(gamma: MeasuredFloat, pePc: MeasuredFloat, paPc: M
 
 /// thrust_coefficient_f32: inputs (gamma, pe_pc, pa_pc, area_ratio), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func thrustCoefficientPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2013,13 +2027,14 @@ public func exhaustVelocity(gamma: Measured, rSpecific: Measured, tC: Measured, 
 
 /// exhaust_velocity: inputs (gamma, r_specific, t_c, pe_pc), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func exhaustVelocityPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2047,13 +2062,14 @@ public func exhaustVelocity(gamma: MeasuredFloat, rSpecific: MeasuredFloat, tC: 
 
 /// exhaust_velocity_f32: inputs (gamma, r_specific, t_c, pe_pc), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func exhaustVelocityPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 4, stdDev.count == 4, (corr?.count ?? 16) == 16 else {
+    guard value.count == 4, stdDev.count == 4,
+        (corr?.count ?? 16) == 16 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2081,13 +2097,14 @@ public func areaRatioFromMach(gamma: Measured, mach: Measured) throws -> Measure
 
 /// area_ratio_from_mach: inputs (gamma, mach), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func areaRatioFromMachPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2115,13 +2132,14 @@ public func areaRatioFromMach(gamma: MeasuredFloat, mach: MeasuredFloat) throws 
 
 /// area_ratio_from_mach_f32: inputs (gamma, mach), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func areaRatioFromMachPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2149,13 +2167,14 @@ public func pressureRatioFromMach(gamma: Measured, mach: Measured) throws -> Mea
 
 /// pressure_ratio_from_mach: inputs (gamma, mach), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func pressureRatioFromMachPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2183,13 +2202,14 @@ public func pressureRatioFromMach(gamma: MeasuredFloat, mach: MeasuredFloat) thr
 
 /// pressure_ratio_from_mach_f32: inputs (gamma, mach), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func pressureRatioFromMachPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2217,13 +2237,14 @@ public func machFromAreaRatio(gamma: Measured, areaRatio: Measured, supersonic: 
 
 /// mach_from_area_ratio: inputs (gamma, area_ratio), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func machFromAreaRatioPropagate(value: [Double], stdDev: [Double], supersonic: Bool, corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2251,13 +2272,14 @@ public func machFromAreaRatio(gamma: MeasuredFloat, areaRatio: MeasuredFloat, su
 
 /// mach_from_area_ratio_f32: inputs (gamma, area_ratio), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func machFromAreaRatioPropagate(value: [Float], stdDev: [Float], supersonic: Bool, corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2285,13 +2307,14 @@ public func machFromShockPressureRatio(gamma: Measured, p2P1: Measured) throws -
 
 /// mach_from_shock_pressure_ratio: inputs (gamma, p2_p1), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func machFromShockPressureRatioPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2319,13 +2342,14 @@ public func machFromShockPressureRatio(gamma: MeasuredFloat, p2P1: MeasuredFloat
 
 /// mach_from_shock_pressure_ratio_f32: inputs (gamma, p2_p1), 1 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func machFromShockPressureRatioPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
@@ -2353,13 +2377,14 @@ public func cjDetonation(gamma: Measured, qRt: Measured) throws -> DetonationU {
 
 /// cj_detonation: inputs (gamma, q_rt), 4 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func cjDetonationPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 4)
     defer { o_value.deallocate() }
@@ -2387,13 +2412,14 @@ public func cjDetonation(gamma: MeasuredFloat, qRt: MeasuredFloat) throws -> Det
 
 /// cj_detonation_f32: inputs (gamma, q_rt), 4 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func cjDetonationPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 4)
     defer { o_value.deallocate() }
@@ -2421,13 +2447,14 @@ public func reflectedShock(gamma: Measured, mach: Measured) throws -> ReflectedS
 
 /// reflected_shock: inputs (gamma, mach), 4 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func reflectedShockPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 4)
     defer { o_value.deallocate() }
@@ -2455,13 +2482,14 @@ public func reflectedShock(gamma: MeasuredFloat, mach: MeasuredFloat) throws -> 
 
 /// reflected_shock_f32: inputs (gamma, mach), 4 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func reflectedShockPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 4)
     defer { o_value.deallocate() }
@@ -2489,13 +2517,14 @@ public func normalShock(gamma: Measured, mach: Measured) throws -> ShockU {
 
 /// normal_shock: inputs (gamma, mach), 5 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func normalShockPropagate(value: [Double], stdDev: [Double], corr: [Double]? = nil, gradient: Bool = false) throws -> Propagated {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 5)
     defer { o_value.deallocate() }
@@ -2523,13 +2552,14 @@ public func normalShock(gamma: MeasuredFloat, mach: MeasuredFloat) throws -> Sho
 
 /// normal_shock_f32: inputs (gamma, mach), 5 output(s). corr is n x n row-major or NULL; out_grad is outputs x inputs, row-major, or NULL.
 public func normalShockPropagate(value: [Float], stdDev: [Float], corr: [Float]? = nil, gradient: Bool = false) throws -> PropagatedFloat {
-    guard value.count == 2, stdDev.count == 2, (corr?.count ?? 4) == 4 else {
+    guard value.count == 2, stdDev.count == 2,
+        (corr?.count ?? 4) == 4 else {
         throw CombustionError(kind: .invalidInput, field: "value", reason: "wrong length")
     }
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map { cAlloc($0) }; defer { p_corr_buffer?.deallocate() }
+    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
     let p_corr = p_corr_buffer
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 5)
     defer { o_value.deallocate() }

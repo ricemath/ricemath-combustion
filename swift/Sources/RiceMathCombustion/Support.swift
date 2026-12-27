@@ -137,7 +137,9 @@ extension Measured {
 
 extension MeasuredFloat {
     /// An input with no uncertainty.
-    public static func exact(_ value: Float) -> MeasuredFloat { MeasuredFloat(value: value, stdDev: 0) }
+    public static func exact(_ value: Float) -> MeasuredFloat {
+        MeasuredFloat(value: value, stdDev: 0)
+    }
 }
 
 final class ThermoBox: @unchecked Sendable {
