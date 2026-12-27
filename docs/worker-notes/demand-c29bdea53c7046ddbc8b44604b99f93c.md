@@ -1,3 +1,3 @@
-# Worker notes: demand-c29bdea53c7046ddbc8b44604b99f93c
-
-- 2026-12-27T06:10:39Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: none.
+I will check the current source distribution script, workflow source build steps, and existing test conventions.
+I will make only the missing changes needed to centralize `maturin sdist` and preserve licence copies.
+I will add focused tests for archive contents and workflow command use, then run those tests and relevant gate checks.
