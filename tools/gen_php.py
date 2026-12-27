@@ -107,8 +107,8 @@ def parse_param(text: str) -> Param:
 def parse_fields(body: str) -> list[tuple[str, str]]:
     """Return the (ctype, name) pairs of the plain fields of a struct body."""
     out = []
-    for decl in body.split(";"):
-        decl = decl.strip()
+    for raw in body.split(";"):
+        decl = raw.strip()
         if not decl or "(" in decl or "[" in decl:
             continue
         ctype, names = decl.split(None, 1)
