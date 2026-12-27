@@ -1256,8 +1256,8 @@ for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "pytho
     if needed not in names:
         sys.exit(f"gate: ERROR: the source package lacks {needed}")
 for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    matches = [n for n in members if n.rsplit("/", 1)[-1] == licence]
-    if len(matches) != 1 or len(matches[0].split("/")) != 2:
+    matches = [n for n in members if n.rsplit("/", 1)[-1] == licence and len(n.split("/")) == 2]
+    if len(matches) != 1:
         sys.exit(f"gate: ERROR: source package must carry exactly one root {licence}")
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
