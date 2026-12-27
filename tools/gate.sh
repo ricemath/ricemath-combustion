@@ -1235,7 +1235,10 @@ env -u RICEMATH_COMBUSTION_LIB -u PYTHONPATH RICEMATH_COMBUSTION_RESULTS="$PWD/t
 step "Python: source package (no C library), install check and free-threaded feature check"
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist target/sdist-replay
-(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin sdist --out ../target/sdist) || fail "maturin sdist failed"
+CARGO_TARGET_DIR="$PWD/target/pyo3" bash tools/python/build_sdist.sh target/sdist || fail "maturin sdist failed"
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp "$name" "python/$name" || fail "source package build did not restore python/$name"
+done
 python3 -I - target/sdist <<'SDIST_CHECK'
 import sys
 import tarfile
@@ -1245,12 +1248,17 @@ archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
     sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
 with tarfile.open(archives[0]) as tar:
-    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+    members = [n for n in tar.getnames() if n and not n.endswith("/")]
+    names = [n.split("/", 1)[1] for n in members if "/" in n]
 for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
                "python/pyo3/Cargo.lock", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE",
                "vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/src/lib.rs"):
     if needed not in names:
         sys.exit(f"gate: ERROR: the source package lacks {needed}")
+for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    matches = [n for n in members if n.rsplit("/", 1)[-1] == licence and len(n.split("/")) == 2]
+    if len(matches) != 1:
+        sys.exit(f"gate: ERROR: source package must carry exactly one root {licence}")
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"gate: ERROR: the source package holds built files: {built}")

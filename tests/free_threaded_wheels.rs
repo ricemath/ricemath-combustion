@@ -42,6 +42,27 @@ fn wheels_yml_has_sdist_and_freethreaded_with_extra_artifacts() {
 }
 
 #[test]
+fn workflows_build_source_packages_through_the_shared_script() {
+    for path in [
+        ".github/workflows/wheels.yml",
+        ".github/workflows/platform-wheels.yml",
+    ] {
+        let text = read(path);
+        if text.is_empty() {
+            continue;
+        }
+        assert!(
+            text.contains("tools/python/build_sdist.sh"),
+            "{path} must use the shared source package script"
+        );
+        assert!(
+            !text.contains("maturin sdist"),
+            "{path} must not invoke maturin sdist directly"
+        );
+    }
+}
+
+#[test]
 fn pyo3_manifest_has_abi3_default_and_free_threaded() {
     let text = read("python/pyo3/Cargo.toml");
     assert!(text.contains("default = [\"abi3\"]"));
