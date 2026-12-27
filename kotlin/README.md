@@ -13,22 +13,22 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 
 | Function | Inputs | Result |
 | --- | --- | --- |
-| `equilibriumNewtonWorkLen` | Element and species counts. | see the KDoc of the function |
-| `equilibriumNewtonWorkLenF32` | Element and species counts. | see the KDoc of the function |
-| `equilibriumDerivativesWorkLen` | Element and species counts. | see the KDoc of the function |
-| `equilibriumDerivativesWorkLenF32` | Element and species counts. | see the KDoc of the function |
+| `equilibriumNewtonWorkLen` | Element and species counts. | the length. |
+| `equilibriumNewtonWorkLenF32` | Element and species counts. | the length. |
+| `equilibriumDerivativesWorkLen` | Element and species counts. | the length. |
+| `equilibriumDerivativesWorkLenF32` | Element and species counts. | the length. |
 | `equilibriumCondensedWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values, not bytes. No error is returned. |
 | `equilibriumCondensedWorkLenF32` | Element and species counts; the size expression must fit `usize`. | Number of float values, not bytes. No error is returned. |
 | `equilibriumIonsWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values. No error is returned. |
 | `equilibriumIonsWorkLenF32` | Element and species counts; the size expression must fit `usize`. | Number of float values. No error is returned. |
-| `equilibriumNewtonTp` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
-| `equilibriumNewtonHp` | A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
-| `equilibriumNewtonSp` | A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
+| `equilibriumNewtonTp` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | the result of the call. Also: `Float`. |
+| `equilibriumNewtonHp` | A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | the result of the call. Also: `Float`. |
+| `equilibriumNewtonSp` | A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | the result of the call. Also: `Float`. |
 | `equilibriumCondensedTp` | A Rust `System`, number of gas species, temperature in K, positive pressure | Equilibrium temperature, gas mole total and iteration count; `n` receives mol amounts. Also: `Float`. |
 | `equilibriumIonsTp` | A Rust `System`, integer charges per species (positive for cations), electron | Gas total including electrons, temperature, iteration count and mol amounts in `n`. Also: `Float`. |
-| `equilibriumDerivatives` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
-| `equilibriumSoundSpeed` | A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace. | see the KDoc of the function Also: `Float`. |
-| `version` | see the KDoc of the function | see the KDoc of the function |
+| `equilibriumDerivatives` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | the result of the call. Also: `Float`. |
+| `equilibriumSoundSpeed` | A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace. | the sound speed in m per s. Also: `Float`. |
+| `version` | none | the version text. |
 | `equilibriumWorkLen` | `elements`, the number of elements. `species`, the number of species. | The length that the `work` list must have. |
 | `equilibriumWorkLenF32` | `elements`, the number of elements. `species`, the number of species. | The length that the `work` list must have. |
 | `mixtureCpR` | `thermo`, the species. `n`, the moles of each species (0 or more, total above 0). `t`, the temperature in K, above 0 and inside the range of each species. | The heat capacity divided by R, in the unit of `n` (moles). Also: `Float`. |
@@ -70,12 +70,12 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 | `normalShock` | `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1. | Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. Also: `Float`, `Measured` (result `Uncertain`), `normalShockPropagate` (arrays and a correlation matrix). |
 | `machFromShockPressureRatio` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. Also: `Float`, `Measured` (result `Uncertain`), `machFromShockPressureRatioPropagate` (arrays and a correlation matrix). |
 | `rocketShifting` | `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`. | A rocket result, as for `rocket_frozen`. The exit moles are in `n`. Also: `Float`. |
-| `falloffRateLindemann` | see the KDoc of the function | see the KDoc of the function Also: `Float`, `Measured` (result `Uncertain`), `falloffRateLindemannPropagate` (arrays and a correlation matrix). |
-| `falloffRateTroe` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
-| `falloffRateSri` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
-| `reflectedShock` | see the KDoc of the function | see the KDoc of the function Also: `Float`, `Measured` (result `Uncertain`), `reflectedShockPropagate` (arrays and a correlation matrix). |
-| `rocketFiniteArea` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
-| `rocketFiniteAreaWithOptions` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
+| `falloffRateLindemann` | `k0`, the low-pressure rate constant. `kinf`, the high-pressure rate constant. `m`, the collision partner concentration. | the result of the call. Also: `Float`, `Measured` (result `Uncertain`), `falloffRateLindemannPropagate` (arrays and a correlation matrix). |
+| `falloffRateTroe` | `k0`, the low-pressure rate constant. `kinf`, the high-pressure rate constant. `m`, the collision partner concentration. `t`, the temperature in K. `a`, the matrix, row by row; it is overwritten. `t3`, the value of t3. `t1`, the value of t1. `t2`, the value of t2. | the result of the call. Also: `Float`. |
+| `falloffRateSri` | `k0`, the low-pressure rate constant. `kinf`, the high-pressure rate constant. `m`, the collision partner concentration. `t`, the temperature in K. `a`, the matrix, row by row; it is overwritten. `b`, the right side; it receives the result. `c`, the value of c. `d`, the value of d. `e`, the value of e. | the result of the call. Also: `Float`. |
+| `reflectedShock` | `gamma`, specific-heat ratio. `mach`, incident Mach number. | reflected Mach and pressure, density, temperature jumps. Also: `Float`, `Measured` (result `Uncertain`), `reflectedShockPropagate` (arrays and a correlation matrix). |
+| `rocketFiniteArea` | `system`, species and element totals. `molarMass`, masses in kg/mol. `hR`, enthalpy divided by R in mol K. `pinjRatio`, injector/reference pressure, positive. `pinjPe`, injector/exit pressure, above one. `acAt`, combustor/throat area, at least one. `nInjector`, output composition, one slot per species. `nCombustor`, output composition, one slot per species. `nExit`, output composition, one slot per species. | station states and nozzle performance. Also: `Float`. |
+| `rocketFiniteAreaWithOptions` | `system`, species and element totals. `molarMass`, masses in kg/mol. `hR`, enthalpy divided by R in mol K. `pinjRatio`, injector/reference pressure, positive. `pinjPe`, injector/exit pressure, above one. `acAt`, combustor/throat area, at least one. `options`, equilibrium tolerance and iteration limit. `nInjector`, output composition, one slot per species. `nCombustor`, output composition, one slot per species. `nExit`, output composition, one slot per species. | station states and nozzle performance. Also: `Float`. |
 
 ### equilibriumNewtonWorkLen
 

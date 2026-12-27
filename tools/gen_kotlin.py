@@ -221,6 +221,19 @@ def cell(text: str) -> str:
     return text.replace("|", "/")
 
 
+def from_doc(method: Method, info: dict[str, str]) -> tuple[str, str]:
+    """Return the Inputs and Result text: from functions.md, or else from the Javadoc."""
+    params = []
+    for line in method.doc:
+        if line.startswith("@param"):
+            _, name, *words = line.split()
+            params.append(f"`{name}`, {' '.join(words)}.")
+    ret = [x.removeprefix("@return").strip() for x in method.doc if x.startswith("@return")]
+    inputs = info.get("Inputs") or " ".join(params) or "none"
+    result = info.get("Result") or (ret[0] + "." if ret else f"A `{kt_type(method.ret)}` value.")
+    return inputs, result
+
+
 def forms_of(group: list[Method], names: dict[str, list[Method]]) -> str:
     """Tell which forms share a table line."""
     kinds = [p.kind for m in group for p in m.params]
@@ -251,8 +264,7 @@ def page_block(methods: list[Method], funcs: dict[str, dict[str, str]]) -> str:
         if name.endswith("Propagate"):
             continue
         info = by_key.get(camel(name)) or by_key.get(camel(name.removesuffix("F32")), {})
-        inputs = info.get("Inputs", "see the KDoc of the function")
-        result = info.get("Result", "see the KDoc of the function")
+        inputs, result = from_doc(group[0], info)
         table.append(f"| `{name}` | {cell(inputs)} | {cell(result)}{forms_of(group, names)} |")
         if info and camel(name) not in shown:
             shown.add(camel(name))
