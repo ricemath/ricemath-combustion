@@ -14,30 +14,33 @@ fn root() -> PathBuf {
 
 // The cdylib is not always built by `cargo test`, so build it into the same target folder first.
 fn shared_library() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root().join("target"));
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from);
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let status = Command::new(cargo)
         .args(["build", "--offline", "-p", "ricemath-combustion-capi"])
         .env("CARGO_TARGET_DIR", &target)
         .current_dir(root())
-        .status()
-        .expect("cargo must start");
-    assert!(status.success(), "building the C library failed");
+        .status();
+    assert!(
+        status.is_ok_and(|s| s.success()),
+        "building the C library failed"
+    );
     let path = target.join("debug").join(SHORT_NAME);
     assert!(path.is_file(), "missing {}", path.display());
     path
 }
 
 fn readelf_dynamic(path: &Path) -> String {
-    let output = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf must start");
-    assert!(output.status.success(), "readelf -d failed");
-    String::from_utf8(output.stdout).expect("readelf output is UTF-8")
+    let output = Command::new("readelf").arg("-d").arg(path).output();
+    assert!(
+        output.as_ref().is_ok_and(|o| o.status.success()),
+        "readelf -d failed"
+    );
+    output.map_or_else(
+        |_| String::new(),
+        |o| String::from_utf8_lossy(&o.stdout).into_owned(),
+    )
 }
 
 fn needed_names(dynamic: &str) -> Vec<String> {
@@ -57,7 +60,8 @@ fn the_shared_library_has_the_short_soname() {
     let soname = dynamic
         .lines()
         .find(|line| line.contains("(SONAME)"))
-        .expect("the library has a SONAME entry");
+        .unwrap_or("");
+    assert!(!soname.is_empty(), "the library has no SONAME entry");
     assert!(
         soname.ends_with(&format!("Library soname: [{SHORT_NAME}]")),
         "unexpected SONAME line: {soname}"
@@ -68,9 +72,12 @@ fn the_shared_library_has_the_short_soname() {
 fn a_program_linked_with_the_full_path_records_only_the_short_name() {
     let library = shared_library();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-check");
-    std::fs::create_dir_all(&dir).expect("temporary folder");
+    assert!(std::fs::create_dir_all(&dir).is_ok(), "temporary folder");
     let source = dir.join("main.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n").expect("write source");
+    assert!(
+        std::fs::write(&source, "int main(void) { return 0; }\n").is_ok(),
+        "write source"
+    );
     let program = dir.join("linked-by-full-path");
     let status = Command::new("cc")
         .args(["-std=c99", "-Wl,--no-as-needed"])
@@ -79,9 +86,11 @@ fn a_program_linked_with_the_full_path_records_only_the_short_name() {
         .arg("-Wl,--as-needed")
         .arg("-o")
         .arg(&program)
-        .status()
-        .expect("cc must start");
-    assert!(status.success(), "linking with the full path failed");
+        .status();
+    assert!(
+        status.is_ok_and(|s| s.success()),
+        "linking with the full path failed"
+    );
 
     let needed = needed_names(&readelf_dynamic(&program));
     assert!(
