@@ -1,3 +1,6 @@
 I will check the current source distribution script, workflow source build steps, and existing test conventions.
 I will make only the missing changes needed to centralize `maturin sdist` and preserve licence copies.
 I will add focused tests for archive contents and workflow command use, then run those tests and relevant gate checks.
+The existing source package build was duplicated in the gate and wheels workflow; platform-wheels.yml is absent.
+Added a helper that temporarily moves the Python licence copies and restores them via EXIT trap.
+Next I am checking shell syntax, the focused Rust workflow test, and a real sdist build if maturin is available.
