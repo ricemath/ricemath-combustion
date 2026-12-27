@@ -8,3 +8,4 @@ The first real archive check exposed a nested vendor LICENSE-MIT; the gate now c
 The archive check passed and confirmed the three Python copies were restored; shell and workflow checks are next.
 A fake failing maturin command returned 37 and the helper restored each moved licence copy.
 Focused tests and the real source package build passed; I am recording the final result without running the full gate per the session limit.
+Final: helper success and failure paths, archive layout, workflow contract, and shell syntax are verified; the full gate is deferred to the factory run.
