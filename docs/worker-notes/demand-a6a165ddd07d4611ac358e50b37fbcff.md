@@ -1,3 +1,4 @@
 - start: read AGENTS.md, php/, java replay tests; write tools/gen_php.py, php/gate.sh, tests, README.
 - read headers, check_pages, gate; design: generic ffi marshalling generator gen_php.py
 - 2026-12-27T22:53:57Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-a6a165ddd07d4611ac358e50b37fbcff.md.
+- plan: gen_php.py emits declarations.h, Combustion.php, Results.php, ErrorKind.php, README regions; hand: Library, exception, inputs; tests plain php. building lib in bg
