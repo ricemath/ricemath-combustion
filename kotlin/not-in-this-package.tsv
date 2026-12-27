@@ -1,0 +1,36 @@
+rm_combustion_error_kind	It turns a status code into a kind. The package turns each status code into an ErrorKind itself.
+rm_combustion_error_kind_name	It gives the text of a status code. Use ErrorKind.name or the message of the exception.
+rm_combustion_arrhenius_rate_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_arrhenius_rate_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_reverse_rate_constant_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_reverse_rate_constant_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_falloff_rate_lindemann_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_falloff_rate_lindemann_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_falloff_rate_troe_u	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_troe_propagate	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_troe_f32_u	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_troe_f32_propagate	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_sri_u	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_sri_propagate	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_sri_f32_u	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_falloff_rate_sri_f32_propagate	The Java package has no uncertain form of this function, so the Kotlin package has none.
+rm_combustion_characteristic_velocity_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_characteristic_velocity_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_thrust_coefficient_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_thrust_coefficient_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_exhaust_velocity_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_exhaust_velocity_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_area_ratio_from_mach_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_area_ratio_from_mach_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_pressure_ratio_from_mach_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_pressure_ratio_from_mach_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_mach_from_area_ratio_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_mach_from_area_ratio_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_mach_from_shock_pressure_ratio_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_mach_from_shock_pressure_ratio_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_cj_detonation_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_cj_detonation_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_reflected_shock_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_reflected_shock_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_normal_shock_f32_u	The Java package has no float form of the uncertain call: Measured holds double numbers.
+rm_combustion_normal_shock_f32_propagate	The Java package has no float form of the uncertain call: Measured holds double numbers.
