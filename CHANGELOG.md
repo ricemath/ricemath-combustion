@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Perl: `perl/LICENSE` has the full text of the Apache Licence 2.0 (in place of the pointer to the web address) and the full MIT text; `perl/t/21-dist.t` checks both.
 - Release: each wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`). The gate uses both scripts.
 - Licence: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is MIT only, and the first part of `NOTICE` says so. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the npm package and the C archive carry the same `NOTICE`.
 - Gate: a test with a gnatcheck stub that exits 1 and writes a report file checks that the Ada gnatcheck step stops and prints the finding as `file:line:column: text`.
