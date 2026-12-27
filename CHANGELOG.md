@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Licence: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is MIT only, and the first part of `NOTICE` says so. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the npm package and the C archive carry the same `NOTICE`.
 - Gate: a test with a gnatcheck stub that exits 1 and writes a report file checks that the Ada gnatcheck step stops and prints the finding as `file:line:column: text`.
 - Ada: five long subprograms (`Equilibrium_Condensed_TP`, the Newton `Solve`, `Solve_Dense`, `Rocket_Finite_Area_With_Options`, `Rocket_Shifting`) are split into private helpers with the same calculations in the same order, so gnatcheck reports no cyclomatic complexity finding; no result or public name changes.
 - Package: the crate package holds only the tests of functions, so `cargo test` in the downloaded crate is green; the gate and the platform run (release-ci) test the unpacked package, and the tests of the repository itself run from the repository.
