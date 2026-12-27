@@ -1,0 +1,1 @@
+- start: read AGENTS.md, php/, java replay tests; write tools/gen_php.py, php/gate.sh, tests, README.
