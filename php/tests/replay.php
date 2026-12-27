@@ -80,6 +80,18 @@ function callRow(string $fn, array $in, string $index, array $all): ?float
                 }
             }
             throw new RuntimeException("index $index");
+        case 'rocket_frozen':
+            $r = C::rocketFrozen(thermoList($all, $in['species']), nums($in['n']), nums($in['molar_mass']), $d('t_c'), $d('pc_pe'));
+            return $r->{lcfirst(str_replace('_', '', ucwords($index, '_')))};
+        case 'rocket_shifting':
+            $sys = systemOf($all, $in);
+            $n = array_fill(0, count($sys->thermo), 0.0);
+            $r = C::rocketShifting($sys, nums($in['molar_mass']), $d('h_r'), $d('pc_ratio'), $d('pc_pe'), new Options(sqrt(PHP_FLOAT_EPSILON), 200), $n);
+            return $r->{lcfirst(str_replace('_', '', ucwords($index, '_')))};
+        case 'flame_temperature_hp':
+            return C::flameTemperatureHp(thermoList($all, $in['species']), nums($in['reactants']), $d('t_reactants'), nums($in['products']));
+        case 'flame_temperature_uv':
+            return C::flameTemperatureUv(thermoList($all, $in['species']), nums($in['reactants']), $d('t_reactants'), nums($in['products']));
         default:
             return null;
     }

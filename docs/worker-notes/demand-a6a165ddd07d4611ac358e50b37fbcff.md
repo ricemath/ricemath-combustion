@@ -7,3 +7,4 @@
 - coverage test passes (178/178); writing replay.php, errors.php, loader.php, page.php, gate.sh, page text
 - tests errors/loader pass; writing README text, page.php, gate.sh next
 - page, gate.sh, tests all pass (3s). checking rocket_shifting smoke, then final commit
+- final: replay extended (rocket, flame); php/gate.sh green in 3s; check_pages, check_lints, ruff ok. Not run: tools/gate.sh whole.
