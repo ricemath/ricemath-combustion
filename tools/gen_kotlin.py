@@ -221,24 +221,41 @@ def cell(text: str) -> str:
     return text.replace("|", "/")
 
 
+def forms_of(group: list[Method], names: dict[str, list[Method]]) -> str:
+    """Tell which forms share a table line."""
+    kinds = [p.kind for m in group for p in m.params]
+    forms = []
+    if any(k.startswith(("float", "Thermo")) or k.endswith("F32") for k in kinds) or any(
+        m.ret.endswith("F32") for m in group
+    ):
+        forms.append("`Float`")
+    if any(k == "Measured" for k in kinds):
+        forms.append("`Measured` (result `Uncertain`)")
+    if group[0].name + "Propagate" in names:
+        forms.append("`" + group[0].name + "Propagate` (arrays and a correlation matrix)")
+    if not forms:
+        return ""
+    return " Also: " + ", ".join(forms) + "."
+
+
 def page_block(methods: list[Method], funcs: dict[str, dict[str, str]]) -> str:
     """Write the function table and the function sections of the page."""
-    by_key = {camel(k): (k, v) for k, v in funcs.items() if "::" not in k}
+    by_key = {camel(k): v for k, v in funcs.items() if "::" not in k}
     names: dict[str, list[Method]] = {}
     for m in methods:
         names.setdefault(m.name, []).append(m)
     table = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     sections: list[str] = []
-    used: set[str] = set()
+    shown: set[str] = set()
     for name, group in names.items():
-        key = camel(name.removesuffix("Propagate"))
-        info = by_key.get(key, ("", {}))[1]
-        inputs = info.get("Inputs", "see the KDoc")
-        result = info.get("Result", "see the KDoc")
-        forms = " The `Float` and `Measured` forms share this line."
-        table.append(f"| `{name}` | {cell(inputs)} | {cell(result)}{forms} |")
-        if info and key not in used:
-            used.add(key)
+        if name.endswith("Propagate"):
+            continue
+        info = by_key.get(camel(name)) or by_key.get(camel(name.removesuffix("F32")), {})
+        inputs = info.get("Inputs", "see the KDoc of the function")
+        result = info.get("Result", "see the KDoc of the function")
+        table.append(f"| `{name}` | {cell(inputs)} | {cell(result)}{forms_of(group, names)} |")
+        if info and camel(name) not in shown:
+            shown.add(camel(name))
             sections.append(section(name, group, info))
     left = sorted(k for k in funcs if camel(k) not in {camel(n) for n in names})
     tail = "Not in this language: " + ", ".join(f"`{k}`" for k in left) + "\n"

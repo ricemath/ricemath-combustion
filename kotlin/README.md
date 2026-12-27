@@ -13,82 +13,69 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 
 | Function | Inputs | Result |
 | --- | --- | --- |
-| `equilibriumNewtonWorkLen` | Element and species counts. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumNewtonWorkLenF32` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumDerivativesWorkLen` | Element and species counts. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumDerivativesWorkLenF32` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumCondensedWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values, not bytes. No error is returned. The `Float` and `Measured` forms share this line. |
-| `equilibriumCondensedWorkLenF32` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumIonsWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values. No error is returned. The `Float` and `Measured` forms share this line. |
-| `equilibriumIonsWorkLenF32` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumNewtonTp` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumNewtonHp` | A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumNewtonSp` | A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumCondensedTp` | A Rust `System`, number of gas species, temperature in K, positive pressure | Equilibrium temperature, gas mole total and iteration count; `n` receives mol amounts. The `Float` and `Measured` forms share this line. |
-| `equilibriumIonsTp` | A Rust `System`, integer charges per species (positive for cations), electron | Gas total including electrons, temperature, iteration count and mol amounts in `n`. The `Float` and `Measured` forms share this line. |
-| `equilibriumDerivatives` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumSoundSpeed` | A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace. | see the KDoc The `Float` and `Measured` forms share this line. |
-| `version` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `equilibriumWorkLen` | `elements`, the number of elements. `species`, the number of species. | The length that the `work` list must have. The `Float` and `Measured` forms share this line. |
-| `equilibriumWorkLenF32` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `mixtureCpR` | `thermo`, the species. `n`, the moles of each species (0 or more, total above 0). `t`, the temperature in K, above 0 and inside the range of each species. | The heat capacity divided by R, in the unit of `n` (moles). The `Float` and `Measured` forms share this line. |
-| `mixtureHR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species. | The enthalpy divided by R, in mole kelvin. The `Float` and `Measured` forms share this line. |
-| `mixtureSR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K. `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit. | The entropy divided by R, with the term for the mixing of the species. The `Float` and `Measured` forms share this line. |
-| `temperatureFromEnthalpy` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range. | The temperature in K. The `Float` and `Measured` forms share this line. |
-| `temperatureFromEntropy` | `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit. | The temperature in K. The `Float` and `Measured` forms share this line. |
-| `equilibriumTp` | `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list. | The temperature, the total moles and the number of iterations. The moles of each species are in `n`. The `Float` and `Measured` forms share this line. |
-| `equilibriumHp` | `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`. | The temperature, the total moles and the iterations. The moles are in `n`. The `Float` and `Measured` forms share this line. |
-| `equilibriumSp` | `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`. | The temperature, the total moles and the iterations. The moles are in `n`. The `Float` and `Measured` forms share this line. |
-| `solveDense` | `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers. | Nothing. The answer replaces `b`. The `Float` and `Measured` forms share this line. |
-| `mixtureUR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species. | The internal energy divided by R, in mole kelvin. The `Float` and `Measured` forms share this line. |
-| `flameTemperatureHp` | `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. The `Float` and `Measured` forms share this line. |
-| `flameTemperatureUv` | `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. The `Float` and `Measured` forms share this line. |
-| `explosionPressureRatio` | `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0. | The final pressure divided by the start pressure, with no unit. The `Float` and `Measured` forms share this line. |
-| `flameTemperatureHpLoss` | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | The flame temperature in K. The `Float` and `Measured` forms share this line. |
-| `preheatTemperatureHp` | `thermo`, the species. `reactants` and `products`, the moles. `t_flame`, the wanted flame temperature in K, inside every species range. | The start temperature of the reactants in K. The `Float` and `Measured` forms share this line. |
-| `cjDetonation` | `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. The `Float` and `Measured` forms share this line. |
-| `elementTotals` | `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals. | The moles of atoms of each element, written into `b`. The `Float` and `Measured` forms share this line. |
-| `stoichiometricRatio` | `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | The units of oxidizer for each unit of fuel. The `Float` and `Measured` forms share this line. |
-| `equivalenceRatio` | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | The equivalence ratio, with no unit. The `Float` and `Measured` forms share this line. |
-| `reactionHR` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants, positive for products). `t`, the temperature in K, inside the range of every species. | The reaction enthalpy divided by R, in K. The `Float` and `Measured` forms share this line. |
-| `reactionLnKp` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants). `t`, the temperature in K, inside the range of every species. | The natural logarithm of the equilibrium constant, with no unit. The `Float` and `Measured` forms share this line. |
-| `reactionSR` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. | The reaction entropy divided by R. The `Float` and `Measured` forms share this line. |
-| `reactionCpR` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. | The reaction heat capacity divided by R. The `Float` and `Measured` forms share this line. |
-| `reactionLnKc` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. `p_ref`, the reference pressure in Pa, above 0. | The natural logarithm of the concentration equilibrium constant. The `Float` and `Measured` forms share this line. |
-| `arrheniusRate` | `a`, the rate factor, above 0. `b`, the temperature exponent. `ea_r`, the activation energy divided by R in K. `t`, the temperature in K, above 0. | The rate constant, in logarithmic form. The `Float` and `Measured` forms share this line. |
-| `reverseRateConstant` | `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant. | The reverse rate constant. The `Float` and `Measured` forms share this line. |
-| `rateOfProgress` | `kf` and `kr`, the forward and reverse rate constants. `conc`, the concentrations (0 or more). `nu`, the signed coefficients, one for each concentration. | The net rate. The `Float` and `Measured` forms share this line. |
-| `frozenGamma` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range. | Gamma, with no unit. The `Float` and `Measured` forms share this line. |
-| `frozenSoundSpeed` | `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K. | The speed of sound in m/s. The `Float` and `Measured` forms share this line. |
-| `rocketFrozen` | `thermo`, the species. `n`, the moles in the chamber. `molar_mass` in kg/mol. `t_c`, the chamber temperature in K. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). The `Float` and `Measured` forms share this line. |
-| `characteristicVelocity` | `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0. | The characteristic velocity in m/s. The `Float` and `Measured` forms share this line. |
-| `thrustCoefficient` | `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1. | The thrust coefficient, with no unit. The `Float` and `Measured` forms share this line. |
-| `exhaustVelocity` | `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | The exit speed in m/s. The `Float` and `Measured` forms share this line. |
-| `areaRatioFromMach` | `gamma`, above 1. `mach`, above 0. | The local area divided by the throat area. The `Float` and `Measured` forms share this line. |
-| `pressureRatioFromMach` | `gamma`, above 1. `mach`, above 0. | The local pressure divided by the chamber pressure. The `Float` and `Measured` forms share this line. |
-| `machFromAreaRatio` | `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one. | The Mach number. At area ratio 1 it is 1. The `Float` and `Measured` forms share this line. |
-| `normalShock` | `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1. | Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. The `Float` and `Measured` forms share this line. |
-| `machFromShockPressureRatio` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. The `Float` and `Measured` forms share this line. |
-| `rocketShifting` | `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`. | A rocket result, as for `rocket_frozen`. The exit moles are in `n`. The `Float` and `Measured` forms share this line. |
-| `falloffRateLindemann` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `falloffRateTroe` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `falloffRateSri` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `reflectedShock` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `rocketFiniteArea` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `rocketFiniteAreaWithOptions` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `arrheniusRatePropagate` | `a`, the rate factor, above 0. `b`, the temperature exponent. `ea_r`, the activation energy divided by R in K. `t`, the temperature in K, above 0. | The rate constant, in logarithmic form. The `Float` and `Measured` forms share this line. |
-| `reverseRateConstantPropagate` | `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant. | The reverse rate constant. The `Float` and `Measured` forms share this line. |
-| `falloffRateLindemannPropagate` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `characteristicVelocityPropagate` | `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0. | The characteristic velocity in m/s. The `Float` and `Measured` forms share this line. |
-| `thrustCoefficientPropagate` | `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1. | The thrust coefficient, with no unit. The `Float` and `Measured` forms share this line. |
-| `exhaustVelocityPropagate` | `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | The exit speed in m/s. The `Float` and `Measured` forms share this line. |
-| `areaRatioFromMachPropagate` | `gamma`, above 1. `mach`, above 0. | The local area divided by the throat area. The `Float` and `Measured` forms share this line. |
-| `pressureRatioFromMachPropagate` | `gamma`, above 1. `mach`, above 0. | The local pressure divided by the chamber pressure. The `Float` and `Measured` forms share this line. |
-| `machFromAreaRatioPropagate` | `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one. | The Mach number. At area ratio 1 it is 1. The `Float` and `Measured` forms share this line. |
-| `machFromShockPressureRatioPropagate` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. The `Float` and `Measured` forms share this line. |
-| `cjDetonationPropagate` | `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. The `Float` and `Measured` forms share this line. |
-| `reflectedShockPropagate` | see the KDoc | see the KDoc The `Float` and `Measured` forms share this line. |
-| `normalShockPropagate` | `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1. | Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. The `Float` and `Measured` forms share this line. |
+| `equilibriumNewtonWorkLen` | Element and species counts. | see the KDoc of the function |
+| `equilibriumNewtonWorkLenF32` | Element and species counts. | see the KDoc of the function |
+| `equilibriumDerivativesWorkLen` | Element and species counts. | see the KDoc of the function |
+| `equilibriumDerivativesWorkLenF32` | Element and species counts. | see the KDoc of the function |
+| `equilibriumCondensedWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values, not bytes. No error is returned. |
+| `equilibriumCondensedWorkLenF32` | Element and species counts; the size expression must fit `usize`. | Number of float values, not bytes. No error is returned. |
+| `equilibriumIonsWorkLen` | Element and species counts; the size expression must fit `usize`. | Number of float values. No error is returned. |
+| `equilibriumIonsWorkLenF32` | Element and species counts; the size expression must fit `usize`. | Number of float values. No error is returned. |
+| `equilibriumNewtonTp` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
+| `equilibriumNewtonHp` | A system, enthalpy/R in mol K, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
+| `equilibriumNewtonSp` | A system, entropy/R in mol, positive reference-pressure ratio, starting temperature in K, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
+| `equilibriumCondensedTp` | A Rust `System`, number of gas species, temperature in K, positive pressure | Equilibrium temperature, gas mole total and iteration count; `n` receives mol amounts. Also: `Float`. |
+| `equilibriumIonsTp` | A Rust `System`, integer charges per species (positive for cations), electron | Gas total including electrons, temperature, iteration count and mol amounts in `n`. Also: `Float`. |
+| `equilibriumDerivatives` | A system, temperature in K, positive reference-pressure ratio, options, output moles and workspace. | see the KDoc of the function Also: `Float`. |
+| `equilibriumSoundSpeed` | A system, temperature in K, positive reference-pressure ratio, species masses in kg/mol, options, output moles and derivative workspace. | see the KDoc of the function Also: `Float`. |
+| `version` | see the KDoc of the function | see the KDoc of the function |
+| `equilibriumWorkLen` | `elements`, the number of elements. `species`, the number of species. | The length that the `work` list must have. |
+| `equilibriumWorkLenF32` | `elements`, the number of elements. `species`, the number of species. | The length that the `work` list must have. |
+| `mixtureCpR` | `thermo`, the species. `n`, the moles of each species (0 or more, total above 0). `t`, the temperature in K, above 0 and inside the range of each species. | The heat capacity divided by R, in the unit of `n` (moles). Also: `Float`. |
+| `mixtureHR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species. | The enthalpy divided by R, in mole kelvin. Also: `Float`. |
+| `mixtureSR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K. `p_ratio`, the pressure divided by the pressure of the species data, above 0, no unit. | The entropy divided by R, with the term for the mixing of the species. Also: `Float`. |
+| `temperatureFromEnthalpy` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `h_r`, the enthalpy divided by R in mole kelvin. It must lie between the values at the two ends of the common temperature range. | The temperature in K. Also: `Float`. |
+| `temperatureFromEntropy` | `thermo`, the species. `n`, the moles. `s_r`, the entropy divided by R. `p_ratio`, the new pressure divided by the data pressure, above 0, no unit. | The temperature in K. Also: `Float`. |
+| `equilibriumTp` | `system`, the species and the atom totals. `t`, the temperature in K, inside every species range. `p_ratio`, the pressure divided by the data pressure, above 0. `options`, the iteration settings. `n`, the list that receives the moles of each species. `work`, the work list. | The temperature, the total moles and the number of iterations. The moles of each species are in `n`. Also: `Float`. |
+| `equilibriumHp` | `system`. `h_r`, the enthalpy divided by R in mole kelvin. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`. | The temperature, the total moles and the iterations. The moles are in `n`. Also: `Float`. |
+| `equilibriumSp` | `system`. `s_r`, the entropy divided by R. `p_ratio`, the pressure ratio, above 0. `options`. `n` and `work` as for `equilibrium_tp`. | The temperature, the total moles and the iterations. The moles are in `n`. Also: `Float`. |
+| `solveDense` | `n`, the number of equations, at least 1. `a`, the `n` by `n` numbers, row by row. `b`, the `n` right-hand numbers. | Nothing. The answer replaces `b`. Also: `Float`. |
+| `mixtureUR` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species. | The internal energy divided by R, in mole kelvin. Also: `Float`. |
+| `flameTemperatureHp` | `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. Also: `Float`. |
+| `flameTemperatureUv` | `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. Also: `Float`. |
+| `explosionPressureRatio` | `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0. | The final pressure divided by the start pressure, with no unit. Also: `Float`. |
+| `flameTemperatureHpLoss` | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | The flame temperature in K. Also: `Float`. |
+| `preheatTemperatureHp` | `thermo`, the species. `reactants` and `products`, the moles. `t_flame`, the wanted flame temperature in K, inside every species range. | The start temperature of the reactants in K. Also: `Float`. |
+| `cjDetonation` | `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. Also: `Float`, `Measured` (result `Uncertain`), `cjDetonationPropagate` (arrays and a correlation matrix). |
+| `elementTotals` | `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals. | The moles of atoms of each element, written into `b`. Also: `Float`. |
+| `stoichiometricRatio` | `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | The units of oxidizer for each unit of fuel. Also: `Float`. |
+| `equivalenceRatio` | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | The equivalence ratio, with no unit. Also: `Float`. |
+| `reactionHR` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants, positive for products). `t`, the temperature in K, inside the range of every species. | The reaction enthalpy divided by R, in K. Also: `Float`. |
+| `reactionLnKp` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants). `t`, the temperature in K, inside the range of every species. | The natural logarithm of the equilibrium constant, with no unit. Also: `Float`. |
+| `reactionSR` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. | The reaction entropy divided by R. Also: `Float`. |
+| `reactionCpR` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. | The reaction heat capacity divided by R. Also: `Float`. |
+| `reactionLnKc` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. `p_ref`, the reference pressure in Pa, above 0. | The natural logarithm of the concentration equilibrium constant. Also: `Float`. |
+| `arrheniusRate` | `a`, the rate factor, above 0. `b`, the temperature exponent. `ea_r`, the activation energy divided by R in K. `t`, the temperature in K, above 0. | The rate constant, in logarithmic form. Also: `Float`, `Measured` (result `Uncertain`), `arrheniusRatePropagate` (arrays and a correlation matrix). |
+| `reverseRateConstant` | `kf`, the forward rate constant, 0 or more. `ln_kc`, the natural logarithm of the concentration equilibrium constant. | The reverse rate constant. Also: `Float`, `Measured` (result `Uncertain`), `reverseRateConstantPropagate` (arrays and a correlation matrix). |
+| `rateOfProgress` | `kf` and `kr`, the forward and reverse rate constants. `conc`, the concentrations (0 or more). `nu`, the signed coefficients, one for each concentration. | The net rate. Also: `Float`. |
+| `frozenGamma` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside every species range. | Gamma, with no unit. Also: `Float`. |
+| `frozenSoundSpeed` | `thermo`, the species. `n`, the moles. `molar_mass`, the mass of one mole of each species in kg/mol, above 0. `t`, the temperature in K. | The speed of sound in m/s. Also: `Float`. |
+| `rocketFrozen` | `thermo`, the species. `n`, the moles in the chamber. `molar_mass` in kg/mol. `t_c`, the chamber temperature in K. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. | A rocket result with the temperatures (K), the throat pressure ratio, the exit velocity (m/s), the area ratio, the characteristic velocity (m/s), the thrust coefficient and the vacuum specific impulse as a velocity (m/s). Also: `Float`. |
+| `characteristicVelocity` | `gamma`, above 1. `r_specific`, the gas constant for one kilogram, in J/(kg K), above 0. `t_c`, the chamber temperature in K, above 0. | The characteristic velocity in m/s. Also: `Float`, `Measured` (result `Uncertain`), `characteristicVelocityPropagate` (arrays and a correlation matrix). |
+| `thrustCoefficient` | `gamma`, above 1. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. `ambient_pc`, the outside pressure divided by the chamber pressure, 0 or more. `area_ratio`, the exit area divided by the throat area, at least 1. | The thrust coefficient, with no unit. Also: `Float`, `Measured` (result `Uncertain`), `thrustCoefficientPropagate` (arrays and a correlation matrix). |
+| `exhaustVelocity` | `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | The exit speed in m/s. Also: `Float`, `Measured` (result `Uncertain`), `exhaustVelocityPropagate` (arrays and a correlation matrix). |
+| `areaRatioFromMach` | `gamma`, above 1. `mach`, above 0. | The local area divided by the throat area. Also: `Float`, `Measured` (result `Uncertain`), `areaRatioFromMachPropagate` (arrays and a correlation matrix). |
+| `pressureRatioFromMach` | `gamma`, above 1. `mach`, above 0. | The local pressure divided by the chamber pressure. Also: `Float`, `Measured` (result `Uncertain`), `pressureRatioFromMachPropagate` (arrays and a correlation matrix). |
+| `machFromAreaRatio` | `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one. | The Mach number. At area ratio 1 it is 1. Also: `Float`, `Measured` (result `Uncertain`), `machFromAreaRatioPropagate` (arrays and a correlation matrix). |
+| `normalShock` | `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1. | Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. Also: `Float`, `Measured` (result `Uncertain`), `normalShockPropagate` (arrays and a correlation matrix). |
+| `machFromShockPressureRatio` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. Also: `Float`, `Measured` (result `Uncertain`), `machFromShockPressureRatioPropagate` (arrays and a correlation matrix). |
+| `rocketShifting` | `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`. | A rocket result, as for `rocket_frozen`. The exit moles are in `n`. Also: `Float`. |
+| `falloffRateLindemann` | see the KDoc of the function | see the KDoc of the function Also: `Float`, `Measured` (result `Uncertain`), `falloffRateLindemannPropagate` (arrays and a correlation matrix). |
+| `falloffRateTroe` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
+| `falloffRateSri` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
+| `reflectedShock` | see the KDoc of the function | see the KDoc of the function Also: `Float`, `Measured` (result `Uncertain`), `reflectedShockPropagate` (arrays and a correlation matrix). |
+| `rocketFiniteArea` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
+| `rocketFiniteAreaWithOptions` | see the KDoc of the function | see the KDoc of the function Also: `Float`. |
 
 ### equilibriumNewtonWorkLen
 
@@ -97,6 +84,18 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 **Kotlin:**
 
 `fun equilibriumNewtonWorkLen(elements: Long, species: Long): Long`
+
+**Inputs:** Element and species counts.
+
+**Result:** 
+
+### equilibriumNewtonWorkLenF32
+
+**In plain words:** Count Newton work values.
+
+**Kotlin:**
+
+`fun equilibriumNewtonWorkLenF32(elements: Long, species: Long): Long`
 
 **Inputs:** Element and species counts.
 
@@ -114,6 +113,18 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 
 **Result:** 
 
+### equilibriumDerivativesWorkLenF32
+
+**In plain words:** Count derivative work values.
+
+**Kotlin:**
+
+`fun equilibriumDerivativesWorkLenF32(elements: Long, species: Long): Long`
+
+**Inputs:** Element and species counts.
+
+**Result:** 
+
 ### equilibriumCondensedWorkLen
 
 **In plain words:** Tells you how much work memory to reserve for phase equilibrium.
@@ -126,6 +137,18 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 
 **Result:** Number of float values, not bytes. No error is returned.
 
+### equilibriumCondensedWorkLenF32
+
+**In plain words:** Tells you how much work memory to reserve for phase equilibrium.
+
+**Kotlin:**
+
+`fun equilibriumCondensedWorkLenF32(elements: Long, species: Long): Long`
+
+**Inputs:** Element and species counts; the size expression must fit `usize`.
+
+**Result:** Number of float values, not bytes. No error is returned.
+
 ### equilibriumIonsWorkLen
 
 **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
@@ -133,6 +156,18 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 **Kotlin:**
 
 `fun equilibriumIonsWorkLen(elements: Long, species: Long): Long`
+
+**Inputs:** Element and species counts; the size expression must fit `usize`.
+
+**Result:** Number of float values. No error is returned.
+
+### equilibriumIonsWorkLenF32
+
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
+
+**Kotlin:**
+
+`fun equilibriumIonsWorkLenF32(elements: Long, species: Long): Long`
 
 **Inputs:** Element and species counts; the size expression must fit `usize`.
 
@@ -236,6 +271,18 @@ Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/ja
 **Kotlin:**
 
 `fun equilibriumWorkLen(elements: Long, species: Long): Long`
+
+**Inputs:** `elements`, the number of elements. `species`, the number of species.
+
+**Result:** The length that the `work` list must have.
+
+### equilibriumWorkLenF32
+
+**In plain words:** Tells you how much work space the equilibrium functions need. Ask it before you make the work list.
+
+**Kotlin:**
+
+`fun equilibriumWorkLenF32(elements: Long, species: Long): Long`
 
 **Inputs:** `elements`, the number of elements. `species`, the number of species.
 
