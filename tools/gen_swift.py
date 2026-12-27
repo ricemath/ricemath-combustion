@@ -352,7 +352,8 @@ def make_func(proto: Proto) -> Func:
         body = write_func(proto, plan)
         labels, ret = plan.labels, plan.ret
     tag = form + ("32" if single else "")
-    func = Func(base, camel(base), labels, ret, body, proto.doc, proto.name, tag)
+    name = camel(base) + ("Propagate" if form == "propagate" else "")
+    func = Func(base, name, labels, ret, body, proto.doc, proto.name, tag)
     func.throws = any("ErrorDetail" in c for c, _ in proto.params)
     return func
 
