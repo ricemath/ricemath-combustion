@@ -280,8 +280,10 @@ def gen_declarations(head: Header) -> str:
 
 def work_len_name(fn: Func, names: set[str]) -> str:
     """Return the work-length function that fits the function `fn`."""
-    parts = fn.name.removeprefix("rm_combustion_").removesuffix("_f32").split("_")
     single = "_f32" if "_f32" in fn.name else ""
+    if fn.name.startswith("rm_combustion_equilibrium_sound_speed"):
+        return "rm_combustion_equilibrium_derivatives_work_len" + single
+    parts = fn.name.removeprefix("rm_combustion_").removesuffix("_f32").split("_")
     for n in range(len(parts), 0, -1):
         cand = "rm_combustion_" + "_".join(parts[:n]) + "_work_len"
         if cand + single in names:

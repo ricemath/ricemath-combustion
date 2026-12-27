@@ -516,7 +516,7 @@ final class Combustion
         $c_molar_mass = Library::floats('double', $molar_mass);
         $c_options = Library::options('RmCombustionOptions', $options);
         $c_n = Library::floats('double', $n);
-        [$c_work, $n_work] = Library::workspace('double', 'rm_combustion_equilibrium_work_len', $system);
+        [$c_work, $n_work] = Library::workspace('double', 'rm_combustion_equilibrium_derivatives_work_len', $system);
         $c_out = $ffi->new('double[1]');
         $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
         $status = $ffi->rm_combustion_equilibrium_sound_speed($c_system, $t, $p_ratio, $c_molar_mass, count($molar_mass), $c_options, $c_n, count($n), $c_work, $n_work, $c_out, $c_detail);
@@ -534,7 +534,7 @@ final class Combustion
         $c_molar_mass = Library::floats('float', $molar_mass);
         $c_options = Library::options('RmCombustionOptions_f32', $options);
         $c_n = Library::floats('float', $n);
-        [$c_work, $n_work] = Library::workspace('float', 'rm_combustion_equilibrium_work_len_f32', $system);
+        [$c_work, $n_work] = Library::workspace('float', 'rm_combustion_equilibrium_derivatives_work_len_f32', $system);
         $c_out = $ffi->new('float[1]');
         $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
         $status = $ffi->rm_combustion_equilibrium_sound_speed_f32($c_system, $t, $p_ratio, $c_molar_mass, count($molar_mass), $c_options, $c_n, count($n), $c_work, $n_work, $c_out, $c_detail);
