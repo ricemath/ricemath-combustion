@@ -322,7 +322,7 @@ def add_array(fn: Func, p: Param, ctx: tuple[str, Code], head: Header) -> None:
 def add_struct(p: Param, suffix: str, code: Code) -> None:
     """Add the code of a struct that is passed by value."""
     n = p.name
-    cls = class_name(p.ctype)
+    cls = class_name(p.ctype).removesuffix("F32")
     code.required.append(f"{cls} ${n}")
     if cls.startswith("System"):
         thermo = f"RmCombustionThermo{suffix}"

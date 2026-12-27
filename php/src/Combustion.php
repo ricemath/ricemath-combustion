@@ -191,7 +191,7 @@ final class Combustion
     }
 
     /** Equilibrium at fixed temperature and pressure. */
-    public static function equilibriumTpF32(SystemF32 $system, float $t, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumTpF32(System $system, float $t, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -225,7 +225,7 @@ final class Combustion
     }
 
     /** Equilibrium at fixed enthalpy and pressure. */
-    public static function equilibriumHpF32(SystemF32 $system, float $h_r, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumHpF32(System $system, float $h_r, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -259,7 +259,7 @@ final class Combustion
     }
 
     /** Equilibrium at fixed entropy and pressure. */
-    public static function equilibriumSpF32(SystemF32 $system, float $s_r, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumSpF32(System $system, float $s_r, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -389,7 +389,7 @@ final class Combustion
     }
 
     /** Combined Newton equilibrium at fixed temperature and pressure. */
-    public static function equilibriumNewtonTpF32(SystemF32 $system, float $t, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumNewtonTpF32(System $system, float $t, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -423,7 +423,7 @@ final class Combustion
     }
 
     /** Combined Newton equilibrium at fixed enthalpy and pressure. */
-    public static function equilibriumNewtonHpF32(SystemF32 $system, float $h_r, float $p_ratio, float $t_start, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumNewtonHpF32(System $system, float $h_r, float $p_ratio, float $t_start, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -457,7 +457,7 @@ final class Combustion
     }
 
     /** Combined Newton equilibrium at fixed entropy and pressure. */
-    public static function equilibriumNewtonSpF32(SystemF32 $system, float $s_r, float $p_ratio, float $t_start, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumNewtonSpF32(System $system, float $s_r, float $p_ratio, float $t_start, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -491,7 +491,7 @@ final class Combustion
     }
 
     /** Equilibrium with heat capacity, gamma and the derivatives of the state. */
-    public static function equilibriumDerivativesF32(SystemF32 $system, float $t, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumDerivativesF32
+    public static function equilibriumDerivativesF32(System $system, float $t, float $p_ratio, Options $options, array &$n): EquilibriumDerivativesF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -526,7 +526,7 @@ final class Combustion
     }
 
     /** Equilibrium sound speed of a mixture. */
-    public static function equilibriumSoundSpeedF32(SystemF32 $system, float $t, float $p_ratio, array $molar_mass, OptionsF32 $options, array &$n): float
+    public static function equilibriumSoundSpeedF32(System $system, float $t, float $p_ratio, array $molar_mass, Options $options, array &$n): float
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -561,7 +561,7 @@ final class Combustion
     }
 
     /** Equilibrium with condensed species at fixed temperature and pressure. */
-    public static function equilibriumCondensedTpF32(SystemF32 $system, int $gas_species, float $t, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumCondensedTpF32(System $system, int $gas_species, float $t, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -596,7 +596,7 @@ final class Combustion
     }
 
     /** Equilibrium with ions at fixed temperature and pressure. */
-    public static function equilibriumIonsTpF32(SystemF32 $system, array $charges, int $electron, float $t, float $p_ratio, OptionsF32 $options, array &$n): EquilibriumF32
+    public static function equilibriumIonsTpF32(System $system, array $charges, int $electron, float $t, float $p_ratio, Options $options, array &$n): EquilibriumF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1191,7 +1191,7 @@ final class Combustion
     }
 
     /** Equilibrium finite-area combustor and nozzle; default options. */
-    public static function rocketFiniteAreaF32(SystemF32 $system, array $molar_mass, float $h_r, float $pinj_ratio, float $pinj_pe, float $ac_at, array &$n_injector, array &$n_combustor, array &$n_exit): FiniteAreaRocketF32
+    public static function rocketFiniteAreaF32(System $system, array $molar_mass, float $h_r, float $pinj_ratio, float $pinj_pe, float $ac_at, array &$n_injector, array &$n_combustor, array &$n_exit): FiniteAreaRocketF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1234,7 +1234,7 @@ final class Combustion
     }
 
     /** Equilibrium finite-area combustor and nozzle; caller options. */
-    public static function rocketFiniteAreaWithOptionsF32(SystemF32 $system, array $molar_mass, float $h_r, float $pinj_ratio, float $pinj_pe, float $ac_at, OptionsF32 $options, array &$n_injector, array &$n_combustor, array &$n_exit): FiniteAreaRocketF32
+    public static function rocketFiniteAreaWithOptionsF32(System $system, array $molar_mass, float $h_r, float $pinj_ratio, float $pinj_pe, float $ac_at, Options $options, array &$n_injector, array &$n_combustor, array &$n_exit): FiniteAreaRocketF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1554,7 +1554,7 @@ final class Combustion
     }
 
     /** Shifting-equilibrium rocket performance. */
-    public static function rocketShiftingF32(SystemF32 $system, array $molar_mass, float $h_r, float $pc_ratio, float $pc_pe, OptionsF32 $options, array &$n): RocketF32
+    public static function rocketShiftingF32(System $system, array $molar_mass, float $h_r, float $pc_ratio, float $pc_pe, Options $options, array &$n): RocketF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1705,7 +1705,7 @@ final class Combustion
     }
 
     /** arrhenius_rate_f32 with numbers that have an uncertainty. */
-    public static function arrheniusRateF32U(MeasuredF32 $a, MeasuredF32 $b, MeasuredF32 $ea_r, MeasuredF32 $t): MeasuredOutF32
+    public static function arrheniusRateF32U(Measured $a, Measured $b, Measured $ea_r, Measured $t): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1777,7 +1777,7 @@ final class Combustion
     }
 
     /** reverse_rate_constant_f32 with numbers that have an uncertainty. */
-    public static function reverseRateConstantF32U(MeasuredF32 $kf, MeasuredF32 $ln_kc): MeasuredOutF32
+    public static function reverseRateConstantF32U(Measured $kf, Measured $ln_kc): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1848,7 +1848,7 @@ final class Combustion
     }
 
     /** falloff_rate_lindemann_f32 with numbers that have an uncertainty. */
-    public static function falloffRateLindemannF32U(MeasuredF32 $k0, MeasuredF32 $kinf, MeasuredF32 $m): MeasuredOutF32
+    public static function falloffRateLindemannF32U(Measured $k0, Measured $kinf, Measured $m): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -1925,7 +1925,7 @@ final class Combustion
     }
 
     /** falloff_rate_troe_f32 with numbers that have an uncertainty. */
-    public static function falloffRateTroeF32U(MeasuredF32 $k0, MeasuredF32 $kinf, MeasuredF32 $m, MeasuredF32 $t, MeasuredF32 $a, MeasuredF32 $t3, MeasuredF32 $t1, MeasuredF32 $t2, int $has_t2): MeasuredOutF32
+    public static function falloffRateTroeF32U(Measured $k0, Measured $kinf, Measured $m, Measured $t, Measured $a, Measured $t3, Measured $t1, Measured $t2, int $has_t2): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2008,7 +2008,7 @@ final class Combustion
     }
 
     /** falloff_rate_sri_f32 with numbers that have an uncertainty. */
-    public static function falloffRateSriF32U(MeasuredF32 $k0, MeasuredF32 $kinf, MeasuredF32 $m, MeasuredF32 $t, MeasuredF32 $a, MeasuredF32 $b, MeasuredF32 $c, MeasuredF32 $d, MeasuredF32 $e): MeasuredOutF32
+    public static function falloffRateSriF32U(Measured $k0, Measured $kinf, Measured $m, Measured $t, Measured $a, Measured $b, Measured $c, Measured $d, Measured $e): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2086,7 +2086,7 @@ final class Combustion
     }
 
     /** characteristic_velocity_f32 with numbers that have an uncertainty. */
-    public static function characteristicVelocityF32U(MeasuredF32 $gamma, MeasuredF32 $r_specific, MeasuredF32 $t_c): MeasuredOutF32
+    public static function characteristicVelocityF32U(Measured $gamma, Measured $r_specific, Measured $t_c): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2159,7 +2159,7 @@ final class Combustion
     }
 
     /** thrust_coefficient_f32 with numbers that have an uncertainty. */
-    public static function thrustCoefficientF32U(MeasuredF32 $gamma, MeasuredF32 $pe_pc, MeasuredF32 $pa_pc, MeasuredF32 $area_ratio): MeasuredOutF32
+    public static function thrustCoefficientF32U(Measured $gamma, Measured $pe_pc, Measured $pa_pc, Measured $area_ratio): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2233,7 +2233,7 @@ final class Combustion
     }
 
     /** exhaust_velocity_f32 with numbers that have an uncertainty. */
-    public static function exhaustVelocityF32U(MeasuredF32 $gamma, MeasuredF32 $r_specific, MeasuredF32 $t_c, MeasuredF32 $pe_pc): MeasuredOutF32
+    public static function exhaustVelocityF32U(Measured $gamma, Measured $r_specific, Measured $t_c, Measured $pe_pc): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2305,7 +2305,7 @@ final class Combustion
     }
 
     /** area_ratio_from_mach_f32 with numbers that have an uncertainty. */
-    public static function areaRatioFromMachF32U(MeasuredF32 $gamma, MeasuredF32 $mach): MeasuredOutF32
+    public static function areaRatioFromMachF32U(Measured $gamma, Measured $mach): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2375,7 +2375,7 @@ final class Combustion
     }
 
     /** pressure_ratio_from_mach_f32 with numbers that have an uncertainty. */
-    public static function pressureRatioFromMachF32U(MeasuredF32 $gamma, MeasuredF32 $mach): MeasuredOutF32
+    public static function pressureRatioFromMachF32U(Measured $gamma, Measured $mach): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2445,7 +2445,7 @@ final class Combustion
     }
 
     /** mach_from_area_ratio_f32 with numbers that have an uncertainty. */
-    public static function machFromAreaRatioF32U(MeasuredF32 $gamma, MeasuredF32 $area_ratio, int $supersonic): MeasuredOutF32
+    public static function machFromAreaRatioF32U(Measured $gamma, Measured $area_ratio, int $supersonic): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2515,7 +2515,7 @@ final class Combustion
     }
 
     /** mach_from_shock_pressure_ratio_f32 with numbers that have an uncertainty. */
-    public static function machFromShockPressureRatioF32U(MeasuredF32 $gamma, MeasuredF32 $p2_p1): MeasuredOutF32
+    public static function machFromShockPressureRatioF32U(Measured $gamma, Measured $p2_p1): MeasuredOutF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2585,7 +2585,7 @@ final class Combustion
     }
 
     /** cj_detonation_f32 with numbers that have an uncertainty. */
-    public static function cjDetonationF32U(MeasuredF32 $gamma, MeasuredF32 $q_rt): DetonationUF32
+    public static function cjDetonationF32U(Measured $gamma, Measured $q_rt): DetonationUF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2655,7 +2655,7 @@ final class Combustion
     }
 
     /** reflected_shock_f32 with numbers that have an uncertainty. */
-    public static function reflectedShockF32U(MeasuredF32 $gamma, MeasuredF32 $mach): ReflectedShockUF32
+    public static function reflectedShockF32U(Measured $gamma, Measured $mach): ReflectedShockUF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
@@ -2725,7 +2725,7 @@ final class Combustion
     }
 
     /** normal_shock_f32 with numbers that have an uncertainty. */
-    public static function normalShockF32U(MeasuredF32 $gamma, MeasuredF32 $mach): ShockUF32
+    public static function normalShockF32U(Measured $gamma, Measured $mach): ShockUF32
     {
         $ffi = Library::ffi();
         $keep = new Keep();
