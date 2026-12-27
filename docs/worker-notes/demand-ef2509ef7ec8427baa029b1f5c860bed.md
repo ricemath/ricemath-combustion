@@ -1,4 +1,0 @@
-- Plan: regenerate NOTICE via tools/third_party_notices.py --write, copy to go/NOTICE (and fortran/), fix libm licence line, add gate step --check, wheel LICENSE copies, npm/C NOTICE check.
-- Fix review findings: go/NOTICE differs from root; gate must be green.
-- copied root NOTICE to go/NOTICE (fixes TestLicenseFilesMatchRoot); next: run go test + notice gate steps
-- verified: go test TestLicenseFilesMatchRoot ok; npm/C copy checks ok; NOTICE --check rc=0. Fix already in snapshot 5a980843.
