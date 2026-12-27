@@ -133,7 +133,6 @@ def read_header(path: Path, head: Header) -> None:
             args = [] if m.group("args") == "void" else m.group("args").split(", ")
             params = [parse_param(a) for a in args]
             head.funcs.append(Func(m.group("name"), m.group("ret").strip(), params, doc, line))
-            doc = ""
 
 
 def load_headers() -> Header:

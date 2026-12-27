@@ -3,3 +3,4 @@
 - 2026-12-27T22:53:57Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-a6a165ddd07d4611ac358e50b37fbcff.md.
 - plan: gen_php.py emits declarations.h, Combustion.php, Results.php, ErrorKind.php, README regions; hand: Library, exception, inputs; tests plain php. building lib in bg
 - 2026-12-27T22:55:28Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-a6a165ddd07d4611ac358e50b37fbcff.md.
+- wrote gen_php.py, Library.php, Inputs.php, exception; next: README markers, run gen, ffi smoke, tests, page, gate.sh
