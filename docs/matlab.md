@@ -537,13 +537,6 @@ fprintf('injector temperature = %.0f K\n', r.injector.t);
 injector temperature = 3000 K
 ```
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `reaction_cp_r`
 
 **In plain words:** Tells you how the heat of a reaction changes when the temperature rises.
@@ -734,7 +727,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It uses the closed-form relation, with a term for the outside pressure.
 
-
 ### `version`
 
 - **Call:** `ricemath.combustion.version()`
@@ -803,6 +795,7 @@ A call `result = ricemath.combustion.f(...)` throws an error on failure. Catch i
 The identifier is `ricemath:combustion:<kind>`. The kinds are `invalid_input` (a bad value), `out_of_range`, `no_solution`, `no_convergence`, `singular` (the matrix has no single answer), `null_pointer`, `panic`, `unknown_error` and `unknown`. The struct `err` has `status`, `kind_name` and `message`. It may have `field`, `reason`, `expected`, `found`, `index`, `expected_value` and `found_value`. Check them with `isfield`.
 
 MATLAB and Octave differ here: Octave needs `pkg load ricemath-combustion` or the checkout paths; MATLAB uses the source paths and its own MEX file; `build_pkg` needs Octave; the package needs Octave 8.0.0 or newer; the automatic checks run Octave only.
+
 ## Numbers with an uncertainty
 
 More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -830,7 +823,6 @@ Near a limit (nominal +/- 2 standard deviations leaves the range of an input) th
 
 An output with no correct `std_dev` (a jump of the function) is `NaN`; the result has `unavailable`, which maps the output name to the reason. An `Uncertain` object of the RiceMath uncertain library is a handle inside a plain double. The library cannot recognize it, so it gives no error and its correlations are lost. An array of structs is not supported and gives an error.
 
-
 ## Number types
 
 - A `double` input gives a `double` result (Rust `f64`).
@@ -855,15 +847,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
-
-## Technical notes
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ## Extended equilibrium
 
@@ -937,3 +920,12 @@ sound speed = 789.6738 m/s
 condensed amount = 1.418023 mol
 ion amount = 1.037191 mol
 ```
+
+## Technical notes
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

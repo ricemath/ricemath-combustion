@@ -1954,50 +1954,6 @@ The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricema
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues).
 
-## Technical notes
-
-From the repository root, build with:
-
-```sh
-cargo build --release -p ricemath-combustion-capi
-```
-
-The header is `capi/include/ricemath_combustion.h`. It supports C99 and C++11
-(with `extern "C"`). On Linux, the build produces
-`target/release/libricemath_combustion_capi.a` and
-`target/release/libricemath_combustion_capi.so`.
-These commands build and run the example with each library:
-
-```sh
-cc -std=c99 -I capi/include capi/examples/example.c \
-  target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/example-static
-target/example-static
-cc -std=c99 -I capi/include capi/examples/example.c \
-  -L target/release -lricemath_combustion_capi -o target/example-shared
-LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/example-shared
-```
-
-The static link includes the Rust runtime's system libraries. The shared link
-requires the library on the runtime loader's search path; the command above sets
-it for one invocation. Library filenames and system link flags depend on the
-platform; these commands match the Linux gate.
-
-Generate the header with `python3 -I tools/gen_capi.py`; do not edit it by hand.
-`python3 -I tools/gen_capi.py --check` checks it against the ABI declarations in
-`capi/src/lib.rs`. The gate also compares the header's names with exported symbols.
-
-The gate builds `capi/examples/example.c` against both libraries and compares each output byte for byte with the block below. A second check compiles each example of this page with the lines above and compares its output with the block after it.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-solve_dense = 3, 2
-equilibrium_work_len = 10
-explosion_pressure_ratio = 5.33333333333333
-characteristic_velocity = 1355.13104901334
-arrhenius_rate_f32 = 8.10358e+06
-error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
-```
-
 ## Reflected shock and finite-area chamber
 
 ### reflected_shock
@@ -2067,19 +2023,12 @@ Invalid masses, scalar inputs, options or buffer lengths give input errors. Spec
 range errors, no-solution errors and iteration-limit errors propagate.
 This form takes tolerance and maximum iterations in `options`.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Extended equilibrium
 
 The plain calls below use the caller-owned `n`, `work`, `out` and optional error
 detail buffers. Each has an `_f32` form with float values and float structs.
-The full runnable example is `capi/tests/equilibrium_examples.c`; the gate compiles
-it and checks its output against this page. It defines `system` with one synthetic
+The full runnable example is `capi/tests/equilibrium_examples.c`; it is compiled
+and its output is checked against this page. It defines `system` with one synthetic
 species whose cp/R and h/(R T) are 3.5 and whose s/R is 3.5 ln(T), one atom per
 species and one mole of atoms. The examples start with default options
 `{sqrt(DBL_EPSILON), 200}`. `mass` is .028 kg/mol.
@@ -2132,3 +2081,54 @@ Sound speed: 789.6738 m/s
 Condensed amount: 1.418023 mol
 Ion amount: 1.037191 mol
 ```
+
+## Technical notes
+
+From the repository root, build with:
+
+```sh
+cargo build --release -p ricemath-combustion-capi
+```
+
+The header is `capi/include/ricemath_combustion.h`. It supports C99 and C++11
+(with `extern "C"`). On Linux, the build produces
+`target/release/libricemath_combustion_capi.a` and
+`target/release/libricemath_combustion_capi.so`.
+These commands build and run the example with each library:
+
+```sh
+cc -std=c99 -I capi/include capi/examples/example.c \
+  target/release/libricemath_combustion_capi.a -ldl -lpthread -lm -o target/example-static
+target/example-static
+cc -std=c99 -I capi/include capi/examples/example.c \
+  -L target/release -lricemath_combustion_capi -o target/example-shared
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/example-shared
+```
+
+The static link includes the Rust runtime's system libraries. The shared link
+requires the library on the runtime loader's search path; the command above sets
+it for one invocation. Library filenames and system link flags depend on the
+platform; these commands match the Linux gate.
+
+Generate the header with `python3 -I tools/gen_capi.py`; do not edit it by hand.
+`python3 -I tools/gen_capi.py --check` checks it against the ABI declarations in
+`capi/src/lib.rs`. The gate also compares the header's names with exported symbols.
+
+The gate builds `capi/examples/example.c` against both libraries and compares each output byte for byte with the block below. A second check compiles each example of this page with the lines above and compares its output with the block after it.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+solve_dense = 3, 2
+equilibrium_work_len = 10
+explosion_pressure_ratio = 5.33333333333333
+characteristic_velocity = 1355.13104901334
+arrhenius_rate_f32 = 8.10358e+06
+error: code=257 kind=1 name=invalid_input position=0 field=gamma reason=must be finite and above the lower bound
+```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

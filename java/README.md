@@ -765,14 +765,6 @@ Invalid masses, scalar inputs, options or buffer lengths give input errors. Spec
 range errors, no-solution errors and iteration-limit errors propagate.
 This form takes tolerance and maximum iterations in `options`.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Extended equilibrium
 
 Each plain call below returns the shown value. `EquilibriumReplayTest` checks
@@ -843,3 +835,12 @@ that is within 2 standard deviations of its limit (it is not a failure; `toStrin
 `CombustionException` (kind `UNAVAILABLE`) with the reason. A std_dev that is negative, infinite or NaN throws
 kind `BAD_STD_DEV`; a wrong correlation matrix throws `BAD_CORRELATION`. The overloads take `double` numbers
 only; the `float` plain methods are unchanged.
+
+## Technical notes
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

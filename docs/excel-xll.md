@@ -1,12 +1,5 @@
 # Excel XLL
 
-## Status
-
-The XLL supports **64-bit Excel for Windows only**. It is not signed and not
-published. Owner decision D55: the add-in is never code-signed. The caller
-supplies species coefficients and composition; no species database is included.
-Calculations use double precision through the C library and Rust core.
-
 ## Which route
 
 Use the [Office.js add-in](excel.md) on web, Mac and Windows where that add-in
@@ -198,17 +191,10 @@ is `#VALUE!`; consult the species temperature bounds when this occurs.
 
 ## Build
 
-Run from the repository root on a host with mingw-w64, Rust target
-`x86_64-pc-windows-gnu`, and Wine installed:
+Run from the repository root on a host with mingw-w64 and the Rust target
+`x86_64-pc-windows-gnu`.
 
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate's four XLL steps build the C static library, cross-build the XLL and
-console harness, lint the C, and run the harness under Wine. Missing optional
-tools cause explicit skips; `GATE GREEN` alone does not prove skipped steps ran.
-The output is `target/xll/ricemath_combustion.xll`, with
+Build the C static library, cross-build the XLL and the console harness. The output is `target/xll/ricemath_combustion.xll`, with
 `target/xll/harness.exe` beside it. The Rust library build command is:
 
 ```sh
@@ -216,16 +202,21 @@ nice -n 10 cargo build --offline --locked -j 2 --release \
   --target x86_64-pc-windows-gnu -p ricemath-combustion-capi
 ```
 
-The gate links `excel-xll/src/xll.c` as a shared library with
+Link `excel-xll/src/xll.c` as a shared library with
 `x86_64-w64-mingw32-gcc -static-libgcc -shared` and the static C library at
 `target/x86_64-pc-windows-gnu/release/libricemath_combustion_capi.a`.
 It obtains native system libraries with `cargo rustc --crate-type staticlib --
 --print native-static-libs`; use those reported libraries when linking manually.
 There is no signing step or certificate placeholder in the build.
 
-## Install and unblock
+## Install
 
-These are **owner steps**, outside the gate. The add-in is never signed (D55).
+The XLL supports **64-bit Excel for Windows only**. It is not signed and not
+published. The add-in is never code-signed. The caller
+supplies species coefficients and composition; no species database is included.
+Calculations use double precision through the C library and Rust core.
+
+Do these steps by hand on your computer. The add-in is never signed.
 Windows SmartScreen or Excel may warn about an unsigned add-in.
 
 1. Copy `ricemath_combustion.xll` to a trusted folder on the Windows computer.
@@ -238,7 +229,7 @@ Windows SmartScreen or Excel may warn about an unsigned add-in.
    Excel sessions. To unload it, clear its entry in the Excel Add-ins dialog.
 
 Unblock clears the file's download flag; it does not sign the add-in or bypass
-an organization's policy. The owner must resolve policy restrictions before
+an organization's policy. You must resolve policy restrictions before
 loading it. No web server or Office.js manifest is required for this route.
 
 ## The declarations
@@ -254,7 +245,35 @@ Compile-time size checks require 8-byte pointers, a 24-byte offset for the
 layout used by Excel callbacks. The console harness supplies the callbacks and
 checks all 40 registrations without installing Excel.
 
-## Lint and tests
+## Example
+
+`docs_example` in `excel-xll/tests/docs.c` prints three exported UDF results
+from equilibrium workspace sizing, reaction kinetics and constant-gamma flow,
+then one invalid-gamma `#NUM!` result. Numbers use `%.12g` (12 significant digits,
+with trailing zeros omitted). Enter the expressions below with a leading `=`
+in Excel; the harness calls the same XLL exports directly.
+
+<!-- expected output of the XLL harness example -->
+```text
+COMBUSTION.EQUILIBRIUM_WORK_LEN(1,1) = 8
+COMBUSTION.ARRHENIUS_RATE(2,0,0,300) = 2
+COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) = 1.6875
+COMBUSTION.AREA_RATIO_FROM_MACH(1,2) = #NUM!
+```
+
+## Technical notes
+
+Run from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate's four XLL steps build the C static library, cross-build the XLL and
+console harness, lint the C, and run the harness under Wine. Missing optional
+tools cause explicit skips; `GATE GREEN` alone does not prove skipped steps ran.
+
+### Lint and tests
 
 The gate uses these GCC flags for the XLL and harness:
 
@@ -293,20 +312,4 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
 The Wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
 Mono and HTML components; the harness needs neither. Paths are relative to the
 repository root, including `docs/excel-xll.md`. Wine checks do not exercise the
-actual Excel UI; installation remains an owner step.
-
-## Example
-
-`docs_example` in `excel-xll/tests/docs.c` prints three exported UDF results
-from equilibrium workspace sizing, reaction kinetics and constant-gamma flow,
-then one invalid-gamma `#NUM!` result. Numbers use `%.12g` (12 significant digits,
-with trailing zeros omitted). Enter the expressions below with a leading `=`
-in Excel; the harness calls the same XLL exports directly.
-
-<!-- expected output of the XLL harness example -->
-```text
-COMBUSTION.EQUILIBRIUM_WORK_LEN(1,1) = 8
-COMBUSTION.ARRHENIUS_RATE(2,0,0,300) = 2
-COMBUSTION.AREA_RATIO_FROM_MACH(1.4,2) = 1.6875
-COMBUSTION.AREA_RATIO_FROM_MACH(1,2) = #NUM!
-```
+actual Excel UI; installation remains a step you do by hand.

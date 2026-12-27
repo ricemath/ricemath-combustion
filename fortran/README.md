@@ -391,15 +391,17 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-combust
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-combustion/issues). The package calls the C library of the Rust crate [ricemath-combustion](https://crates.io/crates/ricemath-combustion). The licence is `MIT OR Apache-2.0`. The source is in the [fortran folder](https://github.com/ricemath/ricemath-combustion/tree/main/fortran).
 
+## Equilibrium, derivative, shock and finite-area functions
+
+The module also binds `rm_combustion_equilibrium_condensed_tp`, `rm_combustion_equilibrium_derivatives`, `rm_combustion_equilibrium_ions_tp`, `rm_combustion_equilibrium_newton_tp`, `rm_combustion_equilibrium_newton_hp`, `rm_combustion_equilibrium_newton_sp`, `rm_combustion_equilibrium_sound_speed`, `rm_combustion_reflected_shock`, `rm_combustion_rocket_finite_area` and `rm_combustion_rocket_finite_area_with_options`. The result types are `rm_equilibrium_derivatives`, `rm_reflected_shock`, `rm_combustor_state` and `rm_finite_area_rocket`. Only the double precision forms are bound. The test `fortran/test/check_functions.f90` compares `reflected_shock` with `tests/data/reflected_shock.tsv` and checks that bad input returns a status. The equilibrium functions need caller thermo callbacks; they are bound and checked for bad input only, and not yet compared with their reference tables.
+
+The test `fortran/test/check_tables.f90` compares `equilibrium_newton_tp`, `equilibrium_newton_hp`, `equilibrium_newton_sp`, `equilibrium_derivatives`, `equilibrium_sound_speed` and `rocket_finite_area` with `tests/data/equilibrium_newton.tsv`, `tests/data/equilibrium_derivatives.tsv` and `tests/data/rocket_finite_area.tsv` at the tolerance of the Rust tests. It builds a NASA 7 thermo callback from the species table of the tests folder. The ions and condensed functions are tested for bad input only.
+
+## Technical notes
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Equilibrium, derivative, shock and finite-area functions
-
-The module also binds `rm_combustion_equilibrium_condensed_tp`, `rm_combustion_equilibrium_derivatives`, `rm_combustion_equilibrium_ions_tp`, `rm_combustion_equilibrium_newton_tp`, `rm_combustion_equilibrium_newton_hp`, `rm_combustion_equilibrium_newton_sp`, `rm_combustion_equilibrium_sound_speed`, `rm_combustion_reflected_shock`, `rm_combustion_rocket_finite_area` and `rm_combustion_rocket_finite_area_with_options`. The result types are `rm_equilibrium_derivatives`, `rm_reflected_shock`, `rm_combustor_state` and `rm_finite_area_rocket`. Only the double precision forms are bound. The test `fortran/test/check_functions.f90` compares `reflected_shock` with `tests/data/reflected_shock.tsv` and checks that bad input returns a status. The equilibrium functions need caller thermo callbacks; they are bound and checked for bad input only, and not yet compared with their reference tables.
-
-The test `fortran/test/check_tables.f90` compares `equilibrium_newton_tp`, `equilibrium_newton_hp`, `equilibrium_newton_sp`, `equilibrium_derivatives`, `equilibrium_sound_speed` and `rocket_finite_area` with `tests/data/equilibrium_newton.tsv`, `tests/data/equilibrium_derivatives.tsv` and `tests/data/rocket_finite_area.tsv` at the tolerance of the Rust tests. It builds a NASA 7 thermo callback from the species table of the tests folder. The ions and condensed functions are tested for bad input only.
