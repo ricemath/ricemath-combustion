@@ -6,3 +6,4 @@
 - wrote gen_php.py, Library.php, Inputs.php, exception; next: README markers, run gen, ffi smoke, tests, page, gate.sh
 - coverage test passes (178/178); writing replay.php, errors.php, loader.php, page.php, gate.sh, page text
 - tests errors/loader pass; writing README text, page.php, gate.sh next
+- page, gate.sh, tests all pass (3s). checking rocket_shifting smoke, then final commit
