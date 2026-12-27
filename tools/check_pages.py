@@ -16,15 +16,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Perl]({B}docs/perl.md)",
         f"[Java]({B}java/README.md)",
         f"[Ada]({B}docs/ada.md)",
-        f"[Kotlin](https://github.com/ricemath/ricemath-combustion/blob/main/kotlin/README.md)",
+        f"[Kotlin]({B}kotlin/README.md)",
         f"[Fortran]({B}fortran/README.md)",
         f"[COBOL]({B}cobol/README.md)",
         f"[MATLAB and Octave]({B}docs/matlab.md)",
         f"[C# and .NET]({B}csharp/README.md)",
         f"[Excel]({B}docs/excel.md)",
-        f"[PHP](https://github.com/ricemath/ricemath-combustion/blob/main/php/README.md)",
-        f"[Swift](https://github.com/ricemath/ricemath-combustion/blob/main/swift/README.md)",
-        f"[Visual Basic](https://github.com/ricemath/ricemath-combustion/blob/main/vb/README.md)",
+        f"[PHP]({B}php/README.md)",
+        f"[Swift]({B}swift/README.md)",
+        f"[Visual Basic]({B}vb/README.md)",
     ]
 )
 FOOTER = (
