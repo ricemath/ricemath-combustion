@@ -2,12 +2,85 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combustion/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-combustion/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-combustion/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-combustion/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-combustion/blob/main/vb/README.md)
 
-<!-- package: in preparation -->
-The Kotlin package is in preparation. A Kotlin program on a desktop or a server with Java 22 or later can call the Java classes of this library now. It does not run on Android.
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle.
 
-Use the page [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) now.
+This page is for the Kotlin package `com.ricemath.combustion.kotlin`. It is a thin layer over the Java package of this library. It has no calculation of its own. Each function has named arguments, and each result has field names. It needs Java 22 or later on a desktop or a server JVM. It does not run on Android. You give the package the data of each species. The package has no species data.
+
+## Install
+
+The package is not on a package index. Build it from the source folder. You need a JDK 22 or later and `kotlinc`:
+
+1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
+2. Compile the Java classes: `javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java`.
+3. Compile the Kotlin files: `kotlinc -jvm-target 22 -cp out -d out kotlin/src/main/kotlin/com/ricemath/combustion/kotlin/*.kt`.
+4. Put `out` and `kotlin-stdlib.jar` on your class path. Start Java with `--enable-native-access=ALL-UNNAMED` and `-Dricemath.combustion.lib=<full path of the C library file>`.
+
+## Quick start
+
+This program asks for the area ratio of a nozzle at Mach 2 for a gas with gamma 1.4. Then it asks again with a standard deviation on the two inputs. Last, it makes an input error on purpose.
+
+```kotlin
+import com.ricemath.combustion.kotlin.Combustion
+import com.ricemath.combustion.kotlin.CombustionException
+import com.ricemath.combustion.kotlin.Measured
+
+fun main() {
+    val ratio = Combustion.areaRatioFromMach(gamma = 1.4, mach = 2.0)
+    println("nozzle area ratio at Mach 2: $ratio")
+    val measured = Combustion.areaRatioFromMach(Measured(1.4, 0.01), Measured.exact(2.0))
+    println("with a standard deviation: ${measured.value()} +/- ${measured.stdDev()}")
+    try {
+        Combustion.areaRatioFromMach(gamma = 0.5, mach = 2.0)
+    } catch (e: CombustionException) {
+        println("kind: ${e.kind()}")
+        println("argument: ${e.argument()}")
+        println("field: ${e.field()}")
+        println("reason: ${e.reason()}")
+    }
+}
+```
+
+It prints:
+
+```text
+nozzle area ratio at Mach 2: 1.6875000000000004
+with a standard deviation: 1.6875000000000004 +/- 0.007607648120782982
+kind: INVALID_INPUT
+argument: 1
+field: gamma
+reason: must be finite and above the lower bound
+```
+
+## Errors
+
+Every function that can fail throws `CombustionException`. Kotlin does not make you catch it. Read the error like this:
+
+- `kind()` is a value of `ErrorKind`: `INVALID_INPUT`, `OUT_OF_RANGE`, `NO_SOLUTION`, `NO_CONVERGENCE`, `SINGULAR`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR` or `LIBRARY_NOT_FOUND` (the C library file was not found).
+- `argument()` is the position of the input at fault, counted from 1. It is 0 when no input is at fault.
+- `field()` and `reason()` name the input and tell why it failed.
+
+If your species function throws an exception, the package stops the solve and throws that same exception again.
+
+## Number types
+
+Each function has a `Double` form. Where the C library has an `f32` form, the function has an overload that takes `Float` arguments and the types with the suffix `F32`: `ThermoF32`, `SpeciesSystemF32`, `OptionsF32`, `EquilibriumF32`, `DetonationF32`, `RocketF32` and `ShockF32`.
+
+A species is a `Thermo(tLow, tHigh) { quantity, t -> ... }`. The function gives one property of the species at the temperature `t` in K. The `quantity` is one of `Combustion.Quantity.CP_R`, `H_RT`, `S_R` and `G_RT`. An array argument that is also a result (`n`, `b`, and `a` of `solveDense`) is changed in place.
+
+## Numbers with an uncertainty
+
+A call with `Measured(value, stdDev)` for each input gives an `Uncertain` result. `Measured.exact(x)` is an exact input. Read the result like this:
+
+- `value()` is the number, and `stdDev()` is its standard deviation in the same unit.
+- `gradient()` gives the partial derivatives, in the order of the arguments.
+- `warnings` lists each `near_limit` note. It names the input that is within 2 standard deviations of its limit. It is not a failure.
+- When `isAvailable` is false, reading a number throws `CombustionException` with the kind `UNAVAILABLE` and the reason.
+
+A function with several outputs (`cjDetonation`, `reflectedShock`, `normalShock`) gives a record of `Uncertain` values. A negative or infinite standard deviation throws the kind `BAD_STD_DEV`. The functions with the suffix `Propagate` take arrays and a correlation matrix. The default `null` of `corr` is the identity.
 
 ## Functions
+
+The table has one line for each function. The `Float` and `Measured` forms share the line of the plain function. A function that the Java package does not have is named in `kotlin/not-in-this-package.tsv`.
 
 <!-- functions: begin, written by tools/gen_kotlin.py -->
 
@@ -852,7 +925,9 @@ Not in this language: `Nasa7::new`, `Nasa9::new`, `Options::validate`, `System::
 
 ## Release notes
 
-No release yet.
+Newest first.
+
+- Unreleased: the Kotlin package is in the repository. Build it from a checkout.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
