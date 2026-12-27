@@ -70,7 +70,6 @@ class Code:
     post: list[str] = field(default_factory=list)
     ret_type: str = "void"
     ret_expr: str = ""
-    docs: list[str] = field(default_factory=list)
 
 
 def fail(text: str) -> None:
@@ -165,8 +164,7 @@ def method_name(cname: str) -> str:
 def base_name(cname: str) -> str:
     """Return the name of a function without the prefix and without the form suffix."""
     name = cname.removeprefix("rm_combustion_")
-    name = re.sub(r"_(propagate|u)$", "", name)
-    return name.removesuffix("_f32")
+    return re.sub(r"_(propagate|u)$", "", name).removesuffix("_f32")
 
 
 def php_type(ctype: str) -> str:
@@ -356,12 +354,20 @@ def add_propagate(fn: Func, p: Param, ctx: tuple[str, Code]) -> bool:
     sizes = {"out_value": n_out, "out_std_dev": n_out, "out_note": n_out, "out_grad": n_in * n_out}
     if p.name in ("value", "std_dev"):
         code.required.append(f"array ${p.name}")
-        code.pre.append(f"Library::expectLength('{p.name}', ${p.name}, {n_in});")
-        code.pre.append(f"$c_{p.name} = Library::floats('{real}', ${p.name});")
+        code.pre.extend(
+            (
+                f"Library::expectLength('{p.name}', ${p.name}, {n_in});",
+                f"$c_{p.name} = Library::floats('{real}', ${p.name});",
+            )
+        )
     elif p.name == "corr":
         code.optional.append("?array $corr = null")
-        code.pre.append(f"Library::expectLength('corr', $corr, {n_in * n_in});")
-        code.pre.append(f"$c_corr = $corr === null ? null : Library::floats('{real}', $corr);")
+        code.pre.extend(
+            (
+                f"Library::expectLength('corr', $corr, {n_in * n_in});",
+                f"$c_corr = $corr === null ? null : Library::floats('{real}', $corr);",
+            )
+        )
     elif p.name in sizes:
         ctype = "int32_t" if p.name == "out_note" else real
         cond = "$gradient ? " if p.name == "out_grad" else ""
@@ -431,8 +437,12 @@ def gen_method(fn: Func, head: Header) -> str:
     body += [f"        {line}" for line in code.pre]
     body.append("        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');")
     args = ", ".join([*code.args, "$c_detail"])
-    body.append(f"        $status = $ffi->{fn.name}({args});")
-    body.append("        Library::check($status, $c_detail[0], $keep);")
+    body.extend(
+        (
+            f"        $status = $ffi->{fn.name}({args});",
+            "        Library::check($status, $c_detail[0], $keep);",
+        )
+    )
     body += [f"        {line}" for line in code.post]
     if code.ret_expr:
         body.append(f"        return {code.ret_expr};")
