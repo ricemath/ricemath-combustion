@@ -275,19 +275,51 @@ test("CI runs setup, prerequisite tests and the gate on push and pull request", 
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /toolchain: 1\.100\.1/);
-  assert.match(workflow, /components: clippy, rustfmt/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: ['"]1\.26\.11['"]/);
-  assert.match(workflow, /cache: false/);
   const commands = [...workflow.matchAll(/- run: (.+)/g)].map((match) => match[1]);
   assert.deepEqual(commands, [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
     "nice -n 10 tools/gate.sh",
   ]);
   assert.equal(checkPins(workflow).status, 0);
-  assert.equal([...workflow.matchAll(/uses:/g)].length, 4);
+  assert.equal([...workflow.matchAll(/uses:/g)].length, 1);
+});
+
+test("CI gate job runs in the shared gate image by its sha256 digest", () => {
+  // Given the gate workflow, when checked, then the job uses the image by digest, not by tag.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
+  );
+  assert.doesNotMatch(workflow, /ricemath-gate:(?!@)/);
+  assert.doesNotMatch(workflow, /ricemath-gate@sha256:(?!a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$)/m);
+});
+
+test("CI checkout keeps full history for the gate", () => {
+  // Given the gate workflow, when checked, then the checkout uses fetch-depth 0.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^ {6}- uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0$/m);
+});
+
+test("CI marks the workspace as a safe git directory", () => {
+  // Given the gate workflow, when checked, then the safe.directory line is present before the gate.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+
+test("CI setup installs no tool and fetches only this repository's crates", () => {
+  // Given the gate setup, when checked, then it runs no installer and fetches each tracked lock file.
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const syntax = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8", timeout: 5000 });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  for (const installer of [
+    /\bapt(-get)?\b/, /\bnpm install\b/, /\bpip3? install\b/, /\brustup\b/, /\bgo install\b/, /\bsudo\b/,
+  ])
+    assert.doesNotMatch(setup, installer);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
 for (const [name, before, after] of [
@@ -305,24 +337,6 @@ for (const [name, before, after] of [
 test(".zenodo.json rejects invalid JSON", () => {
   const result = checkRelease((root) => writeFileSync(join(root, ".zenodo.json"), "{"));
   assert.equal(result.status, 1, result.stderr);
-});
-
-test("CI setup has valid shell syntax and installs every prerequisite", () => {
-  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const syntax = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8", timeout: 5000 });
-  assert.equal(syntax.status, 0, syntax.stderr);
-  for (const target of targets) assert.ok(setup.includes(target), target);
-  for (const dependency of [
-    "binutils", "build-essential", "clang-tidy", "cppcheck", "gcc-mingw-w64-x86-64",
-    "libffi-platypus-perl", "octave-dev", "libperl-critic-perl", "libtest2-suite-perl",
-    "octave", "perltidy", "wine", "wine64", "typescript@5.9.3", "ruff==0.17.6",
-    "pytest==9.2.0", "miss_hit==0.9.44", "maturin==1.9.6", "setuptools==80.9.0", "wheel==0.45.1", "gofumpt@v0.8.0", "goimports@v0.31.0",
-    "staticcheck@v0.8.2", "golangci-lint@v2.15.0", "eslint@", "prettier@", "@types/node@",
-    "typescript-eslint@",
-  ]) assert.ok(setup.includes(dependency), dependency);
-  assert.match(setup, /^cargo fetch --locked$/m);
-  for (const match of gate.matchAll(/--manifest-path ([^\s]+)/g))
-    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`), match[1]);
 });
 
 const packageStep = 'step "crates.io package: file list and size"';
