@@ -85,7 +85,7 @@ def read_java(text: str) -> tuple[list[Method], list[str]]:
         if stripped.startswith("/**"):
             inside, doc = True, []
         if inside:
-            doc.append(stripped.removeprefix("/**").removeprefix("*").strip().removesuffix("*/"))
+            doc.append(stripped.removesuffix("*/").removeprefix("/**").removeprefix("*").strip())
             inside = not stripped.endswith("*/")
             continue
         found = SIGNATURE.match(line)
@@ -149,12 +149,10 @@ def kdoc(method: Method, optional: int) -> str:
     lines = [x for x in method.doc if x]
     summary = [x for x in lines if not x.startswith("@")]
     body = [*summary]
-    for x in lines:
-        if x.startswith(("@param", "@return")):
-            body.append(x)
+    body.extend(x for x in lines if x.startswith(("@param", "@return")))
     if optional:
         last = method.params[-1].name
-        body.append(f"The argument `{last}` is optional: when it is null, the library default is used.")
+        body.append(f"The argument `{last}` is optional: null means the library default.")
     out = ["    /**"]
     out += [f"     * {x}" for x in body] or ["     * Calls the Java method of the same name."]
     out.append("     */")
@@ -188,7 +186,7 @@ def kotlin_source(methods: list[Method], nested: list[str]) -> dict[str, str]:
         alias += f"/** The Java type `Combustion.{name}`, under the same name. */\n"
         alias += f"typealias {name} = J.{name}\n\n"
     body = HEADER + pkg + "import com.ricemath.combustion.Combustion as J\n\n"
-    body += "/** The functions of the library. Each one calls the Java method of the same name. */\n"
+    body += "/** The functions of the library. Each one calls the Java method of its name. */\n"
     body += "object Combustion {\n"
     body += "    /** The kinds of property that a species function can give. */\n"
     body += "    object Quantity {\n"

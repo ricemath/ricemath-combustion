@@ -4,7 +4,7 @@ package com.ricemath.combustion.kotlin
 
 import com.ricemath.combustion.Combustion as J
 
-/** The functions of the library. Each one calls the Java method of the same name. */
+/** The functions of the library. Each one calls the Java method of its name. */
 object Combustion {
     /** The kinds of property that a species function can give. */
     object Quantity {
@@ -20,7 +20,6 @@ object Combustion {
 
     /**
      * Returns combined Newton equilibrium workspace length in float values.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -29,7 +28,6 @@ object Combustion {
 
     /**
      * equilibriumNewtonWorkLen, single precision.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -38,7 +36,6 @@ object Combustion {
 
     /**
      * Returns equilibrium derivatives workspace length in float values.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -47,7 +44,6 @@ object Combustion {
 
     /**
      * equilibriumDerivativesWorkLen, single precision.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -56,7 +52,6 @@ object Combustion {
 
     /**
      * Returns condensed-species equilibrium workspace length in float values.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -65,7 +60,6 @@ object Combustion {
 
     /**
      * equilibriumCondensedWorkLen, single precision.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -74,7 +68,6 @@ object Combustion {
 
     /**
      * Returns ion equilibrium workspace length in float values.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -83,7 +76,6 @@ object Combustion {
 
     /**
      * equilibriumIonsWorkLen, single precision.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the length
@@ -92,7 +84,6 @@ object Combustion {
 
     /**
      * Combined Newton equilibrium at fixed temperature and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -104,7 +95,6 @@ object Combustion {
 
     /**
      * equilibriumNewtonTp, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -116,7 +106,6 @@ object Combustion {
 
     /**
      * Combined Newton equilibrium at fixed enthalpy and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param hR the enthalpy divided by R in K
      * @param pRatio the pressure divided by the reference pressure
@@ -129,7 +118,6 @@ object Combustion {
 
     /**
      * equilibriumNewtonHp, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param hR the enthalpy divided by R in K
      * @param pRatio the pressure divided by the reference pressure
@@ -142,7 +130,6 @@ object Combustion {
 
     /**
      * Combined Newton equilibrium at fixed entropy and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param sR the entropy divided by R
      * @param pRatio the pressure divided by the reference pressure
@@ -155,7 +142,6 @@ object Combustion {
 
     /**
      * equilibriumNewtonSp, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param sR the entropy divided by R
      * @param pRatio the pressure divided by the reference pressure
@@ -168,7 +154,6 @@ object Combustion {
 
     /**
      * Equilibrium with condensed species at fixed temperature and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param gasSpecies the count of gas species; the condensed species follow them
      * @param t the temperature in K
@@ -181,7 +166,6 @@ object Combustion {
 
     /**
      * equilibriumCondensedTp, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param gasSpecies the count of gas species; the condensed species follow them
      * @param t the temperature in K
@@ -194,7 +178,6 @@ object Combustion {
 
     /**
      * Equilibrium with ions at fixed temperature and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param charges the charge of each species
      * @param electron the index of the electron species
@@ -208,7 +191,6 @@ object Combustion {
 
     /**
      * equilibriumIonsTp, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param charges the charge of each species
      * @param electron the index of the electron species
@@ -222,7 +204,6 @@ object Combustion {
 
     /**
      * Equilibrium with heat capacity, gamma and the derivatives of the state.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -234,7 +215,6 @@ object Combustion {
 
     /**
      * equilibriumDerivatives, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -246,7 +226,6 @@ object Combustion {
 
     /**
      * Equilibrium sound speed of a mixture.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -259,7 +238,6 @@ object Combustion {
 
     /**
      * equilibriumSoundSpeed, single precision.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -272,14 +250,12 @@ object Combustion {
 
     /**
      * Returns the version of the C library.
-     * /
      * @return the version text
      */
     fun version(): String = J.version()
 
     /**
      * Returns equilibrium workspace length in float values.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the result of the call
@@ -288,7 +264,6 @@ object Combustion {
 
     /**
      * equilibriumWorkLenF32.
-     * /
      * @param elements the count of elements
      * @param species the count of species
      * @return the result of the call
@@ -297,7 +272,6 @@ object Combustion {
 
     /**
      * Mixture heat capacity divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -307,7 +281,6 @@ object Combustion {
 
     /**
      * mixtureCpR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -317,7 +290,6 @@ object Combustion {
 
     /**
      * Mixture enthalpy divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -327,7 +299,6 @@ object Combustion {
 
     /**
      * mixtureHR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -337,7 +308,6 @@ object Combustion {
 
     /**
      * Mixture entropy divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -348,7 +318,6 @@ object Combustion {
 
     /**
      * mixtureSR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -359,7 +328,6 @@ object Combustion {
 
     /**
      * Temperature at fixed mixture enthalpy.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param hR the enthalpy divided by R in K
@@ -369,7 +337,6 @@ object Combustion {
 
     /**
      * temperatureFromEnthalpy.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param hR the enthalpy divided by R in K
@@ -379,7 +346,6 @@ object Combustion {
 
     /**
      * Temperature at fixed mixture entropy.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param sR the entropy divided by R
@@ -390,7 +356,6 @@ object Combustion {
 
     /**
      * temperatureFromEntropy.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param sR the entropy divided by R
@@ -401,7 +366,6 @@ object Combustion {
 
     /**
      * Equilibrium at fixed temperature and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -413,7 +377,6 @@ object Combustion {
 
     /**
      * equilibriumTp.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param t the temperature in K
      * @param pRatio the pressure divided by the reference pressure
@@ -425,7 +388,6 @@ object Combustion {
 
     /**
      * Equilibrium at fixed enthalpy and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param hR the enthalpy divided by R in K
      * @param pRatio the pressure divided by the reference pressure
@@ -437,7 +399,6 @@ object Combustion {
 
     /**
      * equilibriumHp.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param hR the enthalpy divided by R in K
      * @param pRatio the pressure divided by the reference pressure
@@ -449,7 +410,6 @@ object Combustion {
 
     /**
      * Equilibrium at fixed entropy and pressure.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param sR the entropy divided by R
      * @param pRatio the pressure divided by the reference pressure
@@ -461,7 +421,6 @@ object Combustion {
 
     /**
      * equilibriumSp.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param sR the entropy divided by R
      * @param pRatio the pressure divided by the reference pressure
@@ -473,7 +432,6 @@ object Combustion {
 
     /**
      * Solves a dimensionless dense system in place; b receives the solution.
-     * /
      * @param a the matrix, row by row; it is overwritten
      * @param b the right side; it receives the result
      */
@@ -481,7 +439,6 @@ object Combustion {
 
     /**
      * solveDense.
-     * /
      * @param a the matrix, row by row; it is overwritten
      * @param b the right side; it receives the result
      */
@@ -489,7 +446,6 @@ object Combustion {
 
     /**
      * Mixture internal energy divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -499,7 +455,6 @@ object Combustion {
 
     /**
      * mixtureUR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -509,7 +464,6 @@ object Combustion {
 
     /**
      * Adiabatic flame temperature at constant pressure.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -520,7 +474,6 @@ object Combustion {
 
     /**
      * flameTemperatureHp.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -531,7 +484,6 @@ object Combustion {
 
     /**
      * Adiabatic flame temperature at constant volume.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -542,7 +494,6 @@ object Combustion {
 
     /**
      * flameTemperatureUv.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -553,7 +504,6 @@ object Combustion {
 
     /**
      * Closed-vessel explosion pressure ratio.
-     * /
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
      * @param products the moles of the products
@@ -564,7 +514,6 @@ object Combustion {
 
     /**
      * explosionPressureRatio.
-     * /
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
      * @param products the moles of the products
@@ -575,7 +524,6 @@ object Combustion {
 
     /**
      * Flame temperature at constant pressure with heat loss.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -587,7 +535,6 @@ object Combustion {
 
     /**
      * flameTemperatureHpLoss.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param tReactants the reactant temperature in K
@@ -599,7 +546,6 @@ object Combustion {
 
     /**
      * Reactant temperature for a given flame temperature.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param products the moles of the products
@@ -610,7 +556,6 @@ object Combustion {
 
     /**
      * preheatTemperatureHp.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param reactants the moles of the reactants
      * @param products the moles of the products
@@ -621,7 +566,6 @@ object Combustion {
 
     /**
      * Chapman-Jouguet detonation state.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param qRt the heat release divided by R times the start temperature
      * @return the result of the call
@@ -630,7 +574,6 @@ object Combustion {
 
     /**
      * cjDetonation.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param qRt the heat release divided by R times the start temperature
      * @return the result of the call
@@ -639,7 +582,6 @@ object Combustion {
 
     /**
      * Element totals of a species mixture; b receives the totals.
-     * /
      * @param formula the formula matrix, element by species
      * @param n the moles of each species; it receives the result
      * @param b the right side; it receives the result
@@ -648,7 +590,6 @@ object Combustion {
 
     /**
      * elementTotals.
-     * /
      * @param formula the formula matrix, element by species
      * @param n the moles of each species; it receives the result
      * @param b the right side; it receives the result
@@ -657,7 +598,6 @@ object Combustion {
 
     /**
      * Stoichiometric fuel-to-oxidizer ratio.
-     * /
      * @param valence the valence of each element
      * @param fuel the amounts of the fuel
      * @param oxidizer the amounts of the oxidizer
@@ -667,7 +607,6 @@ object Combustion {
 
     /**
      * stoichiometricRatio.
-     * /
      * @param valence the valence of each element
      * @param fuel the amounts of the fuel
      * @param oxidizer the amounts of the oxidizer
@@ -677,7 +616,6 @@ object Combustion {
 
     /**
      * Equivalence ratio of a fuel and oxidizer mixture.
-     * /
      * @param valence the valence of each element
      * @param fuel the amounts of the fuel
      * @param oxidizer the amounts of the oxidizer
@@ -688,7 +626,6 @@ object Combustion {
 
     /**
      * equivalenceRatio.
-     * /
      * @param valence the valence of each element
      * @param fuel the amounts of the fuel
      * @param oxidizer the amounts of the oxidizer
@@ -699,7 +636,6 @@ object Combustion {
 
     /**
      * Reaction enthalpy divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -709,7 +645,6 @@ object Combustion {
 
     /**
      * reactionHR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -719,7 +654,6 @@ object Combustion {
 
     /**
      * Natural logarithm of the equilibrium constant Kp.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -729,7 +663,6 @@ object Combustion {
 
     /**
      * reactionLnKp.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -739,7 +672,6 @@ object Combustion {
 
     /**
      * Reaction entropy divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -749,7 +681,6 @@ object Combustion {
 
     /**
      * reactionSR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -759,7 +690,6 @@ object Combustion {
 
     /**
      * Reaction heat capacity divided by R.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -769,7 +699,6 @@ object Combustion {
 
     /**
      * reactionCpR.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -779,7 +708,6 @@ object Combustion {
 
     /**
      * Natural logarithm of the concentration equilibrium constant Kc.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -790,7 +718,6 @@ object Combustion {
 
     /**
      * reactionLnKc.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param nu the stoichiometric numbers of the species
      * @param t the temperature in K
@@ -801,7 +728,6 @@ object Combustion {
 
     /**
      * Modified Arrhenius forward rate constant.
-     * /
      * @param a the matrix, row by row; it is overwritten
      * @param b the right side; it receives the result
      * @param eaR the activation energy divided by R in K
@@ -812,7 +738,6 @@ object Combustion {
 
     /**
      * arrheniusRate.
-     * /
      * @param a the matrix, row by row; it is overwritten
      * @param b the right side; it receives the result
      * @param eaR the activation energy divided by R in K
@@ -823,7 +748,6 @@ object Combustion {
 
     /**
      * Reverse rate constant from the forward constant and ln Kc.
-     * /
      * @param kf the forward rate constant
      * @param lnKc the natural logarithm of Kc
      * @return the result of the call
@@ -832,7 +756,6 @@ object Combustion {
 
     /**
      * reverseRateConstant.
-     * /
      * @param kf the forward rate constant
      * @param lnKc the natural logarithm of Kc
      * @return the result of the call
@@ -841,7 +764,6 @@ object Combustion {
 
     /**
      * Net rate of progress of one reaction.
-     * /
      * @param kf the forward rate constant
      * @param kr the reverse rate constant
      * @param conc the concentrations
@@ -852,7 +774,6 @@ object Combustion {
 
     /**
      * rateOfProgress.
-     * /
      * @param kf the forward rate constant
      * @param kr the reverse rate constant
      * @param conc the concentrations
@@ -863,7 +784,6 @@ object Combustion {
 
     /**
      * Frozen specific-heat ratio of a mixture.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -873,7 +793,6 @@ object Combustion {
 
     /**
      * frozenGamma.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param t the temperature in K
@@ -883,7 +802,6 @@ object Combustion {
 
     /**
      * Frozen sound speed of a mixture.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param molarMass the molar mass of each species in kg per mole
@@ -894,7 +812,6 @@ object Combustion {
 
     /**
      * frozenSoundSpeed.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param molarMass the molar mass of each species in kg per mole
@@ -905,7 +822,6 @@ object Combustion {
 
     /**
      * Frozen-composition rocket performance.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param molarMass the molar mass of each species in kg per mole
@@ -917,7 +833,6 @@ object Combustion {
 
     /**
      * rocketFrozen.
-     * /
      * @param thermo the species, in the order of the mixture
      * @param n the moles of each species; it receives the result
      * @param molarMass the molar mass of each species in kg per mole
@@ -929,7 +844,6 @@ object Combustion {
 
     /**
      * Characteristic velocity of a perfect gas.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param rSpecific the specific gas constant in J per kg kelvin
      * @param tC the chamber temperature in K
@@ -939,7 +853,6 @@ object Combustion {
 
     /**
      * characteristicVelocity.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param rSpecific the specific gas constant in J per kg kelvin
      * @param tC the chamber temperature in K
@@ -949,7 +862,6 @@ object Combustion {
 
     /**
      * Thrust coefficient of a perfect gas.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param pePc the exit pressure divided by the chamber pressure
      * @param paPc the ambient pressure divided by the chamber pressure
@@ -960,7 +872,6 @@ object Combustion {
 
     /**
      * thrustCoefficient.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param pePc the exit pressure divided by the chamber pressure
      * @param paPc the ambient pressure divided by the chamber pressure
@@ -971,7 +882,6 @@ object Combustion {
 
     /**
      * Exhaust velocity of a perfect gas.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param rSpecific the specific gas constant in J per kg kelvin
      * @param tC the chamber temperature in K
@@ -982,7 +892,6 @@ object Combustion {
 
     /**
      * exhaustVelocity.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param rSpecific the specific gas constant in J per kg kelvin
      * @param tC the chamber temperature in K
@@ -993,7 +902,6 @@ object Combustion {
 
     /**
      * Area ratio at a Mach number.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1002,7 +910,6 @@ object Combustion {
 
     /**
      * areaRatioFromMach.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1011,7 +918,6 @@ object Combustion {
 
     /**
      * Pressure ratio at a Mach number.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1020,7 +926,6 @@ object Combustion {
 
     /**
      * pressureRatioFromMach.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1029,7 +934,6 @@ object Combustion {
 
     /**
      * Mach number at an area ratio; supersonic is 0 or 1.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param areaRatio the area ratio
      * @param supersonic true for the supersonic branch
@@ -1039,7 +943,6 @@ object Combustion {
 
     /**
      * machFromAreaRatio.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param areaRatio the area ratio
      * @param supersonic true for the supersonic branch
@@ -1049,7 +952,6 @@ object Combustion {
 
     /**
      * Normal-shock state across a shock.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1058,7 +960,6 @@ object Combustion {
 
     /**
      * normalShock.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param mach the Mach number
      * @return the result of the call
@@ -1067,7 +968,6 @@ object Combustion {
 
     /**
      * Upstream Mach number from the shock pressure ratio.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param p2P1 the shock pressure ratio
      * @return the result of the call
@@ -1076,7 +976,6 @@ object Combustion {
 
     /**
      * machFromShockPressureRatio.
-     * /
      * @param gamma the specific-heat ratio, above 1
      * @param p2P1 the shock pressure ratio
      * @return the result of the call
@@ -1085,7 +984,6 @@ object Combustion {
 
     /**
      * Shifting-equilibrium rocket performance.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param molarMass the molar mass of each species in kg per mole
      * @param hR the enthalpy divided by R in K
@@ -1099,7 +997,6 @@ object Combustion {
 
     /**
      * rocketShifting.
-     * /
      * @param system the species, the formula matrix and the element totals
      * @param molarMass the molar mass of each species in kg per mole
      * @param hR the enthalpy divided by R in K
@@ -1113,7 +1010,6 @@ object Combustion {
 
     /**
      * Lindemann falloff rate constant.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1123,7 +1019,6 @@ object Combustion {
 
     /**
      * falloffRateLindemann.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1133,7 +1028,6 @@ object Combustion {
 
     /**
      * Troe falloff rate constant; has_t2 is 0 or 1 and t2 is read only when 1.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1143,14 +1037,13 @@ object Combustion {
      * @param t1 the value of t1
      * @param t2 the value of t2
      * @return the result of the call
-     * The argument `t2` is optional: when it is null, the library default is used.
+     * The argument `t2` is optional: null means the library default.
      */
     fun falloffRateTroe(k0: Double, kinf: Double, m: Double, t: Double, a: Double, t3: Double, t1: Double, t2: Double? = null): Double =
         if (t2 == null) J.falloffRateTroe(k0, kinf, m, t, a, t3, t1) else J.falloffRateTroe(k0, kinf, m, t, a, t3, t1, t2)
 
     /**
      * falloffRateTroe.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1160,14 +1053,13 @@ object Combustion {
      * @param t1 the value of t1
      * @param t2 the value of t2
      * @return the result of the call
-     * The argument `t2` is optional: when it is null, the library default is used.
+     * The argument `t2` is optional: null means the library default.
      */
     fun falloffRateTroe(k0: Float, kinf: Float, m: Float, t: Float, a: Float, t3: Float, t1: Float, t2: Float? = null): Float =
         if (t2 == null) J.falloffRateTroe(k0, kinf, m, t, a, t3, t1) else J.falloffRateTroe(k0, kinf, m, t, a, t3, t1, t2)
 
     /**
      * SRI falloff rate constant.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1183,7 +1075,6 @@ object Combustion {
 
     /**
      * falloffRateSri.
-     * /
      * @param k0 the low-pressure rate constant
      * @param kinf the high-pressure rate constant
      * @param m the collision partner concentration
@@ -1199,7 +1090,6 @@ object Combustion {
 
     /**
      * Closed-end reflection for finite gamma above one and incident Mach at least one.
-     * /
      * @param gamma specific-heat ratio
      * @param mach incident Mach number
      * @return reflected Mach and pressure, density, temperature jumps
@@ -1208,7 +1098,6 @@ object Combustion {
 
     /**
      * Equilibrium finite-area combustor and nozzle.
-     * /
      * @param system species and element totals
      * @param molarMass masses in kg/mol
      * @param hR enthalpy divided by R in mol K
@@ -1224,7 +1113,6 @@ object Combustion {
 
     /**
      * Equilibrium finite-area combustor and nozzle.
-     * /
      * @param system species and element totals
      * @param molarMass masses in kg/mol
      * @param hR enthalpy divided by R in mol K
@@ -1241,7 +1129,6 @@ object Combustion {
 
     /**
      * Closed-end reflection for finite gamma above one and incident Mach at least one.
-     * /
      * @param gamma specific-heat ratio
      * @param mach incident Mach number
      * @return reflected Mach and pressure, density, temperature jumps
@@ -1250,7 +1137,6 @@ object Combustion {
 
     /**
      * Equilibrium finite-area combustor and nozzle.
-     * /
      * @param system species and element totals
      * @param molarMass masses in kg/mol
      * @param hR enthalpy divided by R in mol K
@@ -1266,7 +1152,6 @@ object Combustion {
 
     /**
      * Equilibrium finite-area combustor and nozzle.
-     * /
      * @param system species and element totals
      * @param molarMass masses in kg/mol
      * @param hR enthalpy divided by R in mol K
@@ -1284,7 +1169,6 @@ object Combustion {
     /**
      * arrheniusRate with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1295,7 +1179,6 @@ object Combustion {
     /**
      * arrheniusRate with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param a the measured a
      * @param b the measured b
      * @param eaR the measured ea_r
@@ -1307,7 +1190,6 @@ object Combustion {
     /**
      * reverseRateConstant with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1318,7 +1200,6 @@ object Combustion {
     /**
      * reverseRateConstant with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param kf the measured kf
      * @param lnKc the measured ln_kc
      * @return the result with its standard deviation and gradient
@@ -1328,7 +1209,6 @@ object Combustion {
     /**
      * falloffRateLindemann with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1339,7 +1219,6 @@ object Combustion {
     /**
      * falloffRateLindemann with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param k0 the measured k0
      * @param kinf the measured kinf
      * @param m the measured m
@@ -1350,7 +1229,6 @@ object Combustion {
     /**
      * characteristicVelocity with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1361,7 +1239,6 @@ object Combustion {
     /**
      * characteristicVelocity with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param rSpecific the measured r_specific
      * @param tC the measured t_c
@@ -1372,7 +1249,6 @@ object Combustion {
     /**
      * thrustCoefficient with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1383,7 +1259,6 @@ object Combustion {
     /**
      * thrustCoefficient with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param pePc the measured pe_pc
      * @param paPc the measured pa_pc
@@ -1395,7 +1270,6 @@ object Combustion {
     /**
      * exhaustVelocity with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1406,7 +1280,6 @@ object Combustion {
     /**
      * exhaustVelocity with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param rSpecific the measured r_specific
      * @param tC the measured t_c
@@ -1418,7 +1291,6 @@ object Combustion {
     /**
      * areaRatioFromMach with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1429,7 +1301,6 @@ object Combustion {
     /**
      * areaRatioFromMach with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param mach the measured mach
      * @return the result with its standard deviation and gradient
@@ -1439,7 +1310,6 @@ object Combustion {
     /**
      * pressureRatioFromMach with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1450,7 +1320,6 @@ object Combustion {
     /**
      * pressureRatioFromMach with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param mach the measured mach
      * @return the result with its standard deviation and gradient
@@ -1460,7 +1329,6 @@ object Combustion {
     /**
      * machFromAreaRatio with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1472,7 +1340,6 @@ object Combustion {
     /**
      * machFromAreaRatio with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param areaRatio the measured area_ratio
      * @param supersonic true for the supersonic branch
@@ -1483,7 +1350,6 @@ object Combustion {
     /**
      * machFromShockPressureRatio with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1494,7 +1360,6 @@ object Combustion {
     /**
      * machFromShockPressureRatio with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param p2P1 the measured p2_p1
      * @return the result with its standard deviation and gradient
@@ -1504,7 +1369,6 @@ object Combustion {
     /**
      * cjDetonation with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1515,7 +1379,6 @@ object Combustion {
     /**
      * cjDetonation with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param qRt the measured q_rt
      * @return the result with its standard deviation and gradient
@@ -1525,7 +1388,6 @@ object Combustion {
     /**
      * reflectedShock with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1536,7 +1398,6 @@ object Combustion {
     /**
      * reflectedShock with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param mach the measured mach
      * @return the result with its standard deviation and gradient
@@ -1546,7 +1407,6 @@ object Combustion {
     /**
      * normalShock with arrays: the values and standard deviations in the order of the plain function, and an
      * optional correlation matrix (null for the identity).
-     * /
      * @param value the input values
      * @param stdDev the standard deviations
      * @param corr the correlation matrix, or null
@@ -1557,7 +1417,6 @@ object Combustion {
     /**
      * normalShock with measured numbers (value and standard deviation of each input, in the order of the plain
      * function). The value of the result has the bits of the plain result.
-     * /
      * @param gamma the measured gamma
      * @param mach the measured mach
      * @return the result with its standard deviation and gradient
