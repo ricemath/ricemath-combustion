@@ -76,6 +76,7 @@ Extract the archive after the check passes.
 Use its `include/` folder for the compiler include path.
 Use its `lib/` folder for the linker library path.
 Put its shared library on the runtime library path when you use shared linking.
+The shared library is named by its file name (SONAME on Linux, `@rpath` install name on macOS), so a program finds it in a standard folder or through the rpath you set, not in the build folder.
 
 Tag pushes for `v<version>` or `c-v<version>` attach the archives to a release.
 The tag version must match `Cargo.toml`.
