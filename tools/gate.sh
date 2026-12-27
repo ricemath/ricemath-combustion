@@ -1200,7 +1200,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 # maturin is a gate prerequisite, so this step never skips.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 # The copies in python/ are made here and git-ignored; the wheel carries them as licence files.
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
@@ -1211,6 +1211,7 @@ cp target/release/libricemath_combustion_capi.so python/pyrmathcombustion/_lib/
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --quiet --release --offline --locked \
   --compatibility linux -o ../target/wheels) || { rm -rf python/pyrmathcombustion/_lib; fail "maturin build failed"; }
 rm -rf python/pyrmathcombustion/_lib
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "the wheel lacks a licence file equal to the root file"
 mapfile -t wheels < <(find target/wheels -name 'pyrmathcombustion-0.1.2-cp311-abi3-*.whl')
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected one pyrmathcombustion-0.1.2-cp311-abi3-<platform> wheel, found ${#wheels[@]}"
 [[ $(find target/wheels -name '*.whl' | wc -l) -eq 1 ]] || fail "target/wheels holds more than one wheel"
