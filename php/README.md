@@ -2,6 +2,134 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-combustion/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combustion/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combustion/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combustion/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combustion/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combustion/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combustion/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combustion/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combustion/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-combustion/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-combustion/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combustion/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combustion/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combustion/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-combustion/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-combustion/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-combustion/blob/main/vb/README.md)
 
+When a fuel burns, the gas gets hot and its parts change. This library calculates what happens. It tells you how hot a flame gets. It tells you which gases are in the hot mixture. It tells you how fast the gas leaves a rocket nozzle.
+
+This page is for the PHP package `ricemath/combustion`. It calls the C library of this project with the FFI extension of PHP. It needs PHP 8.2 or newer with `ext-ffi`. It has no other package. It works with PHP 8.2 to 8.5 and with `error_reporting(E_ALL)`.
+
+## Install
+
+The package is not in a package index. Take it from a copy of the repository.
+
+1. Copy the `php/` folder of the repository to your project, for example to `libs/combustion`.
+2. Build the C library with cargo, in the root of the repository:
+
+   ```sh
+   cargo build --release -p ricemath-combustion-capi
+   ```
+
+   This makes `target/release/libricemath_combustion_capi.so` (`.dylib` on macOS, `ricemath_combustion_capi.dll` on Windows).
+3. Tell Composer where the package is. Add a path repository to the `composer.json` of your project, and ask for the package:
+
+   ```json
+   {
+       "repositories": [{"type": "path", "url": "libs/combustion"}],
+       "require": {"ricemath/combustion": "*@dev"}
+   }
+   ```
+
+   Then run `composer update ricemath/combustion`. Composer makes `vendor/autoload.php`.
+4. Put the C library where the package can find it. The package looks in this order and uses the first file that loads:
+   1. The file that the environment variable `RICEMATH_COMBUSTION_LIB` names.
+   2. The folder `lib/` of the package (`libs/combustion/lib/`).
+   3. The search path of the system (for example `LD_LIBRARY_PATH` or `/usr/lib`).
+
+   When no file loads, the package throws `CombustionException` of the kind `LibraryNotFound`. The message lists each place that it tried, in order.
+
+### The `ffi.enable` setting and a web server
+
+PHP turns the FFI extension on only for the command line by default (`ffi.enable=preload`). A web server (PHP-FPM, Apache) then refuses `FFI::cdef`, which this package needs. To use the package in a web server, set `ffi.enable=1` in `php.ini` for that server, and install the package only from code that you trust, because FFI lets PHP code call any function of any library. The setting `ffi.enable=preload` is not enough: the package loads the C library at run time and does not support preloading. The package loads the library once for each PHP process, so each PHP-FPM worker pays the cost once.
+
+For a script on the command line, add the setting to the command: `php -d ffi.enable=1 example.php`.
+
+## Quick start
+
+This program makes a plain call, a call with a standard deviation, and an input error on purpose. Save it as `example.php` next to `vendor/`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Combustion\Combustion;
+use RiceMath\Combustion\CombustionException;
+use RiceMath\Combustion\Measured;
+
+// A plain call: the area ratio of a nozzle at Mach 2 for a gas with gamma 1.4.
+$ratio = Combustion::areaRatioFromMach(1.4, 2.0);
+printf("nozzle area ratio at Mach 2: %.4f\n", $ratio);
+
+// A call with a standard deviation: the rate constant of a reaction at 1000 K.
+$k = Combustion::arrheniusRateU(
+    new Measured(1.0e10, 1.0e9),
+    Measured::exact(0.5),
+    new Measured(8000.0, 50.0),
+    new Measured(1000.0, 5.0),
+);
+printf("rate constant: %.4e, standard deviation: %.3e, note: %d\n", $k->value, $k->stdDev, $k->note);
+
+// An input error on purpose: gamma must be above 1.
+try {
+    Combustion::areaRatioFromMach(0.5, 2.0);
+} catch (CombustionException $e) {
+    echo "kind: {$e->kind->name}\n";
+    echo "argument: {$e->argument}\n";
+    echo "field: {$e->field}\n";
+    echo "reason: {$e->reason}\n";
+}
+```
+
+Run it:
+
+```sh
+RICEMATH_COMBUSTION_LIB=target/release/libricemath_combustion_capi.so php -d ffi.enable=1 example.php
+```
+
+It prints:
+
+```text
+nozzle area ratio at Mach 2: 1.6875
+rate constant: 1.0608e+8, standard deviation: 1.269e+7, note: 0
+kind: InvalidInput
+argument: 1
+field: gamma
+reason: must be finite and above the lower bound
+```
+
+## Errors
+
+Every method that can fail throws `CombustionException`. It extends `RuntimeException`. Read the error like this:
+
+- `$e->kind` is a case of the enum `ErrorKind`: `InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence`, `Singular`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation`, `Unavailable` or `LibraryNotFound` (the C library file was not found).
+- `$e->argument` is the position of the input at fault, counted from 1. It is 0 when no input is at fault.
+- `$e->field` and `$e->reason` name the input and tell why it failed.
+- `$e->expected`, `$e->found`, `$e->index`, `$e->expectedValue` and `$e->foundValue` give the numbers of the library. A number that the library did not set is `null`.
+
+The package never gives you a status code of the C library as a number. A list with the wrong length, or an object of the wrong class, throws `InvalidArgumentException` or `TypeError` before the C library runs. If your species callback throws an exception, the package stops the solve and throws that same exception again from the method.
+
+## Number types
+
+Each function has a `double` form. Where the C library has an `f32` form, the method has the suffix `F32` (for example `areaRatioFromMachF32`). The `F32` method takes the same PHP numbers and gives PHP numbers; the library computes in single precision.
+
+A species is `new Thermo($tLow, $tHigh, $eval)`. The function `$eval(int $quantity, float $t): float` gives one property of the species at the temperature `$t` in K. The `quantity` is 0 for the heat capacity divided by R, 1 for the enthalpy divided by R times T, 2 for the entropy divided by R, and 3 for the Gibbs energy divided by R times T. A problem is `new System($thermo, $formula, $b)`: the list of species, the formula matrix (elements by species, row by row) and the element totals. The solver settings are `new Options($tol, $maxIter)`.
+
+A list argument that is also a result (`$n`, `$b` of `elementTotals`, and `$a` and `$b` of `solveDense`) is passed by reference and is changed in place. The equilibrium methods take `$n` as the first guess and write the moles into it. They make the work space themselves.
+
+## Numbers with a standard deviation
+
+The methods with the suffix `U` and the methods with the suffix `Propagate` give a result and its standard deviation. A plain call does not change.
+
+- `new Measured($value, $stdDev)` is one input. The standard deviation has the unit of the value. `Measured::exact($value)` is an exact input (standard deviation 0).
+- A `U` method takes one `Measured` for each input, in the order of the plain function. It returns a `MeasuredOut` with `value`, `stdDev` and `note`. A method with several results (`cjDetonationU`, `reflectedShockU`, `normalShockU`) returns an object with one `MeasuredOut` for each result.
+- The `note` is 0 when there is nothing to report. A note of the kind 1 (`near_limit`) says that an input is within 2 standard deviations of its limit. The result is valid. A note of the kind 2 (`unavailable`) says that the value and the standard deviation are `NAN`. Read the position of the input in `intdiv($note, 256) - 1`, and read the text with `Combustion::noteText($note)`.
+- A `Propagate` method takes the list of values, the list of standard deviations, and a correlation matrix (`null` is no correlation; a list of n times n numbers, row by row, is a matrix). With `gradient: true` it also gives the partial derivatives. It returns a `Propagated` object with the lists `values`, `stdDevs`, `notes` and `gradient`.
+- A standard deviation that is negative, infinite or `NAN` throws the kind `BadStdDev`. A wrong correlation matrix throws `BadCorrelation`.
+
+## Functions
+
+Each function is a `public static` method of `RiceMath\Combustion\Combustion`. Names follow the C names in camelCase: `rm_combustion_mixture_cp_r` is `mixtureCpR`. The column "Other forms" gives the `F32` form, the `U` form and the `Propagate` form of the same function. A result that holds several numbers is a readonly object: `Equilibrium`, `EquilibriumDerivatives`, `Detonation`, `Rocket`, `Shock`, `ReflectedShock` and `FiniteAreaRocket` (each with an `F32` form).
+
 <!-- generated:table begin -->
 
 | Function | Other forms | Inputs and units | Result and unit |
@@ -69,6 +197,8 @@
 | `noteText` | none |  | see the description of the function |
 
 <!-- generated:table end -->
+
+Descriptions of the functions:
 
 <!-- generated:sections begin -->
 
@@ -401,7 +531,16 @@
 
 ## Release notes
 
-No release yet.
+Newest first. Only the changes that a PHP user can see are here.
+
+- Unreleased: the PHP package is in the repository. It is not in a package index. Build it from a checkout, as the Install section says.
+- The first PHP version has a static method for each function of the C library, a readonly class for each struct result, and one exception class, `CombustionException`, with the enum `ErrorKind`.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-combustion/issues). The source of this package is at [github.com/ricemath/ricemath-combustion/tree/main/php](https://github.com/ricemath/ricemath-combustion/tree/main/php).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
