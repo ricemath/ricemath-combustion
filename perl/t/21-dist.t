@@ -26,7 +26,7 @@ plan( skip_all => 'repository checkout required' )
 plan( skip_all => 'make is not installed; cannot check the distribution' ) if !$make;
 
 # Given the distribution LICENSE, when read, then it holds the full text of both licences.
-my $licence = File::Spec->catfile( $Bin, '..', 'LICENSE' );
+my $licence      = File::Spec->catfile( $Bin, '..', 'LICENSE' );
 my $licence_text = do {
     local $INPUT_RECORD_SEPARATOR = undef;
     open my $in, '<', $licence or croak "Cannot read $licence: $!";
@@ -35,9 +35,12 @@ my $licence_text = do {
     $text;
 };
 my @licence_lines = split /\n/xms, $licence_text;
-ok( ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @licence_lines ),
-    'LICENSE has the full Apache Licence 2.0 text' );
-ok( ( grep { /^Permission is hereby granted, free of charge/xms } @licence_lines ),
+ok( (   grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' }
+            @licence_lines
+    ),
+    'LICENSE has the full Apache Licence 2.0 text'
+);
+ok( ( grep {/^Permission is hereby granted, free of charge/xms} @licence_lines ),
     'LICENSE has the full MIT Licence text' );
 
 # Given the dist, when built in a temporary copy, then no build file enters the checkout.
