@@ -7,6 +7,7 @@ find a difference between the files and the generated text: a difference is an e
 import re
 import sys
 from dataclasses import dataclass, field
+from itertools import starmap
 from pathlib import Path
 
 JAVA = Path("java/src/main/java/com/ricemath/combustion/Combustion.java")
@@ -193,7 +194,7 @@ def kotlin_source(methods: list[Method], nested: list[str]) -> dict[str, str]:
     for q in ("CP_R", "H_RT", "S_R", "G_RT"):
         body += f"        /** The quantity {q}. */\n        const val {q}: Int = J.Quantity.{q}\n"
     body += "    }\n\n"
-    body += "\n\n".join(wrapper(m, n) for m, n in merge(methods)) + "\n}\n"
+    body += "\n\n".join(starmap(wrapper, merge(methods))) + "\n}\n"
     return {"Types.kt": alias.rstrip() + "\n", "Combustion.kt": body}
 
 
