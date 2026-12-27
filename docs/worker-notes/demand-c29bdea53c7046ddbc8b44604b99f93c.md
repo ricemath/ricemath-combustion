@@ -6,3 +6,5 @@ Added a helper that temporarily moves the Python licence copies and restores the
 Next I am checking shell syntax, the focused Rust workflow test, and a real sdist build if maturin is available.
 The first real archive check exposed a nested vendor LICENSE-MIT; the gate now checks exactly one root-level copy.
 The archive check passed and confirmed the three Python copies were restored; shell and workflow checks are next.
+A fake failing maturin command returned 37 and the helper restored each moved licence copy.
+Focused tests and the real source package build passed; I am recording the final result without running the full gate per the session limit.
