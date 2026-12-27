@@ -25,6 +25,18 @@ plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 plan( skip_all => 'make is not installed; cannot check the distribution' ) if !$make;
 
+# Given the distribution LICENSE, when read, then it holds the full text of both licences.
+my $licence = File::Spec->catfile( $Bin, '..', 'LICENSE' );
+my $licence_text = do {
+    local $INPUT_RECORD_SEPARATOR = undef;
+    open my $in, '<', $licence;
+    <$in>;
+};
+like( $licence_text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
+    'LICENSE has the full Apache Licence 2.0 text' );
+like( $licence_text, qr/^Permission is hereby granted, free of charge/m,
+    'LICENSE has the full MIT Licence text' );
+
 # Given the dist, when built in a temporary copy, then no build file enters the checkout.
 my $source    = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
 my $temporary = tempdir( CLEANUP => 1 );
