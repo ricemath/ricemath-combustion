@@ -9,6 +9,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gen_kotlin import read_functions
+
 HEADERS = (
     Path("capi/include/ricemath_combustion.h"),
     Path("capi/include/ricemath_combustion_uncertain.h"),
@@ -174,7 +176,6 @@ class Plan:
     labels: list[tuple[str, str]] = field(default_factory=list)
     ret: str = "Void"
     result: str = ""
-    detail: bool = False
 
 
 def plan_system(p: Plan, ctype: str, label: str) -> None:
@@ -223,7 +224,6 @@ def plan_param(p: Plan, ctype: str, name: str, nxt: str) -> bool:
     label = camel(name)
     base = ctype.removeprefix("const ").removesuffix("*").strip()
     if "ErrorDetail" in ctype:
-        p.detail = True
         p.call.append("&detail")
     elif name == "out":
         plan_out(p, base)
@@ -648,20 +648,6 @@ def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
     return files, funcs
 
 
-def read_functions(text: str) -> dict[str, dict[str, str]]:
-    """Read the In plain words, Inputs and Result lines of each section of functions.md."""
-    out: dict[str, dict[str, str]] = {}
-    pattern = r"^### (.+?)\s*$(.*?)(?=^#{1,3} |\Z)"
-    for m in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
-        item = {}
-        for key in ("In plain words", "Inputs", "Result"):
-            found = re.search(rf"^\*\*{key}:\*\*[ \t]*(.*?)$", m[2], re.MULTILINE)
-            if found:
-                item[key] = found[1].strip()
-        out[m[1].strip("` ")] = item
-    return out
-
-
 def cell(text: str) -> str:
     """Make text safe for a table cell."""
     return text.replace("|", "/")
@@ -710,11 +696,11 @@ def page_block(funcs: list[Func], info: dict[str, dict[str, str]]) -> str:
     return "\n".join(table) + "\n\n" + "\n".join(sections) + "\n" + (tail_line if left else "")
 
 
-def with_block(page: str, block: str) -> str:
-    """Put the generated block between the two marker comments of the page."""
-    start = page.index(BEGIN) + len(BEGIN)
-    stop = page.index(END)
-    return page[:start] + "\n\n" + block + "\n" + page[stop:]
+def splice(page: str, block: str) -> str:
+    """Put the generated block between the swift marker comments of the page."""
+    head, _, rest = page.partition(BEGIN)
+    _, _, tail = rest.partition(END)
+    return f"{head}{BEGIN}\n\n{block}\n{END}{tail}"
 
 
 def main(argv: list[str]) -> int:
@@ -722,7 +708,7 @@ def main(argv: list[str]) -> int:
     files, funcs = swift_files([h.read_text(encoding="utf-8") for h in HEADERS])
     info = read_functions(FUNCTIONS.read_text(encoding="utf-8"))
     wanted = {SRC / n: t for n, t in files.items()}
-    wanted[PAGE] = with_block(PAGE.read_text(encoding="utf-8"), page_block(funcs, info))
+    wanted[PAGE] = splice(PAGE.read_text(encoding="utf-8"), page_block(funcs, info))
     bad = 0
     for path, text in wanted.items():
         have = path.read_text(encoding="utf-8") if path.exists() else None
