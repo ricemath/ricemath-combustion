@@ -939,7 +939,7 @@ faults = []
 if not re.search(r"^on:\n  push:\n    tags: \['v\*'\]\n    branches: \['nuget/\*\*'\]\n  workflow_dispatch:", text, re.M):
     faults.append("triggers must be a v* tag, a nuget/** branch and a manual start")
 if re.search(r"^  publish:", text, re.M) or "dotnet nuget push" in text or re.search(r"^\s+environment:", text, re.M):
-    faults.append("the workflow must have no publish job")
+    faults.append("the workflow needs no publish job")
 if re.search(r"secrets\.|API_KEY|id-token", text):
     faults.append("the workflow must hold no secret")
 if not re.search(r"^permissions:\n  contents: read\n", text, re.M) or re.search(r"^\s+(?!contents)[\w-]+: (write|read)$", text, re.M):
