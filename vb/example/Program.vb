@@ -5,7 +5,7 @@ Module Example
     Sub Main()
         Dim inv As CultureInfo = CultureInfo.InvariantCulture
         Dim area As Double = Combustion.AreaRatioFromMach(1.4, 2.0)
-        Console.WriteLine("area ratio at Mach 2: " & area.ToString(inv))
+        Console.WriteLine("area ratio at Mach 2: " & area.ToString("F4", inv))
 
         Dim shock As Shock = Combustion.NormalShock(1.4, 2.0)
         Console.WriteLine("Mach behind the shock: " & shock.Mach.ToString("F4", inv))
