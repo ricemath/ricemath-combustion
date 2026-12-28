@@ -1,0 +1,3 @@
+# Worker notes
+- Cause seen: per-lane scalar gather (coefficients(), to_f64, arrays, Option<Error> per lane) in `groups`; cause b.
+- Plan: one target_feature(avx2) kernel per type, direct slice loads, one vector range check, blendv of coefficient rows, scalar fn for groups with an invalid lane. Measure; if not faster at 1000, drop AVX2 path (max 2 tries).
