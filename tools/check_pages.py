@@ -90,7 +90,7 @@ def check_functions(text: str, names: set[str]) -> list[str]:
 
 
 def check_functions_in_page(
-    body: str, text: str, fns: dict[str, str | None], names: set[str], table: bool = False
+    body: str, text: str, fns: dict[str, str | None], names: set[str], *, table: bool = False
 ) -> list[str]:
     """Check the paragraphs and the omissions of the functions that a page documents."""
     known = {norm(k): v for k, v in fns.items()}
@@ -133,7 +133,7 @@ def check_page(path: str, text: str, fns: dict[str, str | None], names: set[str]
     body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
     errs += [f"banned text '{w}'" for w in BANNED if w in body]
     if base not in NO_RELEASE_NOTES and PREP not in body:
-        errs += check_functions_in_page(body, text, fns, names, path in TABLE_PAGES)
+        errs += check_functions_in_page(body, text, fns, names, table=path in TABLE_PAGES)
     return errs
 
 
