@@ -94,6 +94,12 @@ impl<T: Float> Nasa7<T> {
         })
     }
 
+    /// The bounds `(t_low, t_mid, t_high)` and the two coefficient rows, for the batch kernels.
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    pub(crate) fn parts(&self) -> ([T; 3], &[T; 7], &[T; 7]) {
+        ([self.t_low, self.t_mid, self.t_high], &self.low, &self.high)
+    }
+
     /// The checked temperature and the coefficients of its interval.
     pub(crate) fn coefficients(&self, t: T) -> Result<&[T; 7], Error> {
         check_temperature("t", t, (self.t_low, self.t_high))?;

@@ -60,6 +60,7 @@ ricemath-combustion = { version = "0.1", features = ["simd"] }
 
 With `std`, this feature enables AVX2 on supported x86-64 processors and NEON on ARM64.
 It applies to `batch::nasa7_cp_r_batch` and `batch::nasa7_h_rt_batch`, for `f32` and `f64`.
+On x86-64 the AVX2 batch is faster than the scalar loop in the measured rows (see `docs/benchmarks.md`).
 Other targets, and builds without `std`, use the scalar kernel.
 Batch results have the same bits as the scalar results.
 Each lane keeps the scalar operation order. No fused multiply-add is used.
