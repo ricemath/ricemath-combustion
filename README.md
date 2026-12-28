@@ -68,7 +68,7 @@ The feature is off by default. It permits unsafe code only in the SIMD modules.
 See `docs/benchmarks.md` for measured timings and the command to repeat them.
 
 - Supported Rust versions: 1.85 or newer (Rust edition 2024).
-- Supported platforms: any platform that Rust supports, with or without the standard library. The only dependency is `libm`.
+- Supported platforms: any platform that Rust supports, with or without the standard library. The crate depends on `libm` for elementary functions and `ricemath-core` for shared measurement and uncertainty types and numeric traits.
 - Import the functions from the crate root. Example:
 
 ```rust,ignore
