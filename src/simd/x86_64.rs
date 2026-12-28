@@ -16,10 +16,9 @@ use crate::float::Float;
 use crate::nasa7::Nasa7;
 use core::arch::x86_64::{
     _CMP_GE_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd, _mm256_and_ps,
-    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd,
-    _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps,
-    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,
-    _mm256_storeu_ps,
+    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps, _mm256_mul_pd,
+    _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
 };
 
 /// The polynomial of `which` in the operation order of the scalar code, for one vector type.
@@ -53,7 +52,10 @@ const fn same(x: f64) -> f64 {
 
 /// The `f32` value of an `f64` that holds an `f32` exactly (the bounds and coefficients of an
 /// `f32` species).
-#[expect(clippy::cast_possible_truncation, reason = "the value came from an f32: exact")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the value came from an f32: exact"
+)]
 const fn narrow(x: f64) -> f32 {
     x as f32
 }
@@ -112,14 +114,40 @@ macro_rules! kernel {
 }
 
 kernel!(
-    run_f64, f64, 4, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd, _mm256_cmp_pd,
-    _mm256_and_pd, _mm256_blendv_pd, _mm256_movemask_pd, _mm256_add_pd, _mm256_mul_pd,
-    _mm256_div_pd, 0xF, same, 0.0_f64
+    run_f64,
+    f64,
+    4,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_blendv_pd,
+    _mm256_movemask_pd,
+    _mm256_add_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    0xF,
+    same,
+    0.0_f64
 );
 kernel!(
-    run_f32, f32, 8, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_cmp_ps,
-    _mm256_and_ps, _mm256_blendv_ps, _mm256_movemask_ps, _mm256_add_ps, _mm256_mul_ps,
-    _mm256_div_ps, 0xFF, narrow, 0.0_f32
+    run_f32,
+    f32,
+    8,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_blendv_ps,
+    _mm256_movemask_ps,
+    _mm256_add_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    0xFF,
+    narrow,
+    0.0_f32
 );
 
 /// Runs one chunk of the function `which` with AVX2. The caller checked that the processor has
@@ -132,32 +160,27 @@ pub(crate) fn lanes<T: Float>(
     f: &impl Fn(T) -> Result<T, Error>,
 ) {
     if T::MANTISSA_DIGITS == 53 {
-        // SAFETY: `Float` is sealed and `MANTISSA_DIGITS == 53` only for `f64`, so `T` is `f64`:
-        // the three casts keep the type of each value and the length of each slice.
-        let (sp, v, o) = unsafe {
-            (
-                &*core::ptr::from_ref(sp).cast::<Nasa7<f64>>(),
-                core::slice::from_raw_parts(input.as_ptr().cast::<f64>(), input.len()),
-                core::slice::from_raw_parts_mut(
-                    out.as_mut_ptr().cast::<Result<f64, Error>>(),
-                    out.len(),
-                ),
-            )
+        // SAFETY: `Float` is sealed and `MANTISSA_DIGITS == 53` only for `f64`, so `T` is `f64`.
+        let sp = unsafe { &*core::ptr::from_ref(sp).cast::<Nasa7<f64>>() };
+        // SAFETY: `T` is `f64`: same element type and length.
+        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f64>(), input.len()) };
+        let n = out.len();
+        // SAFETY: `T` is `f64`: same element type and length; `out` is not used again here.
+        let o = unsafe {
+            core::slice::from_raw_parts_mut(out.as_mut_ptr().cast::<Result<f64, Error>>(), n)
         };
         let g = |x: f64| f(T::from_f64(x)).map(Float::to_f64);
         // SAFETY: the caller checked at run time that the processor has AVX2.
         unsafe { run_f64(sp, which, v, o, &g) };
     } else {
-        // SAFETY: `T` is `f32` here (sealed trait): same type, same lengths.
-        let (sp, v, o) = unsafe {
-            (
-                &*core::ptr::from_ref(sp).cast::<Nasa7<f32>>(),
-                core::slice::from_raw_parts(input.as_ptr().cast::<f32>(), input.len()),
-                core::slice::from_raw_parts_mut(
-                    out.as_mut_ptr().cast::<Result<f32, Error>>(),
-                    out.len(),
-                ),
-            )
+        // SAFETY: `T` is `f32` here (sealed trait).
+        let sp = unsafe { &*core::ptr::from_ref(sp).cast::<Nasa7<f32>>() };
+        // SAFETY: `T` is `f32`: same element type and length.
+        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f32>(), input.len()) };
+        let n = out.len();
+        // SAFETY: `T` is `f32`: same element type and length; `out` is not used again here.
+        let o = unsafe {
+            core::slice::from_raw_parts_mut(out.as_mut_ptr().cast::<Result<f32, Error>>(), n)
         };
         let g = |x: f32| f(T::from_f64(f64::from(x))).map(|r| narrow(r.to_f64()));
         // SAFETY: the caller checked at run time that the processor has AVX2.
