@@ -21,6 +21,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- Folder of the native files: target/native/<rid>/<file>, put there by the gate or by nuget.yml. -->
+    <NativeRoot Condition="'$(NativeRoot)' == '' And '$(NativeDir)' != ''">$([MSBuild]::EnsureTrailingSlash('$(NativeDir)'))</NativeRoot>
     <NativeRoot Condition="'$(NativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/native/</NativeRoot>
   </PropertyGroup>
 
