@@ -1,0 +1,1 @@
+- lint baseline x86_64.rs 1 -> 2 (new narrow() cast expect); check_lints rerun.
