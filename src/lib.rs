@@ -14,9 +14,10 @@
 //! crate root and through their module paths. `PLAN.md` describes the release scope.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the
-//! caller gives the work memory as slices. It depends on `libm` for elementary functions
-//! and `ricemath-core` for shared measurement and uncertainty types and numeric traits. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! caller gives the work memory as slices. The Rust crate has two dependencies: `libm` for
+//! elementary functions and `ricemath-core` for shared measurement and uncertainty types and
+//! a numeric trait used by [`Float`]. All transcendental math goes through `libm`, so results
+//! are the same bits on every platform.
 //!
 //! ```
 //! use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
