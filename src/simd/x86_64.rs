@@ -63,13 +63,12 @@ macro_rules! kernel {
      $and:ident, $blend:ident, $mask:ident, $add:ident, $mul:ident, $div:ident, $full:expr, $nar:ident, $zero:expr) => {
         /// The full loop of one chunk for one float type. `input` holds the lanes of the chunk.
         #[target_feature(enable = "avx2")]
-        fn $name<T: Float>(
-            sp: &Nasa7<T>,
+        fn $name(
+            sp: &Nasa7<$ft>,
             which: Which,
             input: &[$ft],
-            out: &mut [Result<T, Error>],
-            f: &impl Fn(T) -> Result<T, Error>,
-            conv: impl Fn($ft) -> T,
+            out: &mut [Result<$ft, Error>],
+            f: &impl Fn($ft) -> Result<$ft, Error>,
         ) {
             let ([lo, mid, hi], low, high) = sp.parts();
             let (lo, mid, hi) = ($nar(lo.to_f64()), $nar(mid.to_f64()), $nar(hi.to_f64()));
@@ -91,7 +90,7 @@ macro_rules! kernel {
                 let ok = $and($cmp::<_CMP_GE_OQ>(t, vlo), $cmp::<_CMP_LE_OQ>(t, vhi));
                 if $mask(ok) != $full {
                     for (x, y) in ti.iter().zip(oi.iter_mut()) {
-                        *y = f(conv(*x));
+                        *y = f(*x);
                     }
                     continue;
                 }
@@ -102,11 +101,11 @@ macro_rules! kernel {
                 // SAFETY: `o` holds `$n` values; the store is unaligned and writes 32 bytes.
                 unsafe { $store(o.as_mut_ptr(), r) };
                 for (y, v) in oi.iter_mut().zip(o) {
-                    *y = Ok(conv(v));
+                    *y = Ok(v);
                 }
             }
             for (x, y) in ic.remainder().iter().zip(oc.into_remainder()) {
-                *y = f(conv(*x));
+                *y = f(*x);
             }
         }
     };
@@ -133,15 +132,35 @@ pub(crate) fn lanes<T: Float>(
     f: &impl Fn(T) -> Result<T, Error>,
 ) {
     if T::MANTISSA_DIGITS == 53 {
-        // SAFETY: `Float` is sealed and `MANTISSA_DIGITS == 53` only for `f64`, so `T` is `f64`
-        // and the slice has the layout of `[f64]` with the same length.
-        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f64>(), input.len()) };
+        // SAFETY: `Float` is sealed and `MANTISSA_DIGITS == 53` only for `f64`, so `T` is `f64`:
+        // the three casts keep the type of each value and the length of each slice.
+        let (sp, v, o) = unsafe {
+            (
+                &*core::ptr::from_ref(sp).cast::<Nasa7<f64>>(),
+                core::slice::from_raw_parts(input.as_ptr().cast::<f64>(), input.len()),
+                core::slice::from_raw_parts_mut(
+                    out.as_mut_ptr().cast::<Result<f64, Error>>(),
+                    out.len(),
+                ),
+            )
+        };
+        let g = |x: f64| f(T::from_f64(x)).map(Float::to_f64);
         // SAFETY: the caller checked at run time that the processor has AVX2.
-        unsafe { run_f64(sp, which, v, out, f, T::from_f64) };
+        unsafe { run_f64(sp, which, v, o, &g) };
     } else {
-        // SAFETY: `T` is `f32` here (sealed trait); same layout and length.
-        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f32>(), input.len()) };
+        // SAFETY: `T` is `f32` here (sealed trait): same type, same lengths.
+        let (sp, v, o) = unsafe {
+            (
+                &*core::ptr::from_ref(sp).cast::<Nasa7<f32>>(),
+                core::slice::from_raw_parts(input.as_ptr().cast::<f32>(), input.len()),
+                core::slice::from_raw_parts_mut(
+                    out.as_mut_ptr().cast::<Result<f32, Error>>(),
+                    out.len(),
+                ),
+            )
+        };
+        let g = |x: f32| f(T::from_f64(f64::from(x))).map(|r| narrow(r.to_f64()));
         // SAFETY: the caller checked at run time that the processor has AVX2.
-        unsafe { run_f32(sp, which, v, out, f, |x| T::from_f64(f64::from(x))) };
+        unsafe { run_f32(sp, which, v, o, &g) };
     }
 }
