@@ -11,7 +11,8 @@
     <PackageId>RiceMath.Combustion</PackageId>
     <Version>0.1.2</Version>
     <Description>Combustion and rocket functions of the RiceMath library for .NET.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>combustion;rocket;thermodynamics;chemical-equilibrium;ricemath</PackageTags>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-combustion</RepositoryUrl>
