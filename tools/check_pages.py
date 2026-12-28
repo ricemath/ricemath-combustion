@@ -101,8 +101,7 @@ def check_functions_in_page(
     seen = set()
     if table:
         # A page of this kind has one table line for each function: | `Name` | text |
-        for name in re.findall(r"^\| `(\w+)` \|", body, re.MULTILINE):
-            seen.add(norm(name))
+        seen.update(norm(n) for n in re.findall(r"^\| `(\w+)` \|", body, re.MULTILINE))
     for name, para in sections(body).items():
         key = norm(name)
         if key.startswith("new") and key[3:] in known:
