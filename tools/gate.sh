@@ -928,23 +928,26 @@ CONSUMER_CSPROJ
   dotnet "$CS_CONSUMER/bin/Release/net10.0/Consumer.dll"
 )
 
-step "C#: nuget.yml publishes only on a v tag and calls no workflow of another repository"
+step "C#: csharp/pack.sh builds the package and replays the fixtures from it"
+bash csharp/pack.sh
+
+step "C#: nuget.yml builds and tests the package, publishes nothing and holds no key"
 python3 -I - <<'NUGET_YML_CHECK'
 import re, sys
 text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
 faults = []
-if not re.search(r"^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:", text, re.M):
-    faults.append("triggers must be a v* tag and a manual start")
-if not re.search(r"^  publish:\n    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs/tags/v'\)$", text, re.M):
-    faults.append("publish job must run only on a v* tag push")
-if not re.search(r"^    environment: nuget$", text, re.M):
-    faults.append("publish job must use the environment nuget")
-if text.count("dotnet nuget push") != 1:
-    faults.append("exactly one publish command is allowed")
-if "NuGet secret is not set" not in text:
-    faults.append("publish job must stop with a message when the secret is not set")
-if "version already exists on NuGet" not in text:
-    faults.append("publish job must skip a version already on NuGet")
+if not re.search(r"^on:\n  push:\n    tags: \['v\*'\]\n    branches: \['nuget/\*\*'\]\n  workflow_dispatch:", text, re.M):
+    faults.append("triggers must be a v* tag, a nuget/** branch and a manual start")
+if re.search(r"^  publish:", text, re.M) or "dotnet nuget push" in text or re.search(r"^\s+environment:", text, re.M):
+    faults.append("the workflow must have no publish job")
+if re.search(r"secrets\.|API_KEY|id-token", text):
+    faults.append("the workflow must hold no secret")
+if not re.search(r"^permissions:\n  contents: read\n", text, re.M) or re.search(r"^\s+(?!contents)[\w-]+: (write|read)$", text, re.M):
+    faults.append("no permission above contents: read")
+if text.count("bash csharp/pack.sh") != 1 or not re.search(r"^  package:\n(?:.*\n)*?    strategy:\n(?:.*\n)*?        os: \[.*windows-2025\]", text, re.M):
+    faults.append("each platform must replay the package with csharp/pack.sh")
+if "name: nuget-package" not in text:
+    faults.append("the artifact nuget-package must be uploaded")
 for number, line in enumerate(text.splitlines(), 1):
     m = re.match(r"\s*(?:-\s*)?uses:\s+(\S+)", line)
     if m:
