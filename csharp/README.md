@@ -17,6 +17,8 @@ The package is not on NuGet today. Until then, build it from the source:
 3. Add a reference to it in your project with `dotnet add reference csharp/src/RiceMath.Combustion.csproj`.
 4. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the C library file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
 
+To build and test the package for your platform, run `bash csharp/pack.sh` after you build the C library. It makes `target/csharp/pkg/RiceMath.Combustion.<version>.nupkg`, checks its metadata and runs the test replay (the same program as the examples below) against that package from a local folder.
+
 When the package is on NuGet, this command installs it:
 
 ```
