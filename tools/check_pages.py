@@ -47,6 +47,8 @@ FUNCTIONS = "docs/pages/functions.md"
 # These pages must name every function of docs/pages/functions.md, in a section or on the
 # "Not in this language" line.
 STRICT_PAGES = ("csharp/README.md", "cobol/README.md")
+# These pages list the functions in a table; the full text is on the page of csharp/README.md.
+TABLE_PAGES = ("vb/README.md",)
 PREP = "<!-- package: in preparation -->"
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
@@ -88,7 +90,7 @@ def check_functions(text: str, names: set[str]) -> list[str]:
 
 
 def check_functions_in_page(
-    body: str, text: str, fns: dict[str, str | None], names: set[str]
+    body: str, text: str, fns: dict[str, str | None], names: set[str], *, table: bool = False
 ) -> list[str]:
     """Check the paragraphs and the omissions of the functions that a page documents."""
     known = {norm(k): v for k, v in fns.items()}
@@ -97,6 +99,9 @@ def check_functions_in_page(
         skip |= {norm(x) for x in re.findall(r"[A-Za-z_0-9:]+", m.group(1))}
     errs = []
     seen = set()
+    if table:
+        # A page of this kind has one table line for each function: | `Name` | text |
+        seen.update(norm(n) for n in re.findall(r"^\| `(\w+)` \|", body, re.MULTILINE))
     for name, para in sections(body).items():
         key = norm(name)
         if key.startswith("new") and key[3:] in known:
@@ -128,7 +133,7 @@ def check_page(path: str, text: str, fns: dict[str, str | None], names: set[str]
     body = re.split(r"^## Technical notes\s*$", text, flags=re.MULTILINE)[0]
     errs += [f"banned text '{w}'" for w in BANNED if w in body]
     if base not in NO_RELEASE_NOTES and PREP not in body:
-        errs += check_functions_in_page(body, text, fns, names)
+        errs += check_functions_in_page(body, text, fns, names, table=path in TABLE_PAGES)
     return errs
 
 
