@@ -52,12 +52,8 @@ const fn same(x: f64) -> f64 {
 
 /// The `f32` value of an `f64` that holds an `f32` exactly (the bounds and coefficients of an
 /// `f32` species).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the value came from an f32: exact"
-)]
-const fn narrow(x: f64) -> f32 {
-    x as f32
+fn narrow(x: f64) -> f32 {
+    <f32 as Float>::from_f64(x)
 }
 
 macro_rules! kernel {
