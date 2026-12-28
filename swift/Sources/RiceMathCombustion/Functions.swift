@@ -1544,8 +1544,8 @@ public func arrheniusRatePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1579,8 +1579,8 @@ public func arrheniusRatePropagate(value: [Float], stdDev: [Float], corr: [Float
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1614,8 +1614,8 @@ public func reverseRateConstantPropagate(value: [Double], stdDev: [Double], corr
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1649,8 +1649,8 @@ public func reverseRateConstantPropagate(value: [Float], stdDev: [Float], corr: 
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1684,8 +1684,8 @@ public func falloffRateLindemannPropagate(value: [Double], stdDev: [Double], cor
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1719,8 +1719,8 @@ public func falloffRateLindemannPropagate(value: [Float], stdDev: [Float], corr:
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1754,8 +1754,8 @@ public func falloffRateTroePropagate(value: [Double], stdDev: [Double], hasT2: B
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1789,8 +1789,8 @@ public func falloffRateTroePropagate(value: [Float], stdDev: [Float], hasT2: Boo
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1824,8 +1824,8 @@ public func falloffRateSriPropagate(value: [Double], stdDev: [Double], corr: [Do
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1859,8 +1859,8 @@ public func falloffRateSriPropagate(value: [Float], stdDev: [Float], corr: [Floa
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1894,8 +1894,8 @@ public func characteristicVelocityPropagate(value: [Double], stdDev: [Double], c
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1929,8 +1929,8 @@ public func characteristicVelocityPropagate(value: [Float], stdDev: [Float], cor
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -1964,8 +1964,8 @@ public func thrustCoefficientPropagate(value: [Double], stdDev: [Double], corr: 
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -1999,8 +1999,8 @@ public func thrustCoefficientPropagate(value: [Float], stdDev: [Float], corr: [F
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2034,8 +2034,8 @@ public func exhaustVelocityPropagate(value: [Double], stdDev: [Double], corr: [D
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -2069,8 +2069,8 @@ public func exhaustVelocityPropagate(value: [Float], stdDev: [Float], corr: [Flo
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2104,8 +2104,8 @@ public func areaRatioFromMachPropagate(value: [Double], stdDev: [Double], corr: 
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -2139,8 +2139,8 @@ public func areaRatioFromMachPropagate(value: [Float], stdDev: [Float], corr: [F
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2174,8 +2174,8 @@ public func pressureRatioFromMachPropagate(value: [Double], stdDev: [Double], co
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -2209,8 +2209,8 @@ public func pressureRatioFromMachPropagate(value: [Float], stdDev: [Float], corr
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2244,8 +2244,8 @@ public func machFromAreaRatioPropagate(value: [Double], stdDev: [Double], supers
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -2279,8 +2279,8 @@ public func machFromAreaRatioPropagate(value: [Float], stdDev: [Float], superson
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2314,8 +2314,8 @@ public func machFromShockPressureRatioPropagate(value: [Double], stdDev: [Double
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 1)
@@ -2349,8 +2349,8 @@ public func machFromShockPressureRatioPropagate(value: [Float], stdDev: [Float],
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 1)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 1)
@@ -2384,8 +2384,8 @@ public func cjDetonationPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 4)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 4)
@@ -2419,8 +2419,8 @@ public func cjDetonationPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 4)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 4)
@@ -2454,8 +2454,8 @@ public func reflectedShockPropagate(value: [Double], stdDev: [Double], corr: [Do
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 4)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 4)
@@ -2489,8 +2489,8 @@ public func reflectedShockPropagate(value: [Float], stdDev: [Float], corr: [Floa
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 4)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 4)
@@ -2524,8 +2524,8 @@ public func normalShockPropagate(value: [Double], stdDev: [Double], corr: [Doubl
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Double>.allocate(capacity: 5)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Double>.allocate(capacity: 5)
@@ -2559,8 +2559,8 @@ public func normalShockPropagate(value: [Float], stdDev: [Float], corr: [Float]?
     var detail = RmCombustionErrorDetail()
     let p_value = cAlloc(value); defer { p_value.deallocate() }
     let p_std = cAlloc(stdDev); defer { p_std.deallocate() }
-    let p_corr_buffer = corr.map {{ cAlloc($0) }}; defer {{ p_corr_buffer?.deallocate() }}
-    let p_corr = p_corr_buffer
+    let p_corr = corr.map { cAlloc($0) }
+    defer { p_corr?.deallocate() }
     let o_value = UnsafeMutablePointer<Float>.allocate(capacity: 5)
     defer { o_value.deallocate() }
     let o_std = UnsafeMutablePointer<Float>.allocate(capacity: 5)
