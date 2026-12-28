@@ -1152,6 +1152,26 @@ LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" targe
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "Ada: uncertain example of docs/ada.md builds with the page command and prints the page output"
+if ! command -v gnatmake >/dev/null 2>&1; then
+  printf '%s: %s\n' SKIPPED gnatmake
+elif [ ! -f target/release/libricemath_combustion_capi.a ]; then
+  printf '%s: %s\n' SKIPPED "libricemath_combustion_capi.a"
+else
+  mkdir -p target/ada/page
+  cp ada/examples/uncertain_example.adb target/ada/page/main.adb
+  (cd target/ada/page && nice -n 10 gnatmake -gnat2022 -I../../../ada/src main.adb -largs ../../release/libricemath_combustion_capi.a -ldl -lpthread -lm)
+  awk '
+    $0 == "<!-- uncertain example output -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/ada.md > target/ada/page-expected.txt
+  test -s target/ada/page-expected.txt
+  target/ada/page/main > target/ada/page-got.txt
+  diff -u target/ada/page-expected.txt target/ada/page-got.txt
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combustion-wasm
 mkdir -p target/wasm
