@@ -1098,6 +1098,46 @@ plain packages above stay as they are. The package `Ricemath_Combustion_Uncertai
 of the same name for each function of the table below. Each input is one `Measured`
 (`Value`, `Std_Dev`), in the order of the plain function.
 
+Plain calls need no C library: the packages `Ricemath_Combustion`, `Ricemath_Combustion_Rocket_Gamma`
+and `Ricemath_Combustion_Linalg` import no C function. Only the uncertain calls need it. The C library is
+built from `capi/` with cargo, so Rust is needed for this part. From the root of a checkout:
+
+```sh
+cargo build --release -p ricemath-combustion-capi
+gnatmake -gnat2022 -Iada/src main.adb -largs target/release/libricemath_combustion_capi.a -ldl -lpthread -lm
+```
+
+For a project file, add the same archive and libraries to the link with `gprbuild -P main.gpr -largs target/release/libricemath_combustion_capi.a -ldl -lpthread -lm`.
+
+A complete program with one uncertain call (the file is `ada/examples/uncertain_example.adb`; save it as `main.adb`):
+
+```ada
+with Ada.Text_IO;                   use Ada.Text_IO;
+with Ricemath_Combustion;           use Ricemath_Combustion;
+with Ricemath_Combustion_Uncertain; use Ricemath_Combustion_Uncertain;
+
+--  Example of docs/ada.md: one uncertain call with measured inputs.
+procedure Main is
+   Result : Measured_Result;
+begin
+   if Characteristic_Velocity
+        ((1.4, 0.0), (287.0, 0.0), (3000.0, 20.0), Result).Kind
+     = Success
+   then
+      Put_Line (Image (Result));
+      Put_Line ("std dev =" & Long_Float'Image (Result.Std_Dev));
+   end if;
+end Main;
+```
+
+Its output (the gate checks this block):
+
+<!-- uncertain example output -->
+```text
+1.35513104901334E+03 +/- 4.51710349671114E+00
+std dev = 4.51710349671114E+00
+```
+
 ```ada
 --  plain call
 Status_1 := Characteristic_Velocity (1.4, 287.0, 3000.0, C_Star);
