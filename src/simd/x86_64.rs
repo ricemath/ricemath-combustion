@@ -1,7 +1,10 @@
-//! AVX2 kernels of the batch functions (4 lanes of `f64`, 8 of `f32`). The scalar code picks the
-//! coefficients of each lane, with the checks and the errors of the scalar function. The vector
-//! code runs the operations of the scalar polynomial in the same order: no fused multiply-add,
-//! no reordered sum. The lanes of a chunk that do not fill a vector run the scalar function.
+//! AVX2 kernels of the batch functions (4 lanes of `f64`, 8 of `f32`). One kernel for each float
+//! type holds the full loop, so the intrinsics inline. A group is loaded straight from the slice,
+//! checked with one vector compare, and its coefficients are chosen with a blend of the two
+//! intervals. A group with a lane outside the valid range (or NaN) runs the scalar function on
+//! each lane, which gives its errors. The vector code runs the operations of the scalar
+//! polynomial in the same order: no fused multiply-add, no reordered sum. The lanes of a chunk
+//! that do not fill a vector run the scalar function.
 #![expect(
     unsafe_code,
     reason = "AVX2 intrinsics need unsafe; the kernels run only after the run-time AVX2 check"
@@ -12,9 +15,11 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::nasa7::Nasa7;
 use core::arch::x86_64::{
-    __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_cvtpd_ps, _mm256_div_pd, _mm256_div_ps,
-    _mm256_mul_pd, _mm256_mul_ps, _mm256_set_m128, _mm256_set_pd, _mm256_set1_pd, _mm256_set1_ps,
-    _mm256_storeu_pd, _mm256_storeu_ps,
+    _CMP_GE_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd, _mm256_and_ps,
+    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd,
+    _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,
+    _mm256_storeu_ps,
 };
 
 /// The polynomial of `which` in the operation order of the scalar code, for one vector type.
@@ -41,94 +46,82 @@ macro_rules! poly {
     }};
 }
 
-/// Four lanes of `f64`. `a` holds the coefficients `a1` to `a6`, each as one value per lane.
-#[target_feature(enable = "avx2")]
-fn kernel_f64(which: Which, t: [f64; 4], a: &[[f64; 4]; 6]) -> [f64; 4] {
-    let v = |x: [f64; 4]| -> __m256d {
-        let [p, q, r, s] = x;
-        _mm256_set_pd(s, r, q, p)
-    };
-    let r = poly!(
-        which,
-        v(t),
-        a.each_ref().map(|x| v(*x)),
-        _mm256_add_pd,
-        _mm256_mul_pd,
-        _mm256_div_pd,
-        _mm256_set1_pd
-    );
-    let mut o = [0.0; 4];
-    // SAFETY: `o` holds 4 `f64`; the store is unaligned and writes 32 bytes.
-    unsafe { _mm256_storeu_pd(o.as_mut_ptr(), r) };
-    o
+/// The value of an `f64` that holds an `f64` (identity).
+const fn same(x: f64) -> f64 {
+    x
 }
 
-/// Eight lanes of `f32`. The values come as `f64` that hold an `f32` exactly; the conversion to
-/// `f32` and back is exact.
-#[target_feature(enable = "avx2")]
-fn kernel_f32(which: Which, t: [f64; 8], a: &[[f64; 8]; 6]) -> [f64; 8] {
-    let v = |x: [f64; 8]| {
-        let [p0, p1, p2, p3, p4, p5, p6, p7] = x;
-        let lo = _mm256_cvtpd_ps(_mm256_set_pd(p3, p2, p1, p0));
-        let hi = _mm256_cvtpd_ps(_mm256_set_pd(p7, p6, p5, p4));
-        _mm256_set_m128(hi, lo)
-    };
-    let r = poly!(
-        which,
-        v(t),
-        a.each_ref().map(|x| v(*x)),
-        _mm256_add_ps,
-        _mm256_mul_ps,
-        _mm256_div_ps,
-        _mm256_set1_ps
-    );
-    let mut o = [0.0_f32; 8];
-    // SAFETY: `o` holds 8 `f32`; the store is unaligned and writes 32 bytes.
-    unsafe { _mm256_storeu_ps(o.as_mut_ptr(), r) };
-    o.map(f64::from)
+/// The `f32` value of an `f64` that holds an `f32` exactly (the bounds and coefficients of an
+/// `f32` species).
+#[expect(clippy::cast_possible_truncation, reason = "the value came from an f32: exact")]
+const fn narrow(x: f64) -> f32 {
+    x as f32
 }
 
-/// Runs the full vectors of one chunk with `k`; the rest runs the scalar function `f`.
-fn groups<T: Float, const N: usize>(
-    sp: &Nasa7<T>,
-    input: &[T],
-    out: &mut [Result<T, Error>],
-    f: &impl Fn(T) -> Result<T, Error>,
-    k: impl Fn([f64; N], &[[f64; N]; 6]) -> [f64; N],
-) {
-    let mut ic = input.chunks_exact(N);
-    let mut oc = out.chunks_exact_mut(N);
-    for (ti, oi) in ic.by_ref().zip(oc.by_ref()) {
-        let mut t = [0.0; N];
-        let mut rows = [[0.0; 6]; N];
-        let mut errs: [Option<Error>; N] = [None; N];
-        for (((x, tv), row), e) in ti.iter().zip(&mut t).zip(&mut rows).zip(&mut errs) {
-            match sp.coefficients(*x) {
-                Ok(c) => {
-                    *tv = x.to_f64();
-                    for (d, s) in row.iter_mut().zip(c) {
-                        *d = s.to_f64();
+macro_rules! kernel {
+    ($name:ident, $ft:ty, $n:expr, $load:ident, $store:ident, $set1:ident, $cmp:ident,
+     $and:ident, $blend:ident, $mask:ident, $add:ident, $mul:ident, $div:ident, $full:expr, $nar:ident, $zero:expr) => {
+        /// The full loop of one chunk for one float type. `input` holds the lanes of the chunk.
+        #[target_feature(enable = "avx2")]
+        fn $name<T: Float>(
+            sp: &Nasa7<T>,
+            which: Which,
+            input: &[$ft],
+            out: &mut [Result<T, Error>],
+            f: &impl Fn(T) -> Result<T, Error>,
+            conv: impl Fn($ft) -> T,
+        ) {
+            let ([lo, mid, hi], low, high) = sp.parts();
+            let (lo, mid, hi) = ($nar(lo.to_f64()), $nar(mid.to_f64()), $nar(hi.to_f64()));
+            let pick = |i: usize| {
+                let l = low.get(i).copied().map_or(0.0, |x| $nar(x.to_f64()));
+                let h = high.get(i).copied().map_or(0.0, |x| $nar(x.to_f64()));
+                ($set1(l), $set1(h))
+            };
+            let a: [_; 6] = core::array::from_fn(|i| {
+                let (l, h) = pick(i);
+                (l, h)
+            });
+            let (vlo, vmid, vhi) = ($set1(lo), $set1(mid), $set1(hi));
+            let mut ic = input.chunks_exact($n);
+            let mut oc = out.chunks_exact_mut($n);
+            for (ti, oi) in ic.by_ref().zip(oc.by_ref()) {
+                // SAFETY: `ti` holds `$n` values; the load is unaligned and reads 32 bytes.
+                let t = unsafe { $load(ti.as_ptr()) };
+                let ok = $and($cmp::<_CMP_GE_OQ>(t, vlo), $cmp::<_CMP_LE_OQ>(t, vhi));
+                if $mask(ok) != $full {
+                    for (x, y) in ti.iter().zip(oi.iter_mut()) {
+                        *y = f(conv(*x));
                     }
+                    continue;
                 }
-                Err(err) => *e = Some(err),
+                let m = $cmp::<_CMP_LE_OQ>(t, vmid);
+                let c = a.map(|(l, h)| $blend(h, l, m));
+                let r = poly!(which, t, c, $add, $mul, $div, $set1);
+                let mut o = [$zero; $n];
+                // SAFETY: `o` holds `$n` values; the store is unaligned and writes 32 bytes.
+                unsafe { $store(o.as_mut_ptr(), r) };
+                for (y, v) in oi.iter_mut().zip(o) {
+                    *y = Ok(conv(v));
+                }
+            }
+            for (x, y) in ic.remainder().iter().zip(oc.into_remainder()) {
+                *y = f(conv(*x));
             }
         }
-        let a: [[f64; N]; 6] = core::array::from_fn(|j| {
-            core::array::from_fn(|i| {
-                rows.get(i)
-                    .and_then(|r| r.get(j))
-                    .copied()
-                    .unwrap_or_default()
-            })
-        });
-        for ((o, e), v) in oi.iter_mut().zip(errs).zip(k(t, &a)) {
-            *o = e.map_or_else(|| Ok(T::from_f64(v)), Err);
-        }
-    }
-    for (x, y) in ic.remainder().iter().zip(oc.into_remainder()) {
-        *y = f(*x);
-    }
+    };
 }
+
+kernel!(
+    run_f64, f64, 4, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd, _mm256_cmp_pd,
+    _mm256_and_pd, _mm256_blendv_pd, _mm256_movemask_pd, _mm256_add_pd, _mm256_mul_pd,
+    _mm256_div_pd, 0xF, same, 0.0_f64
+);
+kernel!(
+    run_f32, f32, 8, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_cmp_ps,
+    _mm256_and_ps, _mm256_blendv_ps, _mm256_movemask_ps, _mm256_add_ps, _mm256_mul_ps,
+    _mm256_div_ps, 0xFF, narrow, 0.0_f32
+);
 
 /// Runs one chunk of the function `which` with AVX2. The caller checked that the processor has
 /// AVX2.
@@ -140,10 +133,15 @@ pub(crate) fn lanes<T: Float>(
     f: &impl Fn(T) -> Result<T, Error>,
 ) {
     if T::MANTISSA_DIGITS == 53 {
+        // SAFETY: `Float` is sealed and `MANTISSA_DIGITS == 53` only for `f64`, so `T` is `f64`
+        // and the slice has the layout of `[f64]` with the same length.
+        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f64>(), input.len()) };
         // SAFETY: the caller checked at run time that the processor has AVX2.
-        groups::<T, 4>(sp, input, out, f, |t, a| unsafe { kernel_f64(which, t, a) });
+        unsafe { run_f64(sp, which, v, out, f, T::from_f64) };
     } else {
+        // SAFETY: `T` is `f32` here (sealed trait); same layout and length.
+        let v = unsafe { core::slice::from_raw_parts(input.as_ptr().cast::<f32>(), input.len()) };
         // SAFETY: the caller checked at run time that the processor has AVX2.
-        groups::<T, 8>(sp, input, out, f, |t, a| unsafe { kernel_f32(which, t, a) });
+        unsafe { run_f32(sp, which, v, out, f, |x| T::from_f64(f64::from(x))) };
     }
 }
