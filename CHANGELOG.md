@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- CI: the GitHub check runs with corrected tool versions.
+
 - Rust: the AVX2 kernels of the feature `simd` now hold the full loop in one `target_feature` function for each float type. The batch is 2 to 5 times faster than the scalar loop (it was slower). Results keep the bits of the scalar function. See `docs/benchmarks.md`.
 - Perl: `perl/LICENSE` has the full text of the Apache Licence 2.0 (in place of the pointer to the web address) and the full MIT text; `perl/t/21-dist.t` checks both.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line links to them, and `tools/gate.sh` has a step for each.
