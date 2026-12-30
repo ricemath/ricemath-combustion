@@ -25,11 +25,11 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -217,12 +217,10 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
     if path.is_file():
         text = path.read_text(encoding="utf-8")
     else:
-        tool = root / "tools" / "parts.py"
-        shown = subprocess.run(
-            [sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt"],
-            capture_output=True, text=True, check=True, cwd=root,
-        )
-        text = shown.stdout
+        spec = importlib.util.spec_from_file_location("parts", root / "tools" / "parts.py")
+        parts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parts)
+        text = parts.joined(parts.here(), parts.text_of)["tools/lint/baseline.txt"]
     for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
