@@ -16,7 +16,7 @@ def test_fresh_process_keeps_the_lock_state() -> None:
     """A fresh process reads the same lock state before and after the import."""
     folder = str(Path(pyrmathcombustion.__file__).resolve().parent.parent)
     tests = str(Path(gil_probe.__file__).resolve().parent)
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([folder, tests])}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join([folder, tests])}
     done = subprocess.run(
         [sys.executable, "-m", "gil_probe"],
         capture_output=True,
