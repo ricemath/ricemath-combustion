@@ -31,9 +31,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
-README_START = "<!-- bibliography:start -->"
 KEYS_NEEDED = ("kind", "authors", "title", "year", "checked")
-README_END = "<!-- bibliography:end -->"
 
 
 def slug(heading: str) -> str:
@@ -377,25 +375,29 @@ def apply_references(text: str, items: list[tuple[int, list[str]]]) -> str:
     return "\n".join(lines)
 
 
-def readme_line(total: int, done: int, gap_count: int) -> str:
-    """Make the README block with the true counts."""
-    return (
-        f"{README_START}\nSources: {done} of {total} public functions show their sources "
-        f"and method; {gap_count} are still in the gap list. "
-        "See [the bibliography](docs/pages/bibliography.md) "
-        f"and [the register](docs/bibliography/README.md).\n{README_END}"
-    )
-
-
-def expected_files(root: Path) -> dict[Path, str]:
-    """Map path to the expected text of each generated file."""
-    works, funcs, gaps, _ = load(root)
-    pub = public_functions(root)
-    done = {n: complete(root, n, funcs, works)[0] for n in pub}
-    out = {
+def made_files(root: Path) -> dict[Path, str]:
+    """Map path to the text of each file that is made and not kept in git."""
+    works, funcs, _, _ = load(root)
+    return {
         root / "docs/bibliography/works.bib": make_bib(works),
         root / "docs/pages/bibliography.md": make_page(works, funcs),
     }
+
+
+def write_files(files: dict[Path, str]) -> None:
+    """Write each file whose text is not up to date."""
+    for path, text in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8")
+
+
+def expected_files(root: Path) -> dict[Path, str]:
+    """Map path to the expected text of each generated source file."""
+    works, funcs, gaps, _ = load(root)
+    pub = public_functions(root)
+    done = {n: complete(root, n, funcs, works)[0] for n in pub}
+    out = {}
     by_file = {}
     for name, (path, idx) in pub.items():
         _, e = entry_for(name, funcs)
@@ -408,25 +410,6 @@ def expected_files(root: Path) -> dict[Path, str]:
         by_file.setdefault(path, []).append((idx, block))
     for path, items in by_file.items():
         out[path] = apply_references(path.read_text(encoding="utf-8"), items)
-    readme = root / "README.md"
-    if readme.exists():
-        text = readme.read_text(encoding="utf-8")
-        block = readme_line(len(pub), sum(done.values()), len(pub) - sum(done.values()))
-        if README_START in text:
-            text = re.sub(
-                re.escape(README_START) + r".*?" + re.escape(README_END),
-                lambda _: block,
-                text,
-                flags=re.DOTALL,
-            )
-        else:
-            text = re.sub(
-                r"(The table of citations[^\n]*\n)",
-                lambda m: m.group(1) + "\n" + block + "\n",
-                text,
-                count=1,
-            )
-        out[readme] = text
     return out
 
 
@@ -570,13 +553,12 @@ def main() -> int:
     args = ap.parse_args()
     root = pathlib.Path(args.root).resolve()
     if args.write:
-        for path, text in expected_files(root).items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                path.write_text(text, encoding="utf-8")
+        write_files(made_files(root) | expected_files(root))
         return 0
     if args.check:
         problems = check(root)
+        if not problems:
+            write_files(made_files(root))
         for p in problems:
             sys.stderr.write(f"bibliography: {p}\n")
         if problems:
