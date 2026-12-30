@@ -7,6 +7,8 @@
 <!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
+- Gate: a review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step, as before.
+
 - Rust: the AVX2 kernels of the feature `simd` now hold the full loop in one `target_feature` function for each float type. The batch is 2 to 5 times faster than the scalar loop (it was slower). Results keep the bits of the scalar function. See `docs/benchmarks.md`.
 - Perl: `perl/LICENSE` has the full text of the Apache Licence 2.0 (in place of the pointer to the web address) and the full MIT text; `perl/t/21-dist.t` checks both.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line links to them, and `tools/gate.sh` has a step for each.
