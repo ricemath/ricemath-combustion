@@ -4,6 +4,7 @@
 Run it in a fresh process: ``python gil_probe.py``. The package comes from PYTHONPATH.
 """
 
+import importlib
 import json
 import sys
 
@@ -24,7 +25,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> str:
 def main() -> None:
     """Read the lock state, import the package, read it again."""
     before = gil_state()
-    import pyrmathcombustion  # noqa: F401, PLC0415 - the import is the thing under test
+    importlib.import_module("pyrmathcombustion")
 
     print(json.dumps({"before": before, "after": gil_state()}))
 
