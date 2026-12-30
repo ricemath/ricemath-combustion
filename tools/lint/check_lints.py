@@ -218,7 +218,7 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
         text = path.read_text(encoding="utf-8")
     else:
         tool = root / "tools" / "parts.py"
-        shown = subprocess.run(  # noqa: S603 - fixed program and arguments
+        shown = subprocess.run(
             [sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt"],
             capture_output=True, text=True, check=True, cwd=root,
         )
