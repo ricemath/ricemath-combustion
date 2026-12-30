@@ -1,6 +1,6 @@
 Package: ricemathcombustion
 Title: Combustion, Equilibrium and Rocket Performance Functions
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
 Description: Calls the C library of ricemath-combustion: thermodynamics,
     chemical equilibrium, flame temperature, kinetics and rocket performance.
