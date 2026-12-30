@@ -635,10 +635,6 @@ python3 -I tools/check_core_snapshot.py --self-test
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
-step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "user text: no task names, plan rows or private file names (standard-library check with self-test)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -1452,4 +1448,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
