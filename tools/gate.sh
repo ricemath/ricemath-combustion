@@ -56,9 +56,6 @@ check_scratch_files() {
   fi
 }
 
-python3 -I tools/parts.py --write
-python3 -I tools/parts.py --check
-python3 -I tools/bibliography.py --write
 step "Tracked scratch and build files"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   git ls-files | check_scratch_files
@@ -94,6 +91,11 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+# The joined files are made after the prerequisite checks, so a missing tool shows its own message.
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 
 step "third-party notices: NOTICE holds the licence text of each compiled crate"
 python3 -I tools/third_party_notices.py --check
