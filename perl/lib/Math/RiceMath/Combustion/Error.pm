@@ -1,5 +1,4 @@
 package Math::RiceMath::Combustion::Error;
-
 use 5.020;
 use strict;
 use warnings;
