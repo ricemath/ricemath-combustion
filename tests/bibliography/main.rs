@@ -77,6 +77,13 @@ fn the_sample_passes_and_the_repository_passes() {
     let root = sample();
     assert!(run(&root, "--check").status.success());
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The joined lists are not in git: make them first, as the gate does.
+    let parts = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(repo)
+        .output()
+        .expect("run the parts tool");
+    assert!(parts.status.success());
     let output = run(repo, "--check");
     assert!(
         output.status.success(),
@@ -232,15 +239,19 @@ fn a_direct_ref_without_a_locator_fails() {
 }
 
 #[test]
-fn a_written_file_that_differs_from_write_fails() {
+fn a_made_file_is_written_and_not_compared_and_a_source_doc_is_compared() {
     if !tool_present("python3", "--version") {
         return;
     }
     let root = sample();
     fs::write(root.join("docs/bibliography/works.bib"), "stale\n").expect("write file");
+    assert!(run(&root, "--check").status.success());
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).expect("read file");
+    assert!(bib.contains("smith2000"), "{bib}");
+    edit(&root, "src/sample.rs", "/// # References", "/// # Stale");
     let message = failure(&root);
     assert!(
-        message.contains("works.bib: differs from what --write gives"),
+        message.contains("sample.rs: differs from what --write gives"),
         "{message}"
     );
 }
