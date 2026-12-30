@@ -2,6 +2,7 @@ package Math::RiceMath::Combustion::Error;
 use 5.020;
 use strict;
 use warnings;
+
 use Carp   qw(croak);
 use Symbol qw(qualify_to_ref);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
