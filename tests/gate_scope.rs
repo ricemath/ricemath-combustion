@@ -1,6 +1,6 @@
-// Runs the self-test of tools/gate_scope.py, which leaves out the gate steps of the languages
-// that a review change does not touch. The crate package has no tools/, so the test passes with
-// a message when python3 or the file is not there.
+//! Runs the self-test of tools/gate_scope.py, which leaves out the gate steps of the languages
+//! that a review change does not touch. The crate package has no tools/, so the test passes with
+//! a message when python3 or the file is not there.
 
 use std::path::Path;
 use std::process::Command;
