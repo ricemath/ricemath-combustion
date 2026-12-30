@@ -218,6 +218,8 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
         text = path.read_text(encoding="utf-8")
     else:
         spec = importlib.util.spec_from_file_location("parts", root / "tools" / "parts.py")
+        if spec is None or spec.loader is None:
+            raise SystemExit("tools/parts.py cannot be loaded")
         parts = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parts)
         text = parts.joined(parts.here(), parts.text_of)["tools/lint/baseline.txt"]
