@@ -25,6 +25,7 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
 import pathlib
 import re
@@ -210,9 +211,19 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
 
 
 def baseline(root: pathlib.Path) -> dict[str, int]:
-    """Read tools/lint/baseline.txt."""
+    """Read tools/lint/baseline.txt; when only its folder exists, join the parts of the folder."""
     out = {}
-    for ln in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    path = root / "tools" / "lint" / "baseline.txt"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+    else:
+        spec = importlib.util.spec_from_file_location("parts", root / "tools" / "parts.py")
+        if spec is None or spec.loader is None:
+            sys.exit("tools/parts.py cannot be loaded")
+        parts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parts)
+        text = parts.joined(parts.here(), parts.text_of)["tools/lint/baseline.txt"]
+    for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
             out[path] = int(n)

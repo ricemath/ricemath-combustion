@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Gate: a review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step, as before.

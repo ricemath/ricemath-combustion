@@ -92,6 +92,11 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+# The joined files are made after the prerequisite checks, so a missing tool shows its own message.
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
+
 step "third-party notices: NOTICE holds the licence text of each compiled crate"
 python3 -I tools/third_party_notices.py --check
 
@@ -642,10 +647,6 @@ python3 -I tools/check_core_snapshot.py --self-test
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
-
-step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "user text: no task names, plan rows or private file names (standard-library check with self-test)"
 python3 -I tools/check_user_text.py --self-test
@@ -1455,4 +1456,12 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

@@ -10,6 +10,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Gordon, S. and McBride, B. J. (1994), NASA RP-1311 | as published | public report (cite, no text copied) | text | the equilibrium method and the rocket model; read later for the places in the register (see the fetched-sources table below); not read for the seed |
 | McBride, Zehe and Gordon (2002), NASA TP-2002-211556 | as published | public report (cite, no text copied) | text | the 9-term polynomial form; not read for the seed (`read: none`) |
 | The books in `spec/*.yaml` (Turns; Sutton and Biblarz; Golub and Van Loan) | as published | books (cite, no text copied) | text | not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 The oracle environment of the owner (`ricemath-oracles`, Python 3.14.4 with mpmath 1.4.1, numpy
 2.5.5 and scipy 1.18.1) was only called for values. The seed session did not read the source of

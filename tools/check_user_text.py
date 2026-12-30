@@ -88,6 +88,8 @@ def _md_files(root: Path) -> Iterator[Path]:
     for name in ("README.md", "CHANGELOG.md"):
         if (root / name).is_file():
             yield root / name
+    if not (root / "CHANGELOG.md").is_file():
+        yield from sorted((root / "CHANGELOG.d").glob("*.md"))
     for sub in sorted(root.iterdir()):
         if sub.is_dir() and sub.name not in SKIPPED_TOP_DIRS:
             readme = sub / "README.md"
