@@ -17,7 +17,7 @@ def test_fresh_process_keeps_the_lock_state() -> None:
     folder = str(Path(pyrmathcombustion.__file__).resolve().parent.parent)
     env = {**os.environ, "PYTHONPATH": folder}
     done = subprocess.run(
-        [sys.executable, str(Path(gil_probe.__file__).resolve())],
+        ["/usr/bin/env", sys.executable, str(Path(gil_probe.__file__).resolve())],
         capture_output=True,
         text=True,
         env=env,
