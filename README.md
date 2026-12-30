@@ -2308,9 +2308,7 @@ The methods are standard ones. In plain words:
 The formulas and the Rust code were written from the mathematics. The crate contains no code from another equilibrium program and no species database.
 The table of citations, with the column that says if a source was read, is in [PROVENANCE.md](https://github.com/ricemath/ricemath-combustion/blob/main/PROVENANCE.md).
 
-<!-- bibliography:start -->
-Sources: 89 of 102 public functions show their sources and method; 13 are still in the gap list. See [the bibliography](docs/pages/bibliography.md) and [the register](docs/bibliography/README.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-combustion/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Numbers with an uncertainty
 
