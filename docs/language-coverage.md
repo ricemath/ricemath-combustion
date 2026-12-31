@@ -76,13 +76,30 @@ The C headers list the callable functions. The table below explains names that d
 | csharp | `area_ratio_from_mach_u` | the name is AreaRatioFromMach; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `arrhenius_rate_u` | the name is ArrheniusRate; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `characteristic_velocity_u` | the name is CharacteristicVelocity; the Measured overload returns uncertainty at binary64 precision. |
+| csharp | `cj_detonation_u` | the name is CjDetonation; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `exhaust_velocity_u` | the name is ExhaustVelocity; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `falloff_rate_lindemann_u` | the name is FalloffRateLindemann; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `mach_from_area_ratio_u` | the name is MachFromAreaRatio; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `mach_from_shock_pressure_ratio_u` | the name is MachFromShockPressureRatio; the Measured overload returns uncertainty at binary64 precision. |
+| csharp | `normal_shock_u` | the name is NormalShock; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `pressure_ratio_from_mach_u` | the name is PressureRatioFromMach; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `reverse_rate_constant_u` | the name is ReverseRateConstant; the Measured overload returns uncertainty at binary64 precision. |
 | csharp | `thrust_coefficient_u` | the name is ThrustCoefficient; the Measured overload returns uncertainty at binary64 precision. |
+| fortran | `area_ratio_from_mach_u` | the name is rm_combustion_area_ratio_from_mach; the generic interface selects measured arguments in binary64. |
+| fortran | `arrhenius_rate_u` | the name is rm_combustion_arrhenius_rate; the generic interface selects measured arguments in binary64. |
+| fortran | `characteristic_velocity_u` | the name is rm_combustion_characteristic_velocity; the generic interface selects measured arguments in binary64. |
+| fortran | `cj_detonation_u` | the name is rm_combustion_cj_detonation; the generic interface selects measured arguments in binary64. |
+| fortran | `exhaust_velocity_u` | the name is rm_combustion_exhaust_velocity; the generic interface selects measured arguments in binary64. |
+| fortran | `falloff_rate_lindemann_u` | the name is rm_combustion_falloff_rate_lindemann; the generic interface selects measured arguments in binary64. |
+| fortran | `falloff_rate_sri_u` | the name is rm_combustion_falloff_rate_sri; the generic interface selects measured arguments in binary64. |
+| fortran | `falloff_rate_troe_u` | the name is rm_combustion_falloff_rate_troe; the generic interface selects measured arguments in binary64. |
+| fortran | `mach_from_area_ratio_u` | the name is rm_combustion_mach_from_area_ratio; the generic interface selects measured arguments in binary64. |
+| fortran | `mach_from_shock_pressure_ratio_u` | the name is rm_combustion_mach_from_shock_pressure_ratio; the generic interface selects measured arguments in binary64. |
+| fortran | `normal_shock_u` | the name is rm_combustion_normal_shock; the generic interface selects measured arguments in binary64. |
+| fortran | `pressure_ratio_from_mach_u` | the name is rm_combustion_pressure_ratio_from_mach; the generic interface selects measured arguments in binary64. |
+| fortran | `reflected_shock_u` | the name is rm_combustion_reflected_shock; the generic interface selects measured arguments in binary64. |
+| fortran | `reverse_rate_constant_u` | the name is rm_combustion_reverse_rate_constant; the generic interface selects measured arguments in binary64. |
+| fortran | `thrust_coefficient_u` | the name is rm_combustion_thrust_coefficient; the generic interface selects measured arguments in binary64. |
 | go | `area_ratio_from_mach_f32` | the name is AreaRatioFromMach[float32]; the generic function selects binary32. |
 | go | `arrhenius_rate_f32` | the name is ArrheniusRate[float32]; the generic function selects binary32. |
 | go | `characteristic_velocity_f32` | the name is CharacteristicVelocity[float32]; the generic function selects binary32. |
@@ -138,10 +155,12 @@ The C headers list the callable functions. The table below explains names that d
 | java | `area_ratio_from_mach_u` | the name is areaRatioFromMach; the Measured overload returns uncertainty at binary64 precision. |
 | java | `arrhenius_rate_u` | the name is arrheniusRate; the Measured overload returns uncertainty at binary64 precision. |
 | java | `characteristic_velocity_u` | the name is characteristicVelocity; the Measured overload returns uncertainty at binary64 precision. |
+| java | `cj_detonation_u` | the name is cjDetonation; the Measured overload returns uncertainty at binary64 precision. |
 | java | `exhaust_velocity_u` | the name is exhaustVelocity; the Measured overload returns uncertainty at binary64 precision. |
 | java | `falloff_rate_lindemann_u` | the name is falloffRateLindemann; the Measured overload returns uncertainty at binary64 precision. |
 | java | `mach_from_area_ratio_u` | the name is machFromAreaRatio; the Measured overload returns uncertainty at binary64 precision. |
 | java | `mach_from_shock_pressure_ratio_u` | the name is machFromShockPressureRatio; the Measured overload returns uncertainty at binary64 precision. |
+| java | `normal_shock_u` | the name is normalShock; the Measured overload returns uncertainty at binary64 precision. |
 | java | `pressure_ratio_from_mach_u` | the name is pressureRatioFromMach; the Measured overload returns uncertainty at binary64 precision. |
 | java | `reverse_rate_constant_u` | the name is reverseRateConstant; the Measured overload returns uncertainty at binary64 precision. |
 | java | `rocket_finite_area_f32` | the name is rocketFiniteArea; the float overload selects binary32. |

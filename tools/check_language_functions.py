@@ -171,8 +171,13 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 async def exported_names(library: str) -> set[str]:
     """Read defined C names with nm without a shell."""
     process = await asyncio.create_subprocess_exec(
-        "nm", "--dynamic", "--defined-only", "--format=posix", library,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        "nm",
+        "--dynamic",
+        "--defined-only",
+        "--format=posix",
+        library,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await process.communicate()
     if process.returncode:
