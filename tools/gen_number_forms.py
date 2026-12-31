@@ -295,7 +295,10 @@ class Formula:
             for _ in range(power - 1):
                 out = self.step(f"{out}.checked_mul({base})")
             return out
-        message = f"gen_number_forms: a formula has only + - * / and whole powers: {ast.unparse(node)}"
+        message = (
+            "gen_number_forms: a formula has only + - * / and whole powers: "
+            f"{ast.unparse(node)}"
+        )
         raise SystemExit(message)
 
     def text(self, formula: str) -> list[str]:
@@ -587,7 +590,10 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     """Return the test of the forms of one function."""
     args = example_of(f, row["example"])
     if args is None:
-        message = f"gen_number_forms: {f.name}: the example does not fit the parameters: {row['example']}"
+        message = (
+            f"gen_number_forms: {f.name}: the example does not fit the parameters: "
+            f"{row['example']}"
+        )
         raise SystemExit(message)
     lines = []
     for p, arg in zip(f.params, args, strict=True):
