@@ -1,0 +1,1 @@
+- Check language function names against the C headers, track shrinking gaps and documented alternate names, and compare every public C export with its declaration.
