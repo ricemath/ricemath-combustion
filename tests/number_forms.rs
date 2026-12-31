@@ -36,8 +36,8 @@ fn module_lists_have_examples_and_reasons() {
 #[test]
 fn root_ratio_accepts_integer_widths_and_fractions() {
     use ricemath_combustion::{exhaust_velocity, exhaust_velocity_ratio};
-    let expected = exhaust_velocity(1.5, 288.0, 3000.0, 0.125).unwrap();
-    let actual = exhaust_velocity_ratio((3_i32, 2_i32), 288_i32, 3000_i64, (1_i64, 8_i64)).unwrap();
+    let expected = exhaust_velocity(1.5_f64, 288.0, 3000.0, 0.125).unwrap();
+    let actual = exhaust_velocity_ratio((3_i64, 2_i64), 288_i32, 3000_i64, (1_i64, 8_i64)).unwrap();
     assert_eq!(actual.to_bits(), expected.to_bits());
     assert!(exhaust_velocity_ratio((3, 0), 288_i32, 3000_i64, (1, 8)).is_err());
     assert!(exhaust_velocity_ratio((3, 2), 9_007_199_254_740_993_i64, 3000_i32, (1, 8)).is_err());
