@@ -1,1 +1,1 @@
-- Install pages lead with versioned package commands and source fallback steps; Swift and Visual Basic release notes no longer make time-sensitive availability claims.
+- Install pages lead with package commands and source build steps; Swift, Kotlin and Visual Basic pages no longer make time-sensitive availability claims.
