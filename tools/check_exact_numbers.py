@@ -15,7 +15,7 @@ CHAR = re.compile(r"'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])
 NUMBER = re.compile(
     r"0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[iu](?:8|16|32|64|128|size))?"
     r"|[0-9][0-9_]*(?:\.(?![.a-zA-Z_])[0-9_]*)?"
-    r"(?:[eE][+-]?[0-9_]+)?(?:[fiu](?:8|16|32|64|128|size))?"
+    r"(?:[eE][+-]?[0-9_]+)?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))?"
 )
 TOKEN = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*|" + NUMBER.pattern + r"|\.\.|[^\s]")
 MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?(?::(.*))?$")
@@ -26,7 +26,7 @@ def block_end(text: str, start: int) -> int:
     depth = 1
     position = start + 2
     while position < len(text) and depth:
-        pair = text[position:position + 2]
+        pair = text[position : position + 2]
         if pair == "/*":
             depth += 1
             position += 2
@@ -81,18 +81,17 @@ def rust_code(text: str) -> tuple[str, dict[int, str]]:
     return "".join(masked), comments
 
 
-def decimal_literals(code: str) -> list[str]:
+def decimal_literals(code: str, previous: str) -> tuple[list[str], str]:
     """Extract decimal tokens, excluding base integers, tuple fields and ranges."""
     literals: list[str] = []
-    previous = ""
     for match in TOKEN.finditer(code):
         token = match.group()
         if token[0].isdigit() and previous != "." and not token.startswith(("0x", "0o", "0b")):
-            value = re.sub(r"_?f(?:32|64)$", "", token)
-            if any(char in value for char in ".eE") or value != token:
+            value = re.sub(r"_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))$", "", token)
+            if any(char in value for char in ".eE") or token.endswith(("f32", "f64")):
                 literals.append(token)
         previous = token
-    return literals
+    return literals, previous
 
 
 def is_exact(literal: str) -> bool:
@@ -123,9 +122,11 @@ def check_text(text: str, name: str) -> list[str]:
     code, comments = rust_code(text)
     errors: list[str] = []
     active: set[str] = set()
+    previous = ""
     for line, source in enumerate(code.splitlines(), 1):
         if source.strip() == "#[cfg(test)]":
             break
+        literals, previous = decimal_literals(source, previous)
         exempt, malformed = line_mark(comments.get(line, ""), active)
         if malformed:
             errors.append(f"{name}:{line}: mark requires text after the colon")
@@ -133,7 +134,8 @@ def check_text(text: str, name: str) -> list[str]:
             continue
         errors.extend(
             f"{name}:{line}: literal {literal} is not exact; use a fraction or mark"
-            for literal in decimal_literals(source) if not is_exact(literal)
+            for literal in literals
+            if not is_exact(literal)
         )
     return errors
 
@@ -148,6 +150,8 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
+        "3usize + 2_isize + 1_u128 + 0xFE_u64 + 0o7_i16 + 0b1u8",
+        "pair.\n0.1 + pair./* 0.1 */1.0; 1..=2; 1.foo(); 2_f64",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
@@ -156,9 +160,17 @@ def self_test() -> None:
         "'x'; '\\n'; '\\u{30}'; b'x'; br##\"0.3\"##",
     )
     failing = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:",
-        "0.1; // exact-ok:", "// cited-begin:",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin:",
