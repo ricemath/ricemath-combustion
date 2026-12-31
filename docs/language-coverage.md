@@ -1,6 +1,6 @@
 # Language coverage
 
-The C headers list the callable functions. The table below explains names that differ in a binding, including generic functions and overloads. Functions still to be added are listed by language in [the gap list](../tools/language_gaps.txt); the checker rejects new gaps and obsolete entries. The initial inventory has 22 plain function gaps across the languages, above the task limit of 15, so those implementations remain for later tasks. Precision and uncertainty variants remain in that list unless an existing equivalent was verified. Run `python3 -I tools/check_language_functions.py --write` after implementing a listed function to remove its gap.
+The C headers list the callable functions. The table below explains names that differ in a binding, including generic functions and overloads. Functions still to be added are listed by language in [the gap list](../tools/language_gaps.txt); the checker rejects new gaps and obsolete entries. The gap list includes 22 absent plain-function bindings across the languages, covering six distinct C names. Precision and uncertainty variants remain in that list unless an existing equivalent was verified. Run `python3 -I tools/check_language_functions.py --write` after implementing a listed function to remove its gap.
 
 | language | function | reason |
 |---|---|---|
