@@ -1,2 +1,19 @@
 # function	reason (one row for each plain function that has no row in validation-report.json)
 note_text	gives a static text
+batch_kernel	helper that reports the kernel in use: gives a text
+force_scalar_kernel	helper that sets the kernel: no number to test
+equilibrium_condensed_work_len	exact whole numbers: compared bit for bit in tests/plain_api.rs
+equilibrium_derivatives_work_len	exact whole numbers: compared bit for bit in tests/plain_api.rs
+equilibrium_ions_work_len	exact whole numbers: compared bit for bit in tests/plain_api.rs
+equilibrium_newton_work_len	exact whole numbers: compared bit for bit in tests/plain_api.rs
+error_kind	gives a whole number code
+error_kind_name	gives a text
+falloff_rate_lindemann	same formula as the falloff function in the report
+falloff_rate_sri	same formula as the falloff function in the report
+falloff_rate_troe	same formula as the falloff function in the report
+from_array	constructor with no numbers to test: copies the array
+nasa7_cp_r_batch	batch form: compared bit for bit with the scalar form in tests/batch.rs
+nasa7_h_rt_batch	batch form: compared bit for bit with the scalar form in tests/batch.rs
+new	constructor: checked in tests/edge_inputs.rs
+validate	checks the options: no result number
+version	gives a text
