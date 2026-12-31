@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp tar gzip basename uname env cut tail tee touch ar rustc ld as rm rmdir".split(" ");
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp tar gzip basename uname env cut head tail wc tee touch ar rustc ld as rm rmdir".split(" ");
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu", "aarch64-unknown-linux-gnu"];
 
 function sandbox(run) {
@@ -32,6 +32,7 @@ function runGate({
   missingAunit,
   missingFfi,
   cacheHome,
+  gnatcheckInGateBin,
 } = {}) {
   let result;
   sandbox((root) => {
@@ -69,8 +70,11 @@ exit 73`;
         symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
         continue;
       }
-      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
-      chmodSync(join(bin, tool), 0o755);
+      const toolBin = tool === "gnatcheck" && gnatcheckInGateBin
+        ? join(root, ".local/opt/gnatcheck/gate-bin") : bin;
+      mkdirSync(toolBin, { recursive: true });
+      writeFileSync(join(toolBin, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(toolBin, tool), 0o755);
     }
     result = spawnSync("/bin/bash", ["tools/gate.sh"], {
       cwd: root,
@@ -156,6 +160,16 @@ test("complete prerequisites reach the build", () => {
   assert.equal(result.status, 73);
   assert.match(result.stderr, /unexpected cargo invocation/);
 });
+
+test("Given gnatcheck in its gate folder, when prerequisites run, then it is found", () => {
+  const result = runGate({ gnatcheckInGateBin: true });
+  assert.equal(result.status, 73, result.stderr);
+});
+for (const name of ["maturin", "build"])
+  test(`Given no Python ${name} module, when prerequisites run, then the executable route remains available`, () => {
+    const result = runGate({ missingPython: name });
+    assert.equal(result.status, 73, result.stderr);
+  });
 
 test("prerequisite lists match the gate", () => {
   const toolMatch = gate.match(/^require_tools ([\s\S]*?)\n\n/m);

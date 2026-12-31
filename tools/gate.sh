@@ -79,7 +79,7 @@ require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports gola
   javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat \
   qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make \
   bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp \
-  tar gzip basename uname env cut tail tee touch ar rustc ld as rm rmdir
+  tar gzip basename uname env cut head tail wc tee touch ar rustc ld as rm rmdir
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -1009,7 +1009,7 @@ ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
 }
 for (const tool of ["gprbuild", "gnatprove", "AUnit", ""]) {
-  test(`Given missing ${tool || "no tool"}, when Ada runs, then the check fails`, () => {
+  test(`Given ${tool ? `missing ${tool}` : "all Ada tools"}, when Ada runs, then the exit status matches`, () => {
     const result = run(tool);
     assert.equal(result.status, tool ? 1 : 0, result.stderr);
     assert.equal(result.stderr, tool ? `MISSING TOOL: ${tool}\n` : "");
