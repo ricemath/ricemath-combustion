@@ -82,7 +82,9 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 pub fn mixture_u_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error> {
     let h = mixture_h_r(thermo, n, t)?;
     let total = n.iter().fold(T::ZERO, |sum, &v| sum + v);
-    Ok(h - total * t)
+    let u = h - total * t;
+    crate::error::check_finite("result", u)?;
+    Ok(u)
 }
 
 /// Constant-pressure flame temperature in K, with given products:

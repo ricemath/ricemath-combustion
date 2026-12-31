@@ -78,7 +78,9 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
-    assert!(call(good).is_ok(), "{name}: the good input fails");
+    if let Err(error) = call(good) {
+        panic!("{name}: the good input fails: {error:?}");
+    }
     for i in 0..N {
         for j in i..N {
             for x in SPECIAL {
@@ -151,11 +153,15 @@ fn nasa_values_at_a_temperature() {
         };
         nasa7_cp_r_batch(a = 300.0, b = 1500.0) => {
             let mut out = [Ok(0.0); 2];
-            nasa7_cp_r_batch(&thermo[0], &[a, b], &mut out).map(|()| out)
+            nasa7_cp_r_batch(&thermo[0], &[a, b], &mut out).map_err(|e| format!("{e:?}"))?;
+            // The batch call reports a bad element in its own slot.
+            if out.iter().any(Result::is_err) { Err(format!("{out:?}")) } else { Ok(out) }
         };
         nasa7_h_rt_batch(a = 300.0, b = 1500.0) => {
             let mut out = [Ok(0.0); 2];
-            nasa7_h_rt_batch(&thermo[0], &[a, b], &mut out).map(|()| out)
+            nasa7_h_rt_batch(&thermo[0], &[a, b], &mut out).map_err(|e| format!("{e:?}"))?;
+            // The batch call reports a bad element in its own slot.
+            if out.iter().any(Result::is_err) { Err(format!("{out:?}")) } else { Ok(out) }
         };
     }
 }
@@ -198,7 +204,7 @@ fn flames_and_falloff() {
         flame_temperature_uv(a = 1.0, b = 1.0, t = 298.15, p = 2.0) => flame_temperature_uv(&thermo, &[a, b, 0.0, 0.0, 0.0], t, &[0.0, 0.0, p, 0.0, 0.0]);
         flame_temperature_hp_loss(a = 1.0, b = 1.0, t = 298.15, loss = 100.0) => flame_temperature_hp_loss(&thermo, &[a, b, 0.0, 0.0, 0.0], t, &[0.0, 0.0, 2.0, 0.0, 0.0], loss);
         preheat_temperature_hp(a = 1.0, p = 2.0, t = 3000.0) => preheat_temperature_hp(&thermo, &[a, 1.0, 0.0, 0.0, 0.0], &[0.0, 0.0, p, 0.0, 0.0], t);
-        explosion_pressure_ratio(a = 1.0, t0 = 298.15, p = 2.0, t1 = 2400.0) => explosion_pressure_ratio(&[a, 1.0], t0, &[p], t1);
+        explosion_pressure_ratio(a = 1.0, t0 = 298.15, p = 2.0, t1 = 2400.0) => explosion_pressure_ratio(&[a, 1.0], t0, &[p, 0.0], t1);
         cj_detonation(gamma = 1.3, q = 10.0) => cj_detonation(gamma, q);
         falloff_rate_lindemann(k0 = 1.0e3, kinf = 1.0e9, m = 1.0e-2) => falloff_rate_lindemann(k0, kinf, m);
         falloff_rate_troe(k0 = 1.0e3, kinf = 1.0e9, m = 1.0e-2, t = 1000.0, a = 0.6, b = 100.0, c = 1000.0, t2 = 5000.0) => falloff_rate_troe(k0, kinf, m, t, [a, b, c], Some(t2));
@@ -372,7 +378,7 @@ fn wrong_lengths() {
         call("flame_temperature_uv", &|| flame_temperature_uv(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0]).map(|_| ()));
         call("flame_temperature_hp_loss", &|| flame_temperature_hp_loss(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0], 1.0).map(|_| ()));
         call("preheat_temperature_hp", &|| preheat_temperature_hp(&thermo, n, &[0.0, 0.0, 2.0, 0.0, 0.0], 3000.0).map(|_| ()));
-        call("explosion_pressure_ratio", &|| explosion_pressure_ratio(n, 298.15, &[2.0], 2400.0).map(|_| ()));
+        call("explosion_pressure_ratio", &|| explosion_pressure_ratio(n, 298.15, &[2.0; 3], 2400.0).map(|_| ()));
         call("element_totals", &|| element_totals(&FORMULA, n, &mut [0.0; 2]));
         call("rate_of_progress", &|| rate_of_progress(1.0, 1.0, n, &[-1.0, 1.0]).map(|_| ()));
         call("stoichiometric_ratio", &|| stoichiometric_ratio(&[1.0, -2.0], n, &[0.0, 2.0]).map(|_| ()));

@@ -32,8 +32,10 @@ use crate::{Equilibrium, Error, Float, Options, System, Thermo};
 /// [`equilibrium_condensed_tp()`] borrows this memory.
 #[must_use]
 pub fn equilibrium_condensed_work_len(elements: usize, species: usize) -> usize {
-    let m = elements + species + 2;
-    m * m + m + 4 * species
+    let m = elements.saturating_add(species).saturating_add(2);
+    m.saturating_mul(m)
+        .saturating_add(m)
+        .saturating_add(species.saturating_mul(4))
 }
 
 /// Equilibrate gas and pure condensed species at `t` (K) and positive `p_ratio`.
