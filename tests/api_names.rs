@@ -52,9 +52,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
@@ -74,7 +75,9 @@ fn missing(text: &str) -> Vec<String> {
 fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
     let gaps = read("docs/validation-gaps.tsv");
     let report = read("docs/validation-report.json") + &gaps;
-    let pins = (read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt")).replace(PREFIX, " ") + &gaps;
+    let pins = (read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt"))
+        .replace(PREFIX, " ")
+        + &gaps;
     for (what, text) in [
         ("the pins of the plain calls", pins),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),

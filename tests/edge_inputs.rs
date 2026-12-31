@@ -411,14 +411,23 @@ fn work_lengths_with_whole_numbers() {
     let lengths: [(&str, fn(usize, usize) -> usize); 5] = [
         ("equilibrium_work_len", equilibrium_work_len),
         ("equilibrium_newton_work_len", equilibrium_newton_work_len),
-        ("equilibrium_derivatives_work_len", equilibrium_derivatives_work_len),
-        ("equilibrium_condensed_work_len", equilibrium_condensed_work_len),
+        (
+            "equilibrium_derivatives_work_len",
+            equilibrium_derivatives_work_len,
+        ),
+        (
+            "equilibrium_condensed_work_len",
+            equilibrium_condensed_work_len,
+        ),
         ("equilibrium_ions_work_len", equilibrium_ions_work_len),
     ];
     for (name, f) in lengths {
         for a in values {
             for b in values {
-                assert!(catch_unwind(|| f(a, b)).is_ok(), "panic in {name}({a}, {b})");
+                assert!(
+                    catch_unwind(|| f(a, b)).is_ok(),
+                    "panic in {name}({a}, {b})"
+                );
             }
         }
     }
@@ -437,31 +446,82 @@ fn wrong_lengths() {
         ok(name, r.unwrap_or_else(|_| panic!("panic in {name}")));
     };
     for n in [&none[..], &[1.0], &[1.0; 4], &[1.0; 6]] {
-        call("mixture_cp_r", &|| mixture_cp_r(&thermo, n, 1000.0).map(|_| ()));
-        call("mixture_h_r", &|| mixture_h_r(&thermo, n, 1000.0).map(|_| ()));
-        call("mixture_u_r", &|| mixture_u_r(&thermo, n, 1000.0).map(|_| ()));
-        call("mixture_s_r", &|| mixture_s_r(&thermo, n, 1000.0, 1.0).map(|_| ()));
-        call("frozen_gamma", &|| frozen_gamma(&thermo, n, 1000.0).map(|_| ()));
-        call("frozen_sound_speed", &|| frozen_sound_speed(&thermo, n, &MASS, 1000.0).map(|_| ()));
-        call("rocket_frozen", &|| rocket_frozen(&thermo, n, &MASS, 3000.0, 20.0).map(|_| ()));
-        call("temperature_from_enthalpy", &|| temperature_from_enthalpy(&thermo, n, 0.0).map(|_| ()));
-        call("temperature_from_entropy", &|| temperature_from_entropy(&thermo, n, 0.0, 1.0).map(|_| ()));
-        call("reaction_h_r", &|| reaction_h_r(&thermo, n, 1000.0).map(|_| ()));
-        call("reaction_s_r", &|| reaction_s_r(&thermo, n, 1000.0).map(|_| ()));
-        call("reaction_cp_r", &|| reaction_cp_r(&thermo, n, 1000.0).map(|_| ()));
-        call("reaction_ln_kp", &|| reaction_ln_kp(&thermo, n, 1000.0).map(|_| ()));
-        call("reaction_ln_kc", &|| reaction_ln_kc(&thermo, n, 1000.0, 1.0).map(|_| ()));
-        call("flame_temperature_hp", &|| flame_temperature_hp(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0]).map(|_| ()));
-        call("flame_temperature_uv", &|| flame_temperature_uv(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0]).map(|_| ()));
-        call("flame_temperature_hp_loss", &|| flame_temperature_hp_loss(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0], 1.0).map(|_| ()));
-        call("preheat_temperature_hp", &|| preheat_temperature_hp(&thermo, n, &[0.0, 0.0, 2.0, 0.0, 0.0], 3000.0).map(|_| ()));
-        call("explosion_pressure_ratio", &|| explosion_pressure_ratio(n, 298.15, &[2.0; 3], 2400.0).map(|_| ()));
-        call("element_totals", &|| element_totals(&FORMULA, n, &mut [0.0; 2]));
-        call("rate_of_progress", &|| rate_of_progress(1.0, 1.0, n, &[-1.0, 1.0]).map(|_| ()));
-        call("stoichiometric_ratio", &|| stoichiometric_ratio(&[1.0, -2.0], n, &[0.0, 2.0]).map(|_| ()));
-        call("equivalence_ratio", &|| equivalence_ratio(&[1.0, -2.0], &[2.0, 0.0], n, 1.0).map(|_| ()));
-        call("solve_dense", &|| solve_dense(2, &mut n.to_vec(), &mut [1.0, 2.0]));
-        call("system_new", &|| System::new(&thermo, n, &[2.0, 2.0]).map(|_| ()));
+        call("mixture_cp_r", &|| {
+            mixture_cp_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("mixture_h_r", &|| {
+            mixture_h_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("mixture_u_r", &|| {
+            mixture_u_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("mixture_s_r", &|| {
+            mixture_s_r(&thermo, n, 1000.0, 1.0).map(|_| ())
+        });
+        call("frozen_gamma", &|| {
+            frozen_gamma(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("frozen_sound_speed", &|| {
+            frozen_sound_speed(&thermo, n, &MASS, 1000.0).map(|_| ())
+        });
+        call("rocket_frozen", &|| {
+            rocket_frozen(&thermo, n, &MASS, 3000.0, 20.0).map(|_| ())
+        });
+        call("temperature_from_enthalpy", &|| {
+            temperature_from_enthalpy(&thermo, n, 0.0).map(|_| ())
+        });
+        call("temperature_from_entropy", &|| {
+            temperature_from_entropy(&thermo, n, 0.0, 1.0).map(|_| ())
+        });
+        call("reaction_h_r", &|| {
+            reaction_h_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("reaction_s_r", &|| {
+            reaction_s_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("reaction_cp_r", &|| {
+            reaction_cp_r(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("reaction_ln_kp", &|| {
+            reaction_ln_kp(&thermo, n, 1000.0).map(|_| ())
+        });
+        call("reaction_ln_kc", &|| {
+            reaction_ln_kc(&thermo, n, 1000.0, 1.0).map(|_| ())
+        });
+        call("flame_temperature_hp", &|| {
+            flame_temperature_hp(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0]).map(|_| ())
+        });
+        call("flame_temperature_uv", &|| {
+            flame_temperature_uv(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0]).map(|_| ())
+        });
+        call("flame_temperature_hp_loss", &|| {
+            flame_temperature_hp_loss(&thermo, n, 298.15, &[0.0, 0.0, 2.0, 0.0, 0.0], 1.0)
+                .map(|_| ())
+        });
+        call("preheat_temperature_hp", &|| {
+            preheat_temperature_hp(&thermo, n, &[0.0, 0.0, 2.0, 0.0, 0.0], 3000.0).map(|_| ())
+        });
+        call("explosion_pressure_ratio", &|| {
+            explosion_pressure_ratio(n, 298.15, &[2.0; 3], 2400.0).map(|_| ())
+        });
+        call("element_totals", &|| {
+            element_totals(&FORMULA, n, &mut [0.0; 2])
+        });
+        call("rate_of_progress", &|| {
+            rate_of_progress(1.0, 1.0, n, &[-1.0, 1.0]).map(|_| ())
+        });
+        call("stoichiometric_ratio", &|| {
+            stoichiometric_ratio(&[1.0, -2.0], n, &[0.0, 2.0]).map(|_| ())
+        });
+        call("equivalence_ratio", &|| {
+            equivalence_ratio(&[1.0, -2.0], &[2.0, 0.0], n, 1.0).map(|_| ())
+        });
+        call("solve_dense", &|| {
+            solve_dense(2, &mut n.to_vec(), &mut [1.0, 2.0])
+        });
+        call("system_new", &|| {
+            System::new(&thermo, n, &[2.0, 2.0]).map(|_| ())
+        });
         call("nasa9_new", &|| Nasa9::new(n, &[[1.0; 9]]).map(|_| ()));
     }
     let b = [2.0, 2.0];
@@ -470,17 +530,103 @@ fn wrong_lengths() {
     for len in [0, 1, 4, 6, 100] {
         let mut n = vec![0.0; len];
         let mut work = vec![0.0; len];
-        call("equilibrium_tp", &|| equilibrium_tp(&system, 2500.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_hp", &|| equilibrium_hp(&system, 0.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_sp", &|| equilibrium_sp(&system, 0.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_newton_tp", &|| equilibrium_newton_tp(&system, 2500.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_derivatives", &|| equilibrium_derivatives(&system, 2500.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_sound_speed", &|| equilibrium_sound_speed(&system, 2500.0, 1.0, &MASS[..len.min(5)], &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_condensed_tp", &|| equilibrium_condensed_tp(&system, 4, 2500.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
-        call("equilibrium_ions_tp", &|| equilibrium_ions_tp(&system, &MASS[..len.min(5)], 4, 2500.0, 1.0, &options, &mut n.clone(), &mut work.clone()).map(|_| ()));
+        call("equilibrium_tp", &|| {
+            equilibrium_tp(
+                &system,
+                2500.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_hp", &|| {
+            equilibrium_hp(
+                &system,
+                0.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_sp", &|| {
+            equilibrium_sp(
+                &system,
+                0.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_newton_tp", &|| {
+            equilibrium_newton_tp(
+                &system,
+                2500.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_derivatives", &|| {
+            equilibrium_derivatives(
+                &system,
+                2500.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_sound_speed", &|| {
+            equilibrium_sound_speed(
+                &system,
+                2500.0,
+                1.0,
+                &MASS[..len.min(5)],
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_condensed_tp", &|| {
+            equilibrium_condensed_tp(
+                &system,
+                4,
+                2500.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
+        call("equilibrium_ions_tp", &|| {
+            equilibrium_ions_tp(
+                &system,
+                &MASS[..len.min(5)],
+                4,
+                2500.0,
+                1.0,
+                &options,
+                &mut n.clone(),
+                &mut work.clone(),
+            )
+            .map(|_| ())
+        });
         n.clear();
         work.clear();
     }
-    call("element_totals_empty", &|| element_totals(&none, &none, &mut []));
+    call("element_totals_empty", &|| {
+        element_totals(&none, &none, &mut [])
+    });
     call("nasa9_new_empty", &|| Nasa9::new(&none, &[]).map(|_| ()));
 }

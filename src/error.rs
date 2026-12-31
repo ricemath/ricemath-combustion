@@ -110,6 +110,11 @@ pub(crate) fn check_moles<T: Float>(
     }
 }
 
+/// Returns `v` when it is finite; else the error `InvalidInput` with the name `result`.
+pub(crate) fn finite_result<T: Float>(v: T) -> Result<T, Error> {
+    check_finite("result", v).map(|()| v)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Error, check_finite, check_moles, check_positive};
@@ -157,9 +162,4 @@ mod tests {
         let e: &dyn core::error::Error = &e;
         assert!(e.source().is_none());
     }
-}
-
-/// Returns `v` when it is finite; else the error `InvalidInput` with the name `result`.
-pub(crate) fn finite_result<T: Float>(v: T) -> Result<T, Error> {
-    check_finite("result", v).map(|()| v)
 }

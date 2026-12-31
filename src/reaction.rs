@@ -406,7 +406,9 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
     crate::error::check_positive("p_ref", p_ref)?;
     let kp = reaction_ln_kp(thermo, nu, t)?;
     let dn = nu.iter().fold(T::ZERO, |sum, &v| sum + v);
-    crate::error::finite_result(kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln())
+    crate::error::finite_result(
+        kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln(),
+    )
 }
 
 /// Computes an Arrhenius rate constant in logarithmic form.
