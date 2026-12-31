@@ -101,40 +101,69 @@ The C headers list the callable functions. The table below explains names that d
 | fortran | `reverse_rate_constant_u` | the name is rm_combustion_reverse_rate_constant; the generic interface selects measured arguments in binary64. |
 | fortran | `thrust_coefficient_u` | the name is rm_combustion_thrust_coefficient; the generic interface selects measured arguments in binary64. |
 | go | `area_ratio_from_mach_f32` | the name is AreaRatioFromMach[float32]; the generic function selects binary32. |
+| go | `area_ratio_from_mach_f32_propagate` | the name is AreaRatioFromMachPropagate[float32]; the generic function selects binary32. |
+| go | `area_ratio_from_mach_f32_u` | the name is AreaRatioFromMachU[float32]; the generic function selects binary32. |
 | go | `arrhenius_rate_f32` | the name is ArrheniusRate[float32]; the generic function selects binary32. |
+| go | `arrhenius_rate_f32_propagate` | the name is ArrheniusRatePropagate[float32]; the generic function selects binary32. |
+| go | `arrhenius_rate_f32_u` | the name is ArrheniusRateU[float32]; the generic function selects binary32. |
 | go | `characteristic_velocity_f32` | the name is CharacteristicVelocity[float32]; the generic function selects binary32. |
+| go | `characteristic_velocity_f32_propagate` | the name is CharacteristicVelocityPropagate[float32]; the generic function selects binary32. |
+| go | `characteristic_velocity_f32_u` | the name is CharacteristicVelocityU[float32]; the generic function selects binary32. |
 | go | `cj_detonation_f32` | the name is CjDetonation[float32]; the generic function selects binary32. |
+| go | `cj_detonation_f32_propagate` | the name is CjDetonationPropagate[float32]; the generic function selects binary32. |
+| go | `cj_detonation_f32_u` | the name is CjDetonationU[float32]; the generic function selects binary32. |
 | go | `element_totals_f32` | the name is ElementTotals[float32]; the generic function selects binary32. |
 | go | `equilibrium_condensed_tp_f32` | the name is EquilibriumCondensedTp[float32]; the generic function selects binary32. |
+| go | `equilibrium_condensed_work_len_f32` | the name is EquilibriumCondensedWorkLen; the element count is independent of floating precision. |
 | go | `equilibrium_derivatives_f32` | the name is EquilibriumDerivatives[float32]; the generic function selects binary32. |
+| go | `equilibrium_derivatives_work_len_f32` | the name is EquilibriumDerivativesWorkLen; the element count is independent of floating precision. |
 | go | `equilibrium_hp_f32` | the name is EquilibriumHp[float32]; the generic function selects binary32. |
 | go | `equilibrium_ions_tp_f32` | the name is EquilibriumIonsTp[float32]; the generic function selects binary32. |
+| go | `equilibrium_ions_work_len_f32` | the name is EquilibriumIonsWorkLen; the element count is independent of floating precision. |
 | go | `equilibrium_newton_hp_f32` | the name is EquilibriumNewtonHp[float32]; the generic function selects binary32. |
 | go | `equilibrium_newton_sp_f32` | the name is EquilibriumNewtonSp[float32]; the generic function selects binary32. |
 | go | `equilibrium_newton_tp_f32` | the name is EquilibriumNewtonTp[float32]; the generic function selects binary32. |
+| go | `equilibrium_newton_work_len_f32` | the name is EquilibriumNewtonWorkLen; the element count is independent of floating precision. |
 | go | `equilibrium_sound_speed_f32` | the name is EquilibriumSoundSpeed[float32]; the generic function selects binary32. |
 | go | `equilibrium_sp_f32` | the name is EquilibriumSp[float32]; the generic function selects binary32. |
 | go | `equilibrium_tp_f32` | the name is EquilibriumTp[float32]; the generic function selects binary32. |
+| go | `equilibrium_work_len_f32` | the name is EquilibriumWorkLen; the element count is independent of floating precision. |
 | go | `equivalence_ratio_f32` | the name is EquivalenceRatio[float32]; the generic function selects binary32. |
 | go | `exhaust_velocity_f32` | the name is ExhaustVelocity[float32]; the generic function selects binary32. |
+| go | `exhaust_velocity_f32_propagate` | the name is ExhaustVelocityPropagate[float32]; the generic function selects binary32. |
+| go | `exhaust_velocity_f32_u` | the name is ExhaustVelocityU[float32]; the generic function selects binary32. |
 | go | `explosion_pressure_ratio_f32` | the name is ExplosionPressureRatio[float32]; the generic function selects binary32. |
 | go | `falloff_rate_lindemann_f32` | the name is FalloffRateLindemann[float32]; the generic function selects binary32. |
+| go | `falloff_rate_lindemann_f32_propagate` | the name is FalloffRateLindemannPropagate[float32]; the generic function selects binary32. |
+| go | `falloff_rate_lindemann_f32_u` | the name is FalloffRateLindemannU[float32]; the generic function selects binary32. |
 | go | `falloff_rate_sri_f32` | the name is FalloffRateSri[float32]; the generic function selects binary32. |
+| go | `falloff_rate_sri_f32_propagate` | the name is FalloffRateSriPropagate[float32]; the generic function selects binary32. |
+| go | `falloff_rate_sri_f32_u` | the name is FalloffRateSriU[float32]; the generic function selects binary32. |
 | go | `falloff_rate_troe_f32` | the name is FalloffRateTroe[float32]; the generic function selects binary32. |
+| go | `falloff_rate_troe_f32_propagate` | the name is FalloffRateTroePropagate[float32]; the generic function selects binary32. |
+| go | `falloff_rate_troe_f32_u` | the name is FalloffRateTroeU[float32]; the generic function selects binary32. |
 | go | `flame_temperature_hp_f32` | the name is FlameTemperatureHp[float32]; the generic function selects binary32. |
 | go | `flame_temperature_hp_loss_f32` | the name is FlameTemperatureHpLoss[float32]; the generic function selects binary32. |
 | go | `flame_temperature_uv_f32` | the name is FlameTemperatureUv[float32]; the generic function selects binary32. |
 | go | `frozen_gamma_f32` | the name is FrozenGamma[float32]; the generic function selects binary32. |
 | go | `frozen_sound_speed_f32` | the name is FrozenSoundSpeed[float32]; the generic function selects binary32. |
 | go | `mach_from_area_ratio_f32` | the name is MachFromAreaRatio[float32]; the generic function selects binary32. |
+| go | `mach_from_area_ratio_f32_propagate` | the name is MachFromAreaRatioPropagate[float32]; the generic function selects binary32. |
+| go | `mach_from_area_ratio_f32_u` | the name is MachFromAreaRatioU[float32]; the generic function selects binary32. |
 | go | `mach_from_shock_pressure_ratio_f32` | the name is MachFromShockPressureRatio[float32]; the generic function selects binary32. |
+| go | `mach_from_shock_pressure_ratio_f32_propagate` | the name is MachFromShockPressureRatioPropagate[float32]; the generic function selects binary32. |
+| go | `mach_from_shock_pressure_ratio_f32_u` | the name is MachFromShockPressureRatioU[float32]; the generic function selects binary32. |
 | go | `mixture_cp_r_f32` | the name is MixtureCpR[float32]; the generic function selects binary32. |
 | go | `mixture_h_r_f32` | the name is MixtureHR[float32]; the generic function selects binary32. |
 | go | `mixture_s_r_f32` | the name is MixtureSR[float32]; the generic function selects binary32. |
 | go | `mixture_u_r_f32` | the name is MixtureUR[float32]; the generic function selects binary32. |
 | go | `normal_shock_f32` | the name is NormalShock[float32]; the generic function selects binary32. |
+| go | `normal_shock_f32_propagate` | the name is NormalShockPropagate[float32]; the generic function selects binary32. |
+| go | `normal_shock_f32_u` | the name is NormalShockU[float32]; the generic function selects binary32. |
 | go | `preheat_temperature_hp_f32` | the name is PreheatTemperatureHp[float32]; the generic function selects binary32. |
 | go | `pressure_ratio_from_mach_f32` | the name is PressureRatioFromMach[float32]; the generic function selects binary32. |
+| go | `pressure_ratio_from_mach_f32_propagate` | the name is PressureRatioFromMachPropagate[float32]; the generic function selects binary32. |
+| go | `pressure_ratio_from_mach_f32_u` | the name is PressureRatioFromMachU[float32]; the generic function selects binary32. |
 | go | `rate_of_progress_f32` | the name is RateOfProgress[float32]; the generic function selects binary32. |
 | go | `reaction_cp_r_f32` | the name is ReactionCpR[float32]; the generic function selects binary32. |
 | go | `reaction_h_r_f32` | the name is ReactionHR[float32]; the generic function selects binary32. |
@@ -143,6 +172,8 @@ The C headers list the callable functions. The table below explains names that d
 | go | `reaction_s_r_f32` | the name is ReactionSR[float32]; the generic function selects binary32. |
 | go | `reflected_shock_f32` | the name is ReflectedShock[float32]; the generic function selects binary32. |
 | go | `reverse_rate_constant_f32` | the name is ReverseRateConstant[float32]; the generic function selects binary32. |
+| go | `reverse_rate_constant_f32_propagate` | the name is ReverseRateConstantPropagate[float32]; the generic function selects binary32. |
+| go | `reverse_rate_constant_f32_u` | the name is ReverseRateConstantU[float32]; the generic function selects binary32. |
 | go | `rocket_finite_area_f32` | the name is RocketFiniteArea[float32]; the generic function selects binary32. |
 | go | `rocket_finite_area_with_options_f32` | the name is RocketFiniteAreaWithOptions[float32]; the generic function selects binary32. |
 | go | `rocket_frozen_f32` | the name is RocketFrozen[float32]; the generic function selects binary32. |
@@ -152,6 +183,8 @@ The C headers list the callable functions. The table below explains names that d
 | go | `temperature_from_enthalpy_f32` | the name is TemperatureFromEnthalpy[float32]; the generic function selects binary32. |
 | go | `temperature_from_entropy_f32` | the name is TemperatureFromEntropy[float32]; the generic function selects binary32. |
 | go | `thrust_coefficient_f32` | the name is ThrustCoefficient[float32]; the generic function selects binary32. |
+| go | `thrust_coefficient_f32_propagate` | the name is ThrustCoefficientPropagate[float32]; the generic function selects binary32. |
+| go | `thrust_coefficient_f32_u` | the name is ThrustCoefficientU[float32]; the generic function selects binary32. |
 | java | `area_ratio_from_mach_u` | the name is areaRatioFromMach; the Measured overload returns uncertainty at binary64 precision. |
 | java | `arrhenius_rate_u` | the name is arrheniusRate; the Measured overload returns uncertainty at binary64 precision. |
 | java | `characteristic_velocity_u` | the name is characteristicVelocity; the Measured overload returns uncertainty at binary64 precision. |
@@ -250,17 +283,29 @@ The C headers list the callable functions. The table below explains names that d
 | perl | `reverse_rate_constant_u` | the name is reverse_rate_constant; value/std_dev hashes select the measured call. |
 | perl | `thrust_coefficient_f32_u` | the name is thrust_coefficient_f32; value/std_dev hashes select the binary32 measured call. |
 | perl | `thrust_coefficient_u` | the name is thrust_coefficient; value/std_dev hashes select the measured call. |
+| r | `area_ratio_from_mach_f32_u` | the name is area_ratio_from_mach; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `area_ratio_from_mach_u` | the name is area_ratio_from_mach; uncertain S3 inputs select the measured call. |
+| r | `arrhenius_rate_f32_u` | the name is arrhenius_rate; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `arrhenius_rate_u` | the name is arrhenius_rate; uncertain S3 inputs select the measured call. |
+| r | `characteristic_velocity_f32_u` | the name is characteristic_velocity; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `characteristic_velocity_u` | the name is characteristic_velocity; uncertain S3 inputs select the measured call. |
+| r | `cj_detonation_f32_u` | the name is cj_detonation; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `cj_detonation_u` | the name is cj_detonation; uncertain S3 inputs select the measured call. |
+| r | `exhaust_velocity_f32_u` | the name is exhaust_velocity; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `exhaust_velocity_u` | the name is exhaust_velocity; uncertain S3 inputs select the measured call. |
+| r | `falloff_rate_lindemann_f32_u` | the name is falloff_rate_lindemann; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `falloff_rate_lindemann_u` | the name is falloff_rate_lindemann; uncertain S3 inputs select the measured call. |
+| r | `mach_from_area_ratio_f32_u` | the name is mach_from_area_ratio; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `mach_from_area_ratio_u` | the name is mach_from_area_ratio; uncertain S3 inputs select the measured call. |
+| r | `mach_from_shock_pressure_ratio_f32_u` | the name is mach_from_shock_pressure_ratio; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `mach_from_shock_pressure_ratio_u` | the name is mach_from_shock_pressure_ratio; uncertain S3 inputs select the measured call. |
+| r | `normal_shock_f32_u` | the name is normal_shock; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `normal_shock_u` | the name is normal_shock; uncertain S3 inputs select the measured call. |
+| r | `pressure_ratio_from_mach_f32_u` | the name is pressure_ratio_from_mach; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `pressure_ratio_from_mach_u` | the name is pressure_ratio_from_mach; uncertain S3 inputs select the measured call. |
+| r | `reverse_rate_constant_f32_u` | the name is reverse_rate_constant; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `reverse_rate_constant_u` | the name is reverse_rate_constant; uncertain S3 inputs select the measured call. |
+| r | `thrust_coefficient_f32_u` | the name is thrust_coefficient; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `thrust_coefficient_u` | the name is thrust_coefficient; uncertain S3 inputs select the measured call. |
 | wasm | `area_ratio_from_mach_f32` | the name is f32.areaRatioFromMach; the f32 API object selects binary32. |
 | wasm | `area_ratio_from_mach_f32_u` | the name is f32.areaRatioFromMach; pass value/stdDev records to select the measured call. |
