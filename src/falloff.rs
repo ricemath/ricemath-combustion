@@ -188,3 +188,8 @@ pub use crate::uncertain::falloff::{
     falloff_rate_lindemann_propagate, falloff_rate_lindemann_u, falloff_rate_sri_propagate,
     falloff_rate_sri_u, falloff_rate_troe_propagate, falloff_rate_troe_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/falloff.rs"]
+mod forms;
+pub use forms::*;

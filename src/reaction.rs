@@ -545,3 +545,8 @@ pub use crate::uncertain::reaction::{
     arrhenius_rate_propagate, arrhenius_rate_u, reverse_rate_constant_propagate,
     reverse_rate_constant_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/reaction.rs"]
+mod forms;
+pub use forms::*;

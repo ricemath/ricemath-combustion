@@ -118,3 +118,8 @@ pub fn equilibrium_ions_tp<T: Float, S: Thermo<T>>(
         work,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/equilibrium_ions.rs"]
+mod forms;
+pub use forms::*;

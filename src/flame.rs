@@ -373,3 +373,8 @@ pub fn cj_detonation<T: Float>(gamma: T, q_rt: T) -> Result<[T; 4], Error> {
 }
 
 pub use crate::uncertain::shocks::{cj_detonation_propagate, cj_detonation_u};
+
+#[rustfmt::skip]
+#[path = "generated/flame.rs"]
+mod forms;
+pub use forms::*;

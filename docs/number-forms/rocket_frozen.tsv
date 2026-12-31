@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frozen_gamma	yes	native	-	rounded	yes		?	?
+frozen_sound_speed	yes	native	-	rounded	yes		?	?
+rocket_frozen	yes	native	-	rounded	yes		?	?

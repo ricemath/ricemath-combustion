@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mixture_u_r	yes	native	-	rounded	yes		?	?
+flame_temperature_hp	yes	native	-	rounded	yes		?	?
+flame_temperature_uv	yes	native	-	rounded	yes		?	?
+explosion_pressure_ratio	yes	native	-	rounded	yes		&[2.0], 300.0_f64, &[1.0], 1800.0	?
+flame_temperature_hp_loss	yes	native	-	rounded	yes		?	?
+preheat_temperature_hp	yes	native	-	rounded	yes		?	?
+cj_detonation	yes	native	yes	rounded	yes		1.4_f64, 0.0	

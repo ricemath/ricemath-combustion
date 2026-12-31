@@ -478,3 +478,8 @@ pub use crate::uncertain::rocket::{
     normal_shock_propagate, normal_shock_u, pressure_ratio_from_mach_propagate,
     pressure_ratio_from_mach_u, thrust_coefficient_propagate, thrust_coefficient_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/rocket_gamma.rs"]
+mod forms;
+pub use forms::*;

@@ -339,6 +339,11 @@ pub fn equilibrium_sp<T: Float, S: Thermo<T>>(
     solve(system, Target::Entropy, s_r, p_ratio, options, n, work)
 }
 
+#[rustfmt::skip]
+#[path = "generated/equilibrium_hs.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::temperature_root;

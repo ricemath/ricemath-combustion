@@ -417,3 +417,8 @@ fn update_phases<T: Float, S: Thermo<T>>(
         false
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/equilibrium_condensed.rs"]
+mod forms;
+pub use forms::*;

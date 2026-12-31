@@ -283,6 +283,11 @@ pub(crate) fn max_flux<T: Float, F: FnMut(T) -> Result<T, Error>>(mut flux: F) -
     Ok((lo + hi) / T::TWO)
 }
 
+#[rustfmt::skip]
+#[path = "generated/rocket_frozen.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::max_flux;
