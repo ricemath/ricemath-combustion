@@ -27,7 +27,7 @@ changed() {
 
 # The gate uses Bash arrays and pipefail. Keep the public dispatcher usable with sh.
 checks() {
-    bash -euo pipefail -c '
+    nice -n 10 bash -euo pipefail -c '
 step() { printf "\n== %s\n" "$*"; }
 files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
 . /dev/stdin
@@ -255,11 +255,24 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# Two independent language checks at a time keep the full check under three minutes.
+pending=
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
     case "$language" in excel-xll) function_name=excel_xll ;; *) function_name=$language ;; esac
-    (lint_"$function_name") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
-    echo "lint: $language is done"
+    (
+        (lint_"$function_name") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+        echo "lint: $language is done"
+    ) &
+    current=$!
+    if [ -n "$pending" ]; then
+        wait "$pending"
+        wait "$current"
+        pending=
+    else
+        pending=$current
+    fi
 done
+[ -z "$pending" ] || wait "$pending"
 test ! -e "$OUT/red"

@@ -17,3 +17,4 @@ Final focused checks pass: five dispatcher tests, five lint-standard tests, Clip
 - 2026-12-31T14:06:21Z launcher: no commit for 61 s; 583 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, CHANGELOG.d/lint-script.md, docs/worker-notes/demand-e7b7131ccc6c43efa71beaf7cfdc290f.md, php/gate.sh, tests/lint_script.rs, tools/gate.sh, tools/lint.sh.
 Final all-language lint has passed through Excel; remaining checks are XLL, Kotlin, PHP, Swift, and Visual Basic. All focused checks remain green.
 Final verification completed. Five dispatcher tests, five lint-standard tests, 91 prerequisite tests, Ada gate branch probes, Clippy, package isolation, and empty-HOME checks passed. Full gate remains delegated to factory checks.
+All 17 languages passed, but sequential lint took 197 s. Limited independent language checks to two at a time, with nice priority; added aggregation/list regression coverage. Rechecking timing.

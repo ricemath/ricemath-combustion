@@ -40,8 +40,8 @@ fn repository() -> Option<Sandbox> {
     fs::write(root.0.join("wasm/base.js"), "").expect("write JavaScript");
     fs::write(root.0.join("cobol/base.cob"), "").expect("write COBOL");
     for tool in [
-        "nice", "mkdir", "bash", "dirname", "mktemp", "git", "sort", "cut", "grep", "cat", "touch",
-        "rm",
+        "sed", "nice", "mkdir", "bash", "dirname", "mktemp", "git", "sort", "cut", "grep", "cat",
+        "touch", "rm",
     ] {
         let path = Path::new("/usr/bin").join(tool);
         assert!(path.is_file(), "missing sandbox tool {tool}");
@@ -194,4 +194,25 @@ fn committed_changes_select_only_the_changed_language() {
         String::from_utf8_lossy(&output.stdout),
         "lint: wasm is done\n"
     );
+}
+
+#[test]
+fn all_checks_finish_after_a_finding_and_list_needs_no_linter() {
+    let Some(root) = repository() else { return };
+    let listed = run(&root.0, &["--list"]);
+    assert!(listed.status.success(), "{listed:?}");
+    assert_eq!(String::from_utf8_lossy(&listed.stdout), "wasm\ncobol\n");
+    write_tool(&root.0, "node", "exit 1");
+    write_tool(&root.0, "cobc", "exit 0");
+    let output = run(&root.0, &["--all"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    for expected in [
+        "lint: wasm has findings",
+        "lint: wasm is done",
+        "lint: cobol is done",
+    ] {
+        assert!(text.contains(expected), "{output:?}");
+    }
+    assert!(!text.contains("cobol has findings"), "{output:?}");
 }
