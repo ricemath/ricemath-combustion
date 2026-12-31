@@ -51,7 +51,7 @@ fn documentation_readers_keep_handwritten_checks() {
         println!("documentation tools are omitted from the packaged crate");
         return;
     }
-    let script = r#"
+    let script = r"
 import importlib.util
 import pathlib
 import subprocess
@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as folder:
     result = subprocess.run(command, capture_output=True, check=False)
     assert result.returncode == 1
     assert b'example: missing' in result.stdout
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)
