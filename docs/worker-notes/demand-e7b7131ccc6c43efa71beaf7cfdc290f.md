@@ -8,3 +8,4 @@ Added failing dispatcher tests, then extracted existing gate commands into langu
 First all-language lint run started; isolated regression tests check untracked files, findings, and absent tools.
 Fixed sandbox PATH to use system binaries rather than launcher wrappers; reduced shared shell code without changing lint commands.
 Dispatcher tests pass in 0.25 s and with empty HOME/restricted PATH. Clippy found one core import to correct; gate test adaptation is in progress.
+Clippy and lint-standard tests pass. Checking package isolation and prerequisite regression tests after restoring exact base source with system git.
