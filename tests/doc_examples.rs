@@ -909,7 +909,10 @@ fn worked_examples_outputs_match() {
     use ricemath_combustion::{
         characteristic_velocity, pressure_ratio_from_mach, stoichiometric_ratio,
     };
-    let page = include_str!("../docs/pages/examples.md");
+    let Ok(page) = std::fs::read_to_string("docs/pages/examples.md") else {
+        // The Cargo package omits this repository page; the repository gate checks it.
+        return;
+    };
     let oxygen =
         stoichiometric_ratio(&[4.0_f64, 1.0, -2.0], &[1.0, 4.0, 0.0], &[0.0, 0.0, 2.0]).unwrap();
     let cstar = characteristic_velocity(1.2_f64, 350.0, 3200.0).unwrap();
@@ -964,7 +967,10 @@ mod worked_pressure {
 
 #[test]
 fn worked_examples_rust_blocks_run_and_match() {
-    let page = include_str!("../docs/pages/examples.md");
+    let Ok(page) = std::fs::read_to_string("docs/pages/examples.md") else {
+        // The Cargo package omits this repository page; the repository gate checks it.
+        return;
+    };
     let source = compact(include_str!("doc_examples.rs"));
     let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
     let examples = [worked_ratio::run, worked_cstar::run, worked_pressure::run];
