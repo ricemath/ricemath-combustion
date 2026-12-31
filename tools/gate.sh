@@ -79,7 +79,7 @@ require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports gola
   javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat \
   qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make \
   bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp \
-  tar gzip unzip zip basename uname env cut tail tee touch chmod ln ar rustc ld as rm rmdir
+  tar gzip basename uname env cut tail tee touch ar rustc ld as rm rmdir
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -359,7 +359,7 @@ import sys
 
 # A value under a step's `with:` must be a string. A mapping (for example `env:`) or a list makes
 # GitHub refuse the whole file with HTTP 422 "A mapping was not expected". The check parses the
-# file with PyYAML when it is installed and with an indentation scan of the text when it is not.
+# file with both PyYAML and an independent indentation scan.
 import yaml
 
 KEY_EMPTY = re.compile(r"^\s*[\w.-]+:\s*(#.*)?$")
@@ -429,7 +429,7 @@ GOOD = """jobs:
 OLD = GOOD.replace('        env:\n          MACOSX_DEPLOYMENT_TARGET: "11.0"\n', "").replace(
     "            ls\n", '            ls\n          env:\n            MACOSX_DEPLOYMENT_TARGET: "11.0"\n')
 LIST = GOOD.replace("          command: build\n", "          command:\n            - build\n")
-impls = [faults_text] + ([faults_yaml] if yaml else [])
+impls = [faults_text, faults_yaml]
 for impl in impls:
     if impl(GOOD):
         sys.exit("with-mapping check self-test: a correct file is rejected")

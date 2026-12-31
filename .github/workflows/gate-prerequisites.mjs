@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp tar gzip unzip zip basename uname env cut tail tee touch chmod ln ar rustc ld as rm rmdir".split(" ");
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp tar gzip basename uname env cut tail tee touch ar rustc ld as rm rmdir".split(" ");
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu", "aarch64-unknown-linux-gnu"];
 
 function sandbox(run) {
@@ -54,6 +54,7 @@ printf 'cache: %s\\n' "$XDG_CACHE_HOME"
 printf 'checkout: %s\\n' "$PWD"
 echo 'unexpected cargo invocation' >&2
 exit 73`;
+      if (tool === "git") body = '[[ "$1" != grep ]]';
       if (tool === "rustup")
         body = rustupFails
           ? "exit 9"
