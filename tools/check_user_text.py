@@ -28,7 +28,9 @@ NOT_ON_PAGES = {
 CHECKS = (
     # A claim that a package is absent from a supported registry.
     ("registry availability claim", re.compile(
-        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.IGNORECASE
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"
+        r"(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+        re.IGNORECASE,
     )),
     # A plan row word.
     ("plan row", re.compile(r"\bplan rows?\b", re.IGNORECASE)),
@@ -172,7 +174,9 @@ def self_test() -> int:
         tmp_root = Path(tmp)
         (tmp_root / "docs" / "pages").mkdir(parents=True)
         bad = tmp_root / "docs" / "pages" / "bad.md"
-        bad.write_text("line one\nplan row here\nThe package is not on NuGet yet.\n", encoding="utf-8")
+        bad.write_text(
+            "line one\nplan row here\nThe package is not on NuGet yet.\n", encoding="utf-8"
+        )
         (tmp_root / "spec").mkdir()
         (tmp_root / "spec" / "good.yaml").write_text("row: COMBUST-X-Y-Z-W\n", encoding="utf-8")
         found = check_repo(tmp_root)
