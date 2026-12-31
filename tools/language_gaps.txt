@@ -1,0 +1,124 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+area_ratio_from_mach_f32: ada cobol excel excel-xll fortran go matlab wasm
+area_ratio_from_mach_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+area_ratio_from_mach_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+area_ratio_from_mach_propagate: cobol excel excel-xll matlab perl r
+area_ratio_from_mach_u: ada cobol csharp fortran java matlab perl r wasm
+arrhenius_rate_f32: ada cobol excel excel-xll fortran go matlab
+arrhenius_rate_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+arrhenius_rate_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+arrhenius_rate_propagate: excel excel-xll matlab perl r
+arrhenius_rate_u: ada cobol csharp fortran java matlab perl r wasm
+characteristic_velocity_f32: ada cobol excel excel-xll fortran go matlab wasm
+characteristic_velocity_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+characteristic_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+characteristic_velocity_propagate: cobol excel excel-xll matlab perl r
+characteristic_velocity_u: ada cobol csharp fortran java matlab perl r wasm
+cj_detonation_f32: ada cobol excel excel-xll fortran go matlab wasm
+cj_detonation_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cj_detonation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cj_detonation_propagate: cobol excel excel-xll matlab perl r
+cj_detonation_u: ada cobol csharp fortran java matlab perl r wasm
+element_totals_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_condensed_tp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_condensed_work_len: excel excel-xll fortran perl
+equilibrium_condensed_work_len_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+equilibrium_derivatives_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_derivatives_work_len: excel excel-xll fortran perl
+equilibrium_derivatives_work_len_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+equilibrium_hp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_ions_tp: ada
+equilibrium_ions_tp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_ions_work_len: ada excel excel-xll fortran perl
+equilibrium_ions_work_len_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+equilibrium_newton_hp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_newton_sp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_newton_tp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_newton_work_len: excel excel-xll fortran perl wasm
+equilibrium_newton_work_len_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+equilibrium_sound_speed_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_sp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_tp_f32: ada cobol excel excel-xll fortran go matlab wasm
+equilibrium_work_len_f32: ada cobol excel excel-xll fortran go matlab wasm
+equivalence_ratio_f32: ada cobol excel excel-xll fortran go matlab wasm
+exhaust_velocity_f32: ada cobol excel excel-xll fortran go matlab wasm
+exhaust_velocity_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+exhaust_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+exhaust_velocity_propagate: cobol excel excel-xll matlab perl r
+exhaust_velocity_u: ada cobol csharp fortran java matlab perl r wasm
+explosion_pressure_ratio_f32: ada cobol excel excel-xll fortran go matlab wasm
+falloff_rate_lindemann_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+falloff_rate_lindemann_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_lindemann_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_lindemann_propagate: cobol excel excel-xll matlab perl r
+falloff_rate_lindemann_u: ada cobol csharp fortran java matlab perl r wasm
+falloff_rate_sri_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+falloff_rate_sri_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_sri_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_sri_propagate: csharp excel excel-xll java matlab perl r
+falloff_rate_sri_u: ada cobol csharp excel excel-xll fortran java matlab perl r wasm
+falloff_rate_troe_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+falloff_rate_troe_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_troe_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+falloff_rate_troe_propagate: csharp excel excel-xll java matlab perl r
+falloff_rate_troe_u: ada cobol csharp excel excel-xll fortran java matlab perl r wasm
+flame_temperature_hp_f32: ada cobol excel excel-xll fortran go matlab wasm
+flame_temperature_hp_loss_f32: ada cobol excel excel-xll fortran go matlab wasm
+flame_temperature_uv_f32: ada cobol excel excel-xll fortran go matlab wasm
+frozen_gamma_f32: ada cobol excel excel-xll fortran go matlab wasm
+frozen_sound_speed_f32: ada cobol excel excel-xll fortran go matlab wasm
+mach_from_area_ratio_f32: ada cobol excel excel-xll fortran go matlab wasm
+mach_from_area_ratio_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mach_from_area_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mach_from_area_ratio_propagate: cobol excel excel-xll perl r
+mach_from_area_ratio_u: ada cobol csharp fortran java matlab perl r wasm
+mach_from_shock_pressure_ratio_f32: ada cobol excel excel-xll fortran go matlab wasm
+mach_from_shock_pressure_ratio_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mach_from_shock_pressure_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mach_from_shock_pressure_ratio_propagate: cobol excel excel-xll matlab perl r
+mach_from_shock_pressure_ratio_u: ada cobol csharp fortran java matlab perl r wasm
+mixture_cp_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+mixture_h_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+mixture_s_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+mixture_u_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+normal_shock_f32: ada cobol excel excel-xll fortran go matlab wasm
+normal_shock_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_shock_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_shock_propagate: cobol excel excel-xll matlab perl r
+normal_shock_u: ada cobol csharp fortran java matlab perl r wasm
+preheat_temperature_hp_f32: ada cobol excel excel-xll fortran go matlab wasm
+pressure_ratio_from_mach_f32: ada cobol excel excel-xll fortran go matlab wasm
+pressure_ratio_from_mach_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pressure_ratio_from_mach_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pressure_ratio_from_mach_propagate: cobol excel excel-xll matlab perl r
+pressure_ratio_from_mach_u: ada cobol csharp fortran java matlab perl r wasm
+rate_of_progress_f32: ada cobol excel excel-xll fortran go matlab wasm
+reaction_cp_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+reaction_h_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+reaction_ln_kc_f32: ada cobol excel excel-xll fortran go matlab wasm
+reaction_ln_kp_f32: ada cobol excel excel-xll fortran go matlab wasm
+reaction_s_r_f32: ada cobol excel excel-xll fortran go matlab wasm
+reflected_shock_f32: ada cobol excel excel-xll fortran go matlab wasm
+reflected_shock_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+reflected_shock_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+reflected_shock_propagate: cobol excel excel-xll go matlab perl r
+reflected_shock_u: ada cobol fortran go matlab perl r wasm
+reverse_rate_constant_f32: ada cobol excel excel-xll fortran go matlab wasm
+reverse_rate_constant_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+reverse_rate_constant_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+reverse_rate_constant_propagate: cobol excel excel-xll matlab perl r
+reverse_rate_constant_u: ada cobol csharp fortran java matlab perl r wasm
+rocket_finite_area_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rocket_finite_area_with_options_f32: ada cobol excel excel-xll fortran go java matlab wasm
+rocket_frozen_f32: ada cobol excel excel-xll fortran go matlab wasm
+rocket_shifting_f32: ada cobol excel excel-xll fortran go matlab wasm
+solve_dense_f32: ada cobol excel excel-xll fortran go matlab wasm
+stoichiometric_ratio_f32: ada cobol excel excel-xll fortran go matlab wasm
+temperature_from_enthalpy_f32: ada cobol excel excel-xll fortran go matlab wasm
+temperature_from_entropy_f32: ada cobol excel excel-xll fortran go matlab wasm
+thrust_coefficient_f32: ada cobol excel excel-xll fortran go matlab wasm
+thrust_coefficient_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+thrust_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+thrust_coefficient_propagate: cobol excel excel-xll matlab perl r
+thrust_coefficient_u: ada cobol csharp fortran java matlab perl r wasm
+version: cobol csharp excel-xll
