@@ -568,7 +568,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form relation for a gas with constant gamma.
 
-**With uncertainty:** `characteristic_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `characteristic_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `characteristic_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `characteristic_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### thrust_coefficient
 
@@ -586,7 +586,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form relation, with a term for the outside pressure.
 
-**With uncertainty:** `thrust_coefficient_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `thrust_coefficient_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; 0 < pe_pc <= 1; pa_pc finite and >= 0; area_ratio finite and >= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `thrust_coefficient_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `thrust_coefficient_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; 0 < pe_pc <= 1; pa_pc finite and >= 0; area_ratio finite and >= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### exhaust_velocity
 
@@ -604,7 +604,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form relation for an ideal, smooth expansion.
 
-**With uncertainty:** `exhaust_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `exhaust_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0; 0 < pe_pc <= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `exhaust_velocity_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `exhaust_velocity_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; r_specific > 0; t_c > 0; 0 < pe_pc <= 1). Unavailable: at pe_pc = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### area_ratio_from_mach
 
@@ -622,7 +622,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form area-Mach relation.
 
-**With uncertainty:** `area_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `area_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `area_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `area_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### pressure_ratio_from_mach
 
@@ -640,7 +640,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form smooth-flow pressure relation.
 
-**With uncertainty:** `pressure_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `pressure_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `pressure_ratio_from_mach_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `pressure_ratio_from_mach_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach > 0). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### mach_from_area_ratio
 
@@ -658,7 +658,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It solves the area-Mach relation for the branch that you choose.
 
-**With uncertainty:** `mach_from_area_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `mach_from_area_ratio_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; area_ratio finite and >= 1; supersonic is a flag (not a real number)). Unavailable: at area_ratio = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `mach_from_area_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `mach_from_area_ratio_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; area_ratio finite and >= 1; supersonic is a flag (not a real number)). Unavailable: at area_ratio = 1 the slope is unbounded, so an input with a standard deviation above 0 there gives an unavailable output with the reason; elsewhere every seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### normal_shock
 
@@ -676,7 +676,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the closed-form shock relations.
 
-**With uncertainty:** `normal_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `normal_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `normal_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `normal_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### mach_from_shock_pressure_ratio
 
@@ -834,7 +834,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It uses the Arrhenius formula in logarithmic form.
 
-**With uncertainty:** `arrhenius_rate_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `arrhenius_rate_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (a > 0; b, ea_r finite; t > 0; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `arrhenius_rate_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `arrhenius_rate_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (a > 0; b, ea_r finite; t > 0; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### reverse_rate_constant
 
@@ -852,7 +852,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **Method:** It divides the forward rate constant by the equilibrium constant.
 
-**With uncertainty:** `reverse_rate_constant_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reverse_rate_constant_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (kf finite and >= 0; ln_kc finite; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `reverse_rate_constant_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reverse_rate_constant_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (kf finite and >= 0; ln_kc finite; result finite). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### rate_of_progress
 
@@ -880,7 +880,7 @@ cat(sprintf("%.6f\n", equilibrium_ions_tp(lapply(c(0, 1, 0), phase), c(1, 1, 0),
 
 **How it fits:** Use the same incident Mach number in [normal_shock](#normal_shock) for the first jump; multiply corresponding ratios to compare the wall state with the original gas.
 
-**With uncertainty:** `reflected_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reflected_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+**With uncertainty:** `reflected_shock_u` takes one measured number (value, std_dev) for each input, in the order of the plain function; `reflected_shock_propagate` takes arrays and a correlation matrix. Warning: near_limit, with the input named, when an input plus or minus 2 standard deviations leaves its limits (gamma finite and > 1; mach finite and >= 1). Unavailable: none inside the limits; a seam is a corner and the result carries the larger std_dev. See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ### rocket_finite_area
 

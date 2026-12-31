@@ -1127,6 +1127,20 @@ python3 -I tools/gen_capi_uncertain.py --check
 step "C library: each in-scope function of the scope page has an uncertain form"
 python3 -I tools/check_uncertain_scope.py
 
+step "C library: parts list and pkg-config file"
+SBOM_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-combustion-capi "$SBOM_TMP/capi.cdx.json"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["bomFormat"]=="CycloneDX" and d["components"]' "$SBOM_TMP/capi.cdx.json"
+mkdir -p "$SBOM_TMP/pkg/include" "$SBOM_TMP/pkg/lib"
+cp capi/include/*.h "$SBOM_TMP/pkg/include/"
+cp target/release/libricemath_combustion_capi.so "$SBOM_TMP/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$SBOM_TMP/pkg" ricemath_combustion_capi
+PKG_CONFIG_PATH="$SBOM_TMP/pkg/lib/pkgconfig" pkg-config --exists ricemath_combustion_capi
+PC_FLAGS=$(PKG_CONFIG_PATH="$SBOM_TMP/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_combustion_capi)
+# shellcheck disable=SC2086
+cc -std=c99 $PC_FLAGS capi/tests/smoke.c -Wl,-rpath,"$SBOM_TMP/pkg/lib" $PC_FLAGS -o "$SBOM_TMP/pkg-smoke"
+"$SBOM_TMP/pkg-smoke"
+
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_combustion.h"\n#include "ricemath_combustion_uncertain.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
@@ -1461,6 +1475,11 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "repository basics: files, one version, workflows, links, words, package (with self-test)"
+python3 -I tools/parts.py --write
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

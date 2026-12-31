@@ -1,0 +1,1 @@
+- Repository: a check of the small rules (files, one version, workflows, links, words, package) runs in the gate. The releases of the crate and of the C archives carry a parts list (SBOM) and a build proof, and the C archives carry a pkg-config file.

@@ -232,7 +232,8 @@ def generate() -> dict[Path, str]:
            + "\\title{Combustion functions}\n"
            "\\description{Calls of the ricemath-combustion C library. The page r/README.md of the\n"
            "source repository gives each function with its inputs, units and result.}\n")
-    return {ROOT / "r/README.md": "\n".join([top, *parts, bottom]),
+    text = "\n".join([top, *parts, bottom]).replace("(../guide/", "(../docs/guide/")
+    return {ROOT / "r/README.md": text,
             ROOT / "r/man/ricemathcombustion-functions.Rd": man}
 
 
