@@ -165,7 +165,8 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         now &= previous
     path.mkdir(parents=True, exist_ok=True)
     head = (
-        "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+        "# Functions of the C header that this language does not have yet. "
+        "Write them; add no line.\n"
     )
     for language in LANGUAGES:
         before = {n for x, n in previous if x == language}
