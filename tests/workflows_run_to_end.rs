@@ -92,7 +92,7 @@ fn problems(file: &str, text: &str) -> Vec<String> {
         if let Some(use_at) = first_use(&body, "cpanm ") {
             let install = first_use(&body, "install -y cpanminus");
             let perl5 = body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
-            if !(install.is_some_and(|i| i < use_at) && perl5) {
+            if install.is_none_or(|i| i >= use_at) || !perl5 {
                 out.push(format!("{file}: job {job} calls cpanm without an earlier install and PERL5LIB"));
             }
         }
@@ -103,7 +103,7 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             let install = body
                 .lines()
                 .position(|l| l.contains("pip install") && l.contains("pytest"));
-            if !install.is_some_and(|i| i < use_at) {
+            if install.is_none_or(|i| i >= use_at) {
                 out.push(format!("{file}: job {job} calls pytest without an earlier install"));
             }
         }
@@ -113,7 +113,7 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             .min();
         if let Some(use_at) = java {
             let setup = first_use(&body, "actions/setup-java@");
-            if !setup.is_some_and(|i| i < use_at) {
+            if setup.is_none_or(|i| i >= use_at) {
                 out.push(format!("{file}: job {job} uses Java without an earlier setup-java step"));
             }
         }
