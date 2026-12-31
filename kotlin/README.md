@@ -927,7 +927,7 @@ Not in this language: `Nasa7::new`, `Nasa9::new`, `Options::validate`, `System::
 
 Newest first.
 
-- Unreleased: the Kotlin package is in the repository. Build it from a checkout.
+- Install: build the Kotlin package from a checkout with the steps in the Install section.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

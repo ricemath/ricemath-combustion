@@ -6,7 +6,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+Build the C library from a checkout:
 
 ```sh
 cargo build --release -p ricemath-combustion-capi

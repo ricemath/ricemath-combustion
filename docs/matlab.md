@@ -6,7 +6,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Install
 
-This language is in this repository. It is in no package registry. You build it from a checkout. You need Rust, a C compiler, Python 3, and Octave 8.0.0 or newer, or MATLAB (R2018a MEX API). The commands are for Linux. Other platforms need other link flags. Rebuild the files for each platform.
+Build from a checkout. You need Rust, a C compiler, Python 3, and Octave 8.0.0 or newer, or MATLAB (R2018a MEX API). The commands are for Linux. Other platforms need other link flags. Rebuild the files for each platform.
 
 After the build, the namespace is `ricemath.combustion`. Call each function as `ricemath.combustion.<name>(...)`. In Octave, run `pkg load ricemath-combustion` first, or add the paths of the checkout.
 
@@ -839,7 +839,7 @@ The tests compare the library with independent calculations (mpmath at 40 digits
 
 Newest first. This page lists only what a user of this language can see.
 
-- **Unreleased:** this language is in the repository only. It is in no package registry. Build it from a checkout.
+- **Install:** build this language from a checkout with the steps in the Install section.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)** on crates.io hold the same core functions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
