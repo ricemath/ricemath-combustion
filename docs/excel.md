@@ -6,7 +6,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Install
 
-Two routes exist. Both are in this repository only, and in no store or registry. Build them from a checkout.
+Install the Office add-in with `npm install @ricemath/combustion`. If the registry does not have this version, build it from the source using the steps below.
 
 - **Office add-in (Office.js):** choose it for Excel on the web, Excel on Mac and Excel for Microsoft 365. It runs the WebAssembly module of the library. It needs no Windows. See the steps below.
 - **XLL (native add-in):** choose it for desktop Excel on Windows when you want a native file. See [excel-xll.md](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel-xll.md) for its install and technical text.
@@ -1778,7 +1778,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 }
 ```
 
-The build and sideload steps in the Install section are owner steps. Nothing is published.
+The build and sideload steps in the Install section are owner steps.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

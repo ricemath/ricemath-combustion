@@ -8,7 +8,7 @@ This page is for the Swift package `RiceMathCombustion`. It is a thin layer over
 
 ## Install
 
-The package is not on a package index. Build it from the source folder:
+Add a path dependency on the `swift/` folder of this repository, then build it from the source folder:
 
 1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file `libricemath_combustion_capi.so` is then in `target/release/`.
 2. In your `Package.swift`, add a path dependency on the `swift/` folder of this repository: `.package(path: "../ricemath-combustion/swift")`. Add the product `RiceMathCombustion` to your target.
@@ -797,7 +797,7 @@ Not in this language: `Nasa7::new`, `Nasa9::new`, `Options::validate`, `System::
 
 ## Release notes
 
-No release yet.
+For release history, see the project changelog.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -140,7 +140,7 @@ Not in this language: `Nasa7::new`, `Nasa9::new`, `System::new`, `Options::valid
 
 ## Release notes
 
-No release yet.
+For release history, see the project changelog.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
