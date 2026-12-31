@@ -117,7 +117,7 @@ fn species() -> [Nasa7<f64>; 5] {
 }
 
 const FORMULA: [f64; 10] = [2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 2.0, 1.0, 0.0, 1.0];
-const MASS: [f64; 5] = [0.032, 0.004, 0.018, 0.016, 0.001];
+const MASS: [f64; 5] = [0.032, 0.002, 0.017, 0.016, 0.001];
 
 #[test]
 fn nasa_data_and_system() {
@@ -243,8 +243,8 @@ fn frozen_rockets() {
     let n = [1.0, 1.0, 0.0, 0.0, 0.0];
     sweeps! {
         frozen_gamma(a = 1.0, b = 1.0, t = 1000.0) => frozen_gamma(&thermo, &[a, b, 0.0, 0.0, 0.0], t);
-        frozen_sound_speed(a = 1.0, b = 1.0, m = 0.032, t = 1000.0) => frozen_sound_speed(&thermo, &[a, b, 0.0, 0.0, 0.0], &[m, 0.004, 0.018, 0.016, 0.001], t);
-        rocket_frozen(a = 1.0, m = 0.032, t = 3000.0, p = 20.0) => rocket_frozen(&thermo, &[a, n[1], 0.0, 0.0, 0.0], &[m, 0.004, 0.018, 0.016, 0.001], t, p);
+        frozen_sound_speed(a = 1.0, b = 1.0, m = 0.032, t = 1000.0) => frozen_sound_speed(&thermo, &[a, b, 0.0, 0.0, 0.0], &[m, 0.002, 0.017, 0.016, 0.001], t);
+        rocket_frozen(a = 1.0, m = 0.032, t = 3000.0, p = 20.0) => rocket_frozen(&thermo, &[a, n[1], 0.0, 0.0, 0.0], &[m, 0.002, 0.017, 0.016, 0.001], t, p);
     }
 }
 
@@ -279,7 +279,7 @@ fn equilibrium_solvers() {
         equilibrium_sound_speed(t = 2500.0, p = 1.0, m = 0.032) => {
             let mut n = [0.0; 5];
             let mut w = vec![0.0; work_len + equilibrium_derivatives_work_len(2, 5)];
-            equilibrium_sound_speed(&system, t, p, &[m, 0.004, 0.018, 0.016, 0.001], &options, &mut n, &mut w)
+            equilibrium_sound_speed(&system, t, p, &[m, 0.002, 0.017, 0.016, 0.001], &options, &mut n, &mut w)
         };
         rocket_shifting(h = h_r, pc = 1.0, pe = 20.0) => {
             let mut n = [0.0; 5];
