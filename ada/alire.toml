@@ -3,5 +3,5 @@ version = "0.1.2"
 description = "Ideal-gas combustion thermochemistry for Ada 2022"
 licenses = "MIT OR Apache-2.0"
 authors = ["Kevin J. Rice"]
-maintainers = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
 project-files = ["ricemath_combustion.gpr"]
