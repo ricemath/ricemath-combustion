@@ -201,6 +201,25 @@ test("Given the gate scripts, when inspected, then no missing tool is skipped", 
     assert.doesNotMatch(readFileSync(new URL(path, import.meta.url), "utf8"), /SKIPPED/);
 });
 
+for (const [folder, tool] of [["kotlin", "kotlinc"], ["php", "php"], ["swift", "swift"], ["vb", "dotnet"]])
+  test(`Given missing ${tool}, when the ${folder} gate runs alone, then it fails`, () => {
+    sandbox((root) => {
+      mkdirSync(join(root, folder));
+      mkdirSync(join(root, "bin"));
+      for (const name of ["dirname", "readlink"])
+        symlinkSync(`/usr/bin/${name}`, join(root, "bin", name));
+      copyFileSync(new URL(`../../${folder}/gate.sh`, import.meta.url), join(root, folder, "gate.sh"));
+      const result = spawnSync("/bin/bash", [`${folder}/gate.sh`], {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 5000,
+        env: { HOME: root, PATH: join(root, "bin") },
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.equal(result.stderr, `MISSING TOOL: ${tool}\n`);
+    });
+  });
+
 test("Go lint serializes competing runners", () => {
   sandbox((root) => {
     mkdirSync(join(root, "go"));
