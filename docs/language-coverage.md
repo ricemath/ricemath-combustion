@@ -1,6 +1,6 @@
 # Language coverage
 
-The C headers list the callable functions. The table below explains names that differ in a binding, including generic functions and overloads. Functions still to be added are listed by language in [the gap list](../tools/language_gaps.txt); the checker rejects new gaps and obsolete entries. The gap list includes 22 absent plain-function bindings across the languages, covering six distinct C names. Precision and uncertainty variants remain in that list unless an existing equivalent was verified. Run `python3 -I tools/check_language_functions.py --write` after implementing a listed function to remove its gap.
+The C headers list the callable functions. The table below explains names that differ in a binding, including generic functions and overloads. Functions still to be added are listed by language in [the gap list](../tools/language_gaps/); the checker rejects new gaps and obsolete entries. The gap list includes 22 absent plain-function bindings across the languages, covering six distinct C names. Precision and uncertainty variants remain in that list unless an existing equivalent was verified. Run `python3 -I tools/check_language_functions.py --write` after implementing a listed function to remove its gap.
 
 | language | function | reason |
 |---|---|---|
@@ -389,3 +389,9 @@ The C headers list the callable functions. The table below explains names that d
 | wasm | `thrust_coefficient_f32` | the name is f32.thrustCoefficient; the f32 API object selects binary32. |
 | wasm | `thrust_coefficient_f32_u` | the name is f32.thrustCoefficient; pass value/stdDev records to select the measured call. |
 | wasm | `thrust_coefficient_u` | the name is f64.thrustCoefficient; pass value/stdDev records to select the measured call. |
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base
+does not have the file, `git rm` it), then run the same command. Never join both sides:
+this brings back lines of finished functions.

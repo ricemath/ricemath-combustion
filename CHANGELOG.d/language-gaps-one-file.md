@@ -1,0 +1,1 @@
+- Store missing language functions in separate per-language files so independent completions merge without a conflict; keep gap lists shrink-only.

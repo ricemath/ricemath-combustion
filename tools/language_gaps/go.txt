@@ -1,0 +1,5 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+reflected_shock_f32_propagate
+reflected_shock_f32_u
+reflected_shock_propagate
+reflected_shock_u
