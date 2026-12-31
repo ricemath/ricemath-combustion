@@ -3,6 +3,7 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
+use ricemath_combustion::batch::{nasa7_cp_r_batch, nasa7_h_rt_batch};
 use ricemath_combustion::equilibrium_condensed::{
     equilibrium_condensed_tp, equilibrium_condensed_work_len,
 };
@@ -71,14 +72,6 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
     }
 }
 
-/// Like `run`, for a function whose documentation permits NaN in an input or a result.
-/// Only a panic fails.
-#[allow(dead_code, reason = "no plain function of this library permits NaN")]
-fn run_nan<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let result = catch_unwind(AssertUnwindSafe(call));
-    assert!(result.is_ok(), "panic in {name}{a:?}");
-}
-
 /// Puts each special value in each argument, alone and in two arguments at the same time.
 fn sweep<const N: usize, R: Debug, E: Debug>(
     name: &str,
@@ -141,7 +134,10 @@ fn nasa_data_and_system() {
             System::new(&thermo, &formula, &[b, 2.0]).map(|s| s.elements())
         };
         options_validate(tol = 1.0e-9, iterations = 50.0) => {
-            Options { tol, max_iter: iterations as u32 }.validate()
+            let mut o = Options::default();
+            o.tol = tol;
+            o.max_iter = iterations as u32;
+            o.validate()
         };
     }
 }
