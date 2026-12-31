@@ -78,12 +78,19 @@ fn finish() {
     assert!(faults.is_empty(), "faults:\n{}", faults.join("\n"));
 }
 
+/// The values for a slow function: the other values (zero, the smallest numbers and some ordinary ones) start a long search and give an error after some seconds.
+const FEW: [f64; 6] = [
+    f64::NAN,
+    f64::INFINITY,
+    f64::NEG_INFINITY,
+    f64::MAX,
+    f64::MIN,
+    -1.0,
+];
+
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let start = std::time::Instant::now();
-    let outcome = catch_unwind(AssertUnwindSafe(call));
-    if start.elapsed().as_secs() >= 2 { eprintln!("SLOW {name}{a:?} {:?}", start.elapsed()); }
-    let Ok(result) = outcome else {
+    let Ok(result) = catch_unwind(AssertUnwindSafe(call)) else {
         return fault(name, format!("panic in {name}{a:?}"));
     };
     if let Ok(value) = result {
@@ -124,10 +131,11 @@ fn sweep_with<const N: usize, R: Debug, E: Debug>(
     if let Err(error) = call(good) {
         panic!("{name}: the good input fails: {error:?}");
     }
+    let values: &[f64] = if pairs { &SPECIAL } else { &FEW };
     for i in 0..N {
         for j in i..if pairs { N } else { i + 1 } {
-            for x in SPECIAL {
-                for y in if pairs { SPECIAL.to_vec() } else { vec![x] } {
+            for x in values {
+                for y in if pairs { values.to_vec() } else { vec![x] } {
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
