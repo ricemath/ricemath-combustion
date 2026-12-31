@@ -1,0 +1,1 @@
+- Add the assigned combustion number-form lists and generated ratio forms, with explicit reasons for forms the generator cannot compile; preserve plain APIs and their fixture results.

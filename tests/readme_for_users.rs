@@ -111,7 +111,10 @@ fn each_function_has_a_full_section() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for name in names.into_iter().filter(|name| !forms.iter().any(|f| f == name)) {
+    for name in names
+        .into_iter()
+        .filter(|name| !forms.iter().any(|f| f == name))
+    {
         let start = functions
             .find(&format!("### `{name}`\n"))
             .unwrap_or_else(|| panic!("no section for {name}"));

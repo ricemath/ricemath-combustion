@@ -121,7 +121,7 @@ pub use flame::{cj_detonation_ratio, explosion_pressure_ratio_ratio};
 
 // Generated forms follow the existing root exports.
 pub use reaction::{
-    arrhenius_rate_ratio, element_totals_ratio, equivalence_ratio_ratio, rate_of_progress_ratio,
+    arrhenius_rate_ratio, equivalence_ratio_ratio, rate_of_progress_ratio,
     reverse_rate_constant_ratio, stoichiometric_ratio_ratio,
 };
 
