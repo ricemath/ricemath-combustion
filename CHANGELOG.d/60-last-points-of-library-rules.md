@@ -1,0 +1,1 @@
+- COBOL: the page has the language line, footer and page mark like the other languages. The source PDF is out of git; the register keeps its link and SHA-256.
