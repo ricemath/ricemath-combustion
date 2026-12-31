@@ -42,14 +42,9 @@ fn repository() -> Option<Sandbox> {
     for tool in [
         "bash", "dirname", "mktemp", "git", "sort", "cut", "grep", "cat", "touch", "rm",
     ] {
-        let output = Command::new("/bin/sh")
-            .args(["-c", &format!("command -v {tool}")])
-            .output()
-            .expect("locate sandbox tool");
-        assert!(output.status.success(), "missing sandbox tool {tool}");
-        let path = String::from_utf8(output.stdout).expect("tool path");
-        std::os::unix::fs::symlink(path.trim(), root.0.join("bin").join(tool))
-            .expect("link sandbox tool");
+        let path = Path::new("/usr/bin").join(tool);
+        assert!(path.is_file(), "missing sandbox tool {tool}");
+        std::os::unix::fs::symlink(path, root.0.join("bin").join(tool)).expect("link sandbox tool");
     }
     git(&root.0, &["init", "-q"]);
     git(&root.0, &["add", "."]);
@@ -70,7 +65,7 @@ fn repository() -> Option<Sandbox> {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let output = Command::new("git")
+    let output = Command::new("/usr/bin/git")
         .args(args)
         .env("HOME", root.join("home"))
         .env("GIT_CONFIG_NOSYSTEM", "1")

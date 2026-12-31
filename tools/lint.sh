@@ -17,25 +17,25 @@ trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
 export COBOL_FORM
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
-step() { printf '\n== %s\n' "$*"; }
-
 changed() {
     git log --format= --name-only HEAD --not --exclude='origin/task/*' --remotes=origin
     git diff --name-only HEAD
     git ls-files --others --exclude-standard
 }
 
-files() {
-    folder=$1; shift
-    for pattern in "$@"; do
-        git ls-files --cached --others --exclude-standard -- "$folder/$pattern"
-    done | sort -u
+# The gate uses Bash arrays and pipefail. Keep the public dispatcher usable with sh.
+checks() {
+    {
+        cat <<'COMMON'
+step() { printf '\n== %s\n' "$*"; }
+files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+COMMON
+        cat
+    } | bash -euo pipefail
 }
 
 lint_capi() {
-    bash -euo pipefail <<'LINT_CAPI'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_CAPI'
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' | sort)
 W="-Wall -Wextra -Wpedantic -Werror"
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
@@ -46,18 +46,14 @@ LINT_CAPI
 }
 
 lint_wasm() {
-    bash -euo pipefail <<'LINT_WASM'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_WASM'
 for f in $(files wasm '*.js' '*.mjs'); do node --check "$f" || exit 1; done
 if [ -f tools/lint/tsconfig.lint.json ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 LINT_WASM
 }
 
 lint_go() {
-    bash -euo pipefail <<'LINT_GO'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_GO'
 (cd go && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -72,9 +68,7 @@ LINT_GO
 }
 
 lint_csharp() {
-    bash -euo pipefail <<'LINT_CSHARP'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_CSHARP'
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 CS_TESTS=csharp/tests/RiceMath.Combustion.Tests.csproj
 # Restore local framework references only; NuGet.config clears all sources.
@@ -85,9 +79,7 @@ LINT_CSHARP
 }
 
 lint_ada() {
-    bash -euo pipefail <<'LINT_ADA'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_ADA'
 export ADA_BUILD_ROOT="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_ROOT"
 nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
@@ -96,9 +88,7 @@ LINT_ADA
 }
 
 lint_perl() {
-    bash -euo pipefail <<'LINT_PERL'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_PERL'
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
 for f in "${perl_files[@]}"; do
@@ -130,9 +120,7 @@ LINT_PERL
 }
 
 lint_matlab() {
-    bash -euo pipefail <<'LINT_MATLAB'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_MATLAB'
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 perl -ne '
   if (/mh:ignore_style/ && !/mh:ignore_style\s+--\s+\S/) { die "$ARGV:$.: missing reason\n"; }
@@ -156,9 +144,7 @@ LINT_MATLAB
 }
 
 lint_excel() {
-    bash -euo pipefail <<'LINT_EXCEL'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_EXCEL'
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
@@ -182,9 +168,7 @@ LINT_EXCEL
 }
 
 lint_excel_xll() {
-    bash -euo pipefail <<'LINT_EXCEL_XLL'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_EXCEL_XLL'
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 step "XLL: clang-tidy and cppcheck"
@@ -194,18 +178,14 @@ LINT_EXCEL_XLL
 }
 
 lint_java() {
-    bash -euo pipefail <<'LINT_JAVA'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_JAVA'
 javac --release 22 -Xlint:all -Werror -d "$OUT/java" java/src/main/java/com/ricemath/combustion/*.java
 javac --release 22 -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" java/src/test/java/*.java
 LINT_JAVA
 }
 
 lint_r() {
-    bash -euo pipefail <<'LINT_R'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_R'
 Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null
 Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
     x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
@@ -214,9 +194,7 @@ LINT_R
 }
 
 lint_fortran() {
-    bash -euo pipefail <<'LINT_FORTRAN'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_FORTRAN'
 todo=$(files fortran 'src/*.f90')
 while [ -n "$todo" ]; do
     wait=
@@ -230,9 +208,7 @@ LINT_FORTRAN
 }
 
 lint_cobol() {
-    bash -euo pipefail <<'LINT_COBOL'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_COBOL'
 books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
 for f in $(files cobol '*.cbl' '*.cob'); do
     cobc -fsyntax-only -Wall $COBOL_FORM $books "$f"
@@ -241,9 +217,7 @@ LINT_COBOL
 }
 
 lint_php() {
-    bash -euo pipefail <<'LINT_PHP'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_PHP'
 step "php -l"
 while IFS= read -r f; do
   php -l "$f" >/dev/null
@@ -252,26 +226,20 @@ LINT_PHP
 }
 
 lint_kotlin() {
-    bash -euo pipefail <<'LINT_KOTLIN'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_KOTLIN'
 javac --release 22 -d "$OUT/kotlin-java" java/src/main/java/com/ricemath/combustion/*.java
 kotlinc -Werror -jvm-target 22 -cp "$OUT/kotlin-java" -d "$OUT/kotlin" kotlin/src/main/kotlin/com/ricemath/combustion/kotlin/*.kt
 LINT_KOTLIN
 }
 
 lint_swift() {
-    bash -euo pipefail <<'LINT_SWIFT'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_SWIFT'
 for f in $(files swift '*.swift'); do swiftc -frontend -parse -warnings-as-errors "$f"; done
 LINT_SWIFT
 }
 
 lint_vb() {
-    bash -euo pipefail <<'LINT_VB'
-step() { printf '\n== %s\n' "$*"; }
-files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
+    checks <<'LINT_VB'
 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 LINT_VB
 }
