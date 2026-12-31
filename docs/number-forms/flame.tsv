@@ -5,4 +5,4 @@ flame_temperature_uv	yes	native	-	-	-			ratio and integer: generator omits the s
 explosion_pressure_ratio	yes	native	-	rounded	yes		&[2.0], 300.0_f64, &[1.0], 1800.0	uncertain: to do
 flame_temperature_hp_loss	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
 preheat_temperature_hp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
-cj_detonation	yes	native	yes	rounded	yes		1.4_f64, 0.0	
+cj_detonation	yes	native	yes	rounded	yes		1.4_f64, 0.0	ratio: inputs rounded once to f64

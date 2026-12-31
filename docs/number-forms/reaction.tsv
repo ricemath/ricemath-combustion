@@ -7,6 +7,6 @@ reaction_ln_kp	yes	native	-	-	-			ratio and integer: generator omits the species
 reaction_s_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction_cp_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction_ln_kc	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
-arrhenius_rate	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 300.0	
-reverse_rate_constant	yes	native	yes	rounded	yes		2.0_f64, 0.0	
+arrhenius_rate	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 300.0	ratio: inputs rounded once to f64
+reverse_rate_constant	yes	native	yes	rounded	yes		2.0_f64, 0.0	ratio: inputs rounded once to f64
 rate_of_progress	yes	native	-	rounded	yes		2.0_f64, 1.0, &[3.0, 2.0], &[-1.0, 1.0]	uncertain: to do
