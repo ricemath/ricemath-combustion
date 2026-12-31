@@ -4,3 +4,5 @@ Will run the lint script, focused gate checks, and packaged-crate tests.
 The full gate is reserved for factory merge checks by the task instructions.
 Inspected gate lint commands and regression tests; preserving existing flags and build-dependent checks.
 - 2026-12-31T13:59:11Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-e7b7131ccc6c43efa71beaf7cfdc290f.md, tests/lint_script.rs.
+Added failing dispatcher tests, then extracted existing gate commands into language functions; next run isolated tests and all language lint.
+First all-language lint run started; isolated regression tests check untracked files, findings, and absent tools.
