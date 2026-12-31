@@ -1,12 +1,12 @@
 #![cfg(unix)]
 //! Isolated regression checks for the language lint dispatcher.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use core::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -40,7 +40,8 @@ fn repository() -> Option<Sandbox> {
     fs::write(root.0.join("wasm/base.js"), "").expect("write JavaScript");
     fs::write(root.0.join("cobol/base.cob"), "").expect("write COBOL");
     for tool in [
-        "bash", "dirname", "mktemp", "git", "sort", "cut", "grep", "cat", "touch", "rm",
+        "nice", "mkdir", "bash", "dirname", "mktemp", "git", "sort", "cut", "grep", "cat", "touch",
+        "rm",
     ] {
         let path = Path::new("/usr/bin").join(tool);
         assert!(path.is_file(), "missing sandbox tool {tool}");
@@ -76,8 +77,8 @@ fn git(root: &Path, args: &[&str]) {
     assert!(output.status.success(), "{output:?}");
 }
 
-fn linter(root: &Path, body: &str) {
-    let path = root.join("bin/node");
+fn write_tool(root: &Path, name: &str, body: &str) {
+    let path = root.join("bin").join(name);
     fs::write(&path, format!("#!/bin/sh\n{body}\n")).expect("write fake linter");
     fs::set_permissions(path, fs::Permissions::from_mode(0o755))
         .expect("make fake linter executable");
@@ -99,7 +100,7 @@ fn run(root: &Path, args: &[&str]) -> Output {
 #[test]
 fn clean_and_untracked_changes_select_only_the_changed_language() {
     let Some(root) = repository() else { return };
-    linter(&root.0, "exit 0");
+    write_tool(&root.0, "node", "exit 0");
     let clean = run(&root.0, &[]);
     assert!(clean.status.success(), "{clean:?}");
     assert!(clean.stdout.is_empty(), "{clean:?}");
@@ -115,7 +116,7 @@ fn clean_and_untracked_changes_select_only_the_changed_language() {
 #[test]
 fn findings_fail_and_name_the_language() {
     let Some(root) = repository() else { return };
-    linter(&root.0, "echo syntax-finding; exit 1");
+    write_tool(&root.0, "node", "echo syntax-finding; exit 1");
     fs::write(root.0.join("wasm/new.js"), "").expect("write untracked source");
     let output = run(&root.0, &[]);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -133,5 +134,64 @@ fn missing_tools_fail_instead_of_skipping() {
     assert!(
         String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"),
         "{output:?}"
+    );
+}
+
+#[test]
+fn ada_report_findings_are_printed_and_missing_tools_fail() {
+    let Some(root) = repository() else { return };
+    fs::create_dir(root.0.join("ada")).expect("create Ada folder");
+    for tool in ["gnatformat", "gnatcheck"] {
+        let output = run(&root.0, &["ada"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(String::from_utf8_lossy(&output.stdout).contains("lint: ada has findings"));
+        write_tool(&root.0, tool, "exit 0");
+    }
+    write_tool(
+        &root.0,
+        "gnatcheck",
+        r#"while [ "$#" -gt 0 ]; do
+    if [ "$1" = -o ]; then shift; report=$1; fi
+    shift
+done
+printf '%s\n' 'ada/src/stub.adb:7:3: goto statement' > "$report"
+exit 1"#,
+    );
+    let output = run(&root.0, &["ada"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        text.contains("ada/src/stub.adb:7:3: goto statement"),
+        "{output:?}"
+    );
+    assert!(
+        text.contains("gnatcheck failed with exit code 1"),
+        "{output:?}"
+    );
+}
+
+#[test]
+fn committed_changes_select_only_the_changed_language() {
+    let Some(root) = repository() else { return };
+    write_tool(&root.0, "node", "exit 0");
+    fs::write(root.0.join("wasm/new.js"), "").expect("write source");
+    git(&root.0, &["add", "wasm/new.js"]);
+    git(
+        &root.0,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "source",
+        ],
+    );
+    let output = run(&root.0, &[]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "lint: wasm is done\n"
     );
 }

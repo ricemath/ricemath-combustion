@@ -8,11 +8,13 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-PATH="$PATH:$JS_TOOLS/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PATH LC_ALL=C.UTF-8 JS_TOOLS
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 OUT=$(mktemp -d) || exit 1
 export OUT
+# Keep analyzer caches in the same writable build space as the gate.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/cache}"
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
 export COBOL_FORM
@@ -83,7 +85,14 @@ lint_ada() {
 export ADA_BUILD_ROOT="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_ROOT"
 nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
-nice -n 10 gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules"
+gnatcheck_status=0
+gnatcheck_output=$(nice -n 10 gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || gnatcheck_status=$?
+printf '%s\n' "$gnatcheck_output"
+if [ "$gnatcheck_status" -ne 0 ]; then
+    grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$ADA_BUILD_ROOT/gnatcheck.out" 2>/dev/null || true
+    printf 'gnatcheck failed with exit code %s\n' "$gnatcheck_status" >&2
+    exit "$gnatcheck_status"
+fi
 LINT_ADA
 }
 

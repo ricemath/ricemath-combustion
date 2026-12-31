@@ -10,3 +10,4 @@ Fixed sandbox PATH to use system binaries rather than launcher wrappers; reduced
 Dispatcher tests pass in 0.25 s and with empty HOME/restricted PATH. Clippy found one core import to correct; gate test adaptation is in progress.
 Clippy and lint-standard tests pass. Checking package isolation and prerequisite regression tests after restoring exact base source with system git.
 All 91 prerequisite tests and packaged-crate dispatcher tests pass. Checking the all-language lint run for slow tools and findings.
+First full lint completed: only cache location and ESLint PATH failed. Fixed both to match gate environment. Five dispatcher tests now pass in 0.18 s, including migrated Ada report coverage.
