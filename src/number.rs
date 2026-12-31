@@ -178,6 +178,7 @@ mod tests {
         assert_eq!(real(limit, "x"), Ok(9_007_199_254_740_992.0));
         assert_eq!(real(-limit, "x"), Ok(-9_007_199_254_740_992.0));
         assert_eq!(real(limit + 1, "x"), Err(refused("x")));
+        assert_eq!((limit + 1).to_f64(), None);
         assert_eq!(real(-limit - 1, "x"), Err(refused("x")));
         assert_eq!(real(limit + 2, "x"), Ok(9_007_199_254_740_994.0));
         assert_eq!(real(1_u64 << 63, "x"), Ok(9_223_372_036_854_776_000.0));
