@@ -175,3 +175,9 @@ git), and put the lines that your branch added into your own part. In src/MODULE
 A Rust test that reads a joined file gets its text at run time from `python3 -I tools/parts.py --show NAME`
 (std::process::Command, current_dir CARGO_MANIFEST_DIR): no `include_str!` and no read_to_string of a joined file,
 because `cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran.
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base
+does not have the file, `git rm` it), then run the same command. Never join both sides:
+this brings back lines of finished functions.

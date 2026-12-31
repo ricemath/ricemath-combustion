@@ -1064,7 +1064,7 @@ cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/capi
 
 step "Language parity: checker regression tests and coverage"
-cargo test --offline --locked $J --test language_functions
+cargo test --offline --locked $J --test language_functions --test language_parity
 python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py
 ruff check --config tools/lint/ruff.toml tools/check_language_functions.py
