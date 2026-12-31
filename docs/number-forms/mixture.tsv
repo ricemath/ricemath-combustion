@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mixture_cp_r	yes	native	-	rounded	yes		?	?
-mixture_h_r	yes	native	-	rounded	yes		?	?
-mixture_s_r	yes	native	-	rounded	yes		?	?
-temperature_from_enthalpy	yes	native	-	rounded	yes		?	?
-temperature_from_entropy	yes	native	-	rounded	yes		?	?
+mixture_cp_r	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture_h_r	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture_s_r	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+temperature_from_enthalpy	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+temperature_from_entropy	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do

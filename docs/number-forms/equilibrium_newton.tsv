@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 equilibrium_newton_work_len	-	-	-	-	-			no real number
-equilibrium_newton_tp	yes	native	-	rounded	yes		?	?
-equilibrium_newton_hp	yes	native	-	rounded	yes		?	?
-equilibrium_newton_sp	yes	native	-	rounded	yes		?	?
+equilibrium_newton_tp	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_newton_hp	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_newton_sp	yes	native	-	-	yes			ratio and integer: generator omits the species type parameter S; uncertain: to do
