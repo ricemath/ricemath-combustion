@@ -7245,7 +7245,7 @@
      "h_r": 10000.0,
      "pinj_ratio": 1.0,
      "pinj_pe": 20.0,
-     "ac_at": 3.0,
+     "ac_at": 1.5,
      "n_injector": [
       1.0,
       0.5
@@ -7777,7 +7777,7 @@
      "h_r": 10000.0,
      "pinj_ratio": 1.0,
      "pinj_pe": 20.0,
-     "ac_at": 3.0,
+     "ac_at": 1.5,
      "options": {
       "tol": 1e-10,
       "max_iter": 200
