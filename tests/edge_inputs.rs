@@ -80,7 +80,10 @@ fn finish() {
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let Ok(result) = catch_unwind(AssertUnwindSafe(call)) else {
+    let start = std::time::Instant::now();
+    let outcome = catch_unwind(AssertUnwindSafe(call));
+    if start.elapsed().as_secs() >= 2 { eprintln!("SLOW {name}{a:?} {:?}", start.elapsed()); }
+    let Ok(result) = outcome else {
         return fault(name, format!("panic in {name}{a:?}"));
     };
     if let Ok(value) = result {

@@ -158,7 +158,7 @@ pub fn stoichiometric_ratio<T: Float>(
             reason: "fuel sum must be positive and oxidizer sum negative",
         });
     }
-    Ok(-vf / vo)
+    crate::error::finite_result(-vf / vo)
 }
 
 /// Returns the dimensionless equivalence ratio `stoichiometric_ratio / ratio`.
@@ -207,7 +207,7 @@ pub fn equivalence_ratio<T: Float>(
 ) -> Result<T, Error> {
     let stoich = stoichiometric_ratio(valence, fuel, oxidizer)?;
     crate::error::check_positive("ratio", ratio)?;
-    Ok(stoich / ratio)
+    crate::error::finite_result(stoich / ratio)
 }
 
 /// Returns the reaction enthalpy divided by `R`: `t * sum_j nu_j h_rt_j(t)`
@@ -257,7 +257,7 @@ pub fn reaction_h_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
     for (s, &v) in thermo.iter().zip(nu) {
         sum = sum + v * s.h_rt(t)?;
     }
-    Ok(t * sum)
+    crate::error::finite_result(t * sum)
 }
 
 /// Returns `ln Kp = -sum_j nu_j g_rt_j(t)`, dimensionless, at `t` in K.
@@ -307,7 +307,7 @@ pub fn reaction_ln_kp<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> R
     for (s, &v) in thermo.iter().zip(nu) {
         sum = sum + v * s.g_rt(t)?;
     }
-    Ok(-sum)
+    crate::error::finite_result(-sum)
 }
 
 /// Checks finite entries without changing their order.
@@ -349,7 +349,7 @@ pub fn reaction_s_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Res
     for (s, &v) in thermo.iter().zip(nu) {
         sum = sum + v * s.s_r(t)?;
     }
-    Ok(sum)
+    crate::error::finite_result(sum)
 }
 /// Returns reaction heat capacity divided by `R`: `sum_j nu_j cp_r_j(t)`.
 /// # Usage
@@ -374,7 +374,7 @@ pub fn reaction_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], nu: &[T], t: T) -> Re
     for (s, &v) in thermo.iter().zip(nu) {
         sum = sum + v * s.cp_r(t)?;
     }
-    Ok(sum)
+    crate::error::finite_result(sum)
 }
 /// Returns `ln Kc = ln Kp - dn ln(R t / p_ref)`, where `dn = sum_j nu_j`.
 /// # Usage
@@ -406,7 +406,7 @@ pub fn reaction_ln_kc<T: Float, S: Thermo<T>>(
     crate::error::check_positive("p_ref", p_ref)?;
     let kp = reaction_ln_kp(thermo, nu, t)?;
     let dn = nu.iter().fold(T::ZERO, |sum, &v| sum + v);
-    Ok(kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln())
+    crate::error::finite_result(kp - dn * (T::from_f64(crate::thermo::GAS_CONSTANT) * t / p_ref).ln())
 }
 
 /// Computes an Arrhenius rate constant in logarithmic form.

@@ -158,3 +158,8 @@ mod tests {
         assert!(e.source().is_none());
     }
 }
+
+/// Returns `v` when it is finite; else the error `InvalidInput` with the name `result`.
+pub(crate) fn finite_result<T: Float>(v: T) -> Result<T, Error> {
+    check_finite("result", v).map(|()| v)
+}

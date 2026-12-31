@@ -62,7 +62,7 @@ pub fn mixture_cp_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resu
     for (s, &nj) in thermo.iter().zip(n) {
         acc = acc + nj * s.cp_r(t)?;
     }
-    Ok(acc)
+    crate::error::finite_result(acc)
 }
 
 /// The enthalpy of a mixture divided by `R`, `t * sum n_j h_j/(R t)` (unit: mol K).
@@ -104,7 +104,7 @@ pub fn mixture_h_r<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Resul
     for (s, &nj) in thermo.iter().zip(n) {
         acc = acc + nj * s.h_rt(t)?;
     }
-    Ok(t * acc)
+    crate::error::finite_result(t * acc)
 }
 
 /// The entropy of an ideal-gas mixture divided by `R`, with the mixing term:

@@ -226,7 +226,7 @@ pub fn explosion_pressure_ratio<T: Float>(
     check_positive("t_reactants", t_reactants)?;
     let n_products = check_moles("products", reactants.len(), products)?;
     check_positive("t_products", t_products)?;
-    Ok(n_products * t_products / (n_reactants * t_reactants))
+    crate::error::finite_result(n_products * t_products / (n_reactants * t_reactants))
 }
 
 /// Constant-pressure flame temperature in K with heat loss:

@@ -123,7 +123,9 @@ pub fn characteristic_velocity<T: Float>(gamma: T, r_specific: T, t_c: T) -> Res
     let gm = gamma - T::ONE;
     let gp = gamma + T::ONE;
     let l = -(gm / T::TWO).ln_1p();
-    Ok((r_specific * t_c).sqrt() / (gamma.sqrt() * (gp / (T::TWO * gm) * l).exp()))
+    crate::error::finite_result(
+        (r_specific * t_c).sqrt() / (gamma.sqrt() * (gp / (T::TWO * gm) * l).exp()),
+    )
 }
 
 /// Returns dimensionless `Cf = sqrt(2 gamma²/(gamma-1) (2/(gamma+1))^((gamma+1)/(gamma-1))
@@ -180,7 +182,7 @@ pub fn thrust_coefficient<T: Float>(
     let gm = gamma - T::ONE;
     let gp = gamma + T::ONE;
     let l = -(gm / T::TWO).ln_1p();
-    Ok(
+    crate::error::finite_result(
         (T::TWO * gamma * gamma / gm * (gp / gm * l).exp() * -(gm / gamma * pe_pc.ln()).exp_m1())
             .sqrt()
             + (pe_pc - ambient_pc) * area_ratio,
@@ -231,7 +233,9 @@ pub fn exhaust_velocity<T: Float>(gamma: T, r_specific: T, t_c: T, pe_pc: T) -> 
     check_positive("t_c", t_c)?;
     check_pressure(pe_pc)?;
     let gm = gamma - T::ONE;
-    Ok((T::TWO * gamma / gm * r_specific * t_c * -(gm / gamma * pe_pc.ln()).exp_m1()).sqrt())
+    crate::error::finite_result(
+        (T::TWO * gamma / gm * r_specific * t_c * -(gm / gamma * pe_pc.ln()).exp_m1()).sqrt(),
+    )
 }
 
 /// Returns A/A* = ((2/(gamma+1))(1+(gamma-1) M²/2))^((gamma+1)/(2(gamma-1))) / M.
@@ -274,7 +278,9 @@ pub fn area_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     let gm = gamma - T::ONE;
     let gp = gamma + T::ONE;
     let l = -(gm / T::TWO).ln_1p();
-    Ok((gp / (T::TWO * gm) * ((gm / T::TWO * mach * mach).ln_1p() + l)).exp() / mach)
+    crate::error::finite_result(
+        (gp / (T::TWO * gm) * ((gm / T::TWO * mach * mach).ln_1p() + l)).exp() / mach,
+    )
 }
 
 /// Returns `p/p_c = (1+(gamma-1) M²/2)^(-gamma/(gamma-1))`.
@@ -316,7 +322,7 @@ pub fn pressure_ratio_from_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
     check_lower("gamma", gamma, true)?;
     check_positive("mach", mach)?;
     let gm = gamma - T::ONE;
-    Ok((-gamma / gm * (gm / T::TWO * mach * mach).ln_1p()).exp())
+    crate::error::finite_result((-gamma / gm * (gm / T::TWO * mach * mach).ln_1p()).exp())
 }
 
 /// Inverts A/A*(M) on the selected branch by solving `ln(A/A*(M)) - ln(area_ratio) = 0`.
