@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 OUT="$PWD/target/swift"
 LIBDIR="$PWD/target/release"
