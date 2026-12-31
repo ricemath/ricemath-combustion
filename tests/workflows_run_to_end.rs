@@ -42,7 +42,13 @@ fn workflows() -> Option<Vec<(String, String)>> {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = fs::read_to_string(&path).expect("read workflow");
-            files.push((path.file_name().expect("name").to_string_lossy().into_owned(), text));
+            files.push((
+                path.file_name()
+                    .expect("name")
+                    .to_string_lossy()
+                    .into_owned(),
+                text,
+            ));
         }
     }
     Some(files)
@@ -50,7 +56,8 @@ fn workflows() -> Option<Vec<(String, String)>> {
 
 /// Index of the first line of `job` that has `needle` in a command, outside comments.
 fn first_use(job: &str, needle: &str) -> Option<usize> {
-    job.lines().position(|l| !l.trim_start().starts_with('#') && l.contains(needle))
+    job.lines()
+        .position(|l| !l.trim_start().starts_with('#') && l.contains(needle))
 }
 
 fn lib_names(text: &str) -> Vec<String> {
@@ -59,9 +66,14 @@ fn lib_names(text: &str) -> Vec<String> {
     let mut i = 0;
     while let Some(p) = text[i..].find("LIB_") {
         let start = i + p;
-        let before_ok = start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
+        let before_ok =
+            start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
         let mut end = start;
-        while end < bytes.len() && (bytes[end].is_ascii_uppercase() || bytes[end].is_ascii_digit() || bytes[end] == b'_') {
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end].is_ascii_digit()
+                || bytes[end] == b'_')
+        {
             end += 1;
         }
         if before_ok {
@@ -75,7 +87,9 @@ fn lib_names(text: &str) -> Vec<String> {
 fn undefined_lib_names(text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for name in lib_names(text) {
-        let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+        let defined = text
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{name}:")));
         if !defined && !bad.contains(&name) {
             bad.push(name);
         }
@@ -93,18 +107,22 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             let install = first_use(&body, "install -y cpanminus");
             let perl5 = body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
             if install.is_none_or(|i| i >= use_at) || !perl5 {
-                out.push(format!("{file}: job {job} calls cpanm without an earlier install and PERL5LIB"));
+                out.push(format!(
+                    "{file}: job {job} calls cpanm without an earlier install and PERL5LIB"
+                ));
             }
         }
-        let pytest_use = body.lines().position(|l| {
-            !l.trim_start().starts_with('#') && l.contains("-m pytest")
-        });
+        let pytest_use = body
+            .lines()
+            .position(|l| !l.trim_start().starts_with('#') && l.contains("-m pytest"));
         if let Some(use_at) = pytest_use {
             let install = body
                 .lines()
                 .position(|l| l.contains("pip install") && l.contains("pytest"));
             if install.is_none_or(|i| i >= use_at) {
-                out.push(format!("{file}: job {job} calls pytest without an earlier install"));
+                out.push(format!(
+                    "{file}: job {job} calls pytest without an earlier install"
+                ));
             }
         }
         let java = ["javac ", "java --", "java -", "mvn "]
@@ -114,7 +132,9 @@ fn problems(file: &str, text: &str) -> Vec<String> {
         if let Some(use_at) = java {
             let setup = first_use(&body, "actions/setup-java@");
             if setup.is_none_or(|i| i >= use_at) {
-                out.push(format!("{file}: job {job} uses Java without an earlier setup-java step"));
+                out.push(format!(
+                    "{file}: job {job} uses Java without an earlier setup-java step"
+                ));
             }
         }
     }
@@ -142,9 +162,13 @@ fn maven_workflow_has_no_runner_java_search() {
 
 #[test]
 fn undefined_lib_name_fails_and_is_named() {
-    let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let text =
+        "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     let found = problems("t.yml", text);
-    assert_eq!(found, vec!["t.yml: $LIB_MISSING is used and not defined".to_string()]);
+    assert_eq!(
+        found,
+        vec!["t.yml: $LIB_MISSING is used and not defined".to_string()]
+    );
 }
 
 #[test]
