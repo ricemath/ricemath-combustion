@@ -3,3 +3,4 @@ I will make the preflight report all missing requirements and fail before checks
 I will add focused regression coverage and run relevant checks without the full gate.
 Inspection found partial prerequisite checks, Ada and ARM skips, and optional language-runtime skips; next I will extend the existing Node regression suite before changing behavior.
 The new regression failed on the original first-missing-tool behavior as expected. Added aggregate preflight and mandatory Ada, ARM and runtime checks; running the Node suite now to resolve integration failures.
+The aggregate PATH regression passes; corrected the mock git search and added coverage for Python/R modules, AUnit and PHP FFI. Removed missing-tool skips and checked that the standalone sdist maturin fallback remains available.
