@@ -2,6 +2,13 @@
 use std::process::Command;
 
 fn check(script: &str) {
+    // Repository tools are outside the published crate, as in tests/gate_scope.rs.
+    if !std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/check_language_functions.py")
+        .is_file()
+    {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
