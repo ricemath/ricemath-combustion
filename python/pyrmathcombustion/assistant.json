@@ -4866,8 +4866,9 @@
   },
   {
    "function": "equilibrium_tp",
-   "summary": "Equilibrium gas composition at a given temperature and pressure",
+   "summary": "Gases that form at a given temperature and pressure once all reactions settle",
    "other_names": [
+    "gases that form after reactions settle",
     "gibbs energy minimisation",
     "tp equilibrium",
     "chemical equilibrium composition",
@@ -6044,9 +6045,10 @@
    "summary": "Heat capacity ratio of a gas mixture with fixed composition",
    "other_names": [
     "gamma",
+    "heat capacity ratio",
+    "ratio of specific heats",
     "isentropic exponent",
-    "cp over cv",
-    "adiabatic index of a mixture"
+    "cp over cv"
    ],
    "group": "thermo",
    "whole_task": true,
