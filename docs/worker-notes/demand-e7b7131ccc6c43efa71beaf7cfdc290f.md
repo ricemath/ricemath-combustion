@@ -12,3 +12,4 @@ Clippy and lint-standard tests pass. Checking package isolation and prerequisite
 All 91 prerequisite tests and packaged-crate dispatcher tests pass. Checking the all-language lint run for slow tools and findings.
 First full lint completed: only cache location and ESLint PATH failed. Fixed both to match gate environment. Five dispatcher tests now pass in 0.18 s, including migrated Ada report coverage.
 Second lint run exposed a shortened command line copied into the script. Restored exact command from base with system git; rerunning affected languages.
+The script source was intact: local cat wrapper shortened heredoc streams. Bash now reads each check directly from stdin. Cache and JavaScript tool paths are fixed; final all-language run started.
