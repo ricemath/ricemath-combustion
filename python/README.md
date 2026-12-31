@@ -24,8 +24,8 @@ import pyrmathcombustion as api
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 and later) | Wheel | On PyPI |
-| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python (3.14t) | Wheel for free-threaded Python | Built by the workflow; not on PyPI yet |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Build from source with `pip install .` |
+| Free-threaded Python (3.14t) | Wheel for free-threaded Python | Build from source with `pip install .` |
 
 For more, read the [install guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python-notes.md). Build details are in the [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md).
 

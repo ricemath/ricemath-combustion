@@ -10,7 +10,7 @@ The library works out the heat and the chemistry of burning gases. It finds the 
 
 ## Install
 
-The library is not in the Alire index today. Make a copy of this repository, then add the library to your crate with its path:
+Install with `alr with ricemath_combustion --use=<path of the copy>/ada`. If the registry does not have this version, build it from the source. Make a copy of this repository, then add the library to your crate with its path:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-combustion
