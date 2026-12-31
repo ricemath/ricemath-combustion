@@ -190,6 +190,7 @@ mod tests {
 
     #[test]
     fn a_ratio_is_rounded_one_time() {
+        assert_eq!(ratio((1, 3), "x"), ratio(Fraction::new(1, 3).unwrap(), "x"));
         // Both integers are exact in f64, so the hardware division is the nearest number.
         for n in -40_i32..40 {
             for d in [1, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
