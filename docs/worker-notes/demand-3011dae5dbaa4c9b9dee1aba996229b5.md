@@ -5,3 +5,4 @@ Inspection found partial prerequisite checks, Ada and ARM skips, and optional la
 The new regression failed on the original first-missing-tool behavior as expected. Added aggregate preflight and mandatory Ada, ARM and runtime checks; running the Node suite now to resolve integration failures.
 The aggregate PATH regression passes; corrected the mock git search and added coverage for Python/R modules, AUnit and PHP FFI. Removed missing-tool skips and checked that the standalone sdist maturin fallback remains available.
 All 154 prerequisite tests now pass in 15 seconds and gate-scope self-tests pass. The lint self-test reported an existing or integration fault; inspecting its concrete diagnostics before final focused Rust and shell checks.
+The lint failure was an added return exceeding its limit; consolidated it without an exception. Seven focused Ada missing/failing-tool regressions pass; focused Rust tests and package verification are next.

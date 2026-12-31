@@ -255,10 +255,8 @@ def check_r5(root: pathlib.Path) -> list[str]:
     ruff = shutil.which("ruff")
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
-    if not ruff:
-        return ["MISSING TOOL: ruff"]
-    if not py:
-        return []
+    if not ruff or not py:
+        return ["MISSING TOOL: ruff"] if py else []
     code, out, err = asyncio.run(run_ruff(ruff, root, py))
     if code != 0:
         return [f"ruff: check failed ({code}): {err.strip()[:200]}"]
