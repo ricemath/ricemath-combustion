@@ -245,8 +245,3 @@ fn coeff<T: Float, S: Thermo<T>>(system: &System<'_, T, S>, k: usize, j: usize) 
             .unwrap_or(T::ZERO)
     }
 }
-
-#[rustfmt::skip]
-#[path = "generated/equilibrium_derivatives.rs"]
-mod forms;
-pub use forms::*;

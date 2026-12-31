@@ -3,55 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`mixture_u_r`](super::mixture_u_r) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mixture_u_r_ratio(
-    thermo: &[S],
-    n: &[impl ExactNumber],
-    t: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (n_f64, _work) = number::fill(n, work, "n")?;
-    super::mixture_u_r(thermo, n_f64, number::real(t, "t")?)
-}
-
-/// [`flame_temperature_hp`](super::flame_temperature_hp) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn flame_temperature_hp_ratio(
-    thermo: &[S],
-    reactants: &[impl ExactNumber],
-    t_reactants: impl ExactNumber,
-    products: &[impl ExactNumber],
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (reactants_f64, work) = number::fill(reactants, work, "reactants")?;
-    let (products_f64, _work) = number::fill(products, work, "products")?;
-    super::flame_temperature_hp(thermo, reactants_f64, number::real(t_reactants, "t_reactants")?, products_f64)
-}
-
-/// [`flame_temperature_uv`](super::flame_temperature_uv) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn flame_temperature_uv_ratio(
-    thermo: &[S],
-    reactants: &[impl ExactNumber],
-    t_reactants: impl ExactNumber,
-    products: &[impl ExactNumber],
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (reactants_f64, work) = number::fill(reactants, work, "reactants")?;
-    let (products_f64, _work) = number::fill(products, work, "products")?;
-    super::flame_temperature_uv(thermo, reactants_f64, number::real(t_reactants, "t_reactants")?, products_f64)
-}
-
 /// [`explosion_pressure_ratio`](super::explosion_pressure_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -67,41 +18,6 @@ pub fn explosion_pressure_ratio_ratio(
     let (reactants_f64, work) = number::fill(reactants, work, "reactants")?;
     let (products_f64, _work) = number::fill(products, work, "products")?;
     super::explosion_pressure_ratio(reactants_f64, number::real(t_reactants, "t_reactants")?, products_f64, number::real(t_products, "t_products")?)
-}
-
-/// [`flame_temperature_hp_loss`](super::flame_temperature_hp_loss) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn flame_temperature_hp_loss_ratio(
-    thermo: &[S],
-    reactants: &[impl ExactNumber],
-    t_reactants: impl ExactNumber,
-    products: &[impl ExactNumber],
-    heat_loss_r: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (reactants_f64, work) = number::fill(reactants, work, "reactants")?;
-    let (products_f64, _work) = number::fill(products, work, "products")?;
-    super::flame_temperature_hp_loss(thermo, reactants_f64, number::real(t_reactants, "t_reactants")?, products_f64, number::real(heat_loss_r, "heat_loss_r")?)
-}
-
-/// [`preheat_temperature_hp`](super::preheat_temperature_hp) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn preheat_temperature_hp_ratio(
-    thermo: &[S],
-    reactants: &[impl ExactNumber],
-    products: &[impl ExactNumber],
-    t_flame: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (reactants_f64, work) = number::fill(reactants, work, "reactants")?;
-    let (products_f64, _work) = number::fill(products, work, "products")?;
-    super::preheat_temperature_hp(thermo, reactants_f64, products_f64, number::real(t_flame, "t_flame")?)
 }
 
 /// [`cj_detonation`](super::cj_detonation) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.

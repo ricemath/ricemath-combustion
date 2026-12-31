@@ -96,7 +96,11 @@ def main() -> None:
         pathlib.Path(sys.argv[1]) if len(sys.argv) == 2
         else pathlib.Path(__file__).resolve().parents[2]
     )
-    paths = sorted((root / "src").rglob("*.rs"))
+    # Generated forms inherit the documentation of their plain function.
+    paths = sorted(
+        p for p in (root / "src").rglob("*.rs")
+        if "generated" not in p.relative_to(root / "src").parts
+    )
     if not paths:
         print(f"check_fn_docs: {root / 'src'}: no Rust source files")
         sys.exit(1)

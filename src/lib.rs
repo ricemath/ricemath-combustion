@@ -115,3 +115,31 @@ mod tests {
         assert_eq!(super::VERSION.split('.').count(), 3);
     }
 }
+
+// Generated forms follow the existing root exports.
+pub use flame::{
+    explosion_pressure_ratio_ratio,
+    cj_detonation_ratio
+};
+
+// Generated forms follow the existing root exports.
+pub use reaction::{
+    element_totals_ratio,
+    stoichiometric_ratio_ratio,
+    equivalence_ratio_ratio,
+    arrhenius_rate_ratio,
+    reverse_rate_constant_ratio,
+    rate_of_progress_ratio
+};
+
+// Generated forms follow the existing root exports.
+pub use rocket_gamma::{
+    characteristic_velocity_ratio,
+    thrust_coefficient_ratio,
+    exhaust_velocity_ratio,
+    area_ratio_from_mach_ratio,
+    pressure_ratio_from_mach_ratio,
+    mach_from_area_ratio_ratio,
+    normal_shock_ratio,
+    mach_from_shock_pressure_ratio_ratio
+};

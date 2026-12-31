@@ -280,11 +280,6 @@ pub fn temperature_from_entropy<T: Float, S: Thermo<T>>(
     )
 }
 
-#[rustfmt::skip]
-#[path = "generated/mixture.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::{mixture_s_r, temperature_from_entropy};

@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rocket_finite_area	yes	native	-	rounded	yes		?	?
-rocket_finite_area_with_options	yes	native	-	rounded	yes		?	?
+rocket_finite_area	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_finite_area_with_options	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do

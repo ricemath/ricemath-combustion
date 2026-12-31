@@ -54,82 +54,6 @@ pub fn equivalence_ratio_ratio(
     super::equivalence_ratio(valence_f64, fuel_f64, oxidizer_f64, number::real(ratio, "ratio")?)
 }
 
-/// [`reaction_h_r`](super::reaction_h_r) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn reaction_h_r_ratio(
-    thermo: &[S],
-    nu: &[impl ExactNumber],
-    t: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (nu_f64, _work) = number::fill(nu, work, "nu")?;
-    super::reaction_h_r(thermo, nu_f64, number::real(t, "t")?)
-}
-
-/// [`reaction_ln_kp`](super::reaction_ln_kp) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn reaction_ln_kp_ratio(
-    thermo: &[S],
-    nu: &[impl ExactNumber],
-    t: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (nu_f64, _work) = number::fill(nu, work, "nu")?;
-    super::reaction_ln_kp(thermo, nu_f64, number::real(t, "t")?)
-}
-
-/// [`reaction_s_r`](super::reaction_s_r) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn reaction_s_r_ratio(
-    thermo: &[S],
-    nu: &[impl ExactNumber],
-    t: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (nu_f64, _work) = number::fill(nu, work, "nu")?;
-    super::reaction_s_r(thermo, nu_f64, number::real(t, "t")?)
-}
-
-/// [`reaction_cp_r`](super::reaction_cp_r) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn reaction_cp_r_ratio(
-    thermo: &[S],
-    nu: &[impl ExactNumber],
-    t: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (nu_f64, _work) = number::fill(nu, work, "nu")?;
-    super::reaction_cp_r(thermo, nu_f64, number::real(t, "t")?)
-}
-
-/// [`reaction_ln_kc`](super::reaction_ln_kc) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn reaction_ln_kc_ratio(
-    thermo: &[S],
-    nu: &[impl ExactNumber],
-    t: impl ExactNumber,
-    p_ref: impl ExactNumber,
-    work: &mut [f64],
-) -> Result<f64, Error> {
-    let (nu_f64, _work) = number::fill(nu, work, "nu")?;
-    super::reaction_ln_kc(thermo, nu_f64, number::real(t, "t")?, number::real(p_ref, "p_ref")?)
-}
-
 /// [`arrhenius_rate`](super::arrhenius_rate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -176,6 +100,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn element_totals_forms() {
+        let (mut b_f64, mut b_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(element_totals_ratio(&[2_i64, 1_i64], &[1_i64, 3_i64], &mut b_f64, &mut [0.0; 64]), super::super::element_totals(&[2.0, 1.0], &[1.0, 3.0], &mut b_f64));
+        let big = element_totals_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[1_i64, 3_i64], &mut b_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("formula")));
+    }
+
+    #[test]
     fn stoichiometric_ratio_forms() {
         assert_eq!(stoichiometric_ratio_ratio(&[1_i64, -2_i64], &[2_i64, 0_i64], &[0_i64, 2_i64], &mut [0.0; 64]), super::super::stoichiometric_ratio(&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0]));
         let big = stoichiometric_ratio_ratio(&[9_007_199_254_740_993_i64, -2_i64], &[2_i64, 0_i64], &[0_i64, 2_i64], &mut [0.0; 64]);
@@ -187,20 +119,6 @@ mod tests {
         assert_eq!(equivalence_ratio_ratio(&[1_i64, -2_i64], &[2_i64, 0_i64], &[0_i64, 2_i64], (1, 4), &mut [0.0; 64]), super::super::equivalence_ratio(&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0], 0.25));
         let big = equivalence_ratio_ratio(&[9_007_199_254_740_993_i64, -2_i64], &[2_i64, 0_i64], &[0_i64, 2_i64], (1, 4), &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("valence")));
-    }
-
-    #[test]
-    fn reaction_h_r_forms() {
-        assert_eq!(reaction_h_r_ratio(&[s, s], &[-1_i64, 1_i64], 500_i64, &mut [0.0; 64]), super::super::reaction_h_r(&[s, s], &[-1.0, 1.0], 500.0));
-        let big = reaction_h_r_ratio(&[s, s], &[9_007_199_254_740_993_i64, 1_i64], 500_i64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("nu")));
-    }
-
-    #[test]
-    fn reaction_ln_kp_forms() {
-        assert_eq!(reaction_ln_kp_ratio(&[s, s], &[-1_i64, 1_i64], 500_i64, &mut [0.0; 64]), super::super::reaction_ln_kp(&[s, s], &[-1.0, 1.0], 500.0));
-        let big = reaction_ln_kp_ratio(&[s, s], &[9_007_199_254_740_993_i64, 1_i64], 500_i64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("nu")));
     }
 
     #[test]

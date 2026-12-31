@@ -165,8 +165,3 @@ pub fn rocket_shifting<T: Float, S: Thermo<T>>(
         chamber.t, tt, pt, te, ue, area_ratio, cstar, cf, isp_vacuum,
     ]))
 }
-
-#[rustfmt::skip]
-#[path = "generated/rocket_shifting.rs"]
-mod forms;
-pub use forms::*;

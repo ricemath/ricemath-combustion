@@ -484,8 +484,3 @@ fn step_factor<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T, dlt: T) -
         (lam1, !limited)
     }
 }
-
-#[rustfmt::skip]
-#[path = "generated/equilibrium_newton.rs"]
-mod forms;
-pub use forms::*;

@@ -401,8 +401,3 @@ fn check_mass<T: Float>(n: &[T], masses: &[T], expected: T) -> Result<(), Error>
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/rocket_finite_area.rs"]
-mod forms;
-pub use forms::*;

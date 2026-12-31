@@ -317,11 +317,6 @@ fn step_factor<T: Float>(ln_n: &[T], ln_total: T, steps: &[T], dln: T) -> (T, bo
     }
 }
 
-#[rustfmt::skip]
-#[path = "generated/equilibrium_tp.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::step_factor;

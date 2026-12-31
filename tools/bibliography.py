@@ -61,6 +61,9 @@ def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
     """Map name to (path, line index) for each public function in src/."""
     found = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         lines = path.read_text(encoding="utf-8").split("\n")
         current = None
         for i, line in enumerate(lines):
