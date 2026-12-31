@@ -1,0 +1,1 @@
+- Release workflows run to their end: cpanm install step added to the two CPAN jobs, setup-java (Temurin 25) replaces the runner Java search in the Maven jobs, and a new test (tests/workflows_run_to_end.rs) checks both and the `$LIB_` names.

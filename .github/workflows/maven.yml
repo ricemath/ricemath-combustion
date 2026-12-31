@@ -79,12 +79,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: target/java/resources/native
-      - name: Select Java 25 from the runner
-        run: |
-          jdk_var="JAVA_HOME_25_${RUNNER_ARCH}"
-          test -n "${!jdk_var}" || { echo "Java 25 is missing on this runner" >&2; exit 1; }
-          echo "JAVA_HOME=${!jdk_var}" >> "$GITHUB_ENV"
-          echo "${!jdk_var}/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check metadata and build the complete jar set
         run: |
           python3 - <<'PY'
@@ -129,12 +127,10 @@ jobs:
         with:
           name: maven-jars
           path: target/jars
-      - name: Select Java 25 from the runner
-        run: |
-          jdk_var="JAVA_HOME_25_${RUNNER_ARCH}"
-          test -n "${!jdk_var}" || { echo "Java 25 is missing on this runner" >&2; exit 1; }
-          echo "JAVA_HOME=${!jdk_var}" >> "$GITHUB_ENV"
-          echo "${!jdk_var}/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the assembled jar without library overrides
         run: |
           unset RICEMATH_COMBUSTION_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
@@ -198,6 +194,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: target/java/resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish
         if: steps.existing.outputs.exists == 'false'
         env:
@@ -206,8 +206,6 @@ jobs:
           MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           export GNUPGHOME="$RUNNER_TEMP/maven-gnupg"
           mkdir -m 700 "$GNUPGHOME"
           trap 'gpgconf --kill gpg-agent' EXIT
