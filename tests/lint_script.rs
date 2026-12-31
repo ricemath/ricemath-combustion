@@ -216,3 +216,22 @@ fn all_checks_finish_after_a_finding_and_list_needs_no_linter() {
     }
     assert!(!text.contains("cobol has findings"), "{output:?}");
 }
+
+#[test]
+fn gate_keeps_excel_eslint_configuration_command() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        writeln!(
+            std::io::stderr(),
+            "tools/ absent in packaged crate; Excel gate test omitted"
+        )
+        .expect("write package message");
+        return;
+    }
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
+    assert!(
+        gate.lines().any(|line| line
+            == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        "gate must retain the Excel ESLint configuration command"
+    );
+}
