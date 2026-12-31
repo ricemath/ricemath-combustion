@@ -1,2 +1,3 @@
 Start: fix MATLAB test_uncertain check_errors failure (gate), after edge-input changes. Will inspect matlab/tests/test_uncertain.m.
 - 2026-12-31T05:35:48Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/maven.yml, CHANGELOG.d/51-release-workflows-run-to-their-end.md, docs/worker-notes/demand-d0b8fe194e2e4543bb9672c8b7add0c2.md, tests/workflows_run_to_end.rs.
+- 2026-12-31T05:36:49Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/maven.yml, CHANGELOG.d/51-release-workflows-run-to-their-end.md, docs/worker-notes/demand-d0b8fe194e2e4543bb9672c8b7add0c2.md, tests/workflows_run_to_end.rs.
