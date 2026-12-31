@@ -71,9 +71,9 @@ is( [ sort @Math::RiceMath::Combustion::EXPORT_OK ],
     'Required export set'
 );
 
-my $gate_path = File::Spec->catfile( $root, 'tools', 'gate.sh' );
+my $gate_path = File::Spec->catfile( $root, 'tools', 'lint.sh' );
 my $gate      = -f $gate_path ? read_file($gate_path) : q{};
-my $start     = index $gate, "\nperl -ne '";
+my $start     = index $gate, "\nperl -ne '", index $gate, 'step "Perl: perlcritic';
 my $end       = index $gate, 'step "Perl: perltidy', $start;
 if ( -f $gate_path ) {
     ok( $start >= 0 && $end > $start, 'Gate contains the Perl exception check' );

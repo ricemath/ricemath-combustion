@@ -1,0 +1,1 @@
+- Add one language lint dispatcher with changed-folder selection and strict tool failures; reuse it in the gate.
