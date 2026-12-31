@@ -131,11 +131,12 @@ fn sweep_with<const N: usize, R: Debug, E: Debug>(
     if let Err(error) = call(good) {
         panic!("{name}: the good input fails: {error:?}");
     }
-    let values: &[f64] = if pairs { &SPECIAL } else { &FEW };
+    let values: &[f64] = if pairs { &SPECIAL[..] } else { &FEW[..] };
     for i in 0..N {
         for j in i..if pairs { N } else { i + 1 } {
-            for x in values {
-                for y in if pairs { values.to_vec() } else { vec![x] } {
+            for &x in values {
+                let one = [x];
+                for &y in if pairs { values } else { &one[..] } {
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
