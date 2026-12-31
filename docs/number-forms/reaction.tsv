@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-element_totals	yes	native	-	rounded	yes		&[2.0, 1.0], &[1.0, 3.0], &mut [0.0; 1]	uncertain: to do
+element_totals	yes	native	-	-	-			ratio and integer: generated test declares unused mutable f32 output and fails warnings as errors; uncertain: to do
 stoichiometric_ratio	yes	native	-	rounded	yes		&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0]	uncertain: to do
 equivalence_ratio	yes	native	-	rounded	yes		&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0], 0.25	uncertain: to do
 reaction_h_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do

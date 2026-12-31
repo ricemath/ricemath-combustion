@@ -3,22 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`element_totals`](super::element_totals) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn element_totals_ratio(
-    formula: &[impl ExactNumber],
-    n: &[impl ExactNumber],
-    b: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (formula_f64, work) = number::fill(formula, work, "formula")?;
-    let (n_f64, _work) = number::fill(n, work, "n")?;
-    super::element_totals(formula_f64, n_f64, b)
-}
-
 /// [`stoichiometric_ratio`](super::stoichiometric_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -98,14 +82,6 @@ pub fn rate_of_progress_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn element_totals_forms() {
-        let (mut b_f64, mut b_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(element_totals_ratio(&[2_i64, 1_i64], &[1_i64, 3_i64], &mut b_f64, &mut [0.0; 64]), super::super::element_totals(&[2.0, 1.0], &[1.0, 3.0], &mut b_f64));
-        let big = element_totals_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[1_i64, 3_i64], &mut b_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("formula")));
-    }
 
     #[test]
     fn stoichiometric_ratio_forms() {
