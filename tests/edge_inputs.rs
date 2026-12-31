@@ -110,6 +110,7 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
+                    eprintln!("TRACE {name}{a:?}");
                     run(name, &a, || call(a));
                 }
             }
