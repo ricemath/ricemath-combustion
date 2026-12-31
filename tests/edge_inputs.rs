@@ -58,17 +58,39 @@ const SPECIAL: [f64; 12] = [
     -1.0,
 ];
 
+std::thread_local! {
+    /// The first fault of each function in this test.
+    static FAULTS: core::cell::RefCell<Vec<String>> = const { core::cell::RefCell::new(Vec::new()) };
+}
+
+fn fault(name: &str, text: String) {
+    FAULTS.with(|faults| {
+        let mut faults = faults.borrow_mut();
+        if !faults.iter().any(|f| f.starts_with(&format!("{name}["))) {
+            faults.push(text);
+        }
+    });
+}
+
+/// Fails with the first fault of each function, when there is one.
+fn finish() {
+    let faults = FAULTS.with(|faults| faults.borrow().clone());
+    assert!(faults.is_empty(), "faults:\n{}", faults.join("\n"));
+}
+
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
-    let result = catch_unwind(AssertUnwindSafe(call));
-    let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+    let Ok(result) = catch_unwind(AssertUnwindSafe(call)) else {
+        return fault(name, format!("panic in {name}{a:?}"));
+    };
     if let Ok(value) = result {
-        assert!(
-            !a.iter().any(|x| x.is_nan()),
-            "{name}{a:?}: NaN was accepted"
-        );
+        if a.iter().any(|x| x.is_nan()) {
+            return fault(name, format!("{name}{a:?}: NaN was accepted"));
+        }
         let text = format!("{value:?}");
-        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+        if text.contains("NaN") {
+            fault(name, format!("{name}{a:?} gave {text}"));
+        }
     }
 }
 
@@ -142,6 +164,7 @@ fn nasa_data_and_system() {
             o.validate()
         };
     }
+    finish();
 }
 
 #[test]
@@ -164,6 +187,7 @@ fn nasa_values_at_a_temperature() {
             if out.iter().any(Result::is_err) { Err(format!("{out:?}")) } else { Ok(out) }
         };
     }
+    finish();
 }
 
 #[test]
@@ -194,6 +218,7 @@ fn mixtures_and_reactions() {
         reverse_rate_constant(kf = 1.0e5, ln_kc = 2.0) => reverse_rate_constant(kf, ln_kc);
         rate_of_progress(kf = 2.0, kr = 1.0, c0 = 3.0, c1 = 2.0) => rate_of_progress(kf, kr, &[c0, c1], &[-1.0, 1.0]);
     }
+    finish();
 }
 
 #[test]
@@ -210,6 +235,7 @@ fn flames_and_falloff() {
         falloff_rate_troe(k0 = 1.0e3, kinf = 1.0e9, m = 1.0e-2, t = 1000.0, a = 0.6, b = 100.0, c = 1000.0, t2 = 5000.0) => falloff_rate_troe(k0, kinf, m, t, [a, b, c], Some(t2));
         falloff_rate_sri(k0 = 1.0e3, kinf = 1.0e9, m = 1.0e-2, t = 1000.0, a = 0.5, b = 100.0, c = 1000.0, d = 1.0, e = 0.0) => falloff_rate_sri(k0, kinf, m, t, [a, b, c, d, e]);
     }
+    finish();
 }
 
 #[test]
@@ -225,6 +251,7 @@ fn shocks_and_nozzles() {
         thrust_coefficient(gamma = 1.2, pe = 0.01, amb = 0.0, area = 10.0) => thrust_coefficient(gamma, pe, amb, area);
         exhaust_velocity(gamma = 1.2, r = 300.0, t = 3000.0, pe = 0.01) => exhaust_velocity(gamma, r, t, pe);
     }
+    finish();
 }
 
 #[test]
@@ -235,6 +262,7 @@ fn linear_algebra() {
             solve_dense(2, &mut m, &mut x).map(|()| x)
         };
     }
+    finish();
 }
 
 #[test]
@@ -246,6 +274,7 @@ fn frozen_rockets() {
         frozen_sound_speed(a = 1.0, b = 1.0, m = 0.032, t = 1000.0) => frozen_sound_speed(&thermo, &[a, b, 0.0, 0.0, 0.0], &[m, 0.002, 0.017, 0.016, 0.001], t);
         rocket_frozen(a = 1.0, m = 0.032, t = 3000.0, p = 20.0) => rocket_frozen(&thermo, &[a, n[1], 0.0, 0.0, 0.0], &[m, 0.002, 0.017, 0.016, 0.001], t, p);
     }
+    finish();
 }
 
 /// The equilibrium solvers on the system of the test species.
@@ -299,6 +328,7 @@ fn equilibrium_solvers() {
             rocket_finite_area_with_options(&system, &MASS, input, &options, &mut a, &mut b, &mut c, &mut w).map(|r| (r, a, b, c))
         };
     }
+    finish();
 }
 
 /// The ion and condensed-phase solvers on the small systems of their documentation.
@@ -322,6 +352,7 @@ fn ion_and_condensed_solvers() {
             equilibrium_condensed_tp(&solid, 2, t, p, &Options::default(), &mut n, &mut w).map(|e| (e, n))
         };
     }
+    finish();
 }
 
 /// Whole numbers: 0, -1 as the largest value, and the smallest and the largest `usize`.
