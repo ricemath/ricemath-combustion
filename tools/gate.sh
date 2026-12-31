@@ -1374,4 +1374,7 @@ python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "assistant: docs/assistant/ covers each Python function, its examples are true, the word search finds them"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -I tools/check_assistant.py pyrmathcombustion --self-test
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_LIB="$PWD/target/release/libricemath_combustion_capi.so" python3 -I tools/check_assistant.py pyrmathcombustion
 printf '\nGATE GREEN\n'
