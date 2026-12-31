@@ -146,7 +146,7 @@ def same(a: object, b: object) -> bool:
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = {**{k: SPECIAL[k] for k in SPECIAL}, **typing.get_type_hints(function)}
-    arguments = entry["example"]["arguments"]
+    arguments = copy.deepcopy(entry["example"]["arguments"])
     made = {k: build(kinds.get(k), v, function) for k, v in arguments.items()}
     result = simple(function(**made))
     if result is None:  # a function that writes its result into an argument
