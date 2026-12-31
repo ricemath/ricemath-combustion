@@ -50,7 +50,7 @@ use crate::float::Float;
 /// - [`crate::equilibrium_tp()`]: calls this solve for its Newton system.
 /// - [`crate::element_totals`]: builds element totals, a matrix-times-moles product.
 pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), Error> {
-    if n == 0 || a.len() != n * n || !a.iter().all(|v| v.is_finite()) {
+    if n == 0 || n.checked_mul(n) != Some(a.len()) || !a.iter().all(|v| v.is_finite()) {
         return Err(invalid("a", "must hold n * n finite values, n at least 1"));
     }
     if b.len() != n || !b.iter().all(|v| v.is_finite()) {
@@ -77,6 +77,11 @@ pub fn solve_dense<T: Float>(n: usize, a: &mut [T], b: &mut [T]) -> Result<(), E
         if let Some(x) = head.last_mut() {
             *x = s / d;
         }
+    }
+    if !b.iter().all(|v| v.is_finite()) {
+        return Err(Error::NoSolution {
+            reason: "the solution is not finite",
+        });
     }
     Ok(())
 }

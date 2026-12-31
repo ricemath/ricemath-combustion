@@ -48,7 +48,7 @@ The [specs](spec/) record each citation below with `read: none` and `locator: mi
 | Sutton, G. P. and Biblarz, O., *Rocket Propulsion Elements* | ideal rocket relations | none |
 | Golub, G. H. and Van Loan, C. F., *Matrix Computations* | Gaussian elimination with partial pivoting | none |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
-| Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf, fetched 2026-12-22, sha256 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097, file docs/sources/nasa-rp-1311-part1.pdf (not in the published package) | terms: NASA record states work of the US Government, public use permitted | equations only (not copied text): 2.49a to 2.49c, 2.50, 2.70 to 2.74 (equilibrium cp, volume derivatives, gamma_s, sound speed) and the linearised iteration conditions of section 2.4 | direct |
+| Gordon, S. and McBride, B. J. (1994), NASA RP-1311 part 1, https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf, fetched 2026-12-22, sha256 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097, local copy docs/sources/nasa-rp-1311-part1.pdf (not in git, not in the published package) | terms: NASA record states work of the US Government, public use permitted | equations only (not copied text): 2.49a to 2.49c, 2.50, 2.70 to 2.74 (equilibrium cp, volume derivatives, gamma_s, sound speed) and the linearised iteration conditions of section 2.4 | direct |
 
 The reflected closed-end normal shock is derived in `src/reflected_shock.rs` from mass,
 momentum and energy conservation with the final gas at rest. No source text was read
@@ -58,7 +58,7 @@ momentum and energy conservation with the final gas at rest. No source text was 
 
 NASA RP-1311 part 1, Gordon and McBride (1994), already fetched 2026-12-22:
 https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf
-Local file: `docs/sources/nasa-rp-1311-part1.pdf`; SHA-256
+Local copy (not kept in git, ignored by `.gitignore`; fetch it from the link and compare the SHA-256): `docs/sources/nasa-rp-1311-part1.pdf`; SHA-256
 `6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097`.
 The document report form, field 12a, states “Unclassified - Unlimited”.
 The existing record identifies US Government work and public use permission.
@@ -73,6 +73,6 @@ The Cargo include list excludes `docs/sources/`.
 |---|---|---|---|---|---|
 | Gordon and McBride, NASA RP-1311, Part I: Analysis (1994) | https://ntrs.nasa.gov/api/citations/19950013764/downloads/19950013764.pdf | 2026-12-22 | 6241ca2eece86c36edf82bc400039bc83f137223ebf1db7e3eb0186e6b23d097 | Keeper-supplied NASA record: US Government work, public use permitted. Document report-data page, item 12a: Unclassified - Unlimited. No restriction on mathematical use appears in the document. | Chapter 6, sections 6.1, 6.2 and 6.4: equilibrium FAC assumptions; equations (6.1)-(6.5), (6.9), (6.11)-(6.14), (6.28), (6.32). Read directly; no code or species tables used. |
 
-The supplied report is stored in `docs/sources/nasa-rp-1311-part1.pdf`.
+The supplied report is not kept in git. The register above holds its citation, link and SHA-256; a local copy may sit at `docs/sources/nasa-rp-1311-part1.pdf`.
 The Cargo.toml package include list excludes `docs/sources/`.
 The earlier no-download and `read: none` statements describe the seed session only.

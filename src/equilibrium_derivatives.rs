@@ -59,7 +59,11 @@ pub struct EquilibriumDerivatives<T> {
 /// - [`equilibrium_derivatives()`]: the solve that takes this workspace.
 #[must_use]
 pub fn equilibrium_derivatives_work_len(elements: usize, species: usize) -> usize {
-    2 * (elements + 1) * (elements + 1) + 2 * (elements + 1) + 2 * species
+    let e1 = elements.saturating_add(1);
+    e1.saturating_mul(e1)
+        .saturating_mul(2)
+        .saturating_add(e1.saturating_mul(2))
+        .saturating_add(species.saturating_mul(2))
 }
 
 /// Equilibrium at `t` (K) and `p_ratio`, with `cp`, `cv`, the volume derivatives and the

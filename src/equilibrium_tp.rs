@@ -73,7 +73,10 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 /// - [`crate::equilibrium_sp`]: equilibrium at fixed entropy and pressure.
 #[must_use]
 pub fn equilibrium_work_len(elements: usize, species: usize) -> usize {
-    (elements + 1) * (elements + 2) + 2 * species
+    elements
+        .saturating_add(1)
+        .saturating_mul(elements.saturating_add(2))
+        .saturating_add(species.saturating_mul(2))
 }
 
 struct Lin<'a, T> {

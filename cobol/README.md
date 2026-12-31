@@ -66,7 +66,7 @@ Each function is a C function of the library: `CALL "rm_combustion_<name>"` with
 
 **Result:** `b` receives the moles of each element (mol). Example: with the species X2, Y2, X2Y, XY, X, Y and the moles 0.2, 0.05, 1.6, 0.1, 0.3, 0.02 the result is X = 4.0 and Y = 1.82.
 
-**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every reference row of `tests/fixtures/cases.tsv` for this function (results and error kinds) at the same bits as the Rust function.
+**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every row of the reference table of the library tests for this function (results and error kinds) at the same bits as the Rust function.
 
 ### stoichiometric_ratio
 
@@ -78,7 +78,7 @@ Each function is a C function of the library: `CALL "rm_combustion_<name>"` with
 
 **Result:** `RATIO`, a COMP-2: the fuel-to-oxidizer ratio (no unit). Example: valence 1, -2, 0, fuel 2, 0, 0 and oxidizer 0, 2, 0 give 0.5.
 
-**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every reference row of `tests/fixtures/cases.tsv` for this function (results and error kinds) at the same bits as the Rust function.
+**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every row of the reference table of the library tests for this function (results and error kinds) at the same bits as the Rust function.
 
 ### equivalence_ratio
 
@@ -90,7 +90,7 @@ Each function is a C function of the library: `CALL "rm_combustion_<name>"` with
 
 **Result:** `PHI`, a COMP-2: the equivalence ratio (no unit). With the same tables and a ratio of 0.25 it gives 2.0.
 
-**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every reference row of `tests/fixtures/cases.tsv` for this function (results and error kinds) at the same bits as the Rust function.
+**Error:** a status other than 0 (for example InvalidInput for a table of the wrong length). The test `cobol/test/check_replay.cob` replays every row of the reference table of the library tests for this function (results and error kinds) at the same bits as the Rust function.
 
 ### cj_detonation
 
@@ -447,3 +447,16 @@ note. Plain calls do not change.
 ## Forms with an uncertainty of falloff_rate_troe and falloff_rate_sri
 
 The copybook has the groups `RM-FALLOFF-RATE-TROE-U` and `RM-FALLOFF-RATE-SRI-U`; call the C `rm_combustion_falloff_rate_troe_propagate` and `rm_combustion_falloff_rate_sri_propagate` BY REFERENCE. For Troe, `RM-FALLOFF-RATE-TROE-U-HAS-T2` is 1 when `t2` is given. The single-precision (`_f32`) forms are not offered: COBOL has COMP-2 (double) only.
+
+## Release notes
+
+Newest first. The [full change log](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) has the other languages.
+
+- **Unreleased:** the COBOL copybooks and the shim bind the functions of the C library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

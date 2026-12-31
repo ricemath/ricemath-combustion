@@ -53,7 +53,10 @@ enum Mode<T> {
 /// - [`equilibrium_newton_hp()`]: a solve that takes this workspace.
 #[must_use]
 pub fn equilibrium_newton_work_len(elements: usize, species: usize) -> usize {
-    (elements + 2) * (elements + 2) + (elements + 2) + 2 * species
+    let e2 = elements.saturating_add(2);
+    e2.saturating_mul(e2)
+        .saturating_add(e2)
+        .saturating_add(species.saturating_mul(2))
 }
 
 /// Equilibrium at `t` (K) and `p_ratio`; the temperature row is `d ln t = 0`.

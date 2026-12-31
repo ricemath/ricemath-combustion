@@ -93,7 +93,9 @@ use crate::thermo::{Thermo, check_temperature, common_range};
 pub fn frozen_gamma<T: Float, S: Thermo<T>>(thermo: &[S], n: &[T], t: T) -> Result<T, Error> {
     let cp = crate::mixture_cp_r(thermo, n, t)?;
     let total = n.iter().copied().fold(T::ZERO, |a, b| a + b);
-    Ok(cp / (cp - total))
+    let gamma = cp / (cp - total);
+    crate::error::check_finite("result", gamma)?;
+    Ok(gamma)
 }
 
 /// The frozen speed of sound `sqrt(gamma N R t / m)` in m/s, with `t` in K and
