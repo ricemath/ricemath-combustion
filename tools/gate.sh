@@ -1116,6 +1116,15 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/capi
 
+step "Language parity: checker regression tests and coverage"
+cargo test --offline --locked $J --test language_functions
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+ruff check --config tools/lint/ruff.toml tools/check_language_functions.py
+
+step "C library: language checker compares all exported names with headers"
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_combustion_capi.so
+
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_combustion_capi.so | awk '$NF ~ /^rm_combustion_/ { print $NF }' | sort > target/capi/exported.txt
 sed -n 's/.* \(rm_combustion_[a-zA-Z0-9_]*\)(.*/\1/p' capi/include/ricemath_combustion.h capi/include/ricemath_combustion_uncertain.h | sort > target/capi/declared.txt
