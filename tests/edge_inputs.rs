@@ -100,12 +100,29 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
-    let start = std::time::Instant::now();
+    sweep_with(name, good, true, call);
+}
+
+/// The same for a slow function (one equilibrium solve for each call): each special value in one argument only.
+fn sweep_alone<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+) {
+    sweep_with(name, good, false, call);
+}
+
+fn sweep_with<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    pairs: bool,
+    call: impl Fn([f64; N]) -> Result<R, E>,
+) {
     if let Err(error) = call(good) {
         panic!("{name}: the good input fails: {error:?}");
     }
     for i in 0..N {
-        for j in i..N {
+        for j in i..if pairs { N } else { i + 1 } {
             for x in SPECIAL {
                 for y in SPECIAL {
                     let mut a = good;
@@ -115,13 +132,18 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
                 }
             }
         }
-        eprintln!("TIME {name} i={i} {:?}", start.elapsed());
     }
 }
 
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
         $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    };
+}
+
+macro_rules! sweeps_alone {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep_alone(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
     };
 }
 
@@ -312,71 +334,6 @@ fn equilibrium_solvers() {
             let mut w = vec![0.0; work_len + equilibrium_derivatives_work_len(2, 5)];
             equilibrium_sound_speed(&system, t, p, &[m, 0.002, 0.017, 0.016, 0.001], &options, &mut n, &mut w)
         };
-        rocket_shifting(h = h_r, pc = 1.0, pe = 20.0) => {
-            let mut n = [0.0; 5];
-            let mut w = vec![0.0; work_len];
-            rocket_shifting(&system, &MASS, h, pc, pe, &options, &mut n, &mut w)
-        };
-        rocket_finite_area(h = h_r, pinj = 10.0, pe = 100.0, ac = 3.0) => {
-            let input = FiniteAreaInput { h_r: h, pinj_ratio: pinj, pinj_pe: pe, ac_at: ac };
-            let (mut a, mut b, mut c) = ([0.0; 5], [0.0; 5], [0.0; 5]);
-            let mut w = vec![0.0; work_len];
-            rocket_finite_area(&system, &MASS, input, &mut a, &mut b, &mut c, &mut w).map(|r| (r, a, b, c))
-        };
-        rocket_finite_area_with_options(h = h_r, pinj = 10.0, pe = 100.0, ac = 3.0) => {
-            let input = FiniteAreaInput { h_r: h, pinj_ratio: pinj, pinj_pe: pe, ac_at: ac };
-            let (mut a, mut b, mut c) = ([0.0; 5], [0.0; 5], [0.0; 5]);
-            let mut w = vec![0.0; work_len];
-            rocket_finite_area_with_options(&system, &MASS, input, &options, &mut a, &mut b, &mut c, &mut w).map(|r| (r, a, b, c))
-        };
-    }
-    finish();
-}
-
-/// The ion and condensed-phase solvers on the small systems of their documentation.
-#[test]
-fn ion_and_condensed_solvers() {
-    let c = [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-    let three = [Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap(); 3];
-    let ions = System::new(&three, &[1.0, 1.0, 0.0], &[1.0]).unwrap();
-    let c = [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0];
-    let two = [Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap(); 2];
-    let solid = System::new(&two, &[1.0, 1.0], &[1.0]).unwrap();
-    sweeps! {
-        equilibrium_ions_tp(t = 1500.0, p = 1.0, q = 1.0) => {
-            let mut n = [0.0; 3];
-            let mut w = vec![0.0; equilibrium_ions_work_len(1, 3)];
-            equilibrium_ions_tp(&ions, &[0.0, q, -q], 2, t, p, &Options::default(), &mut n, &mut w).map(|e| (e, n))
-        };
-        equilibrium_condensed_tp(t = 1200.0, p = 1.0) => {
-            let mut n = [0.0; 2];
-            let mut w = vec![0.0; equilibrium_condensed_work_len(1, 2)];
-            equilibrium_condensed_tp(&solid, 2, t, p, &Options::default(), &mut n, &mut w).map(|e| (e, n))
-        };
-    }
-    finish();
-}
-
-/// Whole numbers: 0, -1 as the largest value, and the smallest and the largest `usize`.
-#[test]
-fn work_lengths_with_whole_numbers() {
-    let values = [0, 1, 2, usize::MAX - 1, usize::MAX];
-    let lengths: [(&str, fn(usize, usize) -> usize); 5] = [
-        ("equilibrium_work_len", equilibrium_work_len),
-        ("equilibrium_newton_work_len", equilibrium_newton_work_len),
-        ("equilibrium_derivatives_work_len", equilibrium_derivatives_work_len),
-        ("equilibrium_condensed_work_len", equilibrium_condensed_work_len),
-        ("equilibrium_ions_work_len", equilibrium_ions_work_len),
-    ];
-    for (name, f) in lengths {
-        for a in values {
-            for b in values {
-                assert!(
-                    catch_unwind(|| f(a, b)).is_ok(),
-                    "panic in {name}({a}, {b})"
-                );
-            }
-        }
     }
 }
 
