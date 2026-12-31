@@ -22,7 +22,7 @@ import pyrmathcombustion as api
 valence = [4.0, 1.0, -2.0]
 fuel = [1.0, 4.0, 0.0]
 oxygen = [0.0, 0.0, 2.0]
-print(f"oxygen = {api.stoichiometric_ratio(valence, fuel, oxygen)} mol O2")
+print(f"oxygen = {api.stoichiometric_ratio(valence, fuel, oxygen):g} mol O2")
 ```
 
 Printed result: `oxygen = 2 mol O2`. The burner needs two moles of oxygen for each mole of methane.
