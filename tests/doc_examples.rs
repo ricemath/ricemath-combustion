@@ -902,3 +902,84 @@ fn ideal_rocket_performance_block_1() -> Result<(), Error> {
     assert!((cf - rocket.cf).abs() < 1e-6 * cf);
     Ok::<(), Error>(())
 }
+
+// Given worked examples, when their displayed outputs are checked, then each result matches the API.
+#[test]
+fn worked_examples_outputs_match() {
+    use ricemath_combustion::{
+        characteristic_velocity, pressure_ratio_from_mach, stoichiometric_ratio,
+    };
+    let Ok(page) = std::fs::read_to_string("docs/pages/examples.md") else {
+        // The Cargo package omits this repository page; the repository gate checks it.
+        return;
+    };
+    let oxygen =
+        stoichiometric_ratio(&[4.0_f64, 1.0, -2.0], &[1.0, 4.0, 0.0], &[0.0, 0.0, 2.0]).unwrap();
+    let cstar = characteristic_velocity(1.2_f64, 350.0, 3200.0).unwrap();
+    let pressure = pressure_ratio_from_mach(1.2_f64, 2.5).unwrap();
+    assert!(page.contains(&format!("oxygen = {oxygen} mol O2")));
+    assert!(page.contains(&format!("c* = {cstar:.2} m/s")));
+    assert!(page.contains(&format!("p/pc = {pressure:.5}")));
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
+}
+
+mod worked_ratio {
+    use ricemath_combustion::{Error, stoichiometric_ratio};
+    fn main() -> Result<(), Error> {
+        let valence = [4.0, 1.0, -2.0];
+        let fuel = [1.0, 4.0, 0.0];
+        let oxygen = [0.0, 0.0, 2.0];
+        println!(
+            "oxygen = {} mol O2",
+            stoichiometric_ratio(&valence, &fuel, &oxygen)?
+        );
+        Ok(())
+    }
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod worked_cstar {
+    use ricemath_combustion::{Error, characteristic_velocity};
+    fn main() -> Result<(), Error> {
+        let c = characteristic_velocity(1.2_f64, 350.0, 3200.0)?;
+        println!("c* = {c:.2} m/s");
+        Ok(())
+    }
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod worked_pressure {
+    use ricemath_combustion::{Error, pressure_ratio_from_mach};
+    fn main() -> Result<(), Error> {
+        let p = pressure_ratio_from_mach(1.2_f64, 2.5)?;
+        println!("p/pc = {p:.5}");
+        Ok(())
+    }
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+#[test]
+fn worked_examples_rust_blocks_run_and_match() {
+    let Ok(page) = std::fs::read_to_string("docs/pages/examples.md") else {
+        // The Cargo package omits this repository page; the repository gate checks it.
+        return;
+    };
+    let source = compact(include_str!("doc_examples.rs"));
+    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+    let examples = [worked_ratio::run, worked_cstar::run, worked_pressure::run];
+    assert_eq!(blocks.len(), examples.len());
+    for (block, run) in blocks.iter().zip(examples) {
+        let (code, after) = block.split_once("```").unwrap();
+        let shown = after.split_once("Printed result: `").unwrap().1;
+        let shown = shown.split('`').next().unwrap();
+        assert!(source.contains(&compact(code)), "worked example code drift");
+        assert_eq!(printed(run).trim(), shown);
+    }
+}
