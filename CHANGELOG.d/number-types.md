@@ -1,0 +1,1 @@
+- Rust: add exact integer and ratio input types for the `_ratio` forms, plus `f32` conversion helpers.

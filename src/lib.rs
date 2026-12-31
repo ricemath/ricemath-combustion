@@ -19,6 +19,8 @@
 //! used by [`Float`]. All transcendental math goes through `libm`, so results
 //! are the same bits on every platform.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_combustion::{Nasa7, mixture_h_r, temperature_from_enthalpy};
 //! // One species with cp/R = 3.5 + 0.0005 t on both intervals.
@@ -36,6 +38,7 @@
 
 mod error;
 mod float;
+mod number;
 mod options;
 mod outcome;
 mod solver;
@@ -73,6 +76,7 @@ pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use options::Options;
 pub use outcome::{Equilibrium, Rocket};
 pub use system::System;
