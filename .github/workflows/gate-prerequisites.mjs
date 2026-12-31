@@ -195,10 +195,11 @@ test("Go lint serializes competing runners", () => {
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`);
       chmodSync(join(bin, name), 0o755);
     }
-    const start = gate.indexOf(`step "Go: staticcheck and golangci-lint"`);
+    const lint = readFileSync(new URL("../../tools/lint.sh", import.meta.url), "utf8");
+    const start = lint.indexOf(`step "Go: staticcheck and golangci-lint"`);
     assert.notEqual(start, -1);
-    const end = gate.indexOf("\nstep ", start + 1);
-    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+    const end = lint.indexOf("\nLINT_GO", start + 1);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${lint.slice(start, end)}`], {
       cwd: root,
       encoding: "utf8",
       timeout: 5000,

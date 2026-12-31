@@ -671,25 +671,19 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
+step "language lint"
+sh tools/lint.sh --all
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f"; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+# Language JavaScript runs in tools/lint.sh; retain syntax checks for tool scripts.
+for f in $(find tools -type f \( -name '*.js' -o -name '*.mjs' \) | sort); do node --check "$f"; done
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -752,17 +746,7 @@ test ! -e go/go.sum
 for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/$(basename "$f")" || fail "$f differs from tests/fixtures/$(basename "$f")"
 done
-(cd go && go build ./... && go vet ./...)
-
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-done
-
-step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run --allow-serial-runners --concurrency 2 ./...)
+(cd go && go build ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -864,8 +848,6 @@ CS_TESTS=csharp/tests/RiceMath.Combustion.Tests.csproj
 # csharp/NuGet.config clears the package sources: the restore reads no source and downloads nothing.
 dotnet restore "$CS_TESTS" --force-evaluate
 dotnet build "$CS_TESTS" --no-restore -c Release -warnaserror
-dotnet format csharp/src/RiceMath.Combustion.csproj --verify-no-changes --no-restore
-dotnet format "$CS_TESTS" --verify-no-changes --no-restore
 RICEMATH_COMBUSTION_LIB="$PWD/target/release/$CS_FILE" dotnet "target/csharp/bin/RiceMath.Combustion.Tests/Release/net10.0/RiceMath.Combustion.Tests.dll"
 
 step "C#: NuGet package, built for this platform, and replay from the package"
@@ -985,7 +967,7 @@ const end = gate.indexOf('\nstep "C library: header is generated"\n', start);
 assert.ok(start >= 0 && end > start);
 const block = gate.slice(start, end);
 function run(missing = "", fails = "") {
-  const commands = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "test_runner"];
+  const commands = ["gprbuild", "gnatprove", "test_runner"];
   const script = `set -euo pipefail
 J=""
 cargo() { :; }
@@ -997,37 +979,17 @@ ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\
 ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
 }
-for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit", ""]) {
+for (const tool of ["gprbuild", "gnatprove", "AUnit", ""]) {
   test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
     const result = run(tool);
     assert.equal(result.status, 0, result.stderr);
-    const count = tool === "gprbuild" ? 5 : tool ? 1 : 0;
+    const count = tool === "gprbuild" ? 3 : tool ? 1 : 0;
     assert.equal(result.stdout, `${"SKIPPED"}: ${tool}\n`.repeat(count));
   });
   if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
     assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
   });
 }
-test("Given gnatcheck exits 1 with a report file, when Ada runs, then it stops and prints the finding", () => {
-  const finding = "ada/src/stub.adb:7:3: goto statement";
-  const script = `set -euo pipefail
-J=""
-cargo() { :; }
-step() { :; }
-command() { return 0; }
-nice() { shift 2; "$@"; }
-gprls() { return 0; }
-gprbuild() { :; }
-gnatformat() { :; }
-gnatprove() { :; }
-test_runner() { :; }
-gnatcheck() { local out=""; while [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then out="$2"; fi; shift; done; printf '%s\\n' '${finding}' > "$out"; return 1; }
-${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
-  const result = spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
-  assert.equal(result.status, 1, result.stderr);
-  assert.ok(result.stdout.split("\n").includes(finding), result.stdout);
-  assert.match(result.stderr, /gnatcheck failed with exit code 1/);
-});
 function snapshot(folder) {
   return readdirSync(folder).sort().flatMap((name) => {
     const path = `${folder}/${name}`;
@@ -1063,21 +1025,6 @@ ada_check() {
   fi
 }
 ada_check gprbuild -p -j2 -P ada/ricemath_combustion.gpr
-step "Ada: gnatformat --check"
-ada_check gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
-step "Ada: gnatcheck"
-rm -f "$ADA_BUILD_ROOT/gnatcheck.out"
-gnatcheck_status=0
-gnatcheck_log="$ADA_BUILD_ROOT/gnatcheck.log"
-ada_check gnatcheck -P ada/ricemath_combustion.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1 || gnatcheck_status=$?
-if [ "$gnatcheck_status" -ne 0 ]; then
-  if ! grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$ADA_BUILD_ROOT/gnatcheck.out" 2>/dev/null; then
-    cat "$gnatcheck_log"
-  fi
-  printf 'gnatcheck failed with exit code %s\n' "$gnatcheck_status" >&2
-  exit "$gnatcheck_status"
-fi
-cat "$gnatcheck_log"
 step "Ada: gnatprove level 2 silver (SPARK units)"
 ada_check gnatprove -P ada/ricemath_combustion.gpr --level=2 --mode=silver -j2 --checks-as-errors=on
 step "Ada: AUnit tests (Float and Long_Float)"
@@ -1329,34 +1276,6 @@ SDIST_CHECK
 bash tools/python/sdist_install_check.sh target/sdist "$PWD/target/python/fixture_results.tsv"
 cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 
-step "Perl: perl -c and podchecker (perl/)"
-mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
-for f in "${perl_files[@]}"; do
-  perl -Iperl/lib -c "$f"
-  if [[ "$f" == *.pm ]]; then
-    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
-      printf '%s\n' "$pod_output"
-      exit 1
-    fi
-    printf '%s\n' "$pod_output"
-    if printf '%s\n' "$pod_output" | grep -Eq '^[[:space:]]*\*\*\* (ERROR|WARNING)'; then exit 1; fi
-  fi
-done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
-perl -ne '
-  if (/\#\#\s*no\s+critic\b/xms &&
-      !/\#\#[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ]*,[ ]*[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S[^\r\n]*/xms) {
-    die "$ARGV:$.: lint exception needs a named policy and -- reason\n";
-  }
-' "${perl_files[@]}"
-
-step "Perl: perltidy -st shows no change"
-for f in "${perl_files[@]}"; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-done
-
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/perl
@@ -1388,26 +1307,6 @@ tar -xzf "$cpan_src/Math-RiceMath-Combustion-v0.1.2.tar.gz" -C "$cpan_out"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-perl -ne '
-  if (/mh:ignore_style/ && !/mh:ignore_style\s+--\s+\S/) { die "$ARGV:$.: missing reason\n"; }
-  if (/pragma\s+Justify/ && !/Justify\(mh_metric,\s*"[^"]+",\s*"[^"\s][^"]*"\)/) {
-    die "$ARGV:$.: missing justification reason\n";
-  }
-' $(find matlab -name '*.m' | sort)
-for tool in mh_style mh_lint mh_metric; do
-  if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
-done
-
-step "MATLAB: MEX gateway C lint"
-MEX_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
-MEX_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
-  -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
-  -Wundef -Wnull-dereference -Wdouble-promotion -Wvla)
-gcc -std=c99 "${MEX_WARN[@]}" -fanalyzer "${MEX_INC[@]}" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MEX_WARN[@]}" "${MEX_INC[@]}"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-combustion-capi
 mkdir -p target/matlab
@@ -1415,29 +1314,13 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_COMBUSTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+step "Excel: eslint (typescript-eslint strict)"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+
 step "Excel: functions.json matches the JSDoc"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs functions-json --check
 fi
-
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-python3 -I - <<'EXCEL_LINT'
-from pathlib import Path
-import re
-for path in sorted(Path('excel').rglob('*')):
-    if path.is_file() and path.suffix in {'.ts', '.js', '.mjs'}:
-        for line, text in enumerate(path.read_text().splitlines(), 1):
-            if 'eslint-disable' in text and not re.fullmatch(
-                r'\s*// eslint-disable-next-line [@\w/.-]+(?:,\s*[@\w/.-]+)* -- \S.*', text
-            ):
-                raise SystemExit(f'{path}:{line}: lint exception needs named rules and -- reason')
-EXCEL_LINT
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
@@ -1464,9 +1347,6 @@ NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_STATIC="target/$XLL_TARGET/release/libricemath_combustion_capi.a"
 $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_STATIC" $NATIVE -o target/xll/ricemath_combustion.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c "$XLL_STATIC" $NATIVE -o target/xll/harness.exe
-step "XLL: clang-tidy and cppcheck"
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 $XLL_FLAGS -isystem "$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-combustion-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_combustion.xll target/xll/fixture_results.tsv tests/fixtures

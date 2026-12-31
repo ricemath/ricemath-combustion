@@ -29,11 +29,6 @@ esac
 # The PHP tests read the same files. Their scratch files go to target/php/.
 mkdir -p target/php
 
-step "php -l"
-while IFS= read -r f; do
-  php -l "$f" >/dev/null
-done < <(find php -name '*.php' | sort)
-
 step "tests and the example of the page"
 for t in coverage replay errors loader page; do
   RICEMATH_COMBUSTION_LIB="$LIB" php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr "php/tests/$t.php"
