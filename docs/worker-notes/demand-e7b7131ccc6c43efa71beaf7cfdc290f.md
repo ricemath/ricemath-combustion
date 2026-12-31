@@ -7,3 +7,4 @@ Inspected gate lint commands and regression tests; preserving existing flags and
 Added failing dispatcher tests, then extracted existing gate commands into language functions; next run isolated tests and all language lint.
 First all-language lint run started; isolated regression tests check untracked files, findings, and absent tools.
 Fixed sandbox PATH to use system binaries rather than launcher wrappers; reduced shared shell code without changing lint commands.
+Dispatcher tests pass in 0.25 s and with empty HOME/restricted PATH. Clippy found one core import to correct; gate test adaptation is in progress.

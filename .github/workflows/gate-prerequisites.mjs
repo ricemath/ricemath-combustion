@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettie <<cut 45 chars by kit>>
     " ",
   );
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -152,7 +152,7 @@ function checkPins(lines) {
     }
     const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
     assert.notEqual(start, -1);
-    const end = lint.indexOf("\nLINT_GO", start + 1);
+    const end = gate.indexOf("\nstep ", start + 1);
     const block = gate.slice(start, end === -1 ? undefined : end);
     result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`], {
       cwd: root,
@@ -221,8 +221,8 @@ function checkRelease(edit = () => {}) {
     edit(root);
     const start = gate.indexOf(releaseStep);
     assert.notEqual(start, -1, "release validation step exists");
-    const end = lint.indexOf("\nLINT_GO", start + 1);
-    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${lint.slice(start, end)}`], {
+    const end = gate.indexOf("\nstep ", start + 1);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
       cwd: root,
       encoding: "utf8",
       timeout: 5000,
@@ -293,268 +293,5 @@ test("CI gate job runs in the shared gate image by its sha256 digest", () => {
   assert.match(
     workflow,
     /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c$/m,
-  );
-  assert.doesNotMatch(workflow, /ricemath-gate:(?!@)/);
-  assert.doesNotMatch(workflow, /ricemath-gate@sha256:(?!5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c$)/m);
-});
-
-test("CI checkout keeps full history for the gate", () => {
-  // Given the gate workflow, when checked, then the checkout uses fetch-depth 0.
-  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
-  assert.match(workflow, /^ {6}- uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0$/m);
-});
-
-test("CI marks the workspace as a safe git directory", () => {
-  // Given the gate workflow, when checked, then the safe.directory line is present before the gate.
-  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
-  assert.match(workflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
-});
-
-test("CI setup installs no tool and fetches only this repository's crates", () => {
-  // Given the gate setup, when checked, then it runs no installer and fetches each tracked lock file.
-  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const syntax = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8", timeout: 5000 });
-  assert.equal(syntax.status, 0, syntax.stderr);
-  for (const installer of [
-    /\bapt(-get)?\b/, /\bnpm install\b/, /\bpip3? install\b/, /\brustup\b/, /\bgo install\b/, /\bsudo\b/,
-  ])
-    assert.doesNotMatch(setup, installer);
-  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
-  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
-});
-
-for (const [name, before, after] of [
-  ["cff-version", "cff-version: 1.2.0", "cff-version: 1.1.0"],
-  ["title", 'title: "ricemath-combustion"', 'title: "other"'],
-  ["license", 'license: "MIT OR Apache-2.0"', 'license: "other"'],
-])
-  test(`CITATION.cff rejects incorrect ${name}`, () => {
-    const result = checkRelease((root) => {
-      writeFileSync(join(root, "CITATION.cff"), citation.replace(before, after));
-    });
-    assert.equal(result.status, 1, result.stderr);
-  });
-
-test(".zenodo.json rejects invalid JSON", () => {
-  const result = checkRelease((root) => writeFileSync(join(root, ".zenodo.json"), "{"));
-  assert.equal(result.status, 1, result.stderr);
-});
-
-const packageStep = 'step "crates.io package: file list and size"';
-let repositoryList;
-
-function packageList() {
-  if (repositoryList === undefined) {
-    const result = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
-      cwd: new URL("../..", import.meta.url),
-      encoding: "utf8",
-      timeout: 60000,
-    });
-    assert.equal(result.status, 0, result.stderr);
-    repositoryList = result.stdout;
-  }
-  return repositoryList;
-}
-
-function checkPackage(list, status = 0) {
-  let result;
-  sandbox((root) => {
-    const bin = join(root, "bin");
-    mkdirSync(bin);
-    writeFileSync(join(root, "list.txt"), list);
-    writeFileSync(join(bin, "cargo"), `#!/bin/sh\ncat "${join(root, "list.txt")}"\nexit ${status}\n`);
-    chmodSync(join(bin, "cargo"), 0o755);
-    const start = gate.indexOf(packageStep);
-    assert.notEqual(start, -1, "package step exists");
-    const end = lint.indexOf("\nLINT_GO", start + 1);
-    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${lint.slice(start, end)}`], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
-    });
-  });
-  assert.equal(result.error, undefined);
-  return result;
-}
-
-test("crates.io package step passes the file list of this repository", () => {
-  const result = checkPackage(packageList());
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
-});
-
-test("crates.io package step rejects an extra path and names it", () => {
-  const result = checkPackage(`${packageList()}tools/oracle/gen_fixtures.py\n`);
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /path is not allowed in the package: tools\/oracle\/gen_fixtures\.py/);
-});
-
-test("crates.io package step rejects a list without LICENSE-MIT", () => {
-  const list = packageList().split("\n").filter((line) => line !== "LICENSE-MIT").join("\n");
-  const result = checkPackage(list);
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /required file is not in the package: LICENSE-MIT/);
-});
-
-test("crates.io package step fails when cargo fails", () => {
-  const result = checkPackage(packageList(), 1);
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /cargo package --list failed/);
-});
-
-function checkReleaseWorkflow(workflow) {
-  assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n/m);
-  assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
-  assert.doesNotMatch(workflow, /secrets\.|pull_request|schedule/);
-  const split = workflow.indexOf("\n  publish-crate:\n");
-  const check = workflow.slice(workflow.indexOf("\n  check:\n"), split);
-  const publish = workflow.slice(split + 1);
-  assert.ok(split > 0 && check.length > 0);
-  assert.doesNotMatch(check, /gate\.sh|id-token/);
-  assert.match(publish, /needs: check/);
-  assert.match(publish, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.match(publish, /environment: crates-io/);
-  assert.match(publish, /id-token: write/);
-  assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-combustion/);
-  assert.match(publish, /id: exists/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@/);
-  assert.match(publish, /run: cargo publish --locked/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  for (const line of workflow.split("\n").filter((line) => /uses:/.test(line)))
-    assert.match(line, /@[0-9a-f]{40} # \S/);
-  assert.equal(checkPins(workflow).status, 0);
-}
-
-test("release workflow publishes with the trusted publisher from a version tag only", () => {
-  // Given the release workflow, when checked, then it has no stored token and publishes from a tag.
-  checkReleaseWorkflow(readFileSync(new URL("./release.yml", import.meta.url), "utf8"));
-});
-
-for (const [name, change] of [
-  ["a stored token", (w) => w.replace("${{ steps.auth.outputs.token }}", "${{ secrets.CARGO_REGISTRY_TOKEN }}")],
-  ["the full gate in the check job", (w) => w.replace("      - run: cargo fetch --locked\n", "      - run: nice -n 10 tools/gate.sh\n")],
-])
-  test(`release workflow rejects ${name}`, () => {
-    // Given a release workflow with a changed step, when checked, then the check rejects it.
-    const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
-    const changed = change(workflow);
-    assert.notEqual(changed, workflow);
-    assert.throws(() => checkReleaseWorkflow(changed), assert.AssertionError);
-  });
-
-function checkMavenWorkflow(text) {
-  assert.match(text, /^on:\n {2}push:\n {4}tags: \['v\*'\]\n {2}workflow_dispatch:/m);
-  const publish = text.split("\n  publish:\n")[1];
-  assert.ok(publish, "publish job exists");
-  assert.match(publish, /^ {4}if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)$/m);
-  assert.match(publish, /^ {4}needs: replay$/m);
-  assert.match(publish, /^ {4}environment: maven-central$/m);
-  assert.match(publish, /version already exists on Maven Central/);
-  assert.match(publish, /Maven Central secrets are not set/);
-  assert.match(publish, /MAVEN_CENTRAL_USERNAME/);
-  assert.match(publish, /MAVEN_CENTRAL_PASSWORD/);
-  assert.match(publish, /MAVEN_GPG_PRIVATE_KEY/);
-  assert.match(publish, /MAVEN_GPG_PASSPHRASE/);
-  assert.match(publish, /mvn .* -Pcentral deploy/);
-  assert.equal(checkPins(text).status, 0);
-  const uses = text.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
-  assert.ok(uses.length > 0);
-  for (const line of uses) {
-    assert.doesNotMatch(line, /uses: ricemath\//);
-    assert.doesNotMatch(line, /\.github\/workflows\//);
-  }
-  const c = readFileSync(new URL("./c-release.yml", import.meta.url), "utf8");
-  // The C archives add Windows on ARM64 and processor-level builds; the jar uses the 5 baseline runners.
-  const targets = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)\n(?:\s+\w+: \S+\n)*?\s+level: baseline/g)].filter(
-    ([, target]) => target !== "aarch64-pc-windows-msvc",
-  );
-  assert.equal(targets.length, 5);
-  for (const [, target, runner] of targets) {
-    assert.match(text, new RegExp(`target: ${target}\\n\\s+os: ${runner}`));
-  }
-  assert.match(text, /needs: native/);
-  assert.match(text, /needs: package/);
-  assert.match(text, /merge-multiple: true/);
-  assert.match(text, /-Djava.library.path= .*ReplayTest/);
-}
-
-test("Given Maven workflow, when checked, then tags alone publish the tested multi-platform jar", () => {
-  checkMavenWorkflow(readFileSync(new URL("./maven.yml", import.meta.url), "utf8"));
-});
-
-test("Given unsafe Maven workflow mutations, when checked, then each is rejected", () => {
-  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
-  for (const [before, after] of [
-    ["github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", "true"],
-    ["environment: maven-central", "environment: other"],
-    ["needs: replay", "needs: package"],
-    ["3d3c42e5aac5ba805825da76410c181273ba90b1", "v7"],
-    ["actions/checkout@", "ricemath/checkout@"],
-    ["aarch64-apple-darwin", "missing-target"],
-    ["Maven Central secrets are not set", "missing"],
-  ]) {
-    assert.ok(text.includes(before));
-    assert.throws(() => checkMavenWorkflow(text.replace(before, after)));
-  }
-});
-
-test("Given missing Central secrets, when the publish preflight runs, then it fails with a clear diagnostic", () => {
-  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
-  const block = text.split("      - name: Require publication secrets\n")[1].split("      - uses:")[0];
-  const script = block.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n");
-  const result = spawnSync("bash", ["-eu", "-c", script], {
-    encoding: "utf8",
-    timeout: 1000,
-    env: {
-      PATH: process.env.PATH,
-      MAVEN_CENTRAL_USERNAME: "",
-      MAVEN_CENTRAL_PASSWORD: "",
-      MAVEN_GPG_PRIVATE_KEY: "",
-      MAVEN_GPG_PASSPHRASE: "",
-    },
-  });
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /Maven Central secrets are not set/);
-  assert.match(result.stderr, /maven-central/);
-});
-
-test("Given a Central lookup, when publication checks the version, then only 404 permits upload", () => {
-  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
-  const block = text.split("      - name: Skip a version already on Maven Central\n")[1].split("      - name:")[0];
-  const script = block.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n");
-  const python = script.split("python3 - <<'PY'\n")[1].split("\nPY")[0];
-  sandbox((root) => {
-    mkdirSync(join(root, "java"));
-    const pom = readFileSync(new URL("../../java/pom.xml", import.meta.url), "utf8");
-    writeFileSync(join(root, "java/pom.xml"), pom);
-    const version = pom.match(/<version>([^<]+)<\/version>/)[1];
-    for (const status of [200, 404, 500]) {
-      const mock = `import urllib.request, urllib.error
-class Response:
-    status = 200
-    def __enter__(self): return self
-    def __exit__(self, *args): pass
-def lookup(url, timeout):
-    assert timeout == 30
-    if ${status} != 200:
-        raise urllib.error.HTTPError(url, ${status}, 'test response', {}, None)
-    return Response()
-urllib.request.urlopen = lookup
-`;
-      const output = join(root, `output-${status}`);
-      const result = spawnSync("python3", ["-I", "-c", mock + python], {
-        cwd: root,
-        encoding: "utf8",
-        timeout: 1000,
-        env: { PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_REF_NAME: `v${version}` },
-      });
-      assert.equal(result.status, status === 500 ? 1 : 0, result.stderr);
-      if (status !== 500) {
-        assert.equal(readFileSync(output, "utf8"), `exists=${status === 200}\n`);
-      }
-      if (status === 200) assert.match(result.stdout, /version already exists on Maven Central/);
-    }
-  });
-});
+  
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 12375 bytes)
