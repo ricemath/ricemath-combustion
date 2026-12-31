@@ -23,6 +23,7 @@ function sandbox(run) {
 
 function runGate({
   missingTool,
+  missingTools = [],
   missingTarget,
   rustupFails,
   missingModule,
@@ -43,7 +44,7 @@ function runGate({
       if (name !== missingJs) mkdirSync(join(js, "node_modules", name), { recursive: true });
     }
     for (const tool of tools) {
-      if (tool === missingTool) continue;
+      if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = "exit 0";
       if (tool === "cargo")
         body = `if [[ "$2" == --version ]]; then
@@ -95,6 +96,14 @@ test("given an explicit cache directory when the gate builds then it is preserve
   const result = runGate({ cacheHome });
   assert.equal(result.status, 73, result.stderr);
   assert.ok(result.stdout.includes(`cache: ${cacheHome}\n`), result.stdout);
+});
+
+test("Given several missing programs, when the gate starts, then it reports all before any step", () => {
+  const result = runGate({ missingTools: ["cargo", "node", "perl"] });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const name of ["cargo", "node", "perl"])
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}\n`), result.stderr);
+  assert.doesNotMatch(result.stdout, /== /);
 });
 
 for (const tool of tools)
