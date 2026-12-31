@@ -1,3 +1,4 @@
+//! scratch
 use ricemath_combustion::*;
 fn sp() -> [Nasa7<f64>; 5] {
     let make = |cp: f64, h: f64, s: f64| { let c = [cp, 0.0, 0.0, 0.0, 0.0, h, s]; Nasa7::new(200.0, 1000.0, 6000.0, c, c).unwrap() };
