@@ -43,6 +43,11 @@ use std::panic::catch_unwind;
 // not here: new: Equilibrium::new copies three numbers into a result; Nasa7::new, Nasa9::new and System::new are below.
 // not here: error_kind, error_kind_name, note_text, version: C functions that give a number or a text.
 
+/// A solver call with the mole and work buffers.
+type SolveCall<'a> = dyn Fn(&mut [f64; 5], &mut [f64]) -> Result<Equilibrium<f64>, Error> + 'a;
+/// A name and a work-length function.
+type NamedLength = (&'static str, fn(usize, usize) -> usize);
+
 const SPECIAL: [f64; 12] = [
     f64::NAN,
     f64::INFINITY,
@@ -178,6 +183,11 @@ const FORMULA: [f64; 10] = [2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 2.0, 1.0, 0.0, 1.0];
 const MASS: [f64; 5] = [0.032, 0.002, 0.017, 0.016, 0.001];
 
 #[test]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the swept value is a small whole number or a special value to test the cast"
+)]
 fn nasa_data_and_system() {
     sweeps! {
         nasa7_new(t0 = 200.0, t1 = 1000.0, t2 = 6000.0, c0 = 3.5, c6 = 10.0) => {
@@ -324,7 +334,7 @@ fn equilibrium_solvers() {
     let s_r = mixture_s_r(&thermo, &reactants, 2000.0, 1.0).unwrap();
     let options = Options::default();
     let work_len = equilibrium_work_len(2, 5) + 64;
-    let solve = |f: &dyn Fn(&mut [f64; 5], &mut [f64]) -> Result<Equilibrium<f64>, Error>| {
+    let solve = |f: &SolveCall<'_>| {
         let mut n = [0.0; 5];
         let mut work = vec![0.0; work_len];
         f(&mut n, &mut work).map(|e| (e, n))
@@ -408,7 +418,7 @@ fn ion_and_condensed_solvers() {
 #[test]
 fn work_lengths_with_whole_numbers() {
     let values = [0, 1, 2, usize::MAX - 1, usize::MAX];
-    let lengths: [(&str, fn(usize, usize) -> usize); 5] = [
+    let lengths: [NamedLength; 5] = [
         ("equilibrium_work_len", equilibrium_work_len),
         ("equilibrium_newton_work_len", equilibrium_newton_work_len),
         (
@@ -435,6 +445,10 @@ fn work_lengths_with_whole_numbers() {
 
 /// Empty lists and lists of a wrong length give an error and never a panic.
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one list of calls, one line for each function"
+)]
 fn wrong_lengths() {
     let thermo = species();
     let none: [f64; 0] = [];
