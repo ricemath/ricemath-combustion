@@ -422,13 +422,19 @@ pub fn normal_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 5], Error> {
     let density = T::ONE + dr;
     let downstream = ((T::ONE + gm / gp * m2m1) / pressure).sqrt();
     let stagnation = ((gamma * dr.ln_1p() - dp.ln_1p()) / gm).exp();
-    Ok([
+    let out = [
         downstream,
         pressure,
         density,
         pressure / density,
         stagnation,
-    ])
+    ];
+    if !out.iter().all(|v| v.is_finite()) {
+        return Err(Error::NoSolution {
+            reason: "a result is not finite",
+        });
+    }
+    Ok(out)
 }
 
 /// Returns the upstream Mach number from the normal-shock static pressure ratio.
