@@ -27,13 +27,11 @@ changed() {
 
 # The gate uses Bash arrays and pipefail. Keep the public dispatcher usable with sh.
 checks() {
-    {
-        cat <<'COMMON'
-step() { printf '\n== %s\n' "$*"; }
+    bash -euo pipefail -c '
+step() { printf "\n== %s\n" "$*"; }
 files() { folder=$1; shift; for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u; }
-COMMON
-        cat
-    } | bash -euo pipefail
+. /dev/stdin
+'
 }
 
 lint_capi() {

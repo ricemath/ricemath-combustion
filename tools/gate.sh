@@ -680,10 +680,10 @@ else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan; fi
-
 fi
 step "JavaScript lint v1"
-: # JavaScript lint runs in tools/lint.sh.
+# Language JavaScript runs in tools/lint.sh; retain syntax checks for tool scripts.
+for f in $(find tools -type f \( -name '*.js' -o -name '*.mjs' \) | sort); do node --check "$f"; done
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
