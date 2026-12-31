@@ -8,7 +8,7 @@ This page is for the Kotlin package `com.ricemath.combustion.kotlin`. It is a th
 
 ## Install
 
-The package is not on a package index. Build it from the source folder. You need a JDK 22 or later and `kotlinc`:
+Build it from the source folder. You need a JDK 22 or later and `kotlinc`:
 
 1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
 2. Compile the Java classes: `javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java`.
@@ -927,7 +927,7 @@ Not in this language: `Nasa7::new`, `Nasa9::new`, `Options::validate`, `System::
 
 Newest first.
 
-- Unreleased: the Kotlin package is in the repository. Build it from a checkout.
+- Install: build the Kotlin package from a checkout with the steps in the Install section.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

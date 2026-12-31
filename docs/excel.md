@@ -6,7 +6,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Install
 
-Two routes exist. Both are in this repository only, and in no store or registry. Build them from a checkout.
+Install the Office add-in with `npm install @ricemath/combustion`. If the registry does not have this version, build it from the source using the steps below.
 
 - **Office add-in (Office.js):** choose it for Excel on the web, Excel on Mac and Excel for Microsoft 365. It runs the WebAssembly module of the library. It needs no Windows. See the steps below.
 - **XLL (native add-in):** choose it for desktop Excel on Windows when you want a native file. See [excel-xll.md](https://github.com/ricemath/ricemath-combustion/blob/main/docs/excel-xll.md) for its install and technical text.
@@ -1606,7 +1606,7 @@ The tests compare the library with independent calculations (mpmath at 40 digits
 
 Newest first. This page lists only what a user of this language can see.
 
-- **Unreleased:** this language is in the repository only. It is in no package registry. Build it from a checkout.
+- **Install:** `npm install @ricemath/combustion`. If the registry does not have this version, follow the build steps below from a checkout.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)** on crates.io hold the same core functions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
@@ -1618,7 +1618,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 ## Technical notes
 ### Status
 
-The Office.js add-in is private and nothing is published to AppSource or npm.
+Install the add-in with `npm install @ricemath/combustion`. If the registry does not have this version, use the build and sideload steps in the Install section.
 The Excel chain supplies the functions, generated metadata, shared runtime,
 manifest, build, tests, and this guide. The native XLL chain follows this work.
 Only double precision is exposed (`f64`); there is no Excel `f32` interface.
@@ -1778,7 +1778,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 }
 ```
 
-The build and sideload steps in the Install section are owner steps. Nothing is published.
+The build and sideload steps in the Install section are owner steps.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

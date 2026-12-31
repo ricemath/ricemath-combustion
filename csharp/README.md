@@ -10,7 +10,11 @@ This page is for the assembly `RiceMath.Combustion`. It targets .NET 10 (`net10.
 
 You need the .NET 10 SDK.
 
-The package is not on NuGet today. Until then, build it from the source:
+```sh
+dotnet add package RiceMath.Combustion --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library with `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
 2. Build the assembly with `dotnet build csharp/src/RiceMath.Combustion.csproj`.
@@ -18,12 +22,6 @@ The package is not on NuGet today. Until then, build it from the source:
 4. Set the environment variable `RICEMATH_COMBUSTION_LIB` to the full path of the C library file. The file is `libricemath_combustion_capi.so` on Linux, `libricemath_combustion_capi.dylib` on macOS and `ricemath_combustion_capi.dll` on Windows.
 
 To build and test the package for your platform, run `bash csharp/pack.sh` after you build the C library. It makes `target/csharp/pkg/RiceMath.Combustion.<version>.nupkg`, checks its metadata and runs the test replay (the same program as the examples below) against that package from a local folder.
-
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.Combustion
-```
 
 The package holds the file `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the release workflows have no Windows Arm runner build), so on that platform build the C library yourself and set `RICEMATH_COMBUSTION_LIB`.
 

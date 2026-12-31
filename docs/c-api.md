@@ -6,7 +6,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+Build the C library from a checkout:
 
 ```sh
 cargo build --release -p ricemath-combustion-capi
@@ -1947,7 +1947,7 @@ The test values come from independent routes: a calculation with 40 digits in th
 
 ## Release notes
 
-- **Not in a registry:** the C library is in this repository and has no release number of its own. It has 83 functions and a header. The crate version is 0.1.2.
+- Build from source: `cargo build --release -p ricemath-combustion-capi`. The library has 83 functions and a header. The crate version is 0.1.2.
 
 The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).
 
