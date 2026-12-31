@@ -8,15 +8,6 @@ This page is for the Java package `com.ricemath.combustion`. It calls the C libr
 
 ## Install
 
-The package is not on Maven Central today. Until then, build it from the source. You need JDK 22 or later:
-
-1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
-2. Compile the classes: `mkdir -p out` and then `javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java`.
-3. Make the jar: `jar --create --file ricemath-combustion.jar -C out .`
-4. Put the jar on your class path. Start Java with `-Dricemath.combustion.lib=<full path of the C library file>` and `--enable-native-access=ALL-UNNAMED`.
-
-When the package is on Maven Central, this command installs it. The jar then contains the C library, so you do not need to install it separately.
-
 Maven:
 
 ```xml
@@ -33,6 +24,14 @@ Gradle (Kotlin or Groovy):
 implementation("com.ricemath:ricemath-combustion:0.1.2")
 ```
 
+If the registry does not have this version, build it from the source. You need JDK 22 or later:
+
+1. Build the C library: `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
+2. Compile the classes: `mkdir -p out` and then `javac --release 22 -d out java/src/main/java/com/ricemath/combustion/*.java`.
+3. Make the jar: `jar --create --file ricemath-combustion.jar -C out .`
+4. Put the jar on your class path. Start Java with `-Dricemath.combustion.lib=<full path of the C library file>` and `--enable-native-access=ALL-UNNAMED`.
+
+The jar includes the C library, so you do not need to install it separately.
 The release jar contains these platforms:
 
 | Operating system | Architecture | Resource directory |
@@ -688,7 +687,6 @@ These functions of the C header have no Java method, for the reason that is give
 
 Newest first. Only the changes that a Java user can see are here.
 
-- Unreleased: the Java package is in the repository. It is not on Maven Central yet. Build it from a checkout.
 - The first Java version has a method for each function of the C library, a record for each struct result, and `CombustionException` with `ErrorKind`.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md).

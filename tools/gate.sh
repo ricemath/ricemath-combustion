@@ -1481,6 +1481,8 @@ python3 -I tools/check_basics.py --self-test
 python3 -I tools/check_basics.py
 
 step "user pages: plain words, Languages line, footer (standard-library check with self-test)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

@@ -8,7 +8,11 @@ This page is for VB.NET on .NET 10 or newer. A Visual Basic program calls the as
 
 ## Install
 
-You need the .NET 10 SDK. The package is not on NuGet. Build it from the source:
+```sh
+dotnet add package RiceMath.Combustion --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need the .NET 10 SDK:
 
 1. Build the C library with `cargo build --release -p ricemath-combustion-capi`. The file is then in `target/release/`.
 2. Add a project reference to `csharp/src/RiceMath.Combustion.csproj` in your `.vbproj` file:

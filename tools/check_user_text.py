@@ -26,6 +26,10 @@ NOT_ON_PAGES = {
 
 # Each check is (kind, pattern). The first match on a line is reported.
 CHECKS = (
+    # A claim that a package is absent from a supported registry.
+    ("registry availability claim", re.compile(
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.IGNORECASE
+    )),
     # A plan row word.
     ("plan row", re.compile(r"\bplan rows?\b", re.IGNORECASE)),
     # A task name: COMBUST- and at least three words in capitals joined by "-".
@@ -153,6 +157,9 @@ def self_test() -> int:
         ("task COMBUST-PAGES-SAY-WHAT", True),
         ("The COBOL name RM-000-OK is a real name.", False),
         ("The specification is in spec/cjdetonation.yaml.", False),
+        ("The package is not on NuGet yet.", True),
+        ("This build is not in Maven Central.", True),
+        ("Install it with dotnet add package RiceMath.Combustion.", False),
     ]
     failures = []
     for text, should_fail in cases:
@@ -165,12 +172,14 @@ def self_test() -> int:
         tmp_root = Path(tmp)
         (tmp_root / "docs" / "pages").mkdir(parents=True)
         bad = tmp_root / "docs" / "pages" / "bad.md"
-        bad.write_text("line one\nplan row here\n", encoding="utf-8")
+        bad.write_text("line one\nplan row here\nThe package is not on NuGet yet.\n", encoding="utf-8")
         (tmp_root / "spec").mkdir()
         (tmp_root / "spec" / "good.yaml").write_text("row: COMBUST-X-Y-Z-W\n", encoding="utf-8")
         found = check_repo(tmp_root)
         if not any(m.startswith("docs/pages/bad.md:2: plan row") for m in found):
             failures.append(f"self-test: bad page not reported: {found}")
+        if not any(m.startswith("docs/pages/bad.md:3: registry availability claim") for m in found):
+            failures.append(f"self-test: registry wording not reported with path and line: {found}")
         if any("good.yaml" in m for m in found):
             failures.append("self-test: the key row: of a spec file was reported")
 
