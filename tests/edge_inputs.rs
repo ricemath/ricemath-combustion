@@ -100,6 +100,7 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
+    let start = std::time::Instant::now();
     if let Err(error) = call(good) {
         panic!("{name}: the good input fails: {error:?}");
     }
@@ -110,11 +111,11 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    eprintln!("TRACE {name}{a:?}");
                     run(name, &a, || call(a));
                 }
             }
         }
+        eprintln!("TIME {name} i={i} {:?}", start.elapsed());
     }
 }
 
