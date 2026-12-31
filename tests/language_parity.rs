@@ -156,3 +156,51 @@ else:
 ",
     );
 }
+
+#[test]
+fn checker_reports_newly_implemented_function_and_write_updates_only_its_language() {
+    check(
+        r"
+import contextlib
+import io
+import runpy
+import sys
+import tempfile
+from pathlib import Path
+m = runpy.run_path('tools/check_language_functions.py')
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    headers = root / 'capi/include'
+    headers.mkdir(parents=True)
+    (headers / 'ricemath_combustion.h').write_text('int rm_combustion_shared(void);\n')
+    (root / 'go').mkdir()
+    (root / 'java').mkdir()
+    path = root / m['GAPS']
+    m['main'].__globals__['ROOT'] = root
+    def run(mode):
+        sys.argv = ['check_language_functions.py', *mode]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            try:
+                m['main']()
+            except SystemExit as error:
+                return str(error)
+        return output.getvalue()
+    assert run(['--write']) == 'languages: good, 1 functions, 2 languages\n'
+    assert m['read_gaps'](path) == {('go', 'shared'), ('java', 'shared')}
+    other = path / 'java.txt'
+    before = (other.read_bytes(), other.stat().st_mtime_ns)
+    (root / 'go/bridge.go').write_text('func Shared() {}\n')
+    assert run([]) == 'go: shared is there: run --write'
+    assert run(['--write']) == 'languages: good, 1 functions, 2 languages\n'
+    assert not (path / 'go.txt').exists()
+    assert (other.read_bytes(), other.stat().st_mtime_ns) == before
+    assert run([]) == 'languages: good, 1 functions, 2 languages\n'
+    (root / 'tools/language_gaps.txt').write_text('shared: java\n')
+    for mode in [[], ['--write']]:
+        message = run(mode)
+        assert 'git rm tools/language_gaps.txt' in message
+        assert 'python3 -I tools/check_language_functions.py --write' in message
+    assert (other.read_bytes(), other.stat().st_mtime_ns) == before
+",
+    );
+}
