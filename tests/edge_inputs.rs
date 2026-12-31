@@ -127,7 +127,7 @@ fn sweep_with<const N: usize, R: Debug, E: Debug>(
     for i in 0..N {
         for j in i..if pairs { N } else { i + 1 } {
             for x in SPECIAL {
-                for y in if pairs { SPECIAL } else { [x; 12] } {
+                for y in if pairs { SPECIAL.to_vec() } else { vec![x] } {
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
