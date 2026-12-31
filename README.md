@@ -79,6 +79,8 @@ use ricemath_combustion::{
 
 Other languages use the same library. The Python package is `pyrmathcombustion` on PyPI (`pip install pyrmathcombustion`). The JavaScript package is `@ricemath/combustion` on npm (`npm install @ricemath/combustion`). Install the Perl module with `cpanm Math::RiceMath::Combustion`; see [the Perl install guide](docs/perl.md). The Go module is on proxy.golang.org (`go get ricemath.com/combustion@v0.1.2`). Build the C, MATLAB and Octave, and Excel parts from a checkout; their install steps are in the linked guides. Use the links in the Languages line above.
 
+[Worked examples](docs/pages/examples.md) show common combustion calculations.
+
 ## Quick start
 
 The first program gets a result. It makes one synthetic species, calculates its enthalpy divided by the gas constant, and then gets the temperature back.
