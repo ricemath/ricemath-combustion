@@ -15,3 +15,4 @@ Second lint run exposed a shortened command line copied into the script. Restore
 The script source was intact: local cat wrapper shortened heredoc streams. Bash now reads each check directly from stdin. Cache and JavaScript tool paths are fixed; final all-language run started.
 Final focused checks pass: five dispatcher tests, five lint-standard tests, Clippy, empty HOME/restricted PATH, and prerequisite checks. Waiting for completed language lint output.
 - 2026-12-31T14:06:21Z launcher: no commit for 61 s; 583 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, CHANGELOG.d/lint-script.md, docs/worker-notes/demand-e7b7131ccc6c43efa71beaf7cfdc290f.md, php/gate.sh, tests/lint_script.rs, tools/gate.sh, tools/lint.sh.
+Final all-language lint has passed through Excel; remaining checks are XLL, Kotlin, PHP, Swift, and Visual Basic. All focused checks remain green.
