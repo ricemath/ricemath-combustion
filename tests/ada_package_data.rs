@@ -16,11 +16,13 @@ fn ada_alire_author_fields_are_fixed() {
     let path = ada.join("alire.toml");
     let text = fs::read_to_string(&path).expect("ada/alire.toml must exist when ada/ exists");
     assert!(
-        text.lines().any(|l| l.trim() == r#"authors = ["Kevin J. Rice"]"#),
+        text.lines()
+            .any(|l| l.trim() == r#"authors = ["Kevin J. Rice"]"#),
         "ada/alire.toml must contain exactly authors = [\"Kevin J. Rice\"]"
     );
     assert!(
-        text.lines().any(|l| l.trim() == r#"maintainers = ["Kevin J. Rice <info@ricemath.com>"]"#),
+        text.lines()
+            .any(|l| l.trim() == r#"maintainers = ["Kevin J. Rice <info@ricemath.com>"]"#),
         "ada/alire.toml must contain exactly maintainers = [\"Kevin J. Rice <info@ricemath.com>\"]"
     );
 }
