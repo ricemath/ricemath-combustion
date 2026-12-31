@@ -46,7 +46,7 @@ c = api.characteristic_velocity(1.2, 350.0, 3200.0)
 print(f"c* = {c:.2f} m/s")
 ```
 
-Printed result: `c* = 1179.49 m/s`. This is the characteristic speed used to compare chamber and throat flow.
+Printed result: `c* = 1631.84 m/s`. This is the characteristic speed used to compare chamber and throat flow.
 
 ## Find pressure at a nozzle station
 
@@ -67,4 +67,4 @@ p = api.pressure_ratio_from_mach(1.2, 2.5)
 print(f"p/pc = {p:.5f}")
 ```
 
-Printed result: `p/pc = 0.04978`. The station pressure is about five percent of chamber pressure.
+Printed result: `p/pc = 0.05431`. The station pressure is about five percent of chamber pressure.

@@ -902,3 +902,18 @@ fn ideal_rocket_performance_block_1() -> Result<(), Error> {
     assert!((cf - rocket.cf).abs() < 1e-6 * cf);
     Ok::<(), Error>(())
 }
+
+// Given worked examples, when their displayed outputs are checked, then each result matches the API.
+#[test]
+fn worked_examples_outputs_match() {
+    use ricemath_combustion::{characteristic_velocity, pressure_ratio_from_mach, stoichiometric_ratio};
+    let page = include_str!("../docs/pages/examples.md");
+    let oxygen = stoichiometric_ratio(&[4.0_f64, 1.0, -2.0], &[1.0, 4.0, 0.0], &[0.0, 0.0, 2.0]).unwrap();
+    let cstar = characteristic_velocity(1.2_f64, 350.0, 3200.0).unwrap();
+    let pressure = pressure_ratio_from_mach(1.2_f64, 2.5).unwrap();
+    assert!(page.contains(&format!("oxygen = {oxygen} mol O2")));
+    assert!(page.contains(&format!("c* = {cstar:.2} m/s")));
+    assert!(page.contains(&format!("p/pc = {pressure:.5}")));
+    assert_eq!(page.matches("```rust\n").count(), 3);
+    assert_eq!(page.matches("```python\n").count(), 3);
+}
