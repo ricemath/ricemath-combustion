@@ -6,3 +6,4 @@ Inspected gate lint commands and regression tests; preserving existing flags and
 - 2026-12-31T13:59:11Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-e7b7131ccc6c43efa71beaf7cfdc290f.md, tests/lint_script.rs.
 Added failing dispatcher tests, then extracted existing gate commands into language functions; next run isolated tests and all language lint.
 First all-language lint run started; isolated regression tests check untracked files, findings, and absent tools.
+Fixed sandbox PATH to use system binaries rather than launcher wrappers; reduced shared shell code without changing lint commands.
