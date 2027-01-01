@@ -141,7 +141,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 | `errorKind` | Returns the low-byte error kind. | See the description. |
 | `errorKindName` | Returns a static nul-terminated error kind name. | See the description. |
 | `version` | Returns the static nul-terminated core version. | See the description. |
-| `noteText` | Returns the static nul-terminated core version. | See the description. |
+| `noteText` | The i64 form of rm_combustion_mach_from_shock_pressure_ratio; rounded result. | See the description. |
 
 ### equilibriumWorkLen
 
@@ -437,7 +437,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func explosionPressureRatio(reactants: [Double], tReactants: Double, products: [Double], tProducts: Double) throws -> Double`
+`func explosionPressureRatio(reactants: [Float], tReactants: Float, products: [Float], tProducts: Float) throws -> Float`
 
 **Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
 
@@ -497,7 +497,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func stoichiometricRatio(valence: [Double], fuel: [Double], oxidizer: [Double]) throws -> Double`
+`func stoichiometricRatio(valence: [Float], fuel: [Float], oxidizer: [Float]) throws -> Float`
 
 **Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
 
@@ -509,7 +509,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func equivalenceRatio(valence: [Double], fuel: [Double], oxidizer: [Double], ratio: Double) throws -> Double`
+`func equivalenceRatio(valence: [Float], fuel: [Float], oxidizer: [Float], ratio: Float) throws -> Float`
 
 **Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
 
@@ -749,7 +749,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func machFromAreaRatio(gamma: Double, areaRatio: Double, supersonic: Bool) throws -> Double`
+`func machFromAreaRatio(gamma: Float, areaRatio: Float, supersonic: Bool) throws -> Float`
 
 **Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
 
@@ -773,7 +773,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func machFromShockPressureRatio(gamma: Double, p2P1: Double) throws -> Double`
+`func machFromShockPressureRatio(gamma: Float, p2P1: Float) throws -> Float`
 
 **Inputs:** `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1.
 

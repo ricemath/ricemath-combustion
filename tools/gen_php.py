@@ -131,6 +131,9 @@ def read_header(path: Path, head: Header) -> None:
         elif m := func_re.match(line):
             args = [] if m.group("args") == "void" else m.group("args").split(", ")
             params = [parse_param(a) for a in args]
+            if m.group("name").endswith(("_ratio", "_i64")):
+                # The forms of this language come with its own task.
+                continue
             head.funcs.append(Func(m.group("name"), m.group("ret").strip(), params, doc, line))
 
 

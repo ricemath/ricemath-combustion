@@ -730,20 +730,6 @@ final class Combustion
     }
 
     /** Closed-vessel explosion pressure ratio. */
-    public static function explosionPressureRatio(array $reactants, float $t_reactants, array $products, float $t_products): float
-    {
-        $ffi = Library::ffi();
-        $keep = new Keep();
-        $c_reactants = Library::floats('double', $reactants);
-        $c_products = Library::floats('double', $products);
-        $c_out = $ffi->new('double[1]');
-        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
-        $status = $ffi->rm_combustion_explosion_pressure_ratio($c_reactants, count($reactants), $t_reactants, $c_products, count($products), $t_products, $c_out, $c_detail);
-        Library::check($status, $c_detail[0], $keep);
-        return $c_out[0];
-    }
-
-    /** Closed-vessel explosion pressure ratio. */
     public static function explosionPressureRatioF32(array $reactants, float $t_reactants, array $products, float $t_products): float
     {
         $ffi = Library::ffi();
@@ -870,21 +856,6 @@ final class Combustion
     }
 
     /** Stoichiometric fuel-to-oxidizer ratio. */
-    public static function stoichiometricRatio(array $valence, array $fuel, array $oxidizer): float
-    {
-        $ffi = Library::ffi();
-        $keep = new Keep();
-        $c_valence = Library::floats('double', $valence);
-        $c_fuel = Library::floats('double', $fuel);
-        $c_oxidizer = Library::floats('double', $oxidizer);
-        $c_out = $ffi->new('double[1]');
-        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
-        $status = $ffi->rm_combustion_stoichiometric_ratio($c_valence, count($valence), $c_fuel, count($fuel), $c_oxidizer, count($oxidizer), $c_out, $c_detail);
-        Library::check($status, $c_detail[0], $keep);
-        return $c_out[0];
-    }
-
-    /** Stoichiometric fuel-to-oxidizer ratio. */
     public static function stoichiometricRatioF32(array $valence, array $fuel, array $oxidizer): float
     {
         $ffi = Library::ffi();
@@ -895,21 +866,6 @@ final class Combustion
         $c_out = $ffi->new('float[1]');
         $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
         $status = $ffi->rm_combustion_stoichiometric_ratio_f32($c_valence, count($valence), $c_fuel, count($fuel), $c_oxidizer, count($oxidizer), $c_out, $c_detail);
-        Library::check($status, $c_detail[0], $keep);
-        return $c_out[0];
-    }
-
-    /** Equivalence ratio of a fuel and oxidizer mixture. */
-    public static function equivalenceRatio(array $valence, array $fuel, array $oxidizer, float $ratio): float
-    {
-        $ffi = Library::ffi();
-        $keep = new Keep();
-        $c_valence = Library::floats('double', $valence);
-        $c_fuel = Library::floats('double', $fuel);
-        $c_oxidizer = Library::floats('double', $oxidizer);
-        $c_out = $ffi->new('double[1]');
-        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
-        $status = $ffi->rm_combustion_equivalence_ratio($c_valence, count($valence), $c_fuel, count($fuel), $c_oxidizer, count($oxidizer), $ratio, $c_out, $c_detail);
         Library::check($status, $c_detail[0], $keep);
         return $c_out[0];
     }
@@ -1464,18 +1420,6 @@ final class Combustion
     }
 
     /** Mach number at an area ratio; supersonic is 0 or 1. */
-    public static function machFromAreaRatio(float $gamma, float $area_ratio, int $supersonic): float
-    {
-        $ffi = Library::ffi();
-        $keep = new Keep();
-        $c_out = $ffi->new('double[1]');
-        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
-        $status = $ffi->rm_combustion_mach_from_area_ratio($gamma, $area_ratio, $supersonic, $c_out, $c_detail);
-        Library::check($status, $c_detail[0], $keep);
-        return $c_out[0];
-    }
-
-    /** Mach number at an area ratio; supersonic is 0 or 1. */
     public static function machFromAreaRatioF32(float $gamma, float $area_ratio, int $supersonic): float
     {
         $ffi = Library::ffi();
@@ -1509,18 +1453,6 @@ final class Combustion
         $status = $ffi->rm_combustion_normal_shock_f32($gamma, $mach, $c_out, $c_detail);
         Library::check($status, $c_detail[0], $keep);
         return ShockF32::fromC($c_out[0]);
-    }
-
-    /** Upstream Mach number from the shock pressure ratio. */
-    public static function machFromShockPressureRatio(float $gamma, float $p2_p1): float
-    {
-        $ffi = Library::ffi();
-        $keep = new Keep();
-        $c_out = $ffi->new('double[1]');
-        $c_detail = $ffi->new('RmCombustionErrorDetail[1]');
-        $status = $ffi->rm_combustion_mach_from_shock_pressure_ratio($gamma, $p2_p1, $c_out, $c_detail);
-        Library::check($status, $c_detail[0], $keep);
-        return $c_out[0];
     }
 
     /** Upstream Mach number from the shock pressure ratio. */

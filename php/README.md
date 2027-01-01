@@ -158,13 +158,13 @@ Each function is a `public static` method of `RiceMath\Combustion\Combustion`. N
 | `mixtureUR` | `mixtureURF32` | `thermo`, the species. `n`, the moles (0 or more, total above 0). `t`, the temperature in K, inside the range of each species. | The internal energy divided by R, in mole kelvin. |
 | `flameTemperatureHp` | `flameTemperatureHpF32` | `thermo`, the species. `reactants` and `products`, the moles of each species (0 or more, totals above 0). `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. |
 | `flameTemperatureUv` | `flameTemperatureUvF32` | `thermo`, the species. `reactants` and `products`, the moles. `t_reactants`, the start temperature in K, inside the common range. | The flame temperature in K. |
-| `explosionPressureRatio` | `explosionPressureRatioF32` | `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0. | The final pressure divided by the start pressure, with no unit. |
+| `explosionPressureRatioF32` | none | `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0. | The final pressure divided by the start pressure, with no unit. |
 | `flameTemperatureHpLoss` | `flameTemperatureHpLossF32` | As `flame_temperature_hp`, plus `heat_loss_r`, the heat removed divided by R in mole kelvin. A negative number adds heat. | The flame temperature in K. |
 | `preheatTemperatureHp` | `preheatTemperatureHpF32` | `thermo`, the species. `reactants` and `products`, the moles. `t_flame`, the wanted flame temperature in K, inside every species range. | The start temperature of the reactants in K. |
 | `cjDetonation` | `cjDetonationF32`, `cjDetonationU`, `cjDetonationPropagate`, `cjDetonationF32U`, `cjDetonationF32Propagate` | `gamma`, above 1, no unit. `q_rt`, the heat released divided by R times the start temperature, 0 or more, no unit. | Four numbers: the Mach number of the wave, and the ratios of pressure, density and temperature behind the wave. |
 | `elementTotals` | `elementTotalsF32` | `formula`, the atoms of each element in each species (one row for each element, one column for each species). `n`, the moles of each species (0 or more). `b`, the output list for the totals. | The moles of atoms of each element, written into `b`. |
-| `stoichiometricRatio` | `stoichiometricRatioF32` | `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | The units of oxidizer for each unit of fuel. |
-| `equivalenceRatio` | `equivalenceRatioF32` | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | The equivalence ratio, with no unit. |
+| `stoichiometricRatioF32` | none | `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass). | The units of oxidizer for each unit of fuel. |
+| `equivalenceRatioF32` | none | `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0. | The equivalence ratio, with no unit. |
 | `reactionHR` | `reactionHRF32` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants, positive for products). `t`, the temperature in K, inside the range of every species. | The reaction enthalpy divided by R, in K. |
 | `reactionLnKp` | `reactionLnKpF32` | `thermo`, the species. `nu`, the coefficient of each species (negative for reactants). `t`, the temperature in K, inside the range of every species. | The natural logarithm of the equilibrium constant, with no unit. |
 | `reactionSR` | `reactionSRF32` | `thermo`, the species. `nu`, the signed coefficients. `t`, the temperature in K. | The reaction entropy divided by R. |
@@ -184,9 +184,9 @@ Each function is a `public static` method of `RiceMath\Combustion\Combustion`. N
 | `exhaustVelocity` | `exhaustVelocityF32`, `exhaustVelocityU`, `exhaustVelocityPropagate`, `exhaustVelocityF32U`, `exhaustVelocityF32Propagate` | `gamma`, above 1. `r_specific` in J/(kg K), above 0. `t_c` in K, above 0. `pe_pc`, the exit pressure divided by the chamber pressure, above 0 and at most 1. | The exit speed in m/s. |
 | `areaRatioFromMach` | `areaRatioFromMachF32`, `areaRatioFromMachU`, `areaRatioFromMachPropagate`, `areaRatioFromMachF32U`, `areaRatioFromMachF32Propagate` | `gamma`, above 1. `mach`, above 0. | The local area divided by the throat area. |
 | `pressureRatioFromMach` | `pressureRatioFromMachF32`, `pressureRatioFromMachU`, `pressureRatioFromMachPropagate`, `pressureRatioFromMachF32U`, `pressureRatioFromMachF32Propagate` | `gamma`, above 1. `mach`, above 0. | The local pressure divided by the chamber pressure. |
-| `machFromAreaRatio` | `machFromAreaRatioF32`, `machFromAreaRatioU`, `machFromAreaRatioPropagate`, `machFromAreaRatioF32U`, `machFromAreaRatioF32Propagate` | `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one. | The Mach number. At area ratio 1 it is 1. |
+| `machFromAreaRatioF32` | `machFromAreaRatioU`, `machFromAreaRatioPropagate`, `machFromAreaRatioF32U`, `machFromAreaRatioF32Propagate` | `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one. | The Mach number. At area ratio 1 it is 1. |
 | `normalShock` | `normalShockF32`, `normalShockU`, `normalShockPropagate`, `normalShockF32U`, `normalShockF32Propagate` | `gamma`, above 1. `mach`, the Mach number in front of the shock, at least 1. | Five numbers: the Mach number behind the shock, and the ratios of pressure, density, temperature and total pressure. |
-| `machFromShockPressureRatio` | `machFromShockPressureRatioF32`, `machFromShockPressureRatioU`, `machFromShockPressureRatioPropagate`, `machFromShockPressureRatioF32U`, `machFromShockPressureRatioF32Propagate` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. |
+| `machFromShockPressureRatioF32` | `machFromShockPressureRatioU`, `machFromShockPressureRatioPropagate`, `machFromShockPressureRatioF32U`, `machFromShockPressureRatioF32Propagate` | `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1. | The Mach number in front of the shock. |
 | `rocketShifting` | `rocketShiftingF32` | `system`. `molar_mass` in kg/mol. `h_r`, the reactant enthalpy divided by R in mole kelvin. `pc_ratio`, the chamber pressure divided by the data pressure. `pc_pe`, the chamber pressure divided by the exit pressure, above 1. `options`. `n` and `work` as for `equilibrium_tp`. | A rocket result, as for `rocket_frozen`. The exit moles are in `n`. |
 | `falloffRateLindemann` | `falloffRateLindemannF32`, `falloffRateLindemannU`, `falloffRateLindemannPropagate`, `falloffRateLindemannF32U`, `falloffRateLindemannF32Propagate` | Lindemann falloff rate constant. | see the description of the function |
 | `falloffRateTroe` | `falloffRateTroeF32`, `falloffRateTroeU`, `falloffRateTroePropagate`, `falloffRateTroeF32U`, `falloffRateTroeF32Propagate` | Troe falloff rate constant; `has_t2` is 0 or 1 and `t2` is read only when 1. | see the description of the function |
@@ -346,11 +346,11 @@ Descriptions of the functions:
 
 **PHP:** `Combustion::flameTemperatureUv(array $thermo, array $reactants, float $t_reactants, array $products)`
 
-### explosionPressureRatio
+### explosionPressureRatioF32
 
 **In plain words:** Tells you how many times the pressure rises when a mixture burns in a closed vessel.
 
-**PHP:** `Combustion::explosionPressureRatio(array $reactants, float $t_reactants, array $products, float $t_products)`
+**PHP:** `Combustion::explosionPressureRatioF32(array $reactants, float $t_reactants, array $products, float $t_products)`
 
 ### flameTemperatureHpLoss
 
@@ -376,17 +376,17 @@ Descriptions of the functions:
 
 **PHP:** `Combustion::elementTotals(array $formula, array $n, array &$b)`
 
-### stoichiometricRatio
+### stoichiometricRatioF32
 
 **In plain words:** Tells you how much oxidizer a fuel needs to burn completely. You need it to set up a fuel mixture.
 
-**PHP:** `Combustion::stoichiometricRatio(array $valence, array $fuel, array $oxidizer)`
+**PHP:** `Combustion::stoichiometricRatioF32(array $valence, array $fuel, array $oxidizer)`
 
-### equivalenceRatio
+### equivalenceRatioF32
 
 **In plain words:** Tells you if a fuel mixture has more fuel than it needs (above 1) or less (below 1). Use it to name the kind of mixture.
 
-**PHP:** `Combustion::equivalenceRatio(array $valence, array $fuel, array $oxidizer, float $ratio)`
+**PHP:** `Combustion::equivalenceRatioF32(array $valence, array $fuel, array $oxidizer, float $ratio)`
 
 ### reactionHR
 
@@ -502,11 +502,11 @@ Descriptions of the functions:
 
 **PHP:** `Combustion::pressureRatioFromMach(float $gamma, float $mach)`
 
-### machFromAreaRatio
+### machFromAreaRatioF32
 
 **In plain words:** Tells you the Mach number at a place in the nozzle when you know its area. A nozzle has two answers, one slower and one faster than sound. You choose.
 
-**PHP:** `Combustion::machFromAreaRatio(float $gamma, float $area_ratio, int $supersonic)`
+**PHP:** `Combustion::machFromAreaRatioF32(float $gamma, float $area_ratio, int $supersonic)`
 
 ### normalShock
 
@@ -514,11 +514,11 @@ Descriptions of the functions:
 
 **PHP:** `Combustion::normalShock(float $gamma, float $mach)`
 
-### machFromShockPressureRatio
+### machFromShockPressureRatioF32
 
 **In plain words:** Tells you how fast a shock moves when you know how much it raises the pressure.
 
-**PHP:** `Combustion::machFromShockPressureRatio(float $gamma, float $p2_p1)`
+**PHP:** `Combustion::machFromShockPressureRatioF32(float $gamma, float $p2_p1)`
 
 ### rocketShifting
 

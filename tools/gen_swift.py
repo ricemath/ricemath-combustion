@@ -639,6 +639,9 @@ def resolve(funcs: list[Func]) -> None:
 def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
     """Write the text of each generated Swift file."""
     text = "\n".join(headers)
+    text = re.sub(r"^.*rm_combustion_\w+_(?:ratio|i64)\([^\n]*\n", "", text, flags=re.MULTILINE)
+    # The forms of this language come with its own task.
+    text = re.sub(r"^typedef struct \{[^\n]*\} rm_ratio;\n", "", text, flags=re.MULTILINE)
     structs = read_structs(text)
     funcs = [make_func(p) for p in read_protos(text)]
     resolve(funcs)

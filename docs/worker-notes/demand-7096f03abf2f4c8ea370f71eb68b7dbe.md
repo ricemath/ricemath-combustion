@@ -3,3 +3,4 @@ Check generated forms, coverage, and language exclusions against the number-form
 Repair any gaps and run focused tests and lint checks; the full gate is reserved for the factory.
 - 2027-01-01T16:59:14Z launcher: no commit for 58 s; 93 s elapsed. Files changed so far: CHANGELOG.d/language-gates-stop-on-missing-tool.md, CHANGELOG.d/uncertainty-overflow-not-zero.md, docs/worker-notes/demand-7096f03abf2f4c8ea370f71eb68b7dbe.md, src/uncertain.rs, tools/gate.d/64-language-gate-tools.sh.
 Implemented a generator for scalar integer/ratio ABI wrappers and a full index coverage table; next compile and verify fraction accessors.
+Generated boundary/example tests for all scalar forms; added pages and explicit Kotlin/PHP/Swift exclusions. Checking downstream header readers next.
