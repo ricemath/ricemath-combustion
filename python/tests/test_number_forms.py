@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Number types dispatch through the existing public Python names."""
 
 import ast
@@ -13,6 +14,7 @@ from pathlib import Path
 import pyrmathcombustion as api
 import pytest
 from pyrmathcombustion._functions import FUNCTIONS
+from pyrmathcombustion._native import LIB
 from pyrmathcombustion._number_specs import SPECS
 
 
@@ -161,3 +163,19 @@ def test_mixed_float32_and_float_stays_plain() -> None:
     numpy = pytest.importorskip("numpy")
     values = [numpy.float32(1.4), 2.0]
     _same(api.pressure_ratio_from_mach(*values), FUNCTIONS["pressure_ratio_from_mach"](*values))
+
+
+def test_exact_inputs_call_native_ratio(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given exact inputs, when dispatch runs, then the C ratio entry point is used."""
+    calls = []
+    original = LIB.rm_combustion_reverse_rate_constant_ratio
+
+    def observe(*args: object) -> int:
+        calls.append(1)
+        return original(*args)
+
+    monkeypatch.setattr(LIB, "rm_combustion_reverse_rate_constant_ratio", observe)
+    assert api.reverse_rate_constant(Fraction(3, 2), 0) == 1.5
+    assert calls == [1]
+    assert api.reverse_rate_constant(Fraction(3, 2), 0.0) == 1.5
+    assert calls == [1]

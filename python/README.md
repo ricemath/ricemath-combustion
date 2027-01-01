@@ -2171,6 +2171,7 @@ including the compiled pyo3 module when installed. Plain results keep the same b
 An integer or `fractions.Fraction` selects the ratio form when the C ABI has it.
 Rounded ratio forms return floats (or the existing result records); an exact result
 would be a `Fraction`. This binding currently has no exact-result C ratio ABI.
+Ratio numerators and denominators must fit the signed 64-bit C ABI.
 A float mixed with exact arguments selects the plain form. Every integer must be
 exactly representable as a double: `2**53 + 1` raises `ValueError`, while `2**54` works.
 A zero denominator raises `ZeroDivisionError` when constructing a `Fraction`.
@@ -2219,3 +2220,43 @@ No present Python binding for the Rust-only types or callback.
 Ratio/integer forms need a caller-owned conversion ABI for list, structure, callback or workspace inputs. Checked integers still work as plain inputs.
 
 `explosion_pressure_ratio`, `stoichiometric_ratio`, `equivalence_ratio`, `rate_of_progress`.
+
+## Accuracy
+
+The library was compared with independent calculations: mpmath at 40 digits, numpy and scipy, and property checks. The validation report records 1,258 rows for the 64-bit form and 1,245 rows for the 32-bit form. The largest error is 1.736 (64-bit) and 2.562 (32-bit) times `u * scale`. Here `u` is the rounding unit of the number type. The scale accounts for the size of the calculation and how sensitive the answer is to small input changes. Both occur for the inversion of the Mach number. The checks use synthetic species, not measured data of real substances. The Python results have the same bits as the Rust results. See the [validation report](https://github.com/ricemath/ricemath-combustion/blob/main/docs/validation-report.json).
+
+## Release notes
+
+Newest first. The [full change log](https://github.com/ricemath/ricemath-combustion/blob/main/CHANGELOG.md) has the other languages.
+
+- **Unreleased:** nothing yet.
+- **0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
+- **0.1.1 (2026-12-11):** the PyPI package `pyrmathcombustion` is available. The [Python guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/python.md) has an example that you can run.
+
+## Numbers with an uncertainty
+
+More in the [guide](https://github.com/ricemath/ricemath-combustion/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+Plain calls do not change: a plain call has the same signature, result and bits as before. If you also have measurements with a standard deviation, pass an object with the attributes `nominal` and `std_dev` (for example a `pyrmathuncertain.Uncertain`) instead of a number, in any argument. You can mix them with plain numbers. The package does not import or require such a package.
+
+```py
+import pyrmathcombustion as api
+from pyrmathuncertain import Uncertain
+
+plain = api.area_ratio_from_mach(1.4, 2.0)
+measured = api.area_ratio_from_mach(1.4, Uncertain(2.0, 0.1))  # mach = 2.0 +/- 0.1
+print(plain, measured.nominal == plain)
+```
+
+The value of the uncertain result is the plain result. The result is made with the operators of your objects, so a number that you use in two calls keeps its correlation. Near the end of the range of an input (within 2 standard deviations) the call gives the result and a `NearLimitWarning` that names the input. A result with more than one field has an uncertain value in each field; a field that is not available is `None` and `unavailable` gives the reason. A standard deviation that is negative, infinite or NaN raises an error that names `std_dev`. Arrays of samples are not accepted.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-combustion/issues). The package calls the Rust crate [ricemath-combustion](https://crates.io/crates/ricemath-combustion). The licence is `MIT OR Apache-2.0`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combustion/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

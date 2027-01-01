@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Select existing native number forms while keeping the plain public names."""
 
 import ctypes as ct
@@ -71,6 +72,9 @@ def _reals(spec: dict, bound: dict) -> list:
             real.append(bound[key])
         elif kind in {"p", "b"}:
             real.extend(bound[key])
+    for value in real:
+        if isinstance(value, bool):
+            _checked(value)
     return real
 
 
