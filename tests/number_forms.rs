@@ -80,10 +80,10 @@ with tempfile.TemporaryDirectory() as folder:
     generated = pathlib.Path(folder) / 'generated'
     generated.mkdir()
     (generated / 'forms.rs').write_text('pub fn example_ratio() {}\n')
-    lib = 'pub use a::{example, example_ratio, handwritten_ratio, handwritten_f32};'
+    lib = 'pub use a::{example_fn, example_ratio, handwritten_ratio, handwritten_f32};'
     names = pages.root_functions(lib, generated)
-    assert names == {'example', 'handwritten_ratio', 'handwritten_f32'}
-    faults = pages.check_functions('### example\n\n**In plain words:** Does a thing.\n', names)
+    assert names == {'example_fn', 'handwritten_ratio', 'handwritten_f32'}
+    faults = pages.check_functions('### example_fn\n\n**In plain words:** Does a thing.\n', names)
     assert len(faults) == 2, faults
     assert any('handwritten_ratio' in fault for fault in faults), faults
     assert any('handwritten_f32' in fault for fault in faults), faults

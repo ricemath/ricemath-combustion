@@ -69,7 +69,9 @@ def root_functions(lib_text: str, generated: Path | None = None) -> set[str]:
         generated = Path(__file__).resolve().parents[1] / "src/generated"
     # Generated forms share their plain function's documentation and language coverage.
     for path in generated.glob("*.rs"):
-        names.difference_update(re.findall(r"^pub fn (\w+)\s*[(<]", path.read_text(encoding="utf-8"), re.MULTILINE))
+        names.difference_update(
+            re.findall(r"^pub fn (\w+)\s*[(<]", path.read_text(encoding="utf-8"), re.MULTILINE)
+        )
     return names
 
 
