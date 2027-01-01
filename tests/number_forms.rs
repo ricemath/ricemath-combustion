@@ -73,6 +73,20 @@ with tempfile.TemporaryDirectory() as folder:
     result = subprocess.run(command, capture_output=True, check=False)
     assert result.returncode == 1
     assert b'example: missing' in result.stdout
+spec = importlib.util.spec_from_file_location('check_pages', 'tools/check_pages.py')
+pages = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pages)
+with tempfile.TemporaryDirectory() as folder:
+    generated = pathlib.Path(folder) / 'generated'
+    generated.mkdir()
+    (generated / 'forms.rs').write_text('pub fn example_ratio() {}\n')
+    lib = 'pub use a::{example, example_ratio, handwritten_ratio, handwritten_f32};'
+    names = pages.root_functions(lib, generated)
+    assert names == {'example', 'handwritten_ratio', 'handwritten_f32'}
+    faults = pages.check_functions('### example\n\n**In plain words:** Does a thing.\n', names)
+    assert len(faults) == 2, faults
+    assert any('handwritten_ratio' in fault for fault in faults), faults
+    assert any('handwritten_f32' in fault for fault in faults), faults
 ";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
