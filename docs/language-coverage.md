@@ -307,86 +307,35 @@ The C headers list the callable functions. The table below explains names that d
 | r | `reverse_rate_constant_u` | the name is reverse_rate_constant; uncertain S3 inputs select the measured call. |
 | r | `thrust_coefficient_f32_u` | the name is thrust_coefficient; uncertain S3 inputs with single = TRUE select binary32. |
 | r | `thrust_coefficient_u` | the name is thrust_coefficient; uncertain S3 inputs select the measured call. |
-| wasm | `area_ratio_from_mach_f32` | the name is f32.areaRatioFromMach; the f32 API object selects binary32. |
 | wasm | `area_ratio_from_mach_f32_u` | the name is f32.areaRatioFromMach; pass value/stdDev records to select the measured call. |
 | wasm | `area_ratio_from_mach_u` | the name is f64.areaRatioFromMach; pass value/stdDev records to select the measured call. |
 | wasm | `arrhenius_rate_f32_u` | the name is f32.cj_detonation; pass value/stdDev records to select the measured call. |
 | wasm | `arrhenius_rate_u` | the name is f64.cj_detonation; pass value/stdDev records to select the measured call. |
-| wasm | `characteristic_velocity_f32` | the name is f32.characteristicVelocity; the f32 API object selects binary32. |
 | wasm | `characteristic_velocity_f32_u` | the name is f32.characteristicVelocity; pass value/stdDev records to select the measured call. |
 | wasm | `characteristic_velocity_u` | the name is f64.characteristicVelocity; pass value/stdDev records to select the measured call. |
-| wasm | `cj_detonation_f32` | the name is f32.cjDetonation; the f32 API object selects binary32. |
 | wasm | `cj_detonation_f32_u` | the name is f32.cjDetonation; pass value/stdDev records to select the measured call. |
 | wasm | `cj_detonation_u` | the name is f64.cjDetonation; pass value/stdDev records to select the measured call. |
-| wasm | `element_totals_f32` | the name is f32.elementTotals; the f32 API object selects binary32. |
-| wasm | `equilibrium_condensed_tp_f32` | the name is f32.equilibriumCondensedTp; the f32 API object selects binary32. |
-| wasm | `equilibrium_derivatives_f32` | the name is f32.equilibriumDerivatives; the f32 API object selects binary32. |
-| wasm | `equilibrium_hp_f32` | the name is f32.equilibriumHp; the f32 API object selects binary32. |
-| wasm | `equilibrium_ions_tp_f32` | the name is f32.equilibriumIonsTp; the f32 API object selects binary32. |
-| wasm | `equilibrium_newton_hp_f32` | the name is f32.equilibriumNewtonHp; the f32 API object selects binary32. |
-| wasm | `equilibrium_newton_sp_f32` | the name is f32.equilibriumNewtonSp; the f32 API object selects binary32. |
-| wasm | `equilibrium_newton_tp_f32` | the name is f32.equilibriumNewtonTp; the f32 API object selects binary32. |
-| wasm | `equilibrium_sound_speed_f32` | the name is f32.equilibriumSoundSpeed; the f32 API object selects binary32. |
-| wasm | `equilibrium_sp_f32` | the name is f32.equilibriumSp; the f32 API object selects binary32. |
-| wasm | `equilibrium_tp_f32` | the name is f32.equilibriumTp; the f32 API object selects binary32. |
 | wasm | `equilibrium_work_len_f32` | the name is f32.equilibriumWorkLen; the f32 API object selects binary32. |
-| wasm | `equivalence_ratio_f32` | the name is f32.equivalenceRatio; the f32 API object selects binary32. |
-| wasm | `exhaust_velocity_f32` | the name is f32.exhaustVelocity; the f32 API object selects binary32. |
 | wasm | `exhaust_velocity_f32_u` | the name is f32.exhaustVelocity; pass value/stdDev records to select the measured call. |
 | wasm | `exhaust_velocity_u` | the name is f64.exhaustVelocity; pass value/stdDev records to select the measured call. |
-| wasm | `explosion_pressure_ratio_f32` | the name is f32.explosionPressureRatio; the f32 API object selects binary32. |
-| wasm | `falloff_rate_lindemann_f32` | the name is f32.falloffRateLindemann; the f32 API object selects binary32. |
 | wasm | `falloff_rate_lindemann_f32_u` | the name is f32.falloffRateLindemann; pass value/stdDev records to select the measured call. |
 | wasm | `falloff_rate_lindemann_u` | the name is f64.falloffRateLindemann; pass value/stdDev records to select the measured call. |
-| wasm | `falloff_rate_sri_f32` | the name is f32.falloffRateSri; the f32 API object selects binary32. |
 | wasm | `falloff_rate_sri_f32_u` | the name is f32.falloffRateSri; pass value/stdDev records to select the measured call. |
 | wasm | `falloff_rate_sri_u` | the name is f64.falloffRateSri; pass value/stdDev records to select the measured call. |
-| wasm | `falloff_rate_troe_f32` | the name is f32.falloffRateTroe; the f32 API object selects binary32. |
 | wasm | `falloff_rate_troe_f32_u` | the name is f32.falloffRateTroe; pass value/stdDev records to select the measured call. |
 | wasm | `falloff_rate_troe_u` | the name is f64.falloffRateTroe; pass value/stdDev records to select the measured call. |
-| wasm | `flame_temperature_hp_f32` | the name is f32.flameTemperatureHp; the f32 API object selects binary32. |
-| wasm | `flame_temperature_hp_loss_f32` | the name is f32.flameTemperatureHpLoss; the f32 API object selects binary32. |
-| wasm | `flame_temperature_uv_f32` | the name is f32.flameTemperatureUv; the f32 API object selects binary32. |
-| wasm | `frozen_gamma_f32` | the name is f32.frozenGamma; the f32 API object selects binary32. |
-| wasm | `frozen_sound_speed_f32` | the name is f32.frozenSoundSpeed; the f32 API object selects binary32. |
-| wasm | `mach_from_area_ratio_f32` | the name is f32.machFromAreaRatio; the f32 API object selects binary32. |
 | wasm | `mach_from_area_ratio_f32_u` | the name is f32.machFromAreaRatio; pass value/stdDev records to select the measured call. |
 | wasm | `mach_from_area_ratio_u` | the name is f64.machFromAreaRatio; pass value/stdDev records to select the measured call. |
-| wasm | `mach_from_shock_pressure_ratio_f32` | the name is f32.machFromShockPressureRatio; the f32 API object selects binary32. |
 | wasm | `mach_from_shock_pressure_ratio_f32_u` | the name is f32.machFromShockPressureRatio; pass value/stdDev records to select the measured call. |
 | wasm | `mach_from_shock_pressure_ratio_u` | the name is f64.machFromShockPressureRatio; pass value/stdDev records to select the measured call. |
-| wasm | `mixture_cp_r_f32` | the name is f32.mixtureCpR; the f32 API object selects binary32. |
-| wasm | `mixture_h_r_f32` | the name is f32.mixtureHR; the f32 API object selects binary32. |
-| wasm | `mixture_s_r_f32` | the name is f32.mixtureSR; the f32 API object selects binary32. |
-| wasm | `mixture_u_r_f32` | the name is f32.mixtureUR; the f32 API object selects binary32. |
-| wasm | `normal_shock_f32` | the name is f32.normalShock; the f32 API object selects binary32. |
 | wasm | `normal_shock_f32_u` | the name is f32.normalShock; pass value/stdDev records to select the measured call. |
 | wasm | `normal_shock_u` | the name is f64.normalShock; pass value/stdDev records to select the measured call. |
-| wasm | `preheat_temperature_hp_f32` | the name is f32.preheatTemperatureHp; the f32 API object selects binary32. |
-| wasm | `pressure_ratio_from_mach_f32` | the name is f32.pressureRatioFromMach; the f32 API object selects binary32. |
 | wasm | `pressure_ratio_from_mach_f32_u` | the name is f32.pressureRatioFromMach; pass value/stdDev records to select the measured call. |
 | wasm | `pressure_ratio_from_mach_u` | the name is f64.pressureRatioFromMach; pass value/stdDev records to select the measured call. |
-| wasm | `rate_of_progress_f32` | the name is f32.rateOfProgress; the f32 API object selects binary32. |
-| wasm | `reaction_cp_r_f32` | the name is f32.reactionCpR; the f32 API object selects binary32. |
-| wasm | `reaction_h_r_f32` | the name is f32.reactionHR; the f32 API object selects binary32. |
-| wasm | `reaction_ln_kc_f32` | the name is f32.reactionLnKc; the f32 API object selects binary32. |
-| wasm | `reaction_ln_kp_f32` | the name is f32.reactionLnKp; the f32 API object selects binary32. |
-| wasm | `reaction_s_r_f32` | the name is f32.reactionSR; the f32 API object selects binary32. |
-| wasm | `reflected_shock_f32` | the name is f32.reflectedShock; the f32 API object selects binary32. |
 | wasm | `reflected_shock_f32_u` | the name is f32.reflectedShock; pass value/stdDev records to select the measured call. |
 | wasm | `reflected_shock_u` | the name is f64.reflectedShock; pass value/stdDev records to select the measured call. |
-| wasm | `reverse_rate_constant_f32` | the name is f32.reverseRateConstant; the f32 API object selects binary32. |
 | wasm | `reverse_rate_constant_f32_u` | the name is f32.reverseRateConstant; pass value/stdDev records to select the measured call. |
 | wasm | `reverse_rate_constant_u` | the name is f64.reverseRateConstant; pass value/stdDev records to select the measured call. |
-| wasm | `rocket_finite_area_f32` | the name is f32.rocketFiniteArea; the f32 API object selects binary32. |
-| wasm | `rocket_finite_area_with_options_f32` | the name is f32.rocketFiniteAreaWithOptions; the f32 API object selects binary32. |
-| wasm | `rocket_frozen_f32` | the name is f32.rocketFrozen; the f32 API object selects binary32. |
-| wasm | `rocket_shifting_f32` | the name is f32.rocketShifting; the f32 API object selects binary32. |
-| wasm | `solve_dense_f32` | the name is f32.solveDense; the f32 API object selects binary32. |
-| wasm | `stoichiometric_ratio_f32` | the name is f32.stoichiometricRatio; the f32 API object selects binary32. |
-| wasm | `temperature_from_enthalpy_f32` | the name is f32.temperatureFromEnthalpy; the f32 API object selects binary32. |
-| wasm | `temperature_from_entropy_f32` | the name is f32.temperatureFromEntropy; the f32 API object selects binary32. |
-| wasm | `thrust_coefficient_f32` | the name is f32.thrustCoefficient; the f32 API object selects binary32. |
 | wasm | `thrust_coefficient_f32_u` | the name is f32.thrustCoefficient; pass value/stdDev records to select the measured call. |
 | wasm | `thrust_coefficient_u` | the name is f64.thrustCoefficient; pass value/stdDev records to select the measured call. |
 

@@ -16,6 +16,11 @@ import re
 import struct
 import sys
 import types
+from typing import TYPE_CHECKING, Any, TypeAlias
+
+if TYPE_CHECKING:
+    # mpmath exposes mpf as a context factory rather than a static type.
+    OracleFloat: TypeAlias = Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -87,6 +92,99 @@ def inputs() -> dict[str, list[tuple[float, ...]]]:
 SPECIES = ["X2", "Y2", "X2Y", "XY"]  # synthetic species of tests/fixtures/species.tsv
 
 
+def additional_inputs() -> dict[str, list[tuple[float, ...]]]:
+    """Return inputs for previously missing arithmetic, nozzle and frozen-property checks."""
+    return {
+        "solve_dense": [(3.7, 0.2, -0.4, 2.9, 1.3, -0.7),
+                        (0.1, 3.3, 2.7, -0.6, 7.1, 2.3),
+                        (7.9, -1.2, 0.8, 4.1, -2.7, 6.3)],
+        "element_totals": [(2.0, 1.0, 0.0, 3.0, 0.73, 1.31),
+                           (1.0, 2.0, 3.0, 1.0, 2.13, 0.41),
+                           (3.0, 0.0, 1.0, 2.0, 0.29, 4.17)],
+        "stoichiometric_ratio": [(1.0, -2.0, 2.3, 0.1, 0.2, 1.7),
+                                 (4.0, -1.0, 0.7, 0.3, 0.1, 2.9),
+                                 (3.0, -2.0, 1.9, 0.4, 0.3, 1.1)],
+        "pressure_ratio_from_mach": [(1.19, 0.43), (1.37, 1.73), (1.51, 4.31)],
+        "thrust_coefficient": [(1.19, 0.031, 0.011, 3.7),
+                               (1.37, 0.071, 0.031, 2.9),
+                               (1.51, 0.017, 0.0, 7.3)],
+        "mach_from_area_ratio": [(1.19, 1.43, 0.0), (1.37, 2.73, 1.0),
+                                 (1.51, 4.31, 0.0), (1.23, 1.17, 1.0)],
+        "frozen_gamma": [(0.37, 1.13, 0.19, 0.41, 713.0),
+                          (1.17, 0.29, 0.43, 0.11, 1837.0),
+                          (0.23, 0.61, 1.31, 0.17, 4139.0)],
+        "frozen_sound_speed": [(0.37, 1.13, 0.19, 0.41, 713.0, 0.023, 0.037, 0.041, 0.029),
+                                (1.17, 0.29, 0.43, 0.11, 1837.0, 0.031, 0.047, 0.053, 0.039),
+                                (0.23, 0.61, 1.31, 0.17, 4139.0, 0.019, 0.043, 0.061, 0.033)],
+    }
+
+
+def additional_oracle(function: str, values: list, typ: str) -> tuple[list, list]:
+    """Use high-precision linear algebra and condition derivatives, never crate outputs."""
+    mp = importlib.import_module("mpmath")
+    fm = importlib.import_module("formulas")
+    if function == "solve_dense":
+        matrix = mp.matrix([values[:2], values[2:4]])
+        rhs = mp.matrix(values[4:])
+        solution = mp.lu_solve(matrix, rhs)
+        inverse = matrix**-1
+        magnitudes = [mp.fsum(abs(matrix[i, j] * solution[j]) for j in range(2))
+                      + abs(rhs[i]) for i in range(2)]
+        # 16 n = 32 for n=2; replay multiplies each component scale by 32 eps.
+        scales = [mp.fsum(abs(inverse[i, j]) * magnitudes[j] for j in range(2))
+                  for i in range(2)]
+        return list(solution), scales
+    if function == "element_totals":
+        result = [mp.fsum(values[2*i+j] * values[4+j] for j in range(2)) for i in range(2)]
+        # 16 eps sum, represented using the replay's 32 eps multiplier.
+        return result, [abs(v) / 2 for v in result]
+    if function == "stoichiometric_ratio":
+        def evaluate(*v: OracleFloat) -> OracleFloat:
+            return -(v[0]*v[2] + v[1]*v[3]) / (v[0]*v[4] + v[1]*v[5])
+    elif function == "mach_from_area_ratio":
+        branch = bool(values[2])
+        values = values[:2]
+        def evaluate(*v: OracleFloat) -> OracleFloat:
+            return fm.mach_from_area(v[0], v[1], supersonic=branch)[0]
+    elif function.startswith("frozen_"):
+        gen = importlib.import_module("gen_fixtures")
+        sps = [gen.species_of(typ)[name] for name in SPECIES]
+        gas = mp.mpf(gen.rnd(fm.R_SI, typ))
+        def evaluate(*v: OracleFloat) -> OracleFloat:
+            gamma = fm.frozen_gamma(sps, list(v[:4]), v[4])
+            if function == "frozen_gamma":
+                return gamma
+            mass = mp.fsum(a*b for a, b in zip(v[:4], v[5:], strict=True))
+            return mp.sqrt(gamma * mp.fsum(v[:4]) * gas * v[4] / mass)
+    else:
+        evaluate = {"pressure_ratio_from_mach": fm.pressure_from_mach,
+                    "thrust_coefficient": fm.thrust_coefficient}[function]
+    value = evaluate(*values)
+    scale = abs(value) + mp.fsum(abs(v * mp.diff(
+        lambda x, i=i: evaluate(*values[:i], x, *values[i+1:]), v))
+                               for i, v in enumerate(values))
+    # Stoichiometric sums and ratios use 16 eps, the other forms use 32 eps.
+    return [value], [scale / 2 if function == "stoichiometric_ratio" else scale]
+
+
+def additional_rows(mp: types.ModuleType) -> list:
+    """Build additional fresh points with separate bounds for every output component."""
+    rows = []
+    for function, points in additional_inputs().items():
+        held = fixture_lines(function)
+        for typ in ("f64", "f32"):
+            for point in points:
+                rounded = tuple(round_to(x, typ) for x in point)
+                if in_fixtures(held, rounded, typ):
+                    msg = f"additional point already in fixtures: {function} {typ} {rounded}"
+                    raise ValueError(msg)
+                values, scales = additional_oracle(function, [mp.mpf(x) for x in rounded], typ)
+                rows.append((function, typ, ",".join(map(repr, rounded)),
+                             ",".join(mp.nstr(v, 17) for v in values), "-",
+                             ",".join(mp.nstr(v, 17) for v in scales)))
+    return rows
+
+
 def species_inputs() -> dict[str, list[tuple[float, ...]]]:
     """Return the inputs of the functions that take the synthetic species (SPECIES order).
 
@@ -148,7 +246,7 @@ def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list,
     return _flame_oracle(function, c)
 
 
-def _h_sc(c: types.SimpleNamespace, n: list, t: object) -> object:
+def _h_sc(c: types.SimpleNamespace, n: list, t: OracleFloat) -> OracleFloat:
     """Return the enthalpy rounding scale of the amounts n at t."""
     return t * c.mp.fsum(abs(a) * c.fm.h_scale(sp, t) for sp, a in zip(c.sps, n, strict=True))
 
@@ -283,13 +381,20 @@ def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
                 if in_fixtures(held, q, typ):
                     dropped += 1
                     continue
-                o = oracle(function, [mp.mpf(x) for x in q])
+                values = [mp.mpf(x) for x in q]
+                o = oracle(function, values)
+                scales = [abs(value) + mp.fsum(abs(v * mp.diff(
+                    lambda z, i=i, j=j, fn=function, vals=values: oracle(
+                        fn, [*vals[:i], z, *vals[i+1:]])[j], v))
+                                              for i, v in enumerate(values))
+                          for j, value in enumerate(o)]
                 x = "-"
                 if function == "normal_shock":
                     shock = importlib.import_module("gen_normalshock")
                     x = ",".join(repr(float(v)) for v in shock.independent(*q))
                 rows.append((function, typ, ",".join(repr(v) for v in q),
-                             ",".join(mp.nstr(v, 17) for v in o), x, "-"))
+                             ",".join(mp.nstr(v, 17) for v in o), x,
+                             ",".join(mp.nstr(v, 17) for v in scales)))
     return rows, dropped
 
 
@@ -313,6 +418,78 @@ def species_rows(mp: types.ModuleType) -> tuple[list, int]:
     return rows, dropped
 
 
+def equilibrium_rows(mp: types.ModuleType) -> list:
+    """Solve fresh equilibrium states and rounded H/S targets using independent equations."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    rows = []
+    for typ in ("f64", "f32"):
+        sps = [gen.species_of(typ)[name] for name in SPECIES]
+        matrix = fm.formula_matrix(sps, ["X", "Y"])
+        for case in ((2.31, 1.17, 1733.0, 0.73), (1.73, 2.19, 2731.0, 3.17),
+                     (3.13, 0.91, 4139.0, 0.31)):
+            b1, b2, t, pressure = [mp.mpf(round_to(v, typ)) for v in case]
+            problem = fm.Problem(sps, matrix, [b1, b2])
+            n, _ = fm.eq_tp(problem, t, pressure)
+            for function in ("equilibrium_tp", "equilibrium_hp", "equilibrium_sp"):
+                target = t
+                temperature, amounts = t, n
+                if function != "equilibrium_tp":
+                    entropy = function == "equilibrium_sp"
+                    value = fm.mix_s(sps, n, t, pressure) if entropy else fm.mix_h(sps, n, t)
+                    target = mp.mpf(round_to(float(value), typ))
+                    prop = "s" if entropy else "h"
+                    temperature, amounts, _, _ = fm.eq_xp(problem, target, pressure, prop)
+                inputs_ = (b1, b2, target, pressure)
+                if in_fixtures(fixture_lines(function), tuple(map(float, inputs_)), typ):
+                    msg = f"equilibrium point already in fixtures: {function} {inputs_}"
+                    raise ValueError(msg)
+                output = [temperature, mp.fsum(amounts), *amounts]
+                rows.append((function, typ, ",".join(repr(float(v)) for v in inputs_),
+                             ",".join(mp.nstr(v, 17) for v in output), "-", "equilibrium"))
+    return rows
+
+
+def species_property_rows(mp: types.ModuleType) -> list:
+    """Evaluate NASA7 and NASA9 closed forms in every interval of fresh synthetic inputs."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    rows = []
+    cases = {"nasa7_properties": [("X2", 0, t) for t in (413.0, 817.0, 2731.0)]
+             + [("XY", 1, t) for t in (617.0, 1837.0, 4139.0)],
+             "nasa9_properties": [("N9A", 0, t) for t in (413.0, 2731.0, 13171.0)]
+             + [("N9B", 1, t) for t in (617.0, 1837.0, 4139.0)]}
+    for function, points in cases.items():
+        for typ in ("f64", "f32"):
+            species = gen.species_of(typ)
+            for name, index, temperature in points:
+                t = mp.mpf(round_to(temperature, typ))
+                sp = species[name]
+                output = [fm.cp_r(sp,t), fm.h_rt(sp,t), fm.s_r(sp,t), fm.g_rt(sp,t)]
+                coefficients = list(map(mp.mpf, sp["coef"][fm.interval(sp,t)]))
+                if function == "nasa7_properties":
+                    a = coefficients
+                    terms = [a[0]*(1-mp.log(t)), -a[1]*t/2, -a[2]*t**2/6,
+                             -a[3]*t**3/12, -a[4]*t**4/20, a[5]/t, -a[6]]
+                else:
+                    a = coefficients
+                    terms = [-a[0]/(2*t*t), a[1]*(1+mp.log(t))/t, a[2]*(1-mp.log(t)),
+                             -a[3]*t/2, -a[4]*t**2/6, -a[5]*t**3/12,
+                             -a[6]*t**4/20, a[7]/t, -a[8]]
+                scales = [fm.cp_scale(sp,t), fm.h_scale(sp,t), fm.s_scale(sp,t),
+                          mp.fsum(abs(v) for v in terms)]
+                # Check the actual public property names against every original fixture.
+                prefix = "nasa7" if function == "nasa7_properties" else "nasa9"
+                for suffix in ("cp_r", "h_rt", "s_r", "g_rt"):
+                    if in_fixtures(fixture_lines(prefix+"_"+suffix), (float(t),), typ):
+                        msg = f"species temperature already in fixtures: {name} {t}"
+                        raise ValueError(msg)
+                rows.append((function, typ, f"{index},{float(t)!r}",
+                             ",".join(mp.nstr(v,17) for v in output), "-",
+                             ",".join(mp.nstr(v,17) for v in scales)))
+    return rows
+
+
 def main() -> None:
     """Draw inputs, drop any that a fixture holds, write the tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -327,12 +504,16 @@ def main() -> None:
     rows, d1 = plain_rows(mp)
     srows, d2 = species_rows(mp)
     rows += srows
+    rows += additional_rows(mp)
+    rows += equilibrium_rows(mp)
+    rows += species_property_rows(mp)
     dropped = d1 + d2
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "
             f"mpmath {mp.__version__} upstream {upstream_version()}\n"
             f"# scale: `-` gives the bound rel |oracle|; a number gives the route O bound "
-            f"32 u scale of tests/common/mod.rs (species {','.join(SPECIES)} of "
+            f"32 u scale (comma-separated component scales allowed); dense n=2: 16 n eps; "
+            f"sums/ratios: scales include factor 1/2 for 16 eps (species {','.join(SPECIES)} of "
             f"tests/fixtures/species.tsv)\n")
     with out.open("w") as f:
         f.write(head + "function\ttype\tinputs\toracle\tupstream\tscale\n")

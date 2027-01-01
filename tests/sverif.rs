@@ -13,17 +13,26 @@ use ricemath_combustion::mixture::{
 use ricemath_combustion::reaction::{
     arrhenius_rate, equivalence_ratio, rate_of_progress, reverse_rate_constant,
 };
+use ricemath_combustion::reaction::{element_totals, stoichiometric_ratio};
 use ricemath_combustion::reaction::{
     reaction_cp_r, reaction_h_r, reaction_ln_kc, reaction_ln_kp, reaction_s_r,
 };
 use ricemath_combustion::rocket_gamma::{
-    area_ratio_from_mach, characteristic_velocity, exhaust_velocity,
-    mach_from_shock_pressure_ratio, normal_shock,
+    area_ratio_from_mach, characteristic_velocity, exhaust_velocity, mach_from_area_ratio,
+    mach_from_shock_pressure_ratio, normal_shock, pressure_ratio_from_mach, thrust_coefficient,
 };
-use ricemath_combustion::{Error, Float, Nasa7};
+use ricemath_combustion::{
+    Error, Float, Nasa7, Nasa9, Thermo, frozen_gamma, frozen_sound_speed, solve_dense,
+};
+use ricemath_combustion::{Options, System, equilibrium_hp, equilibrium_sp, equilibrium_tp};
+use std::{fs, path::Path};
 
-const POINTS: &str = include_str!("sverif/generated/fresh_points.tsv");
-const SPECIES_TSV: &str = include_str!("fixtures/species.tsv");
+fn points() -> String {
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv"),
+    )
+    .unwrap()
+}
 /// The species of the species rows, in the order of the generator (`SPECIES`).
 const SPECIES: [&str; 4] = ["X2", "Y2", "X2Y", "XY"];
 
@@ -36,7 +45,11 @@ fn species<T: Float>() -> Vec<Nasa7<T>> {
     SPECIES
         .iter()
         .map(|name| {
-            let row = SPECIES_TSV
+            let text = fs::read_to_string(
+                Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/species.tsv"),
+            )
+            .unwrap();
+            let row = text
                 .lines()
                 .filter(|l| !l.starts_with('#'))
                 .map(|l| l.split('\t').collect::<Vec<_>>())
@@ -64,6 +77,8 @@ fn call_species<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     let (n, r) = (a.get(..4).unwrap_or(&[]), a.get(..4).unwrap_or(&[]));
     let p = a.get(5..9).unwrap_or(&[]);
     Some(match function {
+        "frozen_gamma" => frozen_gamma(&sp, n, a[4]),
+        "frozen_sound_speed" => frozen_sound_speed(&sp, n, &a[5..9], a[4]),
         "mixture_cp_r" => mixture_cp_r(&sp, n, a[4]),
         "mixture_h_r" => mixture_h_r(&sp, n, a[4]),
         "mixture_u_r" => mixture_u_r(&sp, n, a[4]),
@@ -83,13 +98,103 @@ fn call_species<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     })
 }
 
+fn property_call<T: Float>(function: &str, x: &[f64]) -> Vec<f64> {
+    let name = match (function, x[0] > 0.0) {
+        ("nasa7_properties", false) => "X2",
+        ("nasa7_properties", true) => "XY",
+        (_, false) => "N9A",
+        (_, true) => "N9B",
+    };
+    let text = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/species.tsv"),
+    )
+    .unwrap();
+    let row: Vec<_> = text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .find(|line| line.split('\t').next() == Some(name))
+        .unwrap()
+        .split('\t')
+        .collect();
+    let bounds: Vec<_> = nums(row[4]).into_iter().map(T::from_f64).collect();
+    let coefficients: Vec<_> = row[5]
+        .split('|')
+        .map(|part| nums(part).into_iter().map(T::from_f64).collect::<Vec<_>>())
+        .collect();
+    let sp: Box<dyn Thermo<T>> = if function == "nasa7_properties" {
+        Box::new(
+            Nasa7::new(
+                bounds[0],
+                bounds[1],
+                bounds[2],
+                coefficients[0].clone().try_into().unwrap(),
+                coefficients[1].clone().try_into().unwrap(),
+            )
+            .unwrap(),
+        )
+    } else {
+        let rows: Vec<[T; 9]> = coefficients
+            .into_iter()
+            .map(|row| row.try_into().unwrap())
+            .collect();
+        Box::new(Nasa9::new(&bounds, &rows).unwrap())
+    };
+    let t = T::from_f64(x[1]);
+    [
+        sp.cp_r(t).unwrap(),
+        sp.h_rt(t).unwrap(),
+        sp.s_r(t).unwrap(),
+        sp.g_rt(t).unwrap(),
+    ]
+    .map(Float::to_f64)
+    .to_vec()
+}
+
 fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
+    if function.ends_with("_properties") {
+        return Ok(property_call::<T>(function, x));
+    }
     let a: Vec<T> = x.iter().map(|v| T::from_f64(*v)).collect();
     let out = |v: &[T]| v.iter().map(|y| y.to_f64()).collect::<Vec<f64>>();
     if let Some(got) = call_species(function, &a) {
         return got.map(|v| out(&[v]));
     }
     match function {
+        "equilibrium_tp" | "equilibrium_hp" | "equilibrium_sp" => {
+            let sp = species::<T>();
+            let atoms = [2.0, 0.0, 2.0, 1.0, 0.0, 2.0, 1.0, 1.0].map(T::from_f64);
+            let sys = System::new(&sp, &atoms, &a[..2])?;
+            let mut n = [T::ZERO; 4];
+            let mut work = [T::ZERO; 20];
+            let opts = Options::default();
+            let result = match function {
+                "equilibrium_tp" => equilibrium_tp(&sys, a[2], a[3], &opts, &mut n, &mut work)?,
+                "equilibrium_hp" => equilibrium_hp(&sys, a[2], a[3], &opts, &mut n, &mut work)?,
+                _ => equilibrium_sp(&sys, a[2], a[3], &opts, &mut n, &mut work)?,
+            };
+            let mut values = vec![result.t, result.n_total];
+            values.extend(n);
+            Ok(out(&values))
+        }
+        "solve_dense" => {
+            let mut matrix = a[..4].to_vec();
+            let mut rhs = a[4..].to_vec();
+            solve_dense(2, &mut matrix, &mut rhs)?;
+            Ok(out(&rhs))
+        }
+        "element_totals" => {
+            let mut totals = [T::ZERO; 2];
+            element_totals(&a[..4], &a[4..], &mut totals)?;
+            Ok(out(&totals))
+        }
+        "stoichiometric_ratio" => {
+            stoichiometric_ratio(&a[..2], &a[2..4], &a[4..]).map(|v| out(&[v]))
+        }
+        "pressure_ratio_from_mach" => pressure_ratio_from_mach(a[0], a[1]).map(|v| out(&[v])),
+        "thrust_coefficient" => thrust_coefficient(a[0], a[1], a[2], a[3]).map(|v| out(&[v])),
+        "mach_from_area_ratio" => {
+            mach_from_area_ratio(a[0], a[1], a[2] > T::ZERO).map(|v| out(&[v]))
+        }
         "cj_detonation" => cj_detonation(a[0], a[1]).map(|v| out(&v)),
         "normal_shock" => normal_shock(a[0], a[1]).map(|v| out(&v)),
         "area_ratio_from_mach" => area_ratio_from_mach(a[0], a[1]).map(|v| out(&[v])),
@@ -122,7 +227,8 @@ fn replay(typ: &str, rel: f64) -> usize {
         f64::EPSILON
     };
     let mut count = 0;
-    for line in POINTS.lines().filter(|l| !l.starts_with('#')).skip(1) {
+    let points = points();
+    for line in points.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         if c[1] != typ {
             continue;
@@ -135,10 +241,23 @@ fn replay(typ: &str, rel: f64) -> usize {
         }
         .unwrap_or_else(|e| panic!("{line}: {e:?}"));
         assert_eq!(got.len(), o.len(), "{line}");
-        for (g, w) in got.iter().zip(&o) {
+        let scales = if matches!(c[5], "-" | "equilibrium") {
+            vec![]
+        } else {
+            nums(c[5])
+        };
+        for (i, (g, w)) in got.iter().zip(&o).enumerate() {
             let bound = match c[5] {
                 "-" => rel * w.abs(),
-                s => 32.0 * u * s.parse::<f64>().unwrap(),
+                "equilibrium" => {
+                    let (relative, absolute) = if typ == "f32" {
+                        (2e-3, 1e-6)
+                    } else {
+                        (1e-9, 1e-12)
+                    };
+                    relative * w.abs() + if i == 0 { 0.0 } else { absolute * o[1] }
+                }
+                _ => 32.0 * u * scales[if scales.len() == 1 { 0 } else { i }],
             };
             assert!(
                 (g - w).abs() <= bound,
@@ -152,19 +271,20 @@ fn replay(typ: &str, rel: f64) -> usize {
 
 #[test]
 fn fresh_points_header_names_generator() {
-    let first = POINTS.lines().next().unwrap();
+    let points = points();
+    let first = points.lines().next().unwrap();
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains(" mpmath "));
 }
 
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 90);
+    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 136);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay("f32", 2e-3), 90);
+    assert_eq!(replay("f32", 2e-3), 136);
 }
 
 #[test]
@@ -227,3 +347,6 @@ fn rocket_gamma_rejects_bad_inputs() {
     ));
     assert!(area_ratio_from_mach(1.2_f64, f64::NAN).is_err());
 }
+
+#[path = "sverif/probes.rs"]
+mod probes;
