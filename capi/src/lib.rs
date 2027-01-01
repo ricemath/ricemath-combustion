@@ -2,7 +2,9 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_combustion::{Equilibrium, Error, Float, Options, System, Thermo};
+mod number_forms;
 mod uncertain;
+pub use number_forms::*;
 pub use uncertain::*;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
