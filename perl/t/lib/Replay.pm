@@ -13,13 +13,13 @@ use Math::RiceMath::Combustion ();
 
 # Public sub, argument layout, result layout, and zero-based integer argument positions.
 my %integers = (
-    equilibrium_work_len => [ 0, 1 ],
-    equilibrium_newton_work_len => [ 0, 1 ],
+    equilibrium_work_len             => [ 0, 1 ],
+    equilibrium_newton_work_len      => [ 0, 1 ],
     equilibrium_derivatives_work_len => [ 0, 1 ],
-    equilibrium_condensed_work_len => [ 0, 1 ],
-    equilibrium_ions_work_len => [ 0, 1 ],
-    solve_dense          => [0],
-    mach_from_area_ratio => [2]
+    equilibrium_condensed_work_len   => [ 0, 1 ],
+    equilibrium_ions_work_len        => [ 0, 1 ],
+    solve_dense                      => [0],
+    mach_from_area_ratio             => [2]
 );
 my %table;
 for my $row (@Math::RiceMath::Combustion::FUNCTIONS) {
@@ -202,7 +202,7 @@ sub compare {
     }
     else {
         my @out = values_of( $name, $arguments, $value );
-        @out = map { single($_) } @out if $precision eq 'f32' && $name !~ /_work_len\z/xms;
+        @out       = map { single($_) } @out if $precision eq 'f32' && $name !~ /_work_len\z/xms;
         $have_bits = join( ',', map { bits_of($_) } @out ) || '-';
     }
     my @differences;
