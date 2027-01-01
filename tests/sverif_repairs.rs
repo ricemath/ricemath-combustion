@@ -19,6 +19,11 @@ fn fresh_inventory_has_each_added_function_in_both_precisions() {
         "mach_from_area_ratio",
         "frozen_gamma",
         "frozen_sound_speed",
+        "equilibrium_tp",
+        "equilibrium_hp",
+        "equilibrium_sp",
+        "nasa7_properties",
+        "nasa9_properties",
     ] {
         for typ in ["f64", "f32"] {
             assert!(

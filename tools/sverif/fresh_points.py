@@ -376,13 +376,19 @@ def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
                 if in_fixtures(held, q, typ):
                     dropped += 1
                     continue
-                o = oracle(function, [mp.mpf(x) for x in q])
+                values = [mp.mpf(x) for x in q]
+                o = oracle(function, values)
+                scales = [abs(value) + mp.fsum(abs(v * mp.diff(
+                    lambda z, i=i, j=j: oracle(function, [*values[:i], z, *values[i+1:]])[j], v))
+                                              for i, v in enumerate(values))
+                          for j, value in enumerate(o)]
                 x = "-"
                 if function == "normal_shock":
                     shock = importlib.import_module("gen_normalshock")
                     x = ",".join(repr(float(v)) for v in shock.independent(*q))
                 rows.append((function, typ, ",".join(repr(v) for v in q),
-                             ",".join(mp.nstr(v, 17) for v in o), x, "-"))
+                             ", ".join(mp.nstr(v, 17) for v in o).replace(" ", ""), x,
+                             ",".join(mp.nstr(v, 17) for v in scales)))
     return rows, dropped
 
 
