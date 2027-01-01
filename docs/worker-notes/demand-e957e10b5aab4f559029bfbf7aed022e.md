@@ -8,3 +8,4 @@ The full Ada format scan also found the ion specification; formatted it too. Cov
 Ada lint passes after formatting the body, specification and test pair. Ada compilation and all 13 SPARK checks pass; both Rust coverage regression binaries pass (10 tests). Page and generator checks pass.
 Compared the five generated gap lists with the pinned base: exactly the requested 2+1+1+4+5 gaps were removed, and no lines were added. Native C# and XLL replay builds are in progress.
 C# replay passes, including native Version; Excel dispatch and add-in checks pass (11 tests). Running COBOL, Excel fixture replay and the XLL harness; no implementation changes beyond Ada formatting were needed.
+COBOL replay passes (489 rows), function checks pass (59), uncertainty checks pass (48). Excel broad replay currently lacks supplementary fixture rows; checking its exact gate preparation. XLL needs the gate-computed native library link flags.
