@@ -42,11 +42,13 @@ fn every_unproved_statement_has_a_followup_disposition() {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         if matches!(cells[2], "SKIPPED" | "no") {
             let prefix = format!("| {} |", cells[1]);
-            let disposition = followups.lines().find(|line| line.starts_with(&prefix))
-                .unwrap_or_else(|| panic!("{} lacks a disposition",cells[1]));
+            let disposition = followups
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("{} lacks a disposition", cells[1]));
             let fields: Vec<_> = disposition.split('|').map(str::trim).collect();
-            assert!(matches!(fields[2], "repaired" | "open"),"{disposition}");
-            assert!(fields[3].len()>40,"{disposition}");
+            assert!(matches!(fields[2], "repaired" | "open"), "{disposition}");
+            assert!(fields[3].len() > 40, "{disposition}");
         }
     }
     assert!(followups.contains("F1"));
