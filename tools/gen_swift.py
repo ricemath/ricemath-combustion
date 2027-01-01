@@ -650,8 +650,9 @@ def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
         line
         for line in text.splitlines()
         if not any(f" {name}(" in line for name in excluded)
-        and not line.startswith("/* The ratio form of rm_combustion_")
-        and not line.startswith("/* The i64 form of rm_combustion_")
+        and not line.startswith(
+            ("/* The ratio form of rm_combustion_", "/* The i64 form of rm_combustion_")
+        )
     )
     text = re.sub(r"^typedef struct \{[^\n]*\} rm_ratio;\n", "", text, flags=re.MULTILINE)
     structs = read_structs(text)

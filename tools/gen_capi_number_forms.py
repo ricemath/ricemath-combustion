@@ -175,6 +175,8 @@ def main() -> None:
     spec = importlib.util.spec_from_file_location(
         "capi_number_tests", ROOT / "tools/capi_number_tests.py"
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the C number-form test generator")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     rows = list(
