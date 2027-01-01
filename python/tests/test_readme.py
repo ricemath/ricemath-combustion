@@ -238,10 +238,14 @@ def test_readme_signatures_match_stubs() -> None:
     signatures = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
+            assert all(arg.annotation is not None for arg in node.args.args)
+            assert node.returns is not None
             args = ", ".join(
                 f"{arg.arg}: {aliases.get(annotation, annotation)}"
                 for arg in node.args.args
-                for annotation in [ast.unparse(arg.annotation)]
+                for argument_type in [arg.annotation]
+                if argument_type is not None
+                for annotation in [ast.unparse(argument_type)]
             )
             result = ast.unparse(node.returns)
             # The plain overload comes first in the stub; later overloads are for uncertain numbers.
