@@ -79,8 +79,8 @@ spec.loader.exec_module(pages)
 with tempfile.TemporaryDirectory() as folder:
     generated = pathlib.Path(folder) / 'generated'
     generated.mkdir()
-    (generated / 'forms.rs').write_text('pub fn example_ratio() {}\n')
-    lib = 'pub use a::{example_fn, example_ratio, handwritten_ratio, handwritten_f32};'
+    (generated / 'forms.rs').write_text('pub fn example_ratio() {}\npub fn example_f32<T>() {}\n')
+    lib = 'pub use a::{example_fn, example_ratio, example_f32, handwritten_ratio, handwritten_f32};'
     names = pages.root_functions(lib, generated)
     assert names == {'example_fn', 'handwritten_ratio', 'handwritten_f32'}
     faults = pages.check_functions('### example_fn\n\n**In plain words:** Does a thing.\n', names)

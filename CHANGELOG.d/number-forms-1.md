@@ -1,1 +1,2 @@
 - Add the assigned combustion number-form lists and generated ratio forms, with explicit reasons for forms the generator cannot compile; preserve plain APIs and their fixture results.
+- Page checks and the R page generator use the plain function documentation for generated number forms; handwritten forms still need their own sections.
