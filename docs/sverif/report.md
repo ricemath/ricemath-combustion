@@ -28,32 +28,32 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D1.20 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D1.21 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing; the 16 spec files have `status: implemented` |
 | D1.22 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.1 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay NASA7/NASA9 cp,h,s,g with separate 32 eps absolute-term bounds in every interval of X2/XY/N9A/N9B; inputs and coefficients are rounded to the caller type. |
+| D2.2 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay three new 2x2 systems each, including a row swap, with componentwise 16 n eps abs(A inverse)(abs(A)abs(x)+abs(b)) bounds, calculated by mpmath. |
 | D2.3 | yes | fix R3-1: 3 fresh points each (f64 and f32) of mixture_cp_r, mixture_h_r, mixture_s_r in tests/sverif/generated/fresh_points.tsv pass 32 u scale in tests/sverif.rs fresh_points_f64/f32 (route O only) |
 | D2.4 | yes | fix R3-1: 3 fresh targets each (f64 and f32) of temperature_from_enthalpy, temperature_from_entropy pass 32 u (t + scale/Cp) in tests/sverif.rs fresh_points_f64/f32 (route O only) |
-| D2.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D2.5 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 add element_totals and stoichiometric_ratio; existing fresh reaction_h_r, reaction_ln_kp and equivalence_ratio rows remain. New sums/ratios have explicit 16 eps scales. |
+| D2.6 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 add three equilibrium_tp states each using mpmath element potentials; component moles and n_total use 1e-9 abs(o)+1e-12 N (f64), 2e-3 abs(o)+1e-6 N (f32). |
+| D2.7 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 add three equilibrium_hp and equilibrium_sp states each. Targets are rounded before the independent roots are solved; mixed mole bounds match D2.6. |
 | D2.8 | yes | fix R3-1: 3 fresh points each (f64 and f32) of mixture_u_r, flame_temperature_hp, flame_temperature_uv (and explosion_pressure_ratio, earlier) pass 32 u (t + scale/Cp or Cv) in tests/sverif.rs fresh_points_f64/f32 (route O only) |
-| D2.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: area_ratio_from_mach, characteristic_velocity, exhaust_velocity checked on fresh points; the other three not |
+| D2.9 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay all six nozzle functions using 32 eps times abs(o)+sum abs(input derivative), calculated independently by mpmath for each rounded input and each output. |
 | D2.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.12 | yes | fix R3-1: 3 fresh points each (f64 and f32) of flame_temperature_hp_loss (heat loss positive and negative) and preheat_temperature_hp pass 32 u (t + scale/Cp) in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
 | D2.13 | yes | tests/sverif.rs `fresh_points_f64` and `fresh_points_f32`: 6 cj_detonation points per type within 256 eps (f64) or 2e-3 (f32) of mpmath |
 | D2.14 | yes | fix R3-1: 4 fresh points each (f64 and f32) of reaction_s_r, reaction_cp_r, reaction_ln_kc (with the delta-n term, four p_ref values) pass 32 u times the absolute polynomial scale in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
-| D2.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.16 | yes | normal_shock (5 fresh points per type) and mach_from_shock_pressure_ratio (4 per type) pass in tests/sverif.rs against mpmath at 256 eps relative (f64) and 2e-3 (f32); the 32 eps condition-number bound was not applied, so the claim holds at the test bound only |
+| D2.15 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay arrhenius_rate, reverse_rate_constant and rate_of_progress with independently differentiated 32 eps condition bounds; cancellation has an absolute scale rather than a relative-only limit. |
+| D2.16 | yes | fresh_points_f64/f32 replay normal_shock and mach_from_shock_pressure_ratio with 32 eps condition bounds differentiated independently by mpmath for each rounded input/output component. |
 | D3.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: first argument of cj_detonation only |
 | D3.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.6 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d3_6_zero_species_still_checks_temperature calls six mixture/reaction functions in both precisions with a zero-amount species outside its narrower range and asserts the t OutOfRange error. |
 | D3.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: cj_detonation check order only |
-| D3.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.8 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d3_8_workspace_and_d3_10_iteration_limit checks (e+1)(e+2)+2s=20 and named short n/work errors in both precisions. |
 | D3.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D3.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D3.10 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d3_8_workspace_and_d3_10_iteration_limit sets max_iter=1 on a valid fresh four-species problem and asserts NoConvergence { iterations: 1 } for both precisions. |
 | D3.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: area ratio on each side of M=1 checked |
 | D3.13 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -61,23 +61,23 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D3.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.16 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D4.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.4 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.5 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D4.2 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_2_scaling_and_inverse_round_trips checks Cp/H/S/U scaling and forward/inverse H/S temperature round trips in both precisions at a fresh composition and temperature. |
+| D4.3 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_3_pressure_and_zero_species checks the -N ln(10) entropy pressure change and removal of a valid zero-mole species in both precisions. |
+| D4.4 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_4_balance_and_stoichiometry checks balanced synthetic element totals and phi=1 at the computed stoichiometric ratio in both precisions. |
+| D4.5 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_5_and_6_reaction_identities checks H/S/Cp/lnKp sign reversal and lnKp=S/R-H/(RT) at a fresh reaction and temperature in both precisions. |
 | D4.6 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.7 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.8 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D4.7 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_7_permuted_dense_residual independently forms residuals and checks a row permutation in both precisions; fresh dense oracle points separately use componentwise inverse-matrix bounds. |
+| D4.8 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_8_and_10_equilibrium_balance_and_starts checks A n=b, n_total=sum(n), and sum mole fractions=1 with propagated equilibrium/rounding limits in both precisions. |
 | D4.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
+| D4.10 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_8_and_10_equilibrium_balance_and_starts compares cold, solution, scaled-solution and unit starts and requires a solution warm start to finish within three iterations in both precisions. |
 | D4.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D4.12 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.13 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.14 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: A/A*=1 at M=1 |
+| D4.13 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_13_loss_identity_and_preheat_round_trip checks exact zero-loss identity, lower temperature with positive loss and the preheat inverse in both precisions. |
+| D4.14 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_14_nozzle_round_trips_and_matched_pressure checks sub/supersonic Mach-area inverses, exact M=1 area and matched-pressure Cf=u/cstar in both precisions. |
 | D4.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D4.16 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.17 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D4.18 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: q_rt=0 gives ones |
+| D4.17 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_17_kinetic_identities checks k=A for zero exponent/activation, equilibrium net-rate cancellation, rate reversal and activation monotonicity in both precisions. |
+| D4.18 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: probes::d4_18_and_19_shock_and_cj_limits checks exact zero-heat outputs, positive heat-release ordering, compression and T=p/rho within 8 eps in both precisions. |
 | D4.19 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D5.1 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
 | D5.2 | yes | name level: every mapped function name occurs in capi, wasm, go and python sources and in their tests (grep counts in the check of this row) |
@@ -230,3 +230,20 @@ Base commit `557291fa`. The fix rows COMBUST-SVERIF-FIX-R3-1-FRESH-POINTS-REST a
 The grade is the lowest grade of the open findings: B. The follow-up rows are in docs/sverif/followups.md (R4-1 to R4-6).
 
 SVERIF: B 2026-12-07 557291fa
+
+## Open-findings repair evidence
+
+The primary statement table incorporates only repaired statements listed in
+`docs/sverif/followups.md`, under Repair dispositions for F1. Historical rechecks
+above describe their own bases. F1 remains open for the explicitly listed limits;
+no new grade is assigned by this repair.
+
+Fresh data are generated offline using mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3.
+No reference output is hand-entered. Each new point is checked after rounding
+against the original fixtures. Dense systems have individual component bounds;
+new arithmetic ratios use 16 eps, new nozzle and frozen properties use 32 eps
+condition scales, and new equilibrium states use the spec mixed bounds. Previously relative-only fresh-point limits have been replaced by independently
+differentiated componentwise condition bounds, including kinetics and shocks. All new property probes run in f32 and f64.
+
+The task reserves the full gate for factory merge tests. Focused checks are
+recorded in the worker notes; no current GATE GREEN result is claimed here.

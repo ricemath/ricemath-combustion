@@ -1,0 +1,1 @@
+- Repair fresh-point oracle numeric annotations and replace the fixed equilibrium case list with a tuple; clear the Pyright arithmetic errors and Refurb FURB109 without changing generated reference values or numerical bounds.
