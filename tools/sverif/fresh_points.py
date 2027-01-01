@@ -88,7 +88,7 @@ SPECIES = ["X2", "Y2", "X2Y", "XY"]  # synthetic species of tests/fixtures/speci
 
 
 def additional_inputs() -> dict[str, list[tuple[float, ...]]]:
-    """Inputs for previously missing arithmetic, nozzle and frozen-property checks."""
+    """Return inputs for previously missing arithmetic, nozzle and frozen-property checks."""
     return {
         "solve_dense": [(3.7, 0.2, -0.4, 2.9, 1.3, -0.7),
                         (0.1, 3.3, 2.7, -0.6, 7.1, 2.3),
