@@ -29,7 +29,7 @@ pub struct RmRatio {
     pub den: i64,
 }
 
-fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
+fn real(x: RmRatio, name: &'static str, position: i32) -> Result<f64, Fault> {
     let fraction = ricemath_combustion::Fraction::new(i128::from(x.num), i128::from(x.den));
     let value = fraction.and_then(|f| {
         if f.denom() == 1 {
@@ -40,7 +40,7 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
             f.to_f64()
         }
     });
-    value.ok_or(Fault { code: RM_COMBUSTION_INVALID_INPUT, field: name,
+    value.ok_or(Fault { code: RM_COMBUSTION_INVALID_INPUT + position * 256, field: name,
         reason: ("zero denominator or integer not representable in f64", None) })
 }
 
@@ -134,17 +134,22 @@ def wrapper(
         f"/* The {suffix} form of {name}; rounded result. */",
         f"int32_t {export}({', '.join(cparams)});",
     ]
+    pointers = [
+        f'(out.is_null(), "{key}")' if key == "out" else f'(false, "{key}")'
+        for _, key in params
+        if key != "detail"
+    ]
     source = f"""/// The `{suffix}` form of `{name}`; ratios are rounded once.
 ///
 /// # Safety
 /// Output and optional detail must be valid, aligned, disjoint writable pointers.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn {export}({", ".join(rparams)}) -> i32 {{
-    let converted = run(&[(out.is_null(), "out")], || {{
+    let converted = run(&[{", ".join(pointers)}], || {{
 """
-    for key in reals:
+    for position, key in enumerate(reals, 1):
         expr = key if suffix == "ratio" else f"RmRatio {{ num: {key}, den: 1 }}"
-        source += f'        let {key} = real({expr}, "{key}")?;\n'
+        source += f'        let {key} = real({expr}, "{key}", {position})?;\n'
     source += f"        Ok(({', '.join(reals)},))\n    }});\n"
     source += f"    match converted {{\n        Ok(({', '.join(reals)},)) => {{\n"
     source += (

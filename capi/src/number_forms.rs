@@ -22,7 +22,7 @@ pub struct RmRatio {
     pub den: i64,
 }
 
-fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
+fn real(x: RmRatio, name: &'static str, position: i32) -> Result<f64, Fault> {
     let fraction = ricemath_combustion::Fraction::new(i128::from(x.num), i128::from(x.den));
     let value = fraction.and_then(|f| {
         if f.denom() == 1 {
@@ -36,7 +36,7 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
         }
     });
     value.ok_or(Fault {
-        code: RM_COMBUSTION_INVALID_INPUT,
+        code: RM_COMBUSTION_INVALID_INPUT + position * 256,
         field: name,
         reason: ("zero denominator or integer not representable in f64", None),
     })
@@ -54,12 +54,20 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_lindemann_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(k0, "k0")?;
-        let kinf = real(kinf, "kinf")?;
-        let m = real(m, "m")?;
-        Ok((k0, kinf, m))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(k0, "k0", 1)?;
+            let kinf = real(kinf, "kinf", 2)?;
+            let m = real(m, "m", 3)?;
+            Ok((k0, kinf, m))
+        },
+    );
     match converted {
         Ok((k0, kinf, m)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -82,12 +90,20 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_lindemann_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(RmRatio { num: k0, den: 1 }, "k0")?;
-        let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf")?;
-        let m = real(RmRatio { num: m, den: 1 }, "m")?;
-        Ok((k0, kinf, m))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(RmRatio { num: k0, den: 1 }, "k0", 1)?;
+            let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf", 2)?;
+            let m = real(RmRatio { num: m, den: 1 }, "m", 3)?;
+            Ok((k0, kinf, m))
+        },
+    );
     match converted {
         Ok((k0, kinf, m)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -116,17 +132,31 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_troe_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(k0, "k0")?;
-        let kinf = real(kinf, "kinf")?;
-        let m = real(m, "m")?;
-        let t = real(t, "t")?;
-        let a = real(a, "a")?;
-        let t3 = real(t3, "t3")?;
-        let t1 = real(t1, "t1")?;
-        let t2 = real(t2, "t2")?;
-        Ok((k0, kinf, m, t, a, t3, t1, t2))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (false, "t"),
+            (false, "a"),
+            (false, "t3"),
+            (false, "t1"),
+            (false, "t2"),
+            (false, "has_t2"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(k0, "k0", 1)?;
+            let kinf = real(kinf, "kinf", 2)?;
+            let m = real(m, "m", 3)?;
+            let t = real(t, "t", 4)?;
+            let a = real(a, "a", 5)?;
+            let t3 = real(t3, "t3", 6)?;
+            let t1 = real(t1, "t1", 7)?;
+            let t2 = real(t2, "t2", 8)?;
+            Ok((k0, kinf, m, t, a, t3, t1, t2))
+        },
+    );
     match converted {
         Ok((k0, kinf, m, t, a, t3, t1, t2)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -157,17 +187,31 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_troe_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(RmRatio { num: k0, den: 1 }, "k0")?;
-        let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf")?;
-        let m = real(RmRatio { num: m, den: 1 }, "m")?;
-        let t = real(RmRatio { num: t, den: 1 }, "t")?;
-        let a = real(RmRatio { num: a, den: 1 }, "a")?;
-        let t3 = real(RmRatio { num: t3, den: 1 }, "t3")?;
-        let t1 = real(RmRatio { num: t1, den: 1 }, "t1")?;
-        let t2 = real(RmRatio { num: t2, den: 1 }, "t2")?;
-        Ok((k0, kinf, m, t, a, t3, t1, t2))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (false, "t"),
+            (false, "a"),
+            (false, "t3"),
+            (false, "t1"),
+            (false, "t2"),
+            (false, "has_t2"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(RmRatio { num: k0, den: 1 }, "k0", 1)?;
+            let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf", 2)?;
+            let m = real(RmRatio { num: m, den: 1 }, "m", 3)?;
+            let t = real(RmRatio { num: t, den: 1 }, "t", 4)?;
+            let a = real(RmRatio { num: a, den: 1 }, "a", 5)?;
+            let t3 = real(RmRatio { num: t3, den: 1 }, "t3", 6)?;
+            let t1 = real(RmRatio { num: t1, den: 1 }, "t1", 7)?;
+            let t2 = real(RmRatio { num: t2, den: 1 }, "t2", 8)?;
+            Ok((k0, kinf, m, t, a, t3, t1, t2))
+        },
+    );
     match converted {
         Ok((k0, kinf, m, t, a, t3, t1, t2)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -198,18 +242,32 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_sri_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(k0, "k0")?;
-        let kinf = real(kinf, "kinf")?;
-        let m = real(m, "m")?;
-        let t = real(t, "t")?;
-        let a = real(a, "a")?;
-        let b = real(b, "b")?;
-        let c = real(c, "c")?;
-        let d = real(d, "d")?;
-        let e = real(e, "e")?;
-        Ok((k0, kinf, m, t, a, b, c, d, e))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (false, "t"),
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "d"),
+            (false, "e"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(k0, "k0", 1)?;
+            let kinf = real(kinf, "kinf", 2)?;
+            let m = real(m, "m", 3)?;
+            let t = real(t, "t", 4)?;
+            let a = real(a, "a", 5)?;
+            let b = real(b, "b", 6)?;
+            let c = real(c, "c", 7)?;
+            let d = real(d, "d", 8)?;
+            let e = real(e, "e", 9)?;
+            Ok((k0, kinf, m, t, a, b, c, d, e))
+        },
+    );
     match converted {
         Ok((k0, kinf, m, t, a, b, c, d, e)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -238,18 +296,32 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_sri_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let k0 = real(RmRatio { num: k0, den: 1 }, "k0")?;
-        let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf")?;
-        let m = real(RmRatio { num: m, den: 1 }, "m")?;
-        let t = real(RmRatio { num: t, den: 1 }, "t")?;
-        let a = real(RmRatio { num: a, den: 1 }, "a")?;
-        let b = real(RmRatio { num: b, den: 1 }, "b")?;
-        let c = real(RmRatio { num: c, den: 1 }, "c")?;
-        let d = real(RmRatio { num: d, den: 1 }, "d")?;
-        let e = real(RmRatio { num: e, den: 1 }, "e")?;
-        Ok((k0, kinf, m, t, a, b, c, d, e))
-    });
+    let converted = run(
+        &[
+            (false, "k0"),
+            (false, "kinf"),
+            (false, "m"),
+            (false, "t"),
+            (false, "a"),
+            (false, "b"),
+            (false, "c"),
+            (false, "d"),
+            (false, "e"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let k0 = real(RmRatio { num: k0, den: 1 }, "k0", 1)?;
+            let kinf = real(RmRatio { num: kinf, den: 1 }, "kinf", 2)?;
+            let m = real(RmRatio { num: m, den: 1 }, "m", 3)?;
+            let t = real(RmRatio { num: t, den: 1 }, "t", 4)?;
+            let a = real(RmRatio { num: a, den: 1 }, "a", 5)?;
+            let b = real(RmRatio { num: b, den: 1 }, "b", 6)?;
+            let c = real(RmRatio { num: c, den: 1 }, "c", 7)?;
+            let d = real(RmRatio { num: d, den: 1 }, "d", 8)?;
+            let e = real(RmRatio { num: e, den: 1 }, "e", 9)?;
+            Ok((k0, kinf, m, t, a, b, c, d, e))
+        },
+    );
     match converted {
         Ok((k0, kinf, m, t, a, b, c, d, e)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -271,11 +343,14 @@ pub unsafe extern "C" fn rm_combustion_cj_detonation_ratio(
     out: *mut RmCombustionDetonation<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let q_rt = real(q_rt, "q_rt")?;
-        Ok((gamma, q_rt))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "q_rt"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let q_rt = real(q_rt, "q_rt", 2)?;
+            Ok((gamma, q_rt))
+        },
+    );
     match converted {
         Ok((gamma, q_rt)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -297,11 +372,14 @@ pub unsafe extern "C" fn rm_combustion_cj_detonation_i64(
     out: *mut RmCombustionDetonation<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let q_rt = real(RmRatio { num: q_rt, den: 1 }, "q_rt")?;
-        Ok((gamma, q_rt))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "q_rt"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let q_rt = real(RmRatio { num: q_rt, den: 1 }, "q_rt", 2)?;
+            Ok((gamma, q_rt))
+        },
+    );
     match converted {
         Ok((gamma, q_rt)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -325,13 +403,22 @@ pub unsafe extern "C" fn rm_combustion_arrhenius_rate_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let a = real(a, "a")?;
-        let b = real(b, "b")?;
-        let ea_r = real(ea_r, "ea_r")?;
-        let t = real(t, "t")?;
-        Ok((a, b, ea_r, t))
-    });
+    let converted = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "ea_r"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let a = real(a, "a", 1)?;
+            let b = real(b, "b", 2)?;
+            let ea_r = real(ea_r, "ea_r", 3)?;
+            let t = real(t, "t", 4)?;
+            Ok((a, b, ea_r, t))
+        },
+    );
     match converted {
         Ok((a, b, ea_r, t)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -355,13 +442,22 @@ pub unsafe extern "C" fn rm_combustion_arrhenius_rate_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let a = real(RmRatio { num: a, den: 1 }, "a")?;
-        let b = real(RmRatio { num: b, den: 1 }, "b")?;
-        let ea_r = real(RmRatio { num: ea_r, den: 1 }, "ea_r")?;
-        let t = real(RmRatio { num: t, den: 1 }, "t")?;
-        Ok((a, b, ea_r, t))
-    });
+    let converted = run(
+        &[
+            (false, "a"),
+            (false, "b"),
+            (false, "ea_r"),
+            (false, "t"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let a = real(RmRatio { num: a, den: 1 }, "a", 1)?;
+            let b = real(RmRatio { num: b, den: 1 }, "b", 2)?;
+            let ea_r = real(RmRatio { num: ea_r, den: 1 }, "ea_r", 3)?;
+            let t = real(RmRatio { num: t, den: 1 }, "t", 4)?;
+            Ok((a, b, ea_r, t))
+        },
+    );
     match converted {
         Ok((a, b, ea_r, t)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -383,11 +479,14 @@ pub unsafe extern "C" fn rm_combustion_reverse_rate_constant_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let kf = real(kf, "kf")?;
-        let ln_kc = real(ln_kc, "ln_kc")?;
-        Ok((kf, ln_kc))
-    });
+    let converted = run(
+        &[(false, "kf"), (false, "ln_kc"), (out.is_null(), "out")],
+        || {
+            let kf = real(kf, "kf", 1)?;
+            let ln_kc = real(ln_kc, "ln_kc", 2)?;
+            Ok((kf, ln_kc))
+        },
+    );
     match converted {
         Ok((kf, ln_kc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -409,11 +508,14 @@ pub unsafe extern "C" fn rm_combustion_reverse_rate_constant_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let kf = real(RmRatio { num: kf, den: 1 }, "kf")?;
-        let ln_kc = real(RmRatio { num: ln_kc, den: 1 }, "ln_kc")?;
-        Ok((kf, ln_kc))
-    });
+    let converted = run(
+        &[(false, "kf"), (false, "ln_kc"), (out.is_null(), "out")],
+        || {
+            let kf = real(RmRatio { num: kf, den: 1 }, "kf", 1)?;
+            let ln_kc = real(RmRatio { num: ln_kc, den: 1 }, "ln_kc", 2)?;
+            Ok((kf, ln_kc))
+        },
+    );
     match converted {
         Ok((kf, ln_kc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -435,11 +537,14 @@ pub unsafe extern "C" fn rm_combustion_reflected_shock_ratio(
     out: *mut RmCombustionReflectedShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let mach = real(mach, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let mach = real(mach, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -461,11 +566,14 @@ pub unsafe extern "C" fn rm_combustion_reflected_shock_i64(
     out: *mut RmCombustionReflectedShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let mach = real(RmRatio { num: mach, den: 1 }, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let mach = real(RmRatio { num: mach, den: 1 }, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -488,12 +596,20 @@ pub unsafe extern "C" fn rm_combustion_characteristic_velocity_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let r_specific = real(r_specific, "r_specific")?;
-        let t_c = real(t_c, "t_c")?;
-        Ok((gamma, r_specific, t_c))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "r_specific"),
+            (false, "t_c"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let r_specific = real(r_specific, "r_specific", 2)?;
+            let t_c = real(t_c, "t_c", 3)?;
+            Ok((gamma, r_specific, t_c))
+        },
+    );
     match converted {
         Ok((gamma, r_specific, t_c)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -516,18 +632,27 @@ pub unsafe extern "C" fn rm_combustion_characteristic_velocity_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let r_specific = real(
-            RmRatio {
-                num: r_specific,
-                den: 1,
-            },
-            "r_specific",
-        )?;
-        let t_c = real(RmRatio { num: t_c, den: 1 }, "t_c")?;
-        Ok((gamma, r_specific, t_c))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "r_specific"),
+            (false, "t_c"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let r_specific = real(
+                RmRatio {
+                    num: r_specific,
+                    den: 1,
+                },
+                "r_specific",
+                2,
+            )?;
+            let t_c = real(RmRatio { num: t_c, den: 1 }, "t_c", 3)?;
+            Ok((gamma, r_specific, t_c))
+        },
+    );
     match converted {
         Ok((gamma, r_specific, t_c)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -551,13 +676,22 @@ pub unsafe extern "C" fn rm_combustion_thrust_coefficient_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let pe_pc = real(pe_pc, "pe_pc")?;
-        let ambient_pc = real(ambient_pc, "ambient_pc")?;
-        let area_ratio = real(area_ratio, "area_ratio")?;
-        Ok((gamma, pe_pc, ambient_pc, area_ratio))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "pe_pc"),
+            (false, "ambient_pc"),
+            (false, "area_ratio"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let pe_pc = real(pe_pc, "pe_pc", 2)?;
+            let ambient_pc = real(ambient_pc, "ambient_pc", 3)?;
+            let area_ratio = real(area_ratio, "area_ratio", 4)?;
+            Ok((gamma, pe_pc, ambient_pc, area_ratio))
+        },
+    );
     match converted {
         Ok((gamma, pe_pc, ambient_pc, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -583,25 +717,36 @@ pub unsafe extern "C" fn rm_combustion_thrust_coefficient_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let pe_pc = real(RmRatio { num: pe_pc, den: 1 }, "pe_pc")?;
-        let ambient_pc = real(
-            RmRatio {
-                num: ambient_pc,
-                den: 1,
-            },
-            "ambient_pc",
-        )?;
-        let area_ratio = real(
-            RmRatio {
-                num: area_ratio,
-                den: 1,
-            },
-            "area_ratio",
-        )?;
-        Ok((gamma, pe_pc, ambient_pc, area_ratio))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "pe_pc"),
+            (false, "ambient_pc"),
+            (false, "area_ratio"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let pe_pc = real(RmRatio { num: pe_pc, den: 1 }, "pe_pc", 2)?;
+            let ambient_pc = real(
+                RmRatio {
+                    num: ambient_pc,
+                    den: 1,
+                },
+                "ambient_pc",
+                3,
+            )?;
+            let area_ratio = real(
+                RmRatio {
+                    num: area_ratio,
+                    den: 1,
+                },
+                "area_ratio",
+                4,
+            )?;
+            Ok((gamma, pe_pc, ambient_pc, area_ratio))
+        },
+    );
     match converted {
         Ok((gamma, pe_pc, ambient_pc, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -627,13 +772,22 @@ pub unsafe extern "C" fn rm_combustion_exhaust_velocity_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let r_specific = real(r_specific, "r_specific")?;
-        let t_c = real(t_c, "t_c")?;
-        let pe_pc = real(pe_pc, "pe_pc")?;
-        Ok((gamma, r_specific, t_c, pe_pc))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "r_specific"),
+            (false, "t_c"),
+            (false, "pe_pc"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let r_specific = real(r_specific, "r_specific", 2)?;
+            let t_c = real(t_c, "t_c", 3)?;
+            let pe_pc = real(pe_pc, "pe_pc", 4)?;
+            Ok((gamma, r_specific, t_c, pe_pc))
+        },
+    );
     match converted {
         Ok((gamma, r_specific, t_c, pe_pc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -657,19 +811,29 @@ pub unsafe extern "C" fn rm_combustion_exhaust_velocity_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let r_specific = real(
-            RmRatio {
-                num: r_specific,
-                den: 1,
-            },
-            "r_specific",
-        )?;
-        let t_c = real(RmRatio { num: t_c, den: 1 }, "t_c")?;
-        let pe_pc = real(RmRatio { num: pe_pc, den: 1 }, "pe_pc")?;
-        Ok((gamma, r_specific, t_c, pe_pc))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "r_specific"),
+            (false, "t_c"),
+            (false, "pe_pc"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let r_specific = real(
+                RmRatio {
+                    num: r_specific,
+                    den: 1,
+                },
+                "r_specific",
+                2,
+            )?;
+            let t_c = real(RmRatio { num: t_c, den: 1 }, "t_c", 3)?;
+            let pe_pc = real(RmRatio { num: pe_pc, den: 1 }, "pe_pc", 4)?;
+            Ok((gamma, r_specific, t_c, pe_pc))
+        },
+    );
     match converted {
         Ok((gamma, r_specific, t_c, pe_pc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -691,11 +855,14 @@ pub unsafe extern "C" fn rm_combustion_area_ratio_from_mach_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let mach = real(mach, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let mach = real(mach, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -717,11 +884,14 @@ pub unsafe extern "C" fn rm_combustion_area_ratio_from_mach_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let mach = real(RmRatio { num: mach, den: 1 }, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let mach = real(RmRatio { num: mach, den: 1 }, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -743,11 +913,14 @@ pub unsafe extern "C" fn rm_combustion_pressure_ratio_from_mach_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let mach = real(mach, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let mach = real(mach, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -769,11 +942,14 @@ pub unsafe extern "C" fn rm_combustion_pressure_ratio_from_mach_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let mach = real(RmRatio { num: mach, den: 1 }, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let mach = real(RmRatio { num: mach, den: 1 }, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -796,11 +972,19 @@ pub unsafe extern "C" fn rm_combustion_mach_from_area_ratio_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let area_ratio = real(area_ratio, "area_ratio")?;
-        Ok((gamma, area_ratio))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "area_ratio"),
+            (false, "supersonic"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let area_ratio = real(area_ratio, "area_ratio", 2)?;
+            Ok((gamma, area_ratio))
+        },
+    );
     match converted {
         Ok((gamma, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -825,17 +1009,26 @@ pub unsafe extern "C" fn rm_combustion_mach_from_area_ratio_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let area_ratio = real(
-            RmRatio {
-                num: area_ratio,
-                den: 1,
-            },
-            "area_ratio",
-        )?;
-        Ok((gamma, area_ratio))
-    });
+    let converted = run(
+        &[
+            (false, "gamma"),
+            (false, "area_ratio"),
+            (false, "supersonic"),
+            (out.is_null(), "out"),
+        ],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let area_ratio = real(
+                RmRatio {
+                    num: area_ratio,
+                    den: 1,
+                },
+                "area_ratio",
+                2,
+            )?;
+            Ok((gamma, area_ratio))
+        },
+    );
     match converted {
         Ok((gamma, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -859,11 +1052,14 @@ pub unsafe extern "C" fn rm_combustion_normal_shock_ratio(
     out: *mut RmCombustionShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let mach = real(mach, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let mach = real(mach, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -885,11 +1081,14 @@ pub unsafe extern "C" fn rm_combustion_normal_shock_i64(
     out: *mut RmCombustionShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let mach = real(RmRatio { num: mach, den: 1 }, "mach")?;
-        Ok((gamma, mach))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "mach"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let mach = real(RmRatio { num: mach, den: 1 }, "mach", 2)?;
+            Ok((gamma, mach))
+        },
+    );
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -911,11 +1110,14 @@ pub unsafe extern "C" fn rm_combustion_mach_from_shock_pressure_ratio_ratio(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(gamma, "gamma")?;
-        let p2_p1 = real(p2_p1, "p2_p1")?;
-        Ok((gamma, p2_p1))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "p2_p1"), (out.is_null(), "out")],
+        || {
+            let gamma = real(gamma, "gamma", 1)?;
+            let p2_p1 = real(p2_p1, "p2_p1", 2)?;
+            Ok((gamma, p2_p1))
+        },
+    );
     match converted {
         Ok((gamma, p2_p1)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
@@ -937,11 +1139,14 @@ pub unsafe extern "C" fn rm_combustion_mach_from_shock_pressure_ratio_i64(
     out: *mut f64,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
-    let converted = run(&[(out.is_null(), "out")], || {
-        let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma")?;
-        let p2_p1 = real(RmRatio { num: p2_p1, den: 1 }, "p2_p1")?;
-        Ok((gamma, p2_p1))
-    });
+    let converted = run(
+        &[(false, "gamma"), (false, "p2_p1"), (out.is_null(), "out")],
+        || {
+            let gamma = real(RmRatio { num: gamma, den: 1 }, "gamma", 1)?;
+            let p2_p1 = real(RmRatio { num: p2_p1, den: 1 }, "p2_p1", 2)?;
+            Ok((gamma, p2_p1))
+        },
+    );
     match converted {
         Ok((gamma, p2_p1)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.

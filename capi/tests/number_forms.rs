@@ -36,3 +36,66 @@ fn every_index_form_has_a_binding_or_a_reason() {
         );
     }
 }
+
+#[test]
+fn errors_preserve_output_and_report_the_c_argument() {
+    use ricemath_combustion_capi::{
+        RmCombustionErrorDetail, RmRatio, rm_combustion_area_ratio_from_mach_ratio,
+    };
+    let mut out = 123.0;
+    let mut detail = RmCombustionErrorDetail::default();
+    let good = RmRatio { num: 7, den: 5 };
+    let invalid = RmRatio { num: 1, den: 0 };
+    // SAFETY: the output and detail are live, aligned, disjoint locals.
+    let code = unsafe {
+        rm_combustion_area_ratio_from_mach_ratio(good, invalid, &raw mut out, &raw mut detail)
+    };
+    assert_eq!(code, 513);
+    assert_eq!(detail.code, code);
+    assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+    // SAFETY: null output is rejected before the invalid numbers are converted.
+    let code = unsafe {
+        rm_combustion_area_ratio_from_mach_ratio(
+            invalid,
+            invalid,
+            core::ptr::null_mut(),
+            &raw mut detail,
+        )
+    };
+    assert_eq!(code, 774);
+    assert_eq!(detail.code, code);
+}
+
+#[test]
+fn reduced_integer_ratios_cannot_bypass_precision_checks() {
+    use ricemath_combustion_capi::{RmRatio, rm_combustion_reverse_rate_constant_ratio};
+    let mut out = 123.0;
+    // SAFETY: the output is live and aligned; detail is optional.
+    let code = unsafe {
+        rm_combustion_reverse_rate_constant_ratio(
+            RmRatio {
+                num: 18_014_398_509_481_986,
+                den: 2,
+            },
+            RmRatio { num: 0, den: 1 },
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+    // SAFETY: the output is live and aligned; detail is optional.
+    let code = unsafe {
+        rm_combustion_reverse_rate_constant_ratio(
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            RmRatio { num: 0, den: 1 },
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out.to_bits(), 9_223_372_036_854_775_808.0_f64.to_bits());
+}

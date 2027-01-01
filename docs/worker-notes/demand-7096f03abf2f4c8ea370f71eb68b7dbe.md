@@ -8,3 +8,4 @@ Fixed compiler findings in generated tests; added guarded downstream exclusions 
 All 45 generated scalar example/boundary tests and index coverage pass. Updated guarded exclusions and retained plain API pins. Running workspace, clippy, documentation, and language checks.
 Header syntax passes C99 and C++11; Java coverage passes and Fortran coverage now passes for all 208 names. Ruff and lint-baseline checks pass. Resolved clippy findings without exceptions.
 Workspace regression tests are progressing; generated tests need individual unsafe blocks to satisfy the existing strict lint. Fixing the generator instead of adding lint exceptions.
+Workspace tests finished; checking their final status. Added output-preservation, null-pointer ordering, reduced-ratio precision and signed-denominator boundary tests. Preparing downstream runtime coverage checks.
