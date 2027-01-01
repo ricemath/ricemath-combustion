@@ -58,13 +58,18 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def root_functions(lib_text: str) -> set[str]:
+def root_functions(lib_text: str, generated: Path | None = None) -> set[str]:
     """Return the function names that src/lib.rs re-exports at the crate root."""
     names = set()
     for block in re.findall(r"pub use [^;]*;", lib_text):
         for word in re.findall(r"[a-z][a-z_0-9]*", block.split("::", 1)[-1]):
             if "_" in word or word.startswith(("equil", "rocket")):
                 names.add(word)
+    if generated is None:
+        generated = Path(__file__).resolve().parents[1] / "src/generated"
+    # Generated forms share their plain function's documentation and language coverage.
+    for path in generated.glob("*.rs"):
+        names.difference_update(re.findall(r"^pub fn (\w+)\s*[(<]", path.read_text(encoding="utf-8"), re.MULTILINE))
     return names
 
 

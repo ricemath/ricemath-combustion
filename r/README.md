@@ -1033,8 +1033,6 @@ cat(sprintf("%.4f\n", equilibrium_sound_speed(sp, 1, 1, 1500, 1, .028)$value))
 **Inputs and errors:** Use the setup, units and errors above.
 **Options:** After the plain call, set `tol`, `max_iter` or `single = TRUE`. Counts only take `single`; workspace is automatic.
 
-Not in this language: area_ratio_from_mach_ratio, arrhenius_rate_ratio, characteristic_velocity_ratio, cj_detonation_ratio, equivalence_ratio_ratio, exhaust_velocity_ratio, explosion_pressure_ratio_ratio, mach_from_area_ratio_ratio, mach_from_shock_pressure_ratio_ratio, normal_shock_ratio, pressure_ratio_from_mach_ratio, rate_of_progress_ratio, reverse_rate_constant_ratio, stoichiometric_ratio_ratio, thrust_coefficient_ratio
-
 ## Numbers with an uncertainty
 
 Plain calls do not change. If you also have measurements with a standard deviation, give an object of the S3 class `uncertain` instead of a number, in any argument. The package only needs the class name and the accessors `nominal` and `std_dev`, and has no import of the class.
