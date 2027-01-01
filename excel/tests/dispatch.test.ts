@@ -128,13 +128,30 @@ await test("Given two elements, when ranges are flattened, then formula order an
 
 await test("Given solver dimensions, when workspace helpers run, then counts and invalid inputs match wasm", (): void => {
   const helpers = [
-    [equilibrium_condensed_work_len, (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + s + 1, s) + 2 * s],
-    [equilibrium_derivatives_work_len, (e: number, s: number): number => 2 * wasm.f64.equilibriumWorkLen(e, s) - 2 * s],
-    [equilibrium_ions_work_len, (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + s + 1, s) + 2 * s],
-    [equilibrium_newton_work_len, (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + 1, s)],
+    [
+      equilibrium_condensed_work_len,
+      (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + s + 1, s) + 2 * s,
+    ],
+    [
+      equilibrium_derivatives_work_len,
+      (e: number, s: number): number => 2 * wasm.f64.equilibriumWorkLen(e, s) - 2 * s,
+    ],
+    [
+      equilibrium_ions_work_len,
+      (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + s + 1, s) + 2 * s,
+    ],
+    [
+      equilibrium_newton_work_len,
+      (e: number, s: number): number => wasm.f64.equilibriumWorkLen(e + 1, s),
+    ],
   ] as const;
   for (const [helper, reference] of helpers) {
-    for (const [elements, species] of [[0, 0], [1, 3], [2, 6], [10, 20]]) {
+    for (const [elements, species] of [
+      [0, 0],
+      [1, 3],
+      [2, 6],
+      [10, 20],
+    ]) {
       assert.equal(helper(elements ?? 0, species ?? 0), reference(elements ?? 0, species ?? 0));
     }
     for (const bad of [-1, 0.5, NaN, Infinity, 4294967296]) {

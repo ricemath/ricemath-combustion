@@ -618,6 +618,7 @@ def cobol_test() -> str:
         "           CLOSE REF",
         "           PERFORM CHECK-NOTES",
         '           DISPLAY "checked " WS-ROWS " uncertain rows, " WS-BAD " failures"',
+        "           MOVE 0 TO RETURN-CODE",
         "           IF WS-BAD NOT = 0 OR WS-ROWS = 0 MOVE 1 TO RETURN-CODE END-IF",
         "           STOP RUN.",
         "",
