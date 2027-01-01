@@ -1,0 +1,1 @@
+- Make the Kotlin, PHP, Swift, and Visual Basic gate scripts fail with a named missing-tool error, and check that behavior with an isolated PATH in the repository gate.
