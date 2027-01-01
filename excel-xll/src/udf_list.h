@@ -1,6 +1,9 @@
 /* C export, Excel identifier, signature shape, help with units. */
 #ifndef RICEMATH_UDF_SHAPES
 #define RICEMATH_UDF_SHAPES
+#define DECL_version_text (void)
+#define ARGS_version_text 0
+#define TYPES_version_text "Q$"
 #define DECL_counts (double a0, double a1)
 #define ARGS_counts a0, a1
 #define TYPES_counts "QBB$"
@@ -182,3 +185,9 @@ UDF(mach_from_shock_pressure_ratio_u, MACH_FROM_SHOCK_PRESSURE_RATIO_U, measured
 UDF(cj_detonation_u, CJ_DETONATION_U, measured_detonation, "Detonation mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
 UDF(reflected_shock_u, REFLECTED_SHOCK_U, measured_reflected, "Reflected shock mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
 UDF(normal_shock_u, NORMAL_SHOCK_U, measured_shock, "Normal shock mach and ratios with std_dev; dimensionless; one row for each output: value, std_dev, note.")
+
+UDF(equilibrium_condensed_work_len, EQUILIBRIUM_CONDENSED_WORK_LEN, counts, "Condensed workspace count (dimensionless).")
+UDF(equilibrium_derivatives_work_len, EQUILIBRIUM_DERIVATIVES_WORK_LEN, counts, "Derivatives workspace count (dimensionless).")
+UDF(equilibrium_ions_work_len, EQUILIBRIUM_IONS_WORK_LEN, counts, "Ions workspace count (dimensionless).")
+UDF(equilibrium_newton_work_len, EQUILIBRIUM_NEWTON_WORK_LEN, counts, "Newton workspace count (dimensionless).")
+UDF(version, VERSION, version_text, "Core library version text.")

@@ -48,6 +48,54 @@ export function equilibrium_work_len(elements: number, species: number): number 
   );
 }
 /**
+ * Count floating workspace values for condensed equilibrium.
+ * @customfunction EQUILIBRIUM_CONDENSED_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_condensed_work_len(elements: number, species: number): number {
+  return call(() =>
+    engine().f64.equilibriumCondensedWorkLen(integer(elements, "elements"), integer(species, "species")),
+  );
+}
+/**
+ * Count floating workspace values for derivatives equilibrium.
+ * @customfunction EQUILIBRIUM_DERIVATIVES_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_derivatives_work_len(elements: number, species: number): number {
+  return call(() =>
+    engine().f64.equilibriumDerivativesWorkLen(integer(elements, "elements"), integer(species, "species")),
+  );
+}
+/**
+ * Count floating workspace values for ions equilibrium.
+ * @customfunction EQUILIBRIUM_IONS_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_ions_work_len(elements: number, species: number): number {
+  return call(() =>
+    engine().f64.equilibriumIonsWorkLen(integer(elements, "elements"), integer(species, "species")),
+  );
+}
+/**
+ * Count floating workspace values for newton equilibrium.
+ * @customfunction EQUILIBRIUM_NEWTON_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_newton_work_len(elements: number, species: number): number {
+  return call(() =>
+    engine().f64.equilibriumNewtonWorkLen(integer(elements, "elements"), integer(species, "species")),
+  );
+}
+/**
  * Compute gas-phase equilibrium at fixed temperature and pressure.
  * @customfunction EQUILIBRIUM_TP
  * @param system First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.

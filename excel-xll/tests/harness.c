@@ -13,7 +13,7 @@
 #include <winnls.h>
 #include <stddef.h>
 static int failures;
-static unsigned registrations[66];
+static unsigned registrations[71];
 static int frees;
 static unsigned registered_rows;
 static int fail_coerce;
@@ -37,7 +37,7 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     if (fn == xlCoerce && count == 2) { if (fail_coerce) { return 1; } check(args[1]->xltype == xltypeInt && args[1]->val.integer == xltypeMulti); *out = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count != 10) { return 1; }
     ++registered_rows;
-    for (size_t i = 0; i < 66; ++i) {
+    for (size_t i = 0; i < 71; ++i) {
         if (equals(args[1], expected[i][0])) { ++registrations[i]; check(equals(args[2], expected[i][2])); check(equals(args[3], expected[i][1])); check(equals(args[6], "ricemath combustion")); }
     }
     out->xltype = fail_register ? xltypeErr : xltypeNum; out->val.num = 1; return xlretSuccess;
@@ -63,9 +63,20 @@ int main(int argc, char **argv) {
     falloff(dll);
     added(dll);
     uncertain(dll);
-    check(registered_rows == 66); for (size_t i = 0; i < 66; ++i) { check(registrations[i] == 1); }
+    check(registered_rows == 71); for (size_t i = 0; i < 71; ++i) { check(registrations[i] == 1); }
     XLOPER12 * (WINAPI *length)(double, double); p = symbol(dll, "xll_equilibrium_work_len"); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
     size_t len = 0; check(rm_combustion_equilibrium_work_len(1, 1, &len, NULL) == 0); same(length(1, 1), (double)len); invalid(length(-1, 1)); invalid(length(1.5, 1));
+    const char *const work_names[] = {"xll_equilibrium_condensed_work_len", "xll_equilibrium_derivatives_work_len", "xll_equilibrium_ions_work_len", "xll_equilibrium_newton_work_len"};
+    int32_t (*const work_functions[])(size_t, size_t, size_t *, RmCombustionErrorDetail *) = {rm_combustion_equilibrium_condensed_work_len, rm_combustion_equilibrium_derivatives_work_len, rm_combustion_equilibrium_ions_work_len, rm_combustion_equilibrium_newton_work_len};
+    for (size_t i = 0; i < 4; ++i) {
+        p = symbol(dll, work_names[i]); (void)memcpy((void *)&length, (const void *)&p, sizeof p);
+        for (size_t e = 0; e < 4; ++e) {
+            check(work_functions[i](e, 3, &len, NULL) == 0); same(length((double)e, 3), (double)len);
+        }
+        invalid(length(-1, 3)); invalid(length(1, 0.5)); invalid(length(1, 4294967296.0));
+    }
+    XLOPER12 *(WINAPI *version)(void); p = symbol(dll, "xll_version"); (void)memcpy((void *)&version, (const void *)&p, sizeof p);
+    check(equals(version(), rm_combustion_version()));
     XLOPER12 cells[20] = {0}; for (size_t i = 0; i < 20; ++i) { number(&cells[i], 0); }
     number(&cells[0], 2); number(&cells[1], 6); XLOPER12 a = range(cells, 1, 1); XLOPER12 b = range(cells + 1, 1, 1);
     XLOPER12 *(WINAPI *solve)(double, XLOPER12 *, XLOPER12 *); p = symbol(dll, "xll_solve_dense"); (void)memcpy((void *)&solve, (const void *)&p, sizeof p);
