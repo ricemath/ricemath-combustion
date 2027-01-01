@@ -36,14 +36,14 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D2.6 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 add three equilibrium_tp states each using mpmath element potentials; component moles and n_total use 1e-9 abs(o)+1e-12 N (f64), 2e-3 abs(o)+1e-6 N (f32). |
 | D2.7 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 add three equilibrium_hp and equilibrium_sp states each. Targets are rounded before the independent roots are solved; mixed mole bounds match D2.6. |
 | D2.8 | yes | fix R3-1: 3 fresh points each (f64 and f32) of mixture_u_r, flame_temperature_hp, flame_temperature_uv (and explosion_pressure_ratio, earlier) pass 32 u (t + scale/Cp or Cv) in tests/sverif.rs fresh_points_f64/f32 (route O only) |
-| D2.9 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: area_ratio_from_mach, characteristic_velocity, exhaust_velocity checked on fresh points; the other three not |
+| D2.9 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay all six nozzle functions using 32 eps times abs(o)+sum abs(input derivative), calculated independently by mpmath for each rounded input and each output. |
 | D2.10 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.11 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.12 | yes | fix R3-1: 3 fresh points each (f64 and f32) of flame_temperature_hp_loss (heat loss positive and negative) and preheat_temperature_hp pass 32 u (t + scale/Cp) in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
 | D2.13 | yes | tests/sverif.rs `fresh_points_f64` and `fresh_points_f32`: 6 cj_detonation points per type within 256 eps (f64) or 2e-3 (f32) of mpmath |
 | D2.14 | yes | fix R3-1: 4 fresh points each (f64 and f32) of reaction_s_r, reaction_cp_r, reaction_ln_kc (with the delta-n term, four p_ref values) pass 32 u times the absolute polynomial scale in tests/sverif.rs fresh_points_f64/f32 (route O only, no route X) |
-| D2.15 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D2.16 | yes | normal_shock (5 fresh points per type) and mach_from_shock_pressure_ratio (4 per type) pass in tests/sverif.rs against mpmath at 256 eps relative (f64) and 2e-3 (f32); the 32 eps condition-number bound was not applied, so the claim holds at the test bound only |
+| D2.15 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay arrhenius_rate, reverse_rate_constant and rate_of_progress with independently differentiated 32 eps condition bounds; cancellation has an absolute scale rather than a relative-only limit. |
+| D2.16 | yes | fresh_points_f64/f32 replay normal_shock and mach_from_shock_pressure_ratio with 32 eps condition bounds differentiated independently by mpmath for each rounded input/output component. |
 | D3.1 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1; partial evidence: first argument of cj_detonation only |
 | D3.2 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D3.3 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
@@ -242,9 +242,8 @@ Fresh data are generated offline using mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.
 No reference output is hand-entered. Each new point is checked after rounding
 against the original fixtures. Dense systems have individual component bounds;
 new arithmetic ratios use 16 eps, new nozzle and frozen properties use 32 eps
-condition scales, and new equilibrium states use the spec mixed bounds. Original
-relative-only fresh-point limits remain disclosed rather than being described as
-conditioned bounds. All new property probes run in f32 and f64.
+condition scales, and new equilibrium states use the spec mixed bounds. Previously relative-only fresh-point limits have been replaced by independently
+differentiated componentwise condition bounds, including kinetics and shocks. All new property probes run in f32 and f64.
 
 The task reserves the full gate for factory merge tests. Focused checks are
 recorded in the worker notes; no current GATE GREEN result is claimed here.

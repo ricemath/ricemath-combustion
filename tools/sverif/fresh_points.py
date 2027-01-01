@@ -379,7 +379,8 @@ def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
                 values = [mp.mpf(x) for x in q]
                 o = oracle(function, values)
                 scales = [abs(value) + mp.fsum(abs(v * mp.diff(
-                    lambda z, i=i, j=j, fn=function, vals=values: oracle(fn, [*vals[:i], z, *vals[i+1:]])[j], v))
+                    lambda z, i=i, j=j, fn=function, vals=values: oracle(
+                        fn, [*vals[:i], z, *vals[i+1:]])[j], v))
                                               for i, v in enumerate(values))
                           for j, value in enumerate(o)]
                 x = "-"

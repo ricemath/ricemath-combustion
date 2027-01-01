@@ -1,0 +1,3 @@
+- Add 92 generated independent SVERIF points for NASA7/NASA9, dense solves, element totals, stoichiometry, equilibrium TP/HP/SP, nozzle relations and frozen properties; replace relative-only fresh-point comparisons with componentwise condition bounds.
+- Add both-precision conservation, scaling, inverse, limit and error probes, plus regression checks for fresh-point coverage and explicit dispositions of unproved statements. Read verification data at runtime and skip the documentation audit when its folder is absent from a package.
+- Record remaining verification gaps individually without assigning a new grade or claiming full binding or documentation coverage.
