@@ -112,3 +112,4 @@ Factory-only checks: the whole tools/gate.sh was explicitly prohibited by the se
 - Whole step deferred: tools/gate.sh: "user pages: plain words, Languages line, footer (standard-library check with self-test)"
 - Whole step deferred: tools/gate.d/12-number-forms.sh: "Number forms: f64, f32, uncertain, ratio and integer"
 - Whole step deferred: tools/gate.d/15-exact-numbers.sh: "Exact numbers: no rounded decimal text in the files of tools/exact_scope.txt"
+The final workspace rerun caught lint_standard while a generator file was being restored; the file is repaired and standalone lint checks pass. Re-running lint_standard and the workspace with sources held stable. The optional C static-library no_std host probe needs a panic handler; the gate tests no_std on the core crate instead.
