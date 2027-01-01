@@ -1,0 +1,1 @@
+- Add fixed-seed conservation, scaling, inverse, and identity laws for seven equilibrium and flame modules, with 2000 random cases per law and documented tolerance sources.
