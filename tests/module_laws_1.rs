@@ -83,6 +83,7 @@ fn each_listed_module_has_a_law_or_a_reason() {
 
 // Tolerance: docs/methods/equilibrium_condensed.md, relative element residual
 // checked by Options::tol; each element's scale equals its positive total.
+// Gas-total summation uses the closed-form 32 eps bound of PLAN.md D17.
 // Temperatures 300..5000 K, pressures 0.5..8, 2..4 gases and one X solid.
 #[test]
 fn equilibrium_condensed_preserves_elements_and_gas_total() {
@@ -124,9 +125,10 @@ fn equilibrium_condensed_preserves_elements_and_gas_total() {
 
 // Tolerance: spec/equilibrium_ions.yaml charge/atom constraints and
 // docs/methods/equilibrium_ions.md (Options::tol relative residual).
+// Mole-total summation uses the closed-form 32 eps bound of PLAN.md D17.
 // Random integer cation charges 1..3; 1..3 neutral isomers plus ion and electron.
 #[test]
-fn equilibrium_ions_preserves_atoms_and_charge() {
+fn omitted_equilibrium_ions_preserves_atoms_and_charge() {
     let mut r = Random(102);
     let o = Options::default();
     for case in 0..CASES {
