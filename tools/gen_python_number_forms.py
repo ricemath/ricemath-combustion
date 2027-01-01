@@ -83,6 +83,14 @@ print(c.reverse_rate_constant(2, 0))  # 2.0 (integer)
 print(c.reverse_rate_constant(Fraction(3, 2), Fraction(0)))  # 1.5 (ratio)
 ```
 
+Output:
+
+```text
+1.5
+2.0
+1.5
+```
+
 If every real argument is a `numpy.float32`, the existing single precision form
 runs. NumPy is never imported by this package. Inputs above the finite f32 range
 raise `ValueError` in the single precision forms. The previous `_f32` names remain
@@ -90,7 +98,14 @@ available; no new suffixed names are exported.
 
 ```python
 import numpy as np  # optional, imported by the caller
+import pyrmathcombustion as c
 print(c.reverse_rate_constant(np.float32(1.5), np.float32(0)))  # 1.5 (f32)
+```
+
+Output:
+
+```text
+1.5
 ```
 
 Forms marked `-` in the Rust index are absent here too. Remaining exclusions are

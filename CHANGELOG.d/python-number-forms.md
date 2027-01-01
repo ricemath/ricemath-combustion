@@ -1,0 +1,1 @@
+- Python plain names select the existing f32 backend for NumPy float32 arguments and checked C ratio calls for integers and fractions. Generated coverage documents ABI exclusions, preserves compiled plain calls, and rejects bool and lossy integer conversion.

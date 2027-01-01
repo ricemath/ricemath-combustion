@@ -35,7 +35,6 @@ def test_fraction_uses_ratio() -> None:
 
 # Index examples are specifications, not fixture values; parse them without evaluating code.
 def _example(name: str) -> list:
-
     rows = csv.DictReader(
         (Path(__file__).resolve().parents[2] / "docs/number-forms.tsv").read_text().splitlines(),
         delimiter="\t",
@@ -51,7 +50,6 @@ def _example(name: str) -> list:
 
 
 def _same(actual: object, expected: object) -> None:
-
     if is_dataclass(expected):
         for left, right in zip(astuple(actual), astuple(expected), strict=True):
             _same(left, right)
