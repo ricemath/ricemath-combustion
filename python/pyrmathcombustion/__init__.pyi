@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 # fmt: off
 from collections.abc import MutableSequence, Sequence
+from fractions import Fraction
 from typing import Protocol, TypeAlias, overload
 
 class Measured(Protocol):
@@ -18,7 +19,12 @@ class Unavailable(ArithmeticError): ...
 V: TypeAlias = MutableSequence[float]
 T: TypeAlias = Sequence[object]
 O: TypeAlias = object
-F: TypeAlias = float
+F: TypeAlias = float | int | Fraction | Float32
+
+class Float32(Protocol):
+    def __float__(self) -> float: ...
+    @property
+    def dtype(self) -> object: ...
 __version__: str
 BACKEND: str
 SOURCES: dict[str, str]

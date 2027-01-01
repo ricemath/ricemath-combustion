@@ -10,7 +10,7 @@ from types import ModuleType
 from typing import Any
 
 from . import _errors as errors
-from . import _uncertain
+from . import _number_forms, _uncertain
 from ._functions import FUNCTIONS, RESULTS
 from ._functions import ThermoKind as ThermoKind
 from ._native import LIB
@@ -59,6 +59,8 @@ _SELECTED: dict[str, Any] = {
 for _name, _function in list(_SELECTED.items()):
     if _name.removesuffix("_f32") in _uncertain.SPECS:
         _SELECTED[_name] = _uncertain.wrap(_name, _function)
+
+_number_forms._install(_SELECTED)
 
 __version__ = LIB.rm_combustion_version().decode()
 globals().update(_SELECTED, __all__=list(FUNCTIONS))
