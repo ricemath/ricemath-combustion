@@ -469,7 +469,7 @@ fn combined_std<const N: usize>(
     let m = g
         .iter()
         .zip(sd)
-        .filter(|(_, &u)| u != 0.0)
+        .filter(|&(_, &u)| u != 0.0)
         .fold(0.0_f64, |acc, (&gi, &ui)| acc.max((gi * ui).abs()));
     if !(m.is_finite() && m > 0.0) {
         return f64::NAN;
@@ -569,4 +569,52 @@ pub(crate) fn run_p1<T: Float, const N: usize>(
 ) -> Result<Propagated<T, N>, UncertainError> {
     let [out] = run_p([value], x, sd, corr, limits, &|d| [f(d)])?;
     out.map_err(UncertainError::Unavailable)
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::*;
+
+    const FREE: Limit = Limit {
+        name: "x",
+        lo: f64::NEG_INFINITY,
+        lo_open: false,
+        hi: f64::INFINITY,
+        no_slope: "none",
+    };
+
+    /// Output `slope_0 * x_0 + slope_1 * x_1`, so the gradient is the slopes.
+    fn linear(slopes: [f64; 2]) -> impl Fn(&[Dual<2>; 2]) -> [Dual<2>; 1] {
+        move |d: &[Dual<2>; 2]| [d[0] * slopes[0] + d[1] * slopes[1]]
+    }
+
+    fn std_of(slopes: [f64; 2], sd: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> f64 {
+        let f = linear(slopes);
+        let (res, _) = evaluate([1.0, 1.0], sd, &[FREE, FREE], corr, true, &f)
+            .expect("valid inputs");
+        match &res[0] {
+            Ok(raw) => raw.std,
+            Err(e) => panic!("unexpected unavailable: {}", e.reason),
+        }
+    }
+
+    #[test]
+    fn huge_slope_with_zero_deviation_gives_the_true_value() {
+        let s = std_of([1e200, 1.0], [0.0, 1.0], None);
+        assert_eq!(s, 1.0);
+    }
+
+    #[test]
+    fn two_huge_slopes_with_negative_correlation_give_the_true_value() {
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let s = std_of([1e200, 1e200], [1.0, 1.0], Some(&r));
+        assert!(s.is_finite() && s > 0.0, "got {s}");
+        assert!(((s - 1e200) / 1e200).abs() < 1e-12, "got {s}");
+    }
+
+    #[test]
+    fn ordinary_case_is_unchanged() {
+        let s = std_of([2.0, 3.0], [1.0, 1.0], None);
+        assert_eq!(s, 13.0_f64.sqrt());
+    }
 }
