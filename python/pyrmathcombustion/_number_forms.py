@@ -4,11 +4,11 @@
 import ctypes as ct
 import math
 import sys
+import typing
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
-from typing import SupportsFloat, cast
 
 from ._errors import check
 from ._functions import RESULTS, convert
@@ -34,8 +34,8 @@ def _checked(value: object, *, single: bool = False) -> object:
         raise ValueError(message)
     if (
         single
-        and math.isfinite(float(cast("SupportsFloat", value)))
-        and abs(float(cast("SupportsFloat", value))) > (2 - 2**-23) * 2**127
+        and math.isfinite(float(typing.cast("typing.SupportsFloat", value)))
+        and abs(float(typing.cast("typing.SupportsFloat", value))) > (2 - 2**-23) * 2**127
     ):
         message = "real argument exceeds the finite f32 range"
         raise ValueError(message)
