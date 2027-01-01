@@ -251,3 +251,6 @@ fn rocket_gamma_rejects_bad_inputs() {
     ));
     assert!(area_ratio_from_mach(1.2_f64, f64::NAN).is_err());
 }
+
+#[path = "sverif/probes.rs"]
+mod probes;
