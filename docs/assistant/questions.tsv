@@ -1,0 +1,34 @@
+How hot does a flame get in an open burner	flame_temperature_hp
+What is the pressure peak when gas explodes in a closed vessel	explosion_pressure_ratio
+How fast does the exhaust leave the rocket nozzle	exhaust_velocity
+What is the cstar of my rocket chamber	characteristic_velocity
+How much oxidizer burns one unit of fuel completely	stoichiometric_ratio
+Is my mixture rich or lean, what is phi	equivalence_ratio
+How many atoms of each element are in my mixture	element_totals
+What is the speed of sound in my gas mixture	frozen_sound_speed
+Which gases form at a given temperature and pressure after all reactions settle	equilibrium_tp
+What is the adiabatic flame temperature with reactions that shift the products	equilibrium_hp
+What is the rate constant of a reaction from the arrhenius factors	arrhenius_rate
+How fast does a reaction go from the forward and reverse rate constants	rate_of_progress
+What is the heat of a reaction at a temperature	reaction_h_r
+What is the equilibrium constant kp of a reaction	reaction_ln_kp
+How much does the heat capacity change in a reaction	reaction_cp_r
+What nozzle area ratio do I need for a given mach number	area_ratio_from_mach
+How strong is the pressure jump across a normal shock	normal_shock
+What is the speed of a detonation wave	cj_detonation
+How does a shock bounce off a wall	reflected_shock
+What is the thrust coefficient of a nozzle	thrust_coefficient
+What is the specific impulse of a rocket with frozen composition	rocket_frozen
+What is the specific impulse of a rocket with shifting equilibrium	rocket_shifting
+How much do I need to preheat the air to reach a wanted flame temperature	preheat_temperature_hp
+What is the flame temperature of a bomb with constant volume	flame_temperature_uv
+How does heat loss lower the flame temperature	flame_temperature_hp_loss
+Solve a set of linear equations with a matrix	solve_dense
+How long must the workspace list be for the solver	equilibrium_work_len
+What is the enthalpy of my gas mixture	mixture_h_r
+What is the entropy of my gas mixture at a pressure	mixture_s_r
+What is the heat capacity ratio of the mixture	frozen_gamma
+Which temperature has a given heat content	temperature_from_enthalpy
+What is the pressure dependent rate by the troe form	falloff_rate_troe
+Which ions and electrons are in a hot gas	equilibrium_ions_tp
+How much solid or liquid forms at equilibrium	equilibrium_condensed_tp

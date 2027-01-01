@@ -1,0 +1,1 @@
+- Run the assistant checks with the Python package search path and compiled C library, through their own gate part; test both checks without an inherited PYTHONPATH.

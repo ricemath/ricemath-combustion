@@ -1,0 +1,1 @@
+- Add docs/assistant/ (a description, other names and a true example for each Python function, and test questions), the check tools/check_assistant.py in the gate, and assistant.json in the wheel.
