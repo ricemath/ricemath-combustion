@@ -55,7 +55,8 @@ fn complete_check_names_a_module_without_a_list() {
         .output()
         .unwrap();
     assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stdout).contains("no docs/number-forms/a.tsv"));
+    let message = [result.stdout, result.stderr].concat();
+    assert!(String::from_utf8_lossy(&message).contains("no docs/number-forms/a.tsv"));
     let _ = fs::remove_dir_all(root);
 }
 
