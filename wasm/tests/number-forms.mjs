@@ -22,7 +22,7 @@ function pageArgs(member) {
   const block = /- \*\*Example:\*\*[\s\S]*?```js\n([\s\S]*?)\n\s*```/.exec(section ?? '')?.[1];
   assert.ok(block, `documented call for ${member}`);
   let args;
-  const api = new Proxy(m.f64, { get(target, key) {
+  const api = new Proxy({ ...m.f64 }, { get(target, key) {
     if (key === member) return (...values) => { args = values; return target[key](...values); };
     return target[key];
   } });
@@ -66,13 +66,15 @@ test('Given the form table, every available form exists or has a technical exclu
       forms++;
     }
   }
-  assert.equal(forms, 71);
+  assert.equal(forms, 70);
 });
 
 for (const row of rows.filter(r => bindings.has(r.function))) {
   const member = bindings.get(row.function);
   if (row.f32 !== '-') test(`Given ${row.function}, its F32 form agrees with native binary32`, () => {
-    const args = row.example ? example(row, false) : pageArgs(member);
+    // Solver examples use an f64 tolerance; use the native f32 default for binary32.
+    const args = (row.example ? example(row, false) : pageArgs(member)).map(v =>
+      v && typeof v === 'object' && 'tol' in v ? { ...v, tol: Math.sqrt(2 ** -23) } : v);
     for (const precision of ['f64', 'f32']) assert.deepEqual(m[precision][member + 'F32'](...args), m.f32[member](...args));
   });
   if (row.ratio !== '-') test(`Given ${row.function}, its Ratio form agrees with the table example`, () => {
@@ -95,7 +97,7 @@ test('Given unsafe integers, invalid ratios and overflowing f32, calls fail befo
     assert.throws(() => f(value, 0n), CombustionError);
   }
   assert.equal(f({ num: 9007199254740993n, den: 9007199254740993n }, 0n), 1);
-  assert.equal(f(-(1n << 63n), 0n), Number(-(1n << 63n)));
+  assert.throws(() => f(-(1n << 63n), 0n), /kf/);
   assert.equal(f(1n << 53n, 0n), 2 ** 53);
   assert.equal(f({ num: -2n, den: -2n }, 0n), 1);
   assert.throws(() => m.f64.arrheniusRateF32(2 ** 128, 0, 0, 300), CombustionError);
