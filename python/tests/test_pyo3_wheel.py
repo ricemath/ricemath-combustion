@@ -56,10 +56,12 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     require(api.BACKEND == PYO3, f"backend {api.BACKEND}")
     require(not Path(api.__file__).is_relative_to(ROOT / "python"), f"loaded from {api.__file__}")
     compiled = sys.modules[PYO3]
-    require(Path(compiled.__file__).name.startswith("_native_pyo3."), compiled.__file__)
+    assert compiled.__file__ is not None
+    compiled_path = Path(compiled.__file__)
+    require(compiled_path.name.startswith("_native_pyo3."), compiled.__file__)
     sites = {Path(sysconfig.get_path(key)).resolve() for key in ("platlib", "purelib")}
     require(
-        any(Path(compiled.__file__).resolve().is_relative_to(site) for site in sites),
+        any(compiled_path.resolve().is_relative_to(site) for site in sites),
         f"compiled module is outside site-packages: {compiled.__file__}",
     )
     public = api.pressure_ratio_from_mach(1.4, 2.0)

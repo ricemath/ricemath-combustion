@@ -26,6 +26,8 @@ def _layouts() -> dict[str, list[tuple[str, str]]]:
         if isinstance(node, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == "LAYOUTS" for target in node.targets)
     )
+    assert isinstance(assignment.value, ast.Call)
+    assert isinstance(assignment.value.func, ast.Attribute)
     value = ast.literal_eval(assignment.value.func.value).replace("\n ", " ")
     return {
         name: [tuple(field.split(":")) for field in fields]

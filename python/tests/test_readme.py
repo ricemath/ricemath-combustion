@@ -232,6 +232,7 @@ def test_readme_signatures_match_stubs() -> None:
         and isinstance(node.target, ast.Name)
         and node.target.id == "R"
     )
+    assert real_alias is not None
     assert ast.unparse(real_alias) == "float | int | Fraction | _Float32"
     documented = re.findall(r"\*\*Call:\*\* `([^`]+)`", README)
     signatures = {}

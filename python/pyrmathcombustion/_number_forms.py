@@ -8,6 +8,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
+from typing import SupportsFloat, cast
 
 from ._errors import check
 from ._functions import RESULTS, convert
@@ -31,7 +32,11 @@ def _checked(value: object, *, single: bool = False) -> object:
     if isinstance(value, int) and (not math.isfinite(float(value)) or int(float(value)) != value):
         message = "integer is not exactly representable in f64"
         raise ValueError(message)
-    if single and math.isfinite(float(value)) and abs(float(value)) > (2 - 2**-23) * 2**127:
+    if (
+        single
+        and math.isfinite(float(cast("SupportsFloat", value)))
+        and abs(float(cast("SupportsFloat", value))) > (2 - 2**-23) * 2**127
+    ):
         message = "real argument exceeds the finite f32 range"
         raise ValueError(message)
     return float(value) if isinstance(value, (int, Fraction)) else value

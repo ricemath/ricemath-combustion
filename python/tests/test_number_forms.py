@@ -7,9 +7,11 @@ import re
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import astuple, is_dataclass
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import pyrmathcombustion as api
 import pytest
@@ -52,7 +54,8 @@ def _example(name: str) -> list:
 
 
 def _same(actual: object, expected: object) -> None:
-    if is_dataclass(expected):
+    if is_dataclass(expected) and not isinstance(expected, type):
+        assert is_dataclass(actual) and not isinstance(actual, type)
         for left, right in zip(astuple(actual), astuple(expected), strict=True):
             _same(left, right)
     else:
@@ -71,7 +74,7 @@ def test_each_ratio_example(name: str) -> None:
         Fraction(str(value)) if kind == "s" else value
         for value, (_, kind) in zip(values, params, strict=False)
     ]
-    _same(getattr(api, name)(*exact), FUNCTIONS[name](*values))
+    _same(getattr(api, name)(*exact), cast("Callable[..., object]", FUNCTIONS[name])(*values))
 
 
 @pytest.mark.parametrize("name", RATIO_NAMES)
@@ -83,7 +86,7 @@ def test_each_f32_example(name: str) -> None:
         numpy.float32(value) if kind == "s" else value
         for value, (_, kind) in zip(values, SPECS[name]["params"], strict=False)
     ]
-    _same(getattr(api, name)(*single), FUNCTIONS[name + "_f32"](*single))
+    _same(getattr(api, name)(*single), cast("Callable[..., object]", FUNCTIONS[name + "_f32"])(*single))
 
 
 @pytest.mark.parametrize("name", RATIO_NAMES)
@@ -155,14 +158,17 @@ def test_integer_arguments_in_each_example(name: str) -> None:
     """Given integral example values, when supplied as int, then the ratio bits agree."""
     values = _example(name)
     exact = [int(value) if float(value).is_integer() else Fraction(str(value)) for value in values]
-    _same(getattr(api, name)(*exact), FUNCTIONS[name](*values))
+    _same(getattr(api, name)(*exact), cast("Callable[..., object]", FUNCTIONS[name])(*values))
 
 
 def test_mixed_float32_and_float_stays_plain() -> None:
     """Given mixed precisions, when called, then the plain backend retains its bits."""
     numpy = pytest.importorskip("numpy")
     values = [numpy.float32(1.4), 2.0]
-    _same(api.pressure_ratio_from_mach(*values), FUNCTIONS["pressure_ratio_from_mach"](*values))
+    _same(
+        api.pressure_ratio_from_mach(*values),
+        cast("Callable[..., object]", FUNCTIONS["pressure_ratio_from_mach"])(*values),
+    )
 
 
 def test_exact_inputs_call_native_ratio(monkeypatch: pytest.MonkeyPatch) -> None:
