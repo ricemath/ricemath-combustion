@@ -1,0 +1,1 @@
+- Add an exact-number gate check with in-memory Rust token regressions and a scope of 28 handwritten source files; document marks and eight deferred files without changing library results.
