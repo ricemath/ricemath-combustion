@@ -13,9 +13,13 @@ use Math::RiceMath::Combustion ();
 
 # Public sub, argument layout, result layout, and zero-based integer argument positions.
 my %integers = (
-    equilibrium_work_len => [ 0, 1 ],
-    solve_dense          => [0],
-    mach_from_area_ratio => [2]
+    equilibrium_work_len             => [ 0, 1 ],
+    equilibrium_newton_work_len      => [ 0, 1 ],
+    equilibrium_derivatives_work_len => [ 0, 1 ],
+    equilibrium_condensed_work_len   => [ 0, 1 ],
+    equilibrium_ions_work_len        => [ 0, 1 ],
+    solve_dense                      => [0],
+    mach_from_area_ratio             => [2]
 );
 my %table;
 for my $row (@Math::RiceMath::Combustion::FUNCTIONS) {
@@ -118,6 +122,26 @@ sub new {
     return bless { dir => $dir, oracle => $oracle, evals => \%evals }, $class;
 }
 
+# The shared stream has only equilibrium_work_len; replay its counts through the other native helpers.
+sub work_len_rows {
+    my ( $self, $rows ) = @_;
+    my @names = qw(equilibrium_newton_work_len equilibrium_derivatives_work_len
+        equilibrium_condensed_work_len equilibrium_ions_work_len);
+    my $native
+        = $self->{oracle}->function( 'work_len', [ 'sint32', 'size_t', 'size_t' ], 'size_t' );
+    my @extra;
+    for my $row ( grep { $_->[1] eq 'equilibrium_work_len' } @{$rows} ) {
+        my @counts = slots_of( $row->[3] );
+        for my $kind ( 0 .. $#names ) {
+            my @copy = @{$row};
+            $copy[1] = $names[$kind];
+            $copy[4] = bits_of( $native->call( $kind, @counts ) );
+            push @extra, \@copy;
+        }
+    }
+    return @extra;
+}
+
 sub take {
     my ( $values, $count ) = @_;
     croak 'short argument record' if $count > @{$values};
@@ -198,7 +222,7 @@ sub compare {
     }
     else {
         my @out = values_of( $name, $arguments, $value );
-        @out = map { single($_) } @out if $precision eq 'f32' && $name ne 'equilibrium_work_len';
+        @out       = map { single($_) } @out if $precision eq 'f32' && $name !~ /_work_len\z/xms;
         $have_bits = join( ',', map { bits_of($_) } @out ) || '-';
     }
     my @differences;
@@ -228,3 +252,13 @@ a:$t,b:$t,c:$t,d:$t,e:$t,f:$t,g:$t,h:$t,i:$t,j:$t,l:$t,m:$t,n:$t,o:$t)->$t {
 let s=Nasa7::new(lo,mid,hi,[a,b,c,d,e,f,g],[h,i,j,l,m,n,o]).unwrap();
 match k {0=>s.cp_r(t),1=>s.h_rt(t),2=>s.s_r(t),_=>s.g_rt(t)}.unwrap()
 }}; } export!(eval64,f64); export!(eval32,f32);
+
+#[no_mangle]
+pub extern "C" fn work_len(kind:i32,e:usize,s:usize)->usize {
+match kind {
+0=>ricemath_combustion::equilibrium_newton::equilibrium_newton_work_len(e,s),
+1=>ricemath_combustion::equilibrium_derivatives::equilibrium_derivatives_work_len(e,s),
+2=>ricemath_combustion::equilibrium_condensed::equilibrium_condensed_work_len(e,s),
+_=>ricemath_combustion::equilibrium_ions::equilibrium_ions_work_len(e,s),
+}
+}

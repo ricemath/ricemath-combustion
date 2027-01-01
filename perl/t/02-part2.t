@@ -128,7 +128,7 @@ sub replay {
     @out = ( @{ $args[1] }, @{ $args[2] } ) if $name eq 'solve_dense';
     push @out, @{ $args[4] }, @{ $args[5] } if $name =~ /^equilibrium_(?:tp|hp|sp)$/xms;
     @out = map { unpack 'f', pack 'f', $_ } @out
-        if $precision eq 'f32' && $name ne 'equilibrium_work_len';
+        if $precision eq 'f32' && $name !~ /_work_len\z/xms;
     is( join( ',', map { unpack 'H*', pack 'd>', $_ } @out ), $expected, "$full Rust bits" );
     $seen{$full}{$input} = 1;
     return;

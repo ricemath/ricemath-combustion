@@ -11,6 +11,10 @@ our @EXPORT_OK;
 our @FUNCTIONS = (
     'solve_dense void n a b',
     'equilibrium_work_len scalar elements species',
+    'equilibrium_newton_work_len scalar elements species',
+    'equilibrium_derivatives_work_len scalar elements species',
+    'equilibrium_condensed_work_len scalar elements species',
+    'equilibrium_ions_work_len scalar elements species',
     'equilibrium_tp Equilibrium system t p_ratio options n work',
     'mixture_cp_r scalar thermo n t',
     'mixture_h_r scalar thermo n t',
@@ -211,6 +215,154 @@ Single-precision twin, same arguments:
 
     # equilibrium_work_len_f32 takes the same arguments as equilibrium_work_len.
     # Use: equilibrium_work_len_f32(...)
+
+=head2 equilibrium_newton_work_len
+
+In plain words: Count Newton work values.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);> then C<equilibrium_newton_work_len($elements, $species)>. The twin C<equilibrium_newton_work_len_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<elements>: integer; none; The number of elements.; 0 or more.
+
+C<species>: integer; none; The number of species.; 0 or more.
+
+
+Result: The length that the C<work> list must have. Perl gives: integer.
+
+Errors: The call throws an exception object when it does not fail. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);
+
+    print equilibrium_newton_work_len( 1, 2 ), "\n";
+
+Output:
+
+    16
+
+Method: It counts the square matrix of the Newton step, its right side and two lists of the species size.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_newton_work_len_f32 takes the same arguments as equilibrium_newton_work_len.
+    # Use: equilibrium_newton_work_len_f32(...)
+
+=head2 equilibrium_derivatives_work_len
+
+In plain words: Count derivative work values.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);> then C<equilibrium_derivatives_work_len($elements, $species)>. The twin C<equilibrium_derivatives_work_len_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<elements>: integer; none; The number of elements.; 0 or more.
+
+C<species>: integer; none; The number of species.; 0 or more.
+
+
+Result: The length that the C<work> list must have. Perl gives: integer.
+
+Errors: The call throws an exception object when it does not fail. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);
+
+    print equilibrium_derivatives_work_len( 1, 2 ), "\n";
+
+Output:
+
+    16
+
+Method: It counts the two square matrices of the derivative solve, their vectors and two lists of the species size.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_derivatives_work_len_f32 takes the same arguments as equilibrium_derivatives_work_len.
+    # Use: equilibrium_derivatives_work_len_f32(...)
+
+=head2 equilibrium_condensed_work_len
+
+In plain words: Tells you how much work memory to reserve for phase equilibrium.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);> then C<equilibrium_condensed_work_len($elements, $species)>. The twin C<equilibrium_condensed_work_len_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<elements>: integer; none; The number of elements.; 0 or more.
+
+C<species>: integer; none; The number of species.; 0 or more.
+
+
+Result: The length that the C<work> list must have. Perl gives: integer.
+
+Errors: The call throws an exception object when it does not fail. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);
+
+    print equilibrium_condensed_work_len( 1, 2 ), "\n";
+
+Output:
+
+    38
+
+Method: It counts the square matrix of the condensed solve, its right side and four lists of the species size.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_condensed_work_len_f32 takes the same arguments as equilibrium_condensed_work_len.
+    # Use: equilibrium_condensed_work_len_f32(...)
+
+=head2 equilibrium_ions_work_len
+
+In plain words: Tells you how much work memory to reserve for ion equilibrium.
+
+Call: C<use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);> then C<equilibrium_ions_work_len($elements, $species)>. The twin C<equilibrium_ions_work_len_f32> takes the same arguments and uses single precision (binary32).
+
+Inputs: 
+
+C<elements>: integer; none; The number of elements.; 0 or more.
+
+C<species>: integer; none; The number of species.; 0 or more.
+
+
+Result: The length that the C<work> list must have. Perl gives: integer.
+
+Errors: The call throws an exception object when it does not fail. The class is C<Math::RiceMath::Combustion::Error::> and a kind name such as C<InvalidInput>, C<OutOfRange>, C<NoSolution>, C<NoConvergence> or C<Singular>. Read C<kind_name>, C<field> and C<reason>, then correct that input. See Errors.
+
+Example: 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);
+
+    print equilibrium_ions_work_len( 1, 2 ), "\n";
+
+Output:
+
+    38
+
+Method: It gives the same length as C<equilibrium_condensed_work_len>.
+
+Single-precision twin, same arguments:
+
+    # equilibrium_ions_work_len_f32 takes the same arguments as equilibrium_ions_work_len.
+    # Use: equilibrium_ions_work_len_f32(...)
 
 =head2 equilibrium_tp
 

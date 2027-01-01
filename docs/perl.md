@@ -145,6 +145,10 @@ Each function below has a binary32 twin with the suffix `_f32`.
 
 - [`solve_dense`](#solve_dense)
 - [`equilibrium_work_len`](#equilibrium_work_len)
+- [`equilibrium_newton_work_len`](#equilibrium_newton_work_len)
+- [`equilibrium_derivatives_work_len`](#equilibrium_derivatives_work_len)
+- [`equilibrium_condensed_work_len`](#equilibrium_condensed_work_len)
+- [`equilibrium_ions_work_len`](#equilibrium_ions_work_len)
 - [`equilibrium_tp`](#equilibrium_tp)
 - [`mixture_cp_r`](#mixture_cp_r)
 - [`mixture_h_r`](#mixture_h_r)
@@ -263,6 +267,138 @@ Output:
 ```
 
 - **Method:** It computes the size of the matrix and the vectors that the solver uses.
+
+### `equilibrium_newton_work_len`
+
+- **In plain words:** Count Newton work values.
+
+- **Call:** `use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);` then `equilibrium_newton_work_len($elements, $species)`. The twin `equilibrium_newton_work_len_f32` takes the same arguments and uses single precision (binary32).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `elements` | integer | none | The number of elements. | 0 or more. |
+  | `species` | integer | none | The number of species. | 0 or more. |
+
+- **Result:** The length that the `work` list must have. Perl gives: integer.
+- **Errors:** The call throws an exception object when it does not fail. The class is `Math::RiceMath::Combustion::Error::` and a kind name such as `InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence` or `Singular`. Read `kind_name`, `field` and `reason`, then correct that input. See [Errors](#errors).
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);
+
+print equilibrium_newton_work_len( 1, 2 ), "\n";
+```
+
+Output:
+
+```text
+16
+```
+
+- **Method:** It counts the square matrix of the Newton step, its right side and two lists of the species size.
+
+### `equilibrium_derivatives_work_len`
+
+- **In plain words:** Count derivative work values.
+
+- **Call:** `use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);` then `equilibrium_derivatives_work_len($elements, $species)`. The twin `equilibrium_derivatives_work_len_f32` takes the same arguments and uses single precision (binary32).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `elements` | integer | none | The number of elements. | 0 or more. |
+  | `species` | integer | none | The number of species. | 0 or more. |
+
+- **Result:** The length that the `work` list must have. Perl gives: integer.
+- **Errors:** The call throws an exception object when it does not fail. The class is `Math::RiceMath::Combustion::Error::` and a kind name such as `InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence` or `Singular`. Read `kind_name`, `field` and `reason`, then correct that input. See [Errors](#errors).
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);
+
+print equilibrium_derivatives_work_len( 1, 2 ), "\n";
+```
+
+Output:
+
+```text
+16
+```
+
+- **Method:** It counts the two square matrices of the derivative solve, their vectors and two lists of the species size.
+
+### `equilibrium_condensed_work_len`
+
+- **In plain words:** Tells you how much work memory to reserve for phase equilibrium.
+
+- **Call:** `use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);` then `equilibrium_condensed_work_len($elements, $species)`. The twin `equilibrium_condensed_work_len_f32` takes the same arguments and uses single precision (binary32).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `elements` | integer | none | The number of elements. | 0 or more. |
+  | `species` | integer | none | The number of species. | 0 or more. |
+
+- **Result:** The length that the `work` list must have. Perl gives: integer.
+- **Errors:** The call throws an exception object when it does not fail. The class is `Math::RiceMath::Combustion::Error::` and a kind name such as `InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence` or `Singular`. Read `kind_name`, `field` and `reason`, then correct that input. See [Errors](#errors).
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);
+
+print equilibrium_condensed_work_len( 1, 2 ), "\n";
+```
+
+Output:
+
+```text
+38
+```
+
+- **Method:** It counts the square matrix of the condensed solve, its right side and four lists of the species size.
+
+### `equilibrium_ions_work_len`
+
+- **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
+
+- **Call:** `use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);` then `equilibrium_ions_work_len($elements, $species)`. The twin `equilibrium_ions_work_len_f32` takes the same arguments and uses single precision (binary32).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `elements` | integer | none | The number of elements. | 0 or more. |
+  | `species` | integer | none | The number of species. | 0 or more. |
+
+- **Result:** The length that the `work` list must have. Perl gives: integer.
+- **Errors:** The call throws an exception object when it does not fail. The class is `Math::RiceMath::Combustion::Error::` and a kind name such as `InvalidInput`, `OutOfRange`, `NoSolution`, `NoConvergence` or `Singular`. Read `kind_name`, `field` and `reason`, then correct that input. See [Errors](#errors).
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);
+
+print equilibrium_ions_work_len( 1, 2 ), "\n";
+```
+
+Output:
+
+```text
+38
+```
+
+- **Method:** It gives the same length as `equilibrium_condensed_work_len`.
 
 ### `equilibrium_tp`
 
