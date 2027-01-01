@@ -217,7 +217,22 @@ def test_readme_f32_result_types() -> None:
 def test_readme_signatures_match_stubs() -> None:
     """Given the stubs, when page signatures are read, then names, types and order match."""
     tree = ast.parse((PYTHON / "pyrmathcombustion/__init__.pyi").read_text())
-    aliases = {"T": "Sequence[object]", "V": "MutableSequence[float]", "O": "object", "F": "float"}
+    aliases = {
+        "T": "Sequence[object]",
+        "V": "MutableSequence[float]",
+        "O": "object",
+        "F": "float",
+        "R": "float",
+    }
+    # The page shows the plain float call; Number types describes the additional inputs.
+    real_alias = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "R"
+    )
+    assert ast.unparse(real_alias) == "float | int | Fraction | _Float32"
     documented = re.findall(r"\*\*Call:\*\* `([^`]+)`", README)
     signatures = {}
     for node in tree.body:
