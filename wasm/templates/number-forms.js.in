@@ -1,0 +1,35 @@
+/** Convert a signed 64-bit integer or ratio without silently losing integer bits.
+ * @param {unknown} input @returns {number}
+ */
+function ratioNumber(input) {
+  const part = (/** @type {unknown} */ x) => {
+    if (typeof x !== 'bigint' || x < -(1n << 63n) || x >= (1n << 63n)) bad('ratio part outside signed 64-bit range');
+    return x;
+  };
+  const value = typeof input === 'bigint' ? { num: input, den: 1n } : /** @type {{num: bigint, den: bigint}} */ (input);
+  if (!value || typeof value !== 'object') bad('expected bigint or { num, den }');
+  let num = part(value.num), den = part(value.den);
+  if (den === 0n) bad('ratio denominator is zero');
+  let a = num < 0n ? -num : num, b = den < 0n ? -den : den;
+  while (b !== 0n) { const next = a % b; a = b; b = next; }
+  num /= a; den /= a;
+  const exact = (/** @type {bigint} */ x) => {
+    const n = Number(x);
+    if (BigInt(n) !== x) bad('integer is not exactly representable as a JavaScript number');
+    return n;
+  };
+  return exact(num) / exact(den);
+}
+/** Add the generated forms to either precision object.
+ * @param {Record<string, Function>} base @param {Record<string, Function>} double
+ * @param {Record<string, Function>} single
+ */
+function numberForms(base, double, single) {
+  const api = { ...base };
+  for (const [member, hasF32, hasRatio, kinds] of numberFormMembers) {
+    if (hasF32) api[member + 'F32'] = (...args) => single[member](...args.map((v, i) => kinds[i] === 'number' ? Math.fround(v) : v));
+    if (hasRatio) api[member + 'Ratio'] = (...args) => double[member](...args.map((v, i) =>
+      kinds[i] === 'number' ? ratioNumber(v) : kinds[i] === 'Numbers' ? Array.from(v, ratioNumber) : v));
+  }
+  return Object.freeze(api);
+}
