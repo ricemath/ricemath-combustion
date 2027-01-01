@@ -7,17 +7,19 @@ import re
 import struct
 import subprocess
 import sys
-from collections.abc import Callable
 from dataclasses import astuple, is_dataclass
 from fractions import Fraction
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pyrmathcombustion as api
 import pytest
 from pyrmathcombustion._functions import FUNCTIONS
 from pyrmathcombustion._native import LIB
 from pyrmathcombustion._number_specs import SPECS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def test_rounded_ratio_refuses_large_integer() -> None:
@@ -55,7 +57,8 @@ def _example(name: str) -> list:
 
 def _same(actual: object, expected: object) -> None:
     if is_dataclass(expected) and not isinstance(expected, type):
-        assert is_dataclass(actual) and not isinstance(actual, type)
+        assert is_dataclass(actual)
+        assert not isinstance(actual, type)
         for left, right in zip(astuple(actual), astuple(expected), strict=True):
             _same(left, right)
     else:
@@ -86,7 +89,10 @@ def test_each_f32_example(name: str) -> None:
         numpy.float32(value) if kind == "s" else value
         for value, (_, kind) in zip(values, SPECS[name]["params"], strict=False)
     ]
-    _same(getattr(api, name)(*single), cast("Callable[..., object]", FUNCTIONS[name + "_f32"])(*single))
+    _same(
+        getattr(api, name)(*single),
+        cast("Callable[..., object]", FUNCTIONS[name + "_f32"])(*single),
+    )
 
 
 @pytest.mark.parametrize("name", RATIO_NAMES)
