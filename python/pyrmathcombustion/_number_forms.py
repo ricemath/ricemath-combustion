@@ -53,7 +53,7 @@ def _call_ratio(name: str, spec: dict, bound: dict) -> object:
             continue
         values.append(_ratio(bound[key]) if kind == "s" else bound[key])
         types.append(_Ratio if kind == "s" else ct.c_int32)
-    output = TYPES[""][output_kind]()
+    output = (ct.c_double if output_kind == "b" else TYPES[""][output_kind])()
     detail = DETAIL()
     function = getattr(LIB, "rm_combustion_" + name + "_ratio")
     function.argtypes = [*types, ct.POINTER(type(output)), ct.POINTER(DETAIL)]
@@ -94,7 +94,7 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
         exact = real and all(isinstance(value, (int, Fraction)) for value in real)
         if exact and spec["ratio"] != "-" and not use_single:
             return _call_ratio(base, spec, bound.arguments)
-        if any(isinstance(value, Fraction) for value in real) and spec["ratio"] == "-":
+        if exact and any(isinstance(value, Fraction) for value in real) and spec["ratio"] == "-":
             message = f"{base}: ratio form needs a caller-owned conversion ABI"
             raise TypeError(message)
         for key, kind in spec["params"]:
