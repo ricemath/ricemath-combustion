@@ -139,7 +139,7 @@ def test_readme_function_sections() -> None:
     """Given the package, when its functions are listed, then each has a full section."""
     parts = re.split(r"^### `", README, flags=re.MULTILINE)[1:]
     sections = {part.split("`", 1)[0]: part for part in parts}
-    names = [n for n in api.__all__ if not n.endswith("_f32")]
+    names = [n for n in vars(api)["__all__"] if not n.endswith("_f32")]
     assert names
     for name in names:
         part = sections[name]
@@ -243,9 +243,9 @@ def test_readme_signatures_match_stubs() -> None:
             args = ", ".join(
                 f"{arg.arg}: {aliases.get(annotation, annotation)}"
                 for arg in node.args.args
-                for argument_type in [arg.annotation]
+                for argument_type in (arg.annotation,)
                 if argument_type is not None
-                for annotation in [ast.unparse(argument_type)]
+                for annotation in (ast.unparse(argument_type),)
             )
             result = ast.unparse(node.returns)
             # The plain overload comes first in the stub; later overloads are for uncertain numbers.

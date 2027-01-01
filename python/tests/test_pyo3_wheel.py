@@ -80,7 +80,10 @@ def test_fallback_to_the_ctypes_layer() -> None:
 
 def test_public_names_are_the_same() -> None:
     """Given the package, then each public function name exists, whatever the backend."""
-    require(sorted(api.__all__) == sorted(FUNCTIONS), "public names differ from the ctypes layer")
+    require(
+        sorted(vars(api)["__all__"]) == sorted(FUNCTIONS),
+        "public names differ from the ctypes layer",
+    )
     for name in FUNCTIONS:
         require(callable(getattr(api, name)), name)
 
@@ -91,7 +94,7 @@ def test_pyo3_errors_are_the_public_error_classes() -> None:
     compiled = sys.modules[PYO3]
     require(sorted(compiled.RAISES) == sorted(compiled.ERRORS), "RAISES status numbers")
     for kind, cls in compiled.RAISES.items():
-        public = api.errors.ERRORS[kind]
+        public = vars(api)["errors"].ERRORS[kind]
         require(issubclass(cls, public) and cls.__name__ == public.__name__, cls.__name__)
         require(issubclass(cls, compiled.ERRORS[kind]), cls.__name__)
         require(issubclass(cls, api.CombustionError), cls.__name__)
