@@ -7,10 +7,14 @@ fn every_index_form_has_a_binding_or_a_reason() {
     let index = fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
     let coverage = fs::read_to_string(root.join("docs/c-number-forms.tsv")).unwrap();
     let header = fs::read_to_string(root.join("capi/include/ricemath_combustion.h")).unwrap();
-    let rows: BTreeMap<_, _> = coverage.lines().skip(1).map(|line| {
-        let fields: Vec<_> = line.split('\t').collect();
-        ((fields[0], fields[1]), fields)
-    }).collect();
+    let rows: BTreeMap<_, _> = coverage
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let fields: Vec<_> = line.split('\t').collect();
+            ((fields[0], fields[1]), fields)
+        })
+        .collect();
     for line in index.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         let row = rows.get(&(fields[0], fields[1])).unwrap();
@@ -25,6 +29,10 @@ fn every_index_form_has_a_binding_or_a_reason() {
         }
     }
     for page in ["docs/c-api.md", "capi/README.md"] {
-        assert!(fs::read_to_string(root.join(page)).unwrap().contains("c-number-forms.tsv"));
+        assert!(
+            fs::read_to_string(root.join(page))
+                .unwrap()
+                .contains("c-number-forms.tsv")
+        );
     }
 }

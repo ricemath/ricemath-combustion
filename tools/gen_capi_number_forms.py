@@ -83,7 +83,8 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
         coverage.append("\t".join([row["module"], row["function"], *forms.values(), reason]))
     formatted = subprocess.run(
         [
-            shutil.which("rustfmt") or sys.exit("rustfmt required"),
+            "/usr/bin/env",
+            "rustfmt",
             "--edition",
             "2024",
             "--emit",
@@ -170,7 +171,8 @@ def main() -> None:
     header = (ROOT / "capi/include/ricemath_combustion.h").read_text()
     files["capi/tests/number_forms_generated.rs"] = subprocess.run(
         [
-            shutil.which("rustfmt") or sys.exit("rustfmt required"),
+            "/usr/bin/env",
+            "rustfmt",
             "--edition",
             "2024",
             "--emit",
