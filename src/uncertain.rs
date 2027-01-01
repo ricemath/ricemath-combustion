@@ -457,11 +457,7 @@ fn variance_sum<const N: usize>(
 /// The combined standard deviation. When the sum overflows, it is `m * sqrt(scaled sum)`, with
 /// `m` the largest `|g_i s_i|`, so that the answer stays the true value. Returns NaN when that
 /// fails too. A NaN never reaches `max`, so it is never turned into 0.
-fn combined_std<const N: usize>(
-    g: &[f64; N],
-    sd: &[f64; N],
-    corr: Option<&[[f64; N]; N]>,
-) -> f64 {
+fn combined_std<const N: usize>(g: &[f64; N], sd: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
     let var = variance_sum(g, sd, corr, None);
     if var.is_finite() {
         return if var < 0.0 { 0.0 } else { libm::sqrt(var) };
@@ -478,7 +474,11 @@ fn combined_std<const N: usize>(
     if !scaled.is_finite() {
         return f64::NAN;
     }
-    let root = if scaled < 0.0 { 0.0 } else { libm::sqrt(scaled) };
+    let root = if scaled < 0.0 {
+        0.0
+    } else {
+        libm::sqrt(scaled)
+    };
     m * root
 }
 
@@ -590,8 +590,8 @@ mod overflow_tests {
 
     fn std_of(slopes: [f64; 2], sd: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> f64 {
         let f = linear(slopes);
-        let (res, _) = evaluate([1.0, 1.0], sd, &[FREE, FREE], corr, true, &f)
-            .expect("valid inputs");
+        let (res, _) =
+            evaluate([1.0, 1.0], sd, &[FREE, FREE], corr, true, &f).expect("valid inputs");
         match &res[0] {
             Ok(raw) => raw.std,
             Err(e) => panic!("unexpected unavailable: {}", e.reason),

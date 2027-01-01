@@ -1,0 +1,1 @@
+- Plan: HEAD 284c09c4 already adds combined_std/variance_sum in src/uncertain.rs. Check tests for the 3 DoD cases, fix the cargo fmt diff only, run focused tests (not the whole gate), commit.
