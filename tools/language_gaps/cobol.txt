@@ -113,4 +113,3 @@ thrust_coefficient_f32_propagate
 thrust_coefficient_f32_u
 thrust_coefficient_propagate
 thrust_coefficient_u
-version

@@ -37,6 +37,19 @@ Not in this language: frozen_gamma, frozen_sound_speed, rocket_frozen, rocket_sh
 
 ## Functions
 
+### equilibrium_ions_work_len
+
+**In plain words:** Tells you how much work memory to reserve for ion equilibrium.
+
+`Equilibrium_Ions_Work_Len (Elements, Species)` in the generic package `Ricemath_Combustion_Equilibrium_Ions` returns the number of floating workspace values. Counts are dimensionless; the bound matches the C helper.
+
+### equilibrium_ions_tp
+
+**In plain words:** Finds charged gas amounts while keeping total charge zero.
+
+Instantiate `Ricemath_Combustion_Equilibrium_Ions` with the real type, numeric data package, temperature-range procedure and Gibbs function, as for the other equilibrium packages. `Equilibrium_Ions_TP (System, Charges, Electron, T, P_Ratio, Options, N, Work, Result)` returns `Status`. `Charges` contains signed integer charges; `Electron` is a zero-based index of the atomless species with charge -1. `T` is in K, pressure is a reference ratio, and the returned moles include electrons. The caller supplies all species data and reserves work using `Equilibrium_Ions_Work_Len`. The solver checks charges, electron, formula and TP inputs in order. The synthetic replay is `ada/tests/ions_tests.adb`.
+
+
 ### Error_Text
 
 **In plain words:** Gives the text of an error status. The text is the same as the text of the Rust error.

@@ -48,6 +48,62 @@ export function equilibrium_work_len(elements: number, species: number): number 
   );
 }
 /**
+ * Count floating workspace values for condensed equilibrium.
+ * @customfunction EQUILIBRIUM_CONDENSED_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_condensed_work_len(elements: number, species: number): number {
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + s + 2) * (e + s + 3) + 4 * s);
+  });
+}
+/**
+ * Count floating workspace values for derivatives equilibrium.
+ * @customfunction EQUILIBRIUM_DERIVATIVES_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_derivatives_work_len(elements: number, species: number): number {
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, 2 * (e + 1) * (e + 1) + 2 * (e + 1) + 2 * s);
+  });
+}
+/**
+ * Count floating workspace values for ions equilibrium.
+ * @customfunction EQUILIBRIUM_IONS_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_ions_work_len(elements: number, species: number): number {
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + s + 2) * (e + s + 3) + 4 * s);
+  });
+}
+/**
+ * Count floating workspace values for newton equilibrium.
+ * @customfunction EQUILIBRIUM_NEWTON_WORK_LEN
+ * @param elements Element count, integer 0..4294967295, no unit.
+ * @param species Species count, integer 0..4294967295, no unit.
+ * @returns Workspace length in floating values, no unit.
+ */
+export function equilibrium_newton_work_len(elements: number, species: number): number {
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + 2) * (e + 3) + 2 * s);
+  });
+}
+/**
  * Compute gas-phase equilibrium at fixed temperature and pressure.
  * @customfunction EQUILIBRIUM_TP
  * @param system First row: element totals (mol), padded; remaining rows: NASA7's 17 fields then element counts per species.

@@ -53,6 +53,98 @@
       }
     },
     {
+      "id": "EQUILIBRIUM_CONDENSED_WORK_LEN",
+      "name": "EQUILIBRIUM_CONDENSED_WORK_LEN",
+      "description": "Count floating workspace values for condensed equilibrium.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Element count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "species",
+          "description": "Species count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_DERIVATIVES_WORK_LEN",
+      "name": "EQUILIBRIUM_DERIVATIVES_WORK_LEN",
+      "description": "Count floating workspace values for derivatives equilibrium.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Element count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "species",
+          "description": "Species count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_IONS_WORK_LEN",
+      "name": "EQUILIBRIUM_IONS_WORK_LEN",
+      "description": "Count floating workspace values for ions equilibrium.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Element count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "species",
+          "description": "Species count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_NEWTON_WORK_LEN",
+      "name": "EQUILIBRIUM_NEWTON_WORK_LEN",
+      "description": "Count floating workspace values for newton equilibrium.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Element count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "species",
+          "description": "Species count, integer 0..4294967295, no unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "EQUILIBRIUM_TP",
       "name": "EQUILIBRIUM_TP",
       "description": "Compute gas-phase equilibrium at fixed temperature and pressure.",

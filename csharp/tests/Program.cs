@@ -53,6 +53,12 @@ void Run(string name, Action test)
     Console.WriteLine($"done {name} ({clock.ElapsedMilliseconds} ms)");
 }
 
+Run("version", () =>
+{
+    var cargo = File.ReadAllText(Path.Combine(root, "Cargo.toml"));
+    var expected = Regex.Match(cargo, "(?m)^version = \"([^\"]+)\"").Groups[1].Value;
+    Check(expected.Length > 0 && Combustion.Version() == expected, "version matches core");
+});
 Run("coverage", Coverage);
 Run("replay", Replay);
 Run("errors", Errors);

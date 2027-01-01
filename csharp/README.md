@@ -138,6 +138,11 @@ Output: `area ratio at Mach 2: 1.6875`
 
 ## Functions
 
+### Version
+
+`Combustion.Version()` returns the version text of the loaded C library. It takes no arguments.
+
+
 Each method is a `public static` method of `RiceMath.Combustion.Combustion`.
 
 ### EquilibriumCondensedWorkLen

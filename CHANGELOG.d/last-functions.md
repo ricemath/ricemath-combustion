@@ -1,0 +1,2 @@
+- Add Ada ion equilibrium and workspace queries, C# native version text, four Excel and XLL solver workspace queries, XLL version text, and the COBOL version CALL documentation.
+- Format the Ada ion equilibrium package and replay tests with the repository formatter; verify Ada lint, replay and language coverage checks.

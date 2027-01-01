@@ -10,6 +10,10 @@ declare const CustomFunctions: {
 export const registrations = {
   SOLVE_DENSE: functions.solve_dense,
   EQUILIBRIUM_WORK_LEN: functions.equilibrium_work_len,
+  EQUILIBRIUM_CONDENSED_WORK_LEN: functions.equilibrium_condensed_work_len,
+  EQUILIBRIUM_DERIVATIVES_WORK_LEN: functions.equilibrium_derivatives_work_len,
+  EQUILIBRIUM_IONS_WORK_LEN: functions.equilibrium_ions_work_len,
+  EQUILIBRIUM_NEWTON_WORK_LEN: functions.equilibrium_newton_work_len,
   EQUILIBRIUM_TP: functions.equilibrium_tp,
   MIXTURE_CP_R: functions.mixture_cp_r,
   MIXTURE_H_R: functions.mixture_h_r,

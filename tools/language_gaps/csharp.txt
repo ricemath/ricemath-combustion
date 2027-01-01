@@ -33,4 +33,3 @@ reverse_rate_constant_f32_propagate
 reverse_rate_constant_f32_u
 thrust_coefficient_f32_propagate
 thrust_coefficient_f32_u
-version
