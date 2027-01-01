@@ -1,0 +1,62 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	nasa7_cp_r_batch	yes	native	-	-	-		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)], &mut [0.0]	ratio: batch inputs contain slices and mutable outputs
+batch	nasa7_h_rt_batch	yes	native	-	-	-		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)], &mut [0.0]	ratio: batch inputs contain slices and mutable outputs
+batch	force_scalar_kernel	-	-	-	-	-			no real number
+equilibrium_condensed	equilibrium_condensed_work_len	-	-	-	-	-			no real number
+equilibrium_condensed	equilibrium_condensed_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_derivatives	equilibrium_derivatives_work_len	-	-	-	-	-			no real number
+equilibrium_derivatives	equilibrium_derivatives	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_derivatives	equilibrium_sound_speed	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_hs	equilibrium_hp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_hs	equilibrium_sp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_ions	equilibrium_ions_work_len	-	-	-	-	-			no real number
+equilibrium_ions	equilibrium_ions_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_newton	equilibrium_newton_work_len	-	-	-	-	-			no real number
+equilibrium_newton	equilibrium_newton_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_newton	equilibrium_newton_hp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_newton	equilibrium_newton_sp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_tp	equilibrium_work_len	-	-	-	-	-			no real number
+equilibrium_tp	equilibrium_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+falloff	falloff_rate_lindemann	yes	native	yes	rounded	yes		2.0_f64, 4.0, 2.0	ratio: inputs rounded once to f64
+falloff	falloff_rate_troe	yes	native	yes	rounded	yes		1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.6, 100.0, 2000.0], None	ratio: inputs rounded once to f64
+falloff	falloff_rate_sri	yes	native	yes	rounded	yes		1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.54, 201.0, 1024.0, 1.0, 0.0]	ratio: inputs rounded once to f64
+flame	mixture_u_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+flame	flame_temperature_hp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+flame	flame_temperature_uv	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+flame	explosion_pressure_ratio	yes	native	-	rounded	yes		&[2.0], 300.0_f64, &[1.0], 1800.0	uncertain: to do
+flame	flame_temperature_hp_loss	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+flame	preheat_temperature_hp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+flame	cj_detonation	yes	native	yes	rounded	yes		1.4_f64, 0.0	ratio: inputs rounded once to f64
+linalg	solve_dense	-	native	-	-	-			ratio and integer: the matrix and solution are mutable real outputs; uncertain: to do
+mixture	mixture_cp_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture	mixture_h_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture	mixture_s_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture	temperature_from_enthalpy	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+mixture	temperature_from_entropy	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	element_totals	yes	native	-	-	-			ratio and integer: generated test declares unused mutable f32 output and fails warnings as errors; uncertain: to do
+reaction	stoichiometric_ratio	yes	native	-	rounded	yes		&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0]	uncertain: to do
+reaction	equivalence_ratio	yes	native	-	rounded	yes		&[1.0, -2.0], &[2.0, 0.0], &[0.0, 2.0], 0.25	uncertain: to do
+reaction	reaction_h_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	reaction_ln_kp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	reaction_s_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	reaction_cp_r	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	reaction_ln_kc	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+reaction	arrhenius_rate	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 300.0	ratio: inputs rounded once to f64
+reaction	reverse_rate_constant	yes	native	yes	rounded	yes		2.0_f64, 0.0	ratio: inputs rounded once to f64
+reaction	rate_of_progress	yes	native	-	rounded	yes		2.0_f64, 1.0, &[3.0, 2.0], &[-1.0, 1.0]	uncertain: to do
+reflected_shock	reflected_shock	yes	native	yes	rounded	yes		1.4_f64, 2.0	ratio: inputs rounded once to f64
+rocket_finite_area	rocket_finite_area	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_finite_area	rocket_finite_area_with_options	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_frozen	frozen_gamma	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_frozen	frozen_sound_speed	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_frozen	rocket_frozen	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_gamma	characteristic_velocity	yes	native	yes	rounded	yes		1.4_f64, 287.0, 3000.0	ratio: inputs rounded once to f64
+rocket_gamma	thrust_coefficient	yes	native	yes	rounded	yes		1.4, 1.0, 1.0, 1.0	ratio: inputs rounded once to f64
+rocket_gamma	exhaust_velocity	yes	native	yes	rounded	yes		1.4, 287.0, 3000.0, 1.0	ratio: inputs rounded once to f64
+rocket_gamma	area_ratio_from_mach	yes	native	yes	rounded	yes		1.4, 1.0	ratio: inputs rounded once to f64
+rocket_gamma	pressure_ratio_from_mach	yes	native	yes	rounded	yes		1.4, 1.0	ratio: inputs rounded once to f64
+rocket_gamma	mach_from_area_ratio	yes	native	yes	rounded	yes		1.4, 1.0, true	ratio: inputs rounded once to f64
+rocket_gamma	normal_shock	yes	native	yes	rounded	yes		1.4_f64, 1.0	ratio: inputs rounded once to f64
+rocket_gamma	mach_from_shock_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	ratio: inputs rounded once to f64
+rocket_shifting	rocket_shifting	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
