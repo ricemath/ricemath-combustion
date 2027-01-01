@@ -87,6 +87,99 @@ def inputs() -> dict[str, list[tuple[float, ...]]]:
 SPECIES = ["X2", "Y2", "X2Y", "XY"]  # synthetic species of tests/fixtures/species.tsv
 
 
+def additional_inputs() -> dict[str, list[tuple[float, ...]]]:
+    """Inputs for previously missing arithmetic, nozzle and frozen-property checks."""
+    return {
+        "solve_dense": [(3.7, 0.2, -0.4, 2.9, 1.3, -0.7),
+                        (0.1, 3.3, 2.7, -0.6, 7.1, 2.3),
+                        (7.9, -1.2, 0.8, 4.1, -2.7, 6.3)],
+        "element_totals": [(2.0, 1.0, 0.0, 3.0, 0.73, 1.31),
+                           (1.0, 2.0, 3.0, 1.0, 2.13, 0.41),
+                           (3.0, 0.0, 1.0, 2.0, 0.29, 4.17)],
+        "stoichiometric_ratio": [(1.0, -2.0, 2.3, 0.1, 0.2, 1.7),
+                                 (4.0, -1.0, 0.7, 0.3, 0.1, 2.9),
+                                 (3.0, -2.0, 1.9, 0.4, 0.3, 1.1)],
+        "pressure_ratio_from_mach": [(1.19, 0.43), (1.37, 1.73), (1.51, 4.31)],
+        "thrust_coefficient": [(1.19, 0.031, 0.011, 3.7),
+                               (1.37, 0.071, 0.031, 2.9),
+                               (1.51, 0.017, 0.0, 7.3)],
+        "mach_from_area_ratio": [(1.19, 1.43, 0.0), (1.37, 2.73, 1.0),
+                                 (1.51, 4.31, 0.0), (1.23, 1.17, 1.0)],
+        "frozen_gamma": [(0.37, 1.13, 0.19, 0.41, 713.0),
+                          (1.17, 0.29, 0.43, 0.11, 1837.0),
+                          (0.23, 0.61, 1.31, 0.17, 4139.0)],
+        "frozen_sound_speed": [(0.37, 1.13, 0.19, 0.41, 713.0, 0.023, 0.037, 0.041, 0.029),
+                                (1.17, 0.29, 0.43, 0.11, 1837.0, 0.031, 0.047, 0.053, 0.039),
+                                (0.23, 0.61, 1.31, 0.17, 4139.0, 0.019, 0.043, 0.061, 0.033)],
+    }
+
+
+def additional_oracle(function: str, values: list, typ: str) -> tuple[list, list]:
+    """Use high-precision linear algebra and condition derivatives, never crate outputs."""
+    mp = importlib.import_module("mpmath")
+    fm = importlib.import_module("formulas")
+    if function == "solve_dense":
+        matrix = mp.matrix([values[:2], values[2:4]])
+        rhs = mp.matrix(values[4:])
+        solution = mp.lu_solve(matrix, rhs)
+        inverse = matrix**-1
+        magnitudes = [mp.fsum(abs(matrix[i, j] * solution[j]) for j in range(2))
+                      + abs(rhs[i]) for i in range(2)]
+        # 16 n = 32 for n=2; replay multiplies each component scale by 32 eps.
+        scales = [mp.fsum(abs(inverse[i, j]) * magnitudes[j] for j in range(2))
+                  for i in range(2)]
+        return list(solution), scales
+    if function == "element_totals":
+        result = [mp.fsum(values[2*i+j] * values[4+j] for j in range(2)) for i in range(2)]
+        # 16 eps sum, represented using the replay's 32 eps multiplier.
+        return result, [abs(v) / 2 for v in result]
+    if function == "stoichiometric_ratio":
+        def evaluate(*v: object) -> object:
+            return -(v[0]*v[2] + v[1]*v[3]) / (v[0]*v[4] + v[1]*v[5])
+    elif function == "mach_from_area_ratio":
+        branch = bool(values[2])
+        values = values[:2]
+        def evaluate(*v: object) -> object:
+            return fm.mach_from_area(v[0], v[1], supersonic=branch)[0]
+    elif function.startswith("frozen_"):
+        gen = importlib.import_module("gen_fixtures")
+        sps = [gen.species_of(typ)[name] for name in SPECIES]
+        gas = mp.mpf(gen.rnd(fm.R_SI, typ))
+        def evaluate(*v: object) -> object:
+            gamma = fm.frozen_gamma(sps, list(v[:4]), v[4])
+            if function == "frozen_gamma":
+                return gamma
+            mass = mp.fsum(a*b for a, b in zip(v[:4], v[5:], strict=True))
+            return mp.sqrt(gamma * mp.fsum(v[:4]) * gas * v[4] / mass)
+    else:
+        evaluate = {"pressure_ratio_from_mach": fm.pressure_from_mach,
+                    "thrust_coefficient": fm.thrust_coefficient}[function]
+    value = evaluate(*values)
+    scale = abs(value) + mp.fsum(abs(v * mp.diff(
+        lambda x, i=i: evaluate(*values[:i], x, *values[i+1:]), v))
+                               for i, v in enumerate(values))
+    # Stoichiometric sums and ratios use 16 eps, the other forms use 32 eps.
+    return [value], [scale / 2 if function == "stoichiometric_ratio" else scale]
+
+
+def additional_rows(mp: types.ModuleType) -> list:
+    """Build additional fresh points with separate bounds for every output component."""
+    rows = []
+    for function, points in additional_inputs().items():
+        held = fixture_lines(function)
+        for typ in ("f64", "f32"):
+            for point in points:
+                rounded = tuple(round_to(x, typ) for x in point)
+                if in_fixtures(held, rounded, typ):
+                    msg = f"additional point already in fixtures: {function} {typ} {rounded}"
+                    raise ValueError(msg)
+                values, scales = additional_oracle(function, [mp.mpf(x) for x in rounded], typ)
+                rows.append((function, typ, ",".join(map(repr, rounded)),
+                             ",".join(mp.nstr(v, 17) for v in values), "-",
+                             ",".join(mp.nstr(v, 17) for v in scales)))
+    return rows
+
+
 def species_inputs() -> dict[str, list[tuple[float, ...]]]:
     """Return the inputs of the functions that take the synthetic species (SPECIES order).
 
@@ -327,12 +420,14 @@ def main() -> None:
     rows, d1 = plain_rows(mp)
     srows, d2 = species_rows(mp)
     rows += srows
+    rows += additional_rows(mp)
     dropped = d1 + d2
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "
             f"mpmath {mp.__version__} upstream {upstream_version()}\n"
             f"# scale: `-` gives the bound rel |oracle|; a number gives the route O bound "
-            f"32 u scale of tests/common/mod.rs (species {','.join(SPECIES)} of "
+            f"32 u scale (comma-separated component scales allowed); dense n=2: 16 n eps; "
+            f"sums/ratios: scales include factor 1/2 for 16 eps (species {','.join(SPECIES)} of "
             f"tests/fixtures/species.tsv)\n")
     with out.open("w") as f:
         f.write(head + "function\ttype\tinputs\toracle\tupstream\tscale\n")
