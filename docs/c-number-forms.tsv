@@ -24,7 +24,7 @@ falloff	falloff_rate_sri	rm_combustion_falloff_rate_sri_f32	rm_combustion_fallof
 flame	mixture_u_r	rm_combustion_mixture_u_r_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 flame	flame_temperature_hp	rm_combustion_flame_temperature_hp_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 flame	flame_temperature_uv	rm_combustion_flame_temperature_uv_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
-flame	explosion_pressure_ratio	rm_combustion_explosion_pressure_ratio_f32	-	-	ratio and integer: present list, callback, structure or workspace input needs a new caller-owned conversion ABI
+flame	explosion_pressure_ratio	rm_combustion_explosion_pressure_ratio_f32	-	-	ratio and integer: list, callback, structure or workspace input needs a caller-owned conversion ABI
 flame	flame_temperature_hp_loss	rm_combustion_flame_temperature_hp_loss_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 flame	preheat_temperature_hp	rm_combustion_preheat_temperature_hp_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 flame	cj_detonation	rm_combustion_cj_detonation_f32	rm_combustion_cj_detonation_ratio	rm_combustion_cj_detonation_i64	
@@ -35,8 +35,8 @@ mixture	mixture_s_r	rm_combustion_mixture_s_r_f32	-	-	ratio and integer: absent 
 mixture	temperature_from_enthalpy	rm_combustion_temperature_from_enthalpy_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 mixture	temperature_from_entropy	rm_combustion_temperature_from_entropy_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction	element_totals	rm_combustion_element_totals_f32	-	-	ratio and integer: absent from the index; ratio and integer: generated test declares unused mutable f32 output and fails warnings as errors; uncertain: to do
-reaction	stoichiometric_ratio	rm_combustion_stoichiometric_ratio_f32	-	-	ratio and integer: present list, callback, structure or workspace input needs a new caller-owned conversion ABI
-reaction	equivalence_ratio	rm_combustion_equivalence_ratio_f32	-	-	ratio and integer: present list, callback, structure or workspace input needs a new caller-owned conversion ABI
+reaction	stoichiometric_ratio	rm_combustion_stoichiometric_ratio_f32	-	-	ratio and integer: list, callback, structure or workspace input needs a caller-owned conversion ABI
+reaction	equivalence_ratio	rm_combustion_equivalence_ratio_f32	-	-	ratio and integer: list, callback, structure or workspace input needs a caller-owned conversion ABI
 reaction	reaction_h_r	rm_combustion_reaction_h_r_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction	reaction_ln_kp	rm_combustion_reaction_ln_kp_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction	reaction_s_r	rm_combustion_reaction_s_r_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
@@ -44,7 +44,7 @@ reaction	reaction_cp_r	rm_combustion_reaction_cp_r_f32	-	-	ratio and integer: ab
 reaction	reaction_ln_kc	rm_combustion_reaction_ln_kc_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 reaction	arrhenius_rate	rm_combustion_arrhenius_rate_f32	rm_combustion_arrhenius_rate_ratio	rm_combustion_arrhenius_rate_i64	
 reaction	reverse_rate_constant	rm_combustion_reverse_rate_constant_f32	rm_combustion_reverse_rate_constant_ratio	rm_combustion_reverse_rate_constant_i64	
-reaction	rate_of_progress	rm_combustion_rate_of_progress_f32	-	-	ratio and integer: present list, callback, structure or workspace input needs a new caller-owned conversion ABI
+reaction	rate_of_progress	rm_combustion_rate_of_progress_f32	-	-	ratio and integer: list, callback, structure or workspace input needs a caller-owned conversion ABI
 reflected_shock	reflected_shock	rm_combustion_reflected_shock_f32	rm_combustion_reflected_shock_ratio	rm_combustion_reflected_shock_i64	
 rocket_finite_area	rocket_finite_area	rm_combustion_rocket_finite_area_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
 rocket_finite_area	rocket_finite_area_with_options	rm_combustion_rocket_finite_area_with_options_f32	-	-	ratio and integer: absent from the index; ratio and integer: generator omits the species type parameter S; uncertain: to do
