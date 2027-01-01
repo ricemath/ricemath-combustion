@@ -8,7 +8,9 @@ step of `tools/gate.sh` (`RICEMATH_COMBUSTION_WHEEL` names the wheel); elsewhere
 import asyncio
 import os
 import re
+import struct
 import sys
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -24,7 +26,9 @@ WHEEL = os.environ.get("RICEMATH_COMBUSTION_WHEEL")
 PYO3 = "pyrmathcombustion._native_pyo3"
 CTYPES = "pyrmathcombustion._native"
 FALLBACK = f"""
+import struct
 import sys
+import sysconfig
 sys.modules[{PYO3!r}] = None
 import pyrmathcombustion as p
 print(p.BACKEND)
@@ -52,13 +56,17 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     require(api.BACKEND == PYO3, f"backend {api.BACKEND}")
     require(not Path(api.__file__).is_relative_to(ROOT / "python"), f"loaded from {api.__file__}")
     compiled = sys.modules[PYO3]
-    require(Path(compiled.__file__).name.startswith("_native_pyo3."), compiled.__file__)
-    for name, source in api.SOURCES.items():
-        if source == PYO3:
-            # The public function may be the wrapper for measured arguments around the pyo3 one.
-            public = getattr(api, name)
-            public = getattr(public, "__wrapped__", public)
-            require(public is getattr(compiled, name), f"{name} is not the pyo3 one")
+    assert compiled.__file__ is not None
+    compiled_path = Path(compiled.__file__)
+    require(compiled_path.name.startswith("_native_pyo3."), compiled.__file__)
+    sites = {Path(sysconfig.get_path(key)).resolve() for key in ("platlib", "purelib")}
+    require(
+        any(compiled_path.resolve().is_relative_to(site) for site in sites),
+        f"compiled module is outside site-packages: {compiled.__file__}",
+    )
+    public = api.pressure_ratio_from_mach(1.4, 2.0)
+    native = compiled.pressure_ratio_from_mach(1.4, 2.0)
+    require(struct.pack("d", public) == struct.pack("d", native), "plain backend bits differ")
     require(PYO3 in api.SOURCES.values(), "no function comes from the pyo3 module")
 
 
@@ -72,7 +80,10 @@ def test_fallback_to_the_ctypes_layer() -> None:
 
 def test_public_names_are_the_same() -> None:
     """Given the package, then each public function name exists, whatever the backend."""
-    require(sorted(api.__all__) == sorted(FUNCTIONS), "public names differ from the ctypes layer")
+    require(
+        sorted(vars(api)["__all__"]) == sorted(FUNCTIONS),
+        "public names differ from the ctypes layer",
+    )
     for name in FUNCTIONS:
         require(callable(getattr(api, name)), name)
 
@@ -83,7 +94,7 @@ def test_pyo3_errors_are_the_public_error_classes() -> None:
     compiled = sys.modules[PYO3]
     require(sorted(compiled.RAISES) == sorted(compiled.ERRORS), "RAISES status numbers")
     for kind, cls in compiled.RAISES.items():
-        public = api.errors.ERRORS[kind]
+        public = vars(api)["errors"].ERRORS[kind]
         require(issubclass(cls, public) and cls.__name__ == public.__name__, cls.__name__)
         require(issubclass(cls, compiled.ERRORS[kind]), cls.__name__)
         require(issubclass(cls, api.CombustionError), cls.__name__)

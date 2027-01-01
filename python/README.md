@@ -2166,11 +2166,60 @@ Argument binding can also raise `TypeError`. Use the argument names and types sh
 
 ## Number types
 
-- Functions without a suffix use 64-bit numbers (Python `float`).
-- Functions with the suffix `_f32` round their inputs to 32 bits. They return Python `float` values.
-- Counts and the `supersonic` flag take Python `int` values (a `bool` also works).
-- Arguments can be positional or named.
-- Input sequences are copied. A list that the function writes into (`n`, `work`, `a` and `b`) must support slice assignment.
+Keep the same function name. Python floats use the existing double precision backend,
+including the compiled module when installed. Plain results keep the same bits.
+An integer or `fractions.Fraction` selects the ratio form when the C ABI has it.
+Rounded ratio forms return floats (or the existing result records); an exact result
+would be a `Fraction`. This binding currently has no exact-result C ratio ABI.
+Ratio numerators and denominators must fit the signed 64-bit C ABI.
+A float mixed with exact arguments selects the plain form. Every integer must be
+exactly representable as a double: `2**53 + 1` raises `ValueError`, while `2**54` works.
+A zero denominator raises `ZeroDivisionError` when constructing a `Fraction`.
+Booleans are refused as real numbers; flags such as `supersonic` still accept them.
+
+```python
+from fractions import Fraction
+import pyrmathcombustion as c
+print(c.reverse_rate_constant(1.5, 0.0))  # 1.5 (plain)
+print(c.reverse_rate_constant(2, 0))  # 2.0 (integer)
+print(c.reverse_rate_constant(Fraction(3, 2), Fraction(0)))  # 1.5 (ratio)
+```
+
+Output:
+
+```text
+1.5
+2.0
+1.5
+```
+
+If every real argument is a `numpy.float32`, the existing single precision form
+runs. NumPy is never imported by this package. Inputs above the finite f32 range
+raise `ValueError` in the single precision forms. The previous `_f32` names remain
+available; no new suffixed names are exported.
+
+```python
+import numpy as np  # optional, imported by the caller
+import pyrmathcombustion as c
+print(c.reverse_rate_constant(np.float32(1.5), np.float32(0)))  # 1.5 (f32)
+```
+
+Output:
+
+```text
+1.5
+```
+
+Forms marked `-` in the Rust index are absent here too. Remaining exclusions are
+listed below; the generator checks this section together with the dispatch metadata.
+
+No present Python binding for the Rust-only types or callback.
+
+`nasa7_cp_r_batch`, `nasa7_h_rt_batch`.
+
+Ratio/integer forms need a caller-owned conversion ABI for list, structure, callback or workspace inputs. Checked integers still work as plain inputs.
+
+`explosion_pressure_ratio`, `stoichiometric_ratio`, `equivalence_ratio`, `rate_of_progress`.
 
 ## Accuracy
 

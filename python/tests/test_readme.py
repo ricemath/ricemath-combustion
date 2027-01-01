@@ -139,7 +139,7 @@ def test_readme_function_sections() -> None:
     """Given the package, when its functions are listed, then each has a full section."""
     parts = re.split(r"^### `", README, flags=re.MULTILINE)[1:]
     sections = {part.split("`", 1)[0]: part for part in parts}
-    names = [n for n in api.__all__ if not n.endswith("_f32")]
+    names = [n for n in vars(api)["__all__"] if not n.endswith("_f32")]
     assert names
     for name in names:
         part = sections[name]
@@ -217,15 +217,35 @@ def test_readme_f32_result_types() -> None:
 def test_readme_signatures_match_stubs() -> None:
     """Given the stubs, when page signatures are read, then names, types and order match."""
     tree = ast.parse((PYTHON / "pyrmathcombustion/__init__.pyi").read_text())
-    aliases = {"T": "Sequence[object]", "V": "MutableSequence[float]", "O": "object", "F": "float"}
+    aliases = {
+        "T": "Sequence[object]",
+        "V": "MutableSequence[float]",
+        "O": "object",
+        "F": "float",
+        "R": "float",
+    }
+    # The page shows the plain float call; Number types describes the additional inputs.
+    real_alias = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "R"
+    )
+    assert real_alias is not None
+    assert ast.unparse(real_alias) == "float | int | Fraction | _Float32"
     documented = re.findall(r"\*\*Call:\*\* `([^`]+)`", README)
     signatures = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
+            assert all(arg.annotation is not None for arg in node.args.args)
+            assert node.returns is not None
             args = ", ".join(
                 f"{arg.arg}: {aliases.get(annotation, annotation)}"
                 for arg in node.args.args
-                for annotation in [ast.unparse(arg.annotation)]
+                for argument_type in (arg.annotation,)
+                if argument_type is not None
+                for annotation in (ast.unparse(argument_type),)
             )
             result = ast.unparse(node.returns)
             # The plain overload comes first in the stub; later overloads are for uncertain numbers.
