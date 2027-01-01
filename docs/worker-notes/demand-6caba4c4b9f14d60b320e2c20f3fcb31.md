@@ -1,3 +1,0 @@
-- Plan: HEAD 284c09c4 already adds combined_std/variance_sum in src/uncertain.rs. Check tests for the 3 DoD cases, fix the cargo fmt diff only, run focused tests (not the whole gate), commit.
-- fmt fixed (cargo fmt --all, only src/uncertain.rs). Unit tests pass. Next: plain_api tests, clippy, commit.
-- Go variance uses math.Max (NaN stays NaN) -> returns unavailable error, no NaN->0; no change. Ada has no copy. Final: commit notes, RESULT COMPLETE.
