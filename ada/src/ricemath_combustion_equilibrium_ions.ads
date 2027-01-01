@@ -4,10 +4,11 @@ generic
    type Real is digits <>;
    with package Data is new Ricemath_Combustion.Numerics (Real);
    with procedure T_Range (Species : Data.Thermo'Class; Lo, Hi : out Real);
-   with function G_RT
-     (Species : Data.Thermo'Class; T : Real; Value : out Real)
-      return Ricemath_Combustion.Status;
---  Floating point logarithms and signed dense solves are outside SPARK.
+   with
+     function G_RT
+       (Species : Data.Thermo'Class; T : Real; Value : out Real)
+        return Ricemath_Combustion.Status;
+   --  Floating point logarithms and signed dense solves are outside SPARK.
 package Ricemath_Combustion_Equilibrium_Ions with SPARK_Mode => Off is
    --  Count floating values, not bytes; same bound as the C ion solver.
    function Equilibrium_Ions_Work_Len

@@ -10,37 +10,36 @@ package body Ricemath_Combustion_Equilibrium_Ions is
 
    function Equilibrium_Ions_Work_Len
      (Elements, Species : Natural) return Natural
-   is ((Elements + Species + 2) ** 2 + Elements + Species + 2 + 4 * Species);
+   is ((Elements + Species + 2)**2 + Elements + Species + 2 + 4 * Species);
 
    function Invalid (Name, Reason : String) return Status
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
 
    function Check_Charges
-     (S : Data.System; Charges : Real_Array; Electron : Natural)
-      return Status;
+     (S : Data.System; Charges : Real_Array; Electron : Natural) return Status;
    function Check_Charges
-     (S : Data.System; Charges : Real_Array; Electron : Natural)
-      return Status
+     (S : Data.System; Charges : Real_Array; Electron : Natural) return Status
    is
       Count : constant Natural := S.Species'Length;
       function Atom (I, J : Natural) return Real
       is (S.Formula (S.Formula'First + I * Count + J));
    begin
       if Charges'Length /= Count
-        or else not
-          (for all V of Charges =>
-             F.Is_Finite (V) and then V = Real'Truncation (V))
+        or else not (for all V of Charges =>
+                       F.Is_Finite (V) and then V = Real'Truncation (V))
         or else not (for some V of Charges => V > 0.0)
       then
-         return Invalid
-           ("charges", "one finite integer per species and a cation required");
+         return
+           Invalid
+             ("charges",
+              "one finite integer per species and a cation required");
       elsif Electron >= Count
         or else Charges (Charges'First + Electron) /= -1.0
         or else (for some I in 0 .. S.B'Length - 1 =>
                    Atom (I, Electron) /= 0.0)
       then
-         return Invalid
-           ("electron", "must index an atomless species of charge -1");
+         return
+           Invalid ("electron", "must index an atomless species of charge -1");
       end if;
       for J in 0 .. Count - 1 loop
          if J /= Electron
@@ -62,7 +61,7 @@ package body Ricemath_Combustion_Equilibrium_Ions is
       N, Work    : in out Data.Real_Array;
       Result     : out Data.Equilibrium) return Status
    is
-      Check : constant Status := Check_Charges (System, Charges, Electron);
+      Check   : constant Status := Check_Charges (System, Charges, Electron);
       --  Append the signed charge row and its zero total to the atom rows.
       Formula : aliased constant Real_Array := System.Formula.all & Charges;
       Totals  : aliased constant Real_Array := System.B.all & Real'(0.0);
@@ -91,13 +90,12 @@ package body Ricemath_Combustion_Equilibrium_Ions is
       begin
          if Input_Check.Kind /= Success then
             return Input_Check;
-         elsif Work'Length < Equilibrium_Ions_Work_Len
-           (System.B'Length, System.Species'Length)
+         elsif Work'Length
+           < Equilibrium_Ions_Work_Len (System.B'Length, System.Species'Length)
          then
             return Invalid ("work", "shorter than equilibrium_ions_work_len");
          end if;
       end;
-      return E.Equilibrium_TP
-        (Charged, T, P_Ratio, Options, N, Work, Result);
+      return E.Equilibrium_TP (Charged, T, P_Ratio, Options, N, Work, Result);
    end Equilibrium_Ions_TP;
 end Ricemath_Combustion_Equilibrium_Ions;
