@@ -438,6 +438,46 @@ def equilibrium_rows(mp: types.ModuleType) -> list:
     return rows
 
 
+def species_property_rows(mp: types.ModuleType) -> list:
+    """Evaluate NASA7 and NASA9 closed forms in every interval of fresh synthetic inputs."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    rows = []
+    cases = {"nasa7_properties": [("X2", 0, t) for t in (413.0, 817.0, 2731.0)]
+             + [("XY", 1, t) for t in (617.0, 1837.0, 4139.0)],
+             "nasa9_properties": [("N9A", 0, t) for t in (413.0, 2731.0, 13171.0)]
+             + [("N9B", 1, t) for t in (617.0, 1837.0, 4139.0)]}
+    for function, points in cases.items():
+        for typ in ("f64", "f32"):
+            species = gen.species_of(typ)
+            for name, index, temperature in points:
+                t = mp.mpf(round_to(temperature, typ))
+                sp = species[name]
+                output = [fm.cp_r(sp,t), fm.h_rt(sp,t), fm.s_r(sp,t), fm.g_rt(sp,t)]
+                coefficients = list(map(mp.mpf, sp["coef"][fm.interval(sp,t)]))
+                if function == "nasa7_properties":
+                    a = coefficients
+                    terms = [a[0]*(1-mp.log(t)), -a[1]*t/2, -a[2]*t**2/6,
+                             -a[3]*t**3/12, -a[4]*t**4/20, a[5]/t, -a[6]]
+                else:
+                    a = coefficients
+                    terms = [-a[0]/(2*t*t), a[1]*(1+mp.log(t))/t, a[2]*(1-mp.log(t)),
+                             -a[3]*t/2, -a[4]*t**2/6, -a[5]*t**3/12,
+                             -a[6]*t**4/20, a[7]/t, -a[8]]
+                scales = [fm.cp_scale(sp,t), fm.h_scale(sp,t), fm.s_scale(sp,t),
+                          mp.fsum(abs(v) for v in terms)]
+                # Check the actual public property names against every original fixture.
+                prefix = "nasa7" if function == "nasa7_properties" else "nasa9"
+                for suffix in ("cp_r", "h_rt", "s_r", "g_rt"):
+                    if in_fixtures(fixture_lines(prefix+"_"+suffix), (float(t),), typ):
+                        msg = f"species temperature already in fixtures: {name} {t}"
+                        raise ValueError(msg)
+                rows.append((function, typ, f"{index},{float(t)!r}",
+                             ",".join(mp.nstr(v,17) for v in output), "-",
+                             ",".join(mp.nstr(v,17) for v in scales)))
+    return rows
+
+
 def main() -> None:
     """Draw inputs, drop any that a fixture holds, write the tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -454,6 +494,7 @@ def main() -> None:
     rows += srows
     rows += additional_rows(mp)
     rows += equilibrium_rows(mp)
+    rows += species_property_rows(mp)
     dropped = d1 + d2
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "

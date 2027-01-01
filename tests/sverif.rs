@@ -96,7 +96,27 @@ fn call_species<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     })
 }
 
+fn property_call<T: Float>(function: &str, x: &[f64]) -> Vec<f64> {
+    let name = match (function,x[0]>0.0) {
+        ("nasa7_properties",false) => "X2", ("nasa7_properties",true) => "XY",
+        (_,false) => "N9A", (_,true) => "N9B",
+    };
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/species.tsv")).unwrap();
+    let row: Vec<_> = text.lines().filter(|line| !line.starts_with('#')).find(|line| line.split('\t').next()==Some(name)).unwrap().split('\t').collect();
+    let bounds: Vec<_> = nums(row[4]).into_iter().map(T::from_f64).collect();
+    let coefficients: Vec<_> = row[5].split('|').map(|part| nums(part).into_iter().map(T::from_f64).collect::<Vec<_>>()).collect();
+    let sp: Box<dyn Thermo<T>> = if function == "nasa7_properties" {
+        Box::new(Nasa7::new(bounds[0],bounds[1],bounds[2],coefficients[0].clone().try_into().unwrap(),coefficients[1].clone().try_into().unwrap()).unwrap())
+    } else {
+        let rows: Vec<[T;9]> = coefficients.into_iter().map(|row| row.try_into().unwrap()).collect();
+        Box::new(Nasa9::new(&bounds,&rows).unwrap())
+    };
+    let t = T::from_f64(x[1]);
+    [sp.cp_r(t).unwrap(),sp.h_rt(t).unwrap(),sp.s_r(t).unwrap(),sp.g_rt(t).unwrap()].map(Float::to_f64).to_vec()
+}
+
 fn call<T: Float>(function: &str, x: &[f64]) -> Result<Vec<f64>, Error> {
+    if function.ends_with("_properties") { return Ok(property_call::<T>(function,x)); }
     let a: Vec<T> = x.iter().map(|v| T::from_f64(*v)).collect();
     let out = |v: &[T]| v.iter().map(|y| y.to_f64()).collect::<Vec<f64>>();
     if let Some(got) = call_species(function, &a) {
@@ -222,12 +242,12 @@ fn fresh_points_header_names_generator() {
 
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 124);
+    assert_eq!(replay("f64", 256.0 * f64::EPSILON), 136);
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay("f32", 2e-3), 124);
+    assert_eq!(replay("f32", 2e-3), 136);
 }
 
 #[test]
