@@ -29,11 +29,15 @@ def generate() -> dict[Path, str]:
         signature = signatures[member]
         params, result = signature.split("): ")
         kinds = [p.split(": ", 1)[1] for p in params.split(", ")]
+        for i, param in enumerate(params.split(", ")):
+            key = param.split(": ", 1)[0]
+            if key in {"gas_species", "electron"} or (name == "solve_dense" and key == "n"):
+                kinds[i] = "whole"
         f32, ratio = row["f32"] != "-", row["ratio"] != "-"
         if ratio and row["ratio"] != "rounded":
             message = f"{name}: exact results need a native exact binding"
             raise ValueError(message)
-        if ratio and any(k not in {"number", "Numbers", "boolean"} for k in kinds):
+        if ratio and any(k not in {"number", "Numbers", "boolean", "whole"} for k in kinds):
             message = f"{name}: ratio input cannot cross the current binding"
             raise ValueError(message)
         if not (f32 or ratio):

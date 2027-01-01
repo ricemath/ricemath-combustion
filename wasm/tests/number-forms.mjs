@@ -66,7 +66,7 @@ test('Given the form table, every available form exists or has a technical exclu
       forms++;
     }
   }
-  assert.equal(forms, 70);
+  assert.equal(forms, 71);
 });
 
 for (const row of rows.filter(r => bindings.has(r.function))) {
@@ -80,10 +80,15 @@ for (const row of rows.filter(r => bindings.has(r.function))) {
   if (row.ratio !== '-') test(`Given ${row.function}, its Ratio form agrees with the table example`, () => {
     const plain = example(row, false), ratios = example(row, true);
     for (const precision of ['f64', 'f32']) assert.deepEqual(m[precision][member + 'Ratio'](...ratios), m.f64[member](...plain));
+    const invalid = structuredClone(ratios);
+    const realIndex = invalid.findIndex(v => v && typeof v === 'object');
+    if (Array.isArray(invalid[realIndex])) invalid[realIndex][0] = 9007199254740993n;
+    else invalid[realIndex] = 9007199254740993n;
+    assert.throws(() => m.f64[member + 'Ratio'](...invalid), CombustionError);
     // Mix an integer with ratios; the selected examples have an integral last real input.
-    const index = ratios.findIndex(v => v && v.den === 1n);
+    const index = ratios.findIndex(v => v && typeof v === 'object' && 'num' in v && v.num % v.den === 0n);
     if (index >= 0) {
-      const mixed = [...ratios]; mixed[index] = mixed[index].num;
+      const mixed = [...ratios]; mixed[index] = mixed[index].num / mixed[index].den;
       assert.deepEqual(m.f64[member + 'Ratio'](...mixed), m.f64[member](...plain));
     }
   });
