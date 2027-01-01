@@ -13,11 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = re.compile(r"^(equilibrium_|flame|rocket_)")
-WAITING = "ions solver (charge row): outside the 16 functions of this task; no Ada package"
-MISSING = {
-    "equilibrium_ions_tp": WAITING,
-    "equilibrium_ions_work_len": WAITING,
-}
+MISSING: dict[str, str] = {}
 
 
 def rust_functions(text: str) -> set[str]:
