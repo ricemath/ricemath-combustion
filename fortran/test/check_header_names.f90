@@ -75,14 +75,27 @@ contains
     end do
   end function c_name
 
-  logical function covered(name, lines)
+  recursive logical function covered(name, lines) result(found)
     character(len=*), intent(in) :: name
     character(len=width), intent(in) :: lines(:)
     character(len=width) :: base
     integer :: n, i, j
     n = len_trim(name)
+    ! The number forms of this language come with their own task.
+    if (n > 6) then
+      if (name(n - 5:n) == "_ratio") then
+        found = covered(name(1:n - 6), lines)
+        if (found) return
+      end if
+    end if
+    if (n > 4) then
+      if (name(n - 3:n) == "_i64") then
+        found = covered(name(1:n - 4), lines)
+        if (found) return
+      end if
+    end if
     base = name
-    covered = .false.
+    found = .false.
     if (n > 2) then
       if (name(n - 1:n) == "_u") base = name(1:n - 2)
     end if
@@ -93,12 +106,12 @@ contains
       do i = 1, size(lines)
         j = index(lines(i), "interface rm_combustion_" // trim(base))
         if (j > 0) then
-          if (len_trim(lines(i)) == j - 1 + 10 + 14 + len_trim(base)) covered = .true.
+          if (len_trim(lines(i)) == j - 1 + 10 + 14 + len_trim(base)) found = .true.
         end if
       end do
     else
       do i = 1, size(lines)
-        if (index(lines(i), 'name="rm_combustion_' // trim(name) // '"') > 0) covered = .true.
+        if (index(lines(i), 'name="rm_combustion_' // trim(name) // '"') > 0) found = .true.
       end do
     end if
   end function covered

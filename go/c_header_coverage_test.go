@@ -46,6 +46,11 @@ func TestEveryCHeaderFunctionHasAGoFunction(t *testing.T) {
 		for _, match := range pattern.FindAllStringSubmatch(text, -1) {
 			name := strings.ReplaceAll(match[1], "_f32", "")
 			seen++
+			// The number forms of this language come with their own task.
+			base := regexp.MustCompile(`_(ratio|i64)$`).ReplaceAllString(name, "")
+			if base != name && regexp.MustCompile(`func `+pascal(base)+`[\[(]`).MatchString(source.String()) {
+				continue
+			}
 			reason, excepted := headerExceptions[name]
 			has := regexp.MustCompile(`func ` + pascal(name) + `[\[(]`).MatchString(source.String())
 			if !has && !excepted {

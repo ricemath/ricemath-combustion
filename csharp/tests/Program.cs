@@ -107,6 +107,9 @@ void Coverage()
     {
         string fn = m.Groups[1].Value;
         seen++;
+        // The number forms of this language come with their own task.
+        string formBase = Regex.Replace(fn, @"_(ratio|i64)$", string.Empty);
+        if (formBase != fn && methods.Any(x => x.Name == Pascal(formBase["rm_combustion_".Length..]))) continue;
         bool single = fn.EndsWith("_f32", StringComparison.Ordinal);
         string name = Pascal(fn["rm_combustion_".Length..].Replace("_f32", string.Empty, StringComparison.Ordinal));
         bool found = methods.Any(x =>

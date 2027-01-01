@@ -639,6 +639,22 @@ def resolve(funcs: list[Func]) -> None:
 def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
     """Write the text of each generated Swift file."""
     text = "\n".join(headers)
+    # The forms of this language come with its own task; orphan names remain errors.
+    names = set(re.findall(r"\b(rm_combustion_\w+)\(", text))
+    excluded = {
+        n
+        for n in names
+        if re.sub(r"_(ratio|i64)$", "", n) in names and re.sub(r"_(ratio|i64)$", "", n) != n
+    }
+    text = "\n".join(
+        line
+        for line in text.splitlines()
+        if not any(f" {name}(" in line for name in excluded)
+        and not line.startswith(
+            ("/* The ratio form of rm_combustion_", "/* The i64 form of rm_combustion_")
+        )
+    )
+    text = re.sub(r"^typedef struct \{[^\n]*\} rm_ratio;\n", "", text, flags=re.MULTILINE)
     structs = read_structs(text)
     funcs = [make_func(p) for p in read_protos(text)]
     resolve(funcs)

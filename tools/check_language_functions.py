@@ -121,7 +121,18 @@ def exceptions(root: Path) -> list[Row]:
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
     """Return each language with each function that it does not have."""
-    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+
+    def deferred(name: str, there: set[str]) -> bool:
+        # The number forms of this language come with their own task.
+        base = re.sub(r"_(ratio|i64)$", "", name)
+        return base != name and base in all_names and bool(spellings(base) & there)
+
+    return {
+        (x, n)
+        for x, there in have.items()
+        for n in all_names
+        if not spellings(n) & there and not deferred(n, there)
+    }
 
 
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:

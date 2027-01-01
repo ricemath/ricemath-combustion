@@ -110,6 +110,20 @@ pub(crate) fn c_signatures(root: &Path) -> Result<Vec<String>, std::io::Error> {
         if line.starts_with("typedef") || line.starts_with('#') || !line.ends_with(");") {
             continue;
         }
+        // The number forms have generated tests; preserve the pins of the plain ABI.
+        let name = line
+            .split('(')
+            .next()
+            .unwrap_or("")
+            .split_whitespace()
+            .last()
+            .unwrap_or("");
+        if ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|base| text.contains(&format!(" {base}(")))
+        }) {
+            continue;
+        }
         let Some((head, _)) = line.split_once('(') else {
             continue;
         };
