@@ -1,0 +1,1 @@
+- Add laws with a fixed seed in tests/module_laws_2.rs for the modules reaction, reflected_shock, rocket_finite_area, rocket_frozen, rocket_gamma and rocket_shifting; no library function changed.
