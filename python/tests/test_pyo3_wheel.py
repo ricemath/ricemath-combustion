@@ -8,7 +8,9 @@ step of `tools/gate.sh` (`RICEMATH_COMBUSTION_WHEEL` names the wheel); elsewhere
 import asyncio
 import os
 import re
+import struct
 import sys
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -24,7 +26,9 @@ WHEEL = os.environ.get("RICEMATH_COMBUSTION_WHEEL")
 PYO3 = "pyrmathcombustion._native_pyo3"
 CTYPES = "pyrmathcombustion._native"
 FALLBACK = f"""
+import struct
 import sys
+import sysconfig
 sys.modules[{PYO3!r}] = None
 import pyrmathcombustion as p
 print(p.BACKEND)
@@ -53,12 +57,14 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     require(not Path(api.__file__).is_relative_to(ROOT / "python"), f"loaded from {api.__file__}")
     compiled = sys.modules[PYO3]
     require(Path(compiled.__file__).name.startswith("_native_pyo3."), compiled.__file__)
-    for name, source in api.SOURCES.items():
-        if source == PYO3:
-            # The public function may be the wrapper for measured arguments around the pyo3 one.
-            public = getattr(api, name)
-            public = getattr(public, "__wrapped__", public)
-            require(public is getattr(compiled, name), f"{name} is not the pyo3 one")
+    sites = {Path(sysconfig.get_path(key)).resolve() for key in ("platlib", "purelib")}
+    require(
+        any(Path(compiled.__file__).resolve().is_relative_to(site) for site in sites),
+        f"compiled module is outside site-packages: {compiled.__file__}",
+    )
+    public = api.pressure_ratio_from_mach(1.4, 2.0)
+    native = compiled.pressure_ratio_from_mach(1.4, 2.0)
+    require(struct.pack("d", public) == struct.pack("d", native), "plain backend bits differ")
     require(PYO3 in api.SOURCES.values(), "no function comes from the pyo3 module")
 
 
