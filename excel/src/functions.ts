@@ -55,9 +55,11 @@ export function equilibrium_work_len(elements: number, species: number): number 
  * @returns Workspace length in floating values, no unit.
  */
 export function equilibrium_condensed_work_len(elements: number, species: number): number {
-  return call(() =>
-    engine().f64.equilibriumCondensedWorkLen(integer(elements, "elements"), integer(species, "species")),
-  );
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + s + 2) * (e + s + 3) + 4 * s);
+  });
 }
 /**
  * Count floating workspace values for derivatives equilibrium.
@@ -67,9 +69,11 @@ export function equilibrium_condensed_work_len(elements: number, species: number
  * @returns Workspace length in floating values, no unit.
  */
 export function equilibrium_derivatives_work_len(elements: number, species: number): number {
-  return call(() =>
-    engine().f64.equilibriumDerivativesWorkLen(integer(elements, "elements"), integer(species, "species")),
-  );
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, 2 * (e + 1) * (e + 1) + 2 * (e + 1) + 2 * s);
+  });
 }
 /**
  * Count floating workspace values for ions equilibrium.
@@ -79,9 +83,11 @@ export function equilibrium_derivatives_work_len(elements: number, species: numb
  * @returns Workspace length in floating values, no unit.
  */
 export function equilibrium_ions_work_len(elements: number, species: number): number {
-  return call(() =>
-    engine().f64.equilibriumIonsWorkLen(integer(elements, "elements"), integer(species, "species")),
-  );
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + s + 2) * (e + s + 3) + 4 * s);
+  });
 }
 /**
  * Count floating workspace values for newton equilibrium.
@@ -91,9 +97,11 @@ export function equilibrium_ions_work_len(elements: number, species: number): nu
  * @returns Workspace length in floating values, no unit.
  */
 export function equilibrium_newton_work_len(elements: number, species: number): number {
-  return call(() =>
-    engine().f64.equilibriumNewtonWorkLen(integer(elements, "elements"), integer(species, "species")),
-  );
+  return call(() => {
+    const e = integer(elements, "elements");
+    const s = integer(species, "species");
+    return Math.min(4294967295, (e + 2) * (e + 3) + 2 * s);
+  });
 }
 /**
  * Compute gas-phase equilibrium at fixed temperature and pressure.
