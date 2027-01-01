@@ -68,12 +68,12 @@ fn module_lists_have_examples_and_reasons() {
         println!("number-form lists are omitted from the packaged crate");
         return;
     }
-    for entry in std::fs::read_dir(folder).unwrap() {
+    for entry in fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_none_or(|ext| ext != "tsv") {
             continue;
         }
-        let text = std::fs::read_to_string(&path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
         for row in text.lines().skip(1).filter(|row| !row.starts_with('#')) {
             let cells: Vec<_> = row.split('\t').collect();
             assert_eq!(cells.len(), 9, "{}: {row}", path.display());
