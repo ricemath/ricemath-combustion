@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 equilibrium_derivatives_work_len	-	-	-	-	-			no real number
-equilibrium_derivatives	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
-equilibrium_sound_speed	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+equilibrium_derivatives	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: list input, use Monte Carlo of the caller
+equilibrium_sound_speed	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: list input, use Monte Carlo of the caller
