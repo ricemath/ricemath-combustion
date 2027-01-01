@@ -125,3 +125,17 @@ with tempfile.TemporaryDirectory() as folder:
 ",
     );
 }
+
+#[test]
+fn deferred_number_forms_require_the_plain_binding() {
+    check(
+        r"
+import runpy
+m = runpy.run_path('tools/check_language_functions.py')
+forms = ['foo', 'foo_ratio', 'foo_i64', 'orphan_ratio']
+assert m['absent'](forms, {'go': {'foo'}}) == {('go', 'orphan_ratio')}
+assert m['absent'](forms, {'go': set()}) == {('go', n) for n in forms}
+assert m['absent'](['foo_ratio'], {'go': {'foo'}}) == {('go', 'foo_ratio')}
+",
+    );
+}

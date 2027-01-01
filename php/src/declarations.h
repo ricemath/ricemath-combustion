@@ -22,6 +22,7 @@ typedef struct { double t; double p_ratio; double velocity; double n_total; } Rm
 typedef struct { float t; float p_ratio; float velocity; float n_total; } RmCombustionCombustorState_f32;
 typedef struct { RmCombustionCombustorState injector; RmCombustionCombustorState combustor; double p_inf_ratio; RmCombustionRocket rocket; } RmCombustionFiniteAreaRocket;
 typedef struct { RmCombustionCombustorState_f32 injector; RmCombustionCombustorState_f32 combustor; float p_inf_ratio; RmCombustionRocket_f32 rocket; } RmCombustionFiniteAreaRocket_f32;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { float value, std_dev; } rm_measured_f32;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;

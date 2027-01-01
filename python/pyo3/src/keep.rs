@@ -7,22 +7,26 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub static KEEP: [AtomicPtr<()>; 178] = [
+pub static KEEP: [AtomicPtr<()>; 208] = [
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_f32 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_area_ratio_from_mach_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_f32 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_arrhenius_rate_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_characteristic_velocity as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_characteristic_velocity_f32 as *mut ()),
@@ -32,15 +36,21 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_characteristic_velocity_f32_u as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_characteristic_velocity_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_characteristic_velocity_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_characteristic_velocity_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_characteristic_velocity_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_f32 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_cj_detonation_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_element_totals as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_element_totals_f32 as *mut ()),
@@ -96,7 +106,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_exhaust_velocity_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_exhaust_velocity_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_exhaust_velocity_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_exhaust_velocity_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_exhaust_velocity_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_exhaust_velocity_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_explosion_pressure_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_explosion_pressure_ratio_f32 as *mut ()),
@@ -106,9 +118,11 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_lindemann_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32 as *mut ()),
@@ -116,7 +130,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_sri_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32 as *mut ()),
@@ -124,7 +140,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_falloff_rate_troe_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_flame_temperature_hp as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_flame_temperature_hp_f32 as *mut ()),
@@ -144,9 +162,11 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_mach_from_area_ratio_u as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio as *mut (),
@@ -162,7 +182,13 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_f32_u as *mut (),
     ),
     AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_i64 as *mut (),
+    ),
+    AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_ratio as *mut (),
     ),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_mach_from_shock_pressure_ratio_u as *mut (),
@@ -179,7 +205,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_f32 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_normal_shock_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_note_text as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_preheat_temperature_hp as *mut ()),
@@ -192,8 +220,12 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_pressure_ratio_from_mach_f32_u as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_pressure_ratio_from_mach_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_pressure_ratio_from_mach_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_combustion_capi::rm_combustion_pressure_ratio_from_mach_ratio as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_pressure_ratio_from_mach_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_rate_of_progress as *mut ()),
@@ -214,7 +246,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_reflected_shock_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reflected_shock_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reflected_shock_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reflected_shock_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reflected_shock_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reflected_shock_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant_f32 as *mut ()),
@@ -222,9 +256,11 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_reverse_rate_constant_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant_i64 as *mut ()),
     AtomicPtr::new(
         ricemath_combustion_capi::rm_combustion_reverse_rate_constant_propagate as *mut (),
     ),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_reverse_rate_constant_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_rocket_finite_area as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_rocket_finite_area_f32 as *mut ()),
@@ -254,7 +290,9 @@ pub static KEEP: [AtomicPtr<()>; 178] = [
         ricemath_combustion_capi::rm_combustion_thrust_coefficient_f32_propagate as *mut (),
     ),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_thrust_coefficient_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_thrust_coefficient_i64 as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_thrust_coefficient_propagate as *mut ()),
+    AtomicPtr::new(ricemath_combustion_capi::rm_combustion_thrust_coefficient_ratio as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_thrust_coefficient_u as *mut ()),
     AtomicPtr::new(ricemath_combustion_capi::rm_combustion_version as *mut ()),
 ];

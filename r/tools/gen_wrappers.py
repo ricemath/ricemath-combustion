@@ -88,6 +88,10 @@ def prototypes(text: str) -> list:
     """Return (name, [(type, name)]) for every f64 function that returns a status code."""
     found = []
     for name, params in re.findall(r"^int32_t (rm_combustion_\w+)\((.*)\);$", text, re.MULTILINE):
+        # The forms of this language come with its own task.
+        base = re.sub(r"_(ratio|i64)$", "", name)
+        if base != name and f" {base}(" in text:
+            continue
         if name.endswith("_f32") or name == "rm_combustion_error_kind":
             continue
         pairs = [re.match(r"(.*?)(\w+)$", p.strip()).groups() for p in params.split(",")]

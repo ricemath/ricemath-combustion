@@ -30,6 +30,9 @@ export function problems(source, headers, reasons) {
   for (const text of headers) {
     for (const m of text.matchAll(/rm_combustion_([a-z0-9_]+)\(/g)) {
       const name = m[1].replaceAll('_f32', '');
+      // The number forms of this language come with their own task.
+      const base = name.replace(/_(ratio|i64)$/, '');
+      if (base !== name && source.includes(`'${base}'`)) continue;
       if (seen.has(name)) continue;
       seen.add(name);
       const form = /^(.*)_(u|propagate)$/.exec(name);
