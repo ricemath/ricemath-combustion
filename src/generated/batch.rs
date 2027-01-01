@@ -40,15 +40,15 @@ mod tests {
 
     #[test]
     fn nasa7_cp_r_batch_forms() {
-        assert_eq!(nasa7_cp_r_batch_ratio(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300_i64], &mut [Ok(0.0)], &mut [0.0; 64]), super::super::nasa7_cp_r_batch(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)]));
-        let big = nasa7_cp_r_batch_ratio(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[9_007_199_254_740_993_i64], &mut [Ok(0.0)], &mut [0.0; 64]);
+        assert_eq!(nasa7_cp_r_batch_ratio(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300_i64], &mut [Ok(0.0)], &mut [0.0; 64]), Ok(super::super::nasa7_cp_r_batch(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300.0], &mut [Ok(0.0)])));
+        let big = nasa7_cp_r_batch_ratio(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[9_007_199_254_740_993_i64], &mut [Ok(0.0)], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 
     #[test]
     fn nasa7_h_rt_batch_forms() {
-        assert_eq!(nasa7_h_rt_batch_ratio(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300_i64], &mut [Ok(0.0)], &mut [0.0; 64]), super::super::nasa7_h_rt_batch(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)]));
-        let big = nasa7_h_rt_batch_ratio(Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[9_007_199_254_740_993_i64], &mut [Ok(0.0)], &mut [0.0; 64]);
+        assert_eq!(nasa7_h_rt_batch_ratio(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300_i64], &mut [Ok(0.0)], &mut [0.0; 64]), Ok(super::super::nasa7_h_rt_batch(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300.0], &mut [Ok(0.0)])));
+        let big = nasa7_h_rt_batch_ratio(&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[9_007_199_254_740_993_i64], &mut [Ok(0.0)], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 }

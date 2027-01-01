@@ -1,7 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	nasa7_cp_r_batch	yes	native	-	rounded	yes		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)]	ratio: inputs rounded once to f64
-batch	nasa7_h_rt_batch	yes	native	-	rounded	yes		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)]	ratio: inputs rounded once to f64
+batch	nasa7_cp_r_batch	yes	native	-	rounded	yes		&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300.0], &mut [Ok(0.0)]	ratio: inputs rounded once to f64
+batch	nasa7_h_rt_batch	yes	native	-	rounded	yes		&Nasa7::new(200.0, 1000.0, 3000.0, [3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], [0.0; 7]).unwrap(), &[300.0], &mut [Ok(0.0)]	ratio: inputs rounded once to f64
 batch	force_scalar_kernel	-	-	-	-	-			no real number
 equilibrium_condensed	equilibrium_condensed_work_len	-	-	-	-	-			no real number
 equilibrium_condensed	equilibrium_condensed_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
