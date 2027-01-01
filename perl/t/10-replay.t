@@ -38,7 +38,7 @@ die "RICEMATH_COMBUSTION_RESULTS is not set\n" if !defined $path || $path eq '';
 my ( $rows, $end ) = Replay::read_lines($path);
 my $replay = Replay->new();
 my ( @differences, %seen );
-for my $row ( @{$rows} ) {
+for my $row ( @{$rows}, $replay->work_len_rows($rows) ) {
     my ( $precision, $name ) = @{$row};
     $seen{$precision}{$name}++;
     push @differences, $replay->compare($row);
