@@ -8,7 +8,7 @@ When a fuel burns, the gas gets hot and its parts change. This library calculate
 
 You give it the data of each gas. It does the sums and gives you the answer.
 
-Each function `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula uses integer arithmetic and its intermediate values fit. A 64-bit integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`. For example, `exhaust_velocity(1.5_f64, 288.0, 3000.0, 0.125)` returns about `1609.97`; its `_f32` form returns an `f32`, `_u` accepts measured inputs, and `_ratio((3, 2), 288, 3000, (1, 8))` returns about `1609.97`.
+Each API name `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula uses integer arithmetic and its intermediate values fit. A 64-bit integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`. For example, `exhaust_velocity(1.5_f64, 288.0, 3000.0, 0.125)` returns about `1609.97`; its `_f32` form returns an `f32`, `_u` accepts measured inputs, and `_ratio((3, 2), 288, 3000, (1, 8))` returns about `1609.97`.
 
 **What you can do with it**
 
