@@ -1769,7 +1769,31 @@ Compare `error.status & 255` with `STATUS` for the core error kinds. A panic in 
 
 ## Number types
 
-All arguments and results are JavaScript numbers. `Numbers` means an array of numbers, a `Float32Array` or a `Float64Array`. The `f64` methods use double precision. The `f32` methods round floating inputs, coefficients and options to single precision before they calculate. Results widen to JavaScript numbers. The file `combustion.d.ts` has all the types.
+Plain calls use JavaScript `number` values. `Numbers` means an array of numbers,
+a `Float32Array` or a `Float64Array`. The `f64` methods use double precision.
+
+Add `F32` to a method name for single precision, for example
+`m.f64.areaRatioFromMachF32(1.4, 1)` returns `1`. Scalar real inputs are rounded
+with `Math.fround`; the module also rounds coefficients, arrays and options.
+Results use binary32 arithmetic and are returned as JavaScript numbers.
+The existing `m.f32.areaRatioFromMach(1.4, 1)` remains available.
+
+Add `Ratio` to pass integers as `bigint`, or fractions as `{ num, den }` with
+`bigint` parts. You can mix these forms, including inside numeric arrays.
+`m.f64.reverseRateConstantRatio(2n, 0n)` returns `2`.
+`m.f64.reverseRateConstantRatio({ num: 4n, den: 2n }, 0n)` also returns `2`.
+Each part must fit a signed 64-bit integer and the denominator must be nonzero.
+The fraction is reduced before conversion. A part that loses integer bits when
+converted to a JavaScript number is an error: `9007199254740993n` is rejected.
+These ratio methods have rounded results, returned as `number`; none of the
+current JavaScript functions has an exact ratio result.
+
+Functions with species, systems, solver options or mutable matrix outputs have
+no ratio method when the shared number-form list has no ratio form. Work-length
+helpers have no real input and need neither form. All existing functions with
+real inputs have an `F32` method. `nasa7_cp_r_batch` and `nasa7_h_rt_batch` have
+neither form in JavaScript because the module has no batch ABI; call the
+existing mixture or reaction methods for individual inputs.
 
 Use one module instance for each thread. Call each instance one call at a time.
 
