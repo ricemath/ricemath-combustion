@@ -379,7 +379,7 @@ def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
                 values = [mp.mpf(x) for x in q]
                 o = oracle(function, values)
                 scales = [abs(value) + mp.fsum(abs(v * mp.diff(
-                    lambda z, i=i, j=j: oracle(function, [*values[:i], z, *values[i+1:]])[j], v))
+                    lambda z, i=i, j=j, fn=function, vals=values: oracle(fn, [*vals[:i], z, *vals[i+1:]])[j], v))
                                               for i, v in enumerate(values))
                           for j, value in enumerate(o)]
                 x = "-"
@@ -387,7 +387,7 @@ def plain_rows(mp: types.ModuleType) -> tuple[list, int]:
                     shock = importlib.import_module("gen_normalshock")
                     x = ",".join(repr(float(v)) for v in shock.independent(*q))
                 rows.append((function, typ, ",".join(repr(v) for v in q),
-                             ", ".join(mp.nstr(v, 17) for v in o).replace(" ", ""), x,
+                             ",".join(mp.nstr(v, 17) for v in o), x,
                              ",".join(mp.nstr(v, 17) for v in scales)))
     return rows, dropped
 
