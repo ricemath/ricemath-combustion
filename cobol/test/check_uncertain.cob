@@ -53,6 +53,8 @@
            CLOSE REF
            PERFORM CHECK-NOTES
            DISPLAY "checked " WS-ROWS " uncertain rows, " WS-BAD " failures"
+      *> A void C call (the note text shim) leaves a value in RETURN-CODE: set it from the result only.
+           MOVE 0 TO RETURN-CODE
            IF WS-BAD NOT = 0 OR WS-ROWS = 0 MOVE 1 TO RETURN-CODE END-IF
            STOP RUN.
 
