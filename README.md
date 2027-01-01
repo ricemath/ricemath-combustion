@@ -2329,7 +2329,7 @@ The result has `value`, `std_dev` and `warning`. The `Measured`, `Uncertain`, `W
 
 Number forms use the same function name with a suffix. `name` takes `f64`; `name_f32` takes `f32` and rounds once to that type. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when the formula uses only integer addition, subtraction, multiplication and division and all intermediate values fit; other ratio forms round their inputs once to `f64`. An integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
 
-For example, `exhaust_velocity(1.5_f64, 288.0, 3000.0, 0.125)` returns about `2549.6`; `exhaust_velocity_f32(1.5_f32, 288.0, 3000.0, 0.125)` returns the `f32` result; `exhaust_velocity_u` accepts `Measured` inputs and returns a measured result; and `exhaust_velocity_ratio((3, 2), 288, 3000, (1, 8))` returns the same value as the `f64` call.
+For example, `exhaust_velocity(1.5_f64, 288.0, 3000.0, 0.125)` returns about `1609.97`; `exhaust_velocity_f32(1.5_f32, 288.0, 3000.0, 0.125)` returns about `1610.0` as an `f32`; `exhaust_velocity_u` accepts `Measured` inputs and returns a measured result; and `exhaust_velocity_ratio((3, 2), 288, 3000, (1, 8))` returns the same value as the `f64` call.
 
 ## Release notes
 
