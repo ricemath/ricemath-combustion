@@ -1,7 +1,63 @@
 //! Contracts for generated number forms and the readers of their documentation.
 
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+
+// Given exact integer inputs, when converted to f64, then unrepresentable integers are refused.
+#[test]
+fn exact_integer_conversion_rejects_values_f64_cannot_hold() {
+    use ricemath_combustion::{ExactNumber, Fraction};
+    assert_eq!(
+        9_007_199_254_740_992_i64.to_f64(),
+        Some(9_007_199_254_740_992.0)
+    );
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1_i64, 3_i64).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1_i64, 0_i64).to_f64(), None);
+}
+
+// Given an unlisted public function, when completeness is checked, then its list is required.
+#[test]
+fn complete_check_names_a_module_without_a_list() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        println!("number-form generator is omitted from the packaged crate");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-check");
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("tools")).unwrap();
+    fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/a.rs"),
+        "pub fn half(x: f64) -> f64 { x / 2.0 }\n",
+    )
+    .unwrap();
+    let result = Command::new("python3")
+        .args([
+            "-I",
+            root.join("tools/gen_number_forms.py").to_str().unwrap(),
+            "--check",
+            "--complete",
+        ])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stdout).contains("no docs/number-forms/a.tsv"));
+    let _ = fs::remove_dir_all(root);
+}
 
 // Given a completed module list, when its forms are read, then none needs a decision.
 #[test]
