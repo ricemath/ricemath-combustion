@@ -52,6 +52,10 @@ python-source = "."
 python-packages = ["pyrmathcombustion"]
 locked = true
 # The ctypes layer is in the wheel too: its Python files (python-source above) and the C library
-# of capi/, which the build copies into pyrmathcombustion/_lib/ before maturin runs.
-include = [{ path = "pyrmathcombustion/_lib/*", format = "wheel" }]
+# of capi/, which the build copies into pyrmathcombustion/_lib/ before maturin runs. assistant.json
+# is the copy of docs/assistant/functions.json that tools/check_assistant.py keeps equal.
+include = [
+    { path = "pyrmathcombustion/_lib/*", format = "wheel" },
+    { path = "pyrmathcombustion/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathcombustion/__pycache__/**"]
