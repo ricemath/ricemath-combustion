@@ -6,6 +6,10 @@ import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import {
   solve_dense,
   equilibrium_work_len,
+  equilibrium_condensed_work_len,
+  equilibrium_derivatives_work_len,
+  equilibrium_ions_work_len,
+  equilibrium_newton_work_len,
   equilibrium_tp,
   mixture_cp_r,
 } from "../src/functions.ts";
@@ -120,4 +124,22 @@ await test("Given two elements, when ranges are flattened, then formula order an
     [result.t, result.n_total, result.iterations, ...result.n, ...result.work],
   ]);
   assert.throws((): unknown => equilibrium_work_len(1.5, 2), /#NUM!.*elements/);
+});
+
+await test("Given solver dimensions, when workspace helpers run, then counts and invalid inputs match wasm", (): void => {
+  const helpers = [
+    [equilibrium_condensed_work_len, wasm.f64.equilibriumCondensedWorkLen],
+    [equilibrium_derivatives_work_len, wasm.f64.equilibriumDerivativesWorkLen],
+    [equilibrium_ions_work_len, wasm.f64.equilibriumIonsWorkLen],
+    [equilibrium_newton_work_len, wasm.f64.equilibriumNewtonWorkLen],
+  ] as const;
+  for (const [helper, reference] of helpers) {
+    for (const [elements, species] of [[0, 0], [1, 3], [2, 6], [10, 20]]) {
+      assert.equal(helper(elements ?? 0, species ?? 0), reference(elements ?? 0, species ?? 0));
+    }
+    for (const bad of [-1, 0.5, NaN, Infinity, 4294967296]) {
+      assert.throws((): unknown => helper(bad, 3), /#NUM!.*elements/);
+      assert.throws((): unknown => helper(1, bad), /#NUM!.*species/);
+    }
+  }
 });
