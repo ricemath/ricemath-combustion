@@ -180,3 +180,8 @@ pub fn nasa7_h_rt_batch<T: Float>(
 pub fn force_scalar_kernel(on: bool) {
     kernel::FORCE_SCALAR.store(on, core::sync::atomic::Ordering::Relaxed);
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
