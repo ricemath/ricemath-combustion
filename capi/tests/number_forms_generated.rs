@@ -2,141 +2,175 @@
 //! Scalar examples and boundary checks from the shared number-form index.
 use core::mem::MaybeUninit;
 use ricemath_combustion_capi::*;
+const fn ratio(num: i64, den: i64) -> RmRatio {
+    RmRatio { num, den }
+}
 #[test]
 fn falloff_rate_lindemann_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_lindemann(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_lindemann(
             2.0,
             4.0,
             2.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_lindemann_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_ratio(
+            ratio(2, 1),
+            ratio(4, 1),
+            ratio(2, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_lindemann_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_falloff_rate_lindemann_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_lindemann_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_ratio(
+            ratio(1, 0),
+            ratio(4, 1),
+            ratio(2, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn falloff_rate_lindemann_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(4, 1),
+            ratio(2, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_lindemann_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_lindemann(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_lindemann(
             2.0,
             4.0,
             2.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_lindemann_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_i64(
             2,
             4,
             2,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_lindemann_i64(
-                9_007_199_254_740_993,
-                4,
-                2,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_lindemann_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_i64(
+            9_007_199_254_740_993,
+            4,
+            2,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_lindemann_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_lindemann(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_lindemann(
             2.0,
             4.0,
             2.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_lindemann_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_f32(
             2.0,
             4.0,
             2.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_lindemann_f32(
-                f32::INFINITY,
-                4.0,
-                2.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn falloff_rate_lindemann_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_lindemann_f32(
+            f32::INFINITY,
+            4.0,
+            2.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_troe_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_troe(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_troe(
             1500.0,
             2000000.0,
             40.0,
@@ -148,80 +182,82 @@ fn falloff_rate_troe_ratio_example() {
             0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_troe_ratio(
-            RmRatio { num: 1500, den: 1 },
-            RmRatio {
-                num: 2000000,
-                den: 1,
-            },
-            RmRatio { num: 40, den: 1 },
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 3, den: 5 },
-            RmRatio { num: 100, den: 1 },
-            RmRatio { num: 2000, den: 1 },
-            RmRatio { num: 0, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_ratio(
+            ratio(1500, 1),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(3, 5),
+            ratio(100, 1),
+            ratio(2000, 1),
+            ratio(0, 1),
             0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_troe_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 2000000,
-                    den: 1
-                },
-                RmRatio { num: 40, den: 1 },
-                RmRatio { num: 1000, den: 1 },
-                RmRatio { num: 3, den: 5 },
-                RmRatio { num: 100, den: 1 },
-                RmRatio { num: 2000, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_falloff_rate_troe_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio {
-                    num: 2000000,
-                    den: 1
-                },
-                RmRatio { num: 40, den: 1 },
-                RmRatio { num: 1000, den: 1 },
-                RmRatio { num: 3, den: 5 },
-                RmRatio { num: 100, den: 1 },
-                RmRatio { num: 2000, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_troe_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_ratio(
+            ratio(1, 0),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(3, 5),
+            ratio(100, 1),
+            ratio(2000, 1),
+            ratio(0, 1),
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn falloff_rate_troe_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(3, 5),
+            ratio(100, 1),
+            ratio(2000, 1),
+            ratio(0, 1),
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_troe_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_troe(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_troe(
             1500.0,
             2000000.0,
             40.0,
@@ -233,10 +269,13 @@ fn falloff_rate_troe_i64_example() {
             0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_troe_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_i64(
             1500,
-            2000000,
+            2_000_000,
             40,
             1000,
             0,
@@ -246,39 +285,45 @@ fn falloff_rate_troe_i64_example() {
             0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_troe_i64(
-                9_007_199_254_740_993,
-                2000000,
-                40,
-                1000,
-                0,
-                100,
-                2000,
-                0,
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_troe_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_i64(
+            9_007_199_254_740_993,
+            2_000_000,
+            40,
+            1000,
+            0,
+            100,
+            2000,
+            0,
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_troe_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_troe(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_troe(
             1500.0,
             2000000.0,
             40.0,
@@ -290,8 +335,11 @@ fn falloff_rate_troe_f32_example() {
             0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_troe_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_f32(
             1500.0,
             2000000.0,
             40.0,
@@ -303,37 +351,45 @@ fn falloff_rate_troe_f32_example() {
             0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_troe_f32(
-                f32::INFINITY,
-                2000000.0,
-                40.0,
-                1000.0,
-                0.6,
-                100.0,
-                2000.0,
-                0.0,
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn falloff_rate_troe_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_troe_f32(
+            f32::INFINITY,
+            2000000.0,
+            40.0,
+            1000.0,
+            0.6,
+            100.0,
+            2000.0,
+            0.0,
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_sri_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_sri(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_sri(
             1500.0,
             2000000.0,
             40.0,
@@ -345,80 +401,82 @@ fn falloff_rate_sri_ratio_example() {
             0.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_sri_ratio(
-            RmRatio { num: 1500, den: 1 },
-            RmRatio {
-                num: 2000000,
-                den: 1,
-            },
-            RmRatio { num: 40, den: 1 },
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 27, den: 50 },
-            RmRatio { num: 201, den: 1 },
-            RmRatio { num: 1024, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 0, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_ratio(
+            ratio(1500, 1),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(27, 50),
+            ratio(201, 1),
+            ratio(1024, 1),
+            ratio(1, 1),
+            ratio(0, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_sri_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 2000000,
-                    den: 1
-                },
-                RmRatio { num: 40, den: 1 },
-                RmRatio { num: 1000, den: 1 },
-                RmRatio { num: 27, den: 50 },
-                RmRatio { num: 201, den: 1 },
-                RmRatio { num: 1024, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_falloff_rate_sri_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio {
-                    num: 2000000,
-                    den: 1
-                },
-                RmRatio { num: 40, den: 1 },
-                RmRatio { num: 1000, den: 1 },
-                RmRatio { num: 27, den: 50 },
-                RmRatio { num: 201, den: 1 },
-                RmRatio { num: 1024, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_sri_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_ratio(
+            ratio(1, 0),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(27, 50),
+            ratio(201, 1),
+            ratio(1024, 1),
+            ratio(1, 1),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn falloff_rate_sri_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(2_000_000, 1),
+            ratio(40, 1),
+            ratio(1000, 1),
+            ratio(27, 50),
+            ratio(201, 1),
+            ratio(1024, 1),
+            ratio(1, 1),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_sri_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_sri(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_sri(
             1500.0,
             2000000.0,
             40.0,
@@ -430,10 +488,13 @@ fn falloff_rate_sri_i64_example() {
             0.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_sri_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_i64(
             1500,
-            2000000,
+            2_000_000,
             40,
             1000,
             0,
@@ -443,39 +504,45 @@ fn falloff_rate_sri_i64_example() {
             0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_sri_i64(
-                9_007_199_254_740_993,
-                2000000,
-                40,
-                1000,
-                0,
-                201,
-                1024,
-                1,
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn falloff_rate_sri_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_i64(
+            9_007_199_254_740_993,
+            2_000_000,
+            40,
+            1000,
+            0,
+            201,
+            1024,
+            1,
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn falloff_rate_sri_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_falloff_rate_sri(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_falloff_rate_sri(
             1500.0,
             2000000.0,
             40.0,
@@ -487,8 +554,11 @@ fn falloff_rate_sri_f32_example() {
             0.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_falloff_rate_sri_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_f32(
             1500.0,
             2000000.0,
             40.0,
@@ -500,1503 +570,1823 @@ fn falloff_rate_sri_f32_example() {
             0.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_falloff_rate_sri_f32(
-                f32::INFINITY,
-                2000000.0,
-                40.0,
-                1000.0,
-                0.54,
-                201.0,
-                1024.0,
-                1.0,
-                0.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn falloff_rate_sri_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_falloff_rate_sri_f32(
+            f32::INFINITY,
+            2000000.0,
+            40.0,
+            1000.0,
+            0.54,
+            201.0,
+            1024.0,
+            1.0,
+            0.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn cj_detonation_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_cj_detonation(1.4, 0.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_cj_detonation_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 0, den: 1 },
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_cj_detonation(1.4, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_ratio(
+            ratio(7, 5),
+            ratio(0, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_cj_detonation_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_cj_detonation_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
     }
+}
+#[test]
+fn cj_detonation_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_ratio(
+            ratio(1, 0),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn cj_detonation_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn cj_detonation_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_cj_detonation(1.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_cj_detonation_i64(1, 0, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_cj_detonation_i64(
-                9_007_199_254_740_993,
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_cj_detonation(1.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_i64(1, 0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
     }
+}
+#[test]
+fn cj_detonation_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_i64(
+            9_007_199_254_740_993,
+            0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn cj_detonation_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_cj_detonation(1.4, 0.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_combustion_cj_detonation_f32(1.4, 0.0, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!(
-                (expected.mach - f64::from(actual.mach)).abs()
-                    <= 1e-4 * expected.mach.abs().max(1.0)
-            );
-            assert!(
-                (expected.p_ratio - f64::from(actual.p_ratio)).abs()
-                    <= 1e-4 * expected.p_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
-                    <= 1e-4 * expected.rho_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.t_ratio - f64::from(actual.t_ratio)).abs()
-                    <= 1e-4 * expected.t_ratio.abs().max(1.0)
-            );
-        }
-        assert_ne!(
-            rm_combustion_cj_detonation_f32(
-                f32::INFINITY,
-                0.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_cj_detonation(1.4, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_f32(1.4, 0.0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!(
+            (expected.mach - f64::from(actual.mach)).abs() <= 1e-4 * expected.mach.abs().max(1.0)
+        );
+        assert!(
+            (expected.p_ratio - f64::from(actual.p_ratio)).abs()
+                <= 1e-4 * expected.p_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
+                <= 1e-4 * expected.rho_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.t_ratio - f64::from(actual.t_ratio)).abs()
+                <= 1e-4 * expected.t_ratio.abs().max(1.0)
         );
     }
+}
+#[test]
+fn cj_detonation_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_cj_detonation_f32(
+            f32::INFINITY,
+            0.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn arrhenius_rate_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_arrhenius_rate(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_arrhenius_rate(
             2.0,
             0.0,
             0.0,
             300.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_arrhenius_rate_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 300, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_ratio(
+            ratio(2, 1),
+            ratio(0, 1),
+            ratio(0, 1),
+            ratio(300, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_arrhenius_rate_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_arrhenius_rate_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 300, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn arrhenius_rate_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_ratio(
+            ratio(1, 0),
+            ratio(0, 1),
+            ratio(0, 1),
+            ratio(300, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn arrhenius_rate_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(0, 1),
+            ratio(0, 1),
+            ratio(300, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn arrhenius_rate_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_arrhenius_rate(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_arrhenius_rate(
             2.0,
             0.0,
             0.0,
             300.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_arrhenius_rate_i64(
-            2,
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_i64(2, 0, 0, 300, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn arrhenius_rate_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_i64(
+            9_007_199_254_740_993,
             0,
             0,
             300,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_arrhenius_rate_i64(
-                9_007_199_254_740_993,
-                0,
-                0,
-                300,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn arrhenius_rate_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_arrhenius_rate(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_arrhenius_rate(
             2.0,
             0.0,
             0.0,
             300.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_arrhenius_rate_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_f32(
             2.0,
             0.0,
             0.0,
             300.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_arrhenius_rate_f32(
-                f32::INFINITY,
-                0.0,
-                0.0,
-                300.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn arrhenius_rate_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_arrhenius_rate_f32(
+            f32::INFINITY,
+            0.0,
+            0.0,
+            300.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reverse_rate_constant_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_reverse_rate_constant(
-            2.0,
-            0.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_reverse_rate_constant_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 0, den: 1 },
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reverse_rate_constant(2.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_ratio(
+            ratio(2, 1),
+            ratio(0, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_reverse_rate_constant_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_reverse_rate_constant_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 0, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn reverse_rate_constant_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_ratio(
+            ratio(1, 0),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn reverse_rate_constant_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(0, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reverse_rate_constant_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_reverse_rate_constant(
-            2.0,
-            0.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_reverse_rate_constant_i64(
-            2,
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reverse_rate_constant(2.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_i64(2, 0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn reverse_rate_constant_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_i64(
+            9_007_199_254_740_993,
             0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_reverse_rate_constant_i64(
-                9_007_199_254_740_993,
-                0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reverse_rate_constant_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_reverse_rate_constant(
-            2.0,
-            0.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_reverse_rate_constant_f32(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reverse_rate_constant(2.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_f32(
             2.0,
             0.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_reverse_rate_constant_f32(
-                f32::INFINITY,
-                0.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn reverse_rate_constant_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reverse_rate_constant_f32(
+            f32::INFINITY,
+            0.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reflected_shock_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a =
-            rm_combustion_reflected_shock(1.4, 2.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_reflected_shock_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 2, den: 1 },
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reflected_shock(1.4, 2.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_ratio(
+            ratio(7, 5),
+            ratio(2, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_reflected_shock_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_reflected_shock_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 2, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
     }
+}
+#[test]
+fn reflected_shock_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_ratio(
+            ratio(1, 0),
+            ratio(2, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn reflected_shock_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(2, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reflected_shock_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a =
-            rm_combustion_reflected_shock(1.0, 2.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_reflected_shock_i64(1, 2, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_reflected_shock_i64(
-                9_007_199_254_740_993,
-                2,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reflected_shock(1.0, 2.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_i64(1, 2, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
     }
+}
+#[test]
+fn reflected_shock_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_i64(
+            9_007_199_254_740_993,
+            2,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn reflected_shock_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a =
-            rm_combustion_reflected_shock(1.4, 2.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_combustion_reflected_shock_f32(1.4, 2.0, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!(
-                (expected.mach - f64::from(actual.mach)).abs()
-                    <= 1e-4 * expected.mach.abs().max(1.0)
-            );
-            assert!(
-                (expected.p_ratio - f64::from(actual.p_ratio)).abs()
-                    <= 1e-4 * expected.p_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
-                    <= 1e-4 * expected.rho_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.t_ratio - f64::from(actual.t_ratio)).abs()
-                    <= 1e-4 * expected.t_ratio.abs().max(1.0)
-            );
-        }
-        assert_ne!(
-            rm_combustion_reflected_shock_f32(
-                f32::INFINITY,
-                2.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_reflected_shock(1.4, 2.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_f32(1.4, 2.0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!(
+            (expected.mach - f64::from(actual.mach)).abs() <= 1e-4 * expected.mach.abs().max(1.0)
+        );
+        assert!(
+            (expected.p_ratio - f64::from(actual.p_ratio)).abs()
+                <= 1e-4 * expected.p_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
+                <= 1e-4 * expected.rho_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.t_ratio - f64::from(actual.t_ratio)).abs()
+                <= 1e-4 * expected.t_ratio.abs().max(1.0)
         );
     }
+}
+#[test]
+fn reflected_shock_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_reflected_shock_f32(
+            f32::INFINITY,
+            2.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn characteristic_velocity_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_characteristic_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_characteristic_velocity(
             1.4,
             287.0,
             3000.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_characteristic_velocity_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 287, den: 1 },
-            RmRatio { num: 3000, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_ratio(
+            ratio(7, 5),
+            ratio(287, 1),
+            ratio(3000, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_characteristic_velocity_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 287, den: 1 },
-                RmRatio { num: 3000, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_characteristic_velocity_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 287, den: 1 },
-                RmRatio { num: 3000, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn characteristic_velocity_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_ratio(
+            ratio(1, 0),
+            ratio(287, 1),
+            ratio(3000, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn characteristic_velocity_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(287, 1),
+            ratio(3000, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn characteristic_velocity_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_characteristic_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_characteristic_velocity(
             1.0,
             287.0,
             3000.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_characteristic_velocity_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_i64(
             1,
             287,
             3000,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_characteristic_velocity_i64(
-                9_007_199_254_740_993,
-                287,
-                3000,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn characteristic_velocity_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_i64(
+            9_007_199_254_740_993,
+            287,
+            3000,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn characteristic_velocity_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_characteristic_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_characteristic_velocity(
             1.4,
             287.0,
             3000.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_characteristic_velocity_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_f32(
             1.4,
             287.0,
             3000.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_characteristic_velocity_f32(
-                f32::INFINITY,
-                287.0,
-                3000.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn characteristic_velocity_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_characteristic_velocity_f32(
+            f32::INFINITY,
+            287.0,
+            3000.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn thrust_coefficient_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_thrust_coefficient(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_thrust_coefficient(
             1.4,
             1.0,
             1.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_thrust_coefficient_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
+            ratio(1, 1),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_thrust_coefficient_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_thrust_coefficient_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn thrust_coefficient_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            ratio(1, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn thrust_coefficient_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            ratio(1, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn thrust_coefficient_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_thrust_coefficient(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_thrust_coefficient(
             1.0,
             1.0,
             1.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_thrust_coefficient_i64(
-            1,
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_i64(1, 1, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn thrust_coefficient_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_i64(
+            9_007_199_254_740_993,
             1,
             1,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_thrust_coefficient_i64(
-                9_007_199_254_740_993,
-                1,
-                1,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn thrust_coefficient_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_thrust_coefficient(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_thrust_coefficient(
             1.4,
             1.0,
             1.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_thrust_coefficient_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_f32(
             1.4,
             1.0,
             1.0,
             1.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_thrust_coefficient_f32(
-                f32::INFINITY,
-                1.0,
-                1.0,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn thrust_coefficient_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_thrust_coefficient_f32(
+            f32::INFINITY,
+            1.0,
+            1.0,
+            1.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn exhaust_velocity_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_exhaust_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_exhaust_velocity(
             1.4,
             287.0,
             3000.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_exhaust_velocity_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 287, den: 1 },
-            RmRatio { num: 3000, den: 1 },
-            RmRatio { num: 1, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_ratio(
+            ratio(7, 5),
+            ratio(287, 1),
+            ratio(3000, 1),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_exhaust_velocity_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 287, den: 1 },
-                RmRatio { num: 3000, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_exhaust_velocity_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 287, den: 1 },
-                RmRatio { num: 3000, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn exhaust_velocity_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_ratio(
+            ratio(1, 0),
+            ratio(287, 1),
+            ratio(3000, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn exhaust_velocity_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(287, 1),
+            ratio(3000, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn exhaust_velocity_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_exhaust_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_exhaust_velocity(
             1.0,
             287.0,
             3000.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_exhaust_velocity_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_i64(
             1,
             287,
             3000,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_exhaust_velocity_i64(
-                9_007_199_254_740_993,
-                287,
-                3000,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn exhaust_velocity_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_i64(
+            9_007_199_254_740_993,
+            287,
+            3000,
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn exhaust_velocity_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_exhaust_velocity(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_exhaust_velocity(
             1.4,
             287.0,
             3000.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_exhaust_velocity_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_f32(
             1.4,
             287.0,
             3000.0,
             1.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_exhaust_velocity_f32(
-                f32::INFINITY,
-                287.0,
-                3000.0,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn exhaust_velocity_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_exhaust_velocity_f32(
+            f32::INFINITY,
+            287.0,
+            3000.0,
+            1.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn area_ratio_from_mach_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_area_ratio_from_mach(
-            1.4,
-            1.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_area_ratio_from_mach_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_area_ratio_from_mach(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_area_ratio_from_mach_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_area_ratio_from_mach_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn area_ratio_from_mach_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn area_ratio_from_mach_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn area_ratio_from_mach_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_area_ratio_from_mach(
-            1.0,
-            1.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_area_ratio_from_mach_i64(
-            1,
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_area_ratio_from_mach(1.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn area_ratio_from_mach_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_i64(
+            9_007_199_254_740_993,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_area_ratio_from_mach_i64(
-                9_007_199_254_740_993,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn area_ratio_from_mach_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_area_ratio_from_mach(
-            1.4,
-            1.0,
-            expected.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_combustion_area_ratio_from_mach_f32(
-            1.4,
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_area_ratio_from_mach(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_f32(1.4, 1.0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
+    }
+}
+#[test]
+fn area_ratio_from_mach_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_area_ratio_from_mach_f32(
+            f32::INFINITY,
             1.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_area_ratio_from_mach_f32(
-                f32::INFINITY,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn pressure_ratio_from_mach_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_pressure_ratio_from_mach(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach(
             1.4,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_pressure_ratio_from_mach_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_pressure_ratio_from_mach_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_pressure_ratio_from_mach_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn pressure_ratio_from_mach_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn pressure_ratio_from_mach_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn pressure_ratio_from_mach_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_pressure_ratio_from_mach(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach(
             1.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_pressure_ratio_from_mach_i64(
-            1,
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn pressure_ratio_from_mach_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_i64(
+            9_007_199_254_740_993,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_pressure_ratio_from_mach_i64(
-                9_007_199_254_740_993,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn pressure_ratio_from_mach_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_pressure_ratio_from_mach(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach(
             1.4,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_pressure_ratio_from_mach_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_f32(
             1.4,
             1.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_pressure_ratio_from_mach_f32(
-                f32::INFINITY,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn pressure_ratio_from_mach_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_pressure_ratio_from_mach_f32(
+            f32::INFINITY,
+            1.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_area_ratio_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_area_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_area_ratio(
             1.4,
             1.0,
             1,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_area_ratio_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_mach_from_area_ratio_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_mach_from_area_ratio_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn mach_from_area_ratio_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn mach_from_area_ratio_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_area_ratio_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_area_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_area_ratio(
             1.0,
             1.0,
             1,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_area_ratio_i64(
-            1,
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_i64(1, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+}
+#[test]
+fn mach_from_area_ratio_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_i64(
+            9_007_199_254_740_993,
             1,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_mach_from_area_ratio_i64(
-                9_007_199_254_740_993,
-                1,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_area_ratio_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_area_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_area_ratio(
             1.4,
             1.0,
             1,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_area_ratio_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_f32(
             1.4,
             1.0,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_mach_from_area_ratio_f32(
-                f32::INFINITY,
-                1.0,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn mach_from_area_ratio_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_area_ratio_f32(
+            f32::INFINITY,
+            1.0,
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn normal_shock_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_normal_shock(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_normal_shock_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_normal_shock(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_normal_shock_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_normal_shock_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
+        assert_eq!(expected.p0_ratio.to_bits(), actual.p0_ratio.to_bits());
     }
+}
+#[test]
+fn normal_shock_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn normal_shock_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn normal_shock_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_normal_shock(1.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_combustion_normal_shock_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_normal_shock_i64(
-                9_007_199_254_740_993,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_normal_shock(1.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code =
+        unsafe { rm_combustion_normal_shock_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.mach.to_bits(), actual.mach.to_bits());
+        assert_eq!(expected.p_ratio.to_bits(), actual.p_ratio.to_bits());
+        assert_eq!(expected.rho_ratio.to_bits(), actual.rho_ratio.to_bits());
+        assert_eq!(expected.t_ratio.to_bits(), actual.t_ratio.to_bits());
+        assert_eq!(expected.p0_ratio.to_bits(), actual.p0_ratio.to_bits());
     }
+}
+#[test]
+fn normal_shock_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_i64(
+            9_007_199_254_740_993,
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn normal_shock_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_normal_shock(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_combustion_normal_shock_f32(1.4, 1.0, actual.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!(
-                (expected.mach - f64::from(actual.mach)).abs()
-                    <= 1e-4 * expected.mach.abs().max(1.0)
-            );
-            assert!(
-                (expected.p_ratio - f64::from(actual.p_ratio)).abs()
-                    <= 1e-4 * expected.p_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
-                    <= 1e-4 * expected.rho_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.t_ratio - f64::from(actual.t_ratio)).abs()
-                    <= 1e-4 * expected.t_ratio.abs().max(1.0)
-            );
-            assert!(
-                (expected.p0_ratio - f64::from(actual.p0_ratio)).abs()
-                    <= 1e-4 * expected.p0_ratio.abs().max(1.0)
-            );
-        }
-        assert_ne!(
-            rm_combustion_normal_shock_f32(
-                f32::INFINITY,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_normal_shock(1.4, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_f32(1.4, 1.0, actual.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!(
+            (expected.mach - f64::from(actual.mach)).abs() <= 1e-4 * expected.mach.abs().max(1.0)
+        );
+        assert!(
+            (expected.p_ratio - f64::from(actual.p_ratio)).abs()
+                <= 1e-4 * expected.p_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.rho_ratio - f64::from(actual.rho_ratio)).abs()
+                <= 1e-4 * expected.rho_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.t_ratio - f64::from(actual.t_ratio)).abs()
+                <= 1e-4 * expected.t_ratio.abs().max(1.0)
+        );
+        assert!(
+            (expected.p0_ratio - f64::from(actual.p0_ratio)).abs()
+                <= 1e-4 * expected.p0_ratio.abs().max(1.0)
         );
     }
+}
+#[test]
+fn normal_shock_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_normal_shock_f32(
+            f32::INFINITY,
+            1.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_shock_pressure_ratio_ratio_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_shock_pressure_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio(
             1.4,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_shock_pressure_ratio_ratio(
-            RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1, den: 1 },
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_ratio(
+            ratio(7, 5),
+            ratio(1, 1),
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_mach_from_shock_pressure_ratio_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_ne!(
-            rm_combustion_mach_from_shock_pressure_ratio_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                RmRatio { num: 1, den: 1 },
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn mach_from_shock_pressure_ratio_ratio_zero() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_ratio(
+            ratio(1, 0),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
+}
+#[test]
+fn mach_from_shock_pressure_ratio_ratio_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_ratio(
+            ratio(9_007_199_254_740_993, 1),
+            ratio(1, 1),
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_shock_pressure_ratio_i64_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_shock_pressure_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio(
             1.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_shock_pressure_ratio_i64(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_i64(
             1,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            assert_eq!(
-                format!("{:?}", expected.assume_init()),
-                format!("{:?}", actual.assume_init())
-            );
-        }
-        assert_ne!(
-            rm_combustion_mach_from_shock_pressure_ratio_i64(
-                9_007_199_254_740_993,
-                1,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert_eq!(expected.to_bits(), actual.to_bits());
     }
+}
+#[test]
+fn mach_from_shock_pressure_ratio_i64_big() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_i64(
+            9_007_199_254_740_993,
+            1,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }
 #[test]
 fn mach_from_shock_pressure_ratio_f32_example() {
     let mut expected = MaybeUninit::uninit();
     let mut actual = MaybeUninit::uninit();
-    // SAFETY: each output is aligned, writable and disjoint; detail is optional.
-    unsafe {
-        let a = rm_combustion_mach_from_shock_pressure_ratio(
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let expected_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio(
             1.4,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_combustion_mach_from_shock_pressure_ratio_f32(
+        )
+    };
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_f32(
             1.4,
             1.0,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let (expected, actual) = (expected.assume_init(), actual.assume_init());
-            assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
-        }
-        assert_ne!(
-            rm_combustion_mach_from_shock_pressure_ratio_f32(
-                f32::INFINITY,
-                1.0,
-                actual.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
-            0
-        );
+        )
+    };
+    assert_eq!(expected_code, actual_code);
+    if expected_code == 0 {
+        // SAFETY: a successful C call initialized this output.
+        let expected = unsafe { expected.assume_init() };
+        // SAFETY: a successful C call initialized this output.
+        let actual = unsafe { actual.assume_init() };
+        assert!((expected - f64::from(actual)).abs() <= 1e-4 * expected.abs().max(1.0));
     }
+}
+#[test]
+fn mach_from_shock_pressure_ratio_f32_overflow() {
+    let mut actual = MaybeUninit::uninit();
+    // SAFETY: output is aligned writable storage; detail is optional.
+    let actual_code = unsafe {
+        rm_combustion_mach_from_shock_pressure_ratio_f32(
+            f32::INFINITY,
+            1.0,
+            actual.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_ne!(actual_code, 0);
 }

@@ -647,7 +647,11 @@ def swift_files(headers: list[str]) -> tuple[dict[str, str], list[Func]]:
         if re.sub(r"_(ratio|i64)$", "", n) in names and re.sub(r"_(ratio|i64)$", "", n) != n
     }
     text = "\n".join(
-        line for line in text.splitlines() if not any(f" {name}(" in line for name in excluded)
+        line
+        for line in text.splitlines()
+        if not any(f" {name}(" in line for name in excluded)
+        and not line.startswith("/* The ratio form of rm_combustion_")
+        and not line.startswith("/* The i64 form of rm_combustion_")
     )
     text = re.sub(r"^typedef struct \{[^\n]*\} rm_ratio;\n", "", text, flags=re.MULTILINE)
     structs = read_structs(text)
