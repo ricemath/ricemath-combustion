@@ -97,5 +97,5 @@ fn reduced_integer_ratios_cannot_bypass_precision_checks() {
         )
     };
     assert_eq!(code, 0);
-    assert_eq!(out.to_bits(), 9_223_372_036_854_775_808.0_f64.to_bits());
+    assert_eq!(out.to_bits(), f64::from_bits((1023 + 63) << 52).to_bits());
 }
