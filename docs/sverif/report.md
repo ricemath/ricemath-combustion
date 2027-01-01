@@ -26,7 +26,7 @@ Base commit `29b9662d`. Generator `tools/sverif/fresh_points.py` (mpmath 1.4.1, 
 | D1.18 | yes | every name of D1.1 to D1.11 is a `pub use` line of src/lib.rs |
 | D1.19 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D1.20 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
-| D1.21 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing; the 16 spec files have `status: implemented` |
+| D1.21 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints one line, src/uncertain.rs:597, inside the `#[cfg(test)]` module that starts at line 574 (no library code); the 16 spec files have `status: implemented` |
 | D1.22 | SKIPPED | not checked by this row (time box of 40 minutes, no statement-level probe written): see F1 |
 | D2.1 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay NASA7/NASA9 cp,h,s,g with separate 32 eps absolute-term bounds in every interval of X2/XY/N9A/N9B; inputs and coefficients are rounded to the caller type. |
 | D2.2 | yes | Repair: cargo test --offline --locked -j 2 --test sverif: fresh_points_f64/f32 replay three new 2x2 systems each, including a row swap, with componentwise 16 n eps abs(A inverse)(abs(A)abs(x)+abs(b)) bounds, calculated by mpmath. |
@@ -247,3 +247,15 @@ differentiated componentwise condition bounds, including kinetics and shocks. Al
 
 The task reserves the full gate for factory merge tests. Focused checks are
 recorded in the worker notes; no current GATE GREEN result is claimed here.
+
+## Recheck 5
+
+Base commit `a22d8fdb`. The closed statements were run again; the word `repaired` was not taken as proof.
+- `cargo test --offline --locked -j 2 --test sverif --test sverif_repairs` -> `test result: ok. 21 passed; 0 failed; 0 ignored` and `test result: ok. 2 passed; 0 failed; 0 ignored`. This closes the `yes` rows of D2.x, D3.6, D3.8, D3.10 and D4.x that name these tests.
+- `python3 -I tools/sverif/fresh_points.py --date 2027-01-01` -> `272 rows, 2 dropped as fixture rows`; `git status` shows no change in tests/sverif/generated/fresh_points.tsv, so the generator reproduces the table.
+- `cd capi && cargo test --offline --test replay` -> `test result: ok. 3 passed; 0 failed`. D5.11 stays `no` (23 of 40 functions without a C species callback).
+- D1.21: the grep of the earlier line was wrong; its one hit is test code (see the statement table).
+- No finding is closed. F1 (grade B) is open for every SKIPPED or `no` row; docs/sverif/followups.md lists them. Limits: D1.20 (upstream catalog, no source we may use) and D6.5 (unread sources, offline) cannot be closed here; they keep grade B.
+- The full gate was not run in this session; no GATE GREEN result is claimed.
+
+SVERIF: B 2027-01-01 a22d8fdb
