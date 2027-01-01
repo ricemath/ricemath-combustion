@@ -33,7 +33,9 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
     let fraction = ricemath_combustion::Fraction::new(i128::from(x.num), i128::from(x.den));
     let value = fraction.and_then(|f| {
         if f.denom() == 1 {
-            i64::try_from(f.numer()).ok().and_then(ExactNumber::to_f64)
+            let magnitude = f.numer().unsigned_abs();
+            let bits = 128 - magnitude.leading_zeros();
+            (bits <= 53 + magnitude.trailing_zeros()).then(|| f.to_f64()).flatten()
         } else {
             f.to_f64()
         }
@@ -81,6 +83,11 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
             elif row["ratio"] == "-":
                 reason = "ratio and integer: absent from the index; " + row["reason"]
         coverage.append("\t".join([row["module"], row["function"], *forms.values(), reason]))
+    imports = {"Fault", "RM_COMBUSTION_INVALID_INPUT", "RmCombustionErrorDetail", "run", "finish"}
+    imports.update(re.findall(r"\bRmCombustion\w+", source))
+    imports.update(re.findall(r"unsafe \{ (rm_combustion_\w+)\(", source))
+    source = source.replace("use super::*;", "use super::{" + ", ".join(sorted(imports)) + "};")
+    source = re.sub(r"\bpa_pc\b", "ambient_pc", source)
     formatted = subprocess.run(
         [
             "/usr/bin/env",
