@@ -1788,6 +1788,18 @@ converted to a JavaScript number is an error: `9007199254740993n` is rejected.
 These ratio methods have rounded results, returned as `number`; none of the
 current JavaScript functions has an exact ratio result.
 
+```js
+console.log(m.f64.areaRatioFromMachF32(1.4, 1));
+console.log(m.f64.reverseRateConstantRatio(2n, 0n));
+console.log(m.f64.reverseRateConstantRatio({ num: 4n, den: 2n }, 0n));
+```
+
+```text
+1
+2
+2
+```
+
 Functions with species, systems, solver options or mutable matrix outputs have
 no ratio method when the shared number-form list has no ratio form. Work-length
 helpers have no real input and need neither form. All existing functions with
