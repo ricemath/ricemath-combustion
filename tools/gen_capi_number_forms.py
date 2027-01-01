@@ -190,7 +190,7 @@ def main() -> None:
             "--emit",
             "stdout",
         ],
-        input=module.tests(rows, header),
+        input=module.tests(rows, header + files["capi/include/number_forms.inc"]),
         text=True,
         capture_output=True,
         check=True,

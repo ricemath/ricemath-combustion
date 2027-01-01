@@ -10,3 +10,4 @@ Header syntax passes C99 and C++11; Java coverage passes and Fortran coverage no
 Workspace regression tests are progressing; generated tests need individual unsafe blocks to satisfy the existing strict lint. Fixing the generator instead of adding lint exceptions.
 Workspace tests finished; checking their final status. Added output-preservation, null-pointer ordering, reduced-ratio precision and signed-denominator boundary tests. Preparing downstream runtime coverage checks.
 Final source and generated files are in place. First workspace run passed, focused C tests pass (105 generated cases plus coverage, pointer/precision edges and fixture replay). Final full workspace rerun and language checks are in progress.
+Final clippy with warnings denied passed. Swift coverage and Kotlin coverage pass; Java, Fortran, Go, PHP and wasm coverage passed. All generator checks, bibliography, exact-number, fixture-manifest and lint-baseline checks pass.
