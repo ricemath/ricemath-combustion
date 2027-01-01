@@ -1,4 +1,4 @@
-//! Laws with a fixed seed for the modules reaction, reflected_shock and four rocket modules.
+//! Laws with a fixed seed for the modules `reaction`, `reflected_shock` and four rocket modules.
 #![cfg(test)]
 
 use ricemath_combustion::equilibrium_tp::equilibrium_work_len;
@@ -44,17 +44,18 @@ const CASES: u32 = 2000;
 struct Random(u64);
 
 impl Random {
-    fn number(&mut self, low: f64, high: f64) -> f64 {
+    fn next(&mut self) -> u32 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        let top = u32::try_from(self.0 >> 32).unwrap();
-        low + (high - low) * f64::from(top) / 4_294_967_296.0
+        u32::try_from(self.0 >> 32).unwrap()
+    }
+    fn number(&mut self, low: f64, high: f64) -> f64 {
+        low + (high - low) * f64::from(self.next()) / 4_294_967_296.0
     }
     /// A whole number in `low..=high`.
     fn whole(&mut self, low: u32, high: u32) -> u32 {
-        let span = f64::from(high - low + 1);
-        low + (self.number(0.0, span) as u32).min(high - low)
+        low + self.next() % (high - low + 1)
     }
 }
 
@@ -80,6 +81,8 @@ fn close_abs(what: &str, got: f64, want: f64, tolerance: f64) {
         "{what}: {got:e}, not {want:e}"
     );
 }
+
+type Sum = fn(&[Nasa7<f64>], &[f64], f64) -> Result<f64, ricemath_combustion::Error>;
 
 /// A species with constant `cp/R`.
 fn constant_cp(cp: f64, h: f64, s: f64) -> Nasa7<f64> {
@@ -109,8 +112,7 @@ fn reaction_thermo_sums_change_sign_and_scale_with_the_coefficients() {
         let t = r.number(300.0, 3000.0);
         let back = nu.map(|v| -v);
         let twice = nu.map(|v| 2.0 * v);
-        type F = fn(&[Nasa7<f64>], &[f64], f64) -> Result<f64, ricemath_combustion::Error>;
-        let functions: [(&str, F); 4] = [
+        let functions: [(&str, Sum); 4] = [
             ("h_r", reaction_h_r),
             ("s_r", reaction_s_r),
             ("cp_r", reaction_cp_r),
