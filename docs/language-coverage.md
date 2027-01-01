@@ -395,3 +395,9 @@ The C headers list the callable functions. The table below explains names that d
 `tools/language_gaps.txt` or in this folder: take the version of the base (when the base
 does not have the file, `git rm` it), then run the same command. Never join both sides:
 this brings back lines of finished functions.
+
+C `_ratio` and `_i64` number forms are deferred to each language task when
+the plain function exists in that language. The checker still reports an absent
+plain function or an orphan form as an error. In language tables these forms
+have the same absent mark as other unavailable bindings; see
+[the C number-form table](c-number-forms.tsv) for the complete C list.

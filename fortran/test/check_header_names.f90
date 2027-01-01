@@ -85,13 +85,13 @@ contains
     if (n > 6) then
       if (name(n - 5:n) == "_ratio") then
         found = covered(name(1:n - 6), lines)
-        return
+        if (found) return
       end if
     end if
     if (n > 4) then
       if (name(n - 3:n) == "_i64") then
         found = covered(name(1:n - 4), lines)
-        return
+        if (found) return
       end if
     end if
     base = name
