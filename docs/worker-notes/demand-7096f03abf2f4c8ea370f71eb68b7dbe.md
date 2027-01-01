@@ -7,3 +7,4 @@ Generated boundary/example tests for all scalar forms; added pages and explicit 
 Fixed compiler findings in generated tests; added guarded downstream exclusions only when the plain binding exists. Running generator freshness and coverage checks.
 All 45 generated scalar example/boundary tests and index coverage pass. Updated guarded exclusions and retained plain API pins. Running workspace, clippy, documentation, and language checks.
 Header syntax passes C99 and C++11; Java coverage passes and Fortran coverage now passes for all 208 names. Ruff and lint-baseline checks pass. Resolved clippy findings without exceptions.
+Workspace regression tests are progressing; generated tests need individual unsafe blocks to satisfy the existing strict lint. Fixing the generator instead of adding lint exceptions.
