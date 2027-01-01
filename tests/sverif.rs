@@ -39,7 +39,8 @@ fn species<T: Float>() -> Vec<Nasa7<T>> {
     SPECIES
         .iter()
         .map(|name| {
-            let row = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/species.tsv")).unwrap()
+            let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/species.tsv")).unwrap();
+            let row = text
                 .lines()
                 .filter(|l| !l.starts_with('#'))
                 .map(|l| l.split('\t').collect::<Vec<_>>())
