@@ -9,7 +9,8 @@ use ricemath_combustion::equilibrium_derivatives::{
 };
 use ricemath_combustion::equilibrium_ions::{equilibrium_ions_tp, equilibrium_ions_work_len};
 use ricemath_combustion::equilibrium_newton::{
-    equilibrium_newton_hp, equilibrium_newton_sp, equilibrium_newton_tp, equilibrium_newton_work_len,
+    equilibrium_newton_hp, equilibrium_newton_sp, equilibrium_newton_tp,
+    equilibrium_newton_work_len,
 };
 use ricemath_combustion::*;
 
@@ -50,7 +51,13 @@ fn species(cp: f64, h: f64, s: f64) -> Nasa7<f64> {
 
 fn isomers(r: &mut Random, len: usize) -> Vec<Nasa7<f64>> {
     (0..len)
-        .map(|_| species(r.number(2.5, 4.5), r.number(-500.0, 500.0), r.number(-1.0, 1.0)))
+        .map(|_| {
+            species(
+                r.number(2.5, 4.5),
+                r.number(-500.0, 500.0),
+                r.number(-1.0, 1.0),
+            )
+        })
         .collect()
 }
 
@@ -106,7 +113,12 @@ fn equilibrium_condensed_preserves_elements_and_gas_total() {
             close(got, total, o.tol * (got + total), &input);
         }
         let gas_total: f64 = n.iter().take(gases).sum();
-        close(out.n_total, gas_total, 32.0 * f64::EPSILON * gas_total, &input);
+        close(
+            out.n_total,
+            gas_total,
+            32.0 * f64::EPSILON * gas_total,
+            &input,
+        );
     }
 }
 
@@ -139,8 +151,12 @@ fn equilibrium_ions_preserves_atoms_and_charge() {
             .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
         let atoms: f64 = n.iter().take(neutral + 1).sum();
         close(atoms, b[0], o.tol * (atoms + b[0]), &input);
-        close(charge * n[neutral], n[neutral + 1],
-            o.tol * (charge * n[neutral] + n[neutral + 1]), &input);
+        close(
+            charge * n[neutral],
+            n[neutral + 1],
+            o.tol * (charge * n[neutral] + n[neutral + 1]),
+            &input,
+        );
         assert!(n.iter().all(|v| *v >= 0.0), "{input:?}: {n:?}");
         let total: f64 = n.iter().sum();
         close(out.n_total, total, 32.0 * f64::EPSILON * total, &input);
@@ -155,8 +171,12 @@ fn equilibrium_tp_scales_with_element_totals() {
     let mut r = Random(103);
     for case in 0..CASES {
         let len = r.count(2, 6);
-        let sp: Vec<_> = (0..len).map(|_| species(0.0, 0.0, r.number(-2.0, 2.0))).collect();
-        let formula: Vec<_> = (0..len).map(|_| f64::from(u32::try_from(r.count(1, 4)).unwrap())).collect();
+        let sp: Vec<_> = (0..len)
+            .map(|_| species(0.0, 0.0, r.number(-2.0, 2.0)))
+            .collect();
+        let formula: Vec<_> = (0..len)
+            .map(|_| f64::from(u32::try_from(r.count(1, 4)).unwrap()))
+            .collect();
         let b = [r.number(0.2, 3.0)];
         let k = r.number(0.2, 5.0);
         let scaled = [b[0] * k];
@@ -175,7 +195,12 @@ fn equilibrium_tp_scales_with_element_totals() {
         let total: f64 = results[1].iter().sum();
         for (&a, &b) in results[0].iter().zip(&results[1]) {
             let want = k * a;
-            close(b, want, 1e-9 * (b.abs() + want.abs()) + 2e-12 * total, &input);
+            close(
+                b,
+                want,
+                1e-9 * (b.abs() + want.abs()) + 2e-12 * total,
+                &input,
+            );
         }
     }
 }
@@ -203,8 +228,13 @@ fn equilibrium_hs_inverts_equilibrium_enthalpy_and_entropy() {
         let h = mixture_h_r(&sp, &n, t).unwrap();
         let s = mixture_s_r(&sp, &n, t, p).unwrap();
         let expected = n.clone();
-        for (solve, target) in [(equilibrium_hp, h), (equilibrium_sp, s)] {
+        for (entropy, target) in [(false, h), (true, s)] {
             n.fill(0.0);
+            let solve = if entropy {
+                equilibrium_sp
+            } else {
+                equilibrium_hp
+            };
             let out = solve(&sys, target, p, &o, &mut n, &mut w)
                 .unwrap_or_else(|e| panic!("{input:?}, target={target}: {e:?}"));
             close(out.t, t, 2e-9 * t, &input);
@@ -244,8 +274,13 @@ fn equilibrium_newton_matches_tp_and_inverts_h_and_s() {
         for (&got, &want) in n.iter().zip(&expected) {
             close(got, want, 1e-9 * (got + want) + 2e-12 * b[0], &input);
         }
-        for (solve, target) in [(equilibrium_newton_hp, h), (equilibrium_newton_sp, s)] {
+        for (entropy, target) in [(false, h), (true, s)] {
             n.fill(0.0);
+            let solve = if entropy {
+                equilibrium_newton_sp
+            } else {
+                equilibrium_newton_hp
+            };
             let out = solve(&sys, target, p, start, &o, &mut n, &mut w)
                 .unwrap_or_else(|e| panic!("{input:?}, target={target}: {e:?}"));
             close(out.t, t, 2e-9 * t, &input);
@@ -268,7 +303,9 @@ fn equilibrium_derivatives_equals_frozen_without_reactions() {
         let b: Vec<_> = (0..len).map(|_| r.number(0.1, 3.0)).collect();
         let masses: Vec<_> = (0..len).map(|_| r.number(0.01, 0.1)).collect();
         let mut formula = vec![0.0; len * len];
-        for i in 0..len { formula[i * len + i] = 1.0; }
+        for i in 0..len {
+            formula[i * len + i] = 1.0;
+        }
         let sys = System::new(&sp, &formula, &b).unwrap();
         let t = r.number(300.0, 5000.0);
         let p = r.number(0.1, 10.0);
@@ -280,8 +317,13 @@ fn equilibrium_derivatives_equals_frozen_without_reactions() {
             .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
         let cp = mixture_cp_r(&sp, &b, t).unwrap();
         let cv = cp - b.iter().sum::<f64>();
-        for (got, want) in [(d.cp_r, cp), (d.cv_r, cv), (d.gamma_s, cp / cv),
-            (d.dlnv_dlnt, 1.0), (d.dlnv_dlnp, -1.0)] {
+        for (got, want) in [
+            (d.cp_r, cp),
+            (d.cv_r, cv),
+            (d.gamma_s, cp / cv),
+            (d.dlnv_dlnt, 1.0),
+            (d.dlnv_dlnp, -1.0),
+        ] {
             close(got, want, 1e-6 * want.abs(), &input);
         }
         let a = equilibrium_sound_speed(&sys, t, p, &masses, &o, &mut n, &mut w)
@@ -307,14 +349,93 @@ fn flame_preserves_energy_when_composition_changes_at_equal_cp() {
         let t = r.number(300.0, 5000.0);
         let input = (case, cp, t, &reactants, &products);
         for solve in [flame_temperature_hp, flame_temperature_uv] {
-            let got = solve(&sp, &reactants, t, &products)
-                .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+            let got =
+                solve(&sp, &reactants, t, &products).unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
             close(got, t, 32.0 * f64::EPSILON * (t + t), &input);
         }
         let total: f64 = reactants.iter().sum();
         let u = mixture_u_r(&sp, &reactants, t).unwrap();
         let want = (cp - 1.0) * total * t;
         // U = H - NT; rounding scale includes both subtracted terms.
-        close(u, want, 32.0 * f64::EPSILON * (cp + 1.0) * total * t, &input);
+        close(
+            u,
+            want,
+            32.0 * f64::EPSILON * (cp + 1.0) * total * t,
+            &input,
+        );
+    }
+}
+
+// Tolerance: spec/flameloss.yaml and spec/flame.yaml, 32 eps times
+// temperature plus enthalpy rounding scale / Cp for each root in the round trip.
+// Random 2..5 species, equal total moles, T=1000..3000 K; removing up to
+// 10% of reactant enthalpy keeps every root within the common 200..6000 K range.
+#[test]
+fn flame_preheat_inverts_hp_and_heat_loss_obeys_energy_balance() {
+    use ricemath_combustion::flame::{flame_temperature_hp_loss, preheat_temperature_hp};
+    let mut r = Random(108);
+    for case in 0..CASES {
+        let len = r.count(2, 6);
+        let sp = isomers(&mut r, len);
+        let reactants: Vec<_> = (0..len).map(|_| r.number(0.1, 3.0)).collect();
+        let mut products = reactants.clone();
+        products.rotate_left(1);
+        let t = r.number(1000.0, 3000.0);
+        let fraction = r.number(0.0, 0.1);
+        let input = (case, t, fraction, &sp, &reactants, &products);
+        let h = mixture_h_r(&sp, &reactants, t).unwrap();
+        let flame = flame_temperature_hp(&sp, &reactants, t, &products)
+            .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+        let back = preheat_temperature_hp(&sp, &reactants, &products, flame)
+            .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+        // H's rounding scale includes |formation energy| even near a cancellation.
+        let scale = |n: &[f64], temp: f64| -> f64 {
+            sp.iter()
+                .zip(n)
+                .map(|(s, &v)| v * (s.cp_r(temp).unwrap() * temp + 500.0))
+                .sum()
+        };
+        let cp_r = mixture_cp_r(&sp, &reactants, t).unwrap();
+        let cp_p = mixture_cp_r(&sp, &products, flame).unwrap();
+        let flame_bound =
+            32.0 * f64::EPSILON * (flame + (scale(&reactants, t) + scale(&products, flame)) / cp_p);
+        let back_bound =
+            32.0 * f64::EPSILON * (t + (scale(&reactants, t) + scale(&products, flame)) / cp_r);
+        close(back, t, back_bound + flame_bound * cp_p / cp_r, &input);
+        let loss = fraction * h;
+        let cooled = flame_temperature_hp_loss(&sp, &reactants, t, &products, loss)
+            .unwrap_or_else(|e| panic!("{input:?}: {e:?}"));
+        let hp = mixture_h_r(&sp, &products, cooled).unwrap();
+        let energy_bound = 32.0
+            * f64::EPSILON
+            * (cp_p * cooled + scale(&reactants, t) + scale(&products, cooled) + loss);
+        close(hp, h - loss, energy_bound, &input);
+        assert!(
+            cooled <= flame + flame_bound,
+            "{input:?}: cooled={cooled}, flame={flame}"
+        );
+    }
+}
+
+// Tolerance: spec/cjdetonation.yaml, 32 eps relative for each output.
+// Propagate those bounds through the sonic identity M^2 = rho^2 T:
+// first-order contributions 2+2+1, with a further 32 eps for arithmetic.
+// gamma=1.05..1.9, q/(R T)=0..100; also check the zero-heat limit each case.
+#[test]
+fn flame_cj_products_are_sonic_and_zero_heat_has_no_jump() {
+    use ricemath_combustion::flame::cj_detonation;
+    let mut r = Random(109);
+    for case in 0..CASES {
+        let gamma = r.number(1.05, 1.9);
+        let q = r.number(0.0, 100.0);
+        let input = (case, gamma, q);
+        let [mach, p, rho, t] = cj_detonation(gamma, q).unwrap();
+        let m2 = mach * mach;
+        let sonic = rho * rho * t;
+        close(m2, sonic, 192.0 * f64::EPSILON * m2, &input);
+        close(p, rho * t, 128.0 * f64::EPSILON * p, &input);
+        for value in cj_detonation(gamma, 0.0).unwrap() {
+            close(value, 1.0, 32.0 * f64::EPSILON, &input);
+        }
     }
 }
