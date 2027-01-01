@@ -334,5 +334,611 @@ is
       Result : Result_Array (1 .. 1);
       Detail : aliased C_Detail;
       Code   : Interfaces.C.int;
-      Cp     : System.Ad
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 20885 bytes)
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Reverse_Rate_Constant
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Reverse_Rate_Constant;
+
+   function Falloff_Rate_Lindemann
+     (K0, Kinf, M : Measured;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 3) :=
+        [K0.Value, Kinf.Value, M.Value];
+      Devs   : constant Real_Vector (1 .. 3) :=
+        [K0.Std_Dev, Kinf.Std_Dev, M.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 3) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 3 or else Corr'Length (2) /= 3 then
+            return Bad_Argument ("corr", "the matrix needs 3 x 3 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Falloff_Rate_Lindemann
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (3, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Falloff_Rate_Lindemann;
+
+   function Characteristic_Velocity
+     (Gamma, R_specific, T_C : Measured;
+      Value                  : out Measured_Result;
+      Corr                   : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 3) :=
+        [Gamma.Value, R_specific.Value, T_C.Value];
+      Devs   : constant Real_Vector (1 .. 3) :=
+        [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 3) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 3 or else Corr'Length (2) /= 3 then
+            return Bad_Argument ("corr", "the matrix needs 3 x 3 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Characteristic_Velocity
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (3, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Characteristic_Velocity;
+
+   function Thrust_Coefficient
+     (Gamma, Pe_Pc, Pa_Pc, Area_ratio : Measured;
+      Value                           : out Measured_Result;
+      Corr                            : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 4) :=
+        [Gamma.Value, Pe_Pc.Value, Pa_Pc.Value, Area_ratio.Value];
+      Devs   : constant Real_Vector (1 .. 4) :=
+        [Gamma.Std_Dev, Pe_Pc.Std_Dev, Pa_Pc.Std_Dev, Area_ratio.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 4) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 4 or else Corr'Length (2) /= 4 then
+            return Bad_Argument ("corr", "the matrix needs 4 x 4 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Thrust_Coefficient
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (4, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Thrust_Coefficient;
+
+   function Exhaust_Velocity
+     (Gamma, R_specific, T_C, Pe_Pc : Measured;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 4) :=
+        [Gamma.Value, R_specific.Value, T_C.Value, Pe_Pc.Value];
+      Devs   : constant Real_Vector (1 .. 4) :=
+        [Gamma.Std_Dev, R_specific.Std_Dev, T_C.Std_Dev, Pe_Pc.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 4) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 4 or else Corr'Length (2) /= 4 then
+            return Bad_Argument ("corr", "the matrix needs 4 x 4 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Exhaust_Velocity
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (4, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Exhaust_Velocity;
+
+   function Area_Ratio_From_Mach
+     (Gamma, Mach : Measured;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 2) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Area_Ratio_From_Mach
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Area_Ratio_From_Mach;
+
+   function Pressure_Ratio_From_Mach
+     (Gamma, Mach : Measured;
+      Value       : out Measured_Result;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 2) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Pressure_Ratio_From_Mach
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Pressure_Ratio_From_Mach;
+
+   function Mach_From_Area_Ratio
+     (Gamma, Area_ratio : Measured;
+      Supersonic        : Boolean;
+      Value             : out Measured_Result;
+      Corr              : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) :=
+        [Gamma.Value, Area_ratio.Value];
+      Devs   : constant Real_Vector (1 .. 2) :=
+        [Gamma.Std_Dev, Area_ratio.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 2) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Mach_From_Area_Ratio
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Boolean'Pos (Supersonic),
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Mach_From_Area_Ratio;
+
+   function Mach_From_Shock_Pressure_Ratio
+     (Gamma, P2_P1 : Measured;
+      Value        : out Measured_Result;
+      Corr         : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, P2_P1.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, P2_P1.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 2) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Mach_From_Shock_Pressure_Ratio
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Mach_From_Shock_Pressure_Ratio;
+
+   function Cj_Detonation
+     (Gamma, Q_Rt : Measured;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Q_Rt.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Q_Rt.Std_Dev];
+      Out_V  : Real_Vector (1 .. 4) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 4) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 8) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 4) := [others => 0];
+      Result : Result_Array (1 .. 4);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      if Value'Length /= 4 then
+         return Bad_Argument ("value", "the result array needs 4 items");
+      end if;
+      Value := [others => (others => <>)];
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Cj_Detonation
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 4, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result;
+      end if;
+      return To_Status (Code, Detail);
+   end Cj_Detonation;
+
+   function Reflected_Shock
+     (Gamma, Mach : Measured;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
+      Out_V  : Real_Vector (1 .. 4) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 4) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 8) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 4) := [others => 0];
+      Result : Result_Array (1 .. 4);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      if Value'Length /= 4 then
+         return Bad_Argument ("value", "the result array needs 4 items");
+      end if;
+      Value := [others => (others => <>)];
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Reflected_Shock
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 4, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result;
+      end if;
+      return To_Status (Code, Detail);
+   end Reflected_Shock;
+
+   function Normal_Shock
+     (Gamma, Mach : Measured;
+      Value       : out Result_Array;
+      Corr        : Correlation := No_Correlation) return Status
+   is
+      Vals   : constant Real_Vector (1 .. 2) := [Gamma.Value, Mach.Value];
+      Devs   : constant Real_Vector (1 .. 2) := [Gamma.Std_Dev, Mach.Std_Dev];
+      Out_V  : Real_Vector (1 .. 5) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 5) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 10) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 5) := [others => 0];
+      Result : Result_Array (1 .. 5);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      if Value'Length /= 5 then
+         return Bad_Argument ("value", "the result array needs 5 items");
+      end if;
+      Value := [others => (others => <>)];
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 2 or else Corr'Length (2) /= 2 then
+            return Bad_Argument ("corr", "the matrix needs 2 x 2 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Normal_Shock
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (2, 5, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result;
+      end if;
+      return To_Status (Code, Detail);
+   end Normal_Shock;
+
+   function Falloff_Rate_Troe
+     (K0, Kinf, M, T, A, T3, T1, T2 : Measured;
+      Has_T2                        : Boolean;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 8) :=
+        [K0.Value,
+         Kinf.Value,
+         M.Value,
+         T.Value,
+         A.Value,
+         T3.Value,
+         T1.Value,
+         T2.Value];
+      Devs   : constant Real_Vector (1 .. 8) :=
+        [K0.Std_Dev,
+         Kinf.Std_Dev,
+         M.Std_Dev,
+         T.Std_Dev,
+         A.Std_Dev,
+         T3.Std_Dev,
+         T1.Std_Dev,
+         T2.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 8) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 8 or else Corr'Length (2) /= 8 then
+            return Bad_Argument ("corr", "the matrix needs 8 x 8 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Falloff_Rate_Troe
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Boolean'Pos (Has_T2),
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (8, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Falloff_Rate_Troe;
+
+   function Falloff_Rate_Sri
+     (K0, Kinf, M, T, A, B, C, D, E : Measured;
+      Value                         : out Measured_Result;
+      Corr                          : Correlation := No_Correlation)
+      return Status
+   is
+      Vals   : constant Real_Vector (1 .. 9) :=
+        [K0.Value,
+         Kinf.Value,
+         M.Value,
+         T.Value,
+         A.Value,
+         B.Value,
+         C.Value,
+         D.Value,
+         E.Value];
+      Devs   : constant Real_Vector (1 .. 9) :=
+        [K0.Std_Dev,
+         Kinf.Std_Dev,
+         M.Std_Dev,
+         T.Std_Dev,
+         A.Std_Dev,
+         B.Std_Dev,
+         C.Std_Dev,
+         D.Std_Dev,
+         E.Std_Dev];
+      Out_V  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_S  : Real_Vector (1 .. 1) := [others => 0.0];
+      Out_G  : Real_Vector (1 .. 9) := [others => 0.0];
+      Notes  : Int_Vector (1 .. 1) := [others => 0];
+      Result : Result_Array (1 .. 1);
+      Detail : aliased C_Detail;
+      Code   : Interfaces.C.int;
+      Cp     : System.Address := System.Null_Address;
+   begin
+      Value := (others => <>);
+      if Corr'Length (1) /= 0 then
+         if Corr'Length (1) /= 9 or else Corr'Length (2) /= 9 then
+            return Bad_Argument ("corr", "the matrix needs 9 x 9 items");
+         end if;
+         Cp := Corr'Address;
+      end if;
+      Code :=
+        C_Falloff_Rate_Sri
+          (Vals'Address,
+           Devs'Address,
+           Cp,
+           Out_V'Address,
+           Out_S'Address,
+           Notes'Address,
+           Out_G'Address,
+           Detail'Address);
+      if Code = 0 then
+         Unpack (9, 1, Out_V, Out_S, Out_G, Notes, Result);
+         Value := Result (1);
+      end if;
+      return To_Status (Code, Detail);
+   end Falloff_Rate_Sri;
+
+end Ricemath_Combustion_Uncertain;
