@@ -46,7 +46,7 @@ import tempfile
 from pathlib import Path
 m = runpy.run_path('tools/check_language_functions.py')
 with tempfile.TemporaryDirectory() as folder:
-    path = Path(folder) / 'gaps.txt'
+    path = Path(folder) / 'language_gaps'
     m['write_gaps'](path, {('go', 'mixture_cp_r')}, [])
     gaps = m['read_gaps'](path)
     assert gaps == {('go', 'mixture_cp_r')}
