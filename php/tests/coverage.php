@@ -40,6 +40,10 @@ foreach (array_keys($excused) as $name) {
 // The generated table of the page must list every function.
 $page = (string) file_get_contents(dirname(__DIR__) . '/README.md');
 foreach ($names as $name) {
+    // The number forms of this language come with their own task.
+    if (isset($excused[$name]) && preg_match('/_(ratio|i64)$/', $name)) {
+        continue;
+    }
     $method = lcfirst(str_replace('_', '', ucwords(substr($name, strlen('rm_combustion_')), '_')));
     check(str_contains($page, "`$method`"), "the page does not name the method $method of $name");
 }

@@ -119,7 +119,8 @@ def read_header(path: Path, head: Header) -> None:
     """Add the defines, the structs and the functions of one header."""
     doc = ""
     func_re = re.compile(r"^(?P<ret>[\w ]+?[ *]+)(?P<name>rm_combustion_\w+)\((?P<args>.*)\);$")
-    for line in path.read_text(encoding="utf-8").splitlines():
+    text = path.read_text(encoding="utf-8")
+    for line in text.splitlines():
         if m := re.fullmatch(r"#define RM_COMBUSTION_(\w+) (\d+)", line):
             head.defines[m.group(1)] = int(m.group(2))
         elif m := re.fullmatch(r"typedef struct \{(.*)\} (\w+);", line):
@@ -131,6 +132,10 @@ def read_header(path: Path, head: Header) -> None:
         elif m := func_re.match(line):
             args = [] if m.group("args") == "void" else m.group("args").split(", ")
             params = [parse_param(a) for a in args]
+            base = re.sub(r"_(ratio|i64)$", "", m.group("name"))
+            if base != m.group("name") and f" {base}(" in text:
+                # The forms of this language come with its own task.
+                continue
             head.funcs.append(Func(m.group("name"), m.group("ret").strip(), params, doc, line))
 
 

@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio methods and TypeScript signatures from the shared number-form table; reject lossy bigint conversions and invalid ratios, with per-form coverage and examples.

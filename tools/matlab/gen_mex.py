@@ -249,6 +249,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for description, name, params in re.findall(
         r"/\* ([^*]+) \*/\nint32_t rm_combustion_(\w+)\(([^;]+)\);", header
     ):
+        # The forms of this language come with its own task.
+        base = re.sub(r"_(ratio|i64)$", "", name)
+        if base != name and f" rm_combustion_{base}(" in header:
+            skipped.append(name + ": the forms of this language come with its own task")
+            continue
         if not params.endswith("RmCombustionErrorDetail *detail"):
             continue
         args = [part.strip().rsplit(" ", 1) for part in params.split(",")]
