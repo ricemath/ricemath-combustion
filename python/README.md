@@ -2167,7 +2167,7 @@ Argument binding can also raise `TypeError`. Use the argument names and types sh
 ## Number types
 
 Keep the same function name. Python floats use the existing double precision backend,
-including the compiled pyo3 module when installed. Plain results keep the same bits.
+including the compiled module when installed. Plain results keep the same bits.
 An integer or `fractions.Fraction` selects the ratio form when the C ABI has it.
 Rounded ratio forms return floats (or the existing result records); an exact result
 would be a `Fraction`. This binding currently has no exact-result C ratio ABI.
