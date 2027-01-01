@@ -120,6 +120,34 @@ The Fortran name of each function is `rm_combustion_` and the name in its headin
 - **Result:** The temperature, the total moles and the iterations. The moles are in `n`.
 - **It fails when:** an input is not valid, `s_r` is outside the range of the data, or the inner solve fails.
 
+### `equilibrium_condensed_work_len`
+**In plain words:** Tells you how much work space the condensed-phase equilibrium solve need. Ask it before you make the work list.
+
+- **Inputs:** `elements`, the number of elements. `species`, the number of species.
+- **Result:** The length that the `work` list must have.
+- **It fails when:** it does not fail.
+
+### `equilibrium_derivatives_work_len`
+**In plain words:** Tells you how much work space the equilibrium derivative solves need. Ask it before you make the work list.
+
+- **Inputs:** `elements`, the number of elements. `species`, the number of species.
+- **Result:** The length that the `work` list must have.
+- **It fails when:** it does not fail.
+
+### `equilibrium_ions_work_len`
+**In plain words:** Tells you how much work space the ion equilibrium solve need. Ask it before you make the work list.
+
+- **Inputs:** `elements`, the number of elements. `species`, the number of species.
+- **Result:** The length that the `work` list must have.
+- **It fails when:** it does not fail.
+
+### `equilibrium_newton_work_len`
+**In plain words:** Tells you how much work space the Newton equilibrium solves need. Ask it before you make the work list.
+
+- **Inputs:** `elements`, the number of elements. `species`, the number of species.
+- **Result:** The length that the `work` list must have.
+- **It fails when:** it does not fail.
+
 ### `equilibrium_tp`
 **In plain words:** Tells you which gases are in a mixture at a known temperature and pressure, after all reactions have settled.
 

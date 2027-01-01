@@ -6,10 +6,7 @@ program check_header_names
   integer, parameter :: width = 400
   character(len=width), allocatable :: src(:), header(:)
   character(len=width), allocatable :: all_src(:)
-  ! Reason of each name in "excepted": a caller passes a work array, and the page of the solver gives its length.
-  character(len=44), parameter :: excepted(4) = [character(len=44) :: &
-    "equilibrium_newton_work_len", "equilibrium_derivatives_work_len", &
-    "equilibrium_condensed_work_len", "equilibrium_ions_work_len"]
+  character(len=44), parameter :: excepted(1) = [character(len=44) :: "none"]
   integer :: bad, seen, k, i
   character(len=width) :: name
   character(len=width), allocatable :: fake_src(:)
