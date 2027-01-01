@@ -16,6 +16,10 @@ import re
 import struct
 import sys
 import types
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mpmath import mpf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -134,18 +138,18 @@ def additional_oracle(function: str, values: list, typ: str) -> tuple[list, list
         # 16 eps sum, represented using the replay's 32 eps multiplier.
         return result, [abs(v) / 2 for v in result]
     if function == "stoichiometric_ratio":
-        def evaluate(*v: object) -> object:
+        def evaluate(*v: mpf) -> mpf:
             return -(v[0]*v[2] + v[1]*v[3]) / (v[0]*v[4] + v[1]*v[5])
     elif function == "mach_from_area_ratio":
         branch = bool(values[2])
         values = values[:2]
-        def evaluate(*v: object) -> object:
+        def evaluate(*v: mpf) -> mpf:
             return fm.mach_from_area(v[0], v[1], supersonic=branch)[0]
     elif function.startswith("frozen_"):
         gen = importlib.import_module("gen_fixtures")
         sps = [gen.species_of(typ)[name] for name in SPECIES]
         gas = mp.mpf(gen.rnd(fm.R_SI, typ))
-        def evaluate(*v: object) -> object:
+        def evaluate(*v: mpf) -> mpf:
             gamma = fm.frozen_gamma(sps, list(v[:4]), v[4])
             if function == "frozen_gamma":
                 return gamma
@@ -241,7 +245,7 @@ def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list,
     return _flame_oracle(function, c)
 
 
-def _h_sc(c: types.SimpleNamespace, n: list, t: object) -> object:
+def _h_sc(c: types.SimpleNamespace, n: list, t: mpf) -> mpf:
     """Return the enthalpy rounding scale of the amounts n at t."""
     return t * c.mp.fsum(abs(a) * c.fm.h_scale(sp, t) for sp, a in zip(c.sps, n, strict=True))
 
@@ -421,8 +425,8 @@ def equilibrium_rows(mp: types.ModuleType) -> list:
     for typ in ("f64", "f32"):
         sps = [gen.species_of(typ)[name] for name in SPECIES]
         matrix = fm.formula_matrix(sps, ["X", "Y"])
-        for case in [(2.31, 1.17, 1733.0, 0.73), (1.73, 2.19, 2731.0, 3.17),
-                     (3.13, 0.91, 4139.0, 0.31)]:
+        for case in ((2.31, 1.17, 1733.0, 0.73), (1.73, 2.19, 2731.0, 3.17),
+                     (3.13, 0.91, 4139.0, 0.31)):
             b1, b2, t, pressure = [mp.mpf(round_to(v, typ)) for v in case]
             problem = fm.Problem(sps, matrix, [b1, b2])
             n, _ = fm.eq_tp(problem, t, pressure)
