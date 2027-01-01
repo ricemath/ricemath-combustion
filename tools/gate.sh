@@ -6,6 +6,8 @@ set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin:$HOME/.local/opt/gnatcheck/gate-bin"
+# Include system Ada projects when the toolchain does not search these directories.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; exit 1; }
@@ -62,6 +64,9 @@ require_tools() {
         printf 'MISSING TOOL: Rust component %s\n' "$tool" >&2; bad=1
       fi
     done
+  fi
+  if command -v gprls >/dev/null 2>&1 && ! gprls -P aunit.gpr >/dev/null 2>&1; then
+    printf 'MISSING TOOL: AUnit\n' >&2; bad=1
   fi
   if command -v php >/dev/null 2>&1 && ! php -d ffi.enable=1 -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1; then
     printf 'MISSING TOOL: PHP extension ffi\n' >&2; bad=1
@@ -1005,11 +1010,10 @@ ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\
 ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
 }
-test("Given no AUnit library, when Ada runs, then it notes that and exits 0", () => {
+test("Given no AUnit library, when Ada runs, then it fails and names AUnit", () => {
   const result = run("AUnit");
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /NOTE: AUnit library not installed/);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|MISSING TOOL/);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.stderr, "MISSING TOOL: AUnit\n");
 });
 for (const tool of ["gprbuild", "gnatprove", ""]) {
   test(`Given ${tool ? `missing ${tool}` : "all Ada tools"}, when Ada runs, then the exit status matches`, () => {
@@ -1018,7 +1022,7 @@ for (const tool of ["gprbuild", "gnatprove", ""]) {
     assert.equal(result.stderr, tool ? `MISSING TOOL: ${tool}\n` : "");
   });
   if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
-    assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
+    assert.equal(run("", tool).status, 1);
   });
 }
 function snapshot(folder) {
@@ -1078,14 +1082,13 @@ end Tests;
 ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
   missing_tool gprbuild
-elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+elif gprls -P aunit.gpr >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-combustion-capi
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/combustion_tests"
   "$ADA_BUILD_ROOT/bin/uncertain_tests"
 else
-  # AUnit is a library of the Ada toolchain, not a program that a step starts; not all machines have it.
-  printf 'NOTE: AUnit library not installed; Ada unit tests are not built here\n'
+  missing_tool AUnit
 fi
 
 step "C library: header is generated"

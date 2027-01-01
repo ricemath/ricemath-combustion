@@ -64,7 +64,9 @@ exit 73`;
       if (tool === "python3")
         body = `[[ "$1" != -c || "$2" != 'import ${missingPython}' ]]`;
       if (tool === "Rscript") body = `[[ "$2" != 'library(${missingR})' ]]`;
-      if (tool === "gprls" && missingAunit) body = "exit 1";
+      if (tool === "gprls") body = `[[ "$*" == '-P aunit.gpr' ]] &&
+  [[ ":$GPR_PROJECT_PATH:" == *:/usr/share/gpr:* ]] &&
+  [[ '${missingAunit}' != true ]]`;
       if (tool === "php" && missingFfi) body = "exit 1";
       if (["dirname", "mktemp", "mkdir", "cat", "cp", "rm"].includes(tool)) {
         symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
