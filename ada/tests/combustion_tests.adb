@@ -1,3 +1,4 @@
+with Ions_Tests;
 with Solver_Tests;
 with Finite_Area_Tests;
 with Falloff_Tests;
@@ -233,6 +234,7 @@ package body Combustion_Tests is
       pragma Unreferenced (Item);
    begin
       Solver_Tests.Run;
+      Ions_Tests.Run;
       Finite_Area_Tests.Run;
       Falloff_Tests;
       Cj_Detonation_Tests;
