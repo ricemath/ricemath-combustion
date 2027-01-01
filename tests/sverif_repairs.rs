@@ -28,3 +28,26 @@ fn fresh_inventory_has_each_added_function_in_both_precisions() {
         }
     }
 }
+
+#[test]
+fn every_unproved_statement_has_a_followup_disposition() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/sverif").is_dir() {
+        println!("SVERIF document audit skipped: docs/sverif is absent from this package");
+        return;
+    }
+    let report = fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
+    let followups = fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    for row in report.lines().filter(|row| row.starts_with("| D")) {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        if matches!(cells[2], "SKIPPED" | "no") {
+            let prefix = format!("| {} |", cells[1]);
+            let disposition = followups.lines().find(|line| line.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("{} lacks a disposition",cells[1]));
+            let fields: Vec<_> = disposition.split('|').map(str::trim).collect();
+            assert!(matches!(fields[2], "repaired" | "open"),"{disposition}");
+            assert!(fields[3].len()>40,"{disposition}");
+        }
+    }
+    assert!(followups.contains("F1"));
+}
