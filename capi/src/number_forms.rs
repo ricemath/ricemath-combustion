@@ -49,7 +49,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_lindemann_ratio(
     match converted {
         Ok((k0, kinf, m)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, detail) }
+            unsafe { rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -77,7 +77,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_lindemann_i64(
     match converted {
         Ok((k0, kinf, m)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, detail) }
+            unsafe { rm_combustion_falloff_rate_lindemann(k0, kinf, m, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -117,9 +117,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_troe_ratio(
         Ok((k0, kinf, m, t, a, t3, t1, t2)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_falloff_rate_troe(
-                    k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail,
-                )
+                rm_combustion_falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -160,9 +158,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_troe_i64(
         Ok((k0, kinf, m, t, a, t3, t1, t2)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_falloff_rate_troe(
-                    k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail,
-                )
+                rm_combustion_falloff_rate_troe(k0, kinf, m, t, a, t3, t1, t2, has_t2, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -203,9 +199,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_sri_ratio(
     match converted {
         Ok((k0, kinf, m, t, a, b, c, d, e)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail)
-            }
+            unsafe { rm_combustion_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -245,9 +239,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_sri_i64(
     match converted {
         Ok((k0, kinf, m, t, a, b, c, d, e)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail)
-            }
+            unsafe { rm_combustion_falloff_rate_sri(k0, kinf, m, t, a, b, c, d, e, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -262,7 +254,7 @@ pub unsafe extern "C" fn rm_combustion_falloff_rate_sri_i64(
 pub unsafe extern "C" fn rm_combustion_cj_detonation_ratio(
     gamma: RmRatio,
     q_rt: RmRatio,
-    out: *mut RmCombustionDetonation,
+    out: *mut RmCombustionDetonation<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -273,7 +265,7 @@ pub unsafe extern "C" fn rm_combustion_cj_detonation_ratio(
     match converted {
         Ok((gamma, q_rt)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_cj_detonation(gamma, q_rt, out, detail) }
+            unsafe { rm_combustion_cj_detonation(gamma, q_rt, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -288,7 +280,7 @@ pub unsafe extern "C" fn rm_combustion_cj_detonation_ratio(
 pub unsafe extern "C" fn rm_combustion_cj_detonation_i64(
     gamma: i64,
     q_rt: i64,
-    out: *mut RmCombustionDetonation,
+    out: *mut RmCombustionDetonation<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -299,7 +291,7 @@ pub unsafe extern "C" fn rm_combustion_cj_detonation_i64(
     match converted {
         Ok((gamma, q_rt)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_cj_detonation(gamma, q_rt, out, detail) }
+            unsafe { rm_combustion_cj_detonation(gamma, q_rt, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -329,7 +321,7 @@ pub unsafe extern "C" fn rm_combustion_arrhenius_rate_ratio(
     match converted {
         Ok((a, b, ea_r, t)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_arrhenius_rate(a, b, ea_r, t, out, detail) }
+            unsafe { rm_combustion_arrhenius_rate(a, b, ea_r, t, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -359,7 +351,7 @@ pub unsafe extern "C" fn rm_combustion_arrhenius_rate_i64(
     match converted {
         Ok((a, b, ea_r, t)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_arrhenius_rate(a, b, ea_r, t, out, detail) }
+            unsafe { rm_combustion_arrhenius_rate(a, b, ea_r, t, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -385,7 +377,7 @@ pub unsafe extern "C" fn rm_combustion_reverse_rate_constant_ratio(
     match converted {
         Ok((kf, ln_kc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_reverse_rate_constant(kf, ln_kc, out, detail) }
+            unsafe { rm_combustion_reverse_rate_constant(kf, ln_kc, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -411,7 +403,7 @@ pub unsafe extern "C" fn rm_combustion_reverse_rate_constant_i64(
     match converted {
         Ok((kf, ln_kc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_reverse_rate_constant(kf, ln_kc, out, detail) }
+            unsafe { rm_combustion_reverse_rate_constant(kf, ln_kc, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -426,7 +418,7 @@ pub unsafe extern "C" fn rm_combustion_reverse_rate_constant_i64(
 pub unsafe extern "C" fn rm_combustion_reflected_shock_ratio(
     gamma: RmRatio,
     mach: RmRatio,
-    out: *mut RmCombustionReflectedShock,
+    out: *mut RmCombustionReflectedShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -437,7 +429,7 @@ pub unsafe extern "C" fn rm_combustion_reflected_shock_ratio(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_reflected_shock(gamma, mach, out, detail) }
+            unsafe { rm_combustion_reflected_shock(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -452,7 +444,7 @@ pub unsafe extern "C" fn rm_combustion_reflected_shock_ratio(
 pub unsafe extern "C" fn rm_combustion_reflected_shock_i64(
     gamma: i64,
     mach: i64,
-    out: *mut RmCombustionReflectedShock,
+    out: *mut RmCombustionReflectedShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -463,7 +455,7 @@ pub unsafe extern "C" fn rm_combustion_reflected_shock_i64(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_reflected_shock(gamma, mach, out, detail) }
+            unsafe { rm_combustion_reflected_shock(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -491,9 +483,7 @@ pub unsafe extern "C" fn rm_combustion_characteristic_velocity_ratio(
     match converted {
         Ok((gamma, r_specific, t_c)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, detail)
-            }
+            unsafe { rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -527,9 +517,7 @@ pub unsafe extern "C" fn rm_combustion_characteristic_velocity_i64(
     match converted {
         Ok((gamma, r_specific, t_c)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, detail)
-            }
+            unsafe { rm_combustion_characteristic_velocity(gamma, r_specific, t_c, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -560,9 +548,7 @@ pub unsafe extern "C" fn rm_combustion_thrust_coefficient_ratio(
         Ok((gamma, pe_pc, pa_pc, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_thrust_coefficient(
-                    gamma, pe_pc, pa_pc, area_ratio, out, detail,
-                )
+                rm_combustion_thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -600,9 +586,7 @@ pub unsafe extern "C" fn rm_combustion_thrust_coefficient_i64(
         Ok((gamma, pe_pc, pa_pc, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_thrust_coefficient(
-                    gamma, pe_pc, pa_pc, area_ratio, out, detail,
-                )
+                rm_combustion_thrust_coefficient(gamma, pe_pc, pa_pc, area_ratio, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -633,9 +617,7 @@ pub unsafe extern "C" fn rm_combustion_exhaust_velocity_ratio(
     match converted {
         Ok((gamma, r_specific, t_c, pe_pc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, out, detail)
-            }
+            unsafe { rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -671,9 +653,7 @@ pub unsafe extern "C" fn rm_combustion_exhaust_velocity_i64(
     match converted {
         Ok((gamma, r_specific, t_c, pe_pc)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, out, detail)
-            }
+            unsafe { rm_combustion_exhaust_velocity(gamma, r_specific, t_c, pe_pc, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -699,7 +679,7 @@ pub unsafe extern "C" fn rm_combustion_area_ratio_from_mach_ratio(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_area_ratio_from_mach(gamma, mach, out, detail) }
+            unsafe { rm_combustion_area_ratio_from_mach(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -725,7 +705,7 @@ pub unsafe extern "C" fn rm_combustion_area_ratio_from_mach_i64(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_area_ratio_from_mach(gamma, mach, out, detail) }
+            unsafe { rm_combustion_area_ratio_from_mach(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -751,7 +731,7 @@ pub unsafe extern "C" fn rm_combustion_pressure_ratio_from_mach_ratio(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_pressure_ratio_from_mach(gamma, mach, out, detail) }
+            unsafe { rm_combustion_pressure_ratio_from_mach(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -777,7 +757,7 @@ pub unsafe extern "C" fn rm_combustion_pressure_ratio_from_mach_i64(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_pressure_ratio_from_mach(gamma, mach, out, detail) }
+            unsafe { rm_combustion_pressure_ratio_from_mach(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -805,9 +785,7 @@ pub unsafe extern "C" fn rm_combustion_mach_from_area_ratio_ratio(
         Ok((gamma, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_mach_from_area_ratio(
-                    gamma, area_ratio, supersonic, out, detail,
-                )
+                rm_combustion_mach_from_area_ratio(gamma, area_ratio, supersonic, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -842,9 +820,7 @@ pub unsafe extern "C" fn rm_combustion_mach_from_area_ratio_i64(
         Ok((gamma, area_ratio)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
             unsafe {
-                super::rm_combustion_mach_from_area_ratio(
-                    gamma, area_ratio, supersonic, out, detail,
-                )
+                rm_combustion_mach_from_area_ratio(gamma, area_ratio, supersonic, out, detail)
             }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
@@ -860,7 +836,7 @@ pub unsafe extern "C" fn rm_combustion_mach_from_area_ratio_i64(
 pub unsafe extern "C" fn rm_combustion_normal_shock_ratio(
     gamma: RmRatio,
     mach: RmRatio,
-    out: *mut RmCombustionShock,
+    out: *mut RmCombustionShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -871,7 +847,7 @@ pub unsafe extern "C" fn rm_combustion_normal_shock_ratio(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_normal_shock(gamma, mach, out, detail) }
+            unsafe { rm_combustion_normal_shock(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -886,7 +862,7 @@ pub unsafe extern "C" fn rm_combustion_normal_shock_ratio(
 pub unsafe extern "C" fn rm_combustion_normal_shock_i64(
     gamma: i64,
     mach: i64,
-    out: *mut RmCombustionShock,
+    out: *mut RmCombustionShock<f64>,
     detail: *mut RmCombustionErrorDetail,
 ) -> i32 {
     let converted = run(&[(out.is_null(), "out")], || {
@@ -897,7 +873,7 @@ pub unsafe extern "C" fn rm_combustion_normal_shock_i64(
     match converted {
         Ok((gamma, mach)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe { super::rm_combustion_normal_shock(gamma, mach, out, detail) }
+            unsafe { rm_combustion_normal_shock(gamma, mach, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -923,9 +899,7 @@ pub unsafe extern "C" fn rm_combustion_mach_from_shock_pressure_ratio_ratio(
     match converted {
         Ok((gamma, p2_p1)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_mach_from_shock_pressure_ratio(gamma, p2_p1, out, detail)
-            }
+            unsafe { rm_combustion_mach_from_shock_pressure_ratio(gamma, p2_p1, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },
@@ -951,9 +925,7 @@ pub unsafe extern "C" fn rm_combustion_mach_from_shock_pressure_ratio_i64(
     match converted {
         Ok((gamma, p2_p1)) => {
             // SAFETY: the output was checked; caller guarantees pointer validity.
-            unsafe {
-                super::rm_combustion_mach_from_shock_pressure_ratio(gamma, p2_p1, out, detail)
-            }
+            unsafe { rm_combustion_mach_from_shock_pressure_ratio(gamma, p2_p1, out, detail) }
         }
         // SAFETY: optional detail is caller-owned and valid when non-null.
         Err(error) => unsafe { finish(Err(error), detail) },

@@ -4,6 +4,7 @@ import csv
 import re
 import subprocess
 import sys
+import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,8 @@ fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
                         rt = rtyp if typ == "double" else typ.replace("double", "f64").replace("int32_t", "i32")
                         if "*" in rt:
                             rt = "*mut " + rt.replace(" *", "")
+                            if typ.startswith("RmCombustion") and key == "out":
+                                rt += "<f64>"
                         cparams.append(ct + " " + key)
                         rparams.append(key + ": " + rt)
                         if typ == "double":
@@ -85,7 +88,7 @@ pub unsafe extern "C" fn {export}({', '.join(rparams)}) -> i32 {{
                         source += f'        let {key} = real({expr}, "{key}")?;\n'
                     source += f"        Ok(({', '.join(reals)},))\n    }});\n"
                     source += f"    match converted {{\n        Ok(({', '.join(reals)},)) => {{\n"
-                    source += f"            // SAFETY: the output was checked; caller guarantees pointer validity.\n            unsafe {{ super::{name}({', '.join(n for _, n in params)}) }}\n        }}\n"
+                    source += f"            // SAFETY: the output was checked; caller guarantees pointer validity.\n            unsafe {{ {name}({', '.join(n for _, n in params)}) }}\n        }}\n"
                     source += "        // SAFETY: optional detail is caller-owned and valid when non-null.\n        Err(error) => unsafe { finish(Err(error), detail) },\n    }\n}\n\n"
             elif row["ratio"] != "-":
                 reason = "ratio and integer: present list, callback, structure or workspace input needs a new caller-owned conversion ABI"
@@ -100,7 +103,14 @@ pub unsafe extern "C" fn {export}({', '.join(rparams)}) -> i32 {{
 
 def main():
     """Write generated files or check their freshness."""
-    for name, text in generate().items():
+    files = generate()
+    spec = importlib.util.spec_from_file_location("capi_number_tests", ROOT / "tools/capi_number_tests.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"))
+    header = (ROOT / "capi/include/ricemath_combustion.h").read_text()
+    files["capi/tests/number_forms_generated.rs"] = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=module.tests(rows, header), text=True, capture_output=True, check=True).stdout
+    for name, text in files.items():
         path = ROOT / name
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
