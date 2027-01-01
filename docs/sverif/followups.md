@@ -67,6 +67,15 @@ above remain historical data. `open` means the full statement is still unproved;
 is named explicitly. An absent probe is not an absent tool. The next independent check must
 assess these limits. No page was fetched and no mutation test was run.
 
+Author post-check findings: repaired. The oracle numeric callbacks and enthalpy-scale
+helper use the existing `OracleFloat` typing convention of the oracle generators;
+`object` does not support their arithmetic. The fixed equilibrium cases use a tuple.
+Proof: `pyright tools/sverif/fresh_points.py`, `refurb tools/sverif/fresh_points.py`
+and `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py`.
+The Pyright arithmetic diagnostics and Refurb FURB109 reproduced before the repair.
+Regenerating with `python3 -I tools/sverif/fresh_points.py --date 2027-01-01`
+preserves the TSV byte for byte; `mw-test --full tests/sverif.rs` replays the results.
+
 | Statement | Disposition | Evidence or reason |
 |---|---|---|
 | D1.17 | open | The Float sealing negative compile test and a field-by-field shared-API consumer are not yet present. Existing compilation proves only successful callers, not rejection of external Float implementations. |

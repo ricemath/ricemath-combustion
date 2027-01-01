@@ -16,10 +16,11 @@ import re
 import struct
 import sys
 import types
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 if TYPE_CHECKING:
-    from mpmath import mpf
+    # mpmath exposes mpf as a context factory rather than a static type.
+    OracleFloat: TypeAlias = Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -138,18 +139,18 @@ def additional_oracle(function: str, values: list, typ: str) -> tuple[list, list
         # 16 eps sum, represented using the replay's 32 eps multiplier.
         return result, [abs(v) / 2 for v in result]
     if function == "stoichiometric_ratio":
-        def evaluate(*v: mpf) -> mpf:
+        def evaluate(*v: OracleFloat) -> OracleFloat:
             return -(v[0]*v[2] + v[1]*v[3]) / (v[0]*v[4] + v[1]*v[5])
     elif function == "mach_from_area_ratio":
         branch = bool(values[2])
         values = values[:2]
-        def evaluate(*v: mpf) -> mpf:
+        def evaluate(*v: OracleFloat) -> OracleFloat:
             return fm.mach_from_area(v[0], v[1], supersonic=branch)[0]
     elif function.startswith("frozen_"):
         gen = importlib.import_module("gen_fixtures")
         sps = [gen.species_of(typ)[name] for name in SPECIES]
         gas = mp.mpf(gen.rnd(fm.R_SI, typ))
-        def evaluate(*v: mpf) -> mpf:
+        def evaluate(*v: OracleFloat) -> OracleFloat:
             gamma = fm.frozen_gamma(sps, list(v[:4]), v[4])
             if function == "frozen_gamma":
                 return gamma
@@ -245,7 +246,7 @@ def species_oracle(function: str, typ: str, q: tuple[float, ...]) -> tuple[list,
     return _flame_oracle(function, c)
 
 
-def _h_sc(c: types.SimpleNamespace, n: list, t: mpf) -> mpf:
+def _h_sc(c: types.SimpleNamespace, n: list, t: OracleFloat) -> OracleFloat:
     """Return the enthalpy rounding scale of the amounts n at t."""
     return t * c.mp.fsum(abs(a) * c.fm.h_scale(sp, t) for sp, a in zip(c.sps, n, strict=True))
 
