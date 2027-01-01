@@ -130,7 +130,7 @@ sub replay {
     @out = @{ $args[2] } if $name eq 'element_totals';
     push @out, @{ $args[6] }, @{ $args[7] } if $name eq 'rocket_shifting';
     @out = map { unpack 'f', pack 'f', $_ } @out
-        if $precision eq 'f32' && $name ne 'equilibrium_work_len';
+        if $precision eq 'f32' && $name !~ /_work_len\z/xms;
     is( join( ',', map { unpack 'H*', pack 'd>', $_ } @out ), $expected, "$full Rust bits" );
     $seen{$full}{$input} = 1;
     return;
