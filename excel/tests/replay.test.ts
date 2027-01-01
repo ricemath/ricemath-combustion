@@ -104,8 +104,7 @@ function coverage(api: object, custom: object, source: string): void {
   for (const member of Object.keys(api).filter((name): boolean => name !== "call")) {
     // Named JS number forms have no Office custom function: cells cannot carry bigint
     // ratios or select a binary32 result type. The plain function remains checked below.
-    if (/(F32|Ratio)$/.test(member)) {
-      assert.ok(member.replace(/(F32|Ratio)$/, "") in api, `plain function for ${member}`);
+    if (/(F32|Ratio)$/.test(member) && member.replace(/(F32|Ratio)$/, "") in api) {
       continue;
     }
     const names = Object.keys(custom).filter(

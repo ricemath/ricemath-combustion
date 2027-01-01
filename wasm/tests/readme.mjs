@@ -82,7 +82,7 @@ test('each public function has a section with the parts of the plan', () => {
   const body = readmeText.split('\n## Technical notes')[0];
   const dts = readFileSync(join(root, 'wasm/js/combustion.d.ts'), 'utf8');
   const methods = [...dts.split('export interface Functions {')[1].split('\n}')[0].matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]);
-  for (const name of methods.filter((n) => n !== 'call' && !/(F32|Ratio)$/.test(n))) {
+  for (const name of methods.filter((n) => n !== 'call' && !(/(F32|Ratio)$/.test(n) && methods.includes(n.replace(/(F32|Ratio)$/, ''))))) {
     const part = body.split(`\n### \`${name}\`\n`)[1]?.split('\n### ')[0].split('\n## ')[0];
     assert.ok(part, `a section for ${name}`);
     for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
