@@ -406,6 +406,38 @@ def species_rows(mp: types.ModuleType) -> tuple[list, int]:
     return rows, dropped
 
 
+def equilibrium_rows(mp: types.ModuleType) -> list:
+    """Solve fresh equilibrium states and rounded H/S targets using independent equations."""
+    fm = importlib.import_module("formulas")
+    gen = importlib.import_module("gen_fixtures")
+    rows = []
+    for typ in ("f64", "f32"):
+        sps = [gen.species_of(typ)[name] for name in SPECIES]
+        matrix = fm.formula_matrix(sps, ["X", "Y"])
+        for case in [(2.31, 1.17, 1733.0, 0.73), (1.73, 2.19, 2731.0, 3.17),
+                     (3.13, 0.91, 4139.0, 0.31)]:
+            b1, b2, t, pressure = [mp.mpf(round_to(v, typ)) for v in case]
+            problem = fm.Problem(sps, matrix, [b1, b2])
+            n, _ = fm.eq_tp(problem, t, pressure)
+            for function in ("equilibrium_tp", "equilibrium_hp", "equilibrium_sp"):
+                target = t
+                temperature, amounts = t, n
+                if function != "equilibrium_tp":
+                    entropy = function == "equilibrium_sp"
+                    value = fm.mix_s(sps, n, t, pressure) if entropy else fm.mix_h(sps, n, t)
+                    target = mp.mpf(round_to(float(value), typ))
+                    prop = "s" if entropy else "h"
+                    temperature, amounts, _, _ = fm.eq_xp(problem, target, pressure, prop)
+                inputs_ = (b1, b2, target, pressure)
+                if in_fixtures(fixture_lines(function), tuple(map(float, inputs_)), typ):
+                    msg = f"equilibrium point already in fixtures: {function} {inputs_}"
+                    raise ValueError(msg)
+                output = [temperature, mp.fsum(amounts), *amounts]
+                rows.append((function, typ, ",".join(repr(float(v)) for v in inputs_),
+                             ",".join(mp.nstr(v, 17) for v in output), "-", "equilibrium"))
+    return rows
+
+
 def main() -> None:
     """Draw inputs, drop any that a fixture holds, write the tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -421,6 +453,7 @@ def main() -> None:
     srows, d2 = species_rows(mp)
     rows += srows
     rows += additional_rows(mp)
+    rows += equilibrium_rows(mp)
     dropped = d1 + d2
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} "

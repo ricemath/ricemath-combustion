@@ -10,10 +10,21 @@ fn fresh_inventory_has_each_added_function_in_both_precisions() {
         let cells: Vec<_> = row.split('\t').collect();
         *counts.entry((cells[0], cells[1])).or_insert(0) += 1;
     }
-    for name in ["solve_dense", "element_totals", "stoichiometric_ratio", "thrust_coefficient",
-        "pressure_ratio_from_mach", "mach_from_area_ratio", "frozen_gamma", "frozen_sound_speed"] {
+    for name in [
+        "solve_dense",
+        "element_totals",
+        "stoichiometric_ratio",
+        "thrust_coefficient",
+        "pressure_ratio_from_mach",
+        "mach_from_area_ratio",
+        "frozen_gamma",
+        "frozen_sound_speed",
+    ] {
         for typ in ["f64", "f32"] {
-            assert!((3..=6).contains(counts.get(&(name, typ)).unwrap_or(&0)), "{name} {typ}");
+            assert!(
+                (3..=6).contains(counts.get(&(name, typ)).unwrap_or(&0)),
+                "{name} {typ}"
+            );
         }
     }
 }
