@@ -2,6 +2,7 @@
 
 import re
 from fractions import Fraction
+from math import ceil
 
 
 def invoke(name: str, args: list[str], output: str) -> str:
@@ -20,7 +21,8 @@ def example(name: str, kind: str, plain: list[str], call: list[str], fields: lis
     text += "    let mut actual = MaybeUninit::uninit();\n"
     text += invoke("rm_combustion_" + name, plain, "expected")
     text += invoke("rm_combustion_" + name + "_" + kind, call, "actual")
-    text += "    assert_eq!(expected_code, actual_code);\n    if expected_code == 0 {\n"
+    text += "    assert_eq!(expected_code, actual_code);\n"
+    text += "    assert_eq!(expected_code, 0);\n    if expected_code == 0 {\n"
     for value in ("expected", "actual"):
         text += "        // SAFETY: a successful C call initialized this output.\n"
         text += f"        let {value} = unsafe {{ {value}.assume_init() }};\n"
@@ -83,7 +85,9 @@ def tests(rows: list[dict[str, str]], header: str) -> str:
             ]
         )
         for kind in ("ratio", "i64", "f32"):
-            numbers = [Fraction(int(Fraction(v))) if kind == "i64" else Fraction(v) for v in values]
+            numbers = [
+                Fraction(ceil(Fraction(v))) if kind == "i64" else Fraction(v) for v in values
+            ]
             real = [not a.startswith("int32_t") for a in args]
             plain = [
                 str(float(n)) if r else str(int(n)) for n, r in zip(numbers, real, strict=True)

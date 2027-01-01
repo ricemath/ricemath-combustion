@@ -30,6 +30,7 @@ fn falloff_rate_lindemann_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -93,6 +94,7 @@ fn falloff_rate_lindemann_i64_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -141,6 +143,7 @@ fn falloff_rate_lindemann_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -201,6 +204,7 @@ fn falloff_rate_troe_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -262,7 +266,7 @@ fn falloff_rate_troe_i64_example() {
             2_000_000.0,
             40.0,
             1000.0,
-            0.0,
+            1.0,
             100.0,
             2000.0,
             0.0,
@@ -278,7 +282,7 @@ fn falloff_rate_troe_i64_example() {
             2_000_000,
             40,
             1000,
-            0,
+            1,
             100,
             2000,
             0,
@@ -288,6 +292,7 @@ fn falloff_rate_troe_i64_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -306,7 +311,7 @@ fn falloff_rate_troe_i64_big() {
             2_000_000,
             40,
             1000,
-            0,
+            1,
             100,
             2000,
             0,
@@ -354,6 +359,7 @@ fn falloff_rate_troe_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -420,6 +426,7 @@ fn falloff_rate_sri_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -481,7 +488,7 @@ fn falloff_rate_sri_i64_example() {
             2_000_000.0,
             40.0,
             1000.0,
-            0.0,
+            1.0,
             201.0,
             1024.0,
             1.0,
@@ -497,7 +504,7 @@ fn falloff_rate_sri_i64_example() {
             2_000_000,
             40,
             1000,
-            0,
+            1,
             201,
             1024,
             1,
@@ -507,6 +514,7 @@ fn falloff_rate_sri_i64_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -525,7 +533,7 @@ fn falloff_rate_sri_i64_big() {
             2_000_000,
             40,
             1000,
-            0,
+            1,
             201,
             1024,
             1,
@@ -573,6 +581,7 @@ fn falloff_rate_sri_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -620,6 +629,7 @@ fn cj_detonation_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -665,13 +675,14 @@ fn cj_detonation_i64_example() {
     let mut actual = MaybeUninit::uninit();
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
-        rm_combustion_cj_detonation(1.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_cj_detonation(2.0, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_cj_detonation_i64(1, 0, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_cj_detonation_i64(2, 0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -710,6 +721,7 @@ fn cj_detonation_f32_example() {
         rm_combustion_cj_detonation_f32(1.4, 0.0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -773,6 +785,7 @@ fn arrhenius_rate_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -833,6 +846,7 @@ fn arrhenius_rate_i64_example() {
         rm_combustion_arrhenius_rate_i64(2, 0, 0, 300, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -884,6 +898,7 @@ fn arrhenius_rate_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -926,6 +941,7 @@ fn reverse_rate_constant_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -975,6 +991,7 @@ fn reverse_rate_constant_i64_example() {
         rm_combustion_reverse_rate_constant_i64(2, 0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1015,6 +1032,7 @@ fn reverse_rate_constant_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1055,6 +1073,7 @@ fn reflected_shock_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1100,13 +1119,14 @@ fn reflected_shock_i64_example() {
     let mut actual = MaybeUninit::uninit();
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
-        rm_combustion_reflected_shock(1.0, 2.0, expected.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_reflected_shock(2.0, 2.0, expected.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_reflected_shock_i64(1, 2, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_reflected_shock_i64(2, 2, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1145,6 +1165,7 @@ fn reflected_shock_f32_example() {
         rm_combustion_reflected_shock_f32(1.4, 2.0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1206,6 +1227,7 @@ fn characteristic_velocity_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1251,7 +1273,7 @@ fn characteristic_velocity_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_characteristic_velocity(
-            1.0,
+            2.0,
             287.0,
             3000.0,
             expected.as_mut_ptr(),
@@ -1261,7 +1283,7 @@ fn characteristic_velocity_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
         rm_combustion_characteristic_velocity_i64(
-            1,
+            2,
             287,
             3000,
             actual.as_mut_ptr(),
@@ -1269,6 +1291,7 @@ fn characteristic_velocity_i64_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1317,6 +1340,7 @@ fn characteristic_velocity_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1367,6 +1391,7 @@ fn thrust_coefficient_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1414,7 +1439,7 @@ fn thrust_coefficient_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_thrust_coefficient(
-            1.0,
+            2.0,
             1.0,
             1.0,
             1.0,
@@ -1424,9 +1449,10 @@ fn thrust_coefficient_i64_example() {
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_thrust_coefficient_i64(1, 1, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_thrust_coefficient_i64(2, 1, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1478,6 +1504,7 @@ fn thrust_coefficient_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1529,6 +1556,7 @@ fn exhaust_velocity_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1576,7 +1604,7 @@ fn exhaust_velocity_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_exhaust_velocity(
-            1.0,
+            2.0,
             287.0,
             3000.0,
             1.0,
@@ -1587,7 +1615,7 @@ fn exhaust_velocity_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
         rm_combustion_exhaust_velocity_i64(
-            1,
+            2,
             287,
             3000,
             1,
@@ -1596,6 +1624,7 @@ fn exhaust_velocity_i64_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1647,6 +1676,7 @@ fn exhaust_velocity_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1689,6 +1719,7 @@ fn area_ratio_from_mach_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1731,13 +1762,14 @@ fn area_ratio_from_mach_i64_example() {
     let mut actual = MaybeUninit::uninit();
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
-        rm_combustion_area_ratio_from_mach(1.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_area_ratio_from_mach(2.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_area_ratio_from_mach_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_area_ratio_from_mach_i64(2, 1, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1773,6 +1805,7 @@ fn area_ratio_from_mach_f32_example() {
         rm_combustion_area_ratio_from_mach_f32(1.4, 1.0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1818,6 +1851,7 @@ fn pressure_ratio_from_mach_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1861,7 +1895,7 @@ fn pressure_ratio_from_mach_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_pressure_ratio_from_mach(
-            1.0,
+            2.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1869,9 +1903,10 @@ fn pressure_ratio_from_mach_i64_example() {
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_pressure_ratio_from_mach_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_pressure_ratio_from_mach_i64(2, 1, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1917,6 +1952,7 @@ fn pressure_ratio_from_mach_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -1964,6 +2000,7 @@ fn mach_from_area_ratio_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2009,7 +2046,7 @@ fn mach_from_area_ratio_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_mach_from_area_ratio(
-            1.0,
+            2.0,
             1.0,
             1,
             expected.as_mut_ptr(),
@@ -2018,9 +2055,10 @@ fn mach_from_area_ratio_i64_example() {
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
-        rm_combustion_mach_from_area_ratio_i64(1, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_mach_from_area_ratio_i64(2, 1, 1, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2069,6 +2107,7 @@ fn mach_from_area_ratio_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2110,6 +2149,7 @@ fn normal_shock_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2156,12 +2196,13 @@ fn normal_shock_i64_example() {
     let mut actual = MaybeUninit::uninit();
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
-        rm_combustion_normal_shock(1.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
+        rm_combustion_normal_shock(2.0, 1.0, expected.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code =
-        unsafe { rm_combustion_normal_shock_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_combustion_normal_shock_i64(2, 1, actual.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2201,6 +2242,7 @@ fn normal_shock_f32_example() {
         rm_combustion_normal_shock_f32(1.4, 1.0, actual.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2264,6 +2306,7 @@ fn mach_from_shock_pressure_ratio_ratio_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2307,7 +2350,7 @@ fn mach_from_shock_pressure_ratio_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let expected_code = unsafe {
         rm_combustion_mach_from_shock_pressure_ratio(
-            1.0,
+            2.0,
             1.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2316,13 +2359,14 @@ fn mach_from_shock_pressure_ratio_i64_example() {
     // SAFETY: output is aligned writable storage; detail is optional.
     let actual_code = unsafe {
         rm_combustion_mach_from_shock_pressure_ratio_i64(
-            1,
+            2,
             1,
             actual.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
@@ -2368,6 +2412,7 @@ fn mach_from_shock_pressure_ratio_f32_example() {
         )
     };
     assert_eq!(expected_code, actual_code);
+    assert_eq!(expected_code, 0);
     if expected_code == 0 {
         // SAFETY: a successful C call initialized this output.
         let expected = unsafe { expected.assume_init() };
