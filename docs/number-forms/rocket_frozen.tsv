@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frozen_gamma	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+frozen_sound_speed	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
+rocket_frozen	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do

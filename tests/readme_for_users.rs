@@ -1,5 +1,7 @@
 //! Checks that README.md, the crates.io page, starts with text for Rust users only.
 
+use std::path::Path;
+
 const README: &str = include_str!("../README.md");
 
 fn position(heading: &str) -> usize {
@@ -93,7 +95,26 @@ fn each_function_has_a_full_section() {
         );
     }
     assert!(names.contains(&"solve_dense"));
-    for name in names {
+    // Generated forms inherit the README section of their plain function.
+    let generated = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let forms: Vec<String> = std::fs::read_dir(generated)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .flat_map(|source| {
+            source
+                .lines()
+                .filter_map(|line| line.strip_prefix("pub fn "))
+                .filter_map(|line| line.split('(').next())
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    for name in names
+        .into_iter()
+        .filter(|name| !forms.iter().any(|f| f == name))
+    {
         let start = functions
             .find(&format!("### `{name}`\n"))
             .unwrap_or_else(|| panic!("no section for {name}"));

@@ -108,6 +108,22 @@ pub use rocket_shifting::rocket_shifting;
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+// Generated forms follow the existing root exports.
+pub use flame::{cj_detonation_ratio, explosion_pressure_ratio_ratio};
+
+// Generated forms follow the existing root exports.
+pub use reaction::{
+    arrhenius_rate_ratio, equivalence_ratio_ratio, rate_of_progress_ratio,
+    reverse_rate_constant_ratio, stoichiometric_ratio_ratio,
+};
+
+// Generated forms follow the existing root exports.
+pub use rocket_gamma::{
+    area_ratio_from_mach_ratio, characteristic_velocity_ratio, exhaust_velocity_ratio,
+    mach_from_area_ratio_ratio, mach_from_shock_pressure_ratio_ratio, normal_shock_ratio,
+    pressure_ratio_from_mach_ratio, thrust_coefficient_ratio,
+};
+
 #[cfg(test)]
 mod tests {
     #[test]

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+falloff_rate_lindemann	yes	native	yes	rounded	yes		2.0_f64, 4.0, 2.0	ratio: inputs rounded once to f64
+falloff_rate_troe	yes	native	yes	rounded	yes		1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.6, 100.0, 2000.0], None	ratio: inputs rounded once to f64
+falloff_rate_sri	yes	native	yes	rounded	yes		1.5e3_f64, 2.0e6, 40.0, 1000.0, [0.54, 201.0, 1024.0, 1.0, 0.0]	ratio: inputs rounded once to f64

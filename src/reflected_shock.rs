@@ -87,3 +87,8 @@ pub fn reflected_shock<T: Float>(gamma: T, mach: T) -> Result<[T; 4], Error> {
 }
 
 pub use crate::uncertain::shocks::{reflected_shock_propagate, reflected_shock_u};
+
+#[rustfmt::skip]
+#[path = "generated/reflected_shock.rs"]
+mod forms;
+pub use forms::*;

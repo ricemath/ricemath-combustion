@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+characteristic_velocity	yes	native	yes	rounded	yes		1.4_f64, 287.0, 3000.0	ratio: inputs rounded once to f64
+thrust_coefficient	yes	native	yes	rounded	yes		1.4, 1.0, 1.0, 1.0	ratio: inputs rounded once to f64
+exhaust_velocity	yes	native	yes	rounded	yes		1.4, 287.0, 3000.0, 1.0	ratio: inputs rounded once to f64
+area_ratio_from_mach	yes	native	yes	rounded	yes		1.4, 1.0	ratio: inputs rounded once to f64
+pressure_ratio_from_mach	yes	native	yes	rounded	yes		1.4, 1.0	ratio: inputs rounded once to f64
+mach_from_area_ratio	yes	native	yes	rounded	yes		1.4, 1.0, true	ratio: inputs rounded once to f64
+normal_shock	yes	native	yes	rounded	yes		1.4_f64, 1.0	ratio: inputs rounded once to f64
+mach_from_shock_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	ratio: inputs rounded once to f64
