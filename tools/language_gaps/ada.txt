@@ -7,9 +7,7 @@ characteristic_velocity_f32_propagate
 characteristic_velocity_f32_u
 cj_detonation_f32_propagate
 cj_detonation_f32_u
-equilibrium_ions_tp
 equilibrium_ions_tp_f32
-equilibrium_ions_work_len
 equilibrium_ions_work_len_f32
 exhaust_velocity_f32_propagate
 exhaust_velocity_f32_u
