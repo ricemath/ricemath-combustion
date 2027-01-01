@@ -50,7 +50,7 @@ const readmeProblems = (text) => {
  */
 const examples = (text) => {
   const found = [];
-  const re = /^( *)```js\n([\s\S]*?)\n\1```\n\n\1```text\n([\s\S]*?)\n\1```/gm;
+  const re = /^( *)```js\n((?:(?!^ *```)[\s\S])*?)\n\1```\n\n\1```text\n([\s\S]*?)\n\1```/gm;
   for (const m of text.matchAll(re)) {
     const strip = (block) => block.split('\n').map((l) => l.slice(m[1].length)).join('\n');
     const code = strip(m[2]);
