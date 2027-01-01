@@ -119,7 +119,8 @@ def read_header(path: Path, head: Header) -> None:
     """Add the defines, the structs and the functions of one header."""
     doc = ""
     func_re = re.compile(r"^(?P<ret>[\w ]+?[ *]+)(?P<name>rm_combustion_\w+)\((?P<args>.*)\);$")
-    for line in path.read_text(encoding="utf-8").splitlines():
+    text = path.read_text(encoding="utf-8")
+    for line in text.splitlines():
         if m := re.fullmatch(r"#define RM_COMBUSTION_(\w+) (\d+)", line):
             head.defines[m.group(1)] = int(m.group(2))
         elif m := re.fullmatch(r"typedef struct \{(.*)\} (\w+);", line):
@@ -131,7 +132,8 @@ def read_header(path: Path, head: Header) -> None:
         elif m := func_re.match(line):
             args = [] if m.group("args") == "void" else m.group("args").split(", ")
             params = [parse_param(a) for a in args]
-            if m.group("name").endswith(("_ratio", "_i64")):
+            base = re.sub(r"_(ratio|i64)$", "", m.group("name"))
+            if base != m.group("name") and f" {base}(" in text:
                 # The forms of this language come with its own task.
                 continue
             head.funcs.append(Func(m.group("name"), m.group("ret").strip(), params, doc, line))
@@ -247,10 +249,7 @@ final readonly class Propagated
 def gen_results(head: Header) -> str:
     """Return the text of php/src/Results.php."""
     classes = [result_class(t, head.typedefs[t]) for t in used_types(head, out_types(head))]
-    top = (
-        f"<?php\n\n// {NOTICE}\n\ndeclare(strict_types=1);\n\n"
-        "namespace RiceMath\\Combustion;\n\n"
-    )
+    top = f"<?php\n\n// {NOTICE}\n\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Combustion;\n\n"
     return top + "\n".join([*classes, PROPAGATED])
 
 
@@ -375,9 +374,7 @@ def add_propagate(fn: Func, p: Param, ctx: tuple[str, Code]) -> bool:
         ctype = "int32_t" if p.name == "out_note" else real
         cond = "$gradient ? " if p.name == "out_grad" else ""
         alt = " : null" if p.name == "out_grad" else ""
-        code.pre.append(
-            f"$c_{p.name} = {cond}Library::buffer('{ctype}', {sizes[p.name]}){alt};"
-        )
+        code.pre.append(f"$c_{p.name} = {cond}Library::buffer('{ctype}', {sizes[p.name]}){alt};")
         if p.name == "out_grad":
             code.optional.append("bool $gradient = false")
     else:

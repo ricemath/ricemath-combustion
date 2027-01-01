@@ -81,6 +81,7 @@ int32_t rm_combustion_flame_temperature_hp(const RmCombustionThermo *thermo, siz
 int32_t rm_combustion_flame_temperature_hp_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_flame_temperature_uv(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_flame_temperature_uv_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_explosion_pressure_ratio(const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double t_products, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_explosion_pressure_ratio_f32(const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float t_products, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_flame_temperature_hp_loss(const RmCombustionThermo *thermo, size_t thermo_len, const double *reactants, size_t reactants_len, double t_reactants, const double *products, size_t products_len, double heat_loss_r, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_flame_temperature_hp_loss_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *reactants, size_t reactants_len, float t_reactants, const float *products, size_t products_len, float heat_loss_r, float *out, RmCombustionErrorDetail *detail);
@@ -90,7 +91,9 @@ int32_t rm_combustion_cj_detonation(double gamma, double q_rt, RmCombustionDeton
 int32_t rm_combustion_cj_detonation_f32(float gamma, float q_rt, RmCombustionDetonation_f32 *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_element_totals(const double *formula, size_t formula_len, const double *n, size_t n_len, double *b, size_t b_len, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_element_totals_f32(const float *formula, size_t formula_len, const float *n, size_t n_len, float *b, size_t b_len, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_stoichiometric_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_stoichiometric_ratio_f32(const float *valence, size_t valence_len, const float *fuel, size_t fuel_len, const float *oxidizer, size_t oxidizer_len, float *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_equivalence_ratio(const double *valence, size_t valence_len, const double *fuel, size_t fuel_len, const double *oxidizer, size_t oxidizer_len, double ratio, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_equivalence_ratio_f32(const float *valence, size_t valence_len, const float *fuel, size_t fuel_len, const float *oxidizer, size_t oxidizer_len, float ratio, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_reaction_h_r(const RmCombustionThermo *thermo, size_t thermo_len, const double *nu, size_t nu_len, double t, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_reaction_h_r_f32(const RmCombustionThermo_f32 *thermo, size_t thermo_len, const float *nu, size_t nu_len, float t, float *out, RmCombustionErrorDetail *detail);
@@ -130,9 +133,11 @@ int32_t rm_combustion_area_ratio_from_mach(double gamma, double mach, double *ou
 int32_t rm_combustion_area_ratio_from_mach_f32(float gamma, float mach, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_pressure_ratio_from_mach(double gamma, double mach, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_pressure_ratio_from_mach_f32(float gamma, float mach, float *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_mach_from_area_ratio(double gamma, double area_ratio, int32_t supersonic, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_mach_from_area_ratio_f32(float gamma, float area_ratio, int32_t supersonic, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_normal_shock(double gamma, double mach, RmCombustionShock *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_normal_shock_f32(float gamma, float mach, RmCombustionShock_f32 *out, RmCombustionErrorDetail *detail);
+int32_t rm_combustion_mach_from_shock_pressure_ratio(double gamma, double p2_p1, double *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_mach_from_shock_pressure_ratio_f32(float gamma, float p2_p1, float *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_rocket_shifting(RmCombustionSystem system, const double *molar_mass, size_t molar_mass_len, double h_r, double pc_ratio, double pc_pe, RmCombustionOptions options, double *n, size_t n_len, double *work, size_t work_len, RmCombustionRocket *out, RmCombustionErrorDetail *detail);
 int32_t rm_combustion_rocket_shifting_f32(RmCombustionSystem_f32 system, const float *molar_mass, size_t molar_mass_len, float h_r, float pc_ratio, float pc_pe, RmCombustionOptions_f32 options, float *n, size_t n_len, float *work, size_t work_len, RmCombustionRocket_f32 *out, RmCombustionErrorDetail *detail);

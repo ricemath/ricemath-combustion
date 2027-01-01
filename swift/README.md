@@ -437,7 +437,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func explosionPressureRatio(reactants: [Float], tReactants: Float, products: [Float], tProducts: Float) throws -> Float`
+`func explosionPressureRatio(reactants: [Double], tReactants: Double, products: [Double], tProducts: Double) throws -> Double`
 
 **Inputs:** `reactants` and `products`, the moles (equal lengths, totals above 0). `t_reactants` and `t_products`, the temperatures in K, above 0.
 
@@ -497,7 +497,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func stoichiometricRatio(valence: [Float], fuel: [Float], oxidizer: [Float]) throws -> Float`
+`func stoichiometricRatio(valence: [Double], fuel: [Double], oxidizer: [Double]) throws -> Double`
 
 **Inputs:** `valence`, the signed charge number of each element. `fuel` and `oxidizer`, the atoms of each element in one unit of fuel and of oxidizer, on the same basis (moles or mass).
 
@@ -509,7 +509,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func equivalenceRatio(valence: [Float], fuel: [Float], oxidizer: [Float], ratio: Float) throws -> Float`
+`func equivalenceRatio(valence: [Double], fuel: [Double], oxidizer: [Double], ratio: Double) throws -> Double`
 
 **Inputs:** `valence`, `fuel` and `oxidizer` as for `stoichiometric_ratio`. `ratio`, the units of oxidizer for each unit of fuel in your mixture, above 0.
 
@@ -749,7 +749,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func machFromAreaRatio(gamma: Float, areaRatio: Float, supersonic: Bool) throws -> Float`
+`func machFromAreaRatio(gamma: Double, areaRatio: Double, supersonic: Bool) throws -> Double`
 
 **Inputs:** `gamma`, above 1. `area_ratio`, at least 1. `supersonic`, true for the faster answer and false for the slower one.
 
@@ -773,7 +773,7 @@ The table has one line for each function. The `Float` and `Measured` forms share
 
 **Swift:**
 
-`func machFromShockPressureRatio(gamma: Float, p2P1: Float) throws -> Float`
+`func machFromShockPressureRatio(gamma: Double, p2P1: Double) throws -> Double`
 
 **Inputs:** `gamma`, above 1. `p2_p1`, the pressure behind the shock divided by the pressure in front, at least 1.
 

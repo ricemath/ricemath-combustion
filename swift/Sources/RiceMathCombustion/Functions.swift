@@ -683,6 +683,19 @@ public func flameTemperatureUv(thermo: [ThermoFloat], reactants: [Float], tReact
 }
 
 /// Closed-vessel explosion pressure ratio.
+public func explosionPressureRatio(reactants: [Double], tReactants: Double, products: [Double], tProducts: Double) throws -> Double {
+    var detail = RmCombustionErrorDetail()
+    let p_reactants = cAlloc(reactants)
+    defer { p_reactants.deallocate() }
+    let p_products = cAlloc(products)
+    defer { p_products.deallocate() }
+    var out: Double = 0
+    let status = rm_combustion_explosion_pressure_ratio(p_reactants, reactants.count, tReactants, p_products, products.count, tProducts, &out, &detail)
+    try check(status, detail)
+    return out
+}
+
+/// Closed-vessel explosion pressure ratio.
 public func explosionPressureRatio(reactants: [Float], tReactants: Float, products: [Float], tProducts: Float) throws -> Float {
     var detail = RmCombustionErrorDetail()
     let p_reactants = cAlloc(reactants)
@@ -802,6 +815,21 @@ public func elementTotals(formula: [Float], n: [Float], b: inout [Float]) throws
 }
 
 /// Stoichiometric fuel-to-oxidizer ratio.
+public func stoichiometricRatio(valence: [Double], fuel: [Double], oxidizer: [Double]) throws -> Double {
+    var detail = RmCombustionErrorDetail()
+    let p_valence = cAlloc(valence)
+    defer { p_valence.deallocate() }
+    let p_fuel = cAlloc(fuel)
+    defer { p_fuel.deallocate() }
+    let p_oxidizer = cAlloc(oxidizer)
+    defer { p_oxidizer.deallocate() }
+    var out: Double = 0
+    let status = rm_combustion_stoichiometric_ratio(p_valence, valence.count, p_fuel, fuel.count, p_oxidizer, oxidizer.count, &out, &detail)
+    try check(status, detail)
+    return out
+}
+
+/// Stoichiometric fuel-to-oxidizer ratio.
 public func stoichiometricRatio(valence: [Float], fuel: [Float], oxidizer: [Float]) throws -> Float {
     var detail = RmCombustionErrorDetail()
     let p_valence = cAlloc(valence)
@@ -812,6 +840,21 @@ public func stoichiometricRatio(valence: [Float], fuel: [Float], oxidizer: [Floa
     defer { p_oxidizer.deallocate() }
     var out: Float = 0
     let status = rm_combustion_stoichiometric_ratio_f32(p_valence, valence.count, p_fuel, fuel.count, p_oxidizer, oxidizer.count, &out, &detail)
+    try check(status, detail)
+    return out
+}
+
+/// Equivalence ratio of a fuel and oxidizer mixture.
+public func equivalenceRatio(valence: [Double], fuel: [Double], oxidizer: [Double], ratio: Double) throws -> Double {
+    var detail = RmCombustionErrorDetail()
+    let p_valence = cAlloc(valence)
+    defer { p_valence.deallocate() }
+    let p_fuel = cAlloc(fuel)
+    defer { p_fuel.deallocate() }
+    let p_oxidizer = cAlloc(oxidizer)
+    defer { p_oxidizer.deallocate() }
+    var out: Double = 0
+    let status = rm_combustion_equivalence_ratio(p_valence, valence.count, p_fuel, fuel.count, p_oxidizer, oxidizer.count, ratio, &out, &detail)
     try check(status, detail)
     return out
 }
@@ -1318,6 +1361,15 @@ public func pressureRatioFromMach(gamma: Float, mach: Float) throws -> Float {
 }
 
 /// Mach number at an area ratio; supersonic is 0 or 1.
+public func machFromAreaRatio(gamma: Double, areaRatio: Double, supersonic: Bool) throws -> Double {
+    var detail = RmCombustionErrorDetail()
+    var out: Double = 0
+    let status = rm_combustion_mach_from_area_ratio(gamma, areaRatio, supersonic ? 1 : 0, &out, &detail)
+    try check(status, detail)
+    return out
+}
+
+/// Mach number at an area ratio; supersonic is 0 or 1.
 public func machFromAreaRatio(gamma: Float, areaRatio: Float, supersonic: Bool) throws -> Float {
     var detail = RmCombustionErrorDetail()
     var out: Float = 0
@@ -1342,6 +1394,15 @@ public func normalShock(gamma: Float, mach: Float) throws -> ShockFloat {
     let status = rm_combustion_normal_shock_f32(gamma, mach, &out, &detail)
     try check(status, detail)
     return ShockFloat(out)
+}
+
+/// Upstream Mach number from the shock pressure ratio.
+public func machFromShockPressureRatio(gamma: Double, p2P1: Double) throws -> Double {
+    var detail = RmCombustionErrorDetail()
+    var out: Double = 0
+    let status = rm_combustion_mach_from_shock_pressure_ratio(gamma, p2P1, &out, &detail)
+    try check(status, detail)
+    return out
 }
 
 /// Upstream Mach number from the shock pressure ratio.

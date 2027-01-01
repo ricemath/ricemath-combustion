@@ -26,3 +26,4 @@ src/system.rs
 src/uncertain/reaction.rs
 src/uncertain/rocket.rs
 src/uncertain/shocks.rs
+capi/src/number_forms.rs
