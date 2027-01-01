@@ -172,7 +172,7 @@ fn falloff_rate_troe_ratio_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_troe(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.6,
@@ -259,7 +259,7 @@ fn falloff_rate_troe_i64_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_troe(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.0,
@@ -325,7 +325,7 @@ fn falloff_rate_troe_f32_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_troe(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.6,
@@ -341,7 +341,7 @@ fn falloff_rate_troe_f32_example() {
     let actual_code = unsafe {
         rm_combustion_falloff_rate_troe_f32(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.6,
@@ -369,7 +369,7 @@ fn falloff_rate_troe_f32_overflow() {
     let actual_code = unsafe {
         rm_combustion_falloff_rate_troe_f32(
             f32::INFINITY,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.6,
@@ -391,7 +391,7 @@ fn falloff_rate_sri_ratio_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_sri(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.54,
@@ -478,7 +478,7 @@ fn falloff_rate_sri_i64_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_sri(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.0,
@@ -544,7 +544,7 @@ fn falloff_rate_sri_f32_example() {
     let expected_code = unsafe {
         rm_combustion_falloff_rate_sri(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.54,
@@ -560,7 +560,7 @@ fn falloff_rate_sri_f32_example() {
     let actual_code = unsafe {
         rm_combustion_falloff_rate_sri_f32(
             1500.0,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.54,
@@ -588,7 +588,7 @@ fn falloff_rate_sri_f32_overflow() {
     let actual_code = unsafe {
         rm_combustion_falloff_rate_sri_f32(
             f32::INFINITY,
-            2000000.0,
+            2_000_000.0,
             40.0,
             1000.0,
             0.54,

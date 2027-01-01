@@ -1,0 +1,1 @@
+- Add generated C ratio and int64 input forms with checked conversion, number-form coverage and examples; retain native float forms and plain ABI behavior.

@@ -98,4 +98,4 @@ def tests(rows: list[dict[str, str]], header: str) -> str:
             ]
             out += example(row["function"], kind, plain, call, fields)
             out += boundaries(row["function"], kind, call, real.index(True))
-    return re.sub(r"(?<![\w.])\d{5,}(?![\w.])", lambda m: f"{int(m[0]):_}", out)
+    return re.sub(r"(?<![\w.])\d{5,}(?!\w)", lambda m: f"{int(m[0]):_}", out)
