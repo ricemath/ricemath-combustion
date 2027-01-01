@@ -1,0 +1,1 @@
+- Check AUnit before any gate step, include system Ada project directories in its search path, and fail Ada tests when AUnit is absent.

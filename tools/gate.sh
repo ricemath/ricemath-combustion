@@ -5,8 +5,84 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin:$HOME/.local/opt/gnatcheck/gate-bin"
+# Include system Ada projects when the toolchain does not search these directories.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || missing_tool "$1"
+}
+# Report every unavailable prerequisite before starting any gate step.
+require_tools() {
+  local tool target package installed bad=0
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      bad=1
+    fi
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    installed=$(rustup target list --installed) || { printf 'MISSING TOOL: rustup target list --installed\n' >&2; bad=1; }
+    for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$target"$'\n'*) ;;
+        *) printf 'MISSING TOOL: Rust target %s\n' "$target" >&2; bad=1 ;;
+      esac
+    done
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for package in FFI::Platypus Test2::V0; do
+      if ! perl -M"$package" -e1 >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Perl module %s\n' "$package" >&2; bad=1
+      fi
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for package in pytest setuptools wheel pip venv yaml; do
+      if ! python3 -c "import $package" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Python module %s\n' "$package" >&2; bad=1
+      fi
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for package in testthat codetools; do
+      if ! Rscript -e "library($package)" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: R package %s\n' "$package" >&2; bad=1
+      fi
+    done
+  fi
+  for package in @types/node typescript-eslint; do
+    if [ ! -d "$JS_TOOLS/node_modules/$package" ]; then
+      printf 'MISSING TOOL: Office.js package %s\n' "$package" >&2; bad=1
+    fi
+  done
+  if command -v cargo >/dev/null 2>&1; then
+    for tool in fmt clippy; do
+      if ! cargo "$tool" --version >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Rust component %s\n' "$tool" >&2; bad=1
+      fi
+    done
+  fi
+  if command -v gprls >/dev/null 2>&1 && ! gprls -P aunit.gpr >/dev/null 2>&1; then
+    printf 'MISSING TOOL: AUnit\n' >&2; bad=1
+  fi
+  if command -v php >/dev/null 2>&1 && ! php -d ffi.enable=1 -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1; then
+    printf 'MISSING TOOL: PHP extension ffi\n' >&2; bad=1
+  fi
+  [ "$bad" -eq 0 ]
+}
+export -f missing_tool require_tool
+
+require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc \
+  javac java jar javadoc dotnet gprbuild gprls gnatprove gnatmake gnatcheck gnatformat \
+  qemu-aarch64 aarch64-linux-gnu-gcc kotlinc php swift swiftc podchecker make \
+  bash sh git dirname readlink nice find sort grep sed awk diff cmp cat cp mv mkdir mktemp \
+  tar gzip basename uname env cut head tail wc tee touch ar rustc ld as rm rmdir
+
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -25,19 +101,6 @@ export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
 
 # Reads a file list on stdin and fails on scratch, build or binary files.
 # Demo: printf 'x.o\n' | check_scratch_files fails; printf 'x.rs\n' | check_scratch_files passes.
@@ -69,25 +132,6 @@ else
     done
   ) | check_scratch_files
 fi
-
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier maturin R Rscript gfortran fpm cobc; do
-  require_tool "$tool"
-done
-PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
-for package in @types/node typescript-eslint; do
-  [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
-done
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -317,11 +361,8 @@ import sys
 
 # A value under a step's `with:` must be a string. A mapping (for example `env:`) or a list makes
 # GitHub refuse the whole file with HTTP 422 "A mapping was not expected". The check parses the
-# file with PyYAML when it is installed and with an indentation scan of the text when it is not.
-try:
-    import yaml
-except ImportError:
-    yaml = None
+# file with both PyYAML and an independent indentation scan.
+import yaml
 
 KEY_EMPTY = re.compile(r"^\s*[\w.-]+:\s*(#.*)?$")
 
@@ -390,7 +431,7 @@ GOOD = """jobs:
 OLD = GOOD.replace('        env:\n          MACOSX_DEPLOYMENT_TARGET: "11.0"\n', "").replace(
     "            ls\n", '            ls\n          env:\n            MACOSX_DEPLOYMENT_TARGET: "11.0"\n')
 LIST = GOOD.replace("          command: build\n", "          command:\n            - build\n")
-impls = [faults_text] + ([faults_yaml] if yaml else [])
+impls = [faults_text, faults_yaml]
 for impl in impls:
     if impl(GOOD):
         sys.exit("with-mapping check self-test: a correct file is rejected")
@@ -675,7 +716,7 @@ step "language lint"
 sh tools/lint.sh --all
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files to check"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -708,23 +749,12 @@ cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
 
 A64=aarch64-unknown-linux-gnu
-if rustup target list --installed | grep -qx "$A64"; then
-  step "cargo clippy --features simd for $A64 (NEON kernels)"
-  cargo clippy --offline --locked $J --features simd --all-targets --target "$A64" -- -D warnings
-else
-  step "cargo clippy --features simd for $A64 (NEON kernels)"
-  echo "SKIPPED: Rust target $A64 is not installed"
-fi
-if rustup target list --installed | grep -qx "$A64" && command -v qemu-aarch64 >/dev/null 2>&1 \
-  && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --target "$A64" --test batch
-else
-  step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
-  echo "SKIPPED: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target $A64 is missing"
-fi
+step "cargo clippy --features simd for $A64 (NEON kernels)"
+cargo clippy --offline --locked $J --features simd --all-targets --target "$A64" -- -D warnings
+step "cargo test --features simd under qemu-aarch64 (NEON kernels)"
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target "$A64" --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -972,6 +1002,7 @@ function run(missing = "", fails = "") {
 J=""
 cargo() { :; }
 step() { :; }
+missing_tool() { printf 'MISSING TOOL: %s\\n' "$*" >&2; exit 1; }
 command() { [[ "$2" != '${missing}' ]]; }
 nice() { shift 2; "$@"; }
 gprls() { [[ '${missing}' != AUnit ]]; }
@@ -979,15 +1010,19 @@ ${commands.map((tool) => `${tool}() { [[ '${fails}' != '${tool}' ]]; }`).join("\
 ${block.replace('"$ADA_BUILD_ROOT/bin/combustion_tests"', "test_runner").replace('"$ADA_BUILD_ROOT/bin/uncertain_tests"', "test_runner")}`;
   return spawnSync("/bin/bash", ["-c", script], { encoding: "utf8", timeout: 60000 });
 }
-for (const tool of ["gprbuild", "gnatprove", "AUnit", ""]) {
-  test(`Given missing ${tool || "no tool"}, when Ada runs, then skips match`, () => {
+test("Given no AUnit library, when Ada runs, then it fails and names AUnit", () => {
+  const result = run("AUnit");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.stderr, "MISSING TOOL: AUnit\n");
+});
+for (const tool of ["gprbuild", "gnatprove", ""]) {
+  test(`Given ${tool ? `missing ${tool}` : "all Ada tools"}, when Ada runs, then the exit status matches`, () => {
     const result = run(tool);
-    assert.equal(result.status, 0, result.stderr);
-    const count = tool === "gprbuild" ? 3 : tool ? 1 : 0;
-    assert.equal(result.stdout, `${"SKIPPED"}: ${tool}\n`.repeat(count));
+    assert.equal(result.status, tool ? 1 : 0, result.stderr);
+    assert.equal(result.stderr, tool ? `MISSING TOOL: ${tool}\n` : "");
   });
   if (tool) test(`Given failing ${tool}, when Ada runs, then it fails`, () => {
-    assert.equal(run("", tool === "AUnit" ? "test_runner" : tool).status, 1);
+    assert.equal(run("", tool).status, 1);
   });
 }
 function snapshot(folder) {
@@ -999,7 +1034,7 @@ function snapshot(folder) {
 test("Given Ada sources, when real Ada gate steps run, then ada stays clean", () => {
   const before = snapshot("ada");
   const limitMs = 1800000;
-  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nJ="-j 2"\nstep() { :; }\n${block}`],
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nJ="-j 2"\nstep() { :; }\nmissing_tool() { printf 'MISSING TOOL: %s\\n' "$*" >&2; exit 1; }\n${block}`],
     { encoding: "utf8", timeout: limitMs });
   const stopped = result.error?.code === "ETIMEDOUT" || (result.status === null && result.signal !== null);
   assert.equal(result.status, 0, stopped
@@ -1017,9 +1052,9 @@ ada_check() {
   local tool="$1"
   shift
   if ! command -v gprbuild >/dev/null 2>&1; then
-    printf '%s: gprbuild\n' SKIPPED
+    missing_tool gprbuild
   elif ! command -v "$tool" >/dev/null 2>&1; then
-    printf '%s: %s\n' SKIPPED "$tool"
+    missing_tool "$tool"
   else
     nice -n 10 "$tool" "$@"
   fi
@@ -1046,14 +1081,14 @@ project Tests is
 end Tests;
 ADA_TEST_PROJECT
 if ! command -v gprbuild >/dev/null 2>&1; then
-  printf '%s: gprbuild\n' SKIPPED
-elif gprls --closure -P "$ADA_BUILD_ROOT/tests.gpr" >/dev/null 2>&1; then
+  missing_tool gprbuild
+elif gprls -P aunit.gpr >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-combustion-capi
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/combustion_tests"
   "$ADA_BUILD_ROOT/bin/uncertain_tests"
 else
-  printf '%s: AUnit\n' SKIPPED
+  missing_tool AUnit
 fi
 
 step "C library: header is generated"
@@ -1139,9 +1174,9 @@ diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "Ada: uncertain example of docs/ada.md builds with the page command and prints the page output"
 if ! command -v gnatmake >/dev/null 2>&1; then
-  printf '%s: %s\n' SKIPPED gnatmake
+  missing_tool gnatmake
 elif [ ! -f target/release/libricemath_combustion_capi.a ]; then
-  printf '%s: %s\n' SKIPPED "libricemath_combustion_capi.a"
+  fail "libricemath_combustion_capi.a was not built"
 else
   mkdir -p target/ada/page
   cp ada/examples/uncertain_example.adb target/ada/page/main.adb
@@ -1207,7 +1242,7 @@ PYTHONPATH=target/pyo3/site PYTHONDONTWRITEBYTECODE=1 RICEMATH_COMBUSTION_PYO3=1
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 # maturin is a gate prerequisite, so this step never skips.
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+require_tool maturin
 # The copies in python/ are made here and git-ignored; the wheel carries them as licence files.
 bash tools/python/stage_licences.sh
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
@@ -1318,12 +1353,12 @@ step "Excel: eslint (typescript-eslint strict)"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 step "Excel: functions.json matches the JSDoc"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "No check: excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs functions-json --check
 fi
 
 step "Excel: manifest check"
-if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
+if [ ! -f excel/manifest.xml ]; then echo "No check: excel/manifest.xml is not present"
 else node excel/tools/addin.mjs check-manifest
 fi
 
@@ -1331,7 +1366,7 @@ step "Excel: custom functions under Node over the wasm module"
 RICEMATH_COMBUSTION_WASM="$PWD/target/wasm/combustion.wasm" RICEMATH_COMBUSTION_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "No check: excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs build target/excel/dist
 fi
 
