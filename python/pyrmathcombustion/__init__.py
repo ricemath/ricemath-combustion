@@ -11,11 +11,11 @@ from typing import Any
 
 from . import _errors as errors
 from . import _uncertain
-from ._number_forms import _install
 from ._functions import FUNCTIONS, RESULTS
 from ._functions import ThermoKind as ThermoKind
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._number_forms import _install
 
 _compiled: ModuleType | None
 try:
