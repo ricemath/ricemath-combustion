@@ -3,6 +3,8 @@
 use core::ffi::c_char;
 use ricemath_combustion::{Equilibrium, Error, Float, Options, System, Thermo};
 mod uncertain;
+mod number_forms;
+pub use number_forms::*;
 pub use uncertain::*;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]

@@ -227,6 +227,7 @@ int32_t rm_combustion_error_kind(int32_t code);
 const char * rm_combustion_error_kind_name(int32_t code);
 /* Returns the static nul-terminated core version. */
 const char * rm_combustion_version(void);
+#include "number_forms.inc"
 #ifdef __cplusplus
 }
 #endif

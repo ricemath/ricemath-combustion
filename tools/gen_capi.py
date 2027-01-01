@@ -142,7 +142,7 @@ def generate(source: str) -> str:
             declarations.append(ctype(typ, "double", structs, key))
         lines.append(f"{ctype(result, 'double', structs)} {named(name, names)}"
                      f"({', '.join(declarations) or 'void'});")
-    lines.extend(("#ifdef __cplusplus", "}", "#endif", "#endif"))
+    lines.extend(('#include "number_forms.inc"', "#ifdef __cplusplus", "}", "#endif", "#endif"))
     return "\n".join(lines) + "\n"
 
 
