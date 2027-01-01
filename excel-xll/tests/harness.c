@@ -98,5 +98,5 @@ int main(int argc, char **argv) {
     XLOPER12 malformed = range(cells, 1, 16); invalid(cp(&malformed, &n, 300)); malformed = range(cells, 0, 17); invalid(cp(&malformed, &n, 300));
     number(optcells + 1, 0.5); invalid(eq(&system, 1, 1, &options, &n, &work)); number(optcells + 1, 200);
     XLOPER12 *(WINAPI *manager)(const XLOPER12 *); p = symbol(dll, "xlAddInManagerInfo12"); (void)memcpy((void *)&manager, (const void *)&p, sizeof p); XLOPER12 action; number(&action, 1); check(equals(manager(&action), "ricemath combustion")); number(&action, 2); r = manager(&action); check(r->xltype == xltypeErr && r->val.err == xlerrValue);
-    fail_register = 1; check(open_addin() == 0); check(frees > 1); int (WINAPI *close_addin)(void); p = symbol(dll, "xlAutoClose"); (void)memcpy((void *)&close_addin, (const void *)&p, sizeof p); check(close_addin() == 1); check(FreeLibrary(dll) != 0); (void)printf("XLL: 66 registrations, 66 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
+    fail_register = 1; check(open_addin() == 0); check(frees > 1); int (WINAPI *close_addin)(void); p = symbol(dll, "xlAutoClose"); (void)memcpy((void *)&close_addin, (const void *)&p, sizeof p); check(close_addin() == 1); check(FreeLibrary(dll) != 0); (void)printf("XLL: 71 registrations, 71 UDFs, %d failures\n", failures); return failures == 0 ? 0 : 1;
 }

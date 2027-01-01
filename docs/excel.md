@@ -542,25 +542,25 @@ A `thermo` range has one NASA7 species in each row: `t_low, t_mid, t_high`, then
 
 **In plain words:** Tells you how much work memory to reserve for phase equilibrium.
 
-`COMBUSTION.EQUILIBRIUM_CONDENSED_WORK_LEN(elements, species)` returns the floating workspace count. Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
+`COMBUSTION.EQUILIBRIUM_CONDENSED_WORK_LEN(elements, species)` returns the floating workspace count, saturated at the wasm32 size limit (4294967295). Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
 
 ### `EQUILIBRIUM_DERIVATIVES_WORK_LEN`
 
 **In plain words:** Count derivative work values.
 
-`COMBUSTION.EQUILIBRIUM_DERIVATIVES_WORK_LEN(elements, species)` returns the floating workspace count. Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
+`COMBUSTION.EQUILIBRIUM_DERIVATIVES_WORK_LEN(elements, species)` returns the floating workspace count, saturated at the wasm32 size limit (4294967295). Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
 
 ### `EQUILIBRIUM_IONS_WORK_LEN`
 
 **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
 
-`COMBUSTION.EQUILIBRIUM_IONS_WORK_LEN(elements, species)` returns the floating workspace count. Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
+`COMBUSTION.EQUILIBRIUM_IONS_WORK_LEN(elements, species)` returns the floating workspace count, saturated at the wasm32 size limit (4294967295). Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
 
 ### `EQUILIBRIUM_NEWTON_WORK_LEN`
 
 **In plain words:** Count Newton work values.
 
-`COMBUSTION.EQUILIBRIUM_NEWTON_WORK_LEN(elements, species)` returns the floating workspace count. Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
+`COMBUSTION.EQUILIBRIUM_NEWTON_WORK_LEN(elements, species)` returns the floating workspace count, saturated at the wasm32 size limit (4294967295). Both arguments are dimensionless integers from 0 through 4294967295. Invalid inputs produce `#NUM!`.
 
 ### `EQUILIBRIUM_WORK_LEN`
 

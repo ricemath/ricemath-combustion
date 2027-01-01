@@ -146,6 +146,7 @@ await test("Given solver dimensions, when workspace helpers run, then counts and
     ],
   ] as const;
   for (const [helper, reference] of helpers) {
+    assert.equal(helper(4294967295, 4294967295), 4294967295);
     for (const [elements, species] of [
       [0, 0],
       [1, 3],
