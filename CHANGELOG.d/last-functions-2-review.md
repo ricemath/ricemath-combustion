@@ -1,0 +1,2 @@
+- Fix the Perl work-length test terminator and replay-helper formatting required by the distribution lint rules.
+- Replay the four additional work-length bindings in both precisions against native Rust references, using the shared stream's existing element and species counts.

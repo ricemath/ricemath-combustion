@@ -72,6 +72,16 @@ static int system_rows(const double *data, size_t ns, size_t width, RmCombustion
     for (size_t e = 0; e < elements; ++e) { for (size_t s = 0; s < count; ++s) { formula[e*count+s] = data[(s+1)*width+17+e]; } }
     *sys = (RmCombustionSystem){species, count, formula, elements*count, data, elements}; return 1;
 }
+static XLOPER12 *version_text(const char *(*fn)(void), int unused) {
+    (void)unused;
+    static _Thread_local XCHAR text[256];
+    const char *value = fn();
+    size_t n = strlen(value);
+    if (n > 255) { return error(xlerrValue); }
+    text[0] = (XCHAR)n;
+    for (size_t i = 0; i < n; ++i) { text[i + 1] = (XCHAR)(unsigned char)value[i]; }
+    result.xltype = xltypeStr; result.val.str = text; return &result;
+}
 static XLOPER12 *counts(int32_t (*fn)(size_t elements, size_t species, size_t *out, RmCombustionErrorDetail *detail), double a0, double a1) {
     if (!integer(a0)) { return error(xlerrNum); }
     if (!integer(a1)) { return error(xlerrNum); }

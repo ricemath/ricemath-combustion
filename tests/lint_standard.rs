@@ -119,6 +119,27 @@ fn ruff_process_failure_cannot_pass_as_an_empty_baseline() {
 }
 
 #[test]
+fn missing_ruff_cannot_pass_as_an_empty_baseline() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    // Given no ruff program, when checking Python sources, then report the missing tool.
+    let output = probe(
+        &[
+            ("tools/sample.py", ""),
+            (
+                "tools/lint/ruff-baseline.toml",
+                "extend = \"ruff.toml\"\n[lint.extend-per-file-ignores]\n",
+            ),
+        ],
+        "from unittest.mock import patch\n\
+         with patch('shutil.which', return_value=None):\n    faults = m['check_r5'](root)\n\
+         assert faults == ['MISSING TOOL: ruff'], faults",
+    );
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
 fn fixed_configuration_and_required_mutation_checks_pass() {
     // Given the gate file, when read, then it runs every lint step (Rust only).
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

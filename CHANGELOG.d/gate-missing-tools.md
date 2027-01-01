@@ -1,0 +1,1 @@
+- Fail before gate steps when required programs, Rust targets, components or language modules are missing; report all missing prerequisites together and reject missing tools in standalone language gates.

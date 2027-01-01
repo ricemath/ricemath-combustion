@@ -13,6 +13,7 @@ program check_functions
   rows = 0
   call check_reference()
   call check_errors()
+  call check_work_len()
   print "(a,i0,a,i0,a)", "checked ", rows, " rows, ", bad, " failures"
   if (bad /= 0) error stop 1
 
@@ -155,5 +156,33 @@ contains
     if (status == RM_COMBUSTION_OK) call fail("finite_area_with_options accepts an empty system")
     rows = rows + 10
   end subroutine check_errors
+
+  ! Given the lengths that the Rust core documents, when each function is called, then it gives
+  ! the same length for each pair of counts.
+  subroutine check_work_len()
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: out
+    integer(c_size_t) :: cases(2, 3), e, s, m, e1, e2
+    integer :: k
+    integer(c_int32_t) :: status
+
+    cases = reshape([0_c_size_t, 0_c_size_t, 1_c_size_t, 2_c_size_t, 3_c_size_t, 7_c_size_t], [2, 3])
+    do k = 1, 3
+      e = cases(1, k)
+      s = cases(2, k)
+      m = e + s + 2
+      e1 = e + 1
+      e2 = e + 2
+      rows = rows + 4
+      status = rm_combustion_equilibrium_newton_work_len(e, s, out, detail)
+      if (status /= RM_COMBUSTION_OK .or. out /= e2 * e2 + e2 + 2 * s) call fail("newton_work_len")
+      status = rm_combustion_equilibrium_derivatives_work_len(e, s, out, detail)
+      if (status /= RM_COMBUSTION_OK .or. out /= 2 * e1 * e1 + 2 * e1 + 2 * s) call fail("derivatives_work_len")
+      status = rm_combustion_equilibrium_condensed_work_len(e, s, out, detail)
+      if (status /= RM_COMBUSTION_OK .or. out /= m * m + m + 4 * s) call fail("condensed_work_len")
+      status = rm_combustion_equilibrium_ions_work_len(e, s, out, detail)
+      if (status /= RM_COMBUSTION_OK .or. out /= m * m + m + 4 * s) call fail("ions_work_len")
+    end do
+  end subroutine check_work_len
 
 end program check_functions

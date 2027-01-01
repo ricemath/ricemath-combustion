@@ -112,6 +112,46 @@ module ricemath_combustion
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function rm_combustion_equilibrium_work_len
+    ! Returns the workspace length of the newton equilibrium solve, in float values.
+    function rm_combustion_equilibrium_newton_work_len(elements, species, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_newton_work_len") result(status)
+      import
+      integer(c_size_t), value :: elements
+      integer(c_size_t), value :: species
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_newton_work_len
+    ! Returns the workspace length of the derivatives equilibrium solve, in float values.
+    function rm_combustion_equilibrium_derivatives_work_len(elements, species, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_derivatives_work_len") result(status)
+      import
+      integer(c_size_t), value :: elements
+      integer(c_size_t), value :: species
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_derivatives_work_len
+    ! Returns the workspace length of the condensed equilibrium solve, in float values.
+    function rm_combustion_equilibrium_condensed_work_len(elements, species, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_condensed_work_len") result(status)
+      import
+      integer(c_size_t), value :: elements
+      integer(c_size_t), value :: species
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_condensed_work_len
+    ! Returns the workspace length of the ions equilibrium solve, in float values.
+    function rm_combustion_equilibrium_ions_work_len(elements, species, out, detail) &
+        bind(c, name="rm_combustion_equilibrium_ions_work_len") result(status)
+      import
+      integer(c_size_t), value :: elements
+      integer(c_size_t), value :: species
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function rm_combustion_equilibrium_ions_work_len
     ! Mixture heat capacity divided by R.
     function rm_combustion_mixture_cp_r(thermo, thermo_len, n, n_len, &
         t, out, detail) &
@@ -920,6 +960,10 @@ module ricemath_combustion
   public :: rm_combustion_equilibrium_sp
   public :: rm_combustion_equilibrium_tp
   public :: rm_combustion_equilibrium_work_len
+  public :: rm_combustion_equilibrium_newton_work_len
+  public :: rm_combustion_equilibrium_derivatives_work_len
+  public :: rm_combustion_equilibrium_condensed_work_len
+  public :: rm_combustion_equilibrium_ions_work_len
   public :: rm_combustion_equivalence_ratio
   public :: rm_combustion_error_kind
   public :: rm_combustion_exhaust_velocity

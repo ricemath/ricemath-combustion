@@ -6,6 +6,15 @@ Call the C library with `CALL "rm_combustion_<name>"` and the copybooks in `cobo
 
 ## Functions
 
+### version
+
+**COBOL:** `CALL "rm_combustion_version" RETURNING CPTR`
+
+**Inputs:** None. Declare `CPTR` as `USAGE POINTER`.
+
+**Result:** A pointer to static, NUL-terminated version text. Read it through a based `PIC X` field; do not free it. This call has no status or error-detail argument. `cobol/test/check_replay.cob` already checks this call.
+
+
 Each function is a C function of the library: `CALL "rm_combustion_<name>"` with the types of the copybooks. A real is a COMP-2 and a size is a BINARY-DOUBLE UNSIGNED. The result of a call is the status, and the answer comes back BY REFERENCE. The sections follow the order of the page of all functions.
 
 ### equilibrium_condensed_work_len

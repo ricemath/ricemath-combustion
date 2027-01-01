@@ -148,7 +148,7 @@ sub argument_types {
             : $slices{$_}
             || ( ( $_ eq 'a' || $_ eq 'b' ) && $name ne 'arrhenius_rate' )
             || ( $_ eq 'n' && $name ne 'solve_dense' ) ? ( 'opaque', 'size_t' )
-            : $name eq 'equilibrium_work_len'
+            : $name =~ /_work_len\z/xms
             || $_ eq 'n' || $_ eq 'gas_species' || $_ eq 'electron' ? 'size_t'
             : $_ eq 'supersonic' || $_ eq 'has_t2' ? 'sint32'
             : $float
@@ -168,7 +168,7 @@ sub copies_back {
 sub make_function {
     my ( $name, $keys, $result, $suffix ) = @_;
     my @types  = argument_types( $name, $keys, $suffix );
-    my $scalar = $name eq 'equilibrium_work_len' ? 'size_t' : $suffix ? 'float' : 'double';
+    my $scalar = $name =~ /_work_len\z/xms ? 'size_t' : $suffix ? 'float' : 'double';
     my $class  = __PACKAGE__ . '::' . $result . $suffix;
     push @types, $result eq 'scalar' ? "$scalar*" : "record($class)*" if $result ne 'void';
     push @types, 'record(' . __PACKAGE__ . '::Detail)*';

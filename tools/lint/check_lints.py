@@ -241,7 +241,7 @@ async def run_ruff(ruff: str, root: pathlib.Path, files_: list[str]) -> tuple[in
 
 
 def check_r5(root: pathlib.Path) -> list[str]:
-    """R5: the ruff baseline form, and its pairs when ruff is installed."""
+    """R5: the ruff baseline form and its pairs."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
     lines = significant(path.read_text(encoding="utf-8"))
     if lines[:2] != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:
@@ -256,7 +256,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
-        return []
+        return ["MISSING TOOL: ruff"] if py else []
     code, out, err = asyncio.run(run_ruff(ruff, root, py))
     if code != 0:
         return [f"ruff: check failed ({code}): {err.strip()[:200]}"]
