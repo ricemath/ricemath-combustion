@@ -270,7 +270,7 @@ Output:
 
 ### `equilibrium_newton_work_len`
 
-- **In plain words:** Tells you how much work space the Newton equilibrium solves need. Ask it before you make the work list.
+- **In plain words:** Count Newton work values.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);` then `equilibrium_newton_work_len($elements, $species)`. The twin `equilibrium_newton_work_len_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -303,7 +303,7 @@ Output:
 
 ### `equilibrium_derivatives_work_len`
 
-- **In plain words:** Tells you how much work space the equilibrium derivative solves need. Ask it before you make the work list.
+- **In plain words:** Count derivative work values.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);` then `equilibrium_derivatives_work_len($elements, $species)`. The twin `equilibrium_derivatives_work_len_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -336,7 +336,7 @@ Output:
 
 ### `equilibrium_condensed_work_len`
 
-- **In plain words:** Tells you how much work space the condensed-phase equilibrium solve need. Ask it before you make the work list.
+- **In plain words:** Tells you how much work memory to reserve for phase equilibrium.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);` then `equilibrium_condensed_work_len($elements, $species)`. The twin `equilibrium_condensed_work_len_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**
@@ -369,7 +369,7 @@ Output:
 
 ### `equilibrium_ions_work_len`
 
-- **In plain words:** Tells you how much work space the ion equilibrium solve need. Ask it before you make the work list.
+- **In plain words:** Tells you how much work memory to reserve for ion equilibrium.
 
 - **Call:** `use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);` then `equilibrium_ions_work_len($elements, $species)`. The twin `equilibrium_ions_work_len_f32` takes the same arguments and uses single precision (binary32).
 - **Inputs:**

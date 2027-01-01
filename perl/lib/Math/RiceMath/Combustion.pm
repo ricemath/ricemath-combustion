@@ -218,7 +218,7 @@ Single-precision twin, same arguments:
 
 =head2 equilibrium_newton_work_len
 
-In plain words: Tells you how much work space the Newton equilibrium solves need. Ask it before you make the work list.
+In plain words: Count Newton work values.
 
 Call: C<use Math::RiceMath::Combustion qw(equilibrium_newton_work_len);> then C<equilibrium_newton_work_len($elements, $species)>. The twin C<equilibrium_newton_work_len_f32> takes the same arguments and uses single precision (binary32).
 
@@ -255,7 +255,7 @@ Single-precision twin, same arguments:
 
 =head2 equilibrium_derivatives_work_len
 
-In plain words: Tells you how much work space the equilibrium derivative solves need. Ask it before you make the work list.
+In plain words: Count derivative work values.
 
 Call: C<use Math::RiceMath::Combustion qw(equilibrium_derivatives_work_len);> then C<equilibrium_derivatives_work_len($elements, $species)>. The twin C<equilibrium_derivatives_work_len_f32> takes the same arguments and uses single precision (binary32).
 
@@ -292,7 +292,7 @@ Single-precision twin, same arguments:
 
 =head2 equilibrium_condensed_work_len
 
-In plain words: Tells you how much work space the condensed-phase equilibrium solve needs. Ask it before you make the work list.
+In plain words: Tells you how much work memory to reserve for phase equilibrium.
 
 Call: C<use Math::RiceMath::Combustion qw(equilibrium_condensed_work_len);> then C<equilibrium_condensed_work_len($elements, $species)>. The twin C<equilibrium_condensed_work_len_f32> takes the same arguments and uses single precision (binary32).
 
@@ -329,7 +329,7 @@ Single-precision twin, same arguments:
 
 =head2 equilibrium_ions_work_len
 
-In plain words: Tells you how much work space the ion equilibrium solve needs. Ask it before you make the work list.
+In plain words: Tells you how much work memory to reserve for ion equilibrium.
 
 Call: C<use Math::RiceMath::Combustion qw(equilibrium_ions_work_len);> then C<equilibrium_ions_work_len($elements, $species)>. The twin C<equilibrium_ions_work_len_f32> takes the same arguments and uses single precision (binary32).
 
