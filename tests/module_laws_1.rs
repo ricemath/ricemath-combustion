@@ -128,7 +128,7 @@ fn equilibrium_condensed_preserves_elements_and_gas_total() {
 // Mole-total summation uses the closed-form 32 eps bound of PLAN.md D17.
 // Random integer cation charges 1..3; 1..3 neutral isomers plus ion and electron.
 #[test]
-fn omitted_equilibrium_ions_preserves_atoms_and_charge() {
+fn equilibrium_ions_preserves_atoms_and_charge() {
     let mut r = Random(102);
     let o = Options::default();
     for case in 0..CASES {
