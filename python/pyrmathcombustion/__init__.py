@@ -23,11 +23,7 @@ try:
 except ImportError:
     _compiled = None
 
-BACKEND = (
-    "pyrmathcombustion._native"
-    if _compiled is None
-    else "pyrmathcombustion._native_pyo3"
-)
+BACKEND = "pyrmathcombustion._native" if _compiled is None else "pyrmathcombustion._native_pyo3"
 # The source module of each public function, for tests and for the docs.
 SOURCES = {
     name: BACKEND
@@ -50,9 +46,7 @@ if _compiled is not None:
         for kind, cls in _compiled.ERRORS.items()
     }
 _SELECTED: dict[str, Any] = {
-    name: getattr(_compiled, name)
-    if SOURCES[name] != "pyrmathcombustion._native"
-    else function
+    name: getattr(_compiled, name) if SOURCES[name] != "pyrmathcombustion._native" else function
     for name, function in FUNCTIONS.items()
 }
 

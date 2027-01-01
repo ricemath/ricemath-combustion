@@ -146,3 +146,18 @@ def test_no_numpy_import() -> None:
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("name", RATIO_NAMES)
+def test_integer_arguments_in_each_example(name: str) -> None:
+    """Given integral example values, when supplied as int, then the ratio bits agree."""
+    values = _example(name)
+    exact = [int(value) if float(value).is_integer() else Fraction(str(value)) for value in values]
+    _same(getattr(api, name)(*exact), FUNCTIONS[name](*values))
+
+
+def test_mixed_float32_and_float_stays_plain() -> None:
+    """Given mixed precisions, when called, then the plain backend retains its bits."""
+    numpy = pytest.importorskip("numpy")
+    values = [numpy.float32(1.4), 2.0]
+    _same(api.pressure_ratio_from_mach(*values), FUNCTIONS["pressure_ratio_from_mach"](*values))
