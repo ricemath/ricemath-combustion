@@ -73,20 +73,12 @@ def tests(rows: list[dict[str, str]], header: str) -> str:
         if len(args) != len(values):
             raise ValueError((name, args, values))
         typ = declarations[name].split(", ")[-2].split(" *")[0]
-        structure = re.search(r"typedef struct \{([^}]+)\} " + typ + ";", header)
-        if typ != "double" and structure is None:
-            raise ValueError(f"missing output structure: {typ}")
-        fields = (
-            [""]
-            if typ == "double"
-            else [
-                "." + f
-                for f in re.findall(
-                    r"double (\w+);",
-                    structure[1] if structure is not None else "",
-                )
-            ]
-        )
+        fields = [""]
+        if typ != "double":
+            structure = re.search(r"typedef struct \{([^}]+)\} " + typ + ";", header)
+            if structure is None:
+                raise ValueError(f"missing output structure: {typ}")
+            fields = ["." + f for f in re.findall(r"double (\w+);", structure[1])]
         for kind in ("ratio", "i64", "f32"):
             numbers = [
                 Fraction(ceil(Fraction(v))) if kind == "i64" else Fraction(v) for v in values
