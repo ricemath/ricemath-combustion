@@ -15,7 +15,7 @@ def test_rounded_ratio_refuses_large_integer() -> None:
 def test_bool_is_not_a_real() -> None:
     """Given a boolean real argument, when called, then the binding refuses it."""
     with pytest.raises(TypeError):
-        api.reverse_rate_constant(True, 0.0)
+        api.reverse_rate_constant(kf=True, ln_kc=0.0)
 
 
 def test_fraction_uses_ratio() -> None:

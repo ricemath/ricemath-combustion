@@ -2,7 +2,7 @@
 
 import ast
 import csv
-import pprint
+import json
 import sys
 from pathlib import Path
 
@@ -17,10 +17,10 @@ def _rows(path: str) -> list[dict[str, str]]:
 def _layouts() -> dict[str, list[tuple[str, str]]]:
     tree = ast.parse((ROOT / "python/pyrmathcombustion/_native.py").read_text())
     assignment = next(
-        node for node in tree.body
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == "LAYOUTS" for target in node.targets
-        )
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "LAYOUTS" for target in node.targets)
     )
     value = ast.literal_eval(assignment.value.func.value).replace("\n ", " ")
     return {
@@ -46,17 +46,21 @@ def _generate() -> dict[str, str]:
                 "f32": row["f32"] != "-" and c_row["f32"] != "-",
                 "ratio": row["ratio"] if c_row["ratio"] != "-" else "-",
                 "integer": row["integer"] != "-" and c_row["integer"] != "-",
-                "example": row["example"],
             }
             reason = (
                 "Ratio/integer forms need a caller-owned conversion ABI for list, structure, "
                 "callback or workspace inputs. Checked integers still work as plain inputs."
-                if row["ratio"] != "-" and c_row["ratio"] == "-" else ""
+                if row["ratio"] != "-" and c_row["ratio"] == "-"
+                else ""
             )
         if reason and any(row[key] != "-" for key in ("f32", "ratio", "integer")):
             missing.setdefault(reason, []).append(name)
     source = HEADER + '"""Dispatch capabilities from the Rust and C number-form indexes."""\n\n'
-    source += "SPECS = " + pprint.pformat(specs, width=95, sort_dicts=False) + "\n"
+    source += (
+        "# fmt: off\nSPECS = "
+        + json.dumps(specs, indent=4).replace(": true", ": True").replace(": false", ": False")
+        + "\n# fmt: on\n"
+    )
     page = (ROOT / "python/README.md").read_text().split("\n## Number types\n")[0]
     page += """
 ## Number types
@@ -107,7 +111,8 @@ def main() -> None:
         if "--write" in sys.argv:
             path.write_text(text)
         elif not path.exists() or path.read_text() != text:
-            raise SystemExit(f"{name}: run tools/gen_python_number_forms.py --write")
+            message = f"{name}: run tools/gen_python_number_forms.py --write"
+            raise SystemExit(message)
 
 
 if __name__ == "__main__":

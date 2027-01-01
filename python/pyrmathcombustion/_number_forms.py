@@ -7,7 +7,6 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
-from typing import Any
 
 from ._errors import check
 from ._functions import RESULTS, convert
@@ -39,7 +38,7 @@ def _checked(value: object, *, single: bool = False) -> object:
 
 def _ratio(value: int | Fraction) -> _Ratio:
     fraction = Fraction(value)
-    if not (-2**63 <= fraction.numerator < 2**63 and fraction.denominator < 2**63):
+    if not (-(2**63) <= fraction.numerator < 2**63 and fraction.denominator < 2**63):
         message = "ratio does not fit the signed 64-bit C ABI"
         raise ValueError(message)
     return _Ratio(fraction.numerator, fraction.denominator)
@@ -63,22 +62,27 @@ def _call_ratio(name: str, spec: dict, bound: dict) -> object:
     return convert(output, TYPES[""]) if output_kind in RESULTS else output.value
 
 
+def _reals(spec: dict, bound: dict) -> list:
+    real = []
+    for key, kind in spec["params"]:
+        if key == "out":
+            continue
+        if kind == "s":
+            real.append(bound[key])
+        elif kind in {"p", "b"}:
+            real.extend(bound[key])
+    return real
+
+
 def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
     base = name.removesuffix("_f32")
     spec = SPECS[base]
     sig = signature(plain)
 
     @wraps(plain)
-    def invoke(*args: Any, **kwargs: Any) -> Any:
+    def invoke(*args: object, **kwargs: object) -> object:
         bound = sig.bind(*args, **kwargs)
-        real = []
-        for key, kind in spec["params"]:
-            if key == "out":
-                continue
-            if kind == "s":
-                real.append(bound.arguments[key])
-            elif kind in {"p", "b"}:
-                real.extend(bound.arguments[key])
+        real = _reals(spec, bound.arguments)
         # Measured values stay with the existing uncertainty dispatcher.
         if any(hasattr(value, "nominal") for value in real):
             return plain(*args, **kwargs)
@@ -101,7 +105,7 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
     return invoke
 
 
-def _install(selected: dict[str, Any]) -> None:
+def _install(selected: dict[str, Callable]) -> None:
     original = selected.copy()
     for name, plain in original.items():
         base = name.removesuffix("_f32")
