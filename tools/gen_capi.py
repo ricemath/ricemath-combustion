@@ -142,7 +142,8 @@ def generate(source: str) -> str:
             declarations.append(ctype(typ, "double", structs, key))
         lines.append(f"{ctype(result, 'double', structs)} {named(name, names)}"
                      f"({', '.join(declarations) or 'void'});")
-    lines.extend(('#include "number_forms.inc"', "#ifdef __cplusplus", "}", "#endif", "#endif"))
+    lines.extend((ROOT / "capi/include/number_forms.inc").read_text().splitlines())
+    lines.extend(("#ifdef __cplusplus", "}", "#endif", "#endif"))
     return "\n".join(lines) + "\n"
 
 

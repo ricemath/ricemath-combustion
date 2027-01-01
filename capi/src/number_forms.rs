@@ -15,10 +15,8 @@ pub struct RmRatio {
 fn real(x: RmRatio, name: &'static str) -> Result<f64, Fault> {
     let fraction = ricemath_combustion::Fraction::new(i128::from(x.num), i128::from(x.den));
     let value = fraction.and_then(|f| {
-        if f.denominator() == 1 {
-            i64::try_from(f.numerator())
-                .ok()
-                .and_then(ExactNumber::to_f64)
+        if f.denom() == 1 {
+            i64::try_from(f.numer()).ok().and_then(ExactNumber::to_f64)
         } else {
             f.to_f64()
         }
