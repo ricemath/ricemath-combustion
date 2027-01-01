@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Combustion;
 with Ricemath_Combustion_Equilibrium_Ions;
+with Ricemath_Combustion_Floats;
 
 package body Ions_Tests is
    use AUnit.Assertions;
@@ -9,6 +10,7 @@ package body Ions_Tests is
    use Ricemath_Combustion;
    package D is new Numerics (Long_Float);
    use D;
+   package F is new Ricemath_Combustion_Floats (Long_Float);
    type Constant_Species is new Thermo with record
       G : Long_Float;
    end record;
@@ -49,7 +51,7 @@ package body Ions_Tests is
       S : constant D.System :=
         (Sp'Unchecked_Access, Formula'Unchecked_Access, B'Unchecked_Access);
       Work : Real_Array (0 .. I.Equilibrium_Ions_Work_Len (1, 3) - 1);
-      O : constant Options := (Long_Float'Model_Epsilon ** 0.5, 200);
+      O : constant Options := (F.Sqrt (Long_Float'Model_Epsilon), 200);
       R : Equilibrium;
       P : constant Long_Float := Number (Field (Table, Row, "p"));
       X : constant Long_Float := Number (Field (Table, Row, "x"));
@@ -76,15 +78,16 @@ package body Ions_Tests is
    procedure Bad_Inputs is
       Neutral : aliased Constant_Species := (G => 0.0);
       B : aliased constant Real_Array := [1.0];
-      Species : aliased constant Thermo_Array (0 .. 2) :=
-        [others => Neutral'Unchecked_Access];
+      Species : aliased constant Thermo_Array :=
+        [Neutral'Unchecked_Access, Neutral'Unchecked_Access,
+         Neutral'Unchecked_Access];
       S : constant D.System :=
         (Species'Unchecked_Access, Formula'Unchecked_Access,
          B'Unchecked_Access);
       N : Real_Array := [0.0, 0.0, 0.0];
       W : Real_Array (0 .. I.Equilibrium_Ions_Work_Len (1, 3) - 1);
       R : Equilibrium;
-      O : constant Options := (Long_Float'Model_Epsilon ** 0.5, 200);
+      O : constant Options := (F.Sqrt (Long_Float'Model_Epsilon), 200);
       procedure Bad (C : Real_Array; Electron : Natural; Field : String);
       procedure Bad (C : Real_Array; Electron : Natural; Field : String) is
          E : constant Status :=
@@ -107,7 +110,8 @@ package body Ions_Tests is
    end Bad_Inputs;
 
    procedure Run is
-      Table : constant Fixture_Table := Read ("tests/data/equilibrium_ions.tsv");
+      Table : constant Fixture_Table :=
+        Read ("tests/data/equilibrium_ions.tsv");
    begin
       Assert (not Table.Rows.Is_Empty, "ion rows");
       Assert (I.Equilibrium_Ions_Work_Len (1, 3) = 54, "workspace bound");
