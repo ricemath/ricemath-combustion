@@ -11,3 +11,4 @@ C# replay passes, including native Version; Excel dispatch and add-in checks pas
 COBOL replay passes (489 rows), function checks pass (59), uncertainty checks pass (48). Excel broad replay currently lacks supplementary fixture rows; checking its exact gate preparation. XLL needs the gate-computed native library link flags.
 The Excel replay failure was invocation-only: gate uses fixture_results -- --all. Regenerating build-only replay output with that flag. COBOL version replay passes; its examples print existing PIC E runtime diagnostics.
 Excel full replay now passes with the exact gate preparation: 1432 f64 rows, zero unbound lines. C# and COBOL lint passed. XLL is linking with the actual native-static-libs reported by cargo.
+Waiting for Ada AUnit replay build and the XLL harness/lint. All requested function coverage, gap monotonicity, pages, generators and the completed language tests are green.
