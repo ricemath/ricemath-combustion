@@ -23,7 +23,10 @@ fn falloff_rate_lindemann_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_lindemann_ratio(
@@ -72,7 +75,10 @@ fn falloff_rate_lindemann_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_lindemann_i64(
@@ -160,7 +166,10 @@ fn falloff_rate_troe_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_troe_ratio(
@@ -239,7 +248,10 @@ fn falloff_rate_troe_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_troe_i64(
@@ -351,7 +363,10 @@ fn falloff_rate_sri_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_sri_ratio(
@@ -430,7 +445,10 @@ fn falloff_rate_sri_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_falloff_rate_sri_i64(
@@ -520,7 +538,10 @@ fn cj_detonation_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_cj_detonation_ratio(
@@ -555,7 +576,10 @@ fn cj_detonation_i64_example() {
         let b = rm_combustion_cj_detonation_i64(1, 0, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_cj_detonation_i64(
@@ -632,7 +656,10 @@ fn arrhenius_rate_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_arrhenius_rate_ratio(
@@ -685,7 +712,10 @@ fn arrhenius_rate_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_arrhenius_rate_i64(
@@ -760,7 +790,10 @@ fn reverse_rate_constant_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_reverse_rate_constant_ratio(
@@ -805,7 +838,10 @@ fn reverse_rate_constant_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_reverse_rate_constant_i64(
@@ -868,7 +904,10 @@ fn reflected_shock_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_reflected_shock_ratio(
@@ -904,7 +943,10 @@ fn reflected_shock_i64_example() {
         let b = rm_combustion_reflected_shock_i64(1, 2, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_reflected_shock_i64(
@@ -980,7 +1022,10 @@ fn characteristic_velocity_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_characteristic_velocity_ratio(
@@ -1029,7 +1074,10 @@ fn characteristic_velocity_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_characteristic_velocity_i64(
@@ -1104,7 +1152,10 @@ fn thrust_coefficient_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_thrust_coefficient_ratio(
@@ -1157,7 +1208,10 @@ fn thrust_coefficient_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_thrust_coefficient_i64(
@@ -1236,7 +1290,10 @@ fn exhaust_velocity_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_exhaust_velocity_ratio(
@@ -1289,7 +1346,10 @@ fn exhaust_velocity_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_exhaust_velocity_i64(
@@ -1364,7 +1424,10 @@ fn area_ratio_from_mach_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_area_ratio_from_mach_ratio(
@@ -1409,7 +1472,10 @@ fn area_ratio_from_mach_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_area_ratio_from_mach_i64(
@@ -1476,7 +1542,10 @@ fn pressure_ratio_from_mach_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_pressure_ratio_from_mach_ratio(
@@ -1521,7 +1590,10 @@ fn pressure_ratio_from_mach_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_pressure_ratio_from_mach_i64(
@@ -1590,7 +1662,10 @@ fn mach_from_area_ratio_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_mach_from_area_ratio_ratio(
@@ -1639,7 +1714,10 @@ fn mach_from_area_ratio_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_mach_from_area_ratio_i64(
@@ -1705,7 +1783,10 @@ fn normal_shock_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_normal_shock_ratio(
@@ -1740,7 +1821,10 @@ fn normal_shock_i64_example() {
         let b = rm_combustion_normal_shock_i64(1, 1, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_normal_shock_i64(
@@ -1817,7 +1901,10 @@ fn mach_from_shock_pressure_ratio_ratio_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_mach_from_shock_pressure_ratio_ratio(
@@ -1862,7 +1949,10 @@ fn mach_from_shock_pressure_ratio_i64_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
         assert_ne!(
             rm_combustion_mach_from_shock_pressure_ratio_i64(
