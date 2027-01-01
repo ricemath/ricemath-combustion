@@ -1,7 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	nasa7_cp_r_batch	yes	native	-	-	-		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)], &mut [0.0]	ratio: batch inputs contain slices and mutable outputs
-batch	nasa7_h_rt_batch	yes	native	-	-	-		Nasa7::new(&[3.5, -2.1, 0.4, -0.02, 0.001, 1.0, 2.0], &[0.0; 7], 200.0, 3000.0).unwrap(), &[300.0], &mut [Ok(0.0)], &mut [0.0]	ratio: batch inputs contain slices and mutable outputs
+batch	nasa7_cp_r_batch	yes	native	-	-	-			ratio and integer forms do not support slice inputs and outputs
+batch	nasa7_h_rt_batch	yes	native	-	-	-			ratio and integer forms do not support slice inputs and outputs
 batch	force_scalar_kernel	-	-	-	-	-			no real number
 equilibrium_condensed	equilibrium_condensed_work_len	-	-	-	-	-			no real number
 equilibrium_condensed	equilibrium_condensed_tp	yes	native	-	-	-			ratio and integer: generator omits the species type parameter S; uncertain: to do
