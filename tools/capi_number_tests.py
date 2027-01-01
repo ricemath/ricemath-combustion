@@ -77,7 +77,8 @@ def tests(rows: list[dict[str, str]], header: str) -> str:
         if typ != "double":
             structure = re.search(r"typedef struct \{([^}]+)\} " + typ + ";", header)
             if structure is None:
-                raise ValueError(f"missing output structure: {typ}")
+                message = f"missing output structure: {typ}"
+                raise ValueError(message)
             fields = ["." + f for f in re.findall(r"double (\w+);", structure[1])]
         for kind in ("ratio", "i64", "f32"):
             numbers = [
